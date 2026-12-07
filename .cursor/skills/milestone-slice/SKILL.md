@@ -4,7 +4,7 @@ description: >-
   Implements one verifiable Free Town feature slice for the current milestone.
   Use when starting or continuing milestone work, scaffolding systems, or when
   the user asks for the next slice of Setup, Walk, Talk, Shoot, Decorate,
-  Gamble, Ride, Fill, or Polish.
+  Gamble, Ride, LAN, Fill, or Polish.
 ---
 
 # Milestone slice

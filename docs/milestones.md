@@ -1,6 +1,6 @@
 # Free Town milestones
 
-**Current: 0 — Setup** (not started)
+**Current: 1 — Walk** (m0 complete; slice A in progress)
 
 Do not begin the next milestone until the current one’s exit criteria pass and the work is committed.
 
@@ -15,8 +15,9 @@ Do not begin the next milestone until the current one’s exit criteria pass and
 | 4 | Decorate | Catalog, shop, grid placement, rotate, remove, save/load | Furnish apartment, quit, reload, same layout |
 | 5 | Gamble | Blackjack, roulette, slots, wallet/chips | Payout tests pass; each game playable with real money |
 | 6 | Ride | Train line, stations, tickets, ride scene | Ticket between 3+ stations |
-| 7 | Fill the town | Districts, cast tiers, schedules, shops, jobs | 5 districts; 10 key + 20 regular characters |
-| 8 | Polish | Sound, art, title, settings, saving, Russian proofreading | Friend-playable build start to finish |
+| 7 | LAN | Discovery, host/join, input sync, remote players, host authority | Two LAN machines: walk and shoot in the same town |
+| 8 | Fill the town | Districts, cast tiers, schedules, shops, jobs | 5 districts; 10 key + 20 regular characters |
+| 9 | Polish | Sound, art, title, settings, saving, Russian proofreading, LAN lobby polish | Friend-playable build, including LAN |
 
 Each milestone should be playable and fun on its own before moving on. Full design: [concept.md](concept.md).
 
@@ -41,6 +42,7 @@ Agents commit **only when the user asks** (for example “commit this slice” o
   - `m2: load bilingual dialogue graphs from JSON`
   - `m3: complete combat milestone — panic and death drops`
   - `m4: fix furniture rotation snapping off-grid`
+  - `m7: add LAN host discovery and join lobby`
 
 ### Recovery
 

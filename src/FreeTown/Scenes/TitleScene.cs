@@ -1,0 +1,54 @@
+using FreeTown.Core;
+using FreeTown.Rendering;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace FreeTown.Scenes;
+
+public sealed class TitleScene : IScene
+{
+    private readonly SpriteFactory _sprites;
+    private readonly PixelFont _font;
+    private float _pulse;
+
+    public string Name => "Title";
+
+    public TitleScene(SpriteFactory sprites, PixelFont font)
+    {
+        _sprites = sprites;
+        _font = font;
+    }
+
+    public void Enter() { }
+
+    public void Exit() { }
+
+    public void Update(GameTime gameTime)
+    {
+        _pulse += (float)gameTime.ElapsedGameTime.TotalSeconds;
+    }
+
+    public void Draw(SpriteBatch spriteBatch)
+    {
+        var pixel = _sprites.WhitePixel;
+        spriteBatch.Draw(pixel, new Rectangle(0, 0, 480, 270), Palette.Night);
+
+        // Soft ground band
+        spriteBatch.Draw(pixel, new Rectangle(0, 180, 480, 90), Palette.Ink);
+
+        var title = "SVOBODNYI GOROD";
+        var subtitle = "FREE TOWN";
+        var hint = "M0 SCAFFOLD - F1 F2 `";
+
+        var titleX = (480 - _font.MeasureWidth(title) * 2) / 2;
+        _font.Draw(spriteBatch, title, titleX, 88, Palette.Paper, 2);
+
+        var subX = (480 - _font.MeasureWidth(subtitle)) / 2;
+        _font.Draw(spriteBatch, subtitle, subX, 120, Palette.Gold, 1);
+
+        var alpha = 0.55f + 0.45f * MathF.Sin(_pulse * 3f);
+        var hintColor = Palette.Fog * alpha;
+        var hintX = (480 - _font.MeasureWidth(hint)) / 2;
+        _font.Draw(spriteBatch, hint, hintX, 200, hintColor, 1);
+    }
+}

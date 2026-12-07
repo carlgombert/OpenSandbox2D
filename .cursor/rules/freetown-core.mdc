@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Free Town core
 
-Sandbox pixel game (fictionalized Transnistria). No required story, reputation, or morality meter. Player actions set the tone.
+Sandbox pixel game (fictionalized Transnistria). No required story, reputation, or morality meter. Player actions set the tone. LAN co-op (listen-server, 2–4 players) is a first-class goal; solo is host with zero remote peers.
 
 ## Stack
 

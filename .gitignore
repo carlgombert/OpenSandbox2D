@@ -1,0 +1,8 @@
+bin/
+obj/
+*.user
+.vs/
+screenshots/*.png
+logs/*.log
+src/FreeTown/Content/bin/
+src/FreeTown/Content/obj/

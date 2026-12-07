@@ -4,7 +4,7 @@
 
 ## 1. One-line pitch
 
-A top-down pixel-art sandbox set in a fictionalized Pridnestrovian Moldavian Republic, where you can decorate a home, gamble in a casino, ride the town train, talk to dozens of Russian-speaking locals, and shoot anyone you like. The game has no fixed tone: it is absurd in whatever way you choose to play it.
+A top-down pixel-art sandbox set in a fictionalized Pridnestrovian Moldavian Republic, where you can decorate a home, gamble in a casino, ride the town train, talk to dozens of Russian-speaking locals, and shoot anyone you like — alone or with friends on the same LAN. The game has no fixed tone: it is absurd in whatever way you choose to play it.
 
 ## 2. Design pillars
 
@@ -13,6 +13,7 @@ A top-down pixel-art sandbox set in a fictionalized Pridnestrovian Moldavian Rep
 3. **Everything is a place you can walk into.** Every building is enterable and every character is talkable.
 4. **Small, dense, readable.** One compact town with lots of detail beats a huge empty map.
 5. **Bilingual by design.** Russian first, English below, everywhere.
+6. **LAN multiplayer.** Drop-in co-op on the local network. Same toys, shared town, no online account or matchmaking.
 
 ## 3. Tone: deliberately undefined
 
@@ -119,6 +120,22 @@ A local train line that **moves the player between areas within the town**.
 - One currency, a handful of shops, wages from jobs, prices that respond to your reputation.
 - Money is spent on furniture, weapons, ammo, train tickets, gambling, and bribes.
 
+### 7.8 LAN multiplayer
+
+Local-network co-op so friends can share the same absurd afternoon. Internet play and accounts are out of scope.
+
+- **Model:** listen-server. One player hosts; others join from the LAN browser. Solo play is the same code path with zero remote peers.
+- **Players:** 2 to 4 on one session.
+- **Discovery:** UDP broadcast on the LAN; host advertises a short session name and player count. Join by picking a session (manual IP as fallback).
+- **Authority:** the host owns simulation (world time, NPC state, combat hits, shop stock, casino outcomes). Clients send inputs and UI intents; they render from host snapshots and events.
+- **Shared world:** one town instance. Players see each other, can shoot each other and NPCs, ride the train together, and visit the same interiors.
+- **Per-player state:** inventory, wallet, and apartment decor stay per player unless a later design says otherwise.
+- **Dialogue:** one player at a time per NPC conversation; others see a simple "busy" state.
+- **Disconnects:** host leaving ends the session; clients can drop without wiping the host world.
+- **Transport:** `System.Net.Sockets` first (UDP discovery + reliable game channel). No new networking NuGet unless asked.
+
+Build single-player systems so they stay host-authoritative from early milestones; wire real netcode in the dedicated LAN milestone.
+
 ## 8. World layout (draft)
 
 A single connected town of roughly five districts, linked by walking paths and the train line.
@@ -161,6 +178,7 @@ The game is **code-only C# on MonoGame**, built with Cursor so the AI agent can 
 | Data | JSON via System.Text.Json | Dialogue, items, NPCs, shops; hot-reloadable |
 | Audio | MonoGame SoundEffect and Song, generated WAVs | Code-made effects; music from a library |
 | Sprites | Code-drawn first, then replaceable PNGs | Art never blocks gameplay |
+| Networking | System.Net.Sockets (LAN discovery + session) | No account service; keep deps thin for the agent |
 | Editor and agent | Cursor, optionally Antigravity | AI-driven coding workflow |
 | Version control | Git, one commit per working step | Easy rollback when the agent goes wrong |
 
@@ -173,6 +191,8 @@ Three layers keep the code easy for an agent to change: scenes handle screens, s
 &#91;embedded content: architecture · 3 layers around a scene manager\]
 
 Scenes never reference each other. They go through the SceneManager and the EventBus, and they read rules from the systems layer, which has no MonoGame types and can be unit tested.
+
+Gameplay simulation must not assume a single local player forever: input comes from a player id, and world mutations go through host-owned systems so LAN can attach later without a rewrite.
 
 ## 13. Project structure
 
@@ -187,7 +207,7 @@ FreeTown/
     Game1.cs                # thin: owns SceneManager, render target, input
     Core/                   # SceneManager, Input, Camera, Time, Rng, EventBus
     Scenes/                 # TitleScene, WorldScene, InteriorScene, DialogueScene,
-                            # CasinoScene, PlacementScene, TrainScene
+                            # CasinoScene, PlacementScene, TrainScene, LobbyScene
     World/                  # TileMap, Collision, Door, Interactable, DayNight
     Entities/               # Entity, Player, Npc, Projectile, Pickup
     Combat/                 # Weapon, Health, Damage, NpcPanic
@@ -196,6 +216,7 @@ FreeTown/
     Housing/                # FurnitureCatalog, PlacementGrid, HomeState
     Transit/                # TrainLine, Station, Ticket
     Economy/                # Wallet, Shop, Prices
+    Net/                    # LanDiscovery, Session, NetMessages, Replication, PlayerSlot
     Ui/                     # Panel, Button, Text, Portrait, Hud
     Rendering/              # SpriteFactory, Palette, PixelRenderer
     Debug/                  # Overlay, Console, ScreenshotHotkey
@@ -208,14 +229,15 @@ FreeTown/
     portraits/              # character face PNGs
     audio/                  # sfx and music
     fonts/                  # TTF with Cyrillic support
-  tests/FreeTown.Tests/     # casino math, dialogue conditions, save/load
+  tests/FreeTown.Tests/     # casino math, dialogue conditions, save/load, net message round-trip
 ```
 
 The rules behind the layout:
 
 - `Game1` stays tiny. All behavior lives in scenes and systems.
 - Scenes never reference each other directly. They talk through the `SceneManager` and a small `EventBus`.
-- Game rules (casino payouts, dialogue conditions, wallet math) are plain C# classes with no MonoGame types, so they can be unit tested.
+- Game rules (casino payouts, dialogue conditions, wallet math, net message serialize/deserialize) are plain C# classes with no MonoGame types, so they can be unit tested.
+- Net code stays in `Net/`. Simulation systems take a player id; they do not read raw keyboard state.
 
 ## 14. Data formats
 
@@ -346,7 +368,7 @@ Put this at the repository root and adjust as the project grows.
 
 ## Project
 2D top-down pixel game in C# on MonoGame (DesktopGL), Stardew-style perspective.
-Sandbox: no story, no reputation system. See docs/concept.md for the design.
+Sandbox: no story, no reputation system. LAN co-op (listen-server, 2–4). See docs/concept.md.
 
 ## Commands
 - Build: dotnet build
@@ -355,8 +377,9 @@ Sandbox: no story, no reputation system. See docs/concept.md for the design.
 
 ## Architecture rules
 - Game1.cs stays thin. Behavior lives in Scenes/ and the system folders.
-- Game rules (casino, dialogue conditions, wallet) are pure C# with no MonoGame types, and have unit tests.
+- Game rules (casino, dialogue conditions, wallet, net messages) are pure C# with no MonoGame types, and have unit tests.
 - Scenes communicate through SceneManager and EventBus, never by direct reference.
+- Simulation is host-authoritative and keyed by player id; Net/ owns sockets.
 - Content lives in content/ as JSON, PNG, TMX. Do not hardcode dialogue or item data.
 - Every player-facing string has ru and en. Never leave one blank.
 - Sprites are requested by name via SpriteFactory. Do not load textures directly.
@@ -392,8 +415,9 @@ This is a big game. Build it in playable layers:
 | 4 | Decorate | Furniture catalog, shop purchase, grid placement mode, rotate, remove, save and load | Furnish the apartment, quit, reload, and see the same layout |
 | 5 | Gamble | Blackjack, then roulette and slots, wallet and chips | Payout tests pass; each game is playable end to end with real money |
 | 6 | Ride | Train line, stations, tickets, ride scene | Buy a ticket and travel between 3 or more stations |
-| 7 | Fill the town | All districts, cast tiers, NPC schedules, shops, jobs | 5 districts explorable; 10 key characters and 20 regulars |
-| 8 | Polish | Sound, real art, title screen, settings, saving, Russian proofreading | A build a friend can play from start to finish |
+| 7 | LAN | Discovery, host/join lobby, input sync, remote players, host authority | Two machines on one LAN: host and join, walk and shoot in the same town |
+| 8 | Fill the town | All districts, cast tiers, NPC schedules, shops, jobs | 5 districts explorable; 10 key characters and 20 regulars |
+| 9 | Polish | Sound, real art, title screen, settings, saving, Russian proofreading | A build a friend can play from start to finish, including LAN |
 
 Each milestone should be playable and fun on its own before moving on.
 
@@ -406,6 +430,7 @@ Each milestone should be playable and fun on its own before moving on.
 - **Russian accuracy.** Mitigation: native-speaker proofreading before release.
 - **Art consistency.** Mitigation: fixed palette, shared tile sizes, one SpriteFactory.
 - **Sensitive content.** Real-world setting plus violence. Mitigation: fictionalized town and invented characters.
+- **LAN netcode complexity.** Desync and authority bugs. Mitigation: host-authoritative sim from day one; message round-trip unit tests; dedicated milestone 7 after core toys work.
 
 ## 20. Open questions
 
@@ -415,6 +440,8 @@ Each milestone should be playable and fun on its own before moving on.
 4. Can the player own property beyond the starting apartment?
 5. Will the final art be bought, commissioned, drawn by you, or AI-assisted?
 6. Is the game saved by slot, or one autosave?
+7. In LAN, can clients join mid-session, or only from the lobby?
+8. Do players share casino table seats and train cars freely, or need soft locks?
 
 ## 21. Next steps
 

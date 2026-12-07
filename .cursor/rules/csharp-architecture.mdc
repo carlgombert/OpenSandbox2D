@@ -9,6 +9,8 @@ alwaysApply: false
 - Keep `Game1.cs` thin: owns `SceneManager`, render target, input wiring.
 - Put behavior in `Scenes/` and system folders (`Dialogue/`, `Combat/`, `Casino/`, etc.).
 - Scenes never reference each other. Use `SceneManager` and `EventBus` only.
-- Game rules (payouts, dialogue conditions, wallet math) are plain C# with **no MonoGame types**, and get unit tests under `tests/`.
+- Game rules (payouts, dialogue conditions, wallet math, net serialize) are plain C# with **no MonoGame types**, and get unit tests under `tests/`.
+- Simulation takes a player id. Do not read keyboard/mouse inside world systems; keep LAN and solo on one input path.
+- Put sockets and session code in `Net/`, not inside scenes.
 - Small files, one responsibility. Prefer composition over deep inheritance.
 - Use delta time for movement and timers.

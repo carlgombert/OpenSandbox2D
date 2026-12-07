@@ -3,7 +3,7 @@
 ## Project
 
 2D top-down pixel game in C# on MonoGame (DesktopGL), Stardew-style perspective.
-Sandbox: no story, no reputation system.
+Sandbox: no story, no reputation system. Supports LAN co-op (listen-server, 2–4 players).
 
 - Design: [docs/concept.md](docs/concept.md)
 - Milestones and git policy: [docs/milestones.md](docs/milestones.md)
@@ -14,13 +14,15 @@ Sandbox: no story, no reputation system.
 - Run: `dotnet run --project src/FreeTown`
 - Test: `dotnet test`
 
-(These apply once the MonoGame project exists. Until then, only change docs/rules/skills unless the user asks for milestone 0.)
+Prefer the .NET 8 SDK (`~/.dotnet/dotnet` if that is on your PATH). Project targets `net8.0`.
 
 ## Architecture rules
 
 - `Game1.cs` stays thin. Behavior lives in `Scenes/` and the system folders.
-- Game rules (casino, dialogue conditions, wallet) are pure C# with no MonoGame types, and have unit tests.
+- Game rules (casino, dialogue conditions, wallet, net messages) are pure C# with no MonoGame types, and have unit tests.
 - Scenes communicate through `SceneManager` and `EventBus`, never by direct reference.
+- Simulation is host-authoritative and keyed by player id. Systems must not read raw keyboard/mouse; input is routed per player so solo and LAN share one path.
+- Networking lives in `Net/` (`System.Net.Sockets` unless a package is approved). No online accounts or internet matchmaking.
 - Content lives in `content/` as JSON, PNG, TMX. Do not hardcode dialogue or item data.
 - Every player-facing string has `ru` and `en`. Never leave one blank.
 - Sprites are requested by name via `SpriteFactory`. Do not load textures directly.
