@@ -1,0 +1,14 @@
+---
+description: C# architecture for Free Town scenes and systems
+globs: "**/*.cs"
+alwaysApply: false
+---
+
+# C# architecture
+
+- Keep `Game1.cs` thin: owns `SceneManager`, render target, input wiring.
+- Put behavior in `Scenes/` and system folders (`Dialogue/`, `Combat/`, `Casino/`, etc.).
+- Scenes never reference each other. Use `SceneManager` and `EventBus` only.
+- Game rules (payouts, dialogue conditions, wallet math) are plain C# with **no MonoGame types**, and get unit tests under `tests/`.
+- Small files, one responsibility. Prefer composition over deep inheritance.
+- Use delta time for movement and timers.

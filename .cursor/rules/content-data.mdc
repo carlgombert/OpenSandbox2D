@@ -1,0 +1,14 @@
+---
+description: Bilingual JSON content and data ID rules
+globs: "content/**/*.json"
+alwaysApply: false
+---
+
+# Content data
+
+- Every player-facing string has both `ru` and `en`. Never leave one blank.
+- IDs are lowercase `snake_case` and never change once used.
+- Dialogue: one JSON file per character under `content/dialogue/`. Graph of nodes with optional `choices`, `requires`, `effects`, `next`.
+- Do not hardcode dialogue, items, NPCs, or shop stock in C#.
+- Missing translations must fail loudly in debug builds.
+- Validate loaders report file, ID, and problem on startup errors.

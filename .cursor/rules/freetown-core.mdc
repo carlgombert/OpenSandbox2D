@@ -1,0 +1,22 @@
+---
+description: Free Town core pillars, stack, and agent workflow
+alwaysApply: true
+---
+
+# Free Town core
+
+Sandbox pixel game (fictionalized Transnistria). No required story, reputation, or morality meter. Player actions set the tone.
+
+## Stack
+
+- C# / .NET 8+, MonoGame DesktopGL
+- Content in JSON (ru + en), maps in Tiled TMX
+- Docs: `docs/concept.md`, `docs/milestones.md`, `AGENTS.md`
+
+## Working rules
+
+- One feature slice per change. Match the current milestone in `docs/milestones.md`.
+- Plan and list files before coding. Build after every change.
+- No unrelated refactors. No new NuGet packages without asking.
+- Commit only when the user asks, after a green playtest. Prefix messages with `mN:` (see `docs/milestones.md`).
+- Prefer revert to last green commit over patching a broken agent run.

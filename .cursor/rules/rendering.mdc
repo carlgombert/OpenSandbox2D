@@ -1,0 +1,13 @@
+---
+description: Pixel rendering, palette, and SpriteFactory rules
+globs: "**/Rendering/**/*.cs"
+alwaysApply: false
+---
+
+# Rendering
+
+- Draw the world to a fixed render target (e.g. 480x270), scale with `SamplerState.PointClamp`.
+- Prefer integer scaling so pixels stay uniform.
+- Use only colors from `Rendering/Palette.cs` (16–32 color shared palette).
+- Request sprites by name through `SpriteFactory` (code-drawn placeholder until PNG exists). Do not load textures ad hoc.
+- Fonts must include Cyrillic; use FontStashSharp with an approved TTF.
