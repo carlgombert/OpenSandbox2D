@@ -18,7 +18,6 @@ public class Game1 : Game
     private RenderTarget2D _sceneTarget = null!;
 
     private readonly SceneManager _scenes = new();
-    private readonly EventBus _events = new();
     private readonly Input _input = new();
     private readonly TimeScale _timeScale = new();
 
@@ -28,6 +27,7 @@ public class Game1 : Game
     private DebugConsole _console = null!;
     private ScreenshotService _screenshots = null!;
     private GameLog _log = null!;
+    private string _repoRoot = "";
 
     public Game1()
     {
@@ -57,9 +57,9 @@ public class Game1 : Game
             SurfaceFormat.Color,
             DepthFormat.None);
 
-        var root = FindRepoRoot();
-        var logPath = Path.Combine(root, "logs", "game.log");
-        var shotDir = Path.Combine(root, "screenshots");
+        _repoRoot = FindRepoRoot();
+        var logPath = Path.Combine(_repoRoot, "logs", "game.log");
+        var shotDir = Path.Combine(_repoRoot, "screenshots");
         _log = new GameLog(logPath);
         _log.Info("Game starting");
 
@@ -69,7 +69,8 @@ public class Game1 : Game
         _console = new DebugConsole(_font, _sprites.WhitePixel, _log, _timeScale);
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
-        _scenes.ChangeScene(new TitleScene(_sprites, _font));
+        var mapPath = Path.Combine(_repoRoot, "content", "maps", "town_center.json");
+        _scenes.ChangeScene(new TitleScene(_sprites, _font, _scenes, mapPath, msg => _log.Info(msg)));
         _log.Info("Scene -> Title");
     }
 
@@ -95,11 +96,16 @@ public class Game1 : Game
         _console.Update(_input);
         _overlay.Update(gameTime);
 
+        var intent = _console.IsOpen
+            ? PlayerIntent.None(0)
+            : PlayerInput.FromKeyboard(_input, playerId: 0);
+        var frame = new FrameInput(intent);
+
         var scaled = new GameTime(
             gameTime.TotalGameTime,
             TimeSpan.FromSeconds(_timeScale.ScaleDelta((float)gameTime.ElapsedGameTime.TotalSeconds)));
 
-        _scenes.Update(scaled);
+        _scenes.Update(scaled, in frame);
         base.Update(gameTime);
     }
 
@@ -113,7 +119,9 @@ public class Game1 : Game
             blendState: BlendState.AlphaBlend);
 
         _scenes.Draw(_spriteBatch);
-        _overlay.Draw(_spriteBatch, VirtualWidth, VirtualHeight, playerTile: null);
+
+        Point? tile = _scenes.Current is WorldScene world ? world.PlayerTile : null;
+        _overlay.Draw(_spriteBatch, VirtualWidth, VirtualHeight, tile);
         _console.Draw(_spriteBatch, VirtualWidth, VirtualHeight);
 
         _spriteBatch.End();

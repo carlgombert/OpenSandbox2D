@@ -8,6 +8,6 @@ public interface IScene
     string Name { get; }
     void Enter();
     void Exit();
-    void Update(GameTime gameTime);
+    void Update(GameTime gameTime, in FrameInput input);
     void Draw(SpriteBatch spriteBatch);
 }

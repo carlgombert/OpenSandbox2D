@@ -15,7 +15,7 @@ public sealed class SceneManager
         _pending = next;
     }
 
-    public void Update(GameTime gameTime)
+    public void Update(GameTime gameTime, in FrameInput input)
     {
         if (_pending is not null)
         {
@@ -25,7 +25,7 @@ public sealed class SceneManager
             _current.Enter();
         }
 
-        _current?.Update(gameTime);
+        _current?.Update(gameTime, in input);
     }
 
     public void Draw(SpriteBatch spriteBatch)
