@@ -8,6 +8,7 @@ using FreeTown.Economy;
 using FreeTown.Entities;
 using FreeTown.Rendering;
 using FreeTown.Scenes;
+using FreeTown.Travel;
 using FreeTown.Ui;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
@@ -72,6 +73,7 @@ public class Game1 : Game
     private ShopCatalog _shops = null!;
     private CasinoConfig _casino = null!;
     private ItemCatalog _items = null!;
+    private StationCatalog _stations = null!;
     private string _repoRoot = "";
     private string _mapsDir = "";
     private string _dialogueDir = "";
@@ -196,6 +198,7 @@ public class Game1 : Game
         _shops = ShopCatalog.LoadFromFile(Path.Combine(_dataDir, "shops.json"));
         _casino = CasinoConfig.LoadFromFile(Path.Combine(_dataDir, "casino.json"));
         _items = ItemCatalog.LoadFromFile(Path.Combine(_dataDir, "items.json"));
+        _stations = StationCatalog.LoadFromFile(Path.Combine(_dataDir, "stations.json"));
         _gameHud = new GameHud(_gameFont, _sprites.WhitePixel, _items);
         if (!_weapons.ContainsKey("pistol") || !_weapons.ContainsKey("shotgun") || !_weapons.ContainsKey("rifle"))
             throw new InvalidDataException("weapons.json must define pistol, shotgun, and rifle.");
@@ -213,6 +216,7 @@ public class Game1 : Game
 
         _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
         _events.Subscribe<StartDialogueRequest>(OnStartDialogue);
+        _events.Subscribe<StartRideRequest>(OnStartRide);
 
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
         {
@@ -638,6 +642,7 @@ public class Game1 : Game
     protected override void UnloadContent()
     {
         _events.Unsubscribe<MapChangeRequest>(OnMapChangeRequest);
+        _events.Unsubscribe<StartRideRequest>(OnStartRide);
         _events.Unsubscribe<StartDialogueRequest>(OnStartDialogue);
         Window.TextInput -= OnTextInput;
         _gameFont.Dispose();
@@ -693,6 +698,15 @@ public class Game1 : Game
         }
     }
 
+    private void OnStartRide(StartRideRequest request)
+    {
+        if (_dialogue.IsActive)
+            return;
+
+        _scenes.ChangeScene(new RideScene(_sprites, _pixelFont, _events, in request));
+        _log.Info($"Scene -> Ride {request.FromStationId} -> {request.ToStationId}");
+    }
+
     private WorldScene CreateWorldScene(TileMap map, int? spawnX = null, int? spawnY = null) =>
         new(
             _sprites,
@@ -711,6 +725,7 @@ public class Game1 : Game
             _furniture,
             _shops,
             _casino,
+            _stations,
             _savesDir,
             spawnX,
             spawnY);

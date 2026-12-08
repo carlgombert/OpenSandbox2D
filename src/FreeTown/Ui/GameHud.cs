@@ -81,6 +81,7 @@ public sealed class GameHud
         {
             HudPrompt.Talk => "ГОВОРИТЬ / TALK",
             HudPrompt.Enter => "ВОЙТИ / ENTER",
+            HudPrompt.Train => "ПОЕЗД / TRAIN",
             _ => null
         };
         if (label is null)
@@ -189,6 +190,7 @@ public sealed class GameHud
         var height = state.Mode switch
         {
             HudMode.Shop => Math.Clamp(140 * scale, 180, screenBounds.Height / 2),
+            HudMode.Ticket => Math.Clamp(140 * scale, 180, screenBounds.Height / 2),
             HudMode.Blackjack => Math.Clamp(110 * scale, 150, screenBounds.Height / 3),
             _ => Math.Clamp(90 * scale, 120, screenBounds.Height / 4)
         };
@@ -271,6 +273,37 @@ public sealed class GameHud
                 _font.Draw(spriteBatch, state.SlotsReelsLine ?? "", new Vector2(x, y), Palette.Pink, bodySize);
                 y += bodySize + 8;
                 _font.Draw(spriteBatch, state.SlotsStatus ?? "", new Vector2(x, y), Palette.Fog, smallSize);
+                break;
+
+            case HudMode.Ticket:
+                _font.Draw(
+                    spriteBatch,
+                    $"Билет / Ticket  {state.TicketFromRu} / {state.TicketFromEn}   $ {state.Wallet}",
+                    new Vector2(x, y),
+                    Palette.Gold,
+                    titleSize);
+                y += titleSize + 8;
+                _font.Draw(spriteBatch, $"Цена / Price  ${state.TicketPrice}", new Vector2(x, y), Palette.Paper, bodySize);
+                y += bodySize + 6;
+                foreach (var line in state.TicketLines)
+                {
+                    var text = $"{line.Index}  {line.NameRu} / {line.NameEn}";
+                    _font.Draw(
+                        spriteBatch,
+                        text,
+                        new Vector2(x, y),
+                        line.Selected ? Palette.Pink : Palette.Paper,
+                        bodySize);
+                    y += bodySize + 4;
+                }
+
+                y = panel.Bottom - pad - smallSize;
+                _font.Draw(
+                    spriteBatch,
+                    "1-9 выбор · Space купить и сесть · X закрыть",
+                    new Vector2(x, y),
+                    Palette.Fog,
+                    smallSize);
                 break;
         }
     }

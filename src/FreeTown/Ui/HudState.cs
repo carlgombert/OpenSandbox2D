@@ -10,14 +10,16 @@ public enum HudMode
     Shop,
     Blackjack,
     Roulette,
-    Slots
+    Slots,
+    Ticket
 }
 
 public enum HudPrompt
 {
     None,
     Talk,
-    Enter
+    Enter,
+    Train
 }
 
 public sealed class HudShopLine
@@ -62,6 +64,11 @@ public sealed class HudState
     public string? SlotsReelsLine { get; init; }
     public string? SlotsStatus { get; init; }
     public SlotPhase SlotsPhase { get; init; }
+
+    public string? TicketFromRu { get; init; }
+    public string? TicketFromEn { get; init; }
+    public int TicketPrice { get; init; }
+    public IReadOnlyList<HudShopLine> TicketLines { get; init; } = Array.Empty<HudShopLine>();
 
     public IReadOnlyList<(string Id, int Count)> InventoryEntries { get; init; } =
         Array.Empty<(string, int)>();

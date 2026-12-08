@@ -1,0 +1,33 @@
+{
+  "ticketPrice": 15,
+  "rideSeconds": 2.5,
+  "stations": [
+    {
+      "id": "central",
+      "name": { "ru": "Центральная", "en": "Central" },
+      "map": "town_center",
+      "tileX": 22,
+      "tileY": 18,
+      "spawnX": 22,
+      "spawnY": 19
+    },
+    {
+      "id": "market",
+      "name": { "ru": "Рынок", "en": "Market" },
+      "map": "town_center",
+      "tileX": 12,
+      "tileY": 11,
+      "spawnX": 12,
+      "spawnY": 12
+    },
+    {
+      "id": "riverside",
+      "name": { "ru": "Набережная", "en": "Riverside" },
+      "map": "town_center",
+      "tileX": 14,
+      "tileY": 28,
+      "spawnX": 14,
+      "spawnY": 29
+    }
+  ]
+}

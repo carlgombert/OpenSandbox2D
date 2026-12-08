@@ -5,6 +5,7 @@ using FreeTown.Decor;
 using FreeTown.Economy;
 using FreeTown.Entities;
 using FreeTown.Rendering;
+using FreeTown.Travel;
 using FreeTown.Ui;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
@@ -41,6 +42,7 @@ public sealed class WorldScene : IScene
     private readonly BlackjackTable? _blackjack;
     private readonly RouletteTable? _roulette;
     private readonly SlotMachine? _slots;
+    private readonly StationCatalog? _stations;
     private readonly DecorLayout? _decor;
     private readonly string? _decorSavePath;
     private readonly bool[]? _baseCollision;
@@ -58,10 +60,14 @@ public sealed class WorldScene : IScene
     private bool _blackjackMode;
     private bool _rouletteMode;
     private bool _slotsMode;
+    private bool _ticketMode;
     private int _catalogIndex;
     private int _ghostRotation;
     private int _betStepIndex;
     private int _rouletteBetKindIndex;
+    private int _ticketDestIndex;
+    private StationDef? _nearbyStation;
+    private StationDef? _ticketFrom;
 
     public string Name => $"World:{_map.Id}";
     public Player Player => _player;
@@ -89,6 +95,7 @@ public sealed class WorldScene : IScene
         FurnitureCatalog? furniture = null,
         ShopCatalog? shops = null,
         CasinoConfig? casino = null,
+        StationCatalog? stations = null,
         string? savesDir = null,
         int? spawnTileX = null,
         int? spawnTileY = null)
@@ -107,6 +114,7 @@ public sealed class WorldScene : IScene
         _fx = fx;
         _furniture = furniture;
         _casino = casino;
+        _stations = stations;
         _isInterior = map.Id.StartsWith("interior", StringComparison.OrdinalIgnoreCase);
         _weapon = weapons["pistol"];
 
@@ -251,6 +259,16 @@ public sealed class WorldScene : IScene
             _shopMode = false;
         }
 
+        if (_ticketMode && _stations is not null && _ticketFrom is not null)
+        {
+            UpdateTicket(input.LocalPlayer);
+            _player.Update(_map, input.LocalPlayer, dt);
+            FollowCamera();
+            _onDoor = false;
+            _nearbyNpc = null;
+            return;
+        }
+
         if (_slotsMode && _slots is not null)
         {
             UpdateSlots(input.LocalPlayer);
@@ -318,6 +336,7 @@ public sealed class WorldScene : IScene
         var tile = PlayerTile;
         _onDoor = _map.TryGetInteractDoor(tile.X, tile.Y, out var door);
         _nearbyNpc = _npcs.FirstOrDefault(n => n.IsAdjacentTo(tile.X, tile.Y, _map.TileSize));
+        _nearbyStation = _stations?.FindAdjacent(_map.Id, tile.X, tile.Y);
 
         if (!input.LocalPlayer.Confirm)
             return;
@@ -334,7 +353,22 @@ public sealed class WorldScene : IScene
         }
 
         if (_onDoor)
+        {
             _events.Publish(new MapChangeRequest(door.Target, door.SpawnX, door.SpawnY));
+            return;
+        }
+
+        if (_nearbyStation is not null)
+        {
+            _ticketFrom = _nearbyStation;
+            _ticketDestIndex = 0;
+            _ticketMode = true;
+            _slotsMode = false;
+            _rouletteMode = false;
+            _blackjackMode = false;
+            _shopMode = false;
+            _decorateMode = false;
+        }
     }
 
     public void Draw(SpriteBatch spriteBatch)
@@ -368,6 +402,8 @@ public sealed class WorldScene : IScene
                 DrawDecal(spriteBatch, tx, ty, ts);
             }
         }
+
+        DrawStationMarkers(spriteBatch, pixel, ts);
 
         // Shadow pass — under Y-sorted actors/props.
         if (_fx.Shadows)
@@ -476,7 +512,9 @@ public sealed class WorldScene : IScene
             return new HudState { Visible = false };
 
         var mode = HudMode.None;
-        if (_slotsMode && _slots is not null)
+        if (_ticketMode && _ticketFrom is not null)
+            mode = HudMode.Ticket;
+        else if (_slotsMode && _slots is not null)
             mode = HudMode.Slots;
         else if (_rouletteMode && _roulette is not null)
             mode = HudMode.Roulette;
@@ -512,6 +550,8 @@ public sealed class WorldScene : IScene
                 prompt = HudPrompt.Talk;
             else if (_onDoor)
                 prompt = HudPrompt.Enter;
+            else if (_nearbyStation is not null)
+                prompt = HudPrompt.Train;
         }
 
         var state = new HudState
@@ -680,6 +720,39 @@ public sealed class WorldScene : IScene
                 SlotsReelsLine = reels,
                 SlotsStatus = status,
                 SlotsPhase = _slots.Phase,
+                InventoryEntries = state.InventoryEntries
+            };
+        }
+
+        if (mode == HudMode.Ticket && _stations is not null && _ticketFrom is not null)
+        {
+            var dests = _stations.DestinationsFrom(_ticketFrom.Id);
+            var lines = new List<HudShopLine>();
+            for (var i = 0; i < dests.Count; i++)
+            {
+                lines.Add(new HudShopLine
+                {
+                    Index = i + 1,
+                    NameRu = dests[i].NameRu,
+                    NameEn = dests[i].NameEn,
+                    Price = _stations.TicketPrice,
+                    Owned = 0,
+                    Selected = i == Math.Clamp(_ticketDestIndex, 0, Math.Max(0, dests.Count - 1))
+                });
+            }
+
+            return new HudState
+            {
+                Visible = true,
+                HpCurrent = state.HpCurrent,
+                HpMax = state.HpMax,
+                Wallet = state.Wallet,
+                EquippedWeaponId = state.EquippedWeaponId,
+                Mode = mode,
+                TicketFromRu = _ticketFrom.NameRu,
+                TicketFromEn = _ticketFrom.NameEn,
+                TicketPrice = _stations.TicketPrice,
+                TicketLines = lines,
                 InventoryEntries = state.InventoryEntries
             };
         }
@@ -1062,6 +1135,74 @@ public sealed class WorldScene : IScene
             return;
 
         ShopPurchase.TryBuy(_shop, _furniture, _wallet, _inventory, item.Id);
+    }
+
+    private void DrawStationMarkers(SpriteBatch spriteBatch, Texture2D pixel, int ts)
+    {
+        if (_stations is null)
+            return;
+
+        foreach (var station in _stations.Stations)
+        {
+            if (!string.Equals(station.MapId, _map.Id, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (!_map.InBounds(station.TileX, station.TileY))
+                continue;
+
+            var dx = PixelSnap.ToScreen(station.TileX * ts, _camera.X);
+            var dy = PixelSnap.ToScreen(station.TileY * ts, _camera.Y);
+            var color = ReferenceEquals(station, _nearbyStation) ||
+                        (_ticketFrom is not null &&
+                         string.Equals(station.Id, _ticketFrom.Id, StringComparison.OrdinalIgnoreCase))
+                ? Palette.Gold
+                : Palette.Fog;
+            spriteBatch.Draw(pixel, new Rectangle(dx, dy, ts, 2), color);
+            spriteBatch.Draw(pixel, new Rectangle(dx, dy + ts - 2, ts, 2), color);
+            spriteBatch.Draw(pixel, new Rectangle(dx, dy, 2, ts), color);
+            spriteBatch.Draw(pixel, new Rectangle(dx + ts - 2, dy, 2, ts), color);
+        }
+    }
+
+    private void UpdateTicket(in PlayerIntent intent)
+    {
+        if (_stations is null || _ticketFrom is null)
+            return;
+
+        if (intent.DecorRemove)
+        {
+            _ticketMode = false;
+            _ticketFrom = null;
+            return;
+        }
+
+        var dests = _stations.DestinationsFrom(_ticketFrom.Id);
+        if (dests.Count == 0)
+            return;
+
+        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= dests.Count)
+            _ticketDestIndex = intent.WeaponSlot - 1;
+
+        if (!intent.Confirm)
+            return;
+
+        var dest = dests[Math.Clamp(_ticketDestIndex, 0, dests.Count - 1)];
+        if (!TicketPurchase.TryBuy(_stations, _wallet, _ticketFrom.Id, dest.Id, out _))
+            return;
+
+        var from = _ticketFrom;
+        _ticketMode = false;
+        _ticketFrom = null;
+        _events.Publish(new StartRideRequest(
+            from.Id,
+            dest.Id,
+            dest.MapId,
+            dest.SpawnX,
+            dest.SpawnY,
+            from.NameRu,
+            from.NameEn,
+            dest.NameRu,
+            dest.NameEn,
+            _stations.RideSeconds));
     }
 
     private void UpdateSlots(in PlayerIntent intent)
