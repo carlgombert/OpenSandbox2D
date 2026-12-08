@@ -1,0 +1,23 @@
+{
+  "id": "casino_chip_5",
+  "width": 12,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "a": "crimson",
+    "b": "ivory",
+    "c": "signalred",
+    "d": "wine",
+    "e": "linen"
+  },
+  "pixels": [
+    "...aaabbb...",
+    ".bbaaaaabaa.",
+    "bbaaccccaaaa",
+    "aaaaccccaabb",
+    "aaabaaaaabba",
+    "dabbbbaaaaad",
+    ".deaaaabadd.",
+    "...dddded..."
+  ]
+}

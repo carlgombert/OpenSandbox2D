@@ -19,6 +19,8 @@ public sealed class HarnessArgs
     public float? Hour { get; init; }
     public float? Daylight { get; init; }
     public int Scale { get; init; } = 1;
+    /// <summary>Open a casino table before the shot: "blackjack|roulette[:bet|play|spin|result]".</summary>
+    public string? Casino { get; init; }
     public IReadOnlyDictionary<string, bool> FxOverrides { get; init; } =
         new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
@@ -51,6 +53,7 @@ public sealed class HarnessArgs
             float? hour = null;
             float? daylight = null;
             var scale = 1;
+            string? casino = null;
             var fx = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
             while (i + 1 < args.Length && args[i + 1].StartsWith("--", StringComparison.Ordinal))
@@ -84,6 +87,16 @@ public sealed class HarnessArgs
                         return false;
                     }
                 }
+                else if (flag == "--casino")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--casino requires blackjack|roulette[:step].";
+                        return false;
+                    }
+
+                    casino = args[++i];
+                }
                 else if (flag == "--fx")
                 {
                     if (i + 1 >= args.Length)
@@ -112,6 +125,7 @@ public sealed class HarnessArgs
                 Hour = hour,
                 Daylight = daylight,
                 Scale = scale,
+                Casino = casino,
                 FxOverrides = fx
             };
             return true;
@@ -163,7 +177,7 @@ public sealed class HarnessArgs
     public const string HelpText =
         """
         Free Town harness:
-          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...]
+          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette[:step]]
           --contact-sheet <outPath.png>
           --check-pixel-snap [outPath.png]
         """;

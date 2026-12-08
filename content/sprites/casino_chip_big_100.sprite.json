@@ -1,0 +1,36 @@
+{
+  "id": "casino_chip_big_100",
+  "width": 20,
+  "height": 20,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "gold",
+    "c": "slate",
+    "d": "graphite",
+    "e": "soot",
+    "f": "golddark"
+  },
+  "pixels": [
+    "........aaaa........",
+    ".....aabbbccdaa.....",
+    "....acbbbbcdddba....",
+    "...accbbbeedddbba...",
+    "..accceeddddeebbba..",
+    ".acccedfdddfddebbba.",
+    ".abbedfddddddfdedda.",
+    ".bbbedddddddddfeddd.",
+    "abbbdfddddddddddddda",
+    "abbeddddddddddddedda",
+    "acceddddddddddddebba",
+    "acddddddddddddfdbbba",
+    ".dddefdddddddddebbb.",
+    ".addedfddddddfdebba.",
+    ".abbbeddfdddfdeddda.",
+    "..abbbeeddddeeddda..",
+    "...abbdddeebbbdda...",
+    "....abddddbbbbda....",
+    ".....aadddbbbaa.....",
+    "........aaaa........"
+  ]
+}

@@ -31,6 +31,21 @@ public sealed class SpriteFactory
         }
     }
 
+    /// <summary>
+    /// Named texture for procedural, palette-only art (felt, roulette wheel). Created once per name;
+    /// callers fill it with <see cref="Texture2D.SetData{T}(T[])"/>.
+    /// </summary>
+    public Texture2D GetCanvas(string name, int width, int height)
+    {
+        if (_cache.TryGetValue(name, out var tex) && tex.Width == width && tex.Height == height)
+            return tex;
+
+        tex?.Dispose();
+        tex = new Texture2D(_device, width, height);
+        _cache[name] = tex;
+        return tex;
+    }
+
     public bool HasDef(string name) =>
         _defs.ContainsKey(name) || _characters.ContainsKey(name);
 

@@ -1,0 +1,42 @@
+{
+  "id": "casino_shoe",
+  "width": 26,
+  "height": 20,
+  "chars": {
+    ".": "",
+    "a": "brassdark",
+    "b": "brass",
+    "c": "soot",
+    "d": "crimson",
+    "e": "wine",
+    "f": "oxblood",
+    "g": "graphite",
+    "h": "gunsmoke",
+    "i": "coal",
+    "j": "silver",
+    "k": "ivory",
+    "l": "bone"
+  },
+  "pixels": [
+    "..........................",
+    "..abbbbbbbbbbbbbbbbbbbba..",
+    ".cadeddeddeddeddeddeddeac.",
+    ".caeddeddeddeddeddeddedac.",
+    ".caddeddeddeddeddeddeddac.",
+    ".cadeddeddeddeddeddeddeac.",
+    ".caffffffffffffffffffffac.",
+    ".cbbbbbbbbbbbbbbbbbbbbbbc.",
+    ".cgggggggghhggghggggggggc.",
+    ".cggggggggghhggghgggggggc.",
+    ".cgggggggggghhggghggggggc.",
+    ".cggggggggggghhggghgggggc.",
+    ".cgggggggggggghhggghggggc.",
+    ".cggggggggggggghhggghgggc.",
+    ".cgggggggggggggghhggghggc.",
+    ".cggggiiiiiiiiiiiiiigghgc.",
+    ".cggggjkkkkkkkkkkkkjggggc.",
+    "..aaaajkkkkkkkkkkkkjaaaa..",
+    "..aaaa.llllllllllll.aaaa..",
+    "..cccccccccccccccccccccc.."
+  ]
+}

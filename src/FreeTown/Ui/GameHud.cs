@@ -51,6 +51,10 @@ public sealed class GameHud
         if (!state.Visible)
             return;
 
+        // Casino tables draw their own full-screen chrome.
+        if (state.Mode is HudMode.Blackjack or HudMode.Roulette)
+            return;
+
         var scale = Math.Max(1, screenBounds.Height / Game1.VirtualHeight);
         var pad = 8 * scale;
         var titleSize = 16f * Math.Max(1f, scale * 0.55f);
@@ -83,6 +87,7 @@ public sealed class GameHud
             HudPrompt.Enter => "ENTER",
             HudPrompt.Train => "TRAIN",
             HudPrompt.Read => "READ",
+            HudPrompt.Play => "PLAY",
             _ => null
         };
         if (label is null)
@@ -192,7 +197,6 @@ public sealed class GameHud
         {
             HudMode.Shop => Math.Clamp(140 * scale, 180, screenBounds.Height / 2),
             HudMode.Ticket => Math.Clamp(140 * scale, 180, screenBounds.Height / 2),
-            HudMode.Blackjack => Math.Clamp(110 * scale, 150, screenBounds.Height / 3),
             HudMode.Read => Math.Clamp(120 * scale, 160, screenBounds.Height / 2),
             _ => Math.Clamp(90 * scale, 120, screenBounds.Height / 4)
         };
@@ -249,24 +253,6 @@ public sealed class GameHud
                     new Vector2(x, y),
                     Palette.Fog,
                     smallSize);
-                break;
-
-            case HudMode.Blackjack:
-                _font.Draw(spriteBatch, $"Blackjack   $ {state.Wallet}", new Vector2(x, y), Palette.Gold, titleSize);
-                y += titleSize + 8;
-                _font.Draw(spriteBatch, state.BlackjackDealerLine ?? "", new Vector2(x, y), Palette.Paper, bodySize);
-                y += bodySize + 4;
-                _font.Draw(spriteBatch, state.BlackjackPlayerLine ?? "", new Vector2(x, y), Palette.Pink, bodySize);
-                y += bodySize + 8;
-                _font.Draw(spriteBatch, state.BlackjackStatus ?? "", new Vector2(x, y), Palette.Fog, smallSize);
-                break;
-
-            case HudMode.Roulette:
-                _font.Draw(spriteBatch, $"Roulette   $ {state.Wallet}", new Vector2(x, y), Palette.Gold, titleSize);
-                y += titleSize + 8;
-                _font.Draw(spriteBatch, state.RouletteResultLine ?? "", new Vector2(x, y), Palette.Paper, bodySize);
-                y += bodySize + 8;
-                _font.Draw(spriteBatch, state.RouletteStatus ?? "", new Vector2(x, y), Palette.Fog, smallSize);
                 break;
 
             case HudMode.Slots:

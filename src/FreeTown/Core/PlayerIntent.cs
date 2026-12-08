@@ -23,6 +23,21 @@ public readonly struct PlayerIntent
     public bool RouletteToggle { get; }
     /// <summary>Toggle slot machine (bar).</summary>
     public bool SlotsToggle { get; }
+    /// <summary>Edge-triggered menu navigation (-1, 0, 1); casino board cursor.</summary>
+    public int NavX { get; }
+    public int NavY { get; }
+    /// <summary>Mouse in virtual render-target pixels; valid when <see cref="PointerActive"/>.</summary>
+    public float PointerX { get; }
+    public float PointerY { get; }
+    public bool PointerActive { get; }
+    /// <summary>Left button pressed this frame (UI click).</summary>
+    public bool Click { get; }
+    /// <summary>Right button or Backspace pressed this frame (UI undo).</summary>
+    public bool Undo { get; }
+    /// <summary>Double down (blackjack).</summary>
+    public bool Double { get; }
+    /// <summary>Escape pressed: close the open table or menu.</summary>
+    public bool Cancel { get; }
 
     public PlayerIntent(
         int playerId,
@@ -40,7 +55,16 @@ public readonly struct PlayerIntent
         bool inventoryToggle = false,
         int inventoryScroll = 0,
         bool rouletteToggle = false,
-        bool slotsToggle = false)
+        bool slotsToggle = false,
+        int navX = 0,
+        int navY = 0,
+        float pointerX = 0f,
+        float pointerY = 0f,
+        bool pointerActive = false,
+        bool click = false,
+        bool undo = false,
+        bool doubleDown = false,
+        bool cancel = false)
     {
         PlayerId = playerId;
         MoveX = moveX;
@@ -58,6 +82,15 @@ public readonly struct PlayerIntent
         InventoryScroll = inventoryScroll;
         RouletteToggle = rouletteToggle;
         SlotsToggle = slotsToggle;
+        NavX = navX;
+        NavY = navY;
+        PointerX = pointerX;
+        PointerY = pointerY;
+        PointerActive = pointerActive;
+        Click = click;
+        Undo = undo;
+        Double = doubleDown;
+        Cancel = cancel;
     }
 
     public static PlayerIntent None(int playerId) => new(playerId, 0, 0, false);

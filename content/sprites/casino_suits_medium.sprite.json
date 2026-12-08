@@ -1,0 +1,21 @@
+{
+  "id": "casino_suits_medium",
+  "width": 28,
+  "height": 7,
+  "chars": {
+    ".": "",
+    "a": "raven",
+    "b": "crimson",
+    "c": "signalred",
+    "d": "slate"
+  },
+  "pixels": [
+    "...a....bb.bb....b.....aaa..",
+    "..aaa..bcbbbbb..bbb....daa..",
+    ".aaaaa.bbbbbbb.bbbbb.aa.a.aa",
+    "aadaaaabbbbbbbbbcbbbbaaaaaaa",
+    "aaaaaaa.bbbbb..bbbbb.aa.a.aa",
+    "aa.a.aa..bbb....bbb.....a...",
+    "..aaa.....b......b.....aaa.."
+  ]
+}

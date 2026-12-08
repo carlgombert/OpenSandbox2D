@@ -10,7 +10,10 @@ public static class PlayerInput
         float worldAimX,
         float worldAimY,
         bool allowFire,
-        int playerId = 0)
+        int playerId = 0,
+        float pointerX = 0f,
+        float pointerY = 0f,
+        bool pointerActive = false)
     {
         var mx = 0;
         var my = 0;
@@ -63,6 +66,23 @@ public static class PlayerInput
         var rouletteToggle = input.WasPressed(Keys.G);
         var slotsToggle = input.WasPressed(Keys.V);
 
+        var navX = 0;
+        if (input.WasPressed(Keys.Left) || input.WasPressed(Keys.A))
+            navX = -1;
+        else if (input.WasPressed(Keys.Right) || input.WasPressed(Keys.D))
+            navX = 1;
+        var navY = 0;
+        if (input.WasPressed(Keys.Up) || input.WasPressed(Keys.W))
+            navY = -1;
+        else if (input.WasPressed(Keys.Down) || input.WasPressed(Keys.S))
+            navY = 1;
+
+        var click = pointerActive && input.WasMousePressed(MouseButton.Left);
+        var undo = input.WasPressed(Keys.Back) ||
+                   (pointerActive && input.WasMousePressed(MouseButton.Right));
+        var doubleDown = input.WasPressed(Keys.D);
+        var cancel = input.WasPressed(Keys.Escape);
+
         return new PlayerIntent(
             playerId,
             mx,
@@ -79,6 +99,15 @@ public static class PlayerInput
             inventoryToggle,
             inventoryScroll,
             rouletteToggle,
-            slotsToggle);
+            slotsToggle,
+            navX,
+            navY,
+            pointerX,
+            pointerY,
+            pointerActive,
+            click,
+            undo,
+            doubleDown,
+            cancel);
     }
 }
