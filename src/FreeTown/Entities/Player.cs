@@ -1,3 +1,4 @@
+using FreeTown.Combat;
 using FreeTown.Core;
 using FreeTown.World;
 
@@ -12,16 +13,24 @@ public sealed class Player
     public int PlayerId { get; }
     public float X { get; private set; }
     public float Y { get; private set; }
+    public Health Health { get; }
 
-    public Player(int playerId, float x, float y)
+    public Player(int playerId, float x, float y, int maxHealth = 5)
     {
         PlayerId = playerId;
         X = x;
         Y = y;
+        Health = new Health(maxHealth);
     }
 
     public int TileX(int tileSize) => (int)((X + BodyWidth / 2f) / tileSize);
     public int TileY(int tileSize) => (int)((Y + BodyHeight / 2f) / tileSize);
+
+    public void SetPosition(float x, float y)
+    {
+        X = x;
+        Y = y;
+    }
 
     public void Update(TileMap map, in PlayerIntent intent, float dt)
     {

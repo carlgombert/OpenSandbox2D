@@ -6,7 +6,8 @@
     "x": 16,
     "y": 12,
     "dialogue": "nina_intro",
-    "color": "pink"
+    "color": "pink",
+    "panic": "flee"
   },
   {
     "id": "shopkeeper_ivan",
@@ -15,7 +16,8 @@
     "x": 5,
     "y": 4,
     "dialogue": "ivan_shop",
-    "color": "rust"
+    "color": "rust",
+    "panic": "fight"
   },
   {
     "id": "bartender_olga",
@@ -24,6 +26,7 @@
     "x": 6,
     "y": 3,
     "dialogue": "olga_bar",
-    "color": "river"
+    "color": "river",
+    "panic": "ignore"
   }
 ]

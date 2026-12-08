@@ -4,6 +4,23 @@
     "damage": 1,
     "fireInterval": 0.22,
     "projectileSpeed": 260,
-    "spread": 0
+    "spread": 0,
+    "pelletCount": 1
+  },
+  {
+    "id": "shotgun",
+    "damage": 1,
+    "fireInterval": 0.55,
+    "projectileSpeed": 200,
+    "spread": 0.35,
+    "pelletCount": 5
+  },
+  {
+    "id": "rifle",
+    "damage": 2,
+    "fireInterval": 0.35,
+    "projectileSpeed": 380,
+    "spread": 0.04,
+    "pelletCount": 1
   }
 ]

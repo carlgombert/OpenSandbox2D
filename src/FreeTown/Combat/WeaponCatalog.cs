@@ -25,7 +25,8 @@ public static class WeaponCatalog
                 d.Damage,
                 d.FireInterval <= 0 ? 0.25f : d.FireInterval,
                 d.ProjectileSpeed <= 0 ? 220f : d.ProjectileSpeed,
-                d.Spread);
+                d.Spread,
+                d.PelletCount <= 0 ? 1 : d.PelletCount);
         }
 
         return map;
@@ -38,5 +39,6 @@ public static class WeaponCatalog
         public float FireInterval { get; set; }
         public float ProjectileSpeed { get; set; }
         public float Spread { get; set; }
+        public int PelletCount { get; set; }
     }
 }

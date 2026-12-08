@@ -30,6 +30,14 @@ public static class PlayerInput
 
         var confirm = input.WasPressed(Keys.Enter) || input.WasPressed(Keys.Space);
         var fire = allowFire && input.IsMouseDown(MouseButton.Left);
-        return new PlayerIntent(playerId, mx, my, confirm, worldAimX, worldAimY, fire);
+        var slot = 0;
+        if (input.WasPressed(Keys.D1) || input.WasPressed(Keys.NumPad1))
+            slot = 1;
+        else if (input.WasPressed(Keys.D2) || input.WasPressed(Keys.NumPad2))
+            slot = 2;
+        else if (input.WasPressed(Keys.D3) || input.WasPressed(Keys.NumPad3))
+            slot = 3;
+
+        return new PlayerIntent(playerId, mx, my, confirm, worldAimX, worldAimY, fire, slot);
     }
 }

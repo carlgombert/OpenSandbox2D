@@ -27,4 +27,6 @@ public sealed class Health
             return;
         Current = Math.Min(Max, Current + amount);
     }
+
+    public void ReviveFull() => Current = Max;
 }

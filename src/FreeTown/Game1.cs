@@ -39,7 +39,7 @@ public class Game1 : Game
     private ScreenshotService _screenshots = null!;
     private GameLog _log = null!;
     private IReadOnlyList<Npc> _npcs = Array.Empty<Npc>();
-    private Weapon _pistol = null!;
+    private IReadOnlyDictionary<string, Weapon> _weapons = new Dictionary<string, Weapon>();
     private string _repoRoot = "";
     private string _mapsDir = "";
     private string _dialogueDir = "";
@@ -95,9 +95,9 @@ public class Game1 : Game
         _dialogueContext.SetStat("intimidation", 0);
 
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "npcs.json"));
-        var weapons = WeaponCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "weapons.json"));
-        if (!weapons.TryGetValue("pistol", out _pistol!))
-            throw new InvalidDataException("weapons.json must define pistol.");
+        _weapons = WeaponCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "weapons.json"));
+        if (!_weapons.ContainsKey("pistol") || !_weapons.ContainsKey("shotgun") || !_weapons.ContainsKey("rifle"))
+            throw new InvalidDataException("weapons.json must define pistol, shotgun, and rifle.");
 
         _overlay = new DebugOverlay(_pixelFont, _scenes);
         _console = new DebugConsole(_pixelFont, _sprites.WhitePixel, _log, _timeScale);
@@ -243,10 +243,11 @@ public class Game1 : Game
                 map,
                 _events,
                 _npcs,
-                _pistol,
+                _weapons,
+                _inventory,
                 request.SpawnX,
                 request.SpawnY));
-            _log.Info($"Scene -> World ({map.Id}) spawn {request.SpawnX},{request.SpawnY}");
+            _log.Info($"Scene -> World ({map.Id}) spawn {request.SpawnX},{request.SpawnY} npcs={_npcs.Count}");
         }
         catch (Exception ex)
         {

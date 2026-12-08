@@ -1,6 +1,6 @@
 namespace FreeTown.World;
 
-public sealed class TileMap
+public sealed class TileMap : Entities.TileMapLike
 {
     private readonly Dictionary<(int x, int y), Door> _doorsByTile;
 

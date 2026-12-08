@@ -4,16 +4,25 @@ namespace FreeTown.Entities;
 
 public sealed class Npc
 {
+    public const float BodyWidth = 12f;
+    public const float BodyHeight = 16f;
+
     public string Id { get; }
     public string NameRu { get; }
     public string NameEn { get; }
     public string MapId { get; }
-    public int TileX { get; }
-    public int TileY { get; }
     public string DialogueId { get; }
     public string ColorKey { get; }
+    public PanicKind Panic { get; }
+    public bool IsBackground { get; }
     public Health Health { get; }
+    public float X { get; set; }
+    public float Y { get; set; }
+    public bool Alerted { get; set; }
+    public float FightCooldown { get; set; }
+
     public bool IsDead => Health.IsDead;
+    public bool CanTalk => !IsDead && !IsBackground && !string.IsNullOrWhiteSpace(DialogueId);
 
     public Npc(
         string id,
@@ -22,32 +31,35 @@ public sealed class Npc
         string mapId,
         int tileX,
         int tileY,
+        int tileSize,
         string dialogueId,
         string colorKey,
+        PanicKind panic = PanicKind.Ignore,
+        bool isBackground = false,
         int maxHealth = 3)
     {
         Id = id;
         NameRu = nameRu;
         NameEn = nameEn;
         MapId = mapId;
-        TileX = tileX;
-        TileY = tileY;
         DialogueId = dialogueId;
         ColorKey = colorKey;
+        Panic = panic;
+        IsBackground = isBackground;
         Health = new Health(maxHealth);
+        X = tileX * tileSize + 2f;
+        Y = tileY * tileSize;
     }
 
-    public float PixelX(int tileSize) => TileX * tileSize + 2f;
-    public float PixelY(int tileSize) => TileY * tileSize;
-    public const float BodyWidth = 12f;
-    public const float BodyHeight = 16f;
+    public int TileX(int tileSize) => (int)((X + BodyWidth / 2f) / tileSize);
+    public int TileY(int tileSize) => (int)((Y + BodyHeight / 2f) / tileSize);
 
-    public bool IsAdjacentTo(int playerTileX, int playerTileY)
+    public bool IsAdjacentTo(int playerTileX, int playerTileY, int tileSize)
     {
-        if (IsDead)
+        if (!CanTalk)
             return false;
-        var dx = Math.Abs(playerTileX - TileX);
-        var dy = Math.Abs(playerTileY - TileY);
+        var dx = Math.Abs(playerTileX - TileX(tileSize));
+        var dy = Math.Abs(playerTileY - TileY(tileSize));
         return dx + dy == 1 || (dx == 0 && dy == 0);
     }
 }
