@@ -3,11 +3,12 @@ using System.Text.Json;
 namespace FreeTown.Rendering;
 
 /// <summary>
-/// Shared game palette. Defaults match the starter set; call <see cref="Load"/> from content/data/palette.json at startup.
-/// NPC/dialogue color keys are palette names (e.g. pink, rust, river).
+/// Shared game palette (128 colors). Call <see cref="Load"/> from content/data/palette.json at startup.
 /// </summary>
 public static class Palette
 {
+    private static readonly object Gate = new();
+
     private static readonly Dictionary<string, Microsoft.Xna.Framework.Color> ByName =
         new(StringComparer.OrdinalIgnoreCase);
 
@@ -32,6 +33,22 @@ public static class Palette
     public static Microsoft.Xna.Framework.Color Sky => Named("sky");
     public static Microsoft.Xna.Framework.Color Pink => Named("pink");
     public static Microsoft.Xna.Framework.Color Danger => Named("danger");
+    public static Microsoft.Xna.Framework.Color Ash => Named("ash");
+    public static Microsoft.Xna.Framework.Color Dust => Named("dust");
+    public static Microsoft.Xna.Framework.Color Concrete => Named("concrete");
+    public static Microsoft.Xna.Framework.Color Soil => Named("soil");
+    public static Microsoft.Xna.Framework.Color Leaf => Named("leaf");
+    public static Microsoft.Xna.Framework.Color Deepwater => Named("deepwater");
+    public static Microsoft.Xna.Framework.Color Skin => Named("skin");
+    public static Microsoft.Xna.Framework.Color SkinMid => Named("skinmid");
+    public static Microsoft.Xna.Framework.Color SkinShadow => Named("skinshadow");
+    public static Microsoft.Xna.Framework.Color Hair => Named("hair");
+    public static Microsoft.Xna.Framework.Color HairLight => Named("hairlight");
+    public static Microsoft.Xna.Framework.Color Coat => Named("coat");
+    public static Microsoft.Xna.Framework.Color Shirt => Named("shirt");
+    public static Microsoft.Xna.Framework.Color Denim => Named("denim");
+    public static Microsoft.Xna.Framework.Color Cream => Named("cream");
+    public static Microsoft.Xna.Framework.Color Blood => Named("blood");
 
     public static IReadOnlyList<Microsoft.Xna.Framework.Color> All => _all;
 
@@ -63,49 +80,195 @@ public static class Palette
         if (entries.Count == 0)
             throw new InvalidDataException("palette.json is empty.");
 
-        ByName.Clear();
-        var order = new List<string>();
-        var colors = new List<Microsoft.Xna.Framework.Color>();
-        foreach (var e in entries)
+        lock (Gate)
         {
-            if (string.IsNullOrWhiteSpace(e.Name))
-                throw new InvalidDataException("palette.json entry missing name.");
-            var key = e.Name.Trim().ToLowerInvariant();
-            var color = new Microsoft.Xna.Framework.Color(e.R, e.G, e.B);
-            ByName[key] = color;
-            order.Add(key);
-            colors.Add(color);
-        }
+            ByName.Clear();
+            var order = new List<string>();
+            var colors = new List<Microsoft.Xna.Framework.Color>();
+            foreach (var e in entries)
+            {
+                if (string.IsNullOrWhiteSpace(e.Name))
+                    throw new InvalidDataException("palette.json entry missing name.");
+                var key = e.Name.Trim().ToLowerInvariant();
+                var color = new Microsoft.Xna.Framework.Color(e.R, e.G, e.B);
+                ByName[key] = color;
+                order.Add(key);
+                colors.Add(color);
+            }
 
-        Names = order;
-        _all = colors;
+            Names = order;
+            _all = colors;
+        }
     }
 
     public static void LoadDefaults()
     {
-        ByName.Clear();
-        void Add(string name, byte r, byte g, byte b) =>
-            ByName[name] = new Microsoft.Xna.Framework.Color(r, g, b);
+        // Keep in sync with content/data/palette.json (128 colors).
+        var path = FindPalettePath();
+        if (path is not null)
+        {
+            Load(path);
+            return;
+        }
 
-        Add("black", 12, 12, 18);
-        Add("ink", 34, 32, 40);
-        Add("slate", 74, 78, 88);
-        Add("fog", 160, 164, 172);
-        Add("paper", 232, 228, 220);
-        Add("white", 248, 246, 242);
-        Add("brick", 156, 72, 64);
-        Add("rust", 196, 112, 64);
-        Add("gold", 220, 180, 72);
-        Add("moss", 72, 128, 80);
-        Add("teal", 56, 120, 128);
-        Add("river", 64, 96, 160);
-        Add("night", 32, 40, 72);
-        Add("sky", 120, 168, 200);
-        Add("pink", 200, 120, 144);
-        Add("danger", 200, 48, 48);
+        lock (Gate)
+        {
+            ByName.Clear();
+            void Add(string name, byte r, byte g, byte b) =>
+                ByName[name] = new Microsoft.Xna.Framework.Color(r, g, b);
 
-        Names = ByName.Keys.ToList();
-        _all = Names.Select(n => ByName[n]).ToList();
+            foreach (var (n, r, g, b) in FallbackColors())
+                Add(n, r, g, b);
+
+            Names = ByName.Keys.ToList();
+            _all = Names.Select(n => ByName[n]).ToList();
+        }
+    }
+
+    private static string? FindPalettePath()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            var candidate = Path.Combine(dir.FullName, "content", "data", "palette.json");
+            if (File.Exists(candidate))
+                return candidate;
+            dir = dir.Parent;
+        }
+
+        return null;
+    }
+
+    private static IEnumerable<(string n, byte r, byte g, byte b)> FallbackColors()
+    {
+        yield return ("black", 12, 12, 18);
+        yield return ("ink", 34, 32, 40);
+        yield return ("charcoal", 48, 46, 52);
+        yield return ("slate", 74, 78, 88);
+        yield return ("ash", 108, 104, 112);
+        yield return ("concrete", 128, 124, 120);
+        yield return ("fog", 160, 164, 172);
+        yield return ("silver", 196, 198, 204);
+        yield return ("paper", 232, 228, 220);
+        yield return ("white", 248, 246, 242);
+        yield return ("soil", 96, 72, 48);
+        yield return ("soildark", 72, 52, 36);
+        yield return ("dust", 188, 172, 148);
+        yield return ("sand", 212, 192, 152);
+        yield return ("cream", 236, 216, 184);
+        yield return ("wood", 120, 84, 52);
+        yield return ("woodlight", 160, 116, 72);
+        yield return ("bark", 68, 48, 36);
+        yield return ("brickdark", 112, 48, 44);
+        yield return ("brick", 156, 72, 64);
+        yield return ("bricklight", 184, 104, 88);
+        yield return ("mortar", 168, 156, 148);
+        yield return ("rust", 196, 112, 64);
+        yield return ("gold", 220, 180, 72);
+        yield return ("golddark", 168, 128, 48);
+        yield return ("roof", 92, 64, 72);
+        yield return ("roofmid", 120, 80, 88);
+        yield return ("rooflight", 148, 108, 112);
+        yield return ("roofshadow", 64, 44, 52);
+        yield return ("tin", 140, 148, 152);
+        yield return ("tinlight", 180, 188, 192);
+        yield return ("mossdark", 48, 88, 56);
+        yield return ("moss", 72, 128, 80);
+        yield return ("leaf", 104, 152, 72);
+        yield return ("leaflight", 140, 176, 96);
+        yield return ("drygrass", 148, 140, 72);
+        yield return ("weed", 64, 100, 60);
+        yield return ("deepwater", 40, 64, 112);
+        yield return ("river", 64, 96, 160);
+        yield return ("water", 72, 120, 176);
+        yield return ("waterlight", 112, 160, 200);
+        yield return ("teal", 56, 120, 128);
+        yield return ("night", 32, 40, 72);
+        yield return ("sky", 120, 168, 200);
+        yield return ("skinpale", 236, 200, 172);
+        yield return ("skin", 224, 180, 148);
+        yield return ("skinmid", 196, 140, 108);
+        yield return ("skinshadow", 148, 96, 72);
+        yield return ("skindeep", 112, 72, 52);
+        yield return ("blush", 220, 140, 128);
+        yield return ("hair", 56, 44, 40);
+        yield return ("hairlight", 168, 132, 88);
+        yield return ("hairgrey", 140, 136, 140);
+        yield return ("hairwhite", 220, 216, 212);
+        yield return ("coat", 88, 92, 120);
+        yield return ("coatlight", 120, 124, 152);
+        yield return ("shirt", 200, 72, 64);
+        yield return ("denim", 56, 72, 120);
+        yield return ("denimlight", 88, 108, 152);
+        yield return ("pink", 200, 120, 144);
+        yield return ("pinklight", 224, 160, 176);
+        yield return ("danger", 200, 48, 48);
+        yield return ("blood", 140, 28, 36);
+        yield return ("window", 72, 120, 140);
+        yield return ("gunmetal", 56, 56, 64);
+        yield return ("pebble", 92, 90, 96);
+        yield return ("stone", 120, 118, 124);
+        yield return ("stonelight", 148, 146, 152);
+        yield return ("warmgrey", 140, 132, 124);
+        yield return ("coolgrey", 132, 140, 148);
+        yield return ("mud", 84, 60, 40);
+        yield return ("clay", 140, 100, 72);
+        yield return ("soillight", 120, 92, 60);
+        yield return ("ochre", 176, 140, 72);
+        yield return ("barkmid", 88, 64, 48);
+        yield return ("barklight", 112, 84, 60);
+        yield return ("trunkshadow", 44, 32, 24);
+        yield return ("woodmid", 140, 100, 64);
+        yield return ("plank", 176, 140, 96);
+        yield return ("sawdust", 208, 188, 156);
+        yield return ("brickmid", 136, 60, 52);
+        yield return ("terracotta", 168, 88, 64);
+        yield return ("mortardark", 132, 120, 112);
+        yield return ("cement", 152, 148, 144);
+        yield return ("roofdeep", 52, 36, 44);
+        yield return ("copper", 160, 96, 64);
+        yield return ("copperlight", 188, 128, 88);
+        yield return ("irondark", 60, 64, 72);
+        yield return ("iron", 100, 108, 116);
+        yield return ("windowdark", 48, 80, 96);
+        yield return ("windowlight", 112, 160, 176);
+        yield return ("canopydark", 28, 64, 40);
+        yield return ("canopy", 40, 96, 56);
+        yield return ("canopymid", 56, 112, 64);
+        yield return ("canopylight", 88, 140, 80);
+        yield return ("leafdeep", 56, 108, 48);
+        yield return ("leafmid", 84, 136, 64);
+        yield return ("leafbright", 160, 196, 112);
+        yield return ("leafyellow", 184, 188, 96);
+        yield return ("pine", 36, 76, 52);
+        yield return ("pinedark", 24, 56, 40);
+        yield return ("pinelight", 72, 120, 80);
+        yield return ("olive", 96, 112, 56);
+        yield return ("sage", 112, 132, 96);
+        yield return ("fern", 48, 120, 72);
+        yield return ("applegreen", 128, 168, 72);
+        yield return ("mossmid", 60, 108, 68);
+        yield return ("mossbright", 96, 148, 88);
+        yield return ("hedge", 44, 80, 48);
+        yield return ("ivy", 64, 116, 72);
+        yield return ("springleaf", 156, 200, 120);
+        yield return ("abyss", 24, 40, 72);
+        yield return ("seagreen", 40, 100, 96);
+        yield return ("foam", 168, 200, 212);
+        yield return ("skymid", 96, 148, 188);
+        yield return ("skydeep", 64, 112, 160);
+        yield return ("cloud", 212, 220, 228);
+        yield return ("dusk", 88, 88, 128);
+        yield return ("horizon", 148, 180, 200);
+        yield return ("skinwarm", 232, 168, 128);
+        yield return ("lips", 180, 88, 96);
+        yield return ("hairdark", 36, 28, 28);
+        yield return ("auburn", 120, 64, 40);
+        yield return ("beard", 80, 68, 56);
+        yield return ("coatdark", 56, 60, 88);
+        yield return ("navy", 40, 52, 96);
+        yield return ("crimson", 160, 40, 48);
+        yield return ("wine", 112, 36, 56);
     }
 
     private sealed class PaletteEntryDto

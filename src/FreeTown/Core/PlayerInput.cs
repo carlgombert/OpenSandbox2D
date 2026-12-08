@@ -37,7 +37,44 @@ public static class PlayerInput
             slot = 2;
         else if (input.WasPressed(Keys.D3) || input.WasPressed(Keys.NumPad3))
             slot = 3;
+        else if (input.WasPressed(Keys.D4) || input.WasPressed(Keys.NumPad4))
+            slot = 4;
+        else if (input.WasPressed(Keys.D5) || input.WasPressed(Keys.NumPad5))
+            slot = 5;
+        else if (input.WasPressed(Keys.D6) || input.WasPressed(Keys.NumPad6))
+            slot = 6;
+        else if (input.WasPressed(Keys.D7) || input.WasPressed(Keys.NumPad7))
+            slot = 7;
+        else if (input.WasPressed(Keys.D8) || input.WasPressed(Keys.NumPad8))
+            slot = 8;
+        else if (input.WasPressed(Keys.D9) || input.WasPressed(Keys.NumPad9))
+            slot = 9;
 
-        return new PlayerIntent(playerId, mx, my, confirm, worldAimX, worldAimY, fire, slot);
+        var decorToggle = input.WasPressed(Keys.F);
+        var decorRotate = input.WasPressed(Keys.R);
+        var decorRemove = input.WasPressed(Keys.X) || input.WasPressed(Keys.Delete);
+        var hit = input.WasPressed(Keys.H);
+        var inventoryToggle = input.WasPressed(Keys.I);
+        var inventoryScroll = 0;
+        if (input.WasPressed(Keys.PageUp) || input.WasPressed(Keys.OemOpenBrackets))
+            inventoryScroll = -1;
+        else if (input.WasPressed(Keys.PageDown) || input.WasPressed(Keys.OemCloseBrackets))
+            inventoryScroll = 1;
+
+        return new PlayerIntent(
+            playerId,
+            mx,
+            my,
+            confirm,
+            worldAimX,
+            worldAimY,
+            fire,
+            slot,
+            decorToggle,
+            decorRotate,
+            decorRemove,
+            hit,
+            inventoryToggle,
+            inventoryScroll);
     }
 }

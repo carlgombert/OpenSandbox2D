@@ -10,11 +10,16 @@ Sandbox: no story, no reputation system. Supports LAN co-op (listen-server, 2–
 
 ## Commands
 
-- Build: `dotnet build`
-- Run: `dotnet run --project src/FreeTown`
-- Test: `dotnet test`
+Prefer the .NET 8 SDK. This repo pins `8.0.428` in `global.json`. If bare `dotnet` only shows 6/7 SDKs, use the user install:
 
-Prefer the .NET 8 SDK (`~/.dotnet/dotnet` if that is on your PATH). Project targets `net8.0`.
+```bash
+~/.dotnet/dotnet build
+~/.dotnet/dotnet test
+./scripts/run.sh
+# or: ~/.dotnet/dotnet run --project src/FreeTown
+```
+
+Put `export PATH="$HOME/.dotnet:$PATH"` in your shell rc so plain `dotnet` resolves correctly.
 
 ## Architecture rules
 
@@ -56,3 +61,6 @@ Prefer these project skills when relevant:
 - `milestone-slice` — one feature toward the current milestone
 - `bug-report` — fix from playtest evidence
 - `add-dialogue` — bilingual JSON conversations
+- `create-tile` — palette-index tile JSON and autotile sets (see [docs/art.md](docs/art.md))
+- `create-sprite` — 3/4 body sprites and dialogue portraits
+- `graphics-lab` — recursive look improvement vs craft references (see [docs/graphics-lab/README.md](docs/graphics-lab/README.md))

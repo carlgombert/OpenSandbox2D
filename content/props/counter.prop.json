@@ -1,0 +1,36 @@
+{
+  "id": "counter",
+  "width": 32,
+  "height": 20,
+  "anchorX": 16,
+  "anchorY": 20,
+  "chars": {
+    ".": "",
+    "a": "wood",
+    "b": "woodlight",
+    "c": "cream",
+    "d": "ink"
+  },
+  "pixels": [
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    ".bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.",
+    ".bccccccccccccccccccccccccccccb.",
+    ".bccccccccccccccccccccccccccccb.",
+    ".bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."
+  ]
+}

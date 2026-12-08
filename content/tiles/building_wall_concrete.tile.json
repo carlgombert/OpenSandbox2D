@@ -1,0 +1,34 @@
+{
+  "id": "building_wall_concrete",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "concrete",
+    "b": "ash",
+    "c": "fog",
+    "d": "cement",
+    "y": "mortardark",
+    "e": "ink",
+    "n": "night",
+    "m": "warmgrey",
+    "z": "slate"
+  },
+  "pixels": [
+    "caaaaaaaaaaaaaac",
+    "yadadadadadadady",
+    "aaaaaaaaaaaaaaaa",
+    "yadadadadadadady",
+    "aaaaaaaaaaaaaaaa",
+    "yadadadadadadady",
+    "aaaaaaaaaaaaaaaa",
+    "yadadadadadadady",
+    "aaaaaaaaaaaaaaaa",
+    "yadadadadadadady",
+    "aaaaaaaaaaaaaaaa",
+    "yadadadadadadady",
+    "aaaaaaaaaaaaaaaa",
+    "yadadadadadadady",
+    "aaaaaaaaaaaaaaaa",
+    "bbbbbbbbbbbbbbbb"
+  ]
+}

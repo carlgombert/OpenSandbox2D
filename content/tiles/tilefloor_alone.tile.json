@@ -1,0 +1,30 @@
+{
+  "id": "tilefloor_alone",
+  "size": 16,
+  "chars": {
+    "a": "silver",
+    "b": "fog",
+    "c": "white",
+    "d": "ash",
+    "e": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "edeeeeeeeeeeeede",
+    "edddddddddddddde",
+    "edaaebcbeaaaebde",
+    "edaaecbbeaaaebde",
+    "edeeceeeeeeeeede",
+    "edbceaaaebbbeade",
+    "edcbeaaaebbbecde",
+    "edbbeaaaebbbcade",
+    "edeeeeeeeeeceede",
+    "edaaebbbeacaebde",
+    "edaaebbbecaaebde",
+    "edaaebbbcaaaebde",
+    "edeeeeeceeeeeede",
+    "edbbeacaebbbeade",
+    "edddddddddddddde",
+    "edeeeeeeeeeeeede"
+  ]
+}

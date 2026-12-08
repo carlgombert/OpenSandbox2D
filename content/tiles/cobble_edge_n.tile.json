@@ -1,0 +1,31 @@
+{
+  "id": "cobble_edge_n",
+  "size": 16,
+  "chars": {
+    "a": "ash",
+    "b": "concrete",
+    "c": "fog",
+    "d": "slate",
+    "e": "ink",
+    "f": "silver",
+    ".": ""
+  },
+  "pixels": [
+    "eeeeeeeeeeeeeeee",
+    "bbbbbbbbbbbbbbbb",
+    "eaaaebbbeccceddd",
+    "eaaaebbbeccceddd",
+    "aaeeeeeeeeeeeeee",
+    "aaebbbecccedddea",
+    "aaebbbecccedddea",
+    "aaebbbecccedddea",
+    "eeeeeeeeeeeeeeee",
+    "ecccedddeaaaebbb",
+    "ecccedddeaaaebbb",
+    "ecccedddeaaaebbb",
+    "aaeeeeeeeeeeeeee",
+    "aaedddeaaaebbbec",
+    "aaedddeaaaebbbec",
+    "aaedddeaaaebbbec"
+  ]
+}

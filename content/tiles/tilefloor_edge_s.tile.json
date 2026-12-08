@@ -1,0 +1,30 @@
+{
+  "id": "tilefloor_edge_s",
+  "size": 16,
+  "chars": {
+    "a": "silver",
+    "b": "fog",
+    "c": "white",
+    "d": "ash",
+    "e": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "ceeeeeeeeeeceeee",
+    "eaaaebbbeacaebbb",
+    "eaaaebbbecaaebbb",
+    "eaaaebbbcaaaebbb",
+    "eeeeeeeceeeeeeee",
+    "ebbbeacaebbbeaaa",
+    "ebbbecaaebbbeaaa",
+    "ebbbcaaaebbbeaac",
+    "eeeceeeeeeeeeece",
+    "eacaebbbeaaaecbb",
+    "ecaaebbbeaaacbbb",
+    "caaaebbbeaacebbb",
+    "eeeeeeeeeeceeeee",
+    "ebbbeaaaecbbeaaa",
+    "dddddddddddddddd",
+    "eeeeeeeeeeeeeeee"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "weed_clump",
+  "width": 14,
+  "height": 12,
+  "anchorX": 7,
+  "anchorY": 12,
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.55
+  },
+  "chars": {
+    ".": "",
+    "w": "weed",
+    "o": "olive",
+    "c": "ochre",
+    "s": "soil",
+    "i": "ink",
+    "d": "dust"
+  },
+  "pixels": [
+    "..............",
+    "..............",
+    "......w.......",
+    "....w.o.c.w...",
+    "...w.ooo.w.c..",
+    "..c.woowo.w...",
+    "...o.www.o.c..",
+    "..w.oosos.w...",
+    "...d.sssd.d...",
+    "....ssssss....",
+    "..............",
+    ".............."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "grass_edge_n",
+  "size": 16,
+  "chars": {
+    "a": "moss",
+    "b": "mossdark",
+    "c": "leaf",
+    "d": "leaflight",
+    "e": "weed",
+    "f": "drygrass",
+    "g": "soil",
+    ".": ""
+  },
+  "pixels": [
+    "gggggggggggggggg",
+    "bbbbbbbbbbbbbbbb",
+    "abeaaacdaaaabeaa",
+    "aaaaaaeaaaaaaaaa",
+    "aaaaaaaadaaaaaaa",
+    "aafabaacdceacdee",
+    "baafaaaaaaaaaaaa",
+    "adaaaaeaadaaaaae",
+    "aaaaabaaeaaaacdf",
+    "aaabbccaaafaadaa",
+    "bdaaaaaaaaacdaaa",
+    "aaeaaaaaaaaaaaea",
+    "daaaafaaaacadeaa",
+    "aaacdaaaaaebaafc",
+    "aaacaaaaaaaabfda",
+    "aaaeabaafaaadfac"
+  ]
+}

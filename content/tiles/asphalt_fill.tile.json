@@ -1,0 +1,31 @@
+{
+  "id": "asphalt_fill",
+  "size": 16,
+  "chars": {
+    "a": "charcoal",
+    "b": "ink",
+    "c": "slate",
+    "d": "ash",
+    "e": "black",
+    "f": "golddark",
+    ".": ""
+  },
+  "pixels": [
+    "aaaaaaaaaaaaaaba",
+    "aabaaaacaaaaacaa",
+    "aaaabaaacaaaaaaa",
+    "aacabaaaaaaabaaa",
+    "aaaaaaaaaaaaaaab",
+    "aaaacdaaaaaaaaaa",
+    "aaaaaaaaaaaaabaa",
+    "fffdfffafffcfffa",
+    "fffafffafffafffa",
+    "acaaaaaacaaaaaba",
+    "aaaaaaaaaaaaaaaa",
+    "caaacaaaaaaaaaaa",
+    "aaaaaadaabaaaaaa",
+    "aaaaaaaaaaaaadaa",
+    "aabaacaaaaaaaaaa",
+    "baaaaaaaaaaaadaa"
+  ]
+}

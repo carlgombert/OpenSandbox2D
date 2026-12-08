@@ -1,0 +1,30 @@
+{
+  "id": "woodfloor_alone",
+  "size": 16,
+  "chars": {
+    "a": "wood",
+    "b": "woodlight",
+    "c": "dust",
+    "d": "bark",
+    "e": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "edeeeeeeeeeeeede",
+    "edddddddddddddde",
+    "edaaaaaaecaaaade",
+    "edeeeeeeceeeeede",
+    "edbbbbbcebbbbbde",
+    "edbbbbcbebbbbbde",
+    "edeeeceeeeeeeede",
+    "edaacaaaeaaaaade",
+    "edacaaaaeaaaaade",
+    "edceeeeeeeeeeede",
+    "edbbbbbbebbbbbde",
+    "edbbbbbbebbbbcde",
+    "edeeeeeeeeeecede",
+    "edaaaaaaeaacaade",
+    "edddddddddddddde",
+    "edeeeeeeeeeeeede"
+  ]
+}

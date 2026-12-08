@@ -1,0 +1,33 @@
+{
+  "id": "path_fill_v4",
+  "size": 16,
+  "chars": {
+    "a": "dust",
+    "b": "sand",
+    "c": "soil",
+    "d": "ash",
+    "e": "soildark",
+    ".": "",
+    "g": "sand",
+    "h": "soil",
+    "i": "ash"
+  },
+  "pixels": [
+    "aaaaagaaaaaaaaaa",
+    "aaaaabaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaacaaaaaa",
+    "aaaaaaaaagaaaaaa",
+    "aaabaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaahaaaaaaa",
+    "aaaaaaaadaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaacaaaaaaaggaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaabaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa"
+  ]
+}

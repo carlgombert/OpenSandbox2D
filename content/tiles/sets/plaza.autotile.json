@@ -1,0 +1,23 @@
+{
+  "key": "plaza",
+  "tileId": 3,
+  "fallback": "plaza_fill",
+  "masks": {
+    "0": "plaza_alone",
+    "15": "plaza_fill",
+    "1": "plaza_edge_s",
+    "2": "plaza_edge_w",
+    "4": "plaza_edge_n",
+    "8": "plaza_edge_e",
+    "5": "plaza_fill",
+    "10": "plaza_fill",
+    "3": "plaza_edge_s",
+    "6": "plaza_edge_w",
+    "12": "plaza_edge_n",
+    "9": "plaza_edge_e",
+    "14": "plaza_edge_n",
+    "13": "plaza_edge_e",
+    "11": "plaza_edge_s",
+    "7": "plaza_edge_w"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "path_edge_s",
+  "size": 16,
+  "chars": {
+    "a": "dust",
+    "b": "sand",
+    "c": "concrete",
+    "d": "ash",
+    "e": "soil",
+    "f": "fog",
+    "g": "soildark",
+    ".": ""
+  },
+  "pixels": [
+    "aaaaaccaceafcaac",
+    "aaaaaaacadadaaaa",
+    "aacacaeabaaaaaab",
+    "aaacaadacacaaeeb",
+    "adaaeaaafaaaaaaa",
+    "ccccaecafccaaced",
+    "aaaaabaaadaaaaaa",
+    "aaaadaaabaaaaaaf",
+    "aaaaaaaaaeaaaaaa",
+    "aaaaaaaaaacdaaca",
+    "aecaaaacccfacacc",
+    "aaaaaeaaaeaaaaec",
+    "efaaeaaaaaaaaaaf",
+    "faeafadaaaaaaaaa",
+    "cccccccccccccccc",
+    "eeeeeeeeeeeeeeee"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "table",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "wood",
+    "b": "woodlight",
+    "c": "bark",
+    "d": "teal"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "..bbbbbbbbbbbb..",
+    "..bbbbbbbbbbbb..",
+    "..bbbbbbbbbbbb..",
+    "..aaaaadaaaaaa..",
+    "..aaaaaaaaaaaa..",
+    "..aaaaaaaaaaaa..",
+    "..accaaaaaacca..",
+    "...cc......cc...",
+    "...cc......cc...",
+    "...cc......cc..."
+  ]
+}

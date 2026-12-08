@@ -1,0 +1,30 @@
+{
+  "id": "bed",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "bark",
+    "b": "paper",
+    "c": "cream",
+    "d": "coat",
+    "e": "ink"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "..aaaaaaaaaaaa..",
+    "..acccccccccca..",
+    "..acccccccccca..",
+    "..acccccccccca..",
+    "..acccccccccca..",
+    "..adddddddddda..",
+    "..adddddddddda..",
+    "..adddddddddda..",
+    "..adddddddddda..",
+    "..eeeeeeeeeeee..",
+    "..eeeeeeeeeeee..",
+    "..eeeeeeeeeeee.."
+  ]
+}

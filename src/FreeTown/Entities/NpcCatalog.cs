@@ -37,7 +37,9 @@ public static class NpcCatalog
                 d.Dialogue ?? "",
                 string.IsNullOrWhiteSpace(d.Color) ? "pink" : d.Color,
                 PanicKindParser.Parse(d.Panic),
-                isBackground: false));
+                isBackground: false,
+                spriteId: d.Sprite,
+                portraitStem: d.Portrait));
         }
 
         return list;
@@ -72,6 +74,7 @@ public static class NpcCatalog
         var rng = new Random(42);
         var panics = new[] { PanicKind.Flee, PanicKind.Fight, PanicKind.Ignore, PanicKind.Flee };
         var colors = new[] { "fog", "slate", "moss", "sky", "teal" };
+        var sprites = new[] { "civilian_a", "civilian_b", "civilian_c" };
         var i = 0;
         while (result.Count < targetCount && walkable.Count > 0)
         {
@@ -90,7 +93,8 @@ public static class NpcCatalog
                 colorKey: colors[i % colors.Length],
                 panic: panics[i % panics.Length],
                 isBackground: true,
-                maxHealth: 2));
+                maxHealth: 2,
+                spriteId: sprites[i % sprites.Length]));
             i++;
         }
 
@@ -107,6 +111,8 @@ public static class NpcCatalog
         public string? Dialogue { get; set; }
         public string? Color { get; set; }
         public string? Panic { get; set; }
+        public string? Sprite { get; set; }
+        public string? Portrait { get; set; }
     }
 
     private sealed class NameDto

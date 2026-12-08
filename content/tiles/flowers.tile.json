@@ -1,0 +1,32 @@
+{
+  "id": "flowers",
+  "size": 16,
+  "chars": {
+    "a": "moss",
+    "b": "leaf",
+    "c": "weed",
+    "d": "pink",
+    "e": "gold",
+    "f": "pinklight",
+    "g": "soil",
+    ".": ""
+  },
+  "pixels": [
+    "baaaaaaeaaebaaaa",
+    "aeaaaabdfadfaaaa",
+    "adfaaaeaaaaaaaaa",
+    "aaeaaadfaeaaaaaa",
+    "aadfaaaaadfaaaaa",
+    "aaeaaaaaaaaaaaaa",
+    "aadfaaaeaaaacaba",
+    "abaaaaadfaaaacaa",
+    "baeaaababbaaaaea",
+    "aadfbabaaaaaaadf",
+    "caaaaaceaaaaaaaa",
+    "aaacaaadfaaaaaaa",
+    "aaabacbaaaaaaaab",
+    "aaacaaaaaaaaaaaa",
+    "gggggggggggggggg",
+    "gggggggggggggggg"
+  ]
+}

@@ -1,3 +1,5 @@
+using FreeTown.Rendering;
+
 namespace FreeTown.World;
 
 public sealed class TileMap : Entities.TileMapLike
@@ -13,6 +15,11 @@ public sealed class TileMap : Entities.TileMapLike
     public int SpawnX { get; }
     public int SpawnY { get; }
     public IReadOnlyList<Door> Doors { get; }
+    public IReadOnlyList<MapProp> Objects { get; }
+    public IReadOnlyList<FacadeDecor> FacadeDecor { get; }
+    public MapLightingSettings Lighting { get; }
+    public IReadOnlyList<LightDef> Lights { get; }
+    private readonly Dictionary<(int x, int y), List<FacadeDecor>> _facadeByTile;
 
     public int PixelWidth => Width * TileSize;
     public int PixelHeight => Height * TileSize;
@@ -26,7 +33,11 @@ public sealed class TileMap : Entities.TileMapLike
         bool[] collision,
         int spawnX,
         int spawnY,
-        IReadOnlyList<Door>? doors = null)
+        IReadOnlyList<Door>? doors = null,
+        IReadOnlyList<MapProp>? objects = null,
+        MapLightingSettings? lighting = null,
+        IReadOnlyList<LightDef>? lights = null,
+        IReadOnlyList<FacadeDecor>? facadeDecor = null)
     {
         if (tiles.Length != width * height)
             throw new ArgumentException("tiles length must equal width * height.");
@@ -42,9 +53,37 @@ public sealed class TileMap : Entities.TileMapLike
         SpawnX = spawnX;
         SpawnY = spawnY;
         Doors = doors ?? Array.Empty<Door>();
+        Objects = objects ?? Array.Empty<MapProp>();
+        FacadeDecor = facadeDecor ?? Array.Empty<FacadeDecor>();
+        Lighting = lighting ?? MapLightingSettings.DefaultForMapId(id);
+        Lights = lights ?? Array.Empty<LightDef>();
         _doorsByTile = new Dictionary<(int x, int y), Door>(Doors.Count);
         foreach (var door in Doors)
             _doorsByTile[(door.X, door.Y)] = door;
+        _facadeByTile = new Dictionary<(int x, int y), List<FacadeDecor>>();
+        foreach (var decor in FacadeDecor)
+        {
+            var key = (decor.X, decor.Y);
+            if (!_facadeByTile.TryGetValue(key, out var list))
+            {
+                list = new List<FacadeDecor>();
+                _facadeByTile[key] = list;
+            }
+
+            list.Add(decor);
+        }
+    }
+
+    public bool TryGetFacadeDecor(int tx, int ty, out IReadOnlyList<FacadeDecor> decor)
+    {
+        if (_facadeByTile.TryGetValue((tx, ty), out var list))
+        {
+            decor = list;
+            return true;
+        }
+
+        decor = Array.Empty<FacadeDecor>();
+        return false;
     }
 
     public bool InBounds(int tx, int ty) =>
@@ -62,4 +101,19 @@ public sealed class TileMap : Entities.TileMapLike
 
     public bool TryGetDoor(int tx, int ty, out Door door) =>
         _doorsByTile.TryGetValue((tx, ty), out door);
+
+    public bool TryGetInteractDoor(int tx, int ty, out Door door)
+    {
+        if (TryGetDoor(tx, ty, out door))
+            return true;
+
+        if (TryGetDoor(tx, ty - 1, out door) ||
+            TryGetDoor(tx, ty + 1, out door) ||
+            TryGetDoor(tx - 1, ty, out door) ||
+            TryGetDoor(tx + 1, ty, out door))
+            return true;
+
+        door = default;
+        return false;
+    }
 }

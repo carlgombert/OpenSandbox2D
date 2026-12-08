@@ -20,6 +20,17 @@ public static class TileColors
         return Palette.Night;
     }
 
+    public static string? KeyForId(int tileId)
+    {
+        foreach (var kind in _kinds)
+        {
+            if (kind.Id == tileId)
+                return kind.Key;
+        }
+
+        return null;
+    }
+
     public static void Load(string path)
     {
         if (!File.Exists(path))
@@ -57,12 +68,37 @@ public static class TileColors
         }
 
         Add(1, "grass", "moss", "Трава", "Grass");
-        Add(2, "path", "fog", "Тропинка", "Path");
-        Add(3, "plaza", "slate", "Площадь", "Plaza");
+        Add(2, "path", "dust", "Тропинка", "Path");
+        Add(3, "plaza", "concrete", "Площадь", "Plaza");
         Add(4, "building", "brick", "Здание", "Building");
         Add(5, "water", "river", "Вода", "Water");
         Add(6, "wall", "ink", "Стена", "Wall");
-        Add(7, "door", "teal", "Дверь", "Door");
+        Add(7, "door", "wood", "Дверь", "Door");
+        Add(8, "dirt", "soil", "Земля", "Dirt");
+        Add(9, "cobble", "ash", "Булыжник", "Cobble");
+        Add(10, "gravel", "concrete", "Гравий", "Gravel");
+        Add(11, "sidewalk", "fog", "Тротуар", "Sidewalk");
+        Add(12, "asphalt", "charcoal", "Асфальт", "Asphalt");
+        Add(13, "sand", "sand", "Песок", "Sand");
+        Add(14, "mud", "soildark", "Грязь", "Mud");
+        Add(15, "tallgrass", "leaf", "Высокая трава", "Tall grass");
+        Add(16, "flowers", "pink", "Цветы", "Flowers");
+        Add(17, "hedge", "mossdark", "Живая изгородь", "Hedge");
+        Add(18, "bush", "weed", "Куст", "Bush");
+        Add(19, "tree", "bark", "Дерево", "Tree");
+        Add(20, "fence", "wood", "Забор", "Fence");
+        Add(21, "rail", "tin", "Рельсы", "Rail");
+        Add(22, "dock", "wood", "Причал", "Dock");
+        Add(23, "rubble", "ash", "Обломки", "Rubble");
+        Add(24, "monument", "concrete", "Памятник", "Monument");
+        Add(25, "woodfloor", "wood", "Деревянный пол", "Wood floor");
+        Add(26, "carpet", "blood", "Ковёр", "Carpet");
+        Add(27, "tilefloor", "silver", "Плитка", "Tile floor");
+        Add(28, "counter", "woodlight", "Прилавок", "Counter");
+        Add(29, "crate", "bark", "Ящик", "Crate");
+        Add(30, "bed", "coat", "Кровать", "Bed");
+        Add(31, "table", "wood", "Стол", "Table");
+        Add(32, "bar", "bark", "Барная стойка", "Bar top");
     }
 
     private sealed class TileKindDto

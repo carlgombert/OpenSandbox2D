@@ -1,0 +1,32 @@
+{
+  "id": "plaza_edge_n",
+  "size": 16,
+  "chars": {
+    "a": "concrete",
+    "b": "ash",
+    "c": "slate",
+    "d": "fog",
+    "e": "silver",
+    "f": "dust",
+    "g": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "gggggggggggggggg",
+    "gabaaeaagdddfddd",
+    "gbaabaabgfdeddfd",
+    "eaabaabagddfdddd",
+    "gabaabeagddddfdd",
+    "gbaabaabgdfdeddf",
+    "geabaabagdddfddd",
+    "gabaabaegfddddfd",
+    "gggggggggggggegg",
+    "gdefddddgbaabaab",
+    "gddddfddeaabaaba",
+    "gdfddddfgabaabea",
+    "gddefdddgbaabaab",
+    "gfddddfdgeabaaba",
+    "gddfddddgabaabae",
+    "gdddefddgbaabaab"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "table",
+  "width": 24,
+  "height": 18,
+  "anchorX": 12,
+  "anchorY": 18,
+  "chars": {
+    ".": "",
+    "a": "wood",
+    "b": "woodlight",
+    "c": "bark"
+  },
+  "pixels": [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "..bbbbbbbbbbbbbbbbbbbb..",
+    "..bbbbbbbbbbbbbbbbbbbb..",
+    "..bbbbbbbbbbbbbbbbbbbb..",
+    "..aaaaaaaaaaaaaaaaaaaa..",
+    "..aaaaaaaaaaaaaaaaaaaa..",
+    "..aaaaaaaaaaaaaaaaaaaa..",
+    "..aaccaaaaaaaaaaaaccaa..",
+    "....cc............cc....",
+    "....cc............cc....",
+    "....cc............cc....",
+    "....cc............cc....",
+    "....cc............cc....",
+    "....cc............cc....",
+    "....cc............cc...."
+  ]
+}

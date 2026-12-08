@@ -1,0 +1,31 @@
+{
+  "id": "cobble_alone",
+  "size": 16,
+  "chars": {
+    "a": "ash",
+    "b": "concrete",
+    "c": "fog",
+    "d": "slate",
+    "e": "ink",
+    "f": "silver",
+    ".": ""
+  },
+  "pixels": [
+    "ebeeeeeeeeeeeebe",
+    "ebbbbbbbbbbbbbbe",
+    "ebccedddeaaaebbe",
+    "ebccedddeaaaebbe",
+    "ebeeeeeeeeeeeebe",
+    "ebedddeaaaebbbbe",
+    "ebedddeaaaebbbbe",
+    "ebedddeaaaebbbbe",
+    "ebeeeeeeeeeeeebe",
+    "ebaaebbbecccedbe",
+    "ebaaebbbecccedbe",
+    "ebaaebbbecccedbe",
+    "ebeeeeeeeeeeeebe",
+    "ebebbbecccedddbe",
+    "ebbbbbbbbbbbbbbe",
+    "ebeeeeeeeeeeeebe"
+  ]
+}

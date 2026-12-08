@@ -1,0 +1,30 @@
+{
+  "id": "carpet_edge_n",
+  "size": 16,
+  "chars": {
+    "a": "blood",
+    "b": "brickdark",
+    "c": "rust",
+    "d": "golddark",
+    "e": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "eeeeeeeeeeeeeeee",
+    "bbbbbbbbbbbbbbbb",
+    "eabacabaacbaaabe",
+    "ebaaabcaabacabae",
+    "eaacbaaabaaabcae",
+    "eaabacabaacbaaae",
+    "eabaaaddddbacabe",
+    "ebaacbddddaaabce",
+    "ecaabaddddacbaae",
+    "eaabaaddddabacae",
+    "eabaacbaaabaaabe",
+    "ebcaabacabaacbae",
+    "eaaabaaabcaabace",
+    "ecabaacbaaabaaae",
+    "eabcaabacabaacbe",
+    "eeeeeeeeeeeeeeee"
+  ]
+}

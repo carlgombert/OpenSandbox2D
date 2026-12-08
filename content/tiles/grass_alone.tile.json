@@ -1,0 +1,32 @@
+{
+  "id": "grass_alone",
+  "size": 16,
+  "chars": {
+    "a": "moss",
+    "b": "mossdark",
+    "c": "leaf",
+    "d": "leaflight",
+    "e": "weed",
+    "f": "drygrass",
+    "g": "soil",
+    ".": ""
+  },
+  "pixels": [
+    "gggggggggggggggg",
+    "gaaaacaadafaaedg",
+    "gaaadfaaaacdcdag",
+    "gaaabaaacdaaeaag",
+    "gaaaabfaaaaeaaeg",
+    "gaaaaacaaacaccag",
+    "gaaaaaaaaaeaccdg",
+    "gaacdaaaaafaaaag",
+    "gaaafaafaaaabaag",
+    "gddcaaaabaaaaaag",
+    "gcaecaacdaaaaaag",
+    "gaacaaaaeafaaabg",
+    "gaacaaaaacacfaag",
+    "gaaabdacaaaeaaeg",
+    "gfaaaaaaaadaaaag",
+    "gggggggggggggggg"
+  ]
+}

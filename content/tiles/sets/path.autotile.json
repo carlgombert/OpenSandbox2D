@@ -1,0 +1,23 @@
+{
+  "key": "path",
+  "tileId": 2,
+  "fallback": "path_fill",
+  "masks": {
+    "0": "path_alone",
+    "15": "path_fill",
+    "1": "path_edge_s",
+    "2": "path_edge_w",
+    "4": "path_edge_n",
+    "8": "path_edge_e",
+    "5": "path_fill",
+    "10": "path_fill",
+    "3": "path_edge_s",
+    "6": "path_edge_w",
+    "12": "path_edge_n",
+    "9": "path_edge_e",
+    "14": "path_edge_n",
+    "13": "path_edge_e",
+    "11": "path_edge_s",
+    "7": "path_edge_w"
+  }
+}

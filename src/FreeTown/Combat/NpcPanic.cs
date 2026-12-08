@@ -1,4 +1,5 @@
 using FreeTown.Entities;
+using FreeTown.Rendering;
 using FreeTown.World;
 
 namespace FreeTown.Combat;
@@ -53,11 +54,43 @@ public static class NpcPanic
         else
             my = MathF.Sign(dy) * FleeSpeed * dt;
 
+        npc.Facing = WalkAnim.FromDelta(mx, my, npc.Facing);
+
+        var beforeX = npc.X;
+        var beforeY = npc.Y;
         var x = npc.X;
         var y = npc.Y;
         Collision.Move(map, ref x, ref y, Npc.BodyWidth, Npc.BodyHeight, mx, my);
         npc.X = x;
         npc.Y = y;
+
+        npc.IsMoving = MathF.Abs(npc.X - beforeX) > 0.001f || MathF.Abs(npc.Y - beforeY) > 0.001f;
+        var frame = npc.AnimFrame;
+        var anim = npc.AnimTime;
+        WalkAnim.Step(npc.IsMoving, dt, ref anim, ref frame);
+        npc.AnimTime = anim;
+        npc.AnimFrame = frame;
+    }
+
+    public static void FaceToward(Npc npc, float targetX, float targetY)
+    {
+        var cx = npc.X + Npc.BodyWidth / 2f;
+        var cy = npc.Y + Npc.BodyHeight / 2f;
+        npc.Facing = WalkAnim.FromDelta(targetX - cx, targetY - cy, npc.Facing);
+        npc.IsMoving = false;
+        npc.AnimFrame = 0;
+        npc.AnimTime = 0f;
+    }
+
+    public static void TickIdleAnim(Npc npc, float dt)
+    {
+        if (npc.IsMoving)
+            return;
+        var frame = npc.AnimFrame;
+        var anim = npc.AnimTime;
+        WalkAnim.Step(false, dt, ref anim, ref frame);
+        npc.AnimTime = anim;
+        npc.AnimFrame = frame;
     }
 
     public static bool TryFightShot(

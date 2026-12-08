@@ -1,0 +1,30 @@
+{
+  "id": "sand_alone",
+  "size": 16,
+  "chars": {
+    "a": "sand",
+    "b": "dust",
+    "c": "cream",
+    "d": "soil",
+    "e": "soildark",
+    ".": ""
+  },
+  "pixels": [
+    "edeeeeeeeeeeeede",
+    "edddddddddddddde",
+    "edaaaadaacaaaade",
+    "edcaaaacaabaaade",
+    "edaaaaaaaaaaaade",
+    "edcaaaaaaaaaaade",
+    "edacaaadaaaaaade",
+    "edaaaaaaaaaaaade",
+    "edadabaaaaaaaade",
+    "edaaacaaaaaacade",
+    "edaaaabaacaaaade",
+    "edaaaaabbaabcdde",
+    "edaaaaacaaaaaade",
+    "edaaacaaaaaabcde",
+    "edddddddddddddde",
+    "edeeeeeeeeeeeede"
+  ]
+}

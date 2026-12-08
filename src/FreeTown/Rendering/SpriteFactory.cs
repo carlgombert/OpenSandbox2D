@@ -6,7 +6,10 @@ namespace FreeTown.Rendering;
 public sealed class SpriteFactory
 {
     private readonly GraphicsDevice _device;
-    private readonly Dictionary<string, Texture2D> _cache = new();
+    private readonly Dictionary<string, Texture2D> _cache = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, SpriteDef> _defs = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, CharacterDef> _characters = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Texture2D> _characterTextures = new(StringComparer.OrdinalIgnoreCase);
     private Texture2D? _white;
 
     public SpriteFactory(GraphicsDevice device)
@@ -28,14 +31,117 @@ public sealed class SpriteFactory
         }
     }
 
+    public bool HasDef(string name) =>
+        _defs.ContainsKey(name) || _characters.ContainsKey(name);
+
+    public bool HasCharacter(string name) => _characters.ContainsKey(name);
+
+    public IReadOnlyDictionary<string, SpriteDef> Defs => _defs;
+    public IReadOnlyDictionary<string, CharacterDef> Characters => _characters;
+
+    public void Register(SpriteDef def)
+    {
+        _defs[def.Id] = def;
+        if (_cache.TryGetValue(def.Id, out var old) && old != _white)
+        {
+            old.Dispose();
+            _cache.Remove(def.Id);
+        }
+    }
+
+    public void Register(CharacterDef def)
+    {
+        _characters[def.Id] = def;
+        if (_characterTextures.TryGetValue(def.Id, out var old))
+        {
+            old.Dispose();
+            _characterTextures.Remove(def.Id);
+        }
+    }
+
+    public void LoadDirectory(string directory, string searchPattern)
+    {
+        if (!Directory.Exists(directory))
+            return;
+
+        foreach (var path in Directory.EnumerateFiles(directory, searchPattern, SearchOption.TopDirectoryOnly)
+                     .OrderBy(p => p, StringComparer.Ordinal))
+        {
+            if (searchPattern.Contains("character", StringComparison.OrdinalIgnoreCase) ||
+                path.EndsWith(".character.json", StringComparison.OrdinalIgnoreCase))
+                Register(CharacterDef.LoadFromFile(path));
+            else
+                Register(SpriteDef.LoadFromFile(path));
+        }
+    }
+
     public Texture2D Get(string name)
     {
         if (_cache.TryGetValue(name, out var tex))
             return tex;
 
-        // Placeholder until PNGs exist: flat palette-colored block.
+        if (_defs.TryGetValue(name, out var def))
+        {
+            tex = Bake(def);
+            _cache[name] = tex;
+            return tex;
+        }
+
+        // Character sheet: return full sheet (callers that need frames use TryGetCharacter).
+        if (_characters.TryGetValue(name, out var character))
+        {
+            tex = BakeCharacter(character);
+            _cache[name] = tex;
+            return tex;
+        }
+
         tex = CreatePlaceholder(name);
         _cache[name] = tex;
+        return tex;
+    }
+
+    public bool TryGet(string name, out Texture2D texture)
+    {
+        if (_defs.ContainsKey(name) || _characters.ContainsKey(name) || _cache.ContainsKey(name))
+        {
+            texture = Get(name);
+            return true;
+        }
+
+        texture = null!;
+        return false;
+    }
+
+    public bool TryGetCharacter(string name, out CharacterDef def, out Texture2D texture)
+    {
+        if (_characters.TryGetValue(name, out def!))
+        {
+            if (!_characterTextures.TryGetValue(name, out texture!))
+            {
+                texture = BakeCharacter(def);
+                _characterTextures[name] = texture;
+                _cache[name] = texture;
+            }
+
+            return true;
+        }
+
+        def = null!;
+        texture = null!;
+        return false;
+    }
+
+    private Texture2D Bake(SpriteDef def)
+    {
+        var tex = new Texture2D(_device, def.Width, def.Height);
+        tex.SetData(def.Pixels);
+        return tex;
+    }
+
+    private Texture2D BakeCharacter(CharacterDef def)
+    {
+        var tex = new Texture2D(_device, def.SheetWidth, def.SheetHeight);
+        tex.SetData(def.Pixels);
         return tex;
     }
 

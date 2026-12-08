@@ -7,6 +7,8 @@
     "y": 12,
     "dialogue": "nina_intro",
     "color": "pink",
+    "sprite": "npc_nina",
+    "portrait": "nina",
     "panic": "flee"
   },
   {
@@ -17,6 +19,8 @@
     "y": 4,
     "dialogue": "ivan_shop",
     "color": "rust",
+    "sprite": "npc_ivan",
+    "portrait": "ivan",
     "panic": "fight"
   },
   {
@@ -27,6 +31,8 @@
     "y": 3,
     "dialogue": "olga_bar",
     "color": "river",
+    "sprite": "npc_olga",
+    "portrait": "olga",
     "panic": "ignore"
   }
 ]

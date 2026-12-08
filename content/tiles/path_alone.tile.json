@@ -1,0 +1,32 @@
+{
+  "id": "path_alone",
+  "size": 16,
+  "chars": {
+    "a": "dust",
+    "b": "sand",
+    "c": "concrete",
+    "d": "ash",
+    "e": "soil",
+    "f": "fog",
+    "g": "soildark",
+    ".": ""
+  },
+  "pixels": [
+    "eceeeeeeeeeeeece",
+    "ecccccccccccccce",
+    "ecaaacaaaaadaace",
+    "ecaafaaaaaeaaace",
+    "ecafaaaaaafcaace",
+    "ecaaaaaaaaaccace",
+    "ecaaadaaaaaaadce",
+    "ecccdaaacacaaace",
+    "ecaaaacfaaaaaace",
+    "ecbaaaaaababdace",
+    "ecaaccaaacaaface",
+    "ecadacaaaaaaafce",
+    "ecabaeaaaaaaaace",
+    "ecbaadaaadaabdce",
+    "ecccccccccccccce",
+    "eceeeeeeeeeeeece"
+  ]
+}

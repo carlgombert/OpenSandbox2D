@@ -1,0 +1,33 @@
+{
+  "id": "building_facade_e",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "brick",
+    "b": "brickdark",
+    "c": "bricklight",
+    "d": "mortar",
+    "y": "mortardark",
+    "e": "ink",
+    "n": "night",
+    "m": "brickmid"
+  },
+  "pixels": [
+    "aaaaaaaaaaaaaaae",
+    "ydydydydydydydye",
+    "aaaaaaaaaaaaaaae",
+    "ydydydydydydydye",
+    "aaaaaaaaaaaaaaae",
+    "ydydydydydydydye",
+    "aaaaaaaaaaaaaaae",
+    "ydydydydydydydye",
+    "aaaaaaaaaaaaaaae",
+    "ydydydydydydydye",
+    "aaaaaaaaaaaaaaae",
+    "bbbbbbbbbbbbbbbe",
+    "bbbbbbbbbbbbbbbe",
+    "eeeeeeeeeeeeeeee",
+    "nnnnnnnnnnnnnnne",
+    "nnnnnnnnnnnnnnne"
+  ]
+}

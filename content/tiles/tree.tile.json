@@ -1,0 +1,38 @@
+{
+  "id": "tree",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "p": "pinedark",
+    "h": "hedge",
+    "c": "canopy",
+    "n": "canopymid",
+    "m": "leafdeep",
+    "l": "leafmid",
+    "g": "canopylight",
+    "a": "leafbright",
+    "o": "olive",
+    "k": "bark",
+    "r": "barkmid",
+    "w": "barklight",
+    "d": "wood"
+  },
+  "pixels": [
+    "................",
+    "....phcnnnhp....",
+    "...pcnlgggncp...",
+    "..hcnlgaaglnhc..",
+    "..hcmlgaaglmcn..",
+    "..pcnllggllncp..",
+    "..phcnmllmnchp..",
+    "...pcnmllmncp...",
+    "...phcoooochp...",
+    "....phooooohp...",
+    ".....phhhhp.....",
+    ".......kr.......",
+    ".......kr.......",
+    ".......rw.......",
+    "......krrd......",
+    "......kddd......"
+  ]
+}

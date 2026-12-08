@@ -1,0 +1,31 @@
+{
+  "id": "rail",
+  "size": 16,
+  "chars": {
+    "a": "soil",
+    "b": "soildark",
+    "c": "dust",
+    "d": "bark",
+    "e": "tin",
+    "f": "tinlight",
+    ".": ""
+  },
+  "pixels": [
+    "aaaaffaacaffbaaa",
+    "aaaaeebaaaeeaaaa",
+    "aaaaeeaaaaeeaaaa",
+    "ddddeeddddeedddd",
+    "acaaeeaaaaeeaacc",
+    "acaaeebaaaeeaaaa",
+    "aaaaeeaaaaeeaaaa",
+    "ddddeeddddeedddd",
+    "aaaaeeaaabeeaaaa",
+    "aabaeeaaaaeeaaaa",
+    "acaaeeaaaaeeaaaa",
+    "ddddeeddddeedddd",
+    "aaaaeeaacaeeaaaa",
+    "aaaaeeaacaeeaaaa",
+    "aaaaeeaaaaeeaaaa",
+    "ddddeeddddeedddd"
+  ]
+}

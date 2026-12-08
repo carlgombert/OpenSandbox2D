@@ -1,0 +1,35 @@
+{
+  "id": "rail_pipe",
+  "width": 24,
+  "height": 14,
+  "anchorX": 12,
+  "anchorY": 14,
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "g": "gunmetal",
+    "s": "slate",
+    "r": "rust",
+    "a": "ash"
+  },
+  "pixels": [
+    "........................",
+    "........................",
+    ".i....................i.",
+    ".iggggggggggggggggggggi.",
+    ".issssssssssssssssssssi.",
+    ".iggggggggggggggggggggi.",
+    ".i....................i.",
+    ".i....................i.",
+    ".i....................i.",
+    ".i....................i.",
+    ".ir..................ri.",
+    ".iaa................aai.",
+    "..ii................ii..",
+    "........................"
+  ]
+}

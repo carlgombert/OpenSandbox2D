@@ -1,0 +1,33 @@
+{
+  "id": "bar",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "bark",
+    "b": "wood",
+    "c": "woodlight",
+    "d": "ink",
+    "e": "teal",
+    "f": "silver",
+    "g": "gold",
+    "h": "blood"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "......g.........",
+    "...e..e...h.....",
+    "...f..f...f.....",
+    "bbbbbbbbbbbbbbbb",
+    "bccccccccccccccb",
+    "bccccccccccccccb",
+    "bbbbbbbbbbbbbbbb",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "dddddddddddddddd",
+    "dddddddddddddddd"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "monument",
+  "size": 16,
+  "chars": {
+    "a": "concrete",
+    "b": "ash",
+    "c": "fog",
+    "d": "silver",
+    "e": "white",
+    "f": "gold",
+    "g": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "aaaaaaaaaaaaaaaa",
+    "aaaagaeeeeagaaaa",
+    "aaaagdeeeedgaaaa",
+    "aaaagdeeeedgaaaa",
+    "aaaagddddddgaaaa",
+    "aaaagddfdddgaaaa",
+    "aaaagdddfddgaaaa",
+    "aaaagddddddgaaaa",
+    "aaaagddddddgaaaa",
+    "aaaagddddddgaaaa",
+    "aaaagddddddgaaaa",
+    "aaaagddddddgaaaa",
+    "aabbgccccccgbbaa",
+    "aabbbbbbbbbbbbaa",
+    "aabbbbbbbbbbbbaa",
+    "aabbbbbbbbbbbbaa"
+  ]
+}

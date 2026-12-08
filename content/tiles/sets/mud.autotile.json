@@ -1,0 +1,23 @@
+{
+  "key": "mud",
+  "tileId": 14,
+  "fallback": "mud_fill",
+  "masks": {
+    "0": "mud_alone",
+    "15": "mud_fill",
+    "1": "mud_edge_s",
+    "2": "mud_edge_w",
+    "4": "mud_edge_n",
+    "8": "mud_edge_e",
+    "5": "mud_fill",
+    "10": "mud_fill",
+    "3": "mud_edge_s",
+    "6": "mud_edge_w",
+    "12": "mud_edge_n",
+    "9": "mud_edge_e",
+    "14": "mud_edge_n",
+    "13": "mud_edge_e",
+    "11": "mud_edge_s",
+    "7": "mud_edge_w"
+  }
+}

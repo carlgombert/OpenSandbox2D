@@ -1,3 +1,4 @@
+using FreeTown.Rendering;
 using FreeTown.World;
 
 namespace FreeTown.Tests;
@@ -14,7 +15,7 @@ public class DoorTests
               "height": 3,
               "tileSize": 16,
               "tiles": [6,6,6,6, 6,1,7,6, 6,6,6,6],
-              "collision": [1,1,1,1, 1,0,0,1, 1,1,1,1],
+              "collision": [1,1,1,1, 1,0,1,1, 1,1,1,1],
               "spawn": { "x": 1, "y": 1 },
               "doors": [
                 { "x": 2, "y": 1, "target": "other", "spawnX": 1, "spawnY": 1 }
@@ -28,11 +29,43 @@ public class DoorTests
         Assert.Equal("other", door.Target);
         Assert.Equal(1, door.SpawnX);
         Assert.False(map.TryGetDoor(1, 1, out _));
-        Assert.False(map.IsBlocked(2, 1));
+        Assert.True(map.IsBlocked(2, 1));
+        Assert.True(map.TryGetInteractDoor(1, 1, out var adjacent));
+        Assert.Equal("other", adjacent.Target);
     }
 
     [Fact]
-    public void LoadFromJson_DoorOnSolid_Throws()
+    public void LoadFromJson_TwoTallDoor_ExpandsInteractColumn()
+    {
+        var json = """
+            {
+              "id": "tall_door",
+              "width": 3,
+              "height": 4,
+              "tileSize": 16,
+              "tiles": [4,4,4, 4,7,4, 4,7,4, 1,1,1],
+              "collision": [1,1,1, 1,1,1, 1,1,1, 0,0,0],
+              "spawn": { "x": 1, "y": 3 },
+              "doors": [
+                { "x": 1, "y": 2, "target": "inside", "spawnX": 0, "spawnY": 0 }
+              ]
+            }
+            """;
+
+        var map = MapLoader.LoadFromJson(json);
+
+        Assert.True(map.TryGetDoor(1, 2, out _));
+        Assert.True(map.TryGetDoor(1, 1, out _));
+        Assert.True(map.IsBlocked(1, 1));
+        Assert.True(map.IsBlocked(1, 2));
+        Assert.True(map.TryGetInteractDoor(1, 3, out var fromFront));
+        Assert.Equal("inside", fromFront.Target);
+        Assert.Equal("door_lower", BuildingPerspective.PickDoorDef(map.TileAt, map.Width, map.Height, 1, 2));
+        Assert.Equal("door_upper", BuildingPerspective.PickDoorDef(map.TileAt, map.Width, map.Height, 1, 1));
+    }
+
+    [Fact]
+    public void LoadFromJson_DoorNotOnDoorTile_Throws()
     {
         var json = """
             {
@@ -79,14 +112,14 @@ public class DoorTests
         var root = FindRepoRoot();
         var maps = Path.Combine(root, "content", "maps");
         var town = MapLoader.LoadFromFile(Path.Combine(maps, "town_center.json"));
-        Assert.Equal(3, town.Doors.Count);
+        Assert.True(town.Doors.Count >= 3);
 
-        foreach (var door in town.Doors)
+        foreach (var door in town.Doors.GroupBy(d => (d.Target, d.SpawnX, d.SpawnY)).Select(g => g.First()))
         {
             var interior = MapLoader.LoadFromFile(Path.Combine(maps, $"{door.Target}.json"));
             Assert.NotEmpty(interior.Doors);
             Assert.Equal("town_center", interior.Doors[0].Target);
-            Assert.False(interior.IsBlocked(interior.Doors[0].X, interior.Doors[0].Y));
+            Assert.True(interior.IsBlocked(interior.Doors[0].X, interior.Doors[0].Y));
         }
     }
 

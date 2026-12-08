@@ -1,0 +1,31 @@
+{
+  "id": "tallgrass_fill",
+  "size": 16,
+  "chars": {
+    "a": "moss",
+    "b": "mossdark",
+    "c": "leaf",
+    "d": "leaflight",
+    "e": "drygrass",
+    "f": "soil",
+    ".": ""
+  },
+  "pixels": [
+    "aaaaaaaacaaabcaa",
+    "aadadaaaaaaaabaa",
+    "abbaaaaaaaaaaaaa",
+    "aaaacaaccaaadaaa",
+    "cdaaaaadaaacdaad",
+    "acdacdacabaadada",
+    "cdcacdadbaaaccca",
+    "dcdedcdcdaacdcda",
+    "cdcdcdcdceadcdce",
+    "ecdcdcdcdcdcdcdc",
+    "cdcdcdcdcdcdcdcd",
+    "dcdcdcdcdcdcdcdc",
+    "cdcdcdcdcdcdcdcd",
+    "dcdcdcdcdcdcdcdc",
+    "ffffffffffffffff",
+    "ffffffffffffffff"
+  ]
+}

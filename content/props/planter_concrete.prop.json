@@ -1,0 +1,38 @@
+{
+  "id": "planter_concrete",
+  "width": 18,
+  "height": 14,
+  "anchorX": 9,
+  "anchorY": 14,
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "c": "concrete",
+    "a": "ash",
+    "s": "slate",
+    "w": "weed",
+    "o": "olive",
+    "d": "dust",
+    "r": "rust"
+  },
+  "pixels": [
+    "..................",
+    "..................",
+    "......w.o.w.......",
+    ".....owo.wow......",
+    "....w.ddd.d.w.....",
+    "..iiiiiiiiiiiiii..",
+    "..icccccccccccci..",
+    "..icccccccccccci..",
+    "..iaaaaaaaaaaaai..",
+    "..issssssssssssi..",
+    "..icccccccccccci..",
+    "..icrrccccccrrci..",
+    "..iiiiiiiiiiiiii..",
+    ".................."
+  ]
+}

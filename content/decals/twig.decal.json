@@ -1,0 +1,16 @@
+{
+  "id": "twig",
+  "width": 7,
+  "height": 3,
+  "chars": {
+    ".": "",
+    "a": "bark",
+    "b": "wood",
+    "c": "soildark"
+  },
+  "pixels": [
+    "..c..cb",
+    "...cb.b",
+    "a.b.aa."
+  ]
+}

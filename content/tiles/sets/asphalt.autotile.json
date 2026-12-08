@@ -1,0 +1,23 @@
+{
+  "key": "asphalt",
+  "tileId": 12,
+  "fallback": "asphalt_fill",
+  "masks": {
+    "0": "asphalt_alone",
+    "15": "asphalt_fill",
+    "1": "asphalt_edge_s",
+    "2": "asphalt_edge_w",
+    "4": "asphalt_edge_n",
+    "8": "asphalt_edge_e",
+    "5": "asphalt_fill",
+    "10": "asphalt_fill",
+    "3": "asphalt_edge_s",
+    "6": "asphalt_edge_w",
+    "12": "asphalt_edge_n",
+    "9": "asphalt_edge_e",
+    "14": "asphalt_edge_n",
+    "13": "asphalt_edge_e",
+    "11": "asphalt_edge_s",
+    "7": "asphalt_edge_w"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "woodfloor_fill",
+  "size": 16,
+  "chars": {
+    "a": "wood",
+    "b": "woodlight",
+    "c": "dust",
+    "d": "bark",
+    "e": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "eeeeeeeeeeeeceee",
+    "eaaaaaaaeaacaaaa",
+    "eaaaaaaaeacaaaaa",
+    "eeeeeeeeeceeeeee",
+    "ebbbbbbbcbbbbbbb",
+    "ebbbbbbcebbbbbbb",
+    "eeeeeeceeeeeeeee",
+    "eaaaacaaeaaaaaaa",
+    "eaaacaaaeaaaaaaa",
+    "eeeceeeeeeeeeeee",
+    "ebcbbbbbebbbbbbc",
+    "ecbbbbbbebbbbbcb",
+    "ceeeeeeeeeeeecee",
+    "eaaaaaaaeaaacaaa",
+    "eaaaaaaaeaacaaaa",
+    "eeeeeeeeeeceeeee"
+  ]
+}

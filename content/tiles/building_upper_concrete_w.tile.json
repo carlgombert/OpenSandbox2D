@@ -1,0 +1,34 @@
+{
+  "id": "building_upper_concrete_w",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "concrete",
+    "b": "ash",
+    "c": "fog",
+    "d": "cement",
+    "y": "mortardark",
+    "e": "ink",
+    "n": "night",
+    "m": "warmgrey",
+    "z": "slate"
+  },
+  "pixels": [
+    "ezzzzzzzzzzzzzzz",
+    "ebbbbbbbbbbbbbbb",
+    "eaaaaaaaaaaaaaac",
+    "eadadadadadadady",
+    "eaaaaaaaaaaaaaaa",
+    "eadadadadadadady",
+    "eaaaaaaaaaaaaaaa",
+    "eadadadadadadady",
+    "eaaaaaaaaaaaaaaa",
+    "eadadadadadadady",
+    "eaaaaaaaaaaaaaaa",
+    "eadadadadadadady",
+    "eaaaaaaaaaaaaaaa",
+    "eadadadadadadady",
+    "eaaaaaaaaaaaaaaa",
+    "ebbbbbbbbbbbbbbb"
+  ]
+}

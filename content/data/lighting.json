@@ -1,0 +1,67 @@
+{
+  "keyframes": [
+    {
+      "hour": 0,
+      "ambientColor": [0.22, 0.28, 0.55],
+      "intensity": 0.55,
+      "daylight": 0.15,
+      "grade": { "temperature": -0.15, "saturation": 0.85, "contrast": 1.05 }
+    },
+    {
+      "hour": 5,
+      "ambientColor": [0.35, 0.38, 0.55],
+      "intensity": 0.7,
+      "daylight": 0.35,
+      "grade": { "temperature": -0.05, "saturation": 0.9, "contrast": 1.02 }
+    },
+    {
+      "hour": 7,
+      "ambientColor": [1.0, 0.92, 0.82],
+      "intensity": 1.0,
+      "daylight": 0.85,
+      "grade": { "temperature": 0.05, "saturation": 1.0, "contrast": 1.0 }
+    },
+    {
+      "hour": 12,
+      "ambientColor": [1.0, 1.0, 0.98],
+      "intensity": 1.0,
+      "daylight": 1.0,
+      "grade": { "temperature": 0.0, "saturation": 1.0, "contrast": 1.0 }
+    },
+    {
+      "hour": 17,
+      "ambientColor": [1.0, 0.85, 0.7],
+      "intensity": 0.95,
+      "daylight": 0.75,
+      "grade": { "temperature": 0.12, "saturation": 1.05, "contrast": 1.02 }
+    },
+    {
+      "hour": 19,
+      "ambientColor": [1.0, 0.55, 0.42],
+      "intensity": 0.75,
+      "daylight": 0.4,
+      "grade": { "temperature": 0.25, "saturation": 1.1, "contrast": 1.05 }
+    },
+    {
+      "hour": 21,
+      "ambientColor": [0.35, 0.32, 0.65],
+      "intensity": 0.6,
+      "daylight": 0.22,
+      "grade": { "temperature": -0.1, "saturation": 0.9, "contrast": 1.05 }
+    },
+    {
+      "hour": 24,
+      "ambientColor": [0.22, 0.28, 0.55],
+      "intensity": 0.55,
+      "daylight": 0.15,
+      "grade": { "temperature": -0.15, "saturation": 0.85, "contrast": 1.05 }
+    }
+  ],
+  "indoor": {
+    "ambientColor": [1.0, 0.88, 0.72],
+    "intensity": 0.92,
+    "daylight": 0.35,
+    "grade": { "temperature": 0.08, "saturation": 0.95, "contrast": 1.0 }
+  },
+  "hoursPerRealSecond": 0.02
+}

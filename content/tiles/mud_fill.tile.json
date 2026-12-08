@@ -1,0 +1,30 @@
+{
+  "id": "mud_fill",
+  "size": 16,
+  "chars": {
+    "a": "soildark",
+    "b": "soil",
+    "c": "bark",
+    "d": "ink",
+    "e": "black",
+    ".": ""
+  },
+  "pixels": [
+    "aaaaaaaaabaabaaa",
+    "aaaaaaaaaaaacaaa",
+    "aadcadacacaaaaaa",
+    "aabaaaadaaaaaaaa",
+    "aaaaaaaaaaaacabd",
+    "aaaaaaaaaaaaaaaa",
+    "acadaaaaaaadaaac",
+    "baaaaaaaacaadaaa",
+    "aacaaaaaaacaaaaa",
+    "caaaacaaaaaaaaad",
+    "aaadaaaaaaaaaaaa",
+    "aaaabaaaaaaaaaaa",
+    "aaaaaaacadaaaaaa",
+    "abacaadaaaaaaaaa",
+    "caaaaaabaaabbaaa",
+    "aaaaaaaaaaaaaaaa"
+  ]
+}

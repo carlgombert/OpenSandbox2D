@@ -1,0 +1,33 @@
+{
+  "id": "window_single_mid",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "e": "ink",
+    "f": "windowdark",
+    "g": "window",
+    "h": "windowlight",
+    "w": "warmgrey",
+    "s": "silver",
+    "a": "ash"
+  },
+  "pixels": [
+    "................",
+    "..eeeeeeeeeeee..",
+    "..ewwwwwwwwwwe..",
+    "..ewfghhgffgwe..",
+    "..ewfghhgffgwe..",
+    "..ewfghhgffgwe..",
+    "..ewffffffffwe..",
+    "..ewwwwwwwwwwe..",
+    "..eeeeeeeeeeee..",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................"
+  ]
+}

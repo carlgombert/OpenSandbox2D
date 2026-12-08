@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using FreeTown.Rendering;
 
 namespace FreeTown.World;
 
@@ -65,6 +66,8 @@ public static class MapLoader
         var doors = new List<Door>();
         if (dto.Doors is not null)
         {
+            const int doorTileId = 7;
+            var seen = new HashSet<(int x, int y)>();
             foreach (var d in dto.Doors)
             {
                 if (string.IsNullOrWhiteSpace(d.Target))
@@ -72,13 +75,46 @@ public static class MapLoader
                 if (d.X < 0 || d.Y < 0 || d.X >= dto.Width || d.Y >= dto.Height)
                     throw new InvalidDataException(
                         $"Map {dto.Id}: door at ({d.X},{d.Y}) out of bounds.");
-                if (collision[d.Y * dto.Width + d.X])
+                if (dto.Tiles[d.Y * dto.Width + d.X] != doorTileId)
                     throw new InvalidDataException(
-                        $"Map {dto.Id}: door at ({d.X},{d.Y}) sits on a solid tile.");
+                        $"Map {dto.Id}: door at ({d.X},{d.Y}) must sit on a door tile.");
 
-                doors.Add(new Door(d.X, d.Y, d.Target, d.SpawnX, d.SpawnY));
+                var y = d.Y;
+                while (y > 0 && dto.Tiles[(y - 1) * dto.Width + d.X] == doorTileId)
+                    y--;
+                while (y < dto.Height && dto.Tiles[y * dto.Width + d.X] == doorTileId)
+                {
+                    collision[y * dto.Width + d.X] = true;
+                    var key = (d.X, y);
+                    if (seen.Add(key))
+                        doors.Add(new Door(d.X, y, d.Target, d.SpawnX, d.SpawnY));
+                    y++;
+                }
             }
         }
+
+        var objects = new List<MapProp>();
+        if (dto.Objects is not null)
+        {
+            foreach (var o in dto.Objects)
+            {
+                if (string.IsNullOrWhiteSpace(o.Prop))
+                    throw new InvalidDataException($"Map {dto.Id}: object prop id is required.");
+                objects.Add(new MapProp(o.Prop.Trim(), o.X, o.Y, o.Solid));
+
+                if (o.Solid)
+                {
+                    var tx = (int)(o.X / dto.TileSize);
+                    var ty = (int)((o.Y - 1) / dto.TileSize);
+                    if (tx >= 0 && ty >= 0 && tx < dto.Width && ty < dto.Height)
+                        collision[ty * dto.Width + tx] = true;
+                }
+            }
+        }
+
+        var lighting = ParseLighting(dto.Id, dto.Lighting);
+        var lights = ParseLights(dto.Lights);
+        var facadeDecor = ParseFacadeDecor(dto.Id, dto.Width, dto.Height, dto.FacadeDecor);
 
         return new TileMap(
             dto.Id,
@@ -89,7 +125,96 @@ public static class MapLoader
             collision,
             spawnX,
             spawnY,
-            doors);
+            doors,
+            objects,
+            lighting,
+            lights,
+            facadeDecor);
+    }
+
+    private static List<FacadeDecor> ParseFacadeDecor(
+        string mapId,
+        int width,
+        int height,
+        List<FacadeDecorDto>? list)
+    {
+        var result = new List<FacadeDecor>();
+        if (list is null)
+            return result;
+
+        foreach (var d in list)
+        {
+            if (string.IsNullOrWhiteSpace(d.Id))
+                throw new InvalidDataException($"Map {mapId}: facadeDecor id is required.");
+            if (d.X < 0 || d.Y < 0 || d.X >= width || d.Y >= height)
+                throw new InvalidDataException(
+                    $"Map {mapId}: facadeDecor at ({d.X},{d.Y}) out of bounds.");
+            result.Add(new FacadeDecor(d.X, d.Y, d.Id.Trim()));
+        }
+
+        return result;
+    }
+
+    private static MapLightingSettings ParseLighting(string mapId, LightingDto? dto)
+    {
+        if (dto is null)
+            return MapLightingSettings.DefaultForMapId(mapId);
+
+        var mode = MapLightingSettings.DefaultForMapId(mapId).Mode;
+        if (!string.IsNullOrWhiteSpace(dto.Mode))
+        {
+            mode = dto.Mode.Trim().ToLowerInvariant() switch
+            {
+                "outdoor" => MapLightingMode.Outdoor,
+                "indoor" => MapLightingMode.Indoor,
+                _ => throw new InvalidDataException($"Map {mapId}: unknown lighting mode '{dto.Mode}'.")
+            };
+        }
+
+        float? ar = null, ag = null, ab = null;
+        if (dto.Ambient is { Length: >= 3 })
+        {
+            ar = dto.Ambient[0];
+            ag = dto.Ambient[1];
+            ab = dto.Ambient[2];
+        }
+
+        return new MapLightingSettings(mode, ar, ag, ab, dto.Intensity);
+    }
+
+    private static List<LightDef> ParseLights(List<LightDto>? list)
+    {
+        var result = new List<LightDef>();
+        if (list is null)
+            return result;
+
+        foreach (var l in list)
+        {
+            float cr = 1f, cg = 0.85f, cb = 0.55f;
+            if (l.Color is { Length: >= 3 })
+            {
+                cr = l.Color[0];
+                cg = l.Color[1];
+                cb = l.Color[2];
+            }
+
+            LightFlicker? flicker = null;
+            if (l.Flicker is not null)
+                flicker = new LightFlicker { Amp = l.Flicker.Amp, Speed = l.Flicker.Speed };
+
+            result.Add(new LightDef(
+                l.X,
+                l.Y,
+                l.Radius <= 0 ? 48f : l.Radius,
+                cr,
+                cg,
+                cb,
+                l.Intensity <= 0 ? 1f : l.Intensity,
+                flicker,
+                l.NightOnly));
+        }
+
+        return result;
     }
 
     private sealed class MapDto
@@ -102,6 +227,21 @@ public static class MapLoader
         public int[]? Collision { get; set; }
         public SpawnDto? Spawn { get; set; }
         public List<DoorDto>? Doors { get; set; }
+        public List<ObjectDto>? Objects { get; set; }
+        public List<FacadeDecorDto>? FacadeDecor { get; set; }
+        public LightingDto? Lighting { get; set; }
+        public List<LightDto>? Lights { get; set; }
+    }
+
+    private sealed class FacadeDecorDto
+    {
+        [JsonPropertyName("x")]
+        public int X { get; set; }
+
+        [JsonPropertyName("y")]
+        public int Y { get; set; }
+
+        public string Id { get; set; } = "";
     }
 
     private sealed class SpawnDto
@@ -128,5 +268,46 @@ public static class MapLoader
 
         [JsonPropertyName("spawnY")]
         public int SpawnY { get; set; }
+    }
+
+    private sealed class ObjectDto
+    {
+        public string Prop { get; set; } = "";
+
+        [JsonPropertyName("x")]
+        public float X { get; set; }
+
+        [JsonPropertyName("y")]
+        public float Y { get; set; }
+
+        public bool Solid { get; set; }
+    }
+
+    private sealed class LightingDto
+    {
+        public string? Mode { get; set; }
+        public float[]? Ambient { get; set; }
+        public float? Intensity { get; set; }
+    }
+
+    private sealed class LightDto
+    {
+        [JsonPropertyName("x")]
+        public float X { get; set; }
+
+        [JsonPropertyName("y")]
+        public float Y { get; set; }
+
+        public float Radius { get; set; }
+        public float[]? Color { get; set; }
+        public float Intensity { get; set; }
+        public FlickerDto? Flicker { get; set; }
+        public bool NightOnly { get; set; }
+    }
+
+    private sealed class FlickerDto
+    {
+        public float Amp { get; set; }
+        public float Speed { get; set; }
     }
 }

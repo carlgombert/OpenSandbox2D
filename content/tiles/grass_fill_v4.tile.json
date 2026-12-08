@@ -1,0 +1,35 @@
+{
+  "id": "grass_fill_v4",
+  "size": 16,
+  "chars": {
+    "a": "moss",
+    "b": "mossdark",
+    "c": "leaf",
+    "d": "leaflight",
+    "e": "weed",
+    "f": "drygrass",
+    ".": "",
+    "g": "leaflight",
+    "h": "mossdark",
+    "i": "drygrass",
+    "j": "weed"
+  },
+  "pixels": [
+    "aaaaajaaaaaaaaaa",
+    "aaaaacaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaeaaaaaa",
+    "aaaaaaaaajaaaaaa",
+    "aaaadaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaiaaaaaaa",
+    "aaabaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaacaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "ajaaaaaaaaaaaaaa",
+    "aaaaaaaeaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaafaaa"
+  ]
+}

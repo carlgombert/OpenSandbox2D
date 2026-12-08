@@ -1,0 +1,30 @@
+{
+  "id": "sidewalk_alone",
+  "size": 16,
+  "chars": {
+    "a": "fog",
+    "b": "silver",
+    "c": "dust",
+    "d": "ash",
+    "e": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "edeeeeeeeeeeeede",
+    "edddddddddddddde",
+    "edbcbbbbeaaacade",
+    "edcbbbaaeaacbbde",
+    "edbbaaaaeacbbbde",
+    "edaaaaaaecbbbbde",
+    "edaaaabbebbbaade",
+    "edaabbbcebaaaade",
+    "edeeeeeeeeeeeede",
+    "edbbbcaaeaaabbde",
+    "edbbcaaaeabbbcde",
+    "edacaaaaebbbcbde",
+    "edcaaabbebbcaade",
+    "edaabbbbebcaaade",
+    "edddddddddddddde",
+    "edeeeeeeeeeeeede"
+  ]
+}

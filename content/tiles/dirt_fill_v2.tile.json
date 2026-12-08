@@ -1,0 +1,33 @@
+{
+  "id": "dirt_fill_v2",
+  "size": 16,
+  "chars": {
+    "a": "soil",
+    "b": "soildark",
+    "c": "dust",
+    "d": "sand",
+    "e": "bark",
+    ".": "",
+    "g": "soildark",
+    "h": "dust",
+    "i": "sand"
+  },
+  "pixels": [
+    "aaaaaaaaadcaaaaa",
+    "aaaaaaaaaagaadab",
+    "aacacaaaaaaaaaaa",
+    "abaaaaaaaaaaaaaa",
+    "aaaaaaacaaaaaaaa",
+    "adaaaaaaacaaccgc",
+    "aaaadaacaaaaaaac",
+    "bdabaaaaaacaaaaa",
+    "aaaaaaadaaaaaaaa",
+    "aagaaacaacaaaada",
+    "aaaaaaaiaaddcaaa",
+    "aaaaaaaaaaaaaaba",
+    "aaaaaaaaaaaaaaab",
+    "aaaaaagcaaaaaaaa",
+    "daaaaaaadaaaaaaa",
+    "aaaaaaaacaacaaaa"
+  ]
+}

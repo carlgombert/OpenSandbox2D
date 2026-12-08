@@ -1,0 +1,16 @@
+{
+  "id": "pebble",
+  "width": 4,
+  "height": 3,
+  "chars": {
+    ".": "",
+    "a": "ash",
+    "b": "concrete",
+    "c": "slate"
+  },
+  "pixels": [
+    "....",
+    ".b..",
+    ".a.."
+  ]
+}

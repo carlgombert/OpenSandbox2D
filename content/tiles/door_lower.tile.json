@@ -1,0 +1,40 @@
+{
+  "id": "door_lower",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "brick",
+    "b": "brickdark",
+    "c": "brickmid",
+    "d": "mortar",
+    "e": "ink",
+    "f": "wood",
+    "g": "woodmid",
+    "h": "plank",
+    "i": "woodlight",
+    "j": "gold",
+    "k": "golddark",
+    "n": "night",
+    "u": "roofshadow",
+    "y": "mortardark",
+    "m": "trunkshadow"
+  },
+  "pixels": [
+    "aeffffffffffffea",
+    "aefggggggggggfea",
+    "yefghhhhhhhhgfea",
+    "aefghhhhhhhhgfea",
+    "aefghhhhjhhhgfea",
+    "yefghhhhhhhhgfea",
+    "aefghhhhhhhhgfea",
+    "aefghhhhhhhhgfea",
+    "yefghhhhhhhhgfea",
+    "aefghhhhhhhhgfea",
+    "aefgiiiiiiiigfea",
+    "yefggggggggggfea",
+    "aeffffffffffffea",
+    "bbbbbbbbbbbbbbbb",
+    "eeeeeeeeeeeeeeee",
+    "nnnnnnnnnnnnnnnn"
+  ]
+}

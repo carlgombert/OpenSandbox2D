@@ -1,0 +1,37 @@
+{
+  "id": "bench_concrete",
+  "width": 28,
+  "height": 16,
+  "anchorX": 14,
+  "anchorY": 16,
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 1.15
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "c": "concrete",
+    "s": "silver",
+    "a": "ash",
+    "g": "gunmetal"
+  },
+  "pixels": [
+    "............................",
+    "............................",
+    "..iiiiiiiiiiiiiiiiiiiiiiii..",
+    "..icssssssssssssssssssssci..",
+    "..icccccccccccccccccccccci..",
+    "..icccccccccccccccccccccci..",
+    "..icccccccccccccccccccccci..",
+    "..iaaaaaaaaaaaaaaaaaaaaaai..",
+    "..iiiiiiiiiiiiiiiiiiiiiiii..",
+    "....ig..............gi......",
+    "....ig..............gi......",
+    "....ig..............gi......",
+    "....ig..............gi......",
+    "....ii..............ii......",
+    "...iaai............iaai.....",
+    "............................"
+  ]
+}

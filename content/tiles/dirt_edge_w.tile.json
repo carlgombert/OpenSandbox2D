@@ -1,0 +1,30 @@
+{
+  "id": "dirt_edge_w",
+  "size": 16,
+  "chars": {
+    "a": "soil",
+    "b": "soildark",
+    "c": "dust",
+    "d": "sand",
+    "e": "bark",
+    ".": ""
+  },
+  "pixels": [
+    "ebaadaaaaaaaacaa",
+    "ebaaaaaaaaaacaaa",
+    "ebdaaaaadaaaaaaa",
+    "ebbaaaaaaaadaaaa",
+    "ebaabcacadaaaaaa",
+    "ebaaaaaaaaaaaaaa",
+    "ebcdaaaaaacaaaaa",
+    "ebacbdaaaaaaacad",
+    "ebcaaaabaaabaaaa",
+    "ebaaaaaaaaacaaaa",
+    "ebdacbcaaaaaacda",
+    "ebaaaaaaaaaaaaaa",
+    "ebaaadaacaaaaaab",
+    "ebaaaaaabaaadaba",
+    "ebaaaaaabaaaaaaa",
+    "ebaaaaaaacaadada"
+  ]
+}

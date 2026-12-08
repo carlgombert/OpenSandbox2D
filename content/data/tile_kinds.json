@@ -1,44 +1,34 @@
 [
-  {
-    "id": 1,
-    "key": "grass",
-    "palette": "moss",
-    "name": { "ru": "Трава", "en": "Grass" }
-  },
-  {
-    "id": 2,
-    "key": "path",
-    "palette": "fog",
-    "name": { "ru": "Тропинка", "en": "Path" }
-  },
-  {
-    "id": 3,
-    "key": "plaza",
-    "palette": "slate",
-    "name": { "ru": "Площадь", "en": "Plaza" }
-  },
-  {
-    "id": 4,
-    "key": "building",
-    "palette": "brick",
-    "name": { "ru": "Здание", "en": "Building" }
-  },
-  {
-    "id": 5,
-    "key": "water",
-    "palette": "river",
-    "name": { "ru": "Вода", "en": "Water" }
-  },
-  {
-    "id": 6,
-    "key": "wall",
-    "palette": "ink",
-    "name": { "ru": "Стена", "en": "Wall" }
-  },
-  {
-    "id": 7,
-    "key": "door",
-    "palette": "teal",
-    "name": { "ru": "Дверь", "en": "Door" }
-  }
+  { "id": 1, "key": "grass", "palette": "moss", "name": { "ru": "Трава", "en": "Grass" } },
+  { "id": 2, "key": "path", "palette": "dust", "name": { "ru": "Тропинка", "en": "Path" } },
+  { "id": 3, "key": "plaza", "palette": "concrete", "name": { "ru": "Площадь", "en": "Plaza" } },
+  { "id": 4, "key": "building", "palette": "brick", "name": { "ru": "Здание", "en": "Building" } },
+  { "id": 5, "key": "water", "palette": "river", "name": { "ru": "Вода", "en": "Water" } },
+  { "id": 6, "key": "wall", "palette": "ink", "name": { "ru": "Стена", "en": "Wall" } },
+  { "id": 7, "key": "door", "palette": "wood", "name": { "ru": "Дверь", "en": "Door" } },
+  { "id": 8, "key": "dirt", "palette": "soil", "name": { "ru": "Земля", "en": "Dirt" } },
+  { "id": 9, "key": "cobble", "palette": "ash", "name": { "ru": "Булыжник", "en": "Cobble" } },
+  { "id": 10, "key": "gravel", "palette": "concrete", "name": { "ru": "Гравий", "en": "Gravel" } },
+  { "id": 11, "key": "sidewalk", "palette": "fog", "name": { "ru": "Тротуар", "en": "Sidewalk" } },
+  { "id": 12, "key": "asphalt", "palette": "charcoal", "name": { "ru": "Асфальт", "en": "Asphalt" } },
+  { "id": 13, "key": "sand", "palette": "sand", "name": { "ru": "Песок", "en": "Sand" } },
+  { "id": 14, "key": "mud", "palette": "soildark", "name": { "ru": "Грязь", "en": "Mud" } },
+  { "id": 15, "key": "tallgrass", "palette": "leaf", "name": { "ru": "Высокая трава", "en": "Tall grass" } },
+  { "id": 16, "key": "flowers", "palette": "pink", "name": { "ru": "Цветы", "en": "Flowers" } },
+  { "id": 17, "key": "hedge", "palette": "mossdark", "name": { "ru": "Живая изгородь", "en": "Hedge" } },
+  { "id": 18, "key": "bush", "palette": "weed", "name": { "ru": "Куст", "en": "Bush" } },
+  { "id": 19, "key": "tree", "palette": "bark", "name": { "ru": "Дерево", "en": "Tree" } },
+  { "id": 20, "key": "fence", "palette": "wood", "name": { "ru": "Забор", "en": "Fence" } },
+  { "id": 21, "key": "rail", "palette": "tin", "name": { "ru": "Рельсы", "en": "Rail" } },
+  { "id": 22, "key": "dock", "palette": "wood", "name": { "ru": "Причал", "en": "Dock" } },
+  { "id": 23, "key": "rubble", "palette": "ash", "name": { "ru": "Обломки", "en": "Rubble" } },
+  { "id": 24, "key": "monument", "palette": "concrete", "name": { "ru": "Памятник", "en": "Monument" } },
+  { "id": 25, "key": "woodfloor", "palette": "wood", "name": { "ru": "Деревянный пол", "en": "Wood floor" } },
+  { "id": 26, "key": "carpet", "palette": "blood", "name": { "ru": "Ковёр", "en": "Carpet" } },
+  { "id": 27, "key": "tilefloor", "palette": "silver", "name": { "ru": "Плитка", "en": "Tile floor" } },
+  { "id": 28, "key": "counter", "palette": "woodlight", "name": { "ru": "Прилавок", "en": "Counter" } },
+  { "id": 29, "key": "crate", "palette": "bark", "name": { "ru": "Ящик", "en": "Crate" } },
+  { "id": 30, "key": "bed", "palette": "coat", "name": { "ru": "Кровать", "en": "Bed" } },
+  { "id": 31, "key": "table", "palette": "wood", "name": { "ru": "Стол", "en": "Table" } },
+  { "id": 32, "key": "bar", "palette": "bark", "name": { "ru": "Барная стойка", "en": "Bar top" } }
 ]

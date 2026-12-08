@@ -1,0 +1,30 @@
+{
+  "id": "carpet_alone",
+  "size": 16,
+  "chars": {
+    "a": "blood",
+    "b": "brickdark",
+    "c": "rust",
+    "d": "golddark",
+    "e": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "ebeeeeeeeeeeeebe",
+    "ebbbbbbbbbbbbbbe",
+    "ebbacabaacbaaabe",
+    "ebaaabcaabacabbe",
+    "ebacbaaabaaabcbe",
+    "ebabacabaacbaabe",
+    "ebbaaaddddbacabe",
+    "ebaacbddddaaabbe",
+    "ebaabaddddacbabe",
+    "ebabaaddddabacbe",
+    "ebbaacbaaabaaabe",
+    "ebcaabacabaacbbe",
+    "ebaabaaabcaababe",
+    "ebabaacbaaabaabe",
+    "ebbbbbbbbbbbbbbe",
+    "ebeeeeeeeeeeeebe"
+  ]
+}

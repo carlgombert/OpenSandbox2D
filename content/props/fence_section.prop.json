@@ -1,0 +1,38 @@
+{
+  "id": "fence_section",
+  "width": 16,
+  "height": 20,
+  "anchorX": 8,
+  "anchorY": 20,
+  "chars": {
+    ".": "",
+    "a": "bark",
+    "b": "woodlight",
+    "c": "wood"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "..ba...ba...ba..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa..",
+    "..cccccccccccc..",
+    "..cccccccccccc..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa..",
+    "..cccccccccccc..",
+    "..cccccccccccc..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa.."
+  ],
+  "shadow": {
+    "mode": "silhouette"
+  }
+}

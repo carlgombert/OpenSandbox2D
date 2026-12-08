@@ -5,12 +5,12 @@
   "nodes": {
     "greet": {
       "portrait": "neutral",
-      "ru": "Ну что, смотришь или покупаешь?",
-      "en": "So, browsing or buying?",
+      "ru": "Мебель за наличные. Нажми F у прилавка — или просто смотри.",
+      "en": "Furniture for cash. Press F at the counter — or just look around.",
       "choices": [
         {
-          "ru": "Просто смотрю.",
-          "en": "Just looking.",
+          "ru": "Понял, спасибо.",
+          "en": "Got it, thanks.",
           "next": "browse"
         },
         {
@@ -22,8 +22,8 @@
     },
     "browse": {
       "portrait": "neutral",
-      "ru": "Смотри, только руками не трогай полки.",
-      "en": "Look, but don't touch the shelves.",
+      "ru": "F — каталог. Домой потом расставишь.",
+      "en": "F opens the catalog. Place it at home later.",
       "choices": [
         { "ru": "Хорошо.", "en": "Okay.", "next": null }
       ]

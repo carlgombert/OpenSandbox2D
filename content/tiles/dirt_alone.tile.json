@@ -1,0 +1,30 @@
+{
+  "id": "dirt_alone",
+  "size": 16,
+  "chars": {
+    "a": "soil",
+    "b": "soildark",
+    "c": "dust",
+    "d": "sand",
+    "e": "bark",
+    ".": ""
+  },
+  "pixels": [
+    "ebeeeeeeeeeeeebe",
+    "ebbbbbbbbbbbbbbe",
+    "ebaaaaaaaaaaaabe",
+    "ebaaaaaaaaaaaabe",
+    "ebaaaaaaaaaaaabe",
+    "ebaaaaaaaaaaaabe",
+    "ebcaaaadaaaaaabe",
+    "ebaaaaaaaaaaabbe",
+    "ebaaaacaaaaaaabe",
+    "ebaaaacaaaaaaabe",
+    "ebaaaaacaaaaaabe",
+    "ebdaaaaaaaaaadbe",
+    "ebaaaaaacaaaaabe",
+    "ebaaaaaabaaaaabe",
+    "ebbbbbbbbbbbbbbe",
+    "ebeeeeeeeeeeeebe"
+  ]
+}

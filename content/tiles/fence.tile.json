@@ -1,0 +1,28 @@
+{
+  "id": "fence",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "bark",
+    "b": "woodlight",
+    "c": "wood"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "..ba...ba...ba..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa..",
+    "..cccccccccccc..",
+    "..cccccccccccc..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa..",
+    "..cccccccccccc..",
+    "..cccccccccccc..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa..",
+    "..aa...aa...aa.."
+  ]
+}

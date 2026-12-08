@@ -1,0 +1,207 @@
+namespace FreeTown.Debug;
+
+/// <summary>CLI for headless screenshot / contact-sheet / pixel-snap check. No MonoGame types.</summary>
+public sealed class HarnessArgs
+{
+    public enum Mode
+    {
+        Interactive,
+        Shot,
+        ContactSheet,
+        CheckPixelSnap
+    }
+
+    public Mode RunMode { get; init; } = Mode.Interactive;
+    public string MapId { get; init; } = "";
+    public float CenterX { get; init; }
+    public float CenterY { get; init; }
+    public string OutPath { get; init; } = "";
+    public float? Hour { get; init; }
+    public float? Daylight { get; init; }
+    public int Scale { get; init; } = 1;
+    public IReadOnlyDictionary<string, bool> FxOverrides { get; init; } =
+        new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
+    public static bool TryParse(string[] args, out HarnessArgs harness, out string? error)
+    {
+        harness = new HarnessArgs();
+        error = null;
+        if (args.Length == 0)
+            return true;
+
+        var i = 0;
+        var a = args[i];
+        if (a == "--shot")
+        {
+            if (i + 3 >= args.Length)
+            {
+                error = "Usage: --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--scale N] [--fx name=on|off,...]";
+                return false;
+            }
+
+            var mapId = args[++i];
+            var center = args[++i];
+            var outPath = args[++i];
+            if (!TryParseCenter(center, out var cx, out var cy))
+            {
+                error = $"Invalid center '{center}' (expected x,y).";
+                return false;
+            }
+
+            float? hour = null;
+            float? daylight = null;
+            var scale = 1;
+            var fx = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+
+            while (i + 1 < args.Length && args[i + 1].StartsWith("--", StringComparison.Ordinal))
+            {
+                var flag = args[++i];
+                if (flag == "--hour")
+                {
+                    if (i + 1 >= args.Length || !float.TryParse(args[++i], out var h))
+                    {
+                        error = "--hour requires a number.";
+                        return false;
+                    }
+
+                    hour = h;
+                }
+                else if (flag == "--daylight")
+                {
+                    if (i + 1 >= args.Length || !float.TryParse(args[++i], out var d))
+                    {
+                        error = "--daylight requires a number 0..1.";
+                        return false;
+                    }
+
+                    daylight = Math.Clamp(d, 0f, 1f);
+                }
+                else if (flag == "--scale")
+                {
+                    if (i + 1 >= args.Length || !int.TryParse(args[++i], out scale) || scale < 1)
+                    {
+                        error = "--scale requires an integer >= 1.";
+                        return false;
+                    }
+                }
+                else if (flag == "--fx")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--fx requires name=on|off,...";
+                        return false;
+                    }
+
+                    if (!TryParseFx(args[++i], fx, out error))
+                        return false;
+                }
+                else
+                {
+                    error = $"Unknown flag after --shot: {flag}";
+                    return false;
+                }
+            }
+
+            harness = new HarnessArgs
+            {
+                RunMode = Mode.Shot,
+                MapId = mapId,
+                CenterX = cx,
+                CenterY = cy,
+                OutPath = outPath,
+                Hour = hour,
+                Daylight = daylight,
+                Scale = scale,
+                FxOverrides = fx
+            };
+            return true;
+        }
+
+        if (a == "--contact-sheet")
+        {
+            if (i + 1 >= args.Length)
+            {
+                error = "Usage: --contact-sheet <outPath.png>";
+                return false;
+            }
+
+            harness = new HarnessArgs
+            {
+                RunMode = Mode.ContactSheet,
+                OutPath = args[++i]
+            };
+            return true;
+        }
+
+        if (a == "--check-pixel-snap")
+        {
+            var outPath = i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal)
+                ? args[++i]
+                : Path.Combine("screenshots", "pixel_snap_check.png");
+            harness = new HarnessArgs
+            {
+                RunMode = Mode.CheckPixelSnap,
+                MapId = "town_center",
+                CenterX = 240,
+                CenterY = 135,
+                OutPath = outPath,
+                Scale = 1
+            };
+            return true;
+        }
+
+        if (a is "-h" or "--help")
+        {
+            error = HelpText;
+            return false;
+        }
+
+        error = $"Unknown argument: {a}";
+        return false;
+    }
+
+    public const string HelpText =
+        """
+        Free Town harness:
+          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...]
+          --contact-sheet <outPath.png>
+          --check-pixel-snap [outPath.png]
+        """;
+
+    private static bool TryParseCenter(string text, out float x, out float y)
+    {
+        x = y = 0;
+        var parts = text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 2)
+            return false;
+        return float.TryParse(parts[0], out x) && float.TryParse(parts[1], out y);
+    }
+
+    private static bool TryParseFx(string text, Dictionary<string, bool> dest, out string? error)
+    {
+        error = null;
+        foreach (var piece in text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var eq = piece.IndexOf('=');
+            if (eq <= 0)
+            {
+                error = $"Invalid --fx entry '{piece}' (expected name=on|off).";
+                return false;
+            }
+
+            var name = piece[..eq].Trim();
+            var val = piece[(eq + 1)..].Trim();
+            if (string.Equals(val, "on", StringComparison.OrdinalIgnoreCase))
+                dest[name] = true;
+            else if (string.Equals(val, "off", StringComparison.OrdinalIgnoreCase))
+                dest[name] = false;
+            else
+            {
+                error = $"Invalid --fx value '{val}' for '{name}' (use on|off).";
+                return false;
+            }
+        }
+
+        return true;
+    }
+}

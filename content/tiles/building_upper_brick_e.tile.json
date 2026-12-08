@@ -1,0 +1,33 @@
+{
+  "id": "building_upper_brick_e",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "brick",
+    "b": "brickdark",
+    "c": "bricklight",
+    "d": "mortar",
+    "y": "mortardark",
+    "e": "ink",
+    "n": "night",
+    "m": "brickmid"
+  },
+  "pixels": [
+    "bbbbbbbbbbbbbbbe",
+    "yyyyyyyyyyyyyyye",
+    "aaaaaaaaaaaaaaae",
+    "ydydydydydydydye",
+    "aaaaaaaaaaaaaaae",
+    "ydydydydydydydye",
+    "aaaaaaaaaaaaaaae",
+    "ydydydydydydydye",
+    "aaaaaaaaaaaaaaae",
+    "ydydydydydydydye",
+    "aaaaaaaaaaaaaaae",
+    "ydydydydydydydye",
+    "aaaaaaaaaaaaaaae",
+    "ydydydydydydydye",
+    "aaaaaaaaaaaaaaae",
+    "bbbbbbbbbbbbbbbe"
+  ]
+}

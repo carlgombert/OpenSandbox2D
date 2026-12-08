@@ -1,0 +1,30 @@
+{
+  "id": "tilefloor_fill",
+  "size": 16,
+  "chars": {
+    "a": "silver",
+    "b": "fog",
+    "c": "white",
+    "d": "ash",
+    "e": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "eeeeeeeeeeceeeee",
+    "eaaaebbbecaaebbb",
+    "eaaaebbbcaaaebbb",
+    "eaaaebbceaaaebbb",
+    "eeeeeeceeeeeeeee",
+    "ebbbecaaebbbeaaa",
+    "ebbbcaaaebbbeaac",
+    "ebbceaaaebbbeaca",
+    "eeceeeeeeeeeecee",
+    "ecaaebbbeaaacbbb",
+    "caaaebbbeaacebbb",
+    "eaaaebbbeacaebbb",
+    "eeeeeeeeeceeeeee",
+    "ebbbeaaacbbbeaaa",
+    "ebbbeaacebbbeaaa",
+    "ebbbeacaebbbeaaa"
+  ]
+}

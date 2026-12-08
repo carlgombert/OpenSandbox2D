@@ -1,0 +1,31 @@
+{
+  "id": "rubble",
+  "size": 16,
+  "chars": {
+    "a": "ash",
+    "b": "concrete",
+    "c": "slate",
+    "d": "dust",
+    "e": "brickdark",
+    "f": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "aaababbaafeeaaaa",
+    "accaadaaaeeedaba",
+    "aadcaacafeeedcab",
+    "aaaaaaaafeeedaaa",
+    "aaaaaaafeeeadaaa",
+    "aacaaaceeeeadaba",
+    "bacbaaaeeecaaaad",
+    "cabddaadaadbbaaa",
+    "adaaaadaaddbaaab",
+    "aaafefeeaaadaaad",
+    "aaaeeeefeeadaada",
+    "aadeeeeeeeaaaaaa",
+    "aacaadaeeeadaaaa",
+    "aaaaaaabaaaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "acbaaaaadaaaaaaa"
+  ]
+}

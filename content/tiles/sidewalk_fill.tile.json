@@ -1,0 +1,30 @@
+{
+  "id": "sidewalk_fill",
+  "size": 16,
+  "chars": {
+    "a": "fog",
+    "b": "silver",
+    "c": "ash",
+    "d": "concrete",
+    "e": "slate",
+    ".": ""
+  },
+  "pixels": [
+    "eeeeeeeeeeeeeeee",
+    "eaaaaaaaeaaaaaae",
+    "eabaaaaaeabaaaae",
+    "eaaaaaaaeaaaaaae",
+    "eaaaaaaaeaaaaaae",
+    "eaaaaadaeaaaaade",
+    "eaaaaaaaeaaaaaae",
+    "eeeeeeeeeeeeeeee",
+    "eaaaaaaaeaaaaaae",
+    "eaaaaaaaeabaaaae",
+    "eadaaaaaeaaaaaae",
+    "eaaaaaaaeaaaaaae",
+    "eaaaaabaeaaaaaae",
+    "eaaaaaaaeaaaaaae",
+    "ecccccccecccccce",
+    "eeeeeeeeeeeeeeee"
+  ]
+}

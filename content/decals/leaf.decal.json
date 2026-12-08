@@ -1,0 +1,17 @@
+{
+  "id": "leaf",
+  "width": 5,
+  "height": 4,
+  "chars": {
+    ".": "",
+    "a": "leaf",
+    "b": "leaflight",
+    "c": "drygrass"
+  },
+  "pixels": [
+    ".ca.b",
+    ".....",
+    ".....",
+    "....."
+  ]
+}

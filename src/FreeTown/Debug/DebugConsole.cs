@@ -12,19 +12,34 @@ public sealed class DebugConsole
     private readonly Texture2D _pixel;
     private readonly GameLog _log;
     private readonly TimeScale _timeScale;
+    private readonly WorldClock _clock;
+    private readonly Action? _onFxChanged;
     private readonly List<string> _history = new();
     private string _buffer = string.Empty;
+    private RenderFxConfig _fx;
 
     public bool IsOpen { get; private set; }
 
-    public DebugConsole(PixelFont font, Texture2D pixel, GameLog log, TimeScale timeScale)
+    public DebugConsole(
+        PixelFont font,
+        Texture2D pixel,
+        GameLog log,
+        TimeScale timeScale,
+        RenderFxConfig fx,
+        WorldClock clock,
+        Action? onFxChanged = null)
     {
         _font = font;
         _pixel = pixel;
         _log = log;
         _timeScale = timeScale;
+        _fx = fx;
+        _clock = clock;
+        _onFxChanged = onFxChanged;
         _history.Add("Type help then Enter.");
     }
+
+    public void BindRenderFx(RenderFxConfig fx) => _fx = fx;
 
     public void Toggle()
     {
@@ -112,7 +127,7 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time");
+                _history.Add("help echo set_time fx hour|daylight|...");
                 break;
             case "echo":
                 var msg = parts.Length > 1 ? string.Join(' ', parts.Skip(1)) : string.Empty;
@@ -127,6 +142,9 @@ public sealed class DebugConsole
                     _history.Add($"time scale {_timeScale.Scale}");
                 }
                 break;
+            case "fx":
+                HandleFx(parts);
+                break;
             default:
                 _history.Add($"unknown: {cmd}");
                 break;
@@ -135,4 +153,68 @@ public sealed class DebugConsole
         while (_history.Count > 40)
             _history.RemoveAt(0);
     }
+
+    private void HandleFx(string[] parts)
+    {
+        if (parts.Length == 1)
+        {
+            _history.Add(
+                $"variants={OnOff(_fx.Variants)} decals={OnOff(_fx.Decals)} tint={OnOff(_fx.TintNoise)} " +
+                $"shadows={OnOff(_fx.Shadows)} lights={OnOff(_fx.Lights)} grade={OnOff(_fx.Grade)} " +
+                $"motion={OnOff(_fx.Motion)} hour={_clock.Hour:0.#} daylight={_fx.Daylight:0.##}");
+            return;
+        }
+
+        if (parts.Length >= 2 &&
+            string.Equals(parts[1], "hour", StringComparison.OrdinalIgnoreCase))
+        {
+            if (parts.Length < 3 || !float.TryParse(parts[2], out var h))
+            {
+                _history.Add("usage: fx hour <0..24>");
+                return;
+            }
+
+            _clock.SetHour(h);
+            _onFxChanged?.Invoke();
+            _history.Add($"fx hour {_clock.Hour:0.##}");
+            return;
+        }
+
+        if (parts.Length >= 2 &&
+            string.Equals(parts[1], "daylight", StringComparison.OrdinalIgnoreCase))
+        {
+            if (parts.Length < 3 || !float.TryParse(parts[2], out var d))
+            {
+                _history.Add("usage: fx daylight <0..1>");
+                return;
+            }
+
+            _clock.SetDaylightOverride(d);
+            _onFxChanged?.Invoke();
+            _history.Add($"fx daylight {_clock.DaylightOverride:0.##}");
+            return;
+        }
+
+        if (parts.Length < 3 ||
+            !(string.Equals(parts[2], "on", StringComparison.OrdinalIgnoreCase) ||
+              string.Equals(parts[2], "off", StringComparison.OrdinalIgnoreCase)))
+        {
+            _history.Add("usage: fx <flag> on|off | fx hour <0..24> | fx daylight <0..1>");
+            return;
+        }
+
+        var enabled = string.Equals(parts[2], "on", StringComparison.OrdinalIgnoreCase);
+        try
+        {
+            _fx.ApplyOverride(parts[1], enabled);
+            _onFxChanged?.Invoke();
+            _history.Add($"fx {parts[1].ToLowerInvariant()} {OnOff(enabled)}");
+        }
+        catch (ArgumentException ex)
+        {
+            _history.Add(ex.Message);
+        }
+    }
+
+    private static string OnOff(bool v) => v ? "on" : "off";
 }

@@ -15,16 +15,21 @@ public sealed class SceneManager
         _pending = next;
     }
 
+    /// <summary>Applies a pending scene change immediately (harness / load paths).</summary>
+    public void ApplyPending()
+    {
+        if (_pending is null)
+            return;
+
+        _current?.Exit();
+        _current = _pending;
+        _pending = null;
+        _current.Enter();
+    }
+
     public void Update(GameTime gameTime, in FrameInput input)
     {
-        if (_pending is not null)
-        {
-            _current?.Exit();
-            _current = _pending;
-            _pending = null;
-            _current.Enter();
-        }
-
+        ApplyPending();
         _current?.Update(gameTime, in input);
     }
 

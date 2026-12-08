@@ -1,0 +1,31 @@
+{
+  "id": "gravel_alone",
+  "size": 16,
+  "chars": {
+    "a": "concrete",
+    "b": "ash",
+    "c": "fog",
+    "d": "slate",
+    "e": "ink",
+    "f": "dust",
+    ".": ""
+  },
+  "pixels": [
+    "edeeeeeeeeeeeede",
+    "edddddddddddddde",
+    "edaaaaaaaaafaade",
+    "edaaadaafaaaaade",
+    "edaaadaaadabfade",
+    "edbaaaaaaaaaaade",
+    "edbcabaaaadbfdde",
+    "edaaaaaaaaaaaade",
+    "edaaaaaaaaaacade",
+    "edadaaaaaaaaaade",
+    "edbacabdaaaaaade",
+    "edaaaaaaaaaaaade",
+    "edaaaaaaaaaaaade",
+    "edfaaaaaaaaaafde",
+    "edddddddddddddde",
+    "edeeeeeeeeeeeede"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "stain",
+  "width": 7,
+  "height": 5,
+  "chars": {
+    ".": "",
+    "a": "soildark",
+    "b": "mud",
+    "c": "bark"
+  },
+  "pixels": [
+    ".c...ba",
+    ".......",
+    "a..a...",
+    "a..a.a.",
+    ".c..c.."
+  ]
+}

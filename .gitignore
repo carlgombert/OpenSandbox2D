@@ -4,5 +4,6 @@ obj/
 .vs/
 screenshots/*.png
 logs/*.log
+saves/*.json
 src/FreeTown/Content/bin/
 src/FreeTown/Content/obj/

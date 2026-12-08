@@ -1,0 +1,30 @@
+{
+  "id": "mud_edge_n",
+  "size": 16,
+  "chars": {
+    "a": "soildark",
+    "b": "soil",
+    "c": "bark",
+    "d": "ink",
+    "e": "black",
+    ".": ""
+  },
+  "pixels": [
+    "eeeeeeeeeeeeeeee",
+    "cccccccccccccccc",
+    "aaadaaaadaaaadaa",
+    "cadaaaadaaacaaac",
+    "aaaaaaaabaaaaabc",
+    "abaaaaaaaaaaaaaa",
+    "daaaaaaaaabaaaaa",
+    "acacaaaaaaadaaaa",
+    "aaadaaabaaaaaada",
+    "adaaaaadaaaaaaaa",
+    "aaaaabaaaadaaaaa",
+    "aaaaaaaaaaaadaaa",
+    "aaaaaaaaaaaaaaab",
+    "baaaaaaabaaaaaaa",
+    "aaaadbaadaadaaaa",
+    "aaaaabaaaaaaaaad"
+  ]
+}

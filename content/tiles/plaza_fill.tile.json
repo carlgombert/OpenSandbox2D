@@ -1,0 +1,29 @@
+{
+  "id": "plaza_fill",
+  "size": 16,
+  "chars": {
+    "a": "concrete",
+    "b": "ash",
+    "c": "fog",
+    "d": "slate",
+    ".": ""
+  },
+  "pixels": [
+    "dddddddddddddddd",
+    "daaaaaaaaadaaaaa",
+    "daabaaaaaadaabaa",
+    "daaaaaaaaadaaaaa",
+    "daaaaaaaaadaaaaa",
+    "daaaaaabaadaaaaa",
+    "daaaaaaaaadaaaaa",
+    "dddddddddddddddd",
+    "daaaaaaaaadaaaaa",
+    "daaaaaaaaadaabaa",
+    "daabaaaaaadaaaaa",
+    "daaaaaaaaadaaaaa",
+    "daaaaaaaaadaaaaa",
+    "daaaaaacaadaaaaa",
+    "dbbbbbbbbdbbbbbb",
+    "dddddddddddddddd"
+  ]
+}

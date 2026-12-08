@@ -1,0 +1,31 @@
+{
+  "id": "gravel_edge_n",
+  "size": 16,
+  "chars": {
+    "a": "concrete",
+    "b": "ash",
+    "c": "fog",
+    "d": "slate",
+    "e": "ink",
+    "f": "dust",
+    ".": ""
+  },
+  "pixels": [
+    "eeeeeeeeeeeeeeee",
+    "dddddddddddddddd",
+    "aaaaaacaaaaaaacd",
+    "aacaaaacaaaaaaaa",
+    "caaaaaadaaadaaaa",
+    "aaaaaaaaaaadaaaa",
+    "aaaaaaaaabfaaaaa",
+    "aaaaaaaaaabaaaaa",
+    "aaaaadaaaabcaaaa",
+    "aaaaaaaaaafaacaf",
+    "aaaaaaaaaaadaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaabfaaadaadaa",
+    "adaaaaaabaaaaaaa",
+    "aaaaadaaaaaaafba",
+    "aaaacacaaaaaacaa"
+  ]
+}

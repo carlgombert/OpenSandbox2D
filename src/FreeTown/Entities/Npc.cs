@@ -1,4 +1,5 @@
 using FreeTown.Combat;
+using FreeTown.Rendering;
 
 namespace FreeTown.Entities;
 
@@ -13,6 +14,8 @@ public sealed class Npc
     public string MapId { get; }
     public string DialogueId { get; }
     public string ColorKey { get; }
+    public string SpriteId { get; }
+    public string PortraitStem { get; }
     public PanicKind Panic { get; }
     public bool IsBackground { get; }
     public Health Health { get; }
@@ -20,6 +23,10 @@ public sealed class Npc
     public float Y { get; set; }
     public bool Alerted { get; set; }
     public float FightCooldown { get; set; }
+    public Facing Facing { get; set; } = Facing.South;
+    public int AnimFrame { get; set; }
+    public bool IsMoving { get; set; }
+    public float AnimTime { get; set; }
 
     public bool IsDead => Health.IsDead;
     public bool CanTalk => !IsDead && !IsBackground && !string.IsNullOrWhiteSpace(DialogueId);
@@ -36,7 +43,9 @@ public sealed class Npc
         string colorKey,
         PanicKind panic = PanicKind.Ignore,
         bool isBackground = false,
-        int maxHealth = 3)
+        int maxHealth = 3,
+        string? spriteId = null,
+        string? portraitStem = null)
     {
         Id = id;
         NameRu = nameRu;
@@ -44,6 +53,8 @@ public sealed class Npc
         MapId = mapId;
         DialogueId = dialogueId;
         ColorKey = colorKey;
+        SpriteId = string.IsNullOrWhiteSpace(spriteId) ? "civilian_a" : spriteId;
+        PortraitStem = portraitStem?.Trim() ?? "";
         Panic = panic;
         IsBackground = isBackground;
         Health = new Health(maxHealth);

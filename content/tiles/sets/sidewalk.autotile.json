@@ -1,0 +1,23 @@
+{
+  "key": "sidewalk",
+  "tileId": 11,
+  "fallback": "sidewalk_fill",
+  "masks": {
+    "0": "sidewalk_alone",
+    "15": "sidewalk_fill",
+    "1": "sidewalk_edge_s",
+    "2": "sidewalk_edge_w",
+    "4": "sidewalk_edge_n",
+    "8": "sidewalk_edge_e",
+    "5": "sidewalk_fill",
+    "10": "sidewalk_fill",
+    "3": "sidewalk_edge_s",
+    "6": "sidewalk_edge_w",
+    "12": "sidewalk_edge_n",
+    "9": "sidewalk_edge_e",
+    "14": "sidewalk_edge_n",
+    "13": "sidewalk_edge_e",
+    "11": "sidewalk_edge_s",
+    "7": "sidewalk_edge_w"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "run": "0005_roof_tiles",
+  "promoted_at": "2026-12-07",
+  "craft_total": 25.5,
+  "theme_fit": 4.5,
+  "cameras": {
+    "plaza": "docs/graphics-lab/runs/0005_roof_tiles/plaza.png",
+    "street": "docs/graphics-lab/runs/0005_roof_tiles/street.png",
+    "trees": "docs/graphics-lab/runs/0005_roof_tiles/trees.png",
+    "water": "docs/graphics-lab/runs/0005_roof_tiles/water.png",
+    "interior": "docs/graphics-lab/runs/0005_roof_tiles/interior.png"
+  },
+  "notes": "Promoted before 0006 facade/windows. Quiet slab roofs; next = taller walls + ridge + window overlays."
+}

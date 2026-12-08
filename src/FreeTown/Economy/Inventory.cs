@@ -30,4 +30,11 @@ public sealed class Inventory
             _items[itemId] = left;
         return true;
     }
+
+    /// <summary>Owned stacks sorted by id (case-insensitive).</summary>
+    public IReadOnlyList<(string Id, int Count)> Entries =>
+        _items
+            .OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(kv => (kv.Key, kv.Value))
+            .ToList();
 }

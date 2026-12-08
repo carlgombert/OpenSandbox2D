@@ -1,0 +1,30 @@
+{
+  "id": "crate",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "bark",
+    "b": "woodlight",
+    "c": "wood",
+    "d": "dust",
+    "e": "ink"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "...ebbbbbbbbe...",
+    "...ebbbbbbbbe...",
+    "...ebbbbbbbbe...",
+    "...ecccccccce...",
+    "...ececcccece...",
+    "...ecceccecce...",
+    "...eccceeccce...",
+    "...eccceeccce...",
+    "...ecceccecce...",
+    "...eaaaaaaaae...",
+    "...eaaaaaaaae..."
+  ]
+}

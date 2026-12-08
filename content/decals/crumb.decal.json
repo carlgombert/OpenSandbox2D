@@ -1,0 +1,16 @@
+{
+  "id": "crumb",
+  "width": 3,
+  "height": 3,
+  "chars": {
+    ".": "",
+    "a": "dust",
+    "b": "sand",
+    "c": "soil"
+  },
+  "pixels": [
+    "...",
+    "ca.",
+    "acb"
+  ]
+}

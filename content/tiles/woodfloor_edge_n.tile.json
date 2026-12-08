@@ -1,0 +1,30 @@
+{
+  "id": "woodfloor_edge_n",
+  "size": 16,
+  "chars": {
+    "a": "wood",
+    "b": "woodlight",
+    "c": "dust",
+    "d": "bark",
+    "e": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "eeeeeeeeeeeeeeee",
+    "dddddddddddddddd",
+    "eacaaaaaeaaaaaac",
+    "eceeeeeeeeeeeece",
+    "cbbbbbbbebbbbcbb",
+    "ebbbbbbbebbbcbbb",
+    "eeeeeeeeeeeceeee",
+    "eaaaaaaaeacaaaaa",
+    "eaaaaaaaecaaaaaa",
+    "eeeeeeeeceeeeeee",
+    "ebbbbbbcebbbbbbb",
+    "ebbbbbcbebbbbbbb",
+    "eeeeeceeeeeeeeee",
+    "eaaacaaaeaaaaaaa",
+    "eaacaaaaeaaaaaaa",
+    "eeceeeeeeeeeeeec"
+  ]
+}

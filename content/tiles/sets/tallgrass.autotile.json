@@ -1,0 +1,23 @@
+{
+  "key": "tallgrass",
+  "tileId": 15,
+  "fallback": "tallgrass_fill",
+  "masks": {
+    "0": "tallgrass_alone",
+    "15": "tallgrass_fill",
+    "1": "tallgrass_edge_s",
+    "2": "tallgrass_edge_w",
+    "4": "tallgrass_edge_n",
+    "8": "tallgrass_edge_e",
+    "5": "tallgrass_fill",
+    "10": "tallgrass_fill",
+    "3": "tallgrass_edge_s",
+    "6": "tallgrass_edge_w",
+    "12": "tallgrass_edge_n",
+    "9": "tallgrass_edge_e",
+    "14": "tallgrass_edge_n",
+    "13": "tallgrass_edge_e",
+    "11": "tallgrass_edge_s",
+    "7": "tallgrass_edge_w"
+  }
+}

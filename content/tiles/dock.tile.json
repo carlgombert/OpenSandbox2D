@@ -1,0 +1,30 @@
+{
+  "id": "dock",
+  "size": 16,
+  "chars": {
+    "a": "wood",
+    "b": "woodlight",
+    "c": "bark",
+    "d": "dust",
+    "e": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "eaaaaeaaaaeaaaae",
+    "eaaaaeaaaaeaaaae",
+    "ebbbbebbbbebbbbe",
+    "ebbbbebbbbebbbbe",
+    "eaaaaeaaaaeaaaae",
+    "eaaaaeaaaaeaaaae",
+    "ebbbbebbbbebbbbe",
+    "ebbbbebbbbebbbbe",
+    "eaaaaeaaaaeaaaae",
+    "eaaaaeaaaaeaaaae",
+    "ebbbbebbbbebbbbe",
+    "ebbbbebbbbebbbbe",
+    "eaaaaeaaaaeaaaae",
+    "eaaaaeaaaaeaaaae",
+    "cccccccccccccccc",
+    "cccccccccccccccc"
+  ]
+}

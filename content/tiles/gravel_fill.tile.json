@@ -1,0 +1,31 @@
+{
+  "id": "gravel_fill",
+  "size": 16,
+  "chars": {
+    "a": "concrete",
+    "b": "ash",
+    "c": "fog",
+    "d": "slate",
+    "e": "ink",
+    "f": "dust",
+    ".": ""
+  },
+  "pixels": [
+    "aaaaaaaaaaaaaafa",
+    "abaaaaaaaaabbaaa",
+    "faaaaaaaaabaaaaa",
+    "daaaaabaafdabaca",
+    "faaaacaaaadafaaa",
+    "aabfaaaaaaaaaaaa",
+    "aaaaaadaacaaaaab",
+    "aaaadaabcaaadaaa",
+    "aaaaaaaaaaaaaaaa",
+    "aaaaaaaafbbaaaaa",
+    "aaaaaaaaacaaaaaa",
+    "daaabaaaabaaaaaa",
+    "daaaaaaaaaabaaaa",
+    "baafdaabaaaacaaf",
+    "ffafaabbaaaaaaaa",
+    "aaaaaabaafcaaaaa"
+  ]
+}

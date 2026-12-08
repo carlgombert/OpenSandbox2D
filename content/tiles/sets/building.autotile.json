@@ -1,0 +1,23 @@
+{
+  "key": "building",
+  "tileId": 4,
+  "fallback": "building_roof",
+  "masks": {
+    "0": "building_facade_alone",
+    "1": "building_facade",
+    "2": "building_facade",
+    "3": "building_facade",
+    "4": "building_roof",
+    "5": "building_roof",
+    "6": "building_roof",
+    "7": "building_roof",
+    "8": "building_facade",
+    "9": "building_facade",
+    "10": "building_facade",
+    "11": "building_facade",
+    "12": "building_roof",
+    "13": "building_roof",
+    "14": "building_roof",
+    "15": "building_roof"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "window_double",
+  "width": 32,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "e": "ink",
+    "f": "windowdark",
+    "g": "window",
+    "h": "windowlight",
+    "w": "warmgrey",
+    "s": "silver",
+    "a": "ash"
+  },
+  "pixels": [
+    "................................",
+    ".eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.",
+    ".ewwwwwwwwwwwwwwwwwwwwwwwwwwwwe.",
+    ".ewfghhgffgwsswfghhgffgwwfghhwe.",
+    ".ewfghhgffgwsswfghhgffgwwfghhwe.",
+    ".ewfghhgffgwsswfghhgffgwwfghhwe.",
+    ".ewffffffffwsswffffffffwwffffwe.",
+    ".ewwwwwwwwwwwwwwwwwwwwwwwwwwwwe.",
+    ".eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................"
+  ]
+}

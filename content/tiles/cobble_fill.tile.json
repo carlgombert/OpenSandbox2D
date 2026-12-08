@@ -1,0 +1,30 @@
+{
+  "id": "cobble_fill",
+  "size": 16,
+  "chars": {
+    "a": "ash",
+    "b": "concrete",
+    "c": "fog",
+    "d": "slate",
+    "e": "silver",
+    ".": ""
+  },
+  "pixels": [
+    "dddddddddddddddd",
+    "daaaddaabdddcccd",
+    "daeaadaabdddcccd",
+    "dddddddddddddddd",
+    "dbbbddaaadddbbbd",
+    "dbcbddaaeaddbbbd",
+    "dddddddddddddddd",
+    "dcccddbbbdddaaad",
+    "dcecddbbbdddaaad",
+    "dddddddddddddddd",
+    "daaaddcccdddbbbd",
+    "daaeddcccdddbcbd",
+    "dddddddddddddddd",
+    "dbbbddaaadddcccd",
+    "dbbbddaaedddcccd",
+    "dddddddddddddddd"
+  ]
+}

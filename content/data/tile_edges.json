@@ -1,0 +1,59 @@
+{
+  "rules": [
+    {
+      "self": "path",
+      "neighbor": "grass",
+      "overlay": "grass_over_path"
+    },
+    {
+      "self": "cobble",
+      "neighbor": "grass",
+      "overlay": "grass_over_cobble"
+    },
+    {
+      "self": "dirt",
+      "neighbor": "grass",
+      "overlay": "grass_over_dirt"
+    },
+    {
+      "self": "sidewalk",
+      "neighbor": "grass",
+      "overlay": "grass_over_cobble"
+    },
+    {
+      "self": "gravel",
+      "neighbor": "grass",
+      "overlay": "grass_over_path"
+    },
+    {
+      "self": "asphalt",
+      "neighbor": "grass",
+      "overlay": "grass_over_path"
+    },
+    {
+      "self": "water",
+      "neighbor": "sand",
+      "overlay": "sand_over_water"
+    },
+    {
+      "self": "water",
+      "neighbor": "dirt",
+      "overlay": "dirt_over_water"
+    },
+    {
+      "self": "grass",
+      "neighbor": "dirt",
+      "overlay": "dirt_over_grass"
+    },
+    {
+      "self": "sand",
+      "neighbor": "grass",
+      "overlay": "grass_over_sand"
+    },
+    {
+      "self": "grass",
+      "neighbor": "sand",
+      "overlay": "sand_over_grass"
+    }
+  ]
+}

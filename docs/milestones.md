@@ -1,6 +1,8 @@
 # Free Town milestones
 
-**Current: 3 — Shoot** (slice B ready for playtest — weapons, panic, 30 NPCs)
+**Current: 5 — Gamble** (paused briefly: HUD/inventory polish — hotbar + bag; then resume roulette/slots)
+
+LAN (milestone 7) is postponed until the single-player loop is basically finished (after Fill / into Polish). Skip it when advancing Current.
 
 Do not begin the next milestone until the current one’s exit criteria pass and the work is committed.
 
@@ -12,6 +14,7 @@ Do not begin the next milestone until the current one’s exit criteria pass and
 | 1 | Walk | Tiled town map, movement, collision, camera, doors | Walk the town; enter and leave 3 buildings without clipping |
 | 2 | Talk | Cyrillic font, dialogue box, ru/en, choices, conditions, JSON loader | 3 NPCs with branching dialogue; one item-gated choice; both languages shown |
 | 3 | Shoot | Pistol, projectiles, health, death/drops, panic, shotgun, rifle | Kill any NPC; shop/dialogue gone; stable with 30 NPCs |
+| — | Art | Palette-index tiles, autotile, TileAtlas, first town/interior pack | Walk town + interiors; tiles read as patterned art, not flat color blocks |
 | 4 | Decorate | Catalog, shop, grid placement, rotate, remove, save/load | Furnish apartment, quit, reload, same layout |
 | 5 | Gamble | Blackjack, roulette, slots, wallet/chips | Payout tests pass; each game playable with real money |
 | 6 | Ride | Train line, stations, tickets, ride scene | Ticket between 3+ stations |

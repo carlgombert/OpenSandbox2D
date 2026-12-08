@@ -1,0 +1,32 @@
+{
+  "id": "plaza_alone",
+  "size": 16,
+  "chars": {
+    "a": "concrete",
+    "b": "ash",
+    "c": "slate",
+    "d": "fog",
+    "e": "silver",
+    "f": "dust",
+    "g": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "gggggggggggggggg",
+    "gabaebaagdddfddg",
+    "gbaabaabgfedddfg",
+    "gaabaabagddfdddg",
+    "gabaaeaagddddfdg",
+    "gbaabaabgdfedddg",
+    "gaabaabagdddfddg",
+    "gabaabeagfddddfg",
+    "ggggggggggggeggg",
+    "gedfddddgbaabaag",
+    "gddddfdegaabaabg",
+    "gdfddddfgabaaeag",
+    "gdedfdddgbaabaag",
+    "gfddddfdeaabaabg",
+    "gddfddddgabaabeg",
+    "gggggggggggggggg"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "bush",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "p": "pinedark",
+    "h": "hedge",
+    "c": "canopy",
+    "n": "mossmid",
+    "m": "ivy",
+    "l": "leafmid",
+    "g": "mossbright",
+    "a": "leafbright",
+    "o": "olive",
+    "f": "fern",
+    "k": "bark"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".....phhhhp.....",
+    "....pcnllncp....",
+    "...hcnlgglnch...",
+    "..hcnlgaalnch...",
+    "..pcnmlgggmncp..",
+    "..phcnmllmnchp..",
+    "..phcnmffmnchp..",
+    "...phcoooochp...",
+    "...phooooohp....",
+    "....phhhhhp.....",
+    ".....phhhp......",
+    ".......kk.......",
+    ".......kk.......",
+    "................"
+  ]
+}

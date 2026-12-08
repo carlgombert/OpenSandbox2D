@@ -1,8 +1,11 @@
+using FreeTown.Casino;
 using FreeTown.Combat;
 using FreeTown.Core;
+using FreeTown.Decor;
 using FreeTown.Economy;
 using FreeTown.Entities;
 using FreeTown.Rendering;
+using FreeTown.Ui;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -14,10 +17,15 @@ public sealed class WorldScene : IScene
     private static readonly string[] SlotIds = { "pistol", "shotgun", "rifle" };
 
     private readonly SpriteFactory _sprites;
-    private readonly PixelFont _font;
+    private readonly TileAtlas _tiles;
+    private readonly OverlayAtlas _overlays;
+    private readonly PropAtlas _props;
+    private readonly DecalAtlas _decals;
+    private readonly ShadowResources _shadows;
     private readonly TileMap _map;
     private readonly EventBus _events;
     private readonly Inventory _inventory;
+    private readonly Wallet _wallet;
     private readonly List<Npc> _npcs;
     private readonly Player _player;
     private readonly Camera _camera = new();
@@ -25,37 +33,111 @@ public sealed class WorldScene : IScene
     private readonly List<Projectile> _projectiles = new();
     private readonly List<WorldPickup> _pickups = new();
     private readonly Random _spreadRng = new(7);
+    private readonly bool _isInterior;
+    private readonly List<LightDef> _bakedLights = new();
+    private readonly FurnitureCatalog? _furniture;
+    private readonly ShopDef? _shop;
+    private readonly CasinoConfig? _casino;
+    private readonly BlackjackTable? _blackjack;
+    private readonly DecorLayout? _decor;
+    private readonly string? _decorSavePath;
+    private readonly bool[]? _baseCollision;
+    private RenderFxConfig _fx;
+    private GroundFxBake _groundFx;
+    private Texture2D? _mapShadow;
     private Weapon _weapon;
     private float _fireCooldown;
     private bool _onDoor;
     private Npc? _nearbyNpc;
     private readonly float _spawnX;
     private readonly float _spawnY;
+    private bool _decorateMode;
+    private bool _shopMode;
+    private bool _blackjackMode;
+    private int _catalogIndex;
+    private int _ghostRotation;
+    private int _betStepIndex;
 
     public string Name => $"World:{_map.Id}";
     public Player Player => _player;
     public Camera Camera => _camera;
+    public TileMap Map => _map;
     public string EquippedWeaponId => _weapon.Id;
     public Point PlayerTile => new(_player.TileX(_map.TileSize), _player.TileY(_map.TileSize));
+    /// <summary>When false, skip prompts/HP bar (screenshot harness).</summary>
+    public bool ShowHud { get; set; } = true;
 
     public WorldScene(
         SpriteFactory sprites,
-        PixelFont font,
+        TileAtlas tiles,
+        OverlayAtlas overlays,
+        PropAtlas props,
+        DecalAtlas decals,
+        ShadowResources shadows,
         TileMap map,
         EventBus events,
         IReadOnlyList<Npc> npcs,
         IReadOnlyDictionary<string, Weapon> weapons,
         Inventory inventory,
+        Wallet wallet,
+        RenderFxConfig fx,
+        FurnitureCatalog? furniture = null,
+        ShopCatalog? shops = null,
+        CasinoConfig? casino = null,
+        string? savesDir = null,
         int? spawnTileX = null,
         int? spawnTileY = null)
     {
         _sprites = sprites;
-        _font = font;
+        _tiles = tiles;
+        _overlays = overlays;
+        _props = props;
+        _decals = decals;
+        _shadows = shadows;
         _map = map;
         _events = events;
         _inventory = inventory;
+        _wallet = wallet;
         _weapons = weapons;
+        _fx = fx;
+        _furniture = furniture;
+        _casino = casino;
+        _isInterior = map.Id.StartsWith("interior", StringComparison.OrdinalIgnoreCase);
         _weapon = weapons["pistol"];
+
+        _shop = shops is not null && shops.TryGetForMap(map.Id, out var shopOnMap)
+            ? shopOnMap
+            : null;
+
+        if (casino is not null && casino.OffersBlackjack(map.Id))
+        {
+            _blackjack = new BlackjackTable(
+                casino.MinBet,
+                casino.MaxBet,
+                casino.BlackjackPayout,
+                casino.Decks);
+        }
+
+        var decorateHere = furniture is not null &&
+                           (map.Id.Equals("interior_home", StringComparison.OrdinalIgnoreCase) ||
+                            furniture.DefaultsFor(map.Id).Count > 0);
+        if (decorateHere)
+        {
+            _decor = new DecorLayout(map.Id, furniture!);
+            _decorSavePath = string.IsNullOrWhiteSpace(savesDir)
+                ? null
+                : DecorStore.PathFor(savesDir, map.Id);
+            _baseCollision = (bool[])map.Collision.Clone();
+            if (_decorSavePath is not null && DecorStore.TryLoad(_decorSavePath, out var saved))
+                _decor.Load(saved);
+            else
+                _decor.ApplyDefaults();
+            RestampDecorCollision();
+        }
+
+        _groundFx = GroundFxBake.Build(map, fx, TileColors.KeyForId);
+        BakeMapShadow();
+        BakeLights();
 
         var onMap = npcs.Where(n => n.MapId == map.Id).ToList();
         _npcs = map.Id == "town_center"
@@ -69,15 +151,38 @@ public sealed class WorldScene : IScene
         _player = new Player(0, _spawnX, _spawnY);
     }
 
+    public void RebakeGroundFx(RenderFxConfig fx)
+    {
+        _fx = fx;
+        _groundFx = GroundFxBake.Build(_map, fx, TileColors.KeyForId);
+        BakeMapShadow();
+    }
+
     public void Enter() { }
 
-    public void Exit() { }
+    public void Exit()
+    {
+        _mapShadow?.Dispose();
+        _mapShadow = null;
+    }
 
     public bool TryVirtualToWorld(float virtualX, float virtualY, out float worldX, out float worldY)
     {
-        worldX = virtualX + _camera.X;
-        worldY = virtualY + _camera.Y;
+        // Match draw transform: camera is floored when projecting.
+        worldX = virtualX + PixelSnap.SnapCamera(_camera.X);
+        worldY = virtualY + PixelSnap.SnapCamera(_camera.Y);
         return true;
+    }
+
+    public void CenterCamera(float worldX, float worldY)
+    {
+        _camera.CenterOn(
+            worldX,
+            worldY,
+            Game1.VirtualWidth,
+            Game1.VirtualHeight,
+            _map.PixelWidth,
+            _map.PixelHeight);
     }
 
     public void Update(GameTime gameTime, in FrameInput input)
@@ -85,15 +190,60 @@ public sealed class WorldScene : IScene
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         _fireCooldown = Math.Max(0f, _fireCooldown - dt);
 
+        if (input.LocalPlayer.DecorToggle)
+        {
+            if (_decor is not null)
+            {
+                _decorateMode = !_decorateMode;
+                _shopMode = false;
+                _blackjackMode = false;
+            }
+            else if (_shop is not null && _furniture is not null)
+            {
+                _shopMode = !_shopMode;
+                _decorateMode = false;
+                _blackjackMode = false;
+            }
+            else if (_blackjack is not null)
+            {
+                _blackjackMode = !_blackjackMode;
+                _decorateMode = false;
+                _shopMode = false;
+            }
+        }
+
+        if (_blackjackMode && _blackjack is not null)
+        {
+            UpdateBlackjack(input.LocalPlayer);
+            FollowCamera();
+            _onDoor = false;
+            _nearbyNpc = null;
+            return;
+        }
+
+        if (_shopMode && _shop is not null && _furniture is not null)
+        {
+            UpdateShop(input.LocalPlayer);
+            _player.Update(_map, input.LocalPlayer, dt);
+            FollowCamera();
+            _onDoor = false;
+            _nearbyNpc = null;
+            return;
+        }
+
+        if (_decorateMode && _decor is not null && _furniture is not null)
+        {
+            UpdateDecorate(input.LocalPlayer);
+            _player.Update(_map, input.LocalPlayer, dt);
+            FollowCamera();
+            _onDoor = false;
+            _nearbyNpc = null;
+            return;
+        }
+
         SelectWeapon(input.LocalPlayer.WeaponSlot);
         _player.Update(_map, input.LocalPlayer, dt);
-        _camera.Follow(
-            _player.X + Player.BodyWidth / 2f,
-            _player.Y + Player.BodyHeight / 2f,
-            Game1.VirtualWidth,
-            Game1.VirtualHeight,
-            _map.PixelWidth,
-            _map.PixelHeight);
+        FollowCamera();
 
         var playerCx = _player.X + Player.BodyWidth / 2f;
         var playerCy = _player.Y + Player.BodyHeight / 2f;
@@ -109,7 +259,7 @@ public sealed class WorldScene : IScene
             RespawnPlayer();
 
         var tile = PlayerTile;
-        _onDoor = _map.TryGetDoor(tile.X, tile.Y, out var door);
+        _onDoor = _map.TryGetInteractDoor(tile.X, tile.Y, out var door);
         _nearbyNpc = _npcs.FirstOrDefault(n => n.IsAdjacentTo(tile.X, tile.Y, _map.TileSize));
 
         if (!input.LocalPlayer.Confirm)
@@ -121,7 +271,8 @@ public sealed class WorldScene : IScene
                 _nearbyNpc.DialogueId,
                 _nearbyNpc.NameRu,
                 _nearbyNpc.NameEn,
-                _nearbyNpc.ColorKey));
+                _nearbyNpc.ColorKey,
+                _nearbyNpc.PortraitStem));
             return;
         }
 
@@ -131,85 +282,878 @@ public sealed class WorldScene : IScene
 
     public void Draw(SpriteBatch spriteBatch)
     {
+        DrawWorld(spriteBatch);
+        DrawHud(spriteBatch);
+    }
+
+    /// <summary>World only (no HUD) — used before lighting multiply.</summary>
+    public void DrawWorld(SpriteBatch spriteBatch)
+    {
         var pixel = _sprites.WhitePixel;
         var ts = _map.TileSize;
-        var startTx = Math.Max(0, (int)(_camera.X / ts));
-        var startTy = Math.Max(0, (int)(_camera.Y / ts));
-        var endTx = Math.Min(_map.Width - 1, (int)((_camera.X + Game1.VirtualWidth) / ts));
-        var endTy = Math.Min(_map.Height - 1, (int)((_camera.Y + Game1.VirtualHeight) / ts));
+        var camX = PixelSnap.SnapCamera(_camera.X);
+        var camY = PixelSnap.SnapCamera(_camera.Y);
+        var startTx = Math.Max(0, (int)(camX / ts));
+        var startTy = Math.Max(0, (int)(camY / ts));
+        var endTx = Math.Min(_map.Width - 1, (int)((camX + Game1.VirtualWidth) / ts));
+        var endTy = Math.Min(_map.Height - 1, (int)((camY + Game1.VirtualHeight) / ts));
 
+        // Ground pass — fill + adjacency overlays + decals.
         for (var ty = startTy; ty <= endTy; ty++)
         {
             for (var tx = startTx; tx <= endTx; tx++)
             {
                 var id = _map.TileAt(tx, ty);
-                var color = TileColors.ForId(id);
-                if (_map.TryGetDoor(tx, ty, out _))
-                    color = Palette.Teal;
-
-                var dx = (int)(tx * ts - _camera.X);
-                var dy = (int)(ty * ts - _camera.Y);
-                spriteBatch.Draw(pixel, new Rectangle(dx, dy, ts, ts), color);
-
-                if (id == 2)
-                    spriteBatch.Draw(pixel, new Rectangle(dx, dy, ts, 1), Palette.Slate);
+                if (BuildingPerspective.IsOverhead(id) || IsLegacyPropTile(id))
+                    continue;
+                DrawTile(spriteBatch, pixel, tx, ty, ts);
+                DrawOverlays(spriteBatch, tx, ty, ts, id);
+                DrawDecal(spriteBatch, tx, ty, ts);
             }
         }
 
-        foreach (var pickup in _pickups)
+        // Shadow pass — under Y-sorted actors/props.
+        if (_fx.Shadows)
+            DrawShadows(spriteBatch);
+
+        // Y-sort: buildings + props + actors.
+        var drawables = new List<(float sortY, Action draw)>();
+
+        for (var ty = Math.Max(0, startTy - 1); ty <= Math.Min(_map.Height - 1, endTy + 1); ty++)
         {
-            if (!pickup.Alive)
-                continue;
-            var ux = (int)(pickup.X - _camera.X);
-            var uy = (int)(pickup.Y - _camera.Y);
-            spriteBatch.Draw(pixel, new Rectangle(ux, uy, 6, 6), Palette.Gold);
+            for (var tx = startTx; tx <= endTx; tx++)
+            {
+                var id = _map.TileAt(tx, ty);
+                if (!BuildingPerspective.IsStructure(id))
+                    continue;
+                var capturedTx = tx;
+                var capturedTy = ty;
+                var sortY = (capturedTy + 1) * ts;
+                drawables.Add((sortY, () =>
+                {
+                    DrawTile(spriteBatch, pixel, capturedTx, capturedTy, ts);
+                    DrawFacadeDecor(spriteBatch, capturedTx, capturedTy, ts);
+                }));
+            }
+        }
+
+        foreach (var prop in EnumerateProps())
+        {
+            var captured = prop;
+            drawables.Add((captured.Y, () => DrawProp(spriteBatch, captured)));
         }
 
         foreach (var npc in _npcs)
         {
             if (npc.IsDead)
                 continue;
-            var nx = (int)(npc.X - _camera.X);
-            var ny = (int)(npc.Y - _camera.Y);
-            spriteBatch.Draw(pixel, new Rectangle(nx, ny, 12, 16), Palette.Named(npc.ColorKey));
+            var captured = npc;
+            var footY = npc.Y + Npc.BodyHeight;
+            drawables.Add((footY, () => DrawBody(
+                spriteBatch,
+                captured.SpriteId,
+                captured.X,
+                captured.Y,
+                Npc.BodyWidth,
+                Npc.BodyHeight,
+                captured.Facing,
+                captured.AnimFrame)));
         }
+
+        drawables.Add((_player.Y + Player.BodyHeight, () => DrawBody(
+            spriteBatch,
+            "player",
+            _player.X,
+            _player.Y,
+            Player.BodyWidth,
+            Player.BodyHeight,
+            _player.Facing,
+            _player.AnimFrame)));
+
+        foreach (var pickup in _pickups)
+        {
+            if (!pickup.Alive)
+                continue;
+            var px = pickup.X;
+            var py = pickup.Y;
+            drawables.Add((py + 6f, () =>
+            {
+                var ux = PixelSnap.ToScreen(px, _camera.X);
+                var uy = PixelSnap.ToScreen(py, _camera.Y);
+                spriteBatch.Draw(pixel, new Rectangle(ux, uy, 6, 6), Palette.Gold);
+            }));
+        }
+
+        drawables.Sort((a, b) => a.sortY.CompareTo(b.sortY));
+        foreach (var d in drawables)
+            d.draw();
+
+        if (_decorateMode)
+            DrawDecorGhost(spriteBatch);
 
         foreach (var p in _projectiles)
         {
             if (!p.Alive)
                 continue;
-            var bx = (int)(p.X - _camera.X - 1);
-            var by = (int)(p.Y - _camera.Y - 1);
+            var bx = PixelSnap.ToScreen(p.X - 1f, _camera.X);
+            var by = PixelSnap.ToScreen(p.Y - 1f, _camera.Y);
             var color = p.OwnerPlayerId < 0 ? Palette.Danger : Palette.Gold;
             spriteBatch.Draw(pixel, new Rectangle(bx, by, 3, 3), color);
         }
+    }
 
-        var px = (int)(_player.X - _camera.X);
-        var py = (int)(_player.Y - _camera.Y);
+    /// <summary>Legacy virtual-res HUD — screen-space <see cref="GameHud"/> owns drawing now.</summary>
+    public void DrawHud(SpriteBatch spriteBatch)
+    {
+        // no-op: Game1 draws GameHud after letterbox upscale
+    }
+
+    public HudState CaptureHudState()
+    {
+        if (!ShowHud)
+            return new HudState { Visible = false };
+
+        var mode = HudMode.None;
+        if (_blackjackMode && _blackjack is not null)
+            mode = HudMode.Blackjack;
+        else if (_shopMode && _shop is not null)
+            mode = HudMode.Shop;
+        else if (_decorateMode && _furniture is not null)
+            mode = HudMode.Decorate;
+
+        string? modeHint = null;
+        if (mode == HudMode.None)
+        {
+            if (_decor is not null)
+                modeHint = "F обставить · decorate";
+            else if (_shop is not null)
+                modeHint = "F магазин · shop";
+            else if (_blackjack is not null)
+                modeHint = "F блэкджек · blackjack";
+        }
+
+        var prompt = HudPrompt.None;
+        if (mode == HudMode.None)
+        {
+            if (_nearbyNpc is not null)
+                prompt = HudPrompt.Talk;
+            else if (_onDoor)
+                prompt = HudPrompt.Enter;
+        }
+
+        var state = new HudState
+        {
+            Visible = true,
+            HpCurrent = _player.Health.Current,
+            HpMax = _player.Health.Max,
+            Wallet = _wallet.Balance,
+            EquippedWeaponId = _weapon.Id,
+            Prompt = prompt,
+            Mode = mode,
+            ModeHint = modeHint,
+            InventoryEntries = _inventory.Entries
+        };
+
+        if (mode == HudMode.Decorate && _furniture is not null)
+        {
+            var item = SelectedFurniture();
+            return new HudState
+            {
+                Visible = state.Visible,
+                HpCurrent = state.HpCurrent,
+                HpMax = state.HpMax,
+                Wallet = state.Wallet,
+                EquippedWeaponId = state.EquippedWeaponId,
+                Prompt = HudPrompt.None,
+                Mode = mode,
+                ModeHint = null,
+                DecorItemRu = item?.NameRu,
+                DecorItemEn = item?.NameEn,
+                DecorOwned = item is null ? 0 : _inventory.GetCount(item.Id),
+                InventoryEntries = state.InventoryEntries
+            };
+        }
+
+        if (mode == HudMode.Shop && _shop is not null && _furniture is not null)
+        {
+            var lines = new List<HudShopLine>();
+            for (var i = 0; i < _shop.Stock.Count; i++)
+            {
+                if (!_furniture.TryGet(_shop.Stock[i], out var def))
+                    continue;
+                lines.Add(new HudShopLine
+                {
+                    Index = i + 1,
+                    NameRu = def.NameRu,
+                    NameEn = def.NameEn,
+                    Price = def.Price,
+                    Owned = _inventory.GetCount(def.Id),
+                    Selected = i == Math.Clamp(_catalogIndex, 0, _shop.Stock.Count - 1)
+                });
+            }
+
+            return new HudState
+            {
+                Visible = true,
+                HpCurrent = state.HpCurrent,
+                HpMax = state.HpMax,
+                Wallet = state.Wallet,
+                EquippedWeaponId = state.EquippedWeaponId,
+                Mode = mode,
+                ShopTitleRu = _shop.NameRu,
+                ShopTitleEn = _shop.NameEn,
+                ShopLines = lines,
+                InventoryEntries = state.InventoryEntries
+            };
+        }
+
+        if (mode == HudMode.Blackjack && _blackjack is not null && _casino is not null)
+        {
+            var steps = _casino.BetSteps;
+            var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
+            var dealerCards = _blackjack.DealerHoleRevealed
+                ? _blackjack.Dealer.Format()
+                : (_blackjack.Dealer.Cards.Count == 0
+                    ? "-"
+                    : $"{_blackjack.Dealer.Cards[0]} ??");
+            var dealerTotal = _blackjack.DealerHoleRevealed
+                ? _blackjack.Dealer.SoftTotal.ToString()
+                : "?";
+            var status = _blackjack.Phase switch
+            {
+                BlackjackPhase.Betting => $"Ставка ${bet} · 1-3 размер · Space раздать · F выход",
+                BlackjackPhase.PlayerTurn => "H взять · Space остановиться · F выход",
+                BlackjackPhase.Settled =>
+                    $"{OutcomeLabel(_blackjack.Outcome)}  +{_blackjack.LastPayout}  · Space дальше",
+                _ => "..."
+            };
+
+            return new HudState
+            {
+                Visible = true,
+                HpCurrent = state.HpCurrent,
+                HpMax = state.HpMax,
+                Wallet = state.Wallet,
+                EquippedWeaponId = state.EquippedWeaponId,
+                Mode = mode,
+                BlackjackDealerLine = $"Дилер / Dealer  {dealerCards}  ({dealerTotal})",
+                BlackjackPlayerLine =
+                    $"Вы / You  {_blackjack.Player.Format()}  ({_blackjack.Player.SoftTotal})",
+                BlackjackStatus = status,
+                BlackjackPhase = _blackjack.Phase,
+                InventoryEntries = state.InventoryEntries
+            };
+        }
+
+        return state;
+    }
+
+    /// <summary>Redraw emissive props after lightmap multiply so they stay bright.</summary>
+    public void DrawEmissive(SpriteBatch spriteBatch, float hour)
+    {
+        foreach (var prop in EnumerateProps())
+        {
+            if (!_props.TryGet(prop.PropId, out var def, out var tex))
+                continue;
+            if (!def.IsEmissiveAt(hour))
+                continue;
+            DrawProp(spriteBatch, prop);
+        }
+    }
+
+    public IReadOnlyList<LightDef> BakedLights => _bakedLights;
+
+    private void BakeLights()
+    {
+        _bakedLights.Clear();
+        _bakedLights.AddRange(_map.Lights);
+        foreach (var prop in EnumerateProps())
+        {
+            if (!_props.TryGet(prop.PropId, out var def, out _))
+                continue;
+            foreach (var pl in def.Lights)
+            {
+                _bakedLights.Add(new LightDef(
+                    prop.X + pl.OffsetX,
+                    prop.Y + pl.OffsetY,
+                    pl.Radius,
+                    pl.ColorR,
+                    pl.ColorG,
+                    pl.ColorB,
+                    pl.Intensity,
+                    pl.Flicker,
+                    pl.NightOnly));
+            }
+        }
+    }
+
+    private void DrawTile(SpriteBatch spriteBatch, Texture2D pixel, int tx, int ty, int ts)
+    {
+        var id = _map.TileAt(tx, ty);
+        var dx = PixelSnap.ToScreen(tx * ts, _camera.X);
+        var dy = PixelSnap.ToScreen(ty * ts, _camera.Y);
+        var dest = new Rectangle(dx, dy, ts, ts);
+        var tint = TileCatalog.UsesFillOnly(id) ? GroundTint(tx, ty) : Color.White;
+
+        if (TileCatalog.UsesFillOnly(id) &&
+            _tiles.TryGetFill(id, _fx.Variants ? _groundFx.VariantAt(tx, ty) : 0, out var fillTex))
+        {
+            spriteBatch.Draw(fillTex, dest, tint);
+            return;
+        }
+
+        if (_tiles.TryGetAt(id, tx, ty, _map.TileAt, _map.Width, _map.Height, out var tex))
+        {
+            spriteBatch.Draw(tex, dest, tint);
+            return;
+        }
+
+        var color = TileColors.ForId(id);
+        if (_map.TryGetDoor(tx, ty, out _))
+            color = Palette.Teal;
+        spriteBatch.Draw(pixel, dest, color * tint);
+    }
+
+    private void DrawDecal(SpriteBatch spriteBatch, int tx, int ty, int ts)
+    {
+        if (!_fx.Decals)
+            return;
+
+        var id = _groundFx.DecalIdAt(tx, ty);
+        if (id is null || !_decals.TryGet(id, out var def, out var tex))
+            return;
+
+        DecalScatter.Offset(_map.Id, tx, ty, ts, def.Width, def.Height, out var ox, out var oy);
+        var dx = PixelSnap.ToScreen(tx * ts + ox, _camera.X);
+        var dy = PixelSnap.ToScreen(ty * ts + oy, _camera.Y);
+        spriteBatch.Draw(tex, new Rectangle(dx, dy, def.Width, def.Height), Color.White);
+    }
+
+    private Color GroundTint(int tx, int ty)
+    {
+        if (!_fx.TintNoise)
+            return Color.White;
+
+        var factor = TintNoise.DarkenFactor(
+            _groundFx.TintLevelAt(tx, ty),
+            _fx.TintLevels,
+            _fx.TintMaxDarken);
+        return new Color(factor, factor, factor, 1f);
+    }
+
+    private void BakeMapShadow()
+    {
+        _mapShadow?.Dispose();
+        _mapShadow = null;
+        if (!_fx.Shadows)
+            return;
+
+        var ts = _map.TileSize;
+        var alpha = BuildingShadowRaster.Raster(
+            _map.Width,
+            _map.Height,
+            ts,
+            _map.TileAt,
+            (x, y) => BuildingPerspective.IsStructure(_map.TileAt(x, y)),
+            (x, y) => _map.TileAt(x, y) == 6,
+            _fx.SunDirX,
+            _fx.SunDirY,
+            _fx.LengthScale,
+            _fx.WallHeightPx,
+            castSun: !_isInterior,
+            solidProps: EnumerateProps().Select(o => (o.X, o.Y, o.Solid)));
+
+        _mapShadow = _shadows.CreateMapShadowTexture(
+            alpha,
+            _map.Width * ts,
+            _map.Height * ts);
+    }
+
+    private void DrawShadows(SpriteBatch spriteBatch)
+    {
+        var tint = ShadowTint();
+
+        if (_mapShadow is not null)
+        {
+            var dx = PixelSnap.ToScreen(0, _camera.X);
+            var dy = PixelSnap.ToScreen(0, _camera.Y);
+            spriteBatch.Draw(
+                _mapShadow,
+                new Rectangle(dx, dy, _mapShadow.Width, _mapShadow.Height),
+                tint);
+        }
+
+        foreach (var prop in EnumerateProps())
+            DrawPropShadow(spriteBatch, prop, tint);
+
+        foreach (var npc in _npcs)
+        {
+            if (npc.IsDead)
+                continue;
+            DrawActorBlob(spriteBatch, npc.X, npc.Y, Npc.BodyWidth, Npc.BodyHeight, tint);
+        }
+
+        DrawActorBlob(spriteBatch, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, tint);
+
+        foreach (var pickup in _pickups)
+        {
+            if (!pickup.Alive)
+                continue;
+            DrawActorBlob(spriteBatch, pickup.X, pickup.Y, 6f, 6f, tint);
+        }
+    }
+
+    private void DrawPropShadow(SpriteBatch spriteBatch, MapProp prop, Color tint)
+    {
+        if (!_props.TryGet(prop.PropId, out var def, out _))
+            return;
+
+        var mode = def.Shadow.Mode;
+        if (_isInterior && mode == PropShadowMode.Silhouette)
+            mode = PropShadowMode.Blob;
+        if (mode == PropShadowMode.None)
+            return;
+
+        var scale = def.Shadow.Scale;
+        var ox = def.Shadow.OffsetX;
+        var oy = def.Shadow.OffsetY;
+
+        if (mode == PropShadowMode.Silhouette &&
+            !_isInterior &&
+            _shadows.TryGetSilhouette(prop.PropId, out var silTex, out var originX, out var originY))
+        {
+            // Prop world top-left is (X - AnchorX, Y - AnchorY); silhouette origin is in that space.
+            var worldX = prop.X - def.AnchorX + originX + ox;
+            var worldY = prop.Y - def.AnchorY + originY + oy;
+            var dx = PixelSnap.ToScreen(worldX, _camera.X);
+            var dy = PixelSnap.ToScreen(worldY, _camera.Y);
+            var w = Math.Max(1, (int)MathF.Round(silTex.Width * scale));
+            var h = Math.Max(1, (int)MathF.Round(silTex.Height * scale));
+            spriteBatch.Draw(silTex, new Rectangle(dx, dy, w, h), tint);
+            return;
+        }
+
+        // Blob under feet.
+        var footX = prop.X + ox;
+        var footY = prop.Y + oy;
+        var bw = Math.Max(8f, def.Width * 0.55f * scale);
+        var bh = Math.Max(4f, bw * 0.45f);
+        DrawBlobAt(spriteBatch, footX, footY, bw, bh, tint);
+    }
+
+    private void DrawActorBlob(
+        SpriteBatch spriteBatch,
+        float worldX,
+        float worldY,
+        float bodyW,
+        float bodyH,
+        Color tint)
+    {
+        var footX = worldX + bodyW * 0.5f;
+        var footY = worldY + bodyH;
+        var bw = Math.Max(8f, bodyW * 1.1f);
+        var bh = Math.Max(4f, bw * 0.45f);
+        DrawBlobAt(spriteBatch, footX, footY, bw, bh, tint);
+    }
+
+    private void DrawBlobAt(
+        SpriteBatch spriteBatch,
+        float footX,
+        float footY,
+        float width,
+        float height,
+        Color tint)
+    {
+        var blob = _shadows.Blob;
+        var dx = PixelSnap.ToScreen(footX - width * 0.5f, _camera.X);
+        var dy = PixelSnap.ToScreen(footY - height * 0.55f, _camera.Y);
         spriteBatch.Draw(
-            pixel,
-            new Rectangle(px, py, (int)Player.BodyWidth, (int)Player.BodyHeight),
-            Palette.Gold);
+            blob,
+            new Rectangle(dx, dy, Math.Max(1, (int)MathF.Round(width)), Math.Max(1, (int)MathF.Round(height))),
+            tint);
+    }
 
-        var hud = $"HP:{_player.Health.Current}  {_weapon.Id.ToUpperInvariant()}  1/2/3";
-        _font.Draw(spriteBatch, hud, 4, 4, Palette.Paper, 1);
+    private Color ShadowTint()
+    {
+        var c = Palette.Named(_fx.ShadowColor);
+        var a = (byte)Math.Clamp((int)(_fx.EffectiveShadowAlpha * 255f), 0, 255);
+        // Premultiplied tint: matches AlphaToTexture white masks under AlphaBlend.
+        return new Color(
+            (byte)(c.R * a / 255),
+            (byte)(c.G * a / 255),
+            (byte)(c.B * a / 255),
+            a);
+    }
 
-        if (_nearbyNpc is not null)
+    private void DrawFacadeDecor(SpriteBatch spriteBatch, int tx, int ty, int ts)
+    {
+        if (!_map.TryGetFacadeDecor(tx, ty, out var list) || list.Count == 0)
+            return;
+
+        var dx = PixelSnap.ToScreen(tx * ts, _camera.X);
+        var dy = PixelSnap.ToScreen(ty * ts, _camera.Y);
+        foreach (var decor in list)
         {
-            const string prompt = "TALK";
-            var textX = (Game1.VirtualWidth - _font.MeasureWidth(prompt)) / 2;
-            _font.Draw(spriteBatch, prompt, textX, 8, Palette.Pink, 1);
+            if (!_overlays.TryGet(decor.Id, out var tex))
+                continue;
+            spriteBatch.Draw(
+                tex,
+                new Rectangle(dx, dy, tex.Width, tex.Height),
+                Color.White);
         }
-        else if (_onDoor)
+    }
+
+    private void DrawOverlays(SpriteBatch spriteBatch, int tx, int ty, int ts, int selfId)
+    {
+        static bool Skip(int id) =>
+            BuildingPerspective.IsStructure(id) || id == 6 || IsLegacyPropTile(id);
+
+        var ids = TileEdgeResolver.CollectOverlayIds(
+            _overlays.Rules,
+            TileColors.KeyForId,
+            _map.TileAt,
+            _map.Width,
+            _map.Height,
+            tx,
+            ty,
+            selfId,
+            Skip);
+
+        if (ids.Count == 0)
+            return;
+
+        var dx = PixelSnap.ToScreen(tx * ts, _camera.X);
+        var dy = PixelSnap.ToScreen(ty * ts, _camera.Y);
+        var dest = new Rectangle(dx, dy, ts, ts);
+        foreach (var id in ids)
         {
-            const string prompt = "ENTER";
-            var textX = (Game1.VirtualWidth - _font.MeasureWidth(prompt)) / 2;
-            _font.Draw(spriteBatch, prompt, textX, 8, Palette.Gold, 1);
+            if (_overlays.TryGet(id, out var tex))
+                spriteBatch.Draw(tex, dest, Color.White);
         }
-        else
+    }
+
+    private void DrawProp(SpriteBatch spriteBatch, MapProp prop, Color? tint = null)
+    {
+        if (!_props.TryGet(prop.PropId, out var def, out var tex))
+            return;
+
+        var color = tint ?? Color.White;
+        var rotation = prop.Rotation * MathHelper.PiOver2;
+        var origin = new Vector2(def.AnchorX, def.AnchorY);
+        var screenX = PixelSnap.ToScreen(prop.X, _camera.X);
+        var screenY = PixelSnap.ToScreen(prop.Y, _camera.Y);
+        spriteBatch.Draw(
+            tex,
+            new Vector2(screenX, screenY),
+            null,
+            color,
+            rotation,
+            origin,
+            1f,
+            SpriteEffects.None,
+            0f);
+    }
+
+    private IEnumerable<MapProp> EnumerateProps()
+    {
+        foreach (var obj in _map.Objects)
+            yield return obj;
+
+        if (_decor is null || _furniture is null)
+            yield break;
+
+        foreach (var placed in _decor.Placed)
         {
-            _font.Draw(spriteBatch, "WASD MOVE  LMB SHOOT", 4, Game1.VirtualHeight - 12, Palette.Paper, 1);
+            if (!_furniture.TryGet(placed.FurnitureId, out var def))
+                continue;
+            DecorLayout.WorldFeet(placed, def, _map.TileSize, out var x, out var y);
+            yield return new MapProp(def.PropId, x, y, def.Solid, placed.Rotation);
         }
+    }
+
+    private void FollowCamera()
+    {
+        _camera.Follow(
+            _player.X + Player.BodyWidth / 2f,
+            _player.Y + Player.BodyHeight / 2f,
+            Game1.VirtualWidth,
+            Game1.VirtualHeight,
+            _map.PixelWidth,
+            _map.PixelHeight);
+    }
+
+    private void UpdateShop(in PlayerIntent intent)
+    {
+        if (_shop is null || _furniture is null || _shop.Stock.Count == 0)
+            return;
+
+        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= _shop.Stock.Count)
+            _catalogIndex = intent.WeaponSlot - 1;
+
+        if (!intent.Confirm)
+            return;
+
+        var item = SelectedShopFurniture();
+        if (item is null)
+            return;
+
+        ShopPurchase.TryBuy(_shop, _furniture, _wallet, _inventory, item.Id);
+    }
+
+    private void UpdateBlackjack(in PlayerIntent intent)
+    {
+        if (_blackjack is null || _casino is null)
+            return;
+
+        var steps = _casino.BetSteps;
+        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= steps.Count)
+            _betStepIndex = intent.WeaponSlot - 1;
+
+        switch (_blackjack.Phase)
+        {
+            case BlackjackPhase.Betting:
+            case BlackjackPhase.Settled:
+                if (_blackjack.Phase == BlackjackPhase.Settled && intent.Confirm)
+                {
+                    _blackjack.Acknowledge();
+                    return;
+                }
+
+                if (intent.Confirm)
+                {
+                    var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
+                    _blackjack.TryDeal(_wallet, bet);
+                }
+
+                break;
+
+            case BlackjackPhase.PlayerTurn:
+                if (intent.Hit)
+                    _blackjack.TryHit(_wallet);
+                else if (intent.Confirm)
+                    _blackjack.TryStand(_wallet);
+                break;
+        }
+    }
+
+    private static string OutcomeLabel(BlackjackOutcome outcome) => outcome switch
+    {
+        BlackjackOutcome.PlayerBlackjack => "BLACKJACK",
+        BlackjackOutcome.DealerBlackjack => "DEALER BJ",
+        BlackjackOutcome.PlayerWin => "YOU WIN",
+        BlackjackOutcome.DealerWin => "DEALER WINS",
+        BlackjackOutcome.Push => "PUSH",
+        BlackjackOutcome.PlayerBust => "BUST",
+        BlackjackOutcome.DealerBust => "DEALER BUST",
+        _ => "—"
+    };
+
+    private void UpdateDecorate(in PlayerIntent intent)
+    {
+        if (_decor is null || _furniture is null || _furniture.Items.Count == 0)
+            return;
+
+        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= _furniture.Items.Count)
+            _catalogIndex = intent.WeaponSlot - 1;
+
+        CursorTile(out var cx, out var cy);
+
+        if (intent.DecorRotate)
+        {
+            if (_decor.TryRotateAt(cx, cy, _map.Width, _map.Height, BaseBlocked))
+                PersistDecor();
+            else
+                _ghostRotation = FurnitureDef.NormalizeRotation(_ghostRotation + 1);
+        }
+
+        if (intent.DecorRemove)
+        {
+            if (_decor.TryGetAt(cx, cy, out var removed, out _))
+            {
+                if (_decor.TryRemoveAt(cx, cy))
+                {
+                    _inventory.Give(removed.FurnitureId);
+                    PersistDecor();
+                }
+            }
+
+            return;
+        }
+
+        if (intent.Confirm)
+        {
+            var item = SelectedFurniture();
+            if (item is null || !_inventory.Has(item.Id))
+                return;
+            if (!_decor.CanPlace(
+                    item.Id,
+                    cx,
+                    cy,
+                    _ghostRotation,
+                    _map.Width,
+                    _map.Height,
+                    BaseBlocked))
+                return;
+            if (!_inventory.TryTake(item.Id))
+                return;
+            if (_decor.TryPlace(
+                    item.Id,
+                    cx,
+                    cy,
+                    _ghostRotation,
+                    _map.Width,
+                    _map.Height,
+                    BaseBlocked))
+            {
+                PersistDecor();
+            }
+            else
+            {
+                _inventory.Give(item.Id);
+            }
+        }
+    }
+
+    private void PersistDecor()
+    {
+        RestampDecorCollision();
+        BakeMapShadow();
+        BakeLights();
+        if (_decor is not null && _decorSavePath is not null)
+            DecorStore.Save(_decorSavePath, _decor);
+    }
+
+    private void RestampDecorCollision()
+    {
+        if (_decor is null || _baseCollision is null)
+            return;
+        _decor.StampSolidCollision(_map.Collision, _map.Width, _map.Height, _baseCollision);
+    }
+
+    private bool BaseBlocked(int tx, int ty)
+    {
+        if (!_map.InBounds(tx, ty))
+            return true;
+        if (_baseCollision is not null)
+            return _baseCollision[ty * _map.Width + tx];
+        return _map.IsBlocked(tx, ty);
+    }
+
+    private FurnitureDef? SelectedFurniture()
+    {
+        if (_furniture is null || _furniture.Items.Count == 0)
+            return null;
+        var i = Math.Clamp(_catalogIndex, 0, _furniture.Items.Count - 1);
+        return _furniture.Items[i];
+    }
+
+    private FurnitureDef? SelectedShopFurniture()
+    {
+        if (_shop is null || _furniture is null || _shop.Stock.Count == 0)
+            return null;
+        var i = Math.Clamp(_catalogIndex, 0, _shop.Stock.Count - 1);
+        return _furniture.TryGet(_shop.Stock[i], out var def) ? def : null;
+    }
+
+    private void CursorTile(out int tx, out int ty)
+    {
+        var tile = PlayerTile;
+        tx = tile.X;
+        ty = tile.Y;
+        switch (_player.Facing)
+        {
+            case Facing.North:
+                ty -= 1;
+                break;
+            case Facing.South:
+                ty += 1;
+                break;
+            case Facing.West:
+                tx -= 1;
+                break;
+            case Facing.East:
+                tx += 1;
+                break;
+        }
+    }
+
+    private void DrawDecorGhost(SpriteBatch spriteBatch)
+    {
+        if (_furniture is null || _decor is null)
+            return;
+        var item = SelectedFurniture();
+        if (item is null || !_props.TryGet(item.PropId, out _, out _))
+            return;
+
+        CursorTile(out var cx, out var cy);
+        var ok = _inventory.Has(item.Id) &&
+                 _decor.CanPlace(
+                     item.Id,
+                     cx,
+                     cy,
+                     _ghostRotation,
+                     _map.Width,
+                     _map.Height,
+                     BaseBlocked);
+        item.Footprint(_ghostRotation, out var w, out var h);
+        var ts = _map.TileSize;
+        var tint = ok
+            ? new Color(180, 255, 180, 140)
+            : new Color(255, 120, 120, 140);
+
+        for (var ty = cy; ty < cy + h; ty++)
+        {
+            for (var tx = cx; tx < cx + w; tx++)
+            {
+                if (!_map.InBounds(tx, ty))
+                    continue;
+                var dx = PixelSnap.ToScreen(tx * ts, _camera.X);
+                var dy = PixelSnap.ToScreen(ty * ts, _camera.Y);
+                spriteBatch.Draw(
+                    _sprites.WhitePixel,
+                    new Rectangle(dx, dy, ts, ts),
+                    tint);
+            }
+        }
+
+        var placed = new PlacedFurniture(item.Id, cx, cy, _ghostRotation);
+        DecorLayout.WorldFeet(placed, item, ts, out var feetX, out var feetY);
+        var ghost = new MapProp(item.PropId, feetX, feetY, false, _ghostRotation);
+        DrawProp(spriteBatch, ghost, ok ? new Color(255, 255, 255, 160) : new Color(255, 160, 160, 160));
+    }
+
+    /// <summary>Old prop-as-tile ids; skipped on ground once maps use objects.</summary>
+    private static bool IsLegacyPropTile(int id) =>
+        id is >= 16 and <= 24 or (>= 28 and <= 32);
+
+    private void DrawBody(
+        SpriteBatch spriteBatch,
+        string spriteId,
+        float worldX,
+        float worldY,
+        float bodyW,
+        float bodyH,
+        Facing facing,
+        int animFrame)
+    {
+        if (_sprites.TryGetCharacter(spriteId, out var sheet, out var tex))
+        {
+            var src = sheet.SourceRect(facing, animFrame);
+            var drawX = PixelSnap.ToScreen(worldX + (bodyW - sheet.FrameWidth) / 2f, _camera.X);
+            var drawY = PixelSnap.ToScreen(worldY + bodyH - sheet.FrameHeight, _camera.Y);
+            spriteBatch.Draw(
+                tex,
+                new Rectangle(drawX, drawY, sheet.FrameWidth, sheet.FrameHeight),
+                src,
+                Color.White);
+            return;
+        }
+
+        // Fallback: single static sprite.
+        var fallback = _sprites.Get(spriteId);
+        var fx = PixelSnap.ToScreen(worldX + (bodyW - fallback.Width) / 2f, _camera.X);
+        var fy = PixelSnap.ToScreen(worldY + bodyH - fallback.Height, _camera.Y);
+        spriteBatch.Draw(fallback, new Rectangle(fx, fy, fallback.Width, fallback.Height), Color.White);
     }
 
     private void SelectWeapon(int slot)
@@ -264,7 +1208,13 @@ public sealed class WorldScene : IScene
             if (npc.IsDead)
                 continue;
 
+            npc.IsMoving = false;
             NpcPanic.UpdateFlee(npc, playerCx, playerCy, _map, dt);
+            if (npc.Alerted && npc.Panic == PanicKind.Fight)
+                NpcPanic.FaceToward(npc, playerCx, playerCy);
+            else if (!npc.IsMoving)
+                NpcPanic.TickIdleAnim(npc, dt);
+
             if (NpcPanic.TryFightShot(npc, playerCx, playerCy, dt, out var shot) && shot is not null)
                 _projectiles.Add(shot);
         }
@@ -346,7 +1296,10 @@ public sealed class WorldScene : IScene
             if (!OverlapsPlayer(pickup))
                 continue;
 
-            _inventory.Give(pickup.ItemId);
+            if (string.Equals(pickup.ItemId, "coin", StringComparison.OrdinalIgnoreCase))
+                _wallet.Add(5);
+            else
+                _inventory.Give(pickup.ItemId);
             pickup.Alive = false;
             _pickups.RemoveAt(i);
         }

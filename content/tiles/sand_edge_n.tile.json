@@ -1,0 +1,30 @@
+{
+  "id": "sand_edge_n",
+  "size": 16,
+  "chars": {
+    "a": "sand",
+    "b": "dust",
+    "c": "cream",
+    "d": "soil",
+    "e": "soildark",
+    ".": ""
+  },
+  "pixels": [
+    "eeeeeeeeeeeeeeee",
+    "dddddddddddddddd",
+    "aaaaaaaaaaaadaaa",
+    "aaaaaaaaaaaaaaaa",
+    "baabaaaaacabaada",
+    "aaaaabaaaadacaab",
+    "acaaaaaaaaaaaada",
+    "aaaaaaaaadaaaaba",
+    "aaaaaaaaaaaaaaaa",
+    "aacaaaaaabaaaaaa",
+    "aaacabaaaaaaaaaa",
+    "aaaaacaabaaadcba",
+    "aaaaaaaaaaaabaaa",
+    "aaaaaaaabaaaddad",
+    "abaaaaaaaaaaaaaa",
+    "aaaaaaaadaaaaaaa"
+  ]
+}

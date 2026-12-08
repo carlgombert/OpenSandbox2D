@@ -1,0 +1,30 @@
+{
+  "id": "mud_alone",
+  "size": 16,
+  "chars": {
+    "a": "soildark",
+    "b": "soil",
+    "c": "bark",
+    "d": "ink",
+    "e": "black",
+    ".": ""
+  },
+  "pixels": [
+    "eceeeeeeeeeeeece",
+    "ecccccccccccccce",
+    "ecaaaaaaaaaadace",
+    "ecaaaaaaaaaaaace",
+    "ecabaaaaacabaace",
+    "ecaaabaaaadacace",
+    "ecaaaaaaaaaaaace",
+    "ecaaaaaaadaaaace",
+    "ecaaaaaaaaaaaace",
+    "eccaaaaaabaaaace",
+    "ecacabaaaaaaaace",
+    "ecaaacaabaaadcce",
+    "ecaaaaaaaaaabace",
+    "ecaaaaaabaaaddce",
+    "ecccccccccccccce",
+    "eceeeeeeeeeeeece"
+  ]
+}

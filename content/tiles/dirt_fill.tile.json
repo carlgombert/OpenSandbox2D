@@ -1,0 +1,30 @@
+{
+  "id": "dirt_fill",
+  "size": 16,
+  "chars": {
+    "a": "soil",
+    "b": "soildark",
+    "c": "dust",
+    "d": "sand",
+    "e": "bark",
+    ".": ""
+  },
+  "pixels": [
+    "aaaaaaaaadcaaaaa",
+    "aaaaaaaaaaaaadab",
+    "aacacaaaaaaaaaaa",
+    "abaaaaaaaaaaaaaa",
+    "aaaaaaacaaaaaaaa",
+    "adaaaaaaacaaccac",
+    "aaaadaacaaaaaaac",
+    "bdabaaaaaacaaaaa",
+    "aaaaaaadaaaaaaaa",
+    "aaaaaacaacaaaada",
+    "aaaaaaaaaaddcaaa",
+    "aaaaaaaaaaaaaaba",
+    "aaaaaaaaaaaaaaab",
+    "aaaaaaacaaaaaaaa",
+    "daaaaaaadaaaaaaa",
+    "aaaaaaaacaacaaaa"
+  ]
+}

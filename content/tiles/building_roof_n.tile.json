@@ -1,0 +1,32 @@
+{
+  "id": "building_roof_n",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "r": "roofdeep",
+    "s": "roofshadow",
+    "a": "concrete",
+    "b": "ash",
+    "c": "fog",
+    "e": "ink",
+    "z": "slate"
+  },
+  "pixels": [
+    "ssssssssssssssss",
+    "rrrrrrrrrrrrrrrr",
+    "rrsrrrrrrrrsrrrr",
+    "rrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrr",
+    "rrrrsrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrr",
+    "rrsrrrrrrrrsrrrr",
+    "rrrrrrrrrrrrrrrr",
+    "ssssssssssssssss",
+    "aaaaaaaaaaaaaaaa",
+    "aabbbbbbbbaaaaaa",
+    "aaaaaaaaaaaaaaaa",
+    "eeeeeeeeeeeeeeee"
+  ]
+}

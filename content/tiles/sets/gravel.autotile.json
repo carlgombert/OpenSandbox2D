@@ -1,0 +1,23 @@
+{
+  "key": "gravel",
+  "tileId": 10,
+  "fallback": "gravel_fill",
+  "masks": {
+    "0": "gravel_alone",
+    "15": "gravel_fill",
+    "1": "gravel_edge_s",
+    "2": "gravel_edge_w",
+    "4": "gravel_edge_n",
+    "8": "gravel_edge_e",
+    "5": "gravel_fill",
+    "10": "gravel_fill",
+    "3": "gravel_edge_s",
+    "6": "gravel_edge_w",
+    "12": "gravel_edge_n",
+    "9": "gravel_edge_e",
+    "14": "gravel_edge_n",
+    "13": "gravel_edge_e",
+    "11": "gravel_edge_s",
+    "7": "gravel_edge_w"
+  }
+}

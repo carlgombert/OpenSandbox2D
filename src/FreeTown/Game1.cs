@@ -1,11 +1,14 @@
-﻿using FreeTown.Combat;
+﻿using FreeTown.Casino;
+using FreeTown.Combat;
 using FreeTown.Core;
 using FreeTown.Debug;
+using FreeTown.Decor;
 using FreeTown.Dialogue;
 using FreeTown.Economy;
 using FreeTown.Entities;
 using FreeTown.Rendering;
 using FreeTown.Scenes;
+using FreeTown.Ui;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -19,40 +22,89 @@ public class Game1 : Game
     public const int VirtualHeight = 270;
 
     private readonly GraphicsDeviceManager _graphics;
+    private readonly HarnessArgs _harness;
+    private static readonly BlendState MultiplyBlend = new()
+    {
+        ColorSourceBlend = Blend.Zero,
+        ColorDestinationBlend = Blend.SourceColor,
+        ColorBlendFunction = BlendFunction.Add,
+        AlphaSourceBlend = Blend.Zero,
+        AlphaDestinationBlend = Blend.One,
+        AlphaBlendFunction = BlendFunction.Add
+    };
+
     private SpriteBatch _spriteBatch = null!;
     private RenderTarget2D _sceneTarget = null!;
+    private RenderTarget2D _lightTarget = null!;
 
     private readonly SceneManager _scenes = new();
     private readonly EventBus _events = new();
     private readonly Input _input = new();
     private readonly TimeScale _timeScale = new();
+    private readonly WorldClock _clock = new();
     private readonly Inventory _inventory = new();
+    private readonly Wallet _wallet = new(250);
     private readonly DialogueRunner _dialogue = new();
 
     private SpriteFactory _sprites = null!;
+    private TileAtlas _tiles = null!;
+    private OverlayAtlas _overlays = null!;
+    private PropAtlas _props = null!;
+    private DecalAtlas _decals = null!;
+    private ShadowResources _shadows = null!;
+    private LightTextureCache _lightTextures = null!;
+    private TimeOfDayLighting _todLighting = null!;
     private PixelFont _pixelFont = null!;
     private GameFont _gameFont = null!;
     private DialogueUi _dialogueUi = null!;
+    private GameHud _gameHud = null!;
     private PlayerDialogueContext _dialogueContext = null!;
     private DebugOverlay _overlay = null!;
     private DebugConsole _console = null!;
     private ScreenshotService _screenshots = null!;
     private GameLog _log = null!;
+    private RenderFxConfig _renderFx = null!;
+    private LightingSample _lightingSample;
+    private float _lightAnimTime;
     private IReadOnlyList<Npc> _npcs = Array.Empty<Npc>();
     private IReadOnlyDictionary<string, Weapon> _weapons = new Dictionary<string, Weapon>();
+    private FurnitureCatalog _furniture = null!;
+    private ShopCatalog _shops = null!;
+    private CasinoConfig _casino = null!;
+    private ItemCatalog _items = null!;
     private string _repoRoot = "";
     private string _mapsDir = "";
     private string _dialogueDir = "";
+    private string _dataDir = "";
+    private string _savesDir = "";
+    private bool _harnessCapturePending;
 
-    public Game1()
+    public int HarnessExitCode { get; private set; }
+
+    public Game1() : this(new HarnessArgs())
     {
+    }
+
+    public Game1(HarnessArgs harness)
+    {
+        _harness = harness;
         _graphics = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
         Window.Title = "Свободный Город / Free Town";
         Window.AllowUserResizing = true;
-        _graphics.PreferredBackBufferWidth = VirtualWidth * 3;
-        _graphics.PreferredBackBufferHeight = VirtualHeight * 3;
+
+        var scale = harness.RunMode == HarnessArgs.Mode.Interactive
+            ? 3
+            : Math.Max(1, harness.Scale);
+        _graphics.PreferredBackBufferWidth = VirtualWidth * scale;
+        _graphics.PreferredBackBufferHeight = VirtualHeight * scale;
+
+        if (harness.RunMode != HarnessArgs.Mode.Interactive)
+        {
+            IsMouseVisible = false;
+            Window.AllowUserResizing = false;
+        }
     }
 
     protected override void Initialize()
@@ -64,53 +116,173 @@ public class Game1 : Game
     protected override void LoadContent()
     {
         _spriteBatch = new SpriteBatch(GraphicsDevice);
+        // PreserveContents: lighting switches RTs; without this the world RT is discarded on DesktopGL.
         _sceneTarget = new RenderTarget2D(
             GraphicsDevice,
             VirtualWidth,
             VirtualHeight,
             false,
             SurfaceFormat.Color,
-            DepthFormat.None);
+            DepthFormat.None,
+            0,
+            RenderTargetUsage.PreserveContents);
+        _lightTarget = new RenderTarget2D(
+            GraphicsDevice,
+            VirtualWidth,
+            VirtualHeight,
+            false,
+            SurfaceFormat.Color,
+            DepthFormat.None,
+            0,
+            RenderTargetUsage.PreserveContents);
 
         _repoRoot = FindRepoRoot();
         _mapsDir = Path.Combine(_repoRoot, "content", "maps");
         _dialogueDir = Path.Combine(_repoRoot, "content", "dialogue");
-        var dataDir = Path.Combine(_repoRoot, "content", "data");
+        _dataDir = Path.Combine(_repoRoot, "content", "data");
+        _savesDir = Path.Combine(_repoRoot, "saves");
+        Directory.CreateDirectory(_savesDir);
         var logPath = Path.Combine(_repoRoot, "logs", "game.log");
         var shotDir = Path.Combine(_repoRoot, "screenshots");
         _log = new GameLog(logPath);
         _log.Info("Game starting");
 
-        Palette.Load(Path.Combine(dataDir, "palette.json"));
-        TileColors.Load(Path.Combine(dataDir, "tile_kinds.json"));
+        Palette.Load(Path.Combine(_dataDir, "palette.json"));
+        TileColors.Load(Path.Combine(_dataDir, "tile_kinds.json"));
+        _todLighting = TimeOfDayLighting.LoadFromFile(Path.Combine(_dataDir, "lighting.json"));
+        _clock.Configure(hoursPerRealSecond: 0.02f);
+        _renderFx = RenderFxConfig.LoadFromFile(Path.Combine(_dataDir, "render_fx.json"));
+        foreach (var (name, enabled) in _harness.FxOverrides)
+            _renderFx.ApplyOverride(name, enabled);
+        if (_harness.Hour is { } hour)
+            _clock.SetHour(hour);
+        if (_harness.Daylight is { } daylight)
+            _clock.SetDaylightOverride(daylight);
+        SyncLightingFromClock();
         _log.Info($"Palette colors: {Palette.Names.Count}; tile kinds: {TileColors.Kinds.Count}");
+        _log.Info(
+            $"Render FX variants={_renderFx.Variants} decals={_renderFx.Decals} tint={_renderFx.TintNoise} " +
+            $"shadows={_renderFx.Shadows} lights={_renderFx.Lights} hour={_clock.Hour:0.#} daylight={_renderFx.Daylight:0.##}");
 
         _sprites = new SpriteFactory(GraphicsDevice);
+        _sprites.LoadDirectory(Path.Combine(_repoRoot, "content", "sprites"), "*.character.json");
+        _sprites.LoadDirectory(Path.Combine(_repoRoot, "content", "sprites"), "*.sprite.json");
+        _sprites.LoadDirectory(Path.Combine(_repoRoot, "content", "portraits"), "*.portrait.json");
+        var tileCatalog = TileCatalog.LoadFromDirectory(Path.Combine(_repoRoot, "content", "tiles"));
+        _tiles = new TileAtlas(GraphicsDevice, tileCatalog);
+        _overlays = OverlayAtlas.Load(
+            GraphicsDevice,
+            _dataDir,
+            Path.Combine(_repoRoot, "content", "tiles", "overlays"));
+        _props = PropAtlas.LoadFromDirectory(GraphicsDevice, Path.Combine(_repoRoot, "content", "props"));
+        _decals = DecalAtlas.LoadFromDirectory(GraphicsDevice, Path.Combine(_repoRoot, "content", "decals"));
+        _shadows = new ShadowResources(GraphicsDevice);
+        _shadows.BakePropSilhouettes(_props.Defs.Values, _renderFx.SunDirX, _renderFx.SunDirY, _renderFx.Flatten);
+        _lightTextures = new LightTextureCache(GraphicsDevice);
+        _log.Info($"Tiles: {tileCatalog.Defs.Count} defs, {tileCatalog.Autotiles.Count} autotile sets");
+        _log.Info($"Overlays: {_overlays.Rules.Rules.Count} rules; props: {_props.Defs.Count}; decals: {_decals.Defs.Count}");
+        _log.Info("Sprites and portraits loaded");
         _pixelFont = new PixelFont(_sprites.WhitePixel);
         var fontPath = Path.Combine(_repoRoot, "content", "fonts", "NotoSans-Regular.ttf");
         _gameFont = new GameFont(GraphicsDevice, fontPath);
-        _dialogueUi = new DialogueUi(_gameFont, _sprites.WhitePixel);
+        _dialogueUi = new DialogueUi(_gameFont, _sprites);
         _dialogueContext = new PlayerDialogueContext(_inventory);
         _inventory.Give("bread", 1);
         _dialogueContext.SetStat("intimidation", 0);
 
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "npcs.json"));
         _weapons = WeaponCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "weapons.json"));
+        _furniture = FurnitureCatalog.LoadFromFile(Path.Combine(_dataDir, "furniture.json"));
+        _shops = ShopCatalog.LoadFromFile(Path.Combine(_dataDir, "shops.json"));
+        _casino = CasinoConfig.LoadFromFile(Path.Combine(_dataDir, "casino.json"));
+        _items = ItemCatalog.LoadFromFile(Path.Combine(_dataDir, "items.json"));
+        _gameHud = new GameHud(_gameFont, _sprites.WhitePixel, _items);
         if (!_weapons.ContainsKey("pistol") || !_weapons.ContainsKey("shotgun") || !_weapons.ContainsKey("rifle"))
             throw new InvalidDataException("weapons.json must define pistol, shotgun, and rifle.");
 
         _overlay = new DebugOverlay(_pixelFont, _scenes);
-        _console = new DebugConsole(_pixelFont, _sprites.WhitePixel, _log, _timeScale);
+        _console = new DebugConsole(
+            _pixelFont,
+            _sprites.WhitePixel,
+            _log,
+            _timeScale,
+            _renderFx,
+            _clock,
+            OnRenderFxChanged);
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
         _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
         _events.Subscribe<StartDialogueRequest>(OnStartDialogue);
-        _scenes.ChangeScene(new TitleScene(_sprites, _pixelFont, _events));
-        _log.Info("Scene -> Title");
+
+        if (_harness.RunMode == HarnessArgs.Mode.Interactive)
+        {
+            _scenes.ChangeScene(new TitleScene(_sprites, _pixelFont, _events));
+            _log.Info("Scene -> Title");
+        }
+        else
+        {
+            PrepareHarness();
+        }
+    }
+
+    private void PrepareHarness()
+    {
+        _overlay.Visible = false;
+        switch (_harness.RunMode)
+        {
+            case HarnessArgs.Mode.Shot:
+            case HarnessArgs.Mode.CheckPixelSnap:
+                if (!TryLoadWorld(_harness.MapId, out var world))
+                {
+                    HarnessExitCode = 1;
+                    Exit();
+                    return;
+                }
+
+                world.ShowHud = false;
+                world.CenterCamera(_harness.CenterX, _harness.CenterY);
+                SyncLightingFromClock();
+                if (_scenes.Current is WorldScene lit)
+                    lit.RebakeGroundFx(_renderFx);
+                _log.Info($"Harness shot map={_harness.MapId} center={_harness.CenterX},{_harness.CenterY} hour={_clock.Hour:0.#}");
+                break;
+            case HarnessArgs.Mode.ContactSheet:
+                _log.Info("Harness contact sheet");
+                break;
+        }
+
+        _harnessCapturePending = true;
+    }
+
+    private bool TryLoadWorld(string mapId, out WorldScene world)
+    {
+        world = null!;
+        var path = Path.Combine(_mapsDir, $"{mapId}.json");
+        try
+        {
+            var map = MapLoader.LoadFromFile(path);
+            world = CreateWorldScene(map);
+            _scenes.ChangeScene(world);
+            _scenes.ApplyPending();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"Harness map load failed ({mapId}): {ex.Message}");
+            Console.Error.WriteLine($"Harness map load failed ({mapId}): {ex.Message}");
+            return false;
+        }
     }
 
     protected override void Update(GameTime gameTime)
     {
+        if (_harness.RunMode != HarnessArgs.Mode.Interactive)
+        {
+            // One draw then capture; skip gameplay input.
+            base.Update(gameTime);
+            return;
+        }
+
         _input.Update();
 
         if (_input.WasPressed(Keys.OemTilde) || _input.WasPressed(Keys.Oem8))
@@ -124,9 +296,14 @@ public class Game1 : Game
             if (_input.WasPressed(Keys.F2))
                 _screenshots.Capture();
 
+            if (_input.WasPressed(Keys.F5))
+                ReloadRenderFx();
+
             if (_input.WasPressed(Keys.Escape))
             {
-                if (_dialogue.IsActive)
+                if (_gameHud.IsBagOpen)
+                    _gameHud.CloseBag();
+                else if (_dialogue.IsActive)
                     _dialogue.Stop();
                 else
                     Exit();
@@ -135,6 +312,11 @@ public class Game1 : Game
 
         _console.Update(_input);
         _overlay.Update(gameTime);
+
+        var dt = _timeScale.ScaleDelta((float)gameTime.ElapsedGameTime.TotalSeconds);
+        _clock.Update(dt);
+        _lightAnimTime += dt;
+        SyncLightingFromClock();
 
         if (_dialogue.IsActive && !_console.IsOpen)
         {
@@ -145,11 +327,21 @@ public class Game1 : Game
             var intent = _console.IsOpen
                 ? PlayerIntent.None(0)
                 : BuildGameplayIntent();
+
+            if (!_console.IsOpen && intent.InventoryToggle)
+                _gameHud.ToggleBag();
+
+            if (_gameHud.IsBagOpen)
+            {
+                _gameHud.ScrollBag(intent.InventoryScroll, _inventory.Entries.Count);
+                intent = SoftLockForBag(intent);
+            }
+
             var frame = new FrameInput(intent);
 
             var scaled = new GameTime(
                 gameTime.TotalGameTime,
-                TimeSpan.FromSeconds(_timeScale.ScaleDelta((float)gameTime.ElapsedGameTime.TotalSeconds)));
+                TimeSpan.FromSeconds(dt));
 
             _scenes.Update(scaled, in frame);
         }
@@ -159,20 +351,14 @@ public class Game1 : Game
 
     protected override void Draw(GameTime gameTime)
     {
-        GraphicsDevice.SetRenderTarget(_sceneTarget);
-        GraphicsDevice.Clear(Palette.Black);
+        if (_harnessCapturePending)
+        {
+            RunHarnessCapture();
+            base.Draw(gameTime);
+            return;
+        }
 
-        _spriteBatch.Begin(
-            samplerState: SamplerState.PointClamp,
-            blendState: BlendState.AlphaBlend);
-
-        _scenes.Draw(_spriteBatch);
-
-        Point? tile = _scenes.Current is WorldScene world ? world.PlayerTile : null;
-        _overlay.Draw(_spriteBatch, VirtualWidth, VirtualHeight, tile);
-        _console.Draw(_spriteBatch, VirtualWidth, VirtualHeight);
-
-        _spriteBatch.End();
+        DrawFrameToSceneTarget(includeHud: _harness.RunMode == HarnessArgs.Mode.Interactive);
 
         GraphicsDevice.SetRenderTarget(null);
         GraphicsDevice.Clear(Palette.Black);
@@ -182,17 +368,271 @@ public class Game1 : Game
         _spriteBatch.Draw(_sceneTarget, dest, Color.White);
         _spriteBatch.End();
 
-        // Dialogue TTF is drawn in screen space so it is not crushed by PointClamp upscale.
-        if (_dialogue.IsActive)
+        // Screen-space HUD / dialogue so TTF is not crushed by PointClamp upscale.
+        if (_harness.RunMode == HarnessArgs.Mode.Interactive)
         {
             _spriteBatch.Begin(
                 samplerState: SamplerState.LinearClamp,
                 blendState: BlendState.AlphaBlend);
-            _dialogueUi.Draw(_spriteBatch, _dialogue, dest);
+            if (_scenes.Current is WorldScene hudWorld && hudWorld.ShowHud)
+                _gameHud.Draw(_spriteBatch, hudWorld.CaptureHudState(), dest);
+            if (_dialogue.IsActive)
+                _dialogueUi.Draw(_spriteBatch, _dialogue, dest);
             _spriteBatch.End();
         }
 
         base.Draw(gameTime);
+    }
+
+    private void DrawFrameToSceneTarget(bool includeHud)
+    {
+        // 1) World into virtual RT (no HUD).
+        GraphicsDevice.SetRenderTarget(_sceneTarget);
+        GraphicsDevice.Clear(Palette.Black);
+        _spriteBatch.Begin(
+            samplerState: SamplerState.PointClamp,
+            blendState: BlendState.AlphaBlend);
+        if (_scenes.Current is WorldScene world)
+            world.DrawWorld(_spriteBatch);
+        else
+            _scenes.Draw(_spriteBatch);
+        _spriteBatch.End();
+
+        // 2) Lightmap multiply + emissive (before HUD).
+        if (_renderFx.Lights && _scenes.Current is WorldScene litWorld)
+            ApplyLighting(litWorld);
+
+        // 3) Debug overlay / console after lighting (player HUD is screen-space).
+        if (includeHud)
+        {
+            _spriteBatch.Begin(
+                samplerState: SamplerState.PointClamp,
+                blendState: BlendState.AlphaBlend);
+            Point? tile = _scenes.Current is WorldScene w ? w.PlayerTile : null;
+            _overlay.Draw(_spriteBatch, VirtualWidth, VirtualHeight, tile);
+            _console.Draw(_spriteBatch, VirtualWidth, VirtualHeight);
+            _spriteBatch.End();
+        }
+
+        GraphicsDevice.SetRenderTarget(null);
+    }
+
+    private void ApplyLighting(WorldScene world)
+    {
+        var sample = ResolveMapLighting(world);
+        var ambient = new Color(
+            Math.Clamp(sample.AmbientR * sample.Intensity, 0f, 1f),
+            Math.Clamp(sample.AmbientG * sample.Intensity, 0f, 1f),
+            Math.Clamp(sample.AmbientB * sample.Intensity, 0f, 1f),
+            1f);
+
+        GraphicsDevice.SetRenderTarget(_lightTarget);
+        GraphicsDevice.Clear(ambient);
+
+        var camX = PixelSnap.SnapCamera(world.Camera.X);
+        var camY = PixelSnap.SnapCamera(world.Camera.Y);
+        var night = sample.Daylight < 0.55f;
+
+        _spriteBatch.Begin(
+            samplerState: SamplerState.PointClamp,
+            blendState: BlendState.Additive);
+        foreach (var light in world.BakedLights)
+        {
+            if (light.NightOnly && !night)
+                continue;
+            if (!LightCulling.IsVisible(
+                    light.X,
+                    light.Y,
+                    light.Radius,
+                    camX,
+                    camY,
+                    VirtualWidth,
+                    VirtualHeight))
+                continue;
+
+            var intensity = light.Intensity;
+            if (light.Flicker is { } flicker)
+                intensity *= 1f + flicker.Amp * MathF.Sin(_lightAnimTime * flicker.Speed);
+
+            var radius = Math.Max(1, (int)MathF.Round(light.Radius));
+            var tex = _lightTextures.Get(radius);
+            var size = radius * 2 + 1;
+            var dx = PixelSnap.ToScreen(light.X - radius, world.Camera.X);
+            var dy = PixelSnap.ToScreen(light.Y - radius, world.Camera.Y);
+            var tint = new Color(
+                Math.Clamp(light.ColorR * intensity, 0f, 1f),
+                Math.Clamp(light.ColorG * intensity, 0f, 1f),
+                Math.Clamp(light.ColorB * intensity, 0f, 1f),
+                1f);
+            _spriteBatch.Draw(tex, new Rectangle(dx, dy, size, size), tint);
+        }
+
+        _spriteBatch.End();
+
+        GraphicsDevice.SetRenderTarget(_sceneTarget);
+        _spriteBatch.Begin(
+            samplerState: SamplerState.PointClamp,
+            blendState: MultiplyBlend);
+        _spriteBatch.Draw(_lightTarget, Vector2.Zero, Color.White);
+        _spriteBatch.End();
+
+        _spriteBatch.Begin(
+            samplerState: SamplerState.PointClamp,
+            blendState: BlendState.AlphaBlend);
+        world.DrawEmissive(_spriteBatch, _clock.Hour);
+        _spriteBatch.End();
+    }
+
+    private LightingSample ResolveMapLighting(WorldScene world)
+    {
+        var settings = world.Map.Lighting;
+        if (settings.Mode == MapLightingMode.Indoor)
+        {
+            var indoor = _todLighting.Indoor;
+            return new LightingSample(
+                settings.AmbientR ?? indoor.AmbientR,
+                settings.AmbientG ?? indoor.AmbientG,
+                settings.AmbientB ?? indoor.AmbientB,
+                settings.Intensity ?? indoor.Intensity,
+                indoor.Daylight,
+                indoor.Grade);
+        }
+
+        var sample = _lightingSample;
+        if (settings.AmbientR is { } ar)
+        {
+            sample = sample with
+            {
+                AmbientR = ar,
+                AmbientG = settings.AmbientG ?? sample.AmbientG,
+                AmbientB = settings.AmbientB ?? sample.AmbientB
+            };
+        }
+
+        if (settings.Intensity is { } intensity)
+            sample = sample with { Intensity = intensity };
+        return sample;
+    }
+
+    private void SyncLightingFromClock()
+    {
+        _lightingSample = _todLighting.Evaluate(_clock.Hour);
+        if (_clock.DaylightOverride is { } d)
+            _renderFx.SetDaylight(d);
+        else
+            _renderFx.SetDaylight(_lightingSample.Daylight);
+
+        if (_scenes.Current is WorldScene world &&
+            world.Map.Lighting.Mode == MapLightingMode.Indoor)
+        {
+            _renderFx.SetDaylight(_todLighting.Indoor.Daylight);
+        }
+    }
+
+    private void RunHarnessCapture()
+    {
+        _harnessCapturePending = false;
+        try
+        {
+            switch (_harness.RunMode)
+            {
+                case HarnessArgs.Mode.Shot:
+                    CaptureWorldShot(_harness.OutPath, _harness.Scale);
+                    HarnessExitCode = 0;
+                    break;
+                case HarnessArgs.Mode.ContactSheet:
+                    CaptureContactSheet(_harness.OutPath);
+                    HarnessExitCode = 0;
+                    break;
+                case HarnessArgs.Mode.CheckPixelSnap:
+                    HarnessExitCode = CheckPixelSnap(_harness.OutPath) ? 0 : 2;
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"Harness failed: {ex}");
+            Console.Error.WriteLine($"Harness failed: {ex.Message}");
+            HarnessExitCode = 1;
+        }
+
+        Exit();
+    }
+
+    private void CaptureWorldShot(string outPath, int scale)
+    {
+        DrawWorldToSceneTarget();
+        var path = _screenshots.SaveRenderTarget(_sceneTarget, outPath, scale);
+        Console.WriteLine(path);
+    }
+
+    private void CaptureContactSheet(string outPath)
+    {
+        using var sheet = ContactSheetRenderer.Render(
+            GraphicsDevice,
+            _spriteBatch,
+            _pixelFont,
+            _tiles,
+            _overlays,
+            _props,
+            _sprites);
+        var path = _screenshots.SaveRenderTarget(sheet, outPath, scale: 1);
+        Console.WriteLine(path);
+    }
+
+    private bool CheckPixelSnap(string outPath)
+    {
+        if (_scenes.Current is not WorldScene world)
+        {
+            Console.Error.WriteLine("Pixel-snap check requires a loaded world.");
+            return false;
+        }
+
+        var baseX = world.Camera.X;
+        var baseY = world.Camera.Y;
+
+        world.Camera.SetTopLeft(baseX, baseY);
+        DrawWorldToSceneTarget();
+        var a = new Color[VirtualWidth * VirtualHeight];
+        _sceneTarget.GetData(a);
+
+        world.Camera.SetTopLeft(baseX + 0.3f, baseY);
+        DrawWorldToSceneTarget();
+        var b = new Color[VirtualWidth * VirtualHeight];
+        _sceneTarget.GetData(b);
+
+        world.Camera.SetTopLeft(baseX, baseY);
+
+        var identical = a.AsSpan().SequenceEqual(b);
+        var path = _screenshots.SaveRenderTarget(_sceneTarget, outPath, scale: 1);
+        Console.WriteLine(path);
+        if (identical)
+        {
+            Console.WriteLine("pixel-snap check: PASS (camera +0.3px identical)");
+            _log.Info("pixel-snap check PASS");
+        }
+        else
+        {
+            var diffs = 0;
+            for (var i = 0; i < a.Length; i++)
+            {
+                if (a[i] != b[i])
+                    diffs++;
+            }
+
+            Console.Error.WriteLine($"pixel-snap check: FAIL ({diffs} pixels differ)");
+            _log.Error($"pixel-snap check FAIL diffs={diffs}");
+        }
+
+        return identical;
+    }
+
+    private void DrawWorldToSceneTarget()
+    {
+        SyncLightingFromClock();
+        if (_scenes.Current is WorldScene world)
+            world.RebakeGroundFx(_renderFx);
+        DrawFrameToSceneTarget(includeHud: false);
     }
 
     protected override void UnloadContent()
@@ -201,7 +641,14 @@ public class Game1 : Game
         _events.Unsubscribe<StartDialogueRequest>(OnStartDialogue);
         Window.TextInput -= OnTextInput;
         _gameFont.Dispose();
+        _tiles.Dispose();
+        _overlays.Dispose();
+        _props.Dispose();
+        _decals.Dispose();
+        _shadows.Dispose();
+        _lightTextures.Dispose();
         _sceneTarget.Dispose();
+        _lightTarget.Dispose();
         base.UnloadContent();
     }
 
@@ -237,22 +684,65 @@ public class Game1 : Game
         try
         {
             var map = MapLoader.LoadFromFile(path);
-            _scenes.ChangeScene(new WorldScene(
-                _sprites,
-                _pixelFont,
-                map,
-                _events,
-                _npcs,
-                _weapons,
-                _inventory,
-                request.SpawnX,
-                request.SpawnY));
+            _scenes.ChangeScene(CreateWorldScene(map, request.SpawnX, request.SpawnY));
             _log.Info($"Scene -> World ({map.Id}) spawn {request.SpawnX},{request.SpawnY} npcs={_npcs.Count}");
         }
         catch (Exception ex)
         {
             _log.Error($"Map change failed ({request.MapId}): {ex.Message}");
         }
+    }
+
+    private WorldScene CreateWorldScene(TileMap map, int? spawnX = null, int? spawnY = null) =>
+        new(
+            _sprites,
+            _tiles,
+            _overlays,
+            _props,
+            _decals,
+            _shadows,
+            map,
+            _events,
+            _npcs,
+            _weapons,
+            _inventory,
+            _wallet,
+            _renderFx,
+            _furniture,
+            _shops,
+            _casino,
+            _savesDir,
+            spawnX,
+            spawnY);
+
+    private void ReloadRenderFx()
+    {
+        try
+        {
+            _renderFx = RenderFxConfig.LoadFromFile(Path.Combine(_dataDir, "render_fx.json"));
+            _todLighting = TimeOfDayLighting.LoadFromFile(Path.Combine(_dataDir, "lighting.json"));
+            foreach (var (name, enabled) in _harness.FxOverrides)
+                _renderFx.ApplyOverride(name, enabled);
+            if (_harness.Daylight is { } daylight)
+                _clock.SetDaylightOverride(daylight);
+            SyncLightingFromClock();
+            _shadows.BakePropSilhouettes(_props.Defs.Values, _renderFx.SunDirX, _renderFx.SunDirY, _renderFx.Flatten);
+            _console.BindRenderFx(_renderFx);
+            if (_scenes.Current is WorldScene world)
+                world.RebakeGroundFx(_renderFx);
+            _log.Info("Reloaded render_fx.json + lighting.json");
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"render_fx reload failed: {ex.Message}");
+        }
+    }
+
+    private void OnRenderFxChanged()
+    {
+        SyncLightingFromClock();
+        if (_scenes.Current is WorldScene world)
+            world.RebakeGroundFx(_renderFx);
     }
 
     private PlayerIntent BuildGameplayIntent()
@@ -276,6 +766,24 @@ public class Game1 : Game
         return PlayerInput.FromDevices(_input, aimX, aimY, allowFire, playerId: 0);
     }
 
+    /// <summary>Bag open: keep movement, strip shoot / talk / mode keys.</summary>
+    private static PlayerIntent SoftLockForBag(in PlayerIntent intent) =>
+        new(
+            intent.PlayerId,
+            intent.MoveX,
+            intent.MoveY,
+            confirm: false,
+            intent.AimX,
+            intent.AimY,
+            fire: false,
+            weaponSlot: 0,
+            decorToggle: false,
+            decorRotate: false,
+            decorRemove: false,
+            hit: false,
+            inventoryToggle: false,
+            inventoryScroll: 0);
+
     private void OnStartDialogue(StartDialogueRequest request)
     {
         if (_dialogue.IsActive)
@@ -290,6 +798,7 @@ public class Game1 : Game
             _dialogueUi.SpeakerRu = request.SpeakerRu;
             _dialogueUi.SpeakerEn = request.SpeakerEn;
             _dialogueUi.ColorKey = request.ColorKey;
+            _dialogueUi.PortraitStem = request.PortraitStem;
             _dialogueUi.ResetSelection();
             _log.Info($"Dialogue start {graph.Id}");
         }

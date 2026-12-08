@@ -1,0 +1,34 @@
+{
+  "id": "water_alone",
+  "size": 16,
+  "chars": {
+    "a": "deepwater",
+    "b": "abyss",
+    "c": "river",
+    "d": "water",
+    "e": "waterlight",
+    "f": "foam",
+    "g": "seagreen",
+    "h": "skydeep",
+    "n": "night",
+    ".": ""
+  },
+  "pixels": [
+    "nnnnnnnnnnnnnnnn",
+    "bbbbbbbbbbbbbbbb",
+    "baaaaaaaaaaaaaab",
+    "baddddddddddddab",
+    "baccccccccccccab",
+    "bacddddddddddcab",
+    "bacddeeeeddddcab",
+    "bacddaaaaadddcab",
+    "bacddabbbaaddcab",
+    "bacddaaaaadddcab",
+    "bacddddfdddddcab",
+    "bacddddddddddcab",
+    "baccccccccccccab",
+    "baaaaaaaaaaaaaab",
+    "bbbbbbbbbbbbbbbb",
+    "nnnnnnnnnnnnnnnn"
+  ]
+}

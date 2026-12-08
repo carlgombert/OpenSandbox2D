@@ -1,0 +1,30 @@
+{
+  "id": "counter",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "wood",
+    "b": "woodlight",
+    "c": "cream",
+    "d": "bark",
+    "e": "ink"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    ".ebbbbbbbbbbbbe.",
+    ".ecccccccccccce.",
+    ".ebbbbbbbbbbbbe.",
+    ".eaaaaaaaaaaaae.",
+    ".eaaaaaaaaaaaae.",
+    ".eaaaaaaaaaaaae.",
+    ".eaaaaaaaaaaaae.",
+    ".eaaaaaaaaaaaae.",
+    ".edddddddddddde.",
+    ".edddddddddddde."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "key": "cobble",
+  "tileId": 9,
+  "fallback": "cobble_fill",
+  "masks": {
+    "0": "cobble_alone",
+    "15": "cobble_fill",
+    "1": "cobble_edge_s",
+    "2": "cobble_edge_w",
+    "4": "cobble_edge_n",
+    "8": "cobble_edge_e",
+    "5": "cobble_fill",
+    "10": "cobble_fill",
+    "3": "cobble_edge_s",
+    "6": "cobble_edge_w",
+    "12": "cobble_edge_n",
+    "9": "cobble_edge_e",
+    "14": "cobble_edge_n",
+    "13": "cobble_edge_e",
+    "11": "cobble_edge_s",
+    "7": "cobble_edge_w"
+  }
+}

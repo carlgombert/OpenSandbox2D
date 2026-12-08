@@ -10,8 +10,15 @@ public readonly struct PlayerIntent
     public float AimX { get; }
     public float AimY { get; }
     public bool Fire { get; }
-    /// <summary>1–3 selects weapon slot; 0 means no change.</summary>
+    /// <summary>1–9 selects weapon or furniture slot; 0 means no change.</summary>
     public int WeaponSlot { get; }
+    public bool DecorToggle { get; }
+    public bool DecorRotate { get; }
+    public bool DecorRemove { get; }
+    /// <summary>Hit / secondary action (blackjack).</summary>
+    public bool Hit { get; }
+    public bool InventoryToggle { get; }
+    public int InventoryScroll { get; }
 
     public PlayerIntent(
         int playerId,
@@ -21,7 +28,13 @@ public readonly struct PlayerIntent
         float aimX = 0f,
         float aimY = 0f,
         bool fire = false,
-        int weaponSlot = 0)
+        int weaponSlot = 0,
+        bool decorToggle = false,
+        bool decorRotate = false,
+        bool decorRemove = false,
+        bool hit = false,
+        bool inventoryToggle = false,
+        int inventoryScroll = 0)
     {
         PlayerId = playerId;
         MoveX = moveX;
@@ -31,6 +44,12 @@ public readonly struct PlayerIntent
         AimY = aimY;
         Fire = fire;
         WeaponSlot = weaponSlot;
+        DecorToggle = decorToggle;
+        DecorRotate = decorRotate;
+        DecorRemove = decorRemove;
+        Hit = hit;
+        InventoryToggle = inventoryToggle;
+        InventoryScroll = inventoryScroll;
     }
 
     public static PlayerIntent None(int playerId) => new(playerId, 0, 0, false);

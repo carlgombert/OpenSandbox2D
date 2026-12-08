@@ -1,0 +1,30 @@
+{
+  "id": "hedge",
+  "size": 16,
+  "chars": {
+    "a": "mossdark",
+    "b": "weed",
+    "c": "leaf",
+    "d": "soil",
+    "e": "leaflight",
+    ".": ""
+  },
+  "pixels": [
+    "cccccccccccccccc",
+    "cceeeeeeeeeeeecc",
+    "cceeeeeeeeeeeecc",
+    "bceeeeeeeeeeeecb",
+    "acccccccccccccca",
+    "abaabaabaabaabaa",
+    "baabaabaabaabaab",
+    "aabaabaabaabaaba",
+    "abaabaabaabaabaa",
+    "baabaabaabaabaab",
+    "aabaabaabaabaaba",
+    "abaabaabaabaabaa",
+    "baabaabaabaabaab",
+    "aabaabaabaabaaba",
+    "dddddddddddddddd",
+    "dddddddddddddddd"
+  ]
+}

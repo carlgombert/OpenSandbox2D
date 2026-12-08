@@ -1,0 +1,48 @@
+[
+  {
+    "id": "bread",
+    "name": { "ru": "Хлеб", "en": "Bread" },
+    "category": "consumable"
+  },
+  {
+    "id": "coin",
+    "name": { "ru": "Монета", "en": "Coin" },
+    "category": "misc"
+  },
+  {
+    "id": "bed",
+    "name": { "ru": "Кровать", "en": "Bed" },
+    "category": "furniture",
+    "icon": "bed"
+  },
+  {
+    "id": "table",
+    "name": { "ru": "Стол", "en": "Table" },
+    "category": "furniture",
+    "icon": "table"
+  },
+  {
+    "id": "crate",
+    "name": { "ru": "Ящик", "en": "Crate" },
+    "category": "furniture",
+    "icon": "crate"
+  },
+  {
+    "id": "counter",
+    "name": { "ru": "Стойка", "en": "Counter" },
+    "category": "furniture",
+    "icon": "counter"
+  },
+  {
+    "id": "bar",
+    "name": { "ru": "Бар", "en": "Bar" },
+    "category": "furniture",
+    "icon": "bar"
+  },
+  {
+    "id": "planter",
+    "name": { "ru": "Кашпо", "en": "Planter" },
+    "category": "furniture",
+    "icon": "planter_concrete"
+  }
+]

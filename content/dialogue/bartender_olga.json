@@ -5,8 +5,8 @@
   "nodes": {
     "greet": {
       "portrait": "neutral",
-      "ru": "Казино справа, чай слева. Что будет?",
-      "en": "Casino on the right, tea on the left. What'll it be?",
+      "ru": "Стол свободен. F — блэкджек. Или чай?",
+      "en": "Table's free. F for blackjack. Or tea?",
       "choices": [
         {
           "ru": "Чай, пожалуйста.",
@@ -14,8 +14,8 @@
           "next": "tea"
         },
         {
-          "ru": "Ничего, спасибо.",
-          "en": "Nothing, thanks.",
+          "ru": "Позже сыграю.",
+          "en": "I'll play later.",
           "next": null
         }
       ]

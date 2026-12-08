@@ -1,0 +1,30 @@
+{
+  "id": "sidewalk_edge_n",
+  "size": 16,
+  "chars": {
+    "a": "fog",
+    "b": "silver",
+    "c": "dust",
+    "d": "ash",
+    "e": "ink",
+    ".": ""
+  },
+  "pixels": [
+    "eeeeeeeeeeeeeeee",
+    "dddddddddddddddd",
+    "eabbbbcbeaaaaabc",
+    "ebbbbcaaeaaabbcb",
+    "ebbbcaaaeabbbcbb",
+    "ebacaaaaebbbcbaa",
+    "eacaaabbebbcaaaa",
+    "ecaabbbbebcaaaaa",
+    "eeeeeeeeeeeeeeee",
+    "ebbbbbaaeaaabbbb",
+    "ebbbaaaceabbbbbb",
+    "ebaaaacaebbbbbac",
+    "eaaaacbbebbbaaca",
+    "eaaacbbbebaaacaa",
+    "dddddddddddddddd",
+    "dddddddddddddddd"
+  ]
+}

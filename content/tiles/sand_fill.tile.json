@@ -1,0 +1,32 @@
+{
+  "id": "sand_fill",
+  "size": 16,
+  "chars": {
+    "a": "sand",
+    "b": "dust",
+    "c": "cream",
+    "d": "soil",
+    "e": "soildark",
+    "f": "stone",
+    "g": "stonelight",
+    ".": ""
+  },
+  "pixels": [
+    "aaaaaaaaaaaaaaaa",
+    "aaaaacaaaadaaaaa",
+    "aaaaaacaadaaafaa",
+    "aaacaaaaaaaaacaa",
+    "aaabbabaaaaaaaga",
+    "aaaaaaaabaaaaaaa",
+    "aadaaaaaaaaaadda",
+    "aaaaaaaaaaaacaaa",
+    "baaaaaaaaaafaaaa",
+    "aaadaabacadaaaaa",
+    "baadaaaababaabaa",
+    "aaaaaaadaadbaaaa",
+    "aaaaacaaaaaadaaa",
+    "baaaaaaaaaaaabba",
+    "aaaaaaaacaaaaefa",
+    "aacaacbaaaaaabaa"
+  ]
+}

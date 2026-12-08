@@ -1,0 +1,33 @@
+{
+  "id": "building_wall_brick",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "brick",
+    "b": "brickdark",
+    "c": "bricklight",
+    "d": "mortar",
+    "y": "mortardark",
+    "e": "ink",
+    "n": "night",
+    "m": "brickmid"
+  },
+  "pixels": [
+    "aaaaaaaaaaaaaaaa",
+    "ydydydydydydydyd",
+    "aaaaaaaaaaaaaaaa",
+    "ydydydydydydydyd",
+    "aaaaaaaaaaaaaaaa",
+    "ydydydydydydydyd",
+    "aaaaaaaaaaaaaaaa",
+    "ydydydydydydydyd",
+    "aaaaaaaaaaaaaaaa",
+    "ydydydydydydydyd",
+    "aaaaaaaaaaaaaaaa",
+    "ydydydydydydydyd",
+    "aaaaaaaaaaaaaaaa",
+    "ydydydydydydydyd",
+    "aaaaaaaaaaaaaaaa",
+    "bbbbbbbbbbbbbbbb"
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "furniture_store",
+    "map": "interior_shop",
+    "name": { "ru": "Мебель", "en": "Furniture" },
+    "stock": ["bed", "table", "crate", "counter", "bar", "planter"]
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "id": "crate",
+  "width": 20,
+  "height": 20,
+  "anchorX": 10,
+  "anchorY": 20,
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 1.1
+  },
+  "chars": {
+    ".": "",
+    "a": "bark",
+    "b": "woodlight",
+    "c": "wood",
+    "e": "ink"
+  },
+  "pixels": [
+    "....................",
+    "....................",
+    "....................",
+    "....................",
+    "..bbbbbbbbbbbbbbbb..",
+    "..bbbbbbbbbbbbbbbb..",
+    "..bbbbbbbbbbbbbbbb..",
+    "..bbbbbbbbbbbbbbbb..",
+    "..aaaaaaaaaaaaaaaa..",
+    "..aaaeaaaaaaaaeaaa..",
+    "..aaaaeaaaaaaeaaaa..",
+    "..aaaaaeaaaaeaaaaa..",
+    "..aaaaaaeaaeaaaaaa..",
+    "..aaaaaaaeeaaaaaaa..",
+    "..aaaaaaaeeaaaaaaa..",
+    "..aaaaaaaaaaaaaaaa..",
+    "..aaaaaaaaaaaaaaaa..",
+    "..aaaaaaaaaaaaaaaa..",
+    "..aaaaaaaaaaaaaaaa..",
+    "..aaaaaaaaaaaaaaaa.."
+  ]
+}

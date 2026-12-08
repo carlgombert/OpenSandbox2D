@@ -1,0 +1,23 @@
+{
+  "key": "water",
+  "tileId": 5,
+  "fallback": "water_fill",
+  "masks": {
+    "0": "water_alone",
+    "15": "water_fill",
+    "1": "water_edge_s",
+    "2": "water_edge_w",
+    "4": "water_edge_n",
+    "8": "water_edge_e",
+    "5": "water_fill",
+    "10": "water_fill",
+    "3": "water_edge_s",
+    "6": "water_edge_w",
+    "12": "water_edge_n",
+    "9": "water_edge_e",
+    "14": "water_edge_n",
+    "13": "water_edge_e",
+    "11": "water_edge_s",
+    "7": "water_edge_w"
+  }
+}

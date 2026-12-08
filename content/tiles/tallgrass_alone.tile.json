@@ -1,0 +1,31 @@
+{
+  "id": "tallgrass_alone",
+  "size": 16,
+  "chars": {
+    "a": "moss",
+    "b": "mossdark",
+    "c": "leaf",
+    "d": "leaflight",
+    "e": "drygrass",
+    "f": "soil",
+    ".": ""
+  },
+  "pixels": [
+    "fbffffffffffffbf",
+    "fbbbbbbbbbbbbbbf",
+    "fbaaaadaddaaaabf",
+    "fbaaaaaaaaadaabf",
+    "fbcabaaaaaceddbf",
+    "fbdedcabacdebcbf",
+    "fbcacdeaadceadbf",
+    "fbdadcdaacdcdcbf",
+    "fbcdcdcacdcdcdbf",
+    "fbdcdcdcdcdcdcbf",
+    "fbcdcdcdcdcdcdbf",
+    "fbdcdcdcdcdcdcbf",
+    "fbcdcdcdcdcdcdbf",
+    "fbdcdcdcdcdcdcbf",
+    "fbbbbbbbbbbbbbbf",
+    "fbffffffffffffbf"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "tallgrass_edge_n",
+  "size": 16,
+  "chars": {
+    "a": "moss",
+    "b": "mossdark",
+    "c": "leaf",
+    "d": "leaflight",
+    "e": "drygrass",
+    "f": "soil",
+    ".": ""
+  },
+  "pixels": [
+    "ffffffffffffffff",
+    "bbbbbbbbbbbbbbbb",
+    "aaaaadaaadaacdba",
+    "aaaaaaadaaaacaaa",
+    "bcccadaaaaadadaa",
+    "dadaaaaaaaacacec",
+    "cacaaacacecdedcd",
+    "eadcdaacdcdcecdc",
+    "cacdcabdcdcdedcd",
+    "ecdcdcdcdcdcdcdc",
+    "cdcdcdcdcdcdcdcd",
+    "dcdcdcdcdcdcdcdc",
+    "cdcdcdcdcdcdcdcd",
+    "ecdcdcdcdcdcdcdc",
+    "ffffffffffffffff",
+    "ffffffffffffffff"
+  ]
+}
