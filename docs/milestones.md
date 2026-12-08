@@ -1,6 +1,6 @@
 # Free Town milestones
 
-**Current: 2 — Talk** (m1 complete; Talk in progress)
+**Current: 3 — Shoot** (m2 complete; Shoot slice A in progress)
 
 Do not begin the next milestone until the current one’s exit criteria pass and the work is committed.
 

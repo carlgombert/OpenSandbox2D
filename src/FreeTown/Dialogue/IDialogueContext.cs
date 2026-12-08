@@ -1,0 +1,11 @@
+namespace FreeTown.Dialogue;
+
+public interface IDialogueContext
+{
+    bool HasItem(string itemId, int minCount = 1);
+    bool HasFlag(string flag);
+    int GetStat(string statId);
+    void GiveItem(string itemId, int amount = 1);
+    bool TryTakeItem(string itemId, int amount = 1);
+    void SetFlag(string flag);
+}

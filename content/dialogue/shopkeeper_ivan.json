@@ -1,0 +1,32 @@
+{
+  "id": "ivan_shop",
+  "character": "shopkeeper_ivan",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "ru": "Ну что, смотришь или покупаешь?",
+      "en": "So, browsing or buying?",
+      "choices": [
+        {
+          "ru": "Просто смотрю.",
+          "en": "Just looking.",
+          "next": "browse"
+        },
+        {
+          "ru": "Позже зайду.",
+          "en": "I'll come back later.",
+          "next": null
+        }
+      ]
+    },
+    "browse": {
+      "portrait": "neutral",
+      "ru": "Смотри, только руками не трогай полки.",
+      "en": "Look, but don't touch the shelves.",
+      "choices": [
+        { "ru": "Хорошо.", "en": "Okay.", "next": null }
+      ]
+    }
+  }
+}

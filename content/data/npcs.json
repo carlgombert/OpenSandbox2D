@@ -1,0 +1,29 @@
+[
+  {
+    "id": "babushka_nina",
+    "name": { "ru": "Бабушка Нина", "en": "Babushka Nina" },
+    "map": "town_center",
+    "x": 16,
+    "y": 12,
+    "dialogue": "nina_intro",
+    "color": "pink"
+  },
+  {
+    "id": "shopkeeper_ivan",
+    "name": { "ru": "Иван", "en": "Ivan" },
+    "map": "interior_shop",
+    "x": 5,
+    "y": 4,
+    "dialogue": "ivan_shop",
+    "color": "rust"
+  },
+  {
+    "id": "bartender_olga",
+    "name": { "ru": "Ольга", "en": "Olga" },
+    "map": "interior_bar",
+    "x": 6,
+    "y": 3,
+    "dialogue": "olga_bar",
+    "color": "river"
+  }
+]

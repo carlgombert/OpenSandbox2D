@@ -1,0 +1,48 @@
+{
+  "id": "nina_intro",
+  "character": "babushka_nina",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "ru": "Ты опять без хлеба пришёл?",
+      "en": "You came without bread again?",
+      "choices": [
+        {
+          "ru": "Вот, держи.",
+          "en": "Here you go.",
+          "requires": { "item": "bread" },
+          "effects": [{ "takeItem": "bread" }, { "setFlag": "fed_nina" }],
+          "next": "thanks"
+        },
+        {
+          "ru": "Отстань, бабка.",
+          "en": "Leave me alone, old woman.",
+          "requires": { "stat": "intimidation", "min": 3 },
+          "next": "scared"
+        },
+        {
+          "ru": "До свидания.",
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "thanks": {
+      "portrait": "happy",
+      "ru": "Добрый мальчик. Заходи ещё.",
+      "en": "Good boy. Come again.",
+      "choices": [
+        { "ru": "Пока.", "en": "Bye.", "next": null }
+      ]
+    },
+    "scared": {
+      "portrait": "worried",
+      "ru": "Ладно, ладно... иди уже.",
+      "en": "Alright, alright... go already.",
+      "choices": [
+        { "ru": "Ухожу.", "en": "I'm going.", "next": null }
+      ]
+    }
+  }
+}

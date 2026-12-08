@@ -1,5 +1,8 @@
 ﻿using FreeTown.Core;
 using FreeTown.Debug;
+using FreeTown.Dialogue;
+using FreeTown.Economy;
+using FreeTown.Entities;
 using FreeTown.Rendering;
 using FreeTown.Scenes;
 using FreeTown.World;
@@ -22,15 +25,22 @@ public class Game1 : Game
     private readonly EventBus _events = new();
     private readonly Input _input = new();
     private readonly TimeScale _timeScale = new();
+    private readonly Inventory _inventory = new();
+    private readonly DialogueRunner _dialogue = new();
 
     private SpriteFactory _sprites = null!;
-    private PixelFont _font = null!;
+    private PixelFont _pixelFont = null!;
+    private GameFont _gameFont = null!;
+    private DialogueUi _dialogueUi = null!;
+    private PlayerDialogueContext _dialogueContext = null!;
     private DebugOverlay _overlay = null!;
     private DebugConsole _console = null!;
     private ScreenshotService _screenshots = null!;
     private GameLog _log = null!;
+    private IReadOnlyList<Npc> _npcs = Array.Empty<Npc>();
     private string _repoRoot = "";
     private string _mapsDir = "";
+    private string _dialogueDir = "";
 
     public Game1()
     {
@@ -62,19 +72,30 @@ public class Game1 : Game
 
         _repoRoot = FindRepoRoot();
         _mapsDir = Path.Combine(_repoRoot, "content", "maps");
+        _dialogueDir = Path.Combine(_repoRoot, "content", "dialogue");
         var logPath = Path.Combine(_repoRoot, "logs", "game.log");
         var shotDir = Path.Combine(_repoRoot, "screenshots");
         _log = new GameLog(logPath);
         _log.Info("Game starting");
 
         _sprites = new SpriteFactory(GraphicsDevice);
-        _font = new PixelFont(_sprites.WhitePixel);
-        _overlay = new DebugOverlay(_font, _scenes);
-        _console = new DebugConsole(_font, _sprites.WhitePixel, _log, _timeScale);
+        _pixelFont = new PixelFont(_sprites.WhitePixel);
+        var fontPath = Path.Combine(_repoRoot, "content", "fonts", "NotoSans-Regular.ttf");
+        _gameFont = new GameFont(GraphicsDevice, fontPath);
+        _dialogueUi = new DialogueUi(_gameFont, _sprites.WhitePixel);
+        _dialogueContext = new PlayerDialogueContext(_inventory);
+        _inventory.Give("bread", 1);
+        _dialogueContext.SetStat("intimidation", 0);
+
+        _npcs = NpcCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "npcs.json"));
+
+        _overlay = new DebugOverlay(_pixelFont, _scenes);
+        _console = new DebugConsole(_pixelFont, _sprites.WhitePixel, _log, _timeScale);
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
         _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
-        _scenes.ChangeScene(new TitleScene(_sprites, _font, _events));
+        _events.Subscribe<StartDialogueRequest>(OnStartDialogue);
+        _scenes.ChangeScene(new TitleScene(_sprites, _pixelFont, _events));
         _log.Info("Scene -> Title");
     }
 
@@ -94,22 +115,35 @@ public class Game1 : Game
                 _screenshots.Capture();
 
             if (_input.WasPressed(Keys.Escape))
-                Exit();
+            {
+                if (_dialogue.IsActive)
+                    _dialogue.Stop();
+                else
+                    Exit();
+            }
         }
 
         _console.Update(_input);
         _overlay.Update(gameTime);
 
-        var intent = _console.IsOpen
-            ? PlayerIntent.None(0)
-            : PlayerInput.FromKeyboard(_input, playerId: 0);
-        var frame = new FrameInput(intent);
+        if (_dialogue.IsActive && !_console.IsOpen)
+        {
+            UpdateDialogueInput();
+        }
+        else
+        {
+            var intent = _console.IsOpen
+                ? PlayerIntent.None(0)
+                : PlayerInput.FromKeyboard(_input, playerId: 0);
+            var frame = new FrameInput(intent);
 
-        var scaled = new GameTime(
-            gameTime.TotalGameTime,
-            TimeSpan.FromSeconds(_timeScale.ScaleDelta((float)gameTime.ElapsedGameTime.TotalSeconds)));
+            var scaled = new GameTime(
+                gameTime.TotalGameTime,
+                TimeSpan.FromSeconds(_timeScale.ScaleDelta((float)gameTime.ElapsedGameTime.TotalSeconds)));
 
-        _scenes.Update(scaled, in frame);
+            _scenes.Update(scaled, in frame);
+        }
+
         base.Update(gameTime);
     }
 
@@ -138,28 +172,67 @@ public class Game1 : Game
         _spriteBatch.Draw(_sceneTarget, dest, Color.White);
         _spriteBatch.End();
 
+        // Dialogue TTF is drawn in screen space so it is not crushed by PointClamp upscale.
+        if (_dialogue.IsActive)
+        {
+            _spriteBatch.Begin(
+                samplerState: SamplerState.LinearClamp,
+                blendState: BlendState.AlphaBlend);
+            _dialogueUi.Draw(_spriteBatch, _dialogue, dest);
+            _spriteBatch.End();
+        }
+
         base.Draw(gameTime);
     }
 
     protected override void UnloadContent()
     {
         _events.Unsubscribe<MapChangeRequest>(OnMapChangeRequest);
+        _events.Unsubscribe<StartDialogueRequest>(OnStartDialogue);
         Window.TextInput -= OnTextInput;
+        _gameFont.Dispose();
         _sceneTarget.Dispose();
         base.UnloadContent();
     }
 
+    private void UpdateDialogueInput()
+    {
+        var choices = _dialogue.VisibleChoices;
+        if (_input.WasPressed(Keys.Up) || _input.WasPressed(Keys.W))
+            _dialogueUi.MoveSelection(-1, choices.Count);
+        if (_input.WasPressed(Keys.Down) || _input.WasPressed(Keys.S))
+            _dialogueUi.MoveSelection(1, choices.Count);
+
+        for (var i = 0; i < Math.Min(9, choices.Count); i++)
+        {
+            var key = Keys.D1 + i;
+            if (_input.WasPressed(key) || _input.WasPressed(Keys.NumPad1 + i))
+            {
+                _dialogueUi.SetSelection(i, choices.Count);
+                _dialogue.Choose(i);
+                return;
+            }
+        }
+
+        if (_input.WasPressed(Keys.Enter) || _input.WasPressed(Keys.Space))
+            _dialogue.Choose(_dialogueUi.SelectedIndex);
+    }
+
     private void OnMapChangeRequest(MapChangeRequest request)
     {
+        if (_dialogue.IsActive)
+            return;
+
         var path = Path.Combine(_mapsDir, $"{request.MapId}.json");
         try
         {
             var map = MapLoader.LoadFromFile(path);
             _scenes.ChangeScene(new WorldScene(
                 _sprites,
-                _font,
+                _pixelFont,
                 map,
                 _events,
+                _npcs,
                 request.SpawnX,
                 request.SpawnY));
             _log.Info($"Scene -> World ({map.Id}) spawn {request.SpawnX},{request.SpawnY}");
@@ -169,6 +242,37 @@ public class Game1 : Game
             _log.Error($"Map change failed ({request.MapId}): {ex.Message}");
         }
     }
+
+    private void OnStartDialogue(StartDialogueRequest request)
+    {
+        if (_dialogue.IsActive)
+            return;
+
+        try
+        {
+            // Dialogue files are named by character; map dialogue id -> file via convention.
+            var file = ResolveDialogueFile(request.DialogueId);
+            var graph = DialogueLoader.LoadFromFile(file);
+            _dialogue.Start(graph, _dialogueContext);
+            _dialogueUi.SpeakerRu = request.SpeakerRu;
+            _dialogueUi.SpeakerEn = request.SpeakerEn;
+            _dialogueUi.ColorKey = request.ColorKey;
+            _dialogueUi.ResetSelection();
+            _log.Info($"Dialogue start {graph.Id}");
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"Dialogue failed ({request.DialogueId}): {ex.Message}");
+        }
+    }
+
+    private string ResolveDialogueFile(string dialogueId) => dialogueId switch
+    {
+        "nina_intro" => Path.Combine(_dialogueDir, "babushka_nina.json"),
+        "ivan_shop" => Path.Combine(_dialogueDir, "shopkeeper_ivan.json"),
+        "olga_bar" => Path.Combine(_dialogueDir, "bartender_olga.json"),
+        _ => Path.Combine(_dialogueDir, $"{dialogueId}.json")
+    };
 
     private void OnTextInput(object? sender, TextInputEventArgs e) =>
         _console.HandleTextInput(e);

@@ -26,6 +26,7 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="FontStashSharp.MonoGame" Version="1.6.2" />
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
     <!-- Content pipeline disabled until .NET 8+ SDK is available for mgcb 3.8.6. Code-drawn assets for now. -->
   </ItemGroup>

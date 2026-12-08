@@ -1,0 +1,32 @@
+{
+  "id": "olga_bar",
+  "character": "bartender_olga",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "ru": "Казино справа, чай слева. Что будет?",
+      "en": "Casino on the right, tea on the left. What'll it be?",
+      "choices": [
+        {
+          "ru": "Чай, пожалуйста.",
+          "en": "Tea, please.",
+          "next": "tea"
+        },
+        {
+          "ru": "Ничего, спасибо.",
+          "en": "Nothing, thanks.",
+          "next": null
+        }
+      ]
+    },
+    "tea": {
+      "portrait": "happy",
+      "ru": "Горячий. Не обожгись.",
+      "en": "It's hot. Don't burn yourself.",
+      "choices": [
+        { "ru": "Спасибо.", "en": "Thanks.", "next": null }
+      ]
+    }
+  }
+}

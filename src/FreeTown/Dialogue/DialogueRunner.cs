@@ -1,0 +1,101 @@
+namespace FreeTown.Dialogue;
+
+public sealed class DialogueRunner
+{
+    private DialogueGraph? _graph;
+    private string? _nodeId;
+    private IDialogueContext? _context;
+
+    public bool IsActive => _graph is not null && _nodeId is not null;
+
+    public DialogueGraph? Graph => _graph;
+
+    public DialogueNode? CurrentNode =>
+        _graph is not null && _nodeId is not null && _graph.Nodes.TryGetValue(_nodeId, out var n)
+            ? n
+            : null;
+
+    public IReadOnlyList<DialogueChoice> VisibleChoices
+    {
+        get
+        {
+            var node = CurrentNode;
+            if (node is null || _context is null)
+                return Array.Empty<DialogueChoice>();
+
+            return node.Choices.Where(c => Meets(c.Requires, _context)).ToList();
+        }
+    }
+
+    public void Start(DialogueGraph graph, IDialogueContext context)
+    {
+        _graph = graph;
+        _context = context;
+        _nodeId = graph.Start;
+        if (!_graph.Nodes.ContainsKey(_nodeId))
+            throw new InvalidOperationException($"Start node '{_nodeId}' missing from {graph.Id}.");
+    }
+
+    public void Stop()
+    {
+        _graph = null;
+        _nodeId = null;
+        _context = null;
+    }
+
+    public void Choose(int visibleIndex)
+    {
+        if (!IsActive || _context is null)
+            return;
+
+        var choices = VisibleChoices;
+        if (visibleIndex < 0 || visibleIndex >= choices.Count)
+            return;
+
+        var choice = choices[visibleIndex];
+        ApplyEffects(choice.Effects, _context);
+
+        if (string.IsNullOrEmpty(choice.Next))
+        {
+            Stop();
+            return;
+        }
+
+        if (_graph is null || !_graph.Nodes.ContainsKey(choice.Next))
+            throw new InvalidOperationException($"Next node '{choice.Next}' missing.");
+
+        _nodeId = choice.Next;
+    }
+
+    public static bool Meets(DialogueRequires? requires, IDialogueContext context)
+    {
+        if (requires is null)
+            return true;
+
+        if (!string.IsNullOrEmpty(requires.Item) &&
+            !context.HasItem(requires.Item, requires.MinCount))
+            return false;
+
+        if (!string.IsNullOrEmpty(requires.Flag) && !context.HasFlag(requires.Flag))
+            return false;
+
+        if (!string.IsNullOrEmpty(requires.Stat) &&
+            context.GetStat(requires.Stat) < requires.MinStat)
+            return false;
+
+        return true;
+    }
+
+    public static void ApplyEffects(IEnumerable<DialogueEffect> effects, IDialogueContext context)
+    {
+        foreach (var e in effects)
+        {
+            if (!string.IsNullOrEmpty(e.TakeItem))
+                context.TryTakeItem(e.TakeItem, e.Amount);
+            if (!string.IsNullOrEmpty(e.GiveItem))
+                context.GiveItem(e.GiveItem, e.Amount);
+            if (!string.IsNullOrEmpty(e.SetFlag))
+                context.SetFlag(e.SetFlag);
+        }
+    }
+}

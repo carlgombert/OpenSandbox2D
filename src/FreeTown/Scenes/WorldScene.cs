@@ -13,9 +13,11 @@ public sealed class WorldScene : IScene
     private readonly PixelFont _font;
     private readonly TileMap _map;
     private readonly EventBus _events;
+    private readonly IReadOnlyList<Npc> _npcs;
     private readonly Player _player;
     private readonly Camera _camera = new();
     private bool _onDoor;
+    private Npc? _nearbyNpc;
 
     public string Name => $"World:{_map.Id}";
     public Player Player => _player;
@@ -26,6 +28,7 @@ public sealed class WorldScene : IScene
         PixelFont font,
         TileMap map,
         EventBus events,
+        IReadOnlyList<Npc> npcs,
         int? spawnTileX = null,
         int? spawnTileY = null)
     {
@@ -33,6 +36,7 @@ public sealed class WorldScene : IScene
         _font = font;
         _map = map;
         _events = events;
+        _npcs = npcs.Where(n => n.MapId == map.Id).ToList();
 
         var sx = spawnTileX ?? map.SpawnX;
         var sy = spawnTileY ?? map.SpawnY;
@@ -59,7 +63,22 @@ public sealed class WorldScene : IScene
 
         var tile = PlayerTile;
         _onDoor = _map.TryGetDoor(tile.X, tile.Y, out var door);
-        if (_onDoor && input.LocalPlayer.Confirm)
+        _nearbyNpc = _npcs.FirstOrDefault(n => n.IsAdjacentTo(tile.X, tile.Y));
+
+        if (!input.LocalPlayer.Confirm)
+            return;
+
+        if (_nearbyNpc is not null)
+        {
+            _events.Publish(new StartDialogueRequest(
+                _nearbyNpc.DialogueId,
+                _nearbyNpc.NameRu,
+                _nearbyNpc.NameEn,
+                _nearbyNpc.ColorKey));
+            return;
+        }
+
+        if (_onDoor)
             _events.Publish(new MapChangeRequest(door.Target, door.SpawnX, door.SpawnY));
     }
 
@@ -90,6 +109,13 @@ public sealed class WorldScene : IScene
             }
         }
 
+        foreach (var npc in _npcs)
+        {
+            var nx = (int)(npc.TileX * ts - _camera.X + 2);
+            var ny = (int)(npc.TileY * ts - _camera.Y);
+            spriteBatch.Draw(pixel, new Rectangle(nx, ny, 12, 16), NpcColor(npc.ColorKey));
+        }
+
         var px = (int)(_player.X - _camera.X);
         var py = (int)(_player.Y - _camera.Y);
         spriteBatch.Draw(
@@ -97,7 +123,13 @@ public sealed class WorldScene : IScene
             new Rectangle(px, py, (int)Player.BodyWidth, (int)Player.BodyHeight),
             Palette.Gold);
 
-        if (_onDoor)
+        if (_nearbyNpc is not null)
+        {
+            const string prompt = "TALK";
+            var textX = (Game1.VirtualWidth - _font.MeasureWidth(prompt)) / 2;
+            _font.Draw(spriteBatch, prompt, textX, 8, Palette.Pink, 1);
+        }
+        else if (_onDoor)
         {
             const string prompt = "ENTER";
             var textX = (Game1.VirtualWidth - _font.MeasureWidth(prompt)) / 2;
@@ -108,4 +140,12 @@ public sealed class WorldScene : IScene
             _font.Draw(spriteBatch, "WASD MOVE", 4, Game1.VirtualHeight - 12, Palette.Paper, 1);
         }
     }
+
+    private static Color NpcColor(string key) => key switch
+    {
+        "rust" => Palette.Rust,
+        "river" => Palette.River,
+        "pink" => Palette.Pink,
+        _ => Palette.Teal
+    };
 }
