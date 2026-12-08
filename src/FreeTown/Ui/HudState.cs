@@ -8,7 +8,8 @@ public enum HudMode
     None,
     Decorate,
     Shop,
-    Blackjack
+    Blackjack,
+    Roulette
 }
 
 public enum HudPrompt
@@ -52,6 +53,10 @@ public sealed class HudState
     public string? BlackjackPlayerLine { get; init; }
     public string? BlackjackStatus { get; init; }
     public BlackjackPhase BlackjackPhase { get; init; }
+
+    public string? RouletteResultLine { get; init; }
+    public string? RouletteStatus { get; init; }
+    public RoulettePhase RoulettePhase { get; init; }
 
     public IReadOnlyList<(string Id, int Count)> InventoryEntries { get; init; } =
         Array.Empty<(string, int)>();

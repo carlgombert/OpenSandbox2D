@@ -39,6 +39,7 @@ public sealed class WorldScene : IScene
     private readonly ShopDef? _shop;
     private readonly CasinoConfig? _casino;
     private readonly BlackjackTable? _blackjack;
+    private readonly RouletteTable? _roulette;
     private readonly DecorLayout? _decor;
     private readonly string? _decorSavePath;
     private readonly bool[]? _baseCollision;
@@ -54,9 +55,11 @@ public sealed class WorldScene : IScene
     private bool _decorateMode;
     private bool _shopMode;
     private bool _blackjackMode;
+    private bool _rouletteMode;
     private int _catalogIndex;
     private int _ghostRotation;
     private int _betStepIndex;
+    private int _rouletteBetKindIndex;
 
     public string Name => $"World:{_map.Id}";
     public Player Player => _player;
@@ -116,6 +119,11 @@ public sealed class WorldScene : IScene
                 casino.MaxBet,
                 casino.BlackjackPayout,
                 casino.Decks);
+        }
+
+        if (casino is not null && casino.OffersRoulette(map.Id))
+        {
+            _roulette = new RouletteTable(casino.RouletteMinBet, casino.RouletteMaxBet);
         }
 
         var decorateHere = furniture is not null &&
@@ -197,19 +205,39 @@ public sealed class WorldScene : IScene
                 _decorateMode = !_decorateMode;
                 _shopMode = false;
                 _blackjackMode = false;
+                _rouletteMode = false;
             }
             else if (_shop is not null && _furniture is not null)
             {
                 _shopMode = !_shopMode;
                 _decorateMode = false;
                 _blackjackMode = false;
+                _rouletteMode = false;
             }
             else if (_blackjack is not null)
             {
                 _blackjackMode = !_blackjackMode;
                 _decorateMode = false;
                 _shopMode = false;
+                _rouletteMode = false;
             }
+        }
+
+        if (input.LocalPlayer.RouletteToggle && _roulette is not null)
+        {
+            _rouletteMode = !_rouletteMode;
+            _blackjackMode = false;
+            _decorateMode = false;
+            _shopMode = false;
+        }
+
+        if (_rouletteMode && _roulette is not null)
+        {
+            UpdateRoulette(input.LocalPlayer);
+            FollowCamera();
+            _onDoor = false;
+            _nearbyNpc = null;
+            return;
         }
 
         if (_blackjackMode && _blackjack is not null)
@@ -328,12 +356,17 @@ public sealed class WorldScene : IScene
                     continue;
                 var capturedTx = tx;
                 var capturedTy = ty;
+                // South edge of the tile. Facade overlays (esp. 2-tile-wide windows) must
+                // sort slightly after every wall on this row so unstable equal-key order
+                // cannot let a neighbor wall paint over them when the player moves.
                 var sortY = (capturedTy + 1) * ts;
                 drawables.Add((sortY, () =>
+                    DrawTile(spriteBatch, pixel, capturedTx, capturedTy, ts)));
+                if (_map.TryGetFacadeDecor(capturedTx, capturedTy, out _))
                 {
-                    DrawTile(spriteBatch, pixel, capturedTx, capturedTy, ts);
-                    DrawFacadeDecor(spriteBatch, capturedTx, capturedTy, ts);
-                }));
+                    drawables.Add((sortY + 0.1f, () =>
+                        DrawFacadeDecor(spriteBatch, capturedTx, capturedTy, ts)));
+                }
             }
         }
 
@@ -414,7 +447,9 @@ public sealed class WorldScene : IScene
             return new HudState { Visible = false };
 
         var mode = HudMode.None;
-        if (_blackjackMode && _blackjack is not null)
+        if (_rouletteMode && _roulette is not null)
+            mode = HudMode.Roulette;
+        else if (_blackjackMode && _blackjack is not null)
             mode = HudMode.Blackjack;
         else if (_shopMode && _shop is not null)
             mode = HudMode.Shop;
@@ -428,8 +463,15 @@ public sealed class WorldScene : IScene
                 modeHint = "F обставить · decorate";
             else if (_shop is not null)
                 modeHint = "F магазин · shop";
-            else if (_blackjack is not null)
-                modeHint = "F блэкджек · blackjack";
+            else
+            {
+                if (_blackjack is not null)
+                    modeHint = "F блэкджек · blackjack";
+                if (_roulette is not null)
+                    modeHint = string.IsNullOrEmpty(modeHint)
+                        ? "G рулетка · roulette"
+                        : $"{modeHint}   G рулетка · roulette";
+            }
         }
 
         var prompt = HudPrompt.None;
@@ -545,8 +587,55 @@ public sealed class WorldScene : IScene
             };
         }
 
+        if (mode == HudMode.Roulette && _roulette is not null && _casino is not null)
+        {
+            var steps = _casino.RouletteBetSteps;
+            var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
+            var kinds = RouletteBetKinds;
+            var kind = kinds[Math.Clamp(_rouletteBetKindIndex, 0, kinds.Length - 1)];
+            var color = _roulette.LastNumber >= 0
+                ? RouletteWheel.ColorOf(_roulette.LastNumber).ToString()
+                : "-";
+            var resultLine = _roulette.Phase == RoulettePhase.Settled
+                ? $"Выпало / Spin  {_roulette.LastNumber} ({color})"
+                : "Выберите ставку · pick a bet";
+            var status = _roulette.Phase switch
+            {
+                RoulettePhase.Betting =>
+                    $"{RoulettePayout.LabelRu(kind)} / {RoulettePayout.LabelEn(kind)}  ${bet}  · 1-3$ · R вид · Space крутить · G выход",
+                RoulettePhase.Settled =>
+                    $"{(_roulette.LastWon ? "Выигрыш / Win" : "Проигрыш / Lose")}  +{_roulette.LastPayout}  · Space дальше",
+                _ => "..."
+            };
+
+            return new HudState
+            {
+                Visible = true,
+                HpCurrent = state.HpCurrent,
+                HpMax = state.HpMax,
+                Wallet = state.Wallet,
+                EquippedWeaponId = state.EquippedWeaponId,
+                Mode = mode,
+                RouletteResultLine = resultLine,
+                RouletteStatus = status,
+                RoulettePhase = _roulette.Phase,
+                InventoryEntries = state.InventoryEntries
+            };
+        }
+
         return state;
     }
+
+    private static readonly RouletteBetKind[] RouletteBetKinds =
+    {
+        RouletteBetKind.Red,
+        RouletteBetKind.Black,
+        RouletteBetKind.Odd,
+        RouletteBetKind.Even,
+        RouletteBetKind.Dozen1,
+        RouletteBetKind.Dozen2,
+        RouletteBetKind.Dozen3
+    };
 
     /// <summary>Redraw emissive props after lightmap multiply so they stay bright.</summary>
     public void DrawEmissive(SpriteBatch spriteBatch, float hour)
@@ -898,6 +987,39 @@ public sealed class WorldScene : IScene
             return;
 
         ShopPurchase.TryBuy(_shop, _furniture, _wallet, _inventory, item.Id);
+    }
+
+    private void UpdateRoulette(in PlayerIntent intent)
+    {
+        if (_roulette is null || _casino is null)
+            return;
+
+        var steps = _casino.RouletteBetSteps;
+        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= steps.Count)
+            _betStepIndex = intent.WeaponSlot - 1;
+
+        if (intent.DecorRotate)
+            _rouletteBetKindIndex = (_rouletteBetKindIndex + 1) % RouletteBetKinds.Length;
+
+        switch (_roulette.Phase)
+        {
+            case RoulettePhase.Betting:
+            case RoulettePhase.Settled:
+                if (_roulette.Phase == RoulettePhase.Settled && intent.Confirm)
+                {
+                    _roulette.Acknowledge();
+                    return;
+                }
+
+                if (intent.Confirm)
+                {
+                    var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
+                    var kind = RouletteBetKinds[Math.Clamp(_rouletteBetKindIndex, 0, RouletteBetKinds.Length - 1)];
+                    _roulette.TrySpin(_wallet, bet, kind);
+                }
+
+                break;
+        }
     }
 
     private void UpdateBlackjack(in PlayerIntent intent)

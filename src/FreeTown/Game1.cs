@@ -782,7 +782,8 @@ public class Game1 : Game
             decorRemove: false,
             hit: false,
             inventoryToggle: false,
-            inventoryScroll: 0);
+            inventoryScroll: 0,
+            rouletteToggle: false);
 
     private void OnStartDialogue(StartDialogueRequest request)
     {

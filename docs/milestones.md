@@ -1,6 +1,6 @@
 # Free Town milestones
 
-**Current: 5 — Gamble** (paused briefly: HUD/inventory polish — hotbar + bag; then resume roulette/slots)
+**Current: 5 — Gamble** (slice B: European roulette at the bar)
 
 LAN (milestone 7) is postponed until the single-player loop is basically finished (after Fill / into Polish). Skip it when advancing Current.
 

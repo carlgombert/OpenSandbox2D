@@ -5,8 +5,8 @@
   "nodes": {
     "greet": {
       "portrait": "neutral",
-      "ru": "Стол свободен. F — блэкджек. Или чай?",
-      "en": "Table's free. F for blackjack. Or tea?",
+      "ru": "F — блэкджек, G — рулетка. Или чай?",
+      "en": "F for blackjack, G for roulette. Or tea?",
       "choices": [
         {
           "ru": "Чай, пожалуйста.",

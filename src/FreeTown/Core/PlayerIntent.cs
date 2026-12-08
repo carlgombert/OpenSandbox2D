@@ -19,6 +19,8 @@ public readonly struct PlayerIntent
     public bool Hit { get; }
     public bool InventoryToggle { get; }
     public int InventoryScroll { get; }
+    /// <summary>Toggle roulette table (bar).</summary>
+    public bool RouletteToggle { get; }
 
     public PlayerIntent(
         int playerId,
@@ -34,7 +36,8 @@ public readonly struct PlayerIntent
         bool decorRemove = false,
         bool hit = false,
         bool inventoryToggle = false,
-        int inventoryScroll = 0)
+        int inventoryScroll = 0,
+        bool rouletteToggle = false)
     {
         PlayerId = playerId;
         MoveX = moveX;
@@ -50,6 +53,7 @@ public readonly struct PlayerIntent
         Hit = hit;
         InventoryToggle = inventoryToggle;
         InventoryScroll = inventoryScroll;
+        RouletteToggle = rouletteToggle;
     }
 
     public static PlayerIntent None(int playerId) => new(playerId, 0, 0, false);
