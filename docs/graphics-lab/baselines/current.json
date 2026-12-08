@@ -1,14 +1,14 @@
 {
-  "run": "0005_roof_tiles",
+  "run": "0006_facade_windows",
   "promoted_at": "2026-12-07",
-  "craft_total": 25.5,
-  "theme_fit": 4.5,
+  "craft_total": 28.5,
+  "theme_fit": 5,
   "cameras": {
-    "plaza": "docs/graphics-lab/runs/0005_roof_tiles/plaza.png",
-    "street": "docs/graphics-lab/runs/0005_roof_tiles/street.png",
-    "trees": "docs/graphics-lab/runs/0005_roof_tiles/trees.png",
-    "water": "docs/graphics-lab/runs/0005_roof_tiles/water.png",
-    "interior": "docs/graphics-lab/runs/0005_roof_tiles/interior.png"
+    "plaza": "docs/graphics-lab/runs/0006_facade_windows/plaza.png",
+    "street": "docs/graphics-lab/runs/0006_facade_windows/street.png",
+    "trees": "docs/graphics-lab/runs/0006_facade_windows/trees.png",
+    "water": "docs/graphics-lab/runs/0006_facade_windows/water.png",
+    "interior": "docs/graphics-lab/runs/0006_facade_windows/interior.png"
   },
-  "notes": "Promoted before 0006 facade/windows. Quiet slab roofs; next = taller walls + ridge + window overlays."
+  "notes": "Promoted before 0007. Human noted prop/building overlaps and windows on doors."
 }

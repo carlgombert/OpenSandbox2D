@@ -1,22 +1,18 @@
 # Next experiment (ready to run)
 
-Eye-check `0006_facade_windows` (`street.png` especially).
+Eye-check `0007_sprite_realism` (classic sheets, no ink outline + door clearances).
 
-## After `0006_facade_windows`
+## After `0007_sprite_realism`
 
 | Field | Value |
 | --- | --- |
 | Status | `keep-candidate` |
-| Craft | 25.5 → **28.5** |
+| Craft | 28.5 → **28.5** (24×32 blobs rejected; outline strip only) |
 
-## Proposed `0007_sprite_realism`
+## Proposed `0008_facade_props`
 
 | Field | Value |
 | --- | --- |
-| Layer | **D** — Actor / scale |
-| Hypothesis | Stick figures with ink outlines undercut taller buildings; larger sheets without black outline |
-| Exit criteria | Frames ≥24×32; no ink outline; Silhouette actors ≥ 3.5; craft ≥ promoted + 1.5 |
-| Touch | `content/sprites/*.character.json`, body size constants if needed |
-| Avoid | Another building pipeline pass |
-
-Sprites were explicitly deferred from 0006.
+| Layer | **C** |
+| Hypothesis | Buildings need facade clutter (AC, signs) |
+| Avoid | Soft-blob actor redraws; map massing churn |
