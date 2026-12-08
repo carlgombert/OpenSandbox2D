@@ -1,3 +1,4 @@
+using FreeTown.World;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace FreeTown.Rendering;
@@ -43,7 +44,8 @@ public sealed class TileAtlas : IDisposable
         int height,
         out Texture2D texture)
     {
-        if (_catalog.TryResolveAt(terrainId, tx, ty, tileAt, width, height, out var def))
+        if (_catalog.TryResolveAt(
+                terrainId, tx, ty, tileAt, width, height, out var def, TileColors.KeyForId))
         {
             texture = _textures[def.Id];
             return true;

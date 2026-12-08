@@ -69,6 +69,7 @@ public partial class StudioViewModel : ViewModelBase
         Windows = new ObservableCollection<string>(
             OverlayCatalog.WindowIds.OrderBy(id => id, StringComparer.OrdinalIgnoreCase));
         Assets = new ObservableCollection<AssetItem>();
+        FilteredAssets = new ObservableCollection<AssetItem>();
         PropAssets = new ObservableCollection<AssetItem>();
         Maps = new ObservableCollection<AssetItem>();
         MapNpcs = new ObservableCollection<NpcEntry>();
@@ -78,10 +79,13 @@ public partial class StudioViewModel : ViewModelBase
         SheetDirs = new ObservableCollection<string>();
         AutotileSets = new ObservableCollection<AutotileListItem>();
         AutotileMaskSlots = new ObservableCollection<AutotileMaskSlotVm>();
+        AutotileRules = new ObservableCollection<AutotileRuleVm>();
         TileDefIds = new ObservableCollection<string>();
+        NeighborSideChoices = new ObservableCollection<string>(AutotileNeighborRule.BuiltinSideChoices);
         for (var mask = 0; mask < 16; mask++)
             AutotileMaskSlots.Add(new AutotileMaskSlotVm(mask));
         RebuildPaletteColors();
+        RebuildNeighborSideChoices();
 
         SelectedTileKind = TileKinds.FirstOrDefault(t => t.Id == 1) ?? TileKinds.FirstOrDefault();
         SelectedProp = Props.FirstOrDefault();
@@ -97,6 +101,7 @@ public partial class StudioViewModel : ViewModelBase
     public PropPreviewCatalog PropCatalog { get; private set; }
 
     public ObservableCollection<AssetItem> Assets { get; }
+    public ObservableCollection<AssetItem> FilteredAssets { get; }
     public ObservableCollection<AssetItem> PropAssets { get; }
     public ObservableCollection<AssetItem> Maps { get; }
     public ObservableCollection<NpcEntry> MapNpcs { get; }
@@ -109,14 +114,18 @@ public partial class StudioViewModel : ViewModelBase
     public ObservableCollection<string> SheetDirs { get; }
     public ObservableCollection<AutotileListItem> AutotileSets { get; }
     public ObservableCollection<AutotileMaskSlotVm> AutotileMaskSlots { get; }
+    public ObservableCollection<AutotileRuleVm> AutotileRules { get; }
     public ObservableCollection<string> TileDefIds { get; }
+    public ObservableCollection<string> NeighborSideChoices { get; }
 
     [ObservableProperty] private int _modeTab;
     [ObservableProperty] private AssetItem? _selectedAsset;
+    [ObservableProperty] private string _assetSearch = "";
     [ObservableProperty] private AssetItem? _selectedPropAsset;
     [ObservableProperty] private AssetItem? _selectedMapItem;
     [ObservableProperty] private AutotileListItem? _selectedAutotileSet;
     [ObservableProperty] private AutotileMaskSlotVm? _selectedAutotileMask;
+    [ObservableProperty] private AutotileRuleVm? _selectedAutotileRule;
     [ObservableProperty] private string? _selectedTileDefId;
     [ObservableProperty] private string _autotileFallback = "";
     [ObservableProperty] private CharGrid? _grid;
@@ -195,7 +204,12 @@ public partial class StudioViewModel : ViewModelBase
     public bool HasClipboard => _clipboard is not null;
     public bool HasSelection => Selection is not null;
     public bool HasImportSource => ImportSource is not null;
+    public string AssetFilterSummary =>
+        string.IsNullOrWhiteSpace(AssetSearch)
+            ? $"{FilteredAssets.Count} assets"
+            : $"{FilteredAssets.Count} / {Assets.Count} match";
     public bool HasAutotileDoc => _autotileDoc is not null;
+    public bool HasSelectedAutotileRule => SelectedAutotileRule is not null;
     public string AutotileSummary => _autotileDoc is null
         ? "No autotile set open"
         : $"{_autotileDoc.Key} · terrain id {_autotileDoc.TileId} · mask {CurrentAutotileMask} → {CurrentAutotileResolvedId}";
@@ -211,8 +225,13 @@ public partial class StudioViewModel : ViewModelBase
             return mask;
         }
     }
-    public string CurrentAutotileResolvedId => _autotileDoc?.Resolve(CurrentAutotileMask) ?? "—";
-    public string CurrentAutotileMaskLabel => AutotileDocument.DescribeMask(CurrentAutotileMask);
+    public string CurrentAutotileResolvedId =>
+        SelectedAutotileRule?.Tile
+        ?? _autotileDoc?.Resolve(CurrentAutotileMask)
+        ?? "—";
+    public string CurrentAutotileMaskLabel => SelectedAutotileRule is { } rule
+        ? $"Rule: {rule.Summary}"
+        : AutotileDocument.DescribeMask(CurrentAutotileMask);
     public string SheetFrameSummary => IsCharacterSheet
         ? $"Sheet {SheetFrameCount}×{SheetDirCount} · frame {ActiveFrameIndex + 1}/{SheetFrameCount} · {SelectedSheetDir ?? "—"}"
         : "";
@@ -238,6 +257,8 @@ public partial class StudioViewModel : ViewModelBase
     partial void OnEditHitboxChanged(HitboxRect? value) => OnPropertyChanged(nameof(HitboxSummary));
     partial void OnSelectionChanged(PixelSelection? value) => OnPropertyChanged(nameof(HasSelection));
     partial void OnImportSourceChanged(Bitmap? value) => OnPropertyChanged(nameof(HasImportSource));
+    partial void OnAssetSearchChanged(string value) => RebuildFilteredAssets();
+
     partial void OnSelectedAutotileSetChanged(AutotileListItem? value)
     {
         if (value is null)
@@ -416,12 +437,42 @@ public partial class StudioViewModel : ViewModelBase
 
         RefreshTileDefIds();
         RefreshAutotileSetList(keepSelection: true);
+        RebuildFilteredAssets();
 
         if (SelectedPropAsset is null)
             SelectedPropAsset = PropAssets.FirstOrDefault();
 
         StatusText =
             $"{Assets.Count} art files, {AutotileSets.Count} autotiles, {PropAssets.Count} props, {Maps.Count} maps";
+    }
+
+    private void RebuildFilteredAssets()
+    {
+        var keep = SelectedAsset;
+        FilteredAssets.Clear();
+        var q = (AssetSearch ?? "").Trim();
+        foreach (var asset in Assets)
+        {
+            if (q.Length == 0 ||
+                asset.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
+                asset.Kind.ToString().Contains(q, StringComparison.OrdinalIgnoreCase))
+                FilteredAssets.Add(asset);
+        }
+
+        if (keep is not null && FilteredAssets.Contains(keep))
+            SelectedAsset = keep;
+        else if (SelectedAsset is not null && !FilteredAssets.Contains(SelectedAsset))
+        {
+            // Keep selection even if filtered out so Save still targets the open file.
+        }
+
+        OnPropertyChanged(nameof(AssetFilterSummary));
+    }
+
+    [RelayCommand]
+    private void ClearAssetSearch()
+    {
+        AssetSearch = "";
     }
 
     [RelayCommand]
@@ -452,6 +503,7 @@ public partial class StudioViewModel : ViewModelBase
         foreach (var n in Palette.Names)
             PaletteNames.Add(n);
         RebuildPaletteColors();
+        RebuildNeighborSideChoices();
         OnPropertyChanged(nameof(Palette));
         OnPropertyChanged(nameof(TileCatalog));
         OnPropertyChanged(nameof(OverlayCatalog));
@@ -459,6 +511,18 @@ public partial class StudioViewModel : ViewModelBase
         NotifyGrid();
         NotifyMap();
         StatusText = $"Reloaded palette + tiles + overlays + {Props.Count} props + {Windows.Count} windows + {TileKinds.Count} kinds";
+    }
+
+    private void RebuildNeighborSideChoices()
+    {
+        NeighborSideChoices.Clear();
+        foreach (var c in AutotileNeighborRule.BuiltinSideChoices)
+            NeighborSideChoices.Add(c);
+        foreach (var kind in TileKinds.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase))
+        {
+            if (!NeighborSideChoices.Contains(kind.Key))
+                NeighborSideChoices.Add(kind.Key);
+        }
     }
 
     public NewAssetViewModel CreateNewAssetViewModel() => new(Palette.Names, TileKinds.ToList());
@@ -1497,6 +1561,7 @@ public partial class StudioViewModel : ViewModelBase
             DocumentTitle = Path.GetFileName(item.FullPath);
             IsDirty = false;
             RefreshAutotileMaskSlots();
+            RefreshAutotileRules();
             SelectedAutotileMask = AutotileMaskSlots.FirstOrDefault(s => s.Mask == 15)
                                    ?? AutotileMaskSlots.FirstOrDefault();
             ApplyMaskToNeighborToggles(SelectedAutotileMask?.Mask ?? 15);
@@ -1505,15 +1570,49 @@ public partial class StudioViewModel : ViewModelBase
             OnPropertyChanged(nameof(HasAutotileDoc));
             OnPropertyChanged(nameof(AutotileSummary));
             StatusText =
-                $"Opened {_autotileDoc.Key} — toggle neighbors, pick a tile, Assign to mask";
+                $"Opened {_autotileDoc.Key} — masks for same-terrain, or add custom rules (e.g. E=water)";
         }
         catch (Exception ex)
         {
             _autotileDoc = null;
             AutotilePreviewGrid = null;
+            AutotileRules.Clear();
             StatusText = $"Open autotile failed: {ex.Message}";
             OnPropertyChanged(nameof(HasAutotileDoc));
             OnPropertyChanged(nameof(AutotileSummary));
+        }
+    }
+
+    private void RefreshAutotileRules()
+    {
+        AutotileRules.Clear();
+        if (_autotileDoc is null)
+            return;
+        for (var i = 0; i < _autotileDoc.Rules.Count; i++)
+            AutotileRules.Add(new AutotileRuleVm(i, _autotileDoc.Rules[i], OnAutotileRuleEdited));
+        SelectedAutotileRule = AutotileRules.FirstOrDefault();
+    }
+
+    private void OnAutotileRuleEdited(AutotileRuleVm vm)
+    {
+        if (_autotileDoc is null)
+            return;
+        try
+        {
+            _autotileDoc.ReplaceRuleAt(vm.Index, vm.ToRule());
+            IsDirty = true;
+            vm.RefreshSummary();
+            if (ReferenceEquals(SelectedAutotileRule, vm))
+            {
+                SelectedTileDefId = vm.Tile;
+                RefreshAutotilePreviewForRule(vm);
+            }
+
+            StatusText = $"Rule updated: {vm.Summary}";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Rule edit failed: {ex.Message}";
         }
     }
 
@@ -1572,12 +1671,29 @@ public partial class StudioViewModel : ViewModelBase
             return;
         }
 
-        var defId = _autotileDoc.Resolve(CurrentAutotileMask);
+        if (SelectedAutotileRule is { } rule)
+        {
+            RefreshAutotilePreviewForRule(rule);
+            return;
+        }
+
+        ShowAutotilePreviewTile(_autotileDoc.Resolve(CurrentAutotileMask));
+    }
+
+    private void RefreshAutotilePreviewForRule(AutotileRuleVm rule)
+    {
+        ShowAutotilePreviewTile(rule.Tile);
+        OnPropertyChanged(nameof(AutotileSummary));
+        OnPropertyChanged(nameof(CurrentAutotileResolvedId));
+    }
+
+    private void ShowAutotilePreviewTile(string defId)
+    {
         var path = Path.Combine(_contentRoot, "tiles", $"{defId}.tile.json");
         if (!File.Exists(path))
         {
             AutotilePreviewGrid = null;
-            StatusText = $"Missing tile art '{defId}.tile.json' for mask {CurrentAutotileMask}";
+            StatusText = $"Missing tile art '{defId}.tile.json'";
             OnPropertyChanged(nameof(AutotileSummary));
             OnPropertyChanged(nameof(CurrentAutotileResolvedId));
             return;
@@ -1597,6 +1713,71 @@ public partial class StudioViewModel : ViewModelBase
             AutotilePreviewGrid = null;
             StatusText = $"Preview failed: {ex.Message}";
         }
+    }
+
+    partial void OnSelectedAutotileRuleChanged(AutotileRuleVm? value)
+    {
+        OnPropertyChanged(nameof(HasSelectedAutotileRule));
+        OnPropertyChanged(nameof(CurrentAutotileMaskLabel));
+        OnPropertyChanged(nameof(CurrentAutotileResolvedId));
+        if (value is null)
+        {
+            RefreshAutotilePreview();
+            return;
+        }
+
+        SelectedTileDefId = value.Tile;
+        RefreshAutotilePreviewForRule(value);
+        StatusText = $"Rule: {value.Summary}";
+    }
+
+    [RelayCommand]
+    private void AddAutotileRule()
+    {
+        if (_autotileDoc is null)
+            return;
+        var tile = SelectedTileDefId ?? _autotileDoc.Fallback;
+        var rule = new AutotileNeighborRule("same", "any", "same", "same", tile);
+        _autotileDoc.AddRule(rule);
+        IsDirty = true;
+        RefreshAutotileRules();
+        SelectedAutotileRule = AutotileRules.LastOrDefault();
+        StatusText = "Added rule — set N/E/S/W (same / other / any / terrain) and tile";
+    }
+
+    [RelayCommand]
+    private void RemoveAutotileRule()
+    {
+        if (_autotileDoc is null || SelectedAutotileRule is null)
+            return;
+        _autotileDoc.RemoveRuleAt(SelectedAutotileRule.Index);
+        IsDirty = true;
+        RefreshAutotileRules();
+        StatusText = "Removed neighbor rule";
+    }
+
+    [RelayCommand]
+    private void MoveAutotileRuleUp()
+    {
+        if (_autotileDoc is null || SelectedAutotileRule is null)
+            return;
+        var idx = SelectedAutotileRule.Index;
+        _autotileDoc.MoveRule(idx, -1);
+        IsDirty = true;
+        RefreshAutotileRules();
+        SelectedAutotileRule = AutotileRules.FirstOrDefault(r => r.Index == Math.Max(0, idx - 1));
+    }
+
+    [RelayCommand]
+    private void MoveAutotileRuleDown()
+    {
+        if (_autotileDoc is null || SelectedAutotileRule is null)
+            return;
+        var idx = SelectedAutotileRule.Index;
+        _autotileDoc.MoveRule(idx, 1);
+        IsDirty = true;
+        RefreshAutotileRules();
+        SelectedAutotileRule = AutotileRules.FirstOrDefault(r => r.Index == Math.Min(AutotileRules.Count - 1, idx + 1));
     }
 
     [RelayCommand]
@@ -2131,6 +2312,102 @@ public sealed class AutotileMaskSlotVm : ObservableObject
         AssignmentLabel = explicitId is null
             ? $"{resolvedId} (fallback)"
             : explicitId;
+    }
+}
+
+public sealed class AutotileRuleVm : ObservableObject
+{
+    private readonly Action<AutotileRuleVm> _onEdited;
+
+    public AutotileRuleVm(int index, AutotileNeighborRule rule, Action<AutotileRuleVm> onEdited)
+    {
+        Index = index;
+        _onEdited = onEdited;
+        _n = rule.N;
+        _e = rule.E;
+        _s = rule.S;
+        _w = rule.W;
+        _tile = rule.Tile;
+        Summary = rule.Summary;
+    }
+
+    public int Index { get; set; }
+
+    private string _n;
+    public string N
+    {
+        get => _n;
+        set
+        {
+            if (!SetProperty(ref _n, AutotileNeighborRule.NormalizeSide(value)))
+                return;
+            NotifyEdited();
+        }
+    }
+
+    private string _e;
+    public string E
+    {
+        get => _e;
+        set
+        {
+            if (!SetProperty(ref _e, AutotileNeighborRule.NormalizeSide(value)))
+                return;
+            NotifyEdited();
+        }
+    }
+
+    private string _s;
+    public string S
+    {
+        get => _s;
+        set
+        {
+            if (!SetProperty(ref _s, AutotileNeighborRule.NormalizeSide(value)))
+                return;
+            NotifyEdited();
+        }
+    }
+
+    private string _w;
+    public string W
+    {
+        get => _w;
+        set
+        {
+            if (!SetProperty(ref _w, AutotileNeighborRule.NormalizeSide(value)))
+                return;
+            NotifyEdited();
+        }
+    }
+
+    private string _tile;
+    public string Tile
+    {
+        get => _tile;
+        set
+        {
+            if (!SetProperty(ref _tile, (value ?? "").Trim()))
+                return;
+            NotifyEdited();
+        }
+    }
+
+    private string _summary = "";
+    public string Summary
+    {
+        get => _summary;
+        private set => SetProperty(ref _summary, value);
+    }
+
+    public AutotileNeighborRule ToRule() => new(N, E, S, W, Tile);
+
+    public void RefreshSummary() => Summary = ToRule().Summary;
+
+    private void NotifyEdited()
+    {
+        RefreshSummary();
+        _onEdited(this);
     }
 }
 

@@ -140,6 +140,99 @@ public class NewAssetServiceTests
     }
 
     [Fact]
+    public void AutotileNeighborRule_Matches_SameAnyAndTerrainKey()
+    {
+        var rule = new AutotileNeighborRule("same", "water", "any", "same", "dock_water_e");
+        Assert.True(rule.Matches(
+            selfTerrainId: 22,
+            nId: 22, nKey: "dock",
+            eId: 5, eKey: "water",
+            sId: 1, sKey: "grass",
+            wId: 22, wKey: "dock"));
+        Assert.False(rule.Matches(
+            selfTerrainId: 22,
+            nId: 22, nKey: "dock",
+            eId: 1, eKey: "grass",
+            sId: 1, sKey: "grass",
+            wId: 22, wKey: "dock"));
+        Assert.True(AutotileNeighborRule.SideMatches("other", 22, 5, "water"));
+        Assert.False(AutotileNeighborRule.SideMatches("other", 22, 22, "dock"));
+        Assert.True(AutotileNeighborRule.SideMatches("nothing", 22, null, null));
+        Assert.True(AutotileNeighborRule.SideMatches("nothing", 22, 0, null));
+        Assert.False(AutotileNeighborRule.SideMatches("nothing", 22, 5, "water"));
+        // OOB must not count as same — otherwise edge rules steal corner tiles.
+        Assert.False(AutotileNeighborRule.SideMatches("same", 22, null, null));
+        Assert.True(AutotileNeighborRule.SideMatches("same", 22, 22, "dock"));
+    }
+
+    [Fact]
+    public void AutotileNeighborRule_CornerBeatsEdge_AtMapCorner()
+    {
+        // SW cell: wall N+E, nothing S+W — must not match the S-edge rule.
+        var sw = new AutotileNeighborRule("same", "same", "nothing", "nothing", "interior_wall_sw");
+        var sEdge = new AutotileNeighborRule("any", "same", "nothing", "same", "interior_wall_s");
+        var nEdge = new AutotileNeighborRule("nothing", "same", "any", "same", "interior_wall_n");
+        Assert.True(sw.Matches(35, 35, "interior_wall", 35, "interior_wall", null, null, null, null));
+        Assert.False(sEdge.Matches(35, 35, "interior_wall", 35, "interior_wall", null, null, null, null));
+        // Empty painted void (id 0) counts as nothing; floor does not (or N-edge steals S walls).
+        Assert.True(sw.Matches(35, 35, "interior_wall", 35, "interior_wall", 0, null, 0, null));
+        Assert.False(nEdge.Matches(
+            35,
+            25, "tilefloor",
+            35, "interior_wall",
+            0, null,
+            35, "interior_wall"));
+        Assert.True(sEdge.Matches(
+            35,
+            25, "tilefloor",
+            35, "interior_wall",
+            0, null,
+            35, "interior_wall"));
+    }
+
+    [Fact]
+    public void AutotileDocument_Rules_FirstMatchBeatsMask()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "ft_autotile_rules_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, "dock.autotile.json");
+        try
+        {
+            var doc = new AutotileDocument("dock", 22, "dock_fill", new[]
+            {
+                new KeyValuePair<int, string>(15, "dock_fill")
+            })
+            {
+                SourcePath = path
+            };
+            doc.AddRule(new AutotileNeighborRule("same", "water", "any", "same", "dock_water_e"));
+            doc.Save();
+
+            var loaded = AutotileDocument.Load(path);
+            Assert.Single(loaded.Rules);
+            var resolved = loaded.ResolveAt(
+                22,
+                22, "dock",
+                5, "water",
+                1, "grass",
+                22, "dock",
+                sameMask: 15);
+            Assert.Equal("dock_water_e", resolved);
+            Assert.Equal("dock_fill", loaded.ResolveAt(
+                22,
+                22, "dock",
+                22, "dock",
+                22, "dock",
+                22, "dock",
+                sameMask: 15));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
+
+    [Fact]
     public void AutotileDocument_SetMask_Save_Reload()
     {
         var dir = Path.Combine(Path.GetTempPath(), "ft_autotile_" + Guid.NewGuid().ToString("N"));

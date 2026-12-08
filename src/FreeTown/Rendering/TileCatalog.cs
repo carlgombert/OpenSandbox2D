@@ -32,6 +32,13 @@ public sealed class TileCatalog
                     throw new InvalidDataException($"Autotile '{set.Key}' references missing tile '{tileId}'.");
             }
 
+            foreach (var rule in set.Rules)
+            {
+                if (!_defs.ContainsKey(rule.Tile))
+                    throw new InvalidDataException(
+                        $"Autotile '{set.Key}' rule references missing tile '{rule.Tile}'.");
+            }
+
             _byTileId[set.TileId] = set;
         }
 
@@ -69,7 +76,8 @@ public sealed class TileCatalog
         Func<int, int, int> tileAt,
         int width,
         int height,
-        out TileDef def)
+        out TileDef def,
+        Func<int, string?>? keyForId = null)
     {
         if (terrainId == BuildingPerspective.BuildingId ||
             terrainId == BuildingPerspective.StationId)
@@ -99,15 +107,50 @@ public sealed class TileCatalog
             return false;
         }
 
-        // Ground terrains: fill only; adjacency blends come from edge overlays.
-        if (UsesFillOnly(terrainId) && _byTileId.TryGetValue(terrainId, out var set))
+        if (_byTileId.TryGetValue(terrainId, out var set))
         {
-            if (_defs.TryGetValue(set.Fallback, out def!))
-                return true;
+            // Always evaluate custom rules first (even on UsesFillOnly terrains).
+            if (set.HasRules)
+            {
+                var (nId, nKey) = Neighbor(tileAt, keyForId, width, height, tx, ty - 1);
+                var (eId, eKey) = Neighbor(tileAt, keyForId, width, height, tx + 1, ty);
+                var (sId, sKey) = Neighbor(tileAt, keyForId, width, height, tx, ty + 1);
+                var (wId, wKey) = Neighbor(tileAt, keyForId, width, height, tx - 1, ty);
+                var mask = AutotileMask.Compute(tileAt, width, height, tx, ty, terrainId);
+                var resolved = set.ResolveAt(
+                    terrainId, nId, nKey, eId, eKey, sId, sKey, wId, wKey, mask);
+                if (_defs.TryGetValue(resolved, out def!))
+                    return true;
+            }
+
+            // No matching rule (or no rules): fill-only shortcut, else blob masks.
+            if (PrefersFillOnly(terrainId))
+            {
+                if (_defs.TryGetValue(set.Fallback, out def!))
+                    return true;
+            }
+            else
+            {
+                var mask = AutotileMask.Compute(tileAt, width, height, tx, ty, terrainId);
+                return TryResolve(terrainId, mask, out def);
+            }
         }
 
-        var mask = AutotileMask.Compute(tileAt, width, height, tx, ty, terrainId);
-        return TryResolve(terrainId, mask, out def);
+        return TryResolve(terrainId, 15, out def);
+    }
+
+    private static (int? Id, string? Key) Neighbor(
+        Func<int, int, int> tileAt,
+        Func<int, string?>? keyForId,
+        int width,
+        int height,
+        int tx,
+        int ty)
+    {
+        if (tx < 0 || ty < 0 || tx >= width || ty >= height)
+            return (null, null);
+        var id = tileAt(tx, ty);
+        return (id, keyForId?.Invoke(id));
     }
 
     /// <summary>
@@ -142,6 +185,14 @@ public sealed class TileCatalog
     /// <summary>Terrains that draw a single fill tile; edges handled by overlays.</summary>
     public static bool UsesFillOnly(int terrainId) =>
         terrainId is >= 1 and <= 3 or 5 or (>= 8 and <= 15) or (>= 25 and <= 27);
+
+    /// <summary>
+    /// Fill-only shortcut is allowed only when the set has no custom neighbor rules.
+    /// Rules always take priority over fill / blob masks.
+    /// </summary>
+    public bool PrefersFillOnly(int terrainId) =>
+        UsesFillOnly(terrainId) &&
+        (!_byTileId.TryGetValue(terrainId, out var set) || !set.HasRules);
 
     public static TileCatalog LoadFromDirectory(string tilesDir)
     {

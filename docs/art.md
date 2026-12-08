@@ -35,6 +35,22 @@ content/sprites/*.character.json
 content/portraits/*.portrait.json
 ```
 
+## Autotile neighbor rules
+
+Optional `rules` in `sets/*.autotile.json` (custom rules always take priority over fill-only drawing and classic 0–15 same-terrain masks; first matching rule wins):
+
+```json
+{
+  "n": "same",
+  "e": "water",
+  "s": "any",
+  "w": "same",
+  "tile": "dock_water_e"
+}
+```
+
+Per side: `same`, `other`, `any`, `nothing` (out of map / no cell), or a terrain **key** from `tile_kinds.json`. Edit in Art Studio → Autotile.
+
 ## Edge overlays
 
 Rules in `tile_edges.json`:

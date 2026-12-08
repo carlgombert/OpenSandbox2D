@@ -4,6 +4,7 @@ namespace FreeTown.Rendering;
 
 /// <summary>
 /// 4-neighbor blob autotile (N=1, E=2, S=4, W=8). Masks 0–15 map to tile def ids.
+/// Optional <see cref="Rules"/> match first (same / other / any / terrain key per side).
 /// </summary>
 public sealed class AutotileSet
 {
@@ -11,8 +12,15 @@ public sealed class AutotileSet
     public int TileId { get; }
     public string Fallback { get; }
     public IReadOnlyDictionary<int, string> Masks { get; }
+    public IReadOnlyList<AutotileNeighborRule> Rules { get; }
+    public bool HasRules => Rules.Count > 0;
 
-    public AutotileSet(string key, int tileId, string fallback, IReadOnlyDictionary<int, string> masks)
+    public AutotileSet(
+        string key,
+        int tileId,
+        string fallback,
+        IReadOnlyDictionary<int, string> masks,
+        IReadOnlyList<AutotileNeighborRule>? rules = null)
     {
         if (string.IsNullOrWhiteSpace(key))
             throw new ArgumentException("Autotile key required.", nameof(key));
@@ -23,6 +31,7 @@ public sealed class AutotileSet
         TileId = tileId;
         Fallback = fallback;
         Masks = masks;
+        Rules = rules ?? Array.Empty<AutotileNeighborRule>();
     }
 
     public string Resolve(int mask)
@@ -31,6 +40,23 @@ public sealed class AutotileSet
         if (Masks.TryGetValue(mask, out var id) && !string.IsNullOrWhiteSpace(id))
             return id;
         return Fallback;
+    }
+
+    public string ResolveAt(
+        int selfTerrainId,
+        int? nId, string? nKey,
+        int? eId, string? eKey,
+        int? sId, string? sKey,
+        int? wId, string? wKey,
+        int sameMask)
+    {
+        foreach (var rule in Rules)
+        {
+            if (rule.Matches(selfTerrainId, nId, nKey, eId, eKey, sId, sKey, wId, wKey))
+                return rule.Tile;
+        }
+
+        return Resolve(sameMask);
     }
 
     public static AutotileSet LoadFromFile(string path)
@@ -67,7 +93,18 @@ public sealed class AutotileSet
             }
         }
 
-        return new AutotileSet(dto.Key.Trim(), dto.TileId, dto.Fallback.Trim(), masks);
+        var rules = new List<AutotileNeighborRule>();
+        if (dto.Rules is not null)
+        {
+            foreach (var r in dto.Rules)
+            {
+                if (string.IsNullOrWhiteSpace(r.Tile))
+                    throw new InvalidDataException($"{label}: rule missing tile.");
+                rules.Add(new AutotileNeighborRule(r.N, r.E, r.S, r.W, r.Tile));
+            }
+        }
+
+        return new AutotileSet(dto.Key.Trim(), dto.TileId, dto.Fallback.Trim(), masks, rules);
     }
 
     private sealed class AutotileDto
@@ -76,6 +113,92 @@ public sealed class AutotileSet
         public int TileId { get; set; }
         public string Fallback { get; set; } = "";
         public Dictionary<string, string>? Masks { get; set; }
+        public List<RuleDto>? Rules { get; set; }
+    }
+
+    private sealed class RuleDto
+    {
+        public string N { get; set; } = "any";
+        public string E { get; set; } = "any";
+        public string S { get; set; } = "any";
+        public string W { get; set; } = "any";
+        public string Tile { get; set; } = "";
+    }
+}
+
+/// <summary>
+/// Per-side neighbor condition for custom autotile rules.
+/// Values: same, other, any, or a terrain key (e.g. water).
+/// </summary>
+public sealed class AutotileNeighborRule
+{
+    public AutotileNeighborRule(string n, string e, string s, string w, string tile)
+    {
+        N = NormalizeSide(n);
+        E = NormalizeSide(e);
+        S = NormalizeSide(s);
+        W = NormalizeSide(w);
+        Tile = (tile ?? "").Trim();
+        if (string.IsNullOrEmpty(Tile))
+            throw new ArgumentException("Rule tile id required.", nameof(tile));
+    }
+
+    public string N { get; }
+    public string E { get; }
+    public string S { get; }
+    public string W { get; }
+    public string Tile { get; }
+
+    public bool Matches(
+        int selfTerrainId,
+        int? nId, string? nKey,
+        int? eId, string? eKey,
+        int? sId, string? sKey,
+        int? wId, string? wKey) =>
+        SideMatches(N, selfTerrainId, nId, nKey) &&
+        SideMatches(E, selfTerrainId, eId, eKey) &&
+        SideMatches(S, selfTerrainId, sId, sKey) &&
+        SideMatches(W, selfTerrainId, wId, wKey);
+
+    public static bool SideMatches(string condition, int selfTerrainId, int? neighborId, string? neighborKey)
+    {
+        var c = NormalizeSide(condition);
+        if (c is "any" or "*")
+            return true;
+        // Map edge (null) or empty/unpainted cell (id <= 0).
+        if (c is "nothing" or "empty" or "void" or "oob")
+            return neighborId is null || neighborId.Value <= 0;
+        // Not this terrain: OOB, empty, or a different painted tile.
+        if (c is "open" or "gap")
+            return neighborId is null ||
+                   neighborId.Value <= 0 ||
+                   neighborId.Value != selfTerrainId;
+        // same requires an in-bounds neighbor of this terrain — OOB is not same
+        // (use nothing/open for edges). Otherwise edge rules steal corner cells.
+        if (c == "same")
+            return neighborId is not null && neighborId.Value == selfTerrainId;
+        if (c is "other" or "diff" or "edge")
+            return neighborId is not null &&
+                   neighborId.Value > 0 &&
+                   neighborId.Value != selfTerrainId;
+        return neighborKey is not null &&
+               string.Equals(neighborKey, c, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static string NormalizeSide(string? raw)
+    {
+        var s = (raw ?? "any").Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(s))
+            return "any";
+        if (s is "*" or "wildcard")
+            return "any";
+        if (s is "diff" or "edge")
+            return "other";
+        if (s is "not_same" or "not-same" or "gap")
+            return "open";
+        if (s is "empty" or "void" or "oob" or "none" or "null")
+            return "nothing";
+        return s;
     }
 }
 

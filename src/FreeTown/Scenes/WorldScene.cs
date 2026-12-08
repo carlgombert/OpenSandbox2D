@@ -947,9 +947,11 @@ public sealed class WorldScene : IScene
         var dx = PixelSnap.ToScreen(tx * ts, _camera.X);
         var dy = PixelSnap.ToScreen(ty * ts, _camera.Y);
         var dest = new Rectangle(dx, dy, ts, ts);
-        var tint = TileCatalog.UsesFillOnly(id) ? GroundTint(tx, ty) : Color.White;
+        // Custom autotile rules beat the fill-only shortcut (grass/water/…).
+        var fillOnly = _tiles.Catalog.PrefersFillOnly(id);
+        var tint = fillOnly ? GroundTint(tx, ty) : Color.White;
 
-        if (TileCatalog.UsesFillOnly(id) &&
+        if (fillOnly &&
             _tiles.TryGetFill(id, _fx.Variants ? _groundFx.VariantAt(tx, ty) : 0, out var fillTex))
         {
             spriteBatch.Draw(fillTex, dest, tint);

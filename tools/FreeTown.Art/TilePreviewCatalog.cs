@@ -9,6 +9,7 @@ public sealed class TilePreviewCatalog
     private readonly Dictionary<string, int> _sizes = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<int, AutotileSetData> _autotiles = new();
     private readonly Dictionary<int, string> _singles = new();
+    private readonly Dictionary<int, string> _terrainKeys = new();
     private readonly PaletteTable _palette;
 
     public PaletteTable Palette => _palette;
@@ -50,8 +51,18 @@ public sealed class TilePreviewCatalog
             }
         }
 
+        var kindsPath = Path.Combine(contentRoot, "data", "tile_kinds.json");
+        if (File.Exists(kindsPath))
+        {
+            foreach (var kind in TileKindInfo.Load(kindsPath))
+                catalog._terrainKeys[kind.Id] = kind.Key;
+        }
+
         return catalog;
     }
+
+    public string? KeyForId(int terrainId) =>
+        _terrainKeys.TryGetValue(terrainId, out var key) ? key : null;
 
     /// <summary>Terrains that draw a single fill; adjacency blends come from edge overlays.</summary>
     public static bool UsesFillOnly(int terrainId) =>
@@ -135,18 +146,33 @@ public sealed class TilePreviewCatalog
             return false;
         }
 
-        // Ground terrains: fill only; adjacency blends come from edge overlays.
-        if (UsesFillOnly(terrainId) && _autotiles.TryGetValue(terrainId, out var fillSet))
-        {
-            defId = fillSet.Fallback;
-            return _grids.ContainsKey(defId);
-        }
-
         if (_autotiles.TryGetValue(terrainId, out var set))
         {
-            var mask = AutotileMask.Compute(tileAt, width, height, tx, ty, terrainId);
-            defId = set.Resolve(mask);
-            return _grids.ContainsKey(defId);
+            // Custom rules always win over fill-only / blob masks.
+            if (set.HasRules)
+            {
+                var (nId, nKey) = Neighbor(tileAt, width, height, tx, ty - 1);
+                var (eId, eKey) = Neighbor(tileAt, width, height, tx + 1, ty);
+                var (sId, sKey) = Neighbor(tileAt, width, height, tx, ty + 1);
+                var (wId, wKey) = Neighbor(tileAt, width, height, tx - 1, ty);
+                var mask = AutotileMask.Compute(tileAt, width, height, tx, ty, terrainId);
+                defId = set.ResolveAt(
+                    terrainId, nId, nKey, eId, eKey, sId, sKey, wId, wKey, mask);
+                return _grids.ContainsKey(defId);
+            }
+
+            // No rules: fill-only shortcut (overlays handle edges).
+            if (UsesFillOnly(terrainId))
+            {
+                defId = set.Fallback;
+                return _grids.ContainsKey(defId);
+            }
+
+            {
+                var mask = AutotileMask.Compute(tileAt, width, height, tx, ty, terrainId);
+                defId = set.Resolve(mask);
+                return _grids.ContainsKey(defId);
+            }
         }
 
         if (_singles.TryGetValue(terrainId, out defId!))
@@ -154,5 +180,14 @@ public sealed class TilePreviewCatalog
 
         defId = "";
         return false;
+    }
+
+    private (int? Id, string? Key) Neighbor(
+        Func<int, int, int> tileAt, int width, int height, int tx, int ty)
+    {
+        if (tx < 0 || ty < 0 || tx >= width || ty >= height)
+            return (null, null);
+        var id = tileAt(tx, ty);
+        return (id, KeyForId(id));
     }
 }

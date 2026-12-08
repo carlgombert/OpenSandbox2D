@@ -20,7 +20,8 @@ dotnet run --project tools/FreeTown.ArtStudio
 ### Pixel editor
 
 - Browse `content/tiles/*.tile.json`, `content/sprites/*.character.json`, `content/portraits/*.portrait.json`
-- Pencil / eraser / line / fill / select / eyedropper on the character grid
+- **Search** filters the asset list by name or kind
+- Pencil / eraser / line / fill / select / eyedropper on the character grid (toolbars wrap; side panels scroll)
 - Brush radius 1–8 for pencil, eraser, and line
 - Select → Copy (Ctrl+C) / Paste (Ctrl+V); clipboard survives switching tiles
 - **Flip H / Flip V / Rot CW / Rot CCW** — whole tile, or the current selection (rotate needs a square)
@@ -56,8 +57,9 @@ dotnet run --project tools/FreeTown.ArtStudio
 - Open `content/tiles/sets/*.autotile.json` (or create blank fill via **New asset… → Terrain → AutotileFill**)
 - Toggle **N / E / S / W** same-terrain neighbors (mask bits 1/2/4/8) or pick a row from the 16-mask list
 - Choose which `.tile.json` art that pattern displays, set **fallback**, Assign / clear override / fill unset
+- **Custom neighbor rules** — first match wins; each side is `same`, `other`, `any`, or a terrain key (`water`, …). Example: N=same, E=water, S=any, W=same → `dock_water_e`
 - Preview updates live; **Edit art in Pixel editor** jumps to the resolved tile
-- Save writes the set JSON and reloads the map catalog — new kinds appear under Map builder → Terrain
+- Save writes the set JSON (masks + rules) and reloads the map catalog — new kinds appear under Map builder → Terrain
 
 ### Prop editor
 

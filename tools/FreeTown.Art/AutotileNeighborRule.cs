@@ -38,17 +38,30 @@ public sealed class AutotileNeighborRule
         SideMatches(W, selfTerrainId, wId, wKey);
 
     /// <summary>
-    /// <paramref name="neighborId"/> null = out of bounds (counts as same, like blob masks).
+    /// <paramref name="neighborId"/> null = out of bounds; id &lt;= 0 = empty cell.
+    /// <c>same</c> does not treat OOB as same (use <c>nothing</c> for edges).
     /// </summary>
     public static bool SideMatches(string condition, int selfTerrainId, int? neighborId, string? neighborKey)
     {
         var c = NormalizeSide(condition);
         if (c is "any" or "*")
             return true;
+        // Map edge (null) or empty/unpainted cell (id <= 0).
+        if (c is "nothing" or "empty" or "void" or "oob")
+            return neighborId is null || neighborId.Value <= 0;
+        // Not this terrain: OOB, empty, or a different painted tile.
+        if (c is "open" or "gap")
+            return neighborId is null ||
+                   neighborId.Value <= 0 ||
+                   neighborId.Value != selfTerrainId;
+        // same requires an in-bounds neighbor of this terrain — OOB is not same
+        // (use nothing/open for edges). Otherwise edge rules steal corner cells.
         if (c == "same")
-            return neighborId is null || neighborId.Value == selfTerrainId;
+            return neighborId is not null && neighborId.Value == selfTerrainId;
         if (c is "other" or "diff" or "edge")
-            return neighborId is not null && neighborId.Value != selfTerrainId;
+            return neighborId is not null &&
+                   neighborId.Value > 0 &&
+                   neighborId.Value != selfTerrainId;
         return neighborKey is not null &&
                string.Equals(neighborKey, c, StringComparison.OrdinalIgnoreCase);
     }
@@ -60,11 +73,15 @@ public sealed class AutotileNeighborRule
             return "any";
         if (s is "*" or "wildcard")
             return "any";
-        if (s is "diff" or "edge" or "not_same" or "not-same")
+        if (s is "diff" or "edge")
             return "other";
+        if (s is "not_same" or "not-same" or "gap")
+            return "open";
+        if (s is "empty" or "void" or "oob" or "none" or "null")
+            return "nothing";
         return s;
     }
 
     public static IReadOnlyList<string> BuiltinSideChoices { get; } =
-        new[] { "same", "other", "any" };
+        new[] { "same", "other", "any", "nothing", "open" };
 }

@@ -11,84 +11,117 @@
         Title="{Binding WindowTitle}"
         Width="1280"
         Height="800"
-        MinWidth="1000"
+        MinWidth="960"
         MinHeight="640">
 
     <DockPanel>
         <Border DockPanel.Dock="Top" Padding="8,6" Background="#1E1E24" BorderBrush="#2A2A34" BorderThickness="0,0,0,1">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock Text="Art Studio" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
-                <Button Content="New asset…" Click="OnNewAssetClick" />
-                <Button Content="Refresh lists" Command="{Binding RefreshAssetListsCommand}" />
-                <Button Content="Reload catalog" Command="{Binding ReloadCatalogCommand}" />
-                <Button Content="Save" Command="{Binding SaveCommand}" HotKey="Ctrl+S" />
-                <Button Content="Undo" Command="{Binding UndoStrokeCommand}" HotKey="Ctrl+Z" />
-                <Button Content="Copy" Command="{Binding CopySelectionCommand}" HotKey="Ctrl+C" />
-                <Button Content="Paste" Command="{Binding PasteClipboardCommand}" HotKey="Ctrl+V" />
-                <TextBlock Text="Palette-index JSON · tiles / autotile / characters / portraits · props · maps"
-                           Opacity="0.5" VerticalAlignment="Center" Margin="12,0,0,0" />
-            </StackPanel>
+            <DockPanel LastChildFill="True">
+                <TextBlock DockPanel.Dock="Left" Text="Art Studio" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="0,0,12,0" />
+                <WrapPanel Orientation="Horizontal" ItemSpacing="6" LineSpacing="4"
+                           VerticalAlignment="Center">
+                    <Button Content="New asset…" Click="OnNewAssetClick" />
+                    <Button Content="Refresh" Command="{Binding RefreshAssetListsCommand}" ToolTip.Tip="Refresh lists" />
+                    <Button Content="Reload" Command="{Binding ReloadCatalogCommand}" ToolTip.Tip="Reload catalog" />
+                    <Button Content="Save" Command="{Binding SaveCommand}" HotKey="Ctrl+S" />
+                    <Button Content="Undo" Command="{Binding UndoStrokeCommand}" HotKey="Ctrl+Z" />
+                    <Button Content="Copy" Command="{Binding CopySelectionCommand}" HotKey="Ctrl+C" />
+                    <Button Content="Paste" Command="{Binding PasteClipboardCommand}" HotKey="Ctrl+V" />
+                </WrapPanel>
+            </DockPanel>
         </Border>
 
         <Border DockPanel.Dock="Bottom" Padding="8,4" Background="#1E1E24">
-            <TextBlock Text="{Binding StatusText}" Opacity="0.85" />
+            <TextBlock Text="{Binding StatusText}" Opacity="0.85" TextTrimming="CharacterEllipsis" />
         </Border>
 
-        <TabControl SelectedIndex="{Binding ModeTab}">
+        <TabControl SelectedIndex="{Binding ModeTab}" Padding="0">
+            <!-- ═══════════ Pixel editor ═══════════ -->
             <TabItem Header="Pixel editor">
-                <Grid ColumnDefinitions="260,*,240" Margin="8">
-                    <DockPanel Grid.Column="0" Margin="0,0,8,0">
-                        <TextBlock DockPanel.Dock="Top" Text="Assets" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <ListBox ItemsSource="{Binding Assets}" SelectedItem="{Binding SelectedAsset}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" />
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
+                <Grid Margin="8" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="240" MinWidth="180" MaxWidth="360" />
+                        <ColumnDefinition Width="*" MinWidth="280" />
+                        <ColumnDefinition Width="220" MinWidth="180" MaxWidth="300" />
+                    </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="1" Background="#121218" Padding="12">
+                    <Border Grid.Column="0" Background="#16161C" CornerRadius="4" Padding="8">
                         <DockPanel>
-                            <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Content="Pencil" Command="{Binding SelectDrawToolCommand}" CommandParameter="Pencil" />
-                                    <Button Content="Eraser" Command="{Binding SelectDrawToolCommand}" CommandParameter="Eraser" />
-                                    <Button Content="Line" Command="{Binding SelectDrawToolCommand}" CommandParameter="Line" />
-                                    <Button Content="Fill" Command="{Binding SelectDrawToolCommand}" CommandParameter="Fill" />
-                                    <Button Content="Select" Command="{Binding SelectDrawToolCommand}" CommandParameter="Select" />
-                                    <Button Content="Eyedropper" Command="{Binding SelectDrawToolCommand}" CommandParameter="Eyedropper" />
-                                    <Button Content="Copy" Command="{Binding CopySelectionCommand}" />
-                                    <Button Content="Paste" Command="{Binding PasteClipboardCommand}" />
-                                    <Button Content="Flip H" Command="{Binding FlipHorizontalCommand}" />
-                                    <Button Content="Flip V" Command="{Binding FlipVerticalCommand}" />
-                                    <Button Content="Rot CW" Command="{Binding RotateClockwiseCommand}" />
-                                    <Button Content="Rot CCW" Command="{Binding RotateCounterClockwiseCommand}" />
-                                    <TextBlock Text="{Binding DrawTool, StringFormat=Tool: {0}}" VerticalAlignment="Center" Opacity="0.7" />
+                            <TextBlock DockPanel.Dock="Top" Text="Assets" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <TextBox DockPanel.Dock="Top"
+                                     Text="{Binding AssetSearch}"
+                                     Watermark="Search tiles, sprites…"
+                                     Margin="0,0,0,4" />
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <Button DockPanel.Dock="Right" Content="Clear"
+                                        Command="{Binding ClearAssetSearchCommand}"
+                                        Padding="8,2" />
+                                <TextBlock Text="{Binding AssetFilterSummary}" Opacity="0.55" FontSize="11"
+                                           VerticalAlignment="Center" />
+                            </DockPanel>
+                            <ListBox ItemsSource="{Binding FilteredAssets}" SelectedItem="{Binding SelectedAsset}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="#121218" CornerRadius="4" Padding="10" ClipToBounds="True">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Background="#1A1A22" CornerRadius="4" Padding="8" Margin="0,0,0,8">
+                                <StackPanel Spacing="8">
+                                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                        <Button Content="Pencil" Command="{Binding SelectDrawToolCommand}" CommandParameter="Pencil" />
+                                        <Button Content="Eraser" Command="{Binding SelectDrawToolCommand}" CommandParameter="Eraser" />
+                                        <Button Content="Line" Command="{Binding SelectDrawToolCommand}" CommandParameter="Line" />
+                                        <Button Content="Fill" Command="{Binding SelectDrawToolCommand}" CommandParameter="Fill" />
+                                        <Button Content="Select" Command="{Binding SelectDrawToolCommand}" CommandParameter="Select" />
+                                        <Button Content="Eyedropper" Command="{Binding SelectDrawToolCommand}" CommandParameter="Eyedropper" />
+                                        <Button Content="Copy" Command="{Binding CopySelectionCommand}" />
+                                        <Button Content="Paste" Command="{Binding PasteClipboardCommand}" />
+                                        <Button Content="Flip H" Command="{Binding FlipHorizontalCommand}" />
+                                        <Button Content="Flip V" Command="{Binding FlipVerticalCommand}" />
+                                        <Button Content="Rot CW" Command="{Binding RotateClockwiseCommand}" />
+                                        <Button Content="Rot CCW" Command="{Binding RotateCounterClockwiseCommand}" />
+                                        <TextBlock Text="{Binding DrawTool, StringFormat=Tool: {0}}"
+                                                   VerticalAlignment="Center" Opacity="0.7" Margin="4,0,0,0" />
+                                    </WrapPanel>
+                                    <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="Brush" VerticalAlignment="Center" Opacity="0.7" />
+                                            <Slider Width="90" Minimum="1" Maximum="8" TickFrequency="1"
+                                                    IsSnapToTickEnabled="True" Value="{Binding BrushRadius}" />
+                                            <TextBlock Text="{Binding BrushRadius}" VerticalAlignment="Center" Width="14" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="Zoom" VerticalAlignment="Center" Opacity="0.7" />
+                                            <Slider Width="90" Minimum="2" Maximum="24" TickFrequency="1"
+                                                    IsSnapToTickEnabled="True" Value="{Binding Zoom}" />
+                                        </StackPanel>
+                                        <CheckBox Content="Grid" IsChecked="{Binding ShowGrid}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding ClipboardSummary}" VerticalAlignment="Center"
+                                                   Opacity="0.55" TextTrimming="CharacterEllipsis" MaxWidth="220" />
+                                    </WrapPanel>
+                                    <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding IsCharacterSheet}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="Dir" VerticalAlignment="Center" Opacity="0.7" />
+                                            <ComboBox Width="100" ItemsSource="{Binding SheetDirs}"
+                                                      SelectedItem="{Binding SelectedSheetDir}" />
+                                        </StackPanel>
+                                        <Button Content="◀ Frame" Command="{Binding PrevSheetFrameCommand}" />
+                                        <Button Content="Frame ▶" Command="{Binding NextSheetFrameCommand}" />
+                                        <Button Content="Select frame" Command="{Binding SelectActiveFrameCommand}" />
+                                        <CheckBox Content="Guides" IsChecked="{Binding ShowFrameGuides}" />
+                                        <CheckBox Content="Onion" IsChecked="{Binding ShowOnionSkin}" />
+                                        <TextBlock Text="{Binding SheetFrameSummary}" VerticalAlignment="Center"
+                                                   Opacity="0.65" TextWrapping="Wrap" MaxWidth="280" />
+                                    </WrapPanel>
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock Text="Brush" VerticalAlignment="Center" Opacity="0.7" />
-                                    <Slider Width="100" Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"
-                                            Value="{Binding BrushRadius}" />
-                                    <TextBlock Text="{Binding BrushRadius}" VerticalAlignment="Center" Width="16" />
-                                    <TextBlock Text="Zoom" VerticalAlignment="Center" Margin="12,0,0,0" Opacity="0.7" />
-                                    <Slider Width="100" Minimum="2" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True"
-                                            Value="{Binding Zoom}" />
-                                    <CheckBox Content="Grid" IsChecked="{Binding ShowGrid}" />
-                                    <TextBlock Text="{Binding ClipboardSummary}" VerticalAlignment="Center" Opacity="0.55" Margin="8,0,0,0" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsCharacterSheet}">
-                                    <TextBlock Text="Dir" VerticalAlignment="Center" Opacity="0.7" />
-                                    <ComboBox Width="100" ItemsSource="{Binding SheetDirs}"
-                                              SelectedItem="{Binding SelectedSheetDir}" />
-                                    <Button Content="◀ Frame" Command="{Binding PrevSheetFrameCommand}" />
-                                    <Button Content="Frame ▶" Command="{Binding NextSheetFrameCommand}" />
-                                    <Button Content="Select frame" Command="{Binding SelectActiveFrameCommand}" />
-                                    <CheckBox Content="Guides" IsChecked="{Binding ShowFrameGuides}" />
-                                    <CheckBox Content="Onion" IsChecked="{Binding ShowOnionSkin}" />
-                                    <TextBlock Text="{Binding SheetFrameSummary}" VerticalAlignment="Center" Opacity="0.65" />
-                                </StackPanel>
-                            </StackPanel>
+                            </Border>
                             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                                 <controls:CharGridControl x:Name="GridView"
                                                           Grid="{Binding Grid}"
@@ -113,115 +146,135 @@
                         </DockPanel>
                     </Border>
 
-                    <Border Grid.Column="2" BorderBrush="#2A2A34" BorderThickness="1,0,0,0" Padding="8">
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10"
-                                        IsVisible="{Binding IsCharacterSheet}">
-                                <TextBlock Text="Walk preview" FontWeight="SemiBold" />
-                                <controls:AnimPreviewControl Sheet="{Binding Grid}"
-                                                             Palette="{Binding Palette}"
-                                                             Layout="{Binding AnimLayout}"
-                                                             DirIndex="{Binding ActiveDirIndex}"
-                                                             IsPlaying="{Binding AnimPlaying}"
-                                                             Zoom="5" />
-                                <Button Content="{Binding AnimPlaying, StringFormat=Play / Stop ({0})}"
-                                        Command="{Binding ToggleAnimPreviewCommand}" />
-                                <TextBlock Text="Yellow guides = frames. Cyan = active cell. Onion shows previous frame in the active cell."
+                    <Border Grid.Column="2" Background="#16161C" CornerRadius="4" Padding="8">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="8">
+                                <StackPanel Spacing="8" IsVisible="{Binding IsCharacterSheet}">
+                                    <TextBlock Text="Walk preview" FontWeight="SemiBold" />
+                                    <controls:AnimPreviewControl Sheet="{Binding Grid}"
+                                                                 Palette="{Binding Palette}"
+                                                                 Layout="{Binding AnimLayout}"
+                                                                 DirIndex="{Binding ActiveDirIndex}"
+                                                                 IsPlaying="{Binding AnimPlaying}"
+                                                                 Zoom="5" />
+                                    <Button Content="{Binding AnimPlaying, StringFormat=Play / Stop ({0})}"
+                                            Command="{Binding ToggleAnimPreviewCommand}"
+                                            HorizontalAlignment="Stretch" />
+                                    <TextBlock Text="Yellow = frames. Cyan = active. Onion = previous frame."
+                                               TextWrapping="Wrap" Opacity="0.55" FontSize="11" />
+                                </StackPanel>
+                                <TextBlock Text="All colors" FontWeight="SemiBold" />
+                                <TextBlock Text="Click to paint (adds a char mapping if needed)."
                                            TextWrapping="Wrap" Opacity="0.55" FontSize="11" />
+                                <ListBox Height="180"
+                                         ItemsSource="{Binding PaletteColors}"
+                                         SelectedItem="{Binding SelectedPaletteColor}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PaletteColorVm">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Border Width="18" Height="18" Background="{Binding Brush}"
+                                                        BorderBrush="#666" BorderThickness="1" CornerRadius="2" />
+                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock Text="Chars in use" FontWeight="SemiBold" />
+                                <ListBox MinHeight="120" MaxHeight="240"
+                                         ItemsSource="{Binding CharKeys}"
+                                         SelectedItem="{Binding SelectedCharKey}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:CharKeyVm">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Border Width="22" Height="22" Background="{Binding Brush}"
+                                                        BorderBrush="#666" BorderThickness="1" CornerRadius="2" />
+                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
                             </StackPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="All colors" FontWeight="SemiBold" Margin="0,0,0,4" />
-                            <TextBlock DockPanel.Dock="Top" Text="Click a color to paint with it (adds a char mapping if needed)."
-                                       TextWrapping="Wrap" Opacity="0.55" FontSize="11" Margin="0,0,0,6" />
-                            <ListBox DockPanel.Dock="Top" Height="200"
-                                     ItemsSource="{Binding PaletteColors}"
-                                     SelectedItem="{Binding SelectedPaletteColor}"
-                                     Margin="0,0,0,10">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:PaletteColorVm">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Border Width="20" Height="20" Background="{Binding Brush}"
-                                                    BorderBrush="#666" BorderThickness="1" CornerRadius="2" />
-                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                            <TextBlock DockPanel.Dock="Top" Text="Chars in use" FontWeight="SemiBold" Margin="0,0,0,8" />
-                            <ListBox ItemsSource="{Binding CharKeys}" SelectedItem="{Binding SelectedCharKey}">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:CharKeyVm">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Border Width="24" Height="24" Background="{Binding Brush}"
-                                                    BorderBrush="#666" BorderThickness="1" CornerRadius="2" />
-                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </DockPanel>
+                        </ScrollViewer>
                     </Border>
                 </Grid>
             </TabItem>
 
+            <!-- ═══════════ Map builder ═══════════ -->
             <TabItem Header="Map builder">
-                <Grid ColumnDefinitions="240,*,200" Margin="8">
-                    <DockPanel Grid.Column="0" Margin="0,0,8,0">
-                        <TextBlock DockPanel.Dock="Top" Text="Maps" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <ListBox DockPanel.Dock="Top" Height="100"
-                                 ItemsSource="{Binding Maps}"
-                                 SelectedItem="{Binding SelectedMapItem}"
-                                 Margin="0,0,0,10" />
-                        <TextBlock DockPanel.Dock="Top" Text="Terrain" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <ListBox DockPanel.Dock="Top" Height="140"
-                                 ItemsSource="{Binding TileKinds}"
-                                 SelectedItem="{Binding SelectedTileKind}"
-                                 Margin="0,0,0,10">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Display}" />
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                        <TextBlock DockPanel.Dock="Top" Text="Windows" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <ListBox DockPanel.Dock="Top" Height="90"
-                                 ItemsSource="{Binding Windows}"
-                                 SelectedItem="{Binding SelectedWindow}"
-                                 Margin="0,0,0,10" />
-                        <TextBlock DockPanel.Dock="Top" Text="Props" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <ListBox ItemsSource="{Binding Props}" SelectedItem="{Binding SelectedProp}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Display}" />
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
+                <Grid Margin="8" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="220" MinWidth="160" MaxWidth="300" />
+                        <ColumnDefinition Width="*" MinWidth="280" />
+                        <ColumnDefinition Width="220" MinWidth="180" MaxWidth="300" />
+                    </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="1" Background="#0E0E12" Padding="8">
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,8">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Content="Paint" Command="{Binding SelectMapToolCommand}" CommandParameter="PaintTerrain" />
-                                    <Button Content="Select tiles" Command="{Binding SelectMapToolCommand}" CommandParameter="SelectTiles" />
-                                    <Button Content="Select prop" Command="{Binding SelectMapToolCommand}" CommandParameter="SelectProp" />
-                                    <Button Content="Collision" Command="{Binding SelectMapToolCommand}" CommandParameter="Collision" />
-                                    <Button Content="Spawn" Command="{Binding SelectMapToolCommand}" CommandParameter="Spawn" />
-                                    <Button Content="Place prop" Command="{Binding SelectMapToolCommand}" CommandParameter="PlaceProp" />
-                                    <Button Content="Erase prop" Command="{Binding SelectMapToolCommand}" CommandParameter="EraseProp" />
-                                    <Button Content="Place window" Command="{Binding SelectMapToolCommand}" CommandParameter="PlaceWindow" />
-                                    <Button Content="Erase window" Command="{Binding SelectMapToolCommand}" CommandParameter="EraseWindow" />
-                                    <Button Content="Move NPC" Command="{Binding SelectMapToolCommand}" CommandParameter="MoveNpc" />
-                                    <Button Content="Delete NPC" Command="{Binding SelectMapToolCommand}" CommandParameter="DeleteNpc" />
-                                    <Button Content="Clear sel" Command="{Binding ClearMapSelectionCommand}" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock Text="{Binding MapTool, StringFormat=Tool: {0}}" VerticalAlignment="Center" Opacity="0.7" />
-                                    <TextBlock Text="Zoom" Margin="12,0,0,0" VerticalAlignment="Center" Opacity="0.7" />
-                                    <Slider Width="100" Minimum="1" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True"
-                                            Value="{Binding MapZoom}" />
-                                    <CheckBox Content="Show collision" IsChecked="{Binding ShowCollision}" />
-                                </StackPanel>
+                    <Border Grid.Column="0" Background="#16161C" CornerRadius="4" Padding="8">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Maps" FontWeight="SemiBold" />
+                                <ListBox Height="100"
+                                         ItemsSource="{Binding Maps}"
+                                         SelectedItem="{Binding SelectedMapItem}" />
+                                <TextBlock Text="Terrain" FontWeight="SemiBold" />
+                                <ListBox Height="140"
+                                         ItemsSource="{Binding TileKinds}"
+                                         SelectedItem="{Binding SelectedTileKind}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock Text="Windows" FontWeight="SemiBold" />
+                                <ListBox Height="90"
+                                         ItemsSource="{Binding Windows}"
+                                         SelectedItem="{Binding SelectedWindow}" />
+                                <TextBlock Text="Props" FontWeight="SemiBold" />
+                                <ListBox Height="140"
+                                         ItemsSource="{Binding Props}"
+                                         SelectedItem="{Binding SelectedProp}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
                             </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="#0E0E12" CornerRadius="4" Padding="8" ClipToBounds="True">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Background="#1A1A22" CornerRadius="4" Padding="8" Margin="0,0,0,8">
+                                <StackPanel Spacing="8">
+                                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                                        <Button Content="Paint" Command="{Binding SelectMapToolCommand}" CommandParameter="PaintTerrain" />
+                                        <Button Content="Select tiles" Command="{Binding SelectMapToolCommand}" CommandParameter="SelectTiles" />
+                                        <Button Content="Select prop" Command="{Binding SelectMapToolCommand}" CommandParameter="SelectProp" />
+                                        <Button Content="Collision" Command="{Binding SelectMapToolCommand}" CommandParameter="Collision" />
+                                        <Button Content="Spawn" Command="{Binding SelectMapToolCommand}" CommandParameter="Spawn" />
+                                        <Button Content="Place prop" Command="{Binding SelectMapToolCommand}" CommandParameter="PlaceProp" />
+                                        <Button Content="Erase prop" Command="{Binding SelectMapToolCommand}" CommandParameter="EraseProp" />
+                                        <Button Content="Place window" Command="{Binding SelectMapToolCommand}" CommandParameter="PlaceWindow" />
+                                        <Button Content="Erase window" Command="{Binding SelectMapToolCommand}" CommandParameter="EraseWindow" />
+                                        <Button Content="Move NPC" Command="{Binding SelectMapToolCommand}" CommandParameter="MoveNpc" />
+                                        <Button Content="Delete NPC" Command="{Binding SelectMapToolCommand}" CommandParameter="DeleteNpc" />
+                                        <Button Content="Clear sel" Command="{Binding ClearMapSelectionCommand}" />
+                                    </WrapPanel>
+                                    <WrapPanel ItemSpacing="10" LineSpacing="4">
+                                        <TextBlock Text="{Binding MapTool, StringFormat=Tool: {0}}"
+                                                   VerticalAlignment="Center" Opacity="0.7" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="Zoom" VerticalAlignment="Center" Opacity="0.7" />
+                                            <Slider Width="90" Minimum="1" Maximum="6" TickFrequency="1"
+                                                    IsSnapToTickEnabled="True" Value="{Binding MapZoom}" />
+                                        </StackPanel>
+                                        <CheckBox Content="Show collision" IsChecked="{Binding ShowCollision}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
                             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                                 <controls:MapPreviewControl x:Name="MapView"
                                                             Map="{Binding Map}"
@@ -240,100 +293,100 @@
                         </DockPanel>
                     </Border>
 
-                    <Border Grid.Column="2" Padding="8" BorderBrush="#2A2A34" BorderThickness="1,0,0,0">
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="Preview" FontWeight="SemiBold" />
-                            <TextBlock Text="Buildings/station resolve like the game. Windows are facade overlays — Place window on a facade tile."
-                                       TextWrapping="Wrap" Opacity="0.6" FontSize="12" />
-                            <TextBlock Text="{Binding Map.Id, StringFormat=Map: {0}}" />
-                            <TextBlock Text="{Binding MapSizeSummary, StringFormat=Size: {0}}" />
-                            <TextBlock Text="Resize (tiles)" FontWeight="SemiBold" Margin="0,4,0,0" />
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBox Width="56" Text="{Binding ResizeMapWidth}" />
-                                <TextBox Width="56" Text="{Binding ResizeMapHeight}" />
-                                <Button Content="Resize" Command="{Binding ResizeCurrentMapCommand}" />
+                    <Border Grid.Column="2" Background="#16161C" CornerRadius="4" Padding="8">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Preview" FontWeight="SemiBold" />
+                                <TextBlock Text="Windows are facade overlays — Place window on a facade tile."
+                                           TextWrapping="Wrap" Opacity="0.6" FontSize="12" />
+                                <TextBlock Text="{Binding Map.Id, StringFormat=Map: {0}}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding MapSizeSummary, StringFormat=Size: {0}}" />
+                                <TextBlock Text="Resize (tiles)" FontWeight="SemiBold" />
+                                <WrapPanel ItemSpacing="6" LineSpacing="4">
+                                    <TextBox Width="56" Text="{Binding ResizeMapWidth}" />
+                                    <TextBox Width="56" Text="{Binding ResizeMapHeight}" />
+                                    <Button Content="Resize" Command="{Binding ResizeCurrentMapCommand}" />
+                                </WrapPanel>
+                                <TextBlock Text="New cells use the selected terrain brush."
+                                           TextWrapping="Wrap" Opacity="0.55" FontSize="11" />
+                                <TextBlock Text="{Binding SelectedTileKind.Display, StringFormat=Brush: {0}}"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding SelectedWindow, StringFormat=Window: {0}}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding SelectedProp.Display, StringFormat=Prop: {0}}"
+                                           TextWrapping="Wrap" />
+                                <CheckBox Content="Solid prop" IsChecked="{Binding PropSolid}" />
+                                <CheckBox Content="Snap props to tile" IsChecked="{Binding SnapPropsToGrid}" />
+                                <CheckBox Content="Readable prop" IsChecked="{Binding PropReadable}" />
+                                <TextBlock Text="Read text (ru)" Opacity="0.7" FontSize="12"
+                                           IsVisible="{Binding PropReadable}" />
+                                <TextBox AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" MaxHeight="100"
+                                         IsVisible="{Binding PropReadable}" Text="{Binding PropTextRu}"
+                                         Watermark="Текст на табличке…" />
+                                <TextBlock Text="Read text (en)" Opacity="0.7" FontSize="12"
+                                           IsVisible="{Binding PropReadable}" />
+                                <TextBox AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" MaxHeight="100"
+                                         IsVisible="{Binding PropReadable}" Text="{Binding PropTextEn}"
+                                         Watermark="Sign / plaque text…" />
+                                <TextBlock Text="{Binding MapObjectCount, StringFormat=Objects: {0}}" Opacity="0.7" />
+                                <TextBlock Text="{Binding MapWindowCount, StringFormat=Windows: {0}}" Opacity="0.7" />
+                                <TextBlock Text="{Binding MapNpcCount, StringFormat=NPCs: {0}}" Opacity="0.7" />
+                                <TextBlock Text="NPCs on this map" FontWeight="SemiBold" />
+                                <ListBox Height="140"
+                                         ItemsSource="{Binding MapNpcs}"
+                                         SelectedItem="{Binding SelectedMapNpc}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <Button Content="Delete selected NPC"
+                                        Command="{Binding DeleteSelectedNpcCommand}"
+                                        HorizontalAlignment="Stretch" />
                             </StackPanel>
-                            <TextBlock Text="New cells fill with the selected terrain brush (and its solid flag)."
-                                       TextWrapping="Wrap" Opacity="0.55" FontSize="11" />
-                            <TextBlock Text="{Binding SelectedTileKind.Display, StringFormat=Brush: {0}}" />
-                            <TextBlock Text="{Binding SelectedWindow, StringFormat=Window: {0}}" />
-                            <TextBlock Text="{Binding SelectedProp.Display, StringFormat=Prop: {0}}" />
-                            <CheckBox Content="Solid prop" IsChecked="{Binding PropSolid}" />
-                            <CheckBox Content="Snap props to tile" IsChecked="{Binding SnapPropsToGrid}" />
-                            <CheckBox Content="Readable prop" IsChecked="{Binding PropReadable}" />
-                            <TextBlock Text="Read text (ru)" Opacity="0.7" FontSize="12"
-                                       IsVisible="{Binding PropReadable}" />
-                            <TextBox AcceptsReturn="True"
-                                     TextWrapping="Wrap"
-                                     MinHeight="56"
-                                     MaxHeight="120"
-                                     IsVisible="{Binding PropReadable}"
-                                     Text="{Binding PropTextRu}"
-                                     Watermark="Текст на табличке…" />
-                            <TextBlock Text="Read text (en)" Opacity="0.7" FontSize="12"
-                                       IsVisible="{Binding PropReadable}" />
-                            <TextBox AcceptsReturn="True"
-                                     TextWrapping="Wrap"
-                                     MinHeight="56"
-                                     MaxHeight="120"
-                                     IsVisible="{Binding PropReadable}"
-                                     Text="{Binding PropTextEn}"
-                                     Watermark="Sign / plaque text…" />
-                            <TextBlock Text="Turn on Readable, write ru+en, then Place prop (or edit a selected prop)."
-                                       TextWrapping="Wrap" Opacity="0.55" FontSize="11" />
-                            <TextBlock Text="{Binding MapObjectCount, StringFormat=Objects: {0}}" Opacity="0.7" />
-                            <TextBlock Text="{Binding MapWindowCount, StringFormat=Windows: {0}}" Opacity="0.7" />
-                            <TextBlock Text="{Binding MapNpcCount, StringFormat=NPCs: {0}}" Opacity="0.7" />
-                            <TextBlock Text="Select tiles: drag a rect, then drag inside to move (vacated cells = brush). Select prop: click + drag. █ = solid terrain."
-                                       TextWrapping="Wrap" Opacity="0.55" FontSize="12" />
-                            <TextBlock Text="NPCs on this map" FontWeight="SemiBold" Margin="0,8,0,0" />
-                            <ListBox Height="160"
-                                     ItemsSource="{Binding MapNpcs}"
-                                     SelectedItem="{Binding SelectedMapNpc}">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Display}" />
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                            <Button Content="Delete selected NPC"
-                                    Command="{Binding DeleteSelectedNpcCommand}" />
-                            <TextBlock Text="Move NPC / Delete NPC tools edit content/data/npcs.json (Save)."
-                                       TextWrapping="Wrap" Opacity="0.55" FontSize="12" />
-                        </StackPanel>
+                        </ScrollViewer>
                     </Border>
                 </Grid>
             </TabItem>
 
+            <!-- ═══════════ Autotile ═══════════ -->
             <TabItem Header="Autotile">
-                <Grid ColumnDefinitions="220,*,260" Margin="8">
-                    <DockPanel Grid.Column="0" Margin="0,0,8,0">
-                        <TextBlock DockPanel.Dock="Top" Text="Terrain sets" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <TextBlock DockPanel.Dock="Top" Text="content/tiles/sets/*.autotile.json"
-                                   Opacity="0.55" FontSize="11" Margin="0,0,0,8" TextWrapping="Wrap" />
-                        <Button DockPanel.Dock="Top" Content="Wire tiles as terrain…"
-                                Click="OnNewAutotileTerrainClick" Margin="0,0,0,8"
-                                HorizontalAlignment="Stretch" />
-                        <TextBlock DockPanel.Dock="Top"
-                                   Text="Turn existing .tile.json art into a Map builder Terrain brush + autotile set."
-                                   Opacity="0.55" FontSize="11" Margin="0,0,0,8" TextWrapping="Wrap" />
-                        <ListBox ItemsSource="{Binding AutotileSets}"
-                                 SelectedItem="{Binding SelectedAutotileSet}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Display}" />
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
+                <Grid Margin="8" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="220" MinWidth="160" MaxWidth="300" />
+                        <ColumnDefinition Width="*" MinWidth="280" />
+                        <ColumnDefinition Width="260" MinWidth="200" MaxWidth="340" />
+                    </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="1" Background="#121218" Padding="12">
+                    <Border Grid.Column="0" Background="#16161C" CornerRadius="4" Padding="8">
                         <DockPanel>
-                            <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,12">
-                                <TextBlock Text="{Binding AutotileSummary}" FontWeight="SemiBold" />
-                                <TextBlock Text="Same-terrain neighbors (N=1 E=2 S=4 W=8). Pick which .tile.json shows for that contact pattern."
+                            <TextBlock DockPanel.Dock="Top" Text="Terrain sets" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <Button DockPanel.Dock="Top" Content="Wire tiles as terrain…"
+                                    Click="OnNewAutotileTerrainClick" Margin="0,0,0,6"
+                                    HorizontalAlignment="Stretch" />
+                            <TextBlock DockPanel.Dock="Top"
+                                       Text="Existing .tile.json → Map builder brush + autotile set."
+                                       Opacity="0.55" FontSize="11" Margin="0,0,0,8" TextWrapping="Wrap" />
+                            <ListBox ItemsSource="{Binding AutotileSets}"
+                                     SelectedItem="{Binding SelectedAutotileSet}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Display}" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="#121218" CornerRadius="4" Padding="10">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,10">
+                                <TextBlock Text="{Binding AutotileSummary}" FontWeight="SemiBold"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="Same-terrain neighbors (N/E/S/W). Or use custom rules on the right."
                                            TextWrapping="Wrap" Opacity="0.65" FontSize="12" />
-                                <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center" Margin="0,8,0,0">
+                                <WrapPanel ItemSpacing="16" LineSpacing="12" HorizontalAlignment="Center">
                                     <StackPanel Spacing="6" HorizontalAlignment="Center">
                                         <CheckBox Content="N" IsChecked="{Binding AutotileNeighborN}"
                                                   HorizontalAlignment="Center" />
@@ -357,28 +410,32 @@
                                         <CheckBox Content="S" IsChecked="{Binding AutotileNeighborS}"
                                                   HorizontalAlignment="Center" />
                                     </StackPanel>
-                                    <StackPanel Spacing="6" VerticalAlignment="Center" MinWidth="180">
-                                        <TextBlock Text="{Binding CurrentAutotileMaskLabel}" Opacity="0.85" />
-                                        <TextBlock Text="{Binding CurrentAutotileResolvedId, StringFormat=Shows: {0}}" />
+                                    <StackPanel Spacing="6" VerticalAlignment="Center" MaxWidth="240">
+                                        <TextBlock Text="{Binding CurrentAutotileMaskLabel}" Opacity="0.85"
+                                                   TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding CurrentAutotileResolvedId, StringFormat=Shows: {0}}"
+                                                   TextTrimming="CharacterEllipsis" />
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <TextBlock Text="Zoom" VerticalAlignment="Center" Opacity="0.7" />
                                             <Slider Width="100" Minimum="4" Maximum="20" TickFrequency="1"
                                                     IsSnapToTickEnabled="True" Value="{Binding AutotileZoom}" />
                                         </StackPanel>
                                         <Button Content="Edit art in Pixel editor"
-                                                Command="{Binding OpenAutotileArtInPixelEditorCommand}" />
+                                                Command="{Binding OpenAutotileArtInPixelEditorCommand}"
+                                                HorizontalAlignment="Stretch" />
                                     </StackPanel>
-                                </StackPanel>
+                                </WrapPanel>
                             </StackPanel>
-
                             <TextBlock DockPanel.Dock="Top" Text="All 16 masks" FontWeight="SemiBold" Margin="0,0,0,6" />
                             <ListBox ItemsSource="{Binding AutotileMaskSlots}"
                                      SelectedItem="{Binding SelectedAutotileMask}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:AutotileMaskSlotVm">
-                                        <Grid ColumnDefinitions="150,*">
-                                            <TextBlock Grid.Column="0" Text="{Binding Label}" Opacity="0.85" />
-                                            <TextBlock Grid.Column="1" Text="{Binding AssignmentLabel}" />
+                                        <Grid ColumnDefinitions="140,*" ColumnSpacing="8">
+                                            <TextBlock Grid.Column="0" Text="{Binding Label}" Opacity="0.85"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Text="{Binding AssignmentLabel}"
+                                                       TextTrimming="CharacterEllipsis" />
                                         </Grid>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
@@ -386,67 +443,125 @@
                         </DockPanel>
                     </Border>
 
-                    <Border Grid.Column="2" BorderBrush="#2A2A34" BorderThickness="1,0,0,0" Padding="8">
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,10">
+                    <Border Grid.Column="2" Background="#16161C" CornerRadius="4" Padding="8">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="10">
                                 <TextBlock Text="Assignment" FontWeight="SemiBold" />
-                                <TextBlock Text="Fallback (when a mask has no override)"
+                                <TextBlock Text="Fallback (no mask override)"
                                            Opacity="0.65" FontSize="11" TextWrapping="Wrap" />
                                 <ComboBox ItemsSource="{Binding TileDefIds}"
                                           SelectedItem="{Binding AutotileFallback}"
-                                          IsEnabled="{Binding HasAutotileDoc}" />
-                                <TextBlock Text="Tile art for current mask" Opacity="0.65" FontSize="11"
-                                           Margin="0,8,0,0" />
+                                          IsEnabled="{Binding HasAutotileDoc}"
+                                          HorizontalAlignment="Stretch" />
+                                <TextBlock Text="Tile for current mask" Opacity="0.65" FontSize="11" />
                                 <ComboBox ItemsSource="{Binding TileDefIds}"
                                           SelectedItem="{Binding SelectedTileDefId}"
-                                          IsEnabled="{Binding HasAutotileDoc}" />
+                                          IsEnabled="{Binding HasAutotileDoc}"
+                                          HorizontalAlignment="Stretch" />
                                 <Button Content="Assign to current mask"
                                         Command="{Binding AssignAutotileTileCommand}"
-                                        IsEnabled="{Binding HasAutotileDoc}" />
-                                <Button Content="Clear override (use fallback)"
+                                        IsEnabled="{Binding HasAutotileDoc}"
+                                        HorizontalAlignment="Stretch" />
+                                <Button Content="Clear override (fallback)"
                                         Command="{Binding ClearAutotileMaskOverrideCommand}"
-                                        IsEnabled="{Binding HasAutotileDoc}" />
-                                <Button Content="Fill unset masks with selected"
+                                        IsEnabled="{Binding HasAutotileDoc}"
+                                        HorizontalAlignment="Stretch" />
+                                <Button Content="Fill unset with selected"
                                         Command="{Binding FillUnsetAutotileMasksCommand}"
-                                        IsEnabled="{Binding HasAutotileDoc}" />
-                                <TextBlock Text="Save writes the .autotile.json and reloads the map catalog."
-                                           TextWrapping="Wrap" Opacity="0.55" FontSize="11" Margin="0,8,0,0" />
+                                        IsEnabled="{Binding HasAutotileDoc}"
+                                        HorizontalAlignment="Stretch" />
+
+                                <TextBlock Text="Custom neighbor rules" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                <TextBlock Text="First match wins. Side: same / other / any / nothing (map edge) / terrain key (water…)."
+                                           TextWrapping="Wrap" Opacity="0.6" FontSize="11" />
+                                <WrapPanel ItemSpacing="6" LineSpacing="4">
+                                    <Button Content="Add rule" Command="{Binding AddAutotileRuleCommand}"
+                                            IsEnabled="{Binding HasAutotileDoc}" />
+                                    <Button Content="Remove" Command="{Binding RemoveAutotileRuleCommand}"
+                                            IsEnabled="{Binding HasAutotileDoc}" />
+                                    <Button Content="↑" Command="{Binding MoveAutotileRuleUpCommand}"
+                                            IsEnabled="{Binding HasAutotileDoc}" Width="32" />
+                                    <Button Content="↓" Command="{Binding MoveAutotileRuleDownCommand}"
+                                            IsEnabled="{Binding HasAutotileDoc}" Width="32" />
+                                </WrapPanel>
+                                <ListBox ItemsSource="{Binding AutotileRules}"
+                                         SelectedItem="{Binding SelectedAutotileRule}"
+                                         MinHeight="72" MaxHeight="140">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:AutotileRuleVm">
+                                            <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <StackPanel IsVisible="{Binding HasSelectedAutotileRule}" Spacing="6">
+                                    <TextBlock Text="Edit selected rule" Opacity="0.7" FontSize="11" />
+                                    <Grid ColumnDefinitions="28,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
+                                          RowSpacing="4" ColumnSpacing="6">
+                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="N" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Row="0" Grid.Column="1"
+                                                  ItemsSource="{Binding NeighborSideChoices}"
+                                                  SelectedItem="{Binding SelectedAutotileRule.N}" />
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="E" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Row="1" Grid.Column="1"
+                                                  ItemsSource="{Binding NeighborSideChoices}"
+                                                  SelectedItem="{Binding SelectedAutotileRule.E}" />
+                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="S" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Row="2" Grid.Column="1"
+                                                  ItemsSource="{Binding NeighborSideChoices}"
+                                                  SelectedItem="{Binding SelectedAutotileRule.S}" />
+                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="W" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Row="3" Grid.Column="1"
+                                                  ItemsSource="{Binding NeighborSideChoices}"
+                                                  SelectedItem="{Binding SelectedAutotileRule.W}" />
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Tile" VerticalAlignment="Center" />
+                                        <ComboBox Grid.Row="4" Grid.Column="1"
+                                                  ItemsSource="{Binding TileDefIds}"
+                                                  SelectedItem="{Binding SelectedAutotileRule.Tile}" />
+                                    </Grid>
+                                </StackPanel>
+                                <TextBlock Text="Save writes masks + rules and reloads the catalog."
+                                           TextWrapping="Wrap" Opacity="0.55" FontSize="11" />
                             </StackPanel>
-                            <TextBlock DockPanel.Dock="Top" Text="Tip" FontWeight="SemiBold" Margin="0,0,0,4" />
-                            <TextBlock Text="Create edge variants in Pixel editor (e.g. grass_edge_n), then assign them here for the matching neighbor pattern. Mask 15 is usually the fill; mask 0 is the alone tile."
-                                       TextWrapping="Wrap" Opacity="0.6" FontSize="12" />
-                        </DockPanel>
+                        </ScrollViewer>
                     </Border>
                 </Grid>
             </TabItem>
 
+            <!-- ═══════════ PNG import ═══════════ -->
             <TabItem Header="PNG import">
-                <Grid ColumnDefinitions="*,300" Margin="8">
-                    <Border Grid.Column="0" Background="#121218" Padding="12" Margin="0,0,8,0">
+                <Grid Margin="8" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="320" />
+                        <ColumnDefinition Width="280" MinWidth="200" MaxWidth="360" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="#121218" CornerRadius="4" Padding="10" ClipToBounds="True">
                         <DockPanel>
-                            <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Content="Open PNG…" Click="OnOpenImportPngClick" />
-                                    <Button Content="Use entire image" Command="{Binding UseEntireImportImageCommand}" />
-                                    <TextBlock Text="{Binding ImportFileName}" VerticalAlignment="Center" Opacity="0.75" />
+                            <Border DockPanel.Dock="Top" Background="#1A1A22" CornerRadius="4" Padding="8" Margin="0,0,0,8">
+                                <StackPanel Spacing="8">
+                                    <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                        <Button Content="Open PNG…" Click="OnOpenImportPngClick" />
+                                        <Button Content="Use entire image" Command="{Binding UseEntireImportImageCommand}" />
+                                        <TextBlock Text="{Binding ImportFileName}" VerticalAlignment="Center"
+                                                   Opacity="0.75" TextTrimming="CharacterEllipsis" MaxWidth="280" />
+                                    </WrapPanel>
+                                    <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                        <TextBlock Text="Reduce to" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <ComboBox Width="90" ItemsSource="{Binding ImportSizeChoices}"
+                                                  SelectedItem="{Binding ImportTargetSize}" />
+                                        <TextBlock Text="px" VerticalAlignment="Center" Opacity="0.7" />
+                                        <TextBlock Text="View zoom" VerticalAlignment="Center" Opacity="0.55" />
+                                        <Slider Width="120" Minimum="0.2" Maximum="6" Value="{Binding ImportViewScale}" />
+                                    </WrapPanel>
+                                    <WrapPanel ItemSpacing="8" LineSpacing="4">
+                                        <Button Content="Copy reduced pixels" Command="{Binding CopyImportToClipboardCommand}" />
+                                        <TextBlock Text="{Binding ImportCropSummary}" VerticalAlignment="Center"
+                                                   Opacity="0.7" TextWrapping="Wrap" MaxWidth="420" />
+                                    </WrapPanel>
+                                    <TextBlock Text="Open PNG → Reduce to size → Copy → Paste (Ctrl+V) into a tile. Optional square crop."
+                                               TextWrapping="Wrap" Opacity="0.65" FontSize="12" />
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock Text="Reduce to" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <ComboBox Width="100" ItemsSource="{Binding ImportSizeChoices}"
-                                              SelectedItem="{Binding ImportTargetSize}" />
-                                    <TextBlock Text="×" VerticalAlignment="Center" Opacity="0.7" />
-                                    <TextBlock Text="{Binding ImportTargetSize}" VerticalAlignment="Center" Opacity="0.7" />
-                                    <TextBlock Text="pixels" VerticalAlignment="Center" Opacity="0.7" />
-                                    <TextBlock Text="View zoom" VerticalAlignment="Center" Margin="16,0,0,0" Opacity="0.55" />
-                                    <Slider Width="120" Minimum="0.2" Maximum="6" Value="{Binding ImportViewScale}" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Button Content="Copy reduced pixels" Command="{Binding CopyImportToClipboardCommand}" />
-                                    <TextBlock Text="{Binding ImportCropSummary}" VerticalAlignment="Center" Opacity="0.7" />
-                                </StackPanel>
-                                <TextBlock Text="How it works: Open a PNG (entire image is selected). Choose Reduce to (e.g. 16). Right preview shows the shrunk palette version. Copy reduced pixels, then Paste (Ctrl+V) onto a tile. Optional: drag a square crop, or double-click the image to re-select everything."
-                                           TextWrapping="Wrap" Opacity="0.65" FontSize="12" />
-                            </StackPanel>
+                            </Border>
                             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                                 <controls:ImageCropControl x:Name="ImportCropView"
                                                            Source="{Binding ImportSource}"
@@ -461,11 +576,12 @@
                         </DockPanel>
                     </Border>
 
-                    <Border Grid.Column="1" BorderBrush="#2A2A34" BorderThickness="1,0,0,0" Padding="8">
+                    <Border Grid.Column="1" Background="#16161C" CornerRadius="4" Padding="8">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Top" Text="Reduced preview" FontWeight="SemiBold" Margin="0,0,0,4" />
                             <TextBlock DockPanel.Dock="Top" Text="{Binding ImportReduceLabel}" Opacity="0.7" Margin="0,0,0,4" />
-                            <TextBlock DockPanel.Dock="Top" Text="{Binding ClipboardSummary}" Opacity="0.55" Margin="0,0,0,8" />
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding ClipboardSummary}" Opacity="0.55" Margin="0,0,0,8"
+                                       TextTrimming="CharacterEllipsis" />
                             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                                 <controls:CharGridControl Grid="{Binding ImportPreviewGrid}"
                                                           Palette="{Binding Palette}"
@@ -480,34 +596,48 @@
                 </Grid>
             </TabItem>
 
+            <!-- ═══════════ Prop editor ═══════════ -->
             <TabItem Header="Prop editor">
-                <Grid ColumnDefinitions="240,*,220" Margin="8">
-                    <DockPanel Grid.Column="0" Margin="0,0,8,0">
-                        <TextBlock DockPanel.Dock="Top" Text="Props" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <ListBox ItemsSource="{Binding PropAssets}" SelectedItem="{Binding SelectedPropAsset}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" />
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
+                <Grid Margin="8" ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="220" MinWidth="160" MaxWidth="300" />
+                        <ColumnDefinition Width="*" MinWidth="280" />
+                        <ColumnDefinition Width="220" MinWidth="160" MaxWidth="280" />
+                    </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="1" Background="#121218" Padding="12">
+                    <Border Grid.Column="0" Background="#16161C" CornerRadius="4" Padding="8">
                         <DockPanel>
-                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="0,0,0,8">
-                                <TextBlock Text="Drag the red box to set the solid hitbox"
-                                           VerticalAlignment="Center" Opacity="0.75" />
-                                <Button Content="Flip H" Command="{Binding FlipHorizontalCommand}" />
-                                <Button Content="Flip V" Command="{Binding FlipVerticalCommand}" />
-                                <Button Content="Rot CW" Command="{Binding RotateClockwiseCommand}" />
-                                <Button Content="Rot CCW" Command="{Binding RotateCounterClockwiseCommand}" />
-                                <TextBlock Text="Zoom" VerticalAlignment="Center" Margin="12,0,0,0" Opacity="0.7" />
-                                <Slider Width="120" Minimum="2" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True"
-                                        Value="{Binding PropZoom}" />
-                                <CheckBox Content="Grid" IsChecked="{Binding ShowGrid}" />
-                                <CheckBox Content="Hitbox" IsChecked="{Binding ShowHitbox}" />
-                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Props" FontWeight="SemiBold" Margin="0,0,0,8" />
+                            <ListBox ItemsSource="{Binding PropAssets}" SelectedItem="{Binding SelectedPropAsset}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="#121218" CornerRadius="4" Padding="10" ClipToBounds="True">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Background="#1A1A22" CornerRadius="4" Padding="8" Margin="0,0,0,8">
+                                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                    <TextBlock Text="Drag the red box for the solid hitbox"
+                                               VerticalAlignment="Center" Opacity="0.75"
+                                               TextWrapping="Wrap" MaxWidth="200" />
+                                    <Button Content="Flip H" Command="{Binding FlipHorizontalCommand}" />
+                                    <Button Content="Flip V" Command="{Binding FlipVerticalCommand}" />
+                                    <Button Content="Rot CW" Command="{Binding RotateClockwiseCommand}" />
+                                    <Button Content="Rot CCW" Command="{Binding RotateCounterClockwiseCommand}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="Zoom" VerticalAlignment="Center" Opacity="0.7" />
+                                        <Slider Width="100" Minimum="2" Maximum="24" TickFrequency="1"
+                                                IsSnapToTickEnabled="True" Value="{Binding PropZoom}" />
+                                    </StackPanel>
+                                    <CheckBox Content="Grid" IsChecked="{Binding ShowGrid}" />
+                                    <CheckBox Content="Hitbox" IsChecked="{Binding ShowHitbox}" />
+                                </WrapPanel>
+                            </Border>
                             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
                                 <controls:CharGridControl x:Name="PropView"
                                                           Grid="{Binding PropGrid}"
@@ -522,12 +652,13 @@
                         </DockPanel>
                     </Border>
 
-                    <Border Grid.Column="2" BorderBrush="#2A2A34" BorderThickness="1,0,0,0" Padding="8">
+                    <Border Grid.Column="2" Background="#16161C" CornerRadius="4" Padding="8">
                         <StackPanel Spacing="10">
                             <TextBlock Text="Hitbox" FontWeight="SemiBold" />
-                            <TextBlock Text="Sprite-local AABB used when a map object has solid: true. Drag inside to move; edges to resize; empty area to redraw."
+                            <TextBlock Text="Sprite-local AABB for solid map objects. Drag inside to move; edges to resize."
                                        TextWrapping="Wrap" Opacity="0.6" FontSize="12" />
-                            <TextBlock Text="{Binding SelectedPropAsset.Name, StringFormat=Prop: {0}}" />
+                            <TextBlock Text="{Binding SelectedPropAsset.Name, StringFormat=Prop: {0}}"
+                                       TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{Binding HitboxSummary, StringFormat=Box: {0}}" />
                             <TextBlock Text="Saved as hitbox { x, y, w, h } in the .prop.json"
                                        TextWrapping="Wrap" Opacity="0.55" FontSize="12" />

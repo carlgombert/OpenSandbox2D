@@ -4,9 +4,82 @@
   "Fallback": "interior_wall_n",
   "Masks": {
     "0": "interior_wall_n",
-    "1": "interior_wall_n",
-    "2": "interior_wall_e",
     "3": "interior_wall_sw",
-    "15": "interior_wall_n"
-  }
+    "6": "interior_wall_nw",
+    "9": "interior_wall_se",
+    "12": "interior_wall_ne",
+    "15": "interior_wall_se"
+  },
+  "Rules": [
+    {
+      "N": "nothing",
+      "E": "same",
+      "S": "same",
+      "W": "nothing",
+      "Tile": "interior_wall_nw"
+    },
+    {
+      "N": "nothing",
+      "E": "nothing",
+      "S": "same",
+      "W": "same",
+      "Tile": "interior_wall_ne"
+    },
+    {
+      "N": "same",
+      "E": "same",
+      "S": "nothing",
+      "W": "nothing",
+      "Tile": "interior_wall_sw"
+    },
+    {
+      "N": "same",
+      "E": "nothing",
+      "S": "nothing",
+      "W": "same",
+      "Tile": "interior_wall_se"
+    },
+    {
+      "N": "nothing",
+      "E": "same",
+      "S": "any",
+      "W": "same",
+      "Tile": "interior_wall_n"
+    },
+    {
+      "N": "same",
+      "E": "any",
+      "S": "same",
+      "W": "nothing",
+      "Tile": "interior_wall_w"
+    },
+    {
+      "N": "any",
+      "E": "same",
+      "S": "nothing",
+      "W": "same",
+      "Tile": "interior_wall_s"
+    },
+    {
+      "N": "same",
+      "E": "nothing",
+      "S": "same",
+      "W": "any",
+      "Tile": "interior_wall_e"
+    },
+    {
+      "N": "any",
+      "E": "door",
+      "S": "nothing",
+      "W": "same",
+      "Tile": "interior_wall_s"
+    },
+    {
+      "N": "any",
+      "E": "same",
+      "S": "nothing",
+      "W": "door",
+      "Tile": "interior_wall_s"
+    }
+  ]
 }

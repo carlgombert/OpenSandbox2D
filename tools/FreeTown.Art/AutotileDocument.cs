@@ -265,7 +265,7 @@ public sealed class AutotileDocument
         public List<RuleDto>? Rules { get; set; }
     }
 
-    internal sealed class RuleDto
+    public sealed class RuleDto
     {
         public string N { get; set; } = "any";
         public string E { get; set; } = "any";
