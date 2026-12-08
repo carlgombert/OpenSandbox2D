@@ -16,6 +16,8 @@ public sealed class TileMap : Entities.TileMapLike
     public int SpawnY { get; }
     public IReadOnlyList<Door> Doors { get; }
     public IReadOnlyList<MapProp> Objects { get; }
+    /// <summary>Pixel AABB solids for map props (not tile-stamped).</summary>
+    public IReadOnlyList<WorldSolidBox> SolidBoxes { get; }
     public IReadOnlyList<FacadeDecor> FacadeDecor { get; }
     public MapLightingSettings Lighting { get; }
     public IReadOnlyList<LightDef> Lights { get; }
@@ -37,7 +39,8 @@ public sealed class TileMap : Entities.TileMapLike
         IReadOnlyList<MapProp>? objects = null,
         MapLightingSettings? lighting = null,
         IReadOnlyList<LightDef>? lights = null,
-        IReadOnlyList<FacadeDecor>? facadeDecor = null)
+        IReadOnlyList<FacadeDecor>? facadeDecor = null,
+        IReadOnlyList<WorldSolidBox>? solidBoxes = null)
     {
         if (tiles.Length != width * height)
             throw new ArgumentException("tiles length must equal width * height.");
@@ -54,6 +57,7 @@ public sealed class TileMap : Entities.TileMapLike
         SpawnY = spawnY;
         Doors = doors ?? Array.Empty<Door>();
         Objects = objects ?? Array.Empty<MapProp>();
+        SolidBoxes = solidBoxes ?? Array.Empty<WorldSolidBox>();
         FacadeDecor = facadeDecor ?? Array.Empty<FacadeDecor>();
         Lighting = lighting ?? MapLightingSettings.DefaultForMapId(id);
         Lights = lights ?? Array.Empty<LightDef>();

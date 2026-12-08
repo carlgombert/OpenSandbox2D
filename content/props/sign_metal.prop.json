@@ -1,0 +1,40 @@
+{
+  "id": "sign_metal",
+  "width": 22,
+  "height": 18,
+  "anchorX": 11,
+  "anchorY": 17,
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "r": "rust",
+    "g": "gunmetal",
+    "c": "cream",
+    "d": "golddark",
+    "a": "ash"
+  },
+  "pixels": [
+    "......................",
+    "......................",
+    "..iiiiiiiiiiiiiiiiii..",
+    "..irrrrrrrrrrrrrrrii..",
+    "..ircccccccccccccrii..",
+    "..ircddddcdddcddcrii..",
+    "..ircddddcdddcddcrii..",
+    "..ircccccccccccccrii..",
+    "..ircaaaaaaaacaaarii..",
+    "..ircaaaaaaaacaaarii..",
+    "..ircccccccccccccrii..",
+    "..irrrrrrrrrrrrrrrii..",
+    "..iiiiiiiiiiiiiiiiii..",
+    ".........gg...........",
+    ".........gg...........",
+    ".........gg...........",
+    ".........ii...........",
+    "......................"
+  ]
+}

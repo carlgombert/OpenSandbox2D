@@ -119,14 +119,23 @@ public sealed class GroundFxBake
     private static bool[] BuildSolidPropMask(TileMap map)
     {
         var mask = new bool[map.Width * map.Height];
-        foreach (var obj in map.Objects)
+        foreach (var box in map.SolidBoxes)
         {
-            if (!obj.Solid)
-                continue;
-            var tx = (int)(obj.X / map.TileSize);
-            var ty = (int)((obj.Y - 1) / map.TileSize);
-            if (tx >= 0 && ty >= 0 && tx < map.Width && ty < map.Height)
-                mask[ty * map.Width + tx] = true;
+            var left = (int)MathF.Floor(box.X / map.TileSize);
+            var right = (int)MathF.Floor((box.X + box.W - 0.001f) / map.TileSize);
+            var top = (int)MathF.Floor(box.Y / map.TileSize);
+            var bottom = (int)MathF.Floor((box.Y + box.H - 0.001f) / map.TileSize);
+            for (var ty = top; ty <= bottom; ty++)
+            {
+                if (ty < 0 || ty >= map.Height)
+                    continue;
+                for (var tx = left; tx <= right; tx++)
+                {
+                    if (tx < 0 || tx >= map.Width)
+                        continue;
+                    mask[ty * map.Width + tx] = true;
+                }
+            }
         }
 
         return mask;

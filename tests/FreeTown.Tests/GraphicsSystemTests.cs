@@ -69,7 +69,7 @@ public class GraphicsSystemTests
     }
 
     [Fact]
-    public void MapLoader_LoadsObjects_AndSolidStamp()
+    public void MapLoader_LoadsObjects_AsSolidBoxes()
     {
         var json = """
             {
@@ -89,6 +89,7 @@ public class GraphicsSystemTests
         var map = MapLoader.LoadFromJson(json);
         Assert.Single(map.Objects);
         Assert.Equal("tree_oak", map.Objects[0].PropId);
-        Assert.True(map.IsBlocked(1, 1)); // anchor (24,32) -> tile (1,1)
+        Assert.False(map.IsBlocked(1, 1)); // props no longer stamp tiles
+        Assert.Single(map.SolidBoxes);
     }
 }

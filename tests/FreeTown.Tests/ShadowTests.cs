@@ -172,6 +172,50 @@ public class ShadowTests
     }
 
     [Fact]
+    public void PropShadowDraw_ScaledTopLeft_KeepsFeetPlanted()
+    {
+        PropShadowDraw.ScaledTopLeft(
+            propX: 100f,
+            propY: 200f,
+            anchorX: 10,
+            anchorY: 20,
+            originX: 2,
+            originY: 4,
+            scale: 1.25f,
+            offsetX: 0f,
+            offsetY: 0f,
+            out var wx,
+            out var wy);
+
+        // Feet local in baked tex: (8, 16). After scale, top-left shifts so feet stay.
+        Assert.Equal(100f - 8f * 1.25f, wx);
+        Assert.Equal(200f - 16f * 1.25f, wy);
+    }
+
+    [Fact]
+    public void BuildingShadowRaster_DoesNotStampPropContactRings()
+    {
+        // Prop silhouettes are drawn live; baked rings would double-shadow outdoor props.
+        const int mw = 3;
+        const int mh = 3;
+        const int ts = 8;
+        var alpha = BuildingShadowRaster.Raster(
+            mw,
+            mh,
+            ts,
+            (_, _) => 1,
+            (_, _) => false,
+            (_, _) => false,
+            sunDirX: 1f,
+            sunDirY: 0f,
+            lengthScale: 1f,
+            wallHeightPx: 4,
+            castSun: false);
+
+        Assert.All(alpha, a => Assert.Equal(0, a));
+    }
+
+    [Fact]
     public void SilhouetteShadow_ShortOpaqueRect_ProducesNonEmptyMask()
     {
         // Bench-sized 8x4 opaque block; feet at bottom center.

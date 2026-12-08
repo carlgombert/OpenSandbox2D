@@ -63,7 +63,7 @@ Map placement:
 "objects": [{ "prop": "tree_oak", "x": 56, "y": 80, "solid": true }]
 ```
 
-`x,y` = world pixels at the **anchor** (feet). `solid` stamps collision on the anchor tile.
+`x,y` = world pixels at the **anchor** (feet). `solid` stamps collision on tiles overlapping the sprite’s ground band (feet row × width).
 
 ## Character sheets
 

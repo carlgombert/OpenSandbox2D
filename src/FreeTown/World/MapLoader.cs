@@ -13,16 +13,21 @@ public static class MapLoader
         AllowTrailingCommas = true
     };
 
-    public static TileMap LoadFromFile(string path)
+    public static TileMap LoadFromFile(
+        string path,
+        IReadOnlyDictionary<string, PropDef>? props = null)
     {
         if (!File.Exists(path))
             throw new FileNotFoundException($"Map not found: {path}", path);
 
         var json = File.ReadAllText(path);
-        return LoadFromJson(json, path);
+        return LoadFromJson(json, path, props);
     }
 
-    public static TileMap LoadFromJson(string json, string? sourceName = null)
+    public static TileMap LoadFromJson(
+        string json,
+        string? sourceName = null,
+        IReadOnlyDictionary<string, PropDef>? props = null)
     {
         MapDto? dto;
         try
@@ -94,20 +99,31 @@ public static class MapLoader
         }
 
         var objects = new List<MapProp>();
+        var solidBoxes = new List<WorldSolidBox>();
         if (dto.Objects is not null)
         {
             foreach (var o in dto.Objects)
             {
                 if (string.IsNullOrWhiteSpace(o.Prop))
                     throw new InvalidDataException($"Map {dto.Id}: object prop id is required.");
-                objects.Add(new MapProp(o.Prop.Trim(), o.X, o.Y, o.Solid));
+                var propId = o.Prop.Trim();
+                objects.Add(new MapProp(propId, o.X, o.Y, o.Solid));
 
-                if (o.Solid)
+                if (!o.Solid)
+                    continue;
+
+                if (props is not null && props.TryGetValue(propId, out var def))
                 {
-                    var tx = (int)(o.X / dto.TileSize);
-                    var ty = (int)((o.Y - 1) / dto.TileSize);
-                    if (tx >= 0 && ty >= 0 && tx < dto.Width && ty < dto.Height)
-                        collision[ty * dto.Width + tx] = true;
+                    var hb = def.EffectiveHitbox;
+                    hb.ToWorld(o.X, o.Y, def.AnchorX, def.AnchorY, out var bx, out var by);
+                    solidBoxes.Add(new WorldSolidBox(bx, by, hb.W, hb.H));
+                }
+                else
+                {
+                    // Unknown prop art: small default at feet.
+                    var fallback = PropHitbox.DefaultFor(16, 16, 8, 16);
+                    fallback.ToWorld(o.X, o.Y, 8, 16, out var bx, out var by);
+                    solidBoxes.Add(new WorldSolidBox(bx, by, fallback.W, fallback.H));
                 }
             }
         }
@@ -129,7 +145,8 @@ public static class MapLoader
             objects,
             lighting,
             lights,
-            facadeDecor);
+            facadeDecor,
+            solidBoxes);
     }
 
     private static List<FacadeDecor> ParseFacadeDecor(

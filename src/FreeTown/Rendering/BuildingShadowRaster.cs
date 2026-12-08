@@ -17,8 +17,7 @@ public static class BuildingShadowRaster
         float sunDirY,
         float lengthScale,
         int wallHeightPx,
-        bool castSun = true,
-        IEnumerable<(float x, float y, bool solid)>? solidProps = null)
+        bool castSun = true)
     {
         var pw = mapWidth * tileSize;
         var ph = mapHeight * tileSize;
@@ -68,18 +67,9 @@ public static class BuildingShadowRaster
         }
 
         // Contact band: 1–2 px on ground south of structure/wall faces.
+        // Prop shadows are drawn in WorldScene (silhouette / blob) — do not stamp
+        // circular contact rings here or outdoor props get a double shadow.
         StampSouthContact(alpha, pw, ph, mapWidth, mapHeight, tileSize, tileAt, isStructure, isWall);
-
-        // Solid prop contact rings.
-        if (solidProps is not null)
-        {
-            foreach (var (x, y, solid) in solidProps)
-            {
-                if (!solid)
-                    continue;
-                StampRing(alpha, pw, ph, (int)MathF.Round(x), (int)MathF.Round(y), radius: 4);
-            }
-        }
 
         return alpha;
     }
@@ -218,26 +208,4 @@ public static class BuildingShadowRaster
         }
     }
 
-    public static void StampRing(byte[] alpha, int pw, int ph, int cx, int cy, int radius)
-    {
-        var r2 = radius * radius;
-        var inner = Math.Max(1, radius - 2);
-        var inner2 = inner * inner;
-        for (var y = -radius; y <= radius; y++)
-        {
-            for (var x = -radius; x <= radius; x++)
-            {
-                var d2 = x * x + y * y;
-                if (d2 > r2 || d2 < inner2)
-                    continue;
-                var px = cx + x;
-                var py = cy + y;
-                if (px < 0 || py < 0 || px >= pw || py >= ph)
-                    continue;
-                var i = py * pw + px;
-                if (alpha[i] < 180)
-                    alpha[i] = 180;
-            }
-        }
-    }
 }

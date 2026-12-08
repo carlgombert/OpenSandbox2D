@@ -1,6 +1,6 @@
 namespace FreeTown.World;
 
-/// <summary>Axis-aligned movement against tile collision. Pure logic, no MonoGame types.</summary>
+/// <summary>Axis-aligned movement against tile collision + prop solid boxes. Pure logic, no MonoGame types.</summary>
 public static class Collision
 {
     public static void Move(
@@ -35,6 +35,12 @@ public static class Collision
                 return true;
         }
 
+        foreach (var box in map.SolidBoxes)
+        {
+            if (box.Intersects(x, y, width, height))
+                return true;
+        }
+
         return false;
     }
 
@@ -46,18 +52,33 @@ public static class Collision
         float height,
         bool movingRight)
     {
-        var solidTx = movingRight ? int.MaxValue : int.MinValue;
+        var resolved = x;
+        var found = false;
+
         foreach (var (tx, ty) in CoveredTiles(map, x, y, width, height))
         {
             if (!map.IsBlocked(tx, ty))
                 continue;
-            solidTx = movingRight ? Math.Min(solidTx, tx) : Math.Max(solidTx, tx);
+            found = true;
+            if (movingRight)
+                resolved = Math.Min(resolved, tx * map.TileSize - width);
+            else
+                resolved = Math.Max(resolved, (tx + 1) * map.TileSize);
         }
 
-        if (movingRight)
-            x = solidTx * map.TileSize - width;
-        else
-            x = (solidTx + 1) * map.TileSize;
+        foreach (var box in map.SolidBoxes)
+        {
+            if (!box.Intersects(x, y, width, height))
+                continue;
+            found = true;
+            if (movingRight)
+                resolved = Math.Min(resolved, box.X - width);
+            else
+                resolved = Math.Max(resolved, box.Right);
+        }
+
+        if (found)
+            x = resolved;
     }
 
     private static void ResolveVertical(
@@ -68,18 +89,33 @@ public static class Collision
         float height,
         bool movingDown)
     {
-        var solidTy = movingDown ? int.MaxValue : int.MinValue;
+        var resolved = y;
+        var found = false;
+
         foreach (var (tx, ty) in CoveredTiles(map, x, y, width, height))
         {
             if (!map.IsBlocked(tx, ty))
                 continue;
-            solidTy = movingDown ? Math.Min(solidTy, ty) : Math.Max(solidTy, ty);
+            found = true;
+            if (movingDown)
+                resolved = Math.Min(resolved, ty * map.TileSize - height);
+            else
+                resolved = Math.Max(resolved, (ty + 1) * map.TileSize);
         }
 
-        if (movingDown)
-            y = solidTy * map.TileSize - height;
-        else
-            y = (solidTy + 1) * map.TileSize;
+        foreach (var box in map.SolidBoxes)
+        {
+            if (!box.Intersects(x, y, width, height))
+                continue;
+            found = true;
+            if (movingDown)
+                resolved = Math.Min(resolved, box.Y - height);
+            else
+                resolved = Math.Max(resolved, box.Bottom);
+        }
+
+        if (found)
+            y = resolved;
     }
 
     private static IEnumerable<(int tx, int ty)> CoveredTiles(

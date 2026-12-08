@@ -14,6 +14,11 @@ public sealed class MapDocument
     public int SpawnX { get; set; }
     public int SpawnY { get; set; }
     public List<MapDoor> Doors { get; set; } = new();
+    public List<MapObjectPlacement> Objects { get; set; } = new();
+    /// <summary>Opaque round-trip so Save does not strip authored map extras.</summary>
+    public JsonElement? FacadeDecor { get; set; }
+    public JsonElement? Lighting { get; set; }
+    public JsonElement? Lights { get; set; }
     public string? SourcePath { get; set; }
 
     public int GetTile(int x, int y) => Tiles[y * Width + x];
@@ -34,6 +39,44 @@ public sealed class MapDocument
         Collision[y * Width + x] = solid ? 1 : 0;
     }
 
+    public void AddObject(string propId, float x, float y, bool solid)
+    {
+        if (string.IsNullOrWhiteSpace(propId))
+            return;
+        Objects.Add(new MapObjectPlacement(propId.Trim(), x, y, solid));
+    }
+
+    /// <summary>Removes the topmost prop whose sprite bounds contain (wx, wy). Returns true if removed.</summary>
+    public bool TryEraseObjectAt(float wx, float wy, Func<string, PropPreviewDef?> lookup)
+    {
+        for (var i = Objects.Count - 1; i >= 0; i--)
+        {
+            var o = Objects[i];
+            var def = lookup(o.PropId);
+            if (def is null)
+            {
+                // Unknown prop: hit by feet proximity.
+                if (MathF.Abs(o.X - wx) <= TileSize && MathF.Abs(o.Y - wy) <= TileSize)
+                {
+                    Objects.RemoveAt(i);
+                    return true;
+                }
+
+                continue;
+            }
+
+            var left = o.X - def.AnchorX;
+            var top = o.Y - def.AnchorY;
+            if (wx >= left && wx < left + def.Width && wy >= top && wy < top + def.Height)
+            {
+                Objects.RemoveAt(i);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static MapDocument Load(string path)
     {
         var dto = JsonSerializer.Deserialize<Dto>(File.ReadAllText(path), new JsonSerializerOptions
@@ -44,6 +87,17 @@ public sealed class MapDocument
         var expected = dto.Width * dto.Height;
         if (dto.Tiles is null || dto.Collision is null || dto.Tiles.Length != expected)
             throw new InvalidDataException("map tiles/collision invalid");
+
+        var objects = new List<MapObjectPlacement>();
+        if (dto.Objects is not null)
+        {
+            foreach (var o in dto.Objects)
+            {
+                if (string.IsNullOrWhiteSpace(o.Prop))
+                    continue;
+                objects.Add(new MapObjectPlacement(o.Prop.Trim(), o.X, o.Y, o.Solid));
+            }
+        }
 
         return new MapDocument
         {
@@ -57,6 +111,10 @@ public sealed class MapDocument
             SpawnY = dto.Spawn?.Y ?? 1,
             Doors = dto.Doors?.Select(d => new MapDoor(d.X, d.Y, d.Target, d.SpawnX, d.SpawnY)).ToList()
                     ?? new List<MapDoor>(),
+            Objects = objects,
+            FacadeDecor = KeepArrayOrObject(dto.FacadeDecor),
+            Lighting = KeepArrayOrObject(dto.Lighting),
+            Lights = KeepArrayOrObject(dto.Lights),
             SourcePath = path
         };
     }
@@ -79,13 +137,31 @@ public sealed class MapDocument
                 Target = d.Target,
                 SpawnX = d.SpawnX,
                 SpawnY = d.SpawnY
-            }).ToList()
+            }).ToList(),
+            Objects = Objects.Select(o => new ObjectDto
+            {
+                Prop = o.PropId,
+                X = o.X,
+                Y = o.Y,
+                Solid = o.Solid
+            }).ToList(),
+            FacadeDecor = FacadeDecor ?? default,
+            Lighting = Lighting ?? default,
+            Lights = Lights ?? default
         };
         File.WriteAllText(path, JsonSerializer.Serialize(dto, new JsonSerializerOptions
         {
-            WriteIndented = false
+            WriteIndented = false,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
         }) + Environment.NewLine);
         SourcePath = path;
+    }
+
+    private static JsonElement? KeepArrayOrObject(JsonElement el)
+    {
+        if (el.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
+            return null;
+        return el;
     }
 
     private sealed class Dto
@@ -98,6 +174,16 @@ public sealed class MapDocument
         public int[]? Collision { get; set; }
         public SpawnDto? Spawn { get; set; }
         public List<DoorDto>? Doors { get; set; }
+        public List<ObjectDto>? Objects { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public JsonElement FacadeDecor { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public JsonElement Lighting { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public JsonElement Lights { get; set; }
     }
 
     private sealed class SpawnDto
@@ -114,9 +200,19 @@ public sealed class MapDocument
         public int SpawnX { get; set; }
         public int SpawnY { get; set; }
     }
+
+    private sealed class ObjectDto
+    {
+        public string Prop { get; set; } = "";
+        [JsonPropertyName("x")] public float X { get; set; }
+        [JsonPropertyName("y")] public float Y { get; set; }
+        public bool Solid { get; set; }
+    }
 }
 
 public sealed record MapDoor(int X, int Y, string Target, int SpawnX, int SpawnY);
+
+public sealed record MapObjectPlacement(string PropId, float X, float Y, bool Solid);
 
 public sealed class TileKindInfo
 {

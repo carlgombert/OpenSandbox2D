@@ -1,0 +1,36 @@
+{
+  "id": "ac_window",
+  "width": 16,
+  "height": 14,
+  "anchorX": 8,
+  "anchorY": 13,
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.85
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "g": "gunmetal",
+    "a": "ash",
+    "s": "slate",
+    "c": "concrete",
+    "r": "rust"
+  },
+  "pixels": [
+    "................",
+    "..iiiiiiiiiiii..",
+    "..igaaaaaaaaagi.",
+    ".igaccccccccagi.",
+    ".igacssssssscagi",
+    ".igacssssssscagi",
+    ".igacssssssscagi",
+    ".igaccccccccagi.",
+    ".igaaaaaaaaaagi.",
+    "..igrrrrrrrrgi..",
+    "..iiiiiiiiiiii..",
+    "....i......i....",
+    "....i......i....",
+    "................"
+  ]
+}

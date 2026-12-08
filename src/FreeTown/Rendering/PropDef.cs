@@ -19,6 +19,8 @@ public sealed class PropDef
     public bool Emissive { get; }
     public float EmissiveHourStart { get; }
     public float EmissiveHourEnd { get; }
+    /// <summary>Authored solid box in sprite pixels; null means use <see cref="EffectiveHitbox"/> default.</summary>
+    public PropHitbox? Hitbox { get; }
 
     public PropDef(
         string id,
@@ -31,7 +33,8 @@ public sealed class PropDef
         IReadOnlyList<PropLightDef>? lights = null,
         bool emissive = false,
         float emissiveHourStart = 0f,
-        float emissiveHourEnd = 24f)
+        float emissiveHourEnd = 24f,
+        PropHitbox? hitbox = null)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Prop id required.", nameof(id));
@@ -51,7 +54,11 @@ public sealed class PropDef
         Emissive = emissive;
         EmissiveHourStart = emissiveHourStart;
         EmissiveHourEnd = emissiveHourEnd;
+        Hitbox = hitbox;
     }
+
+    public PropHitbox EffectiveHitbox =>
+        Hitbox ?? PropHitbox.DefaultFor(Width, Height, AnchorX, AnchorY);
 
     public bool IsEmissiveAt(float hour) =>
         Emissive && IsInHourWindow(hour, EmissiveHourStart, EmissiveHourEnd);
@@ -95,6 +102,14 @@ public sealed class PropDef
             e1 = dto.EmissiveHours[1];
         }
 
+        PropHitbox? hitbox = null;
+        if (dto.Hitbox is not null)
+        {
+            if (dto.Hitbox.W <= 0 || dto.Hitbox.H <= 0)
+                throw new InvalidDataException($"{label}: hitbox w/h must be > 0.");
+            hitbox = new PropHitbox(dto.Hitbox.X, dto.Hitbox.Y, dto.Hitbox.W, dto.Hitbox.H);
+        }
+
         return new PropDef(
             sprite.Id,
             sprite.Width,
@@ -106,7 +121,8 @@ public sealed class PropDef
             lights,
             emissive,
             e0,
-            e1);
+            e1,
+            hitbox);
     }
 
     private static PropShadowSettings ParseShadow(ShadowDto? dto, string id, int height)
@@ -191,6 +207,15 @@ public sealed class PropDef
         public List<PropLightDto>? Lights { get; set; }
         public bool? Emissive { get; set; }
         public float[]? EmissiveHours { get; set; }
+        public HitboxDto? Hitbox { get; set; }
+    }
+
+    private sealed class HitboxDto
+    {
+        public int X { get; set; }
+        public int Y { get; set; }
+        public int W { get; set; }
+        public int H { get; set; }
     }
 
     private sealed class ShadowDto

@@ -3523,50 +3523,44 @@
     },
     {
       "prop": "bush_a",
-      "x": 24.0,
+      "x": 24,
       "y": 63,
       "solid": false
     },
     {
       "prop": "bush_b",
-      "x": 216.0,
+      "x": 216,
       "y": 63,
       "solid": false
     },
     {
       "prop": "bush_a",
-      "x": 296.0,
+      "x": 296,
       "y": 63,
       "solid": false
     },
     {
       "prop": "bush_b",
-      "x": 408.0,
+      "x": 408,
       "y": 63,
       "solid": false
     },
     {
       "prop": "bush_a",
-      "x": 488.0,
+      "x": 488,
       "y": 63,
       "solid": false
     },
     {
       "prop": "bush_b",
-      "x": 744.0,
+      "x": 744,
       "y": 63,
       "solid": false
     },
     {
       "prop": "monument",
-      "x": 384.0,
+      "x": 384,
       "y": 288,
-      "solid": true
-    },
-    {
-      "prop": "sign_municipal",
-      "x": 304,
-      "y": 200,
       "solid": true
     },
     {
@@ -3655,74 +3649,158 @@
     },
     {
       "prop": "lamp_post",
-      "x": 200.0,
-      "y": 224.0,
+      "x": 200,
+      "y": 224,
       "solid": true
     },
     {
       "prop": "lamp_post",
-      "x": 568.0,
-      "y": 224.0,
+      "x": 568,
+      "y": 224,
       "solid": true
     },
     {
       "prop": "lamp_post",
-      "x": 200.0,
-      "y": 352.0,
+      "x": 200,
+      "y": 352,
       "solid": true
     },
     {
       "prop": "lamp_post",
-      "x": 568.0,
-      "y": 352.0,
+      "x": 568,
+      "y": 352,
       "solid": true
     },
     {
       "prop": "weed_clump",
-      "x": 192.0,
-      "y": 240.0,
+      "x": 192,
+      "y": 240,
       "solid": false
     },
     {
       "prop": "weed_clump",
-      "x": 576.0,
-      "y": 240.0,
+      "x": 576,
+      "y": 240,
       "solid": false
     },
     {
       "prop": "weed_clump",
-      "x": 192.0,
-      "y": 336.0,
+      "x": 192,
+      "y": 336,
       "solid": false
     },
     {
       "prop": "weed_clump",
-      "x": 576.0,
-      "y": 336.0,
+      "x": 576,
+      "y": 336,
       "solid": false
     },
     {
       "prop": "fence_section",
+      "x": 176,
+      "y": 408,
+      "solid": true
+    },
+    {
+      "prop": "fence_section",
+      "x": 192,
+      "y": 408,
+      "solid": true
+    },
+    {
+      "prop": "fence_section",
+      "x": 576,
+      "y": 408,
+      "solid": true
+    },
+    {
+      "prop": "fence_section",
+      "x": 592,
+      "y": 408,
+      "solid": true
+    },
+    {
+      "prop": "sign_municipal",
+      "x": 358,
+      "y": 149,
+      "solid": true
+    },
+    {
+      "prop": "ac_window",
+      "x": 96.0,
+      "y": 164.0,
+      "solid": true
+    },
+    {
+      "prop": "ac_window",
+      "x": 144.0,
+      "y": 164.0,
+      "solid": true
+    },
+    {
+      "prop": "sign_metal",
+      "x": 72.0,
+      "y": 166.0,
+      "solid": true
+    },
+    {
+      "prop": "vent_pipe",
+      "x": 168.0,
+      "y": 166.0,
+      "solid": true
+    },
+    {
+      "prop": "ac_window",
+      "x": 608.0,
+      "y": 164.0,
+      "solid": true
+    },
+    {
+      "prop": "ac_window",
+      "x": 656.0,
+      "y": 164.0,
+      "solid": true
+    },
+    {
+      "prop": "sign_metal",
+      "x": 688.0,
+      "y": 166.0,
+      "solid": true
+    },
+    {
+      "prop": "vent_pipe",
+      "x": 584.0,
+      "y": 166.0,
+      "solid": true
+    },
+    {
+      "prop": "ac_window",
+      "x": 96.0,
+      "y": 532.0,
+      "solid": true
+    },
+    {
+      "prop": "sign_metal",
+      "x": 128.0,
+      "y": 534.0,
+      "solid": true
+    },
+    {
+      "prop": "vent_pipe",
       "x": 176.0,
-      "y": 408.0,
+      "y": 534.0,
       "solid": true
     },
     {
-      "prop": "fence_section",
-      "x": 192.0,
-      "y": 408.0,
+      "prop": "ac_window",
+      "x": 608.0,
+      "y": 532.0,
       "solid": true
     },
     {
-      "prop": "fence_section",
-      "x": 576.0,
-      "y": 408.0,
-      "solid": true
-    },
-    {
-      "prop": "fence_section",
-      "x": 592.0,
-      "y": 408.0,
+      "prop": "sign_metal",
+      "x": 640.0,
+      "y": 534.0,
       "solid": true
     }
   ],
