@@ -2,6 +2,7 @@
 using FreeTown.Debug;
 using FreeTown.Rendering;
 using FreeTown.Scenes;
+using FreeTown.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -18,6 +19,7 @@ public class Game1 : Game
     private RenderTarget2D _sceneTarget = null!;
 
     private readonly SceneManager _scenes = new();
+    private readonly EventBus _events = new();
     private readonly Input _input = new();
     private readonly TimeScale _timeScale = new();
 
@@ -28,6 +30,7 @@ public class Game1 : Game
     private ScreenshotService _screenshots = null!;
     private GameLog _log = null!;
     private string _repoRoot = "";
+    private string _mapsDir = "";
 
     public Game1()
     {
@@ -58,6 +61,7 @@ public class Game1 : Game
             DepthFormat.None);
 
         _repoRoot = FindRepoRoot();
+        _mapsDir = Path.Combine(_repoRoot, "content", "maps");
         var logPath = Path.Combine(_repoRoot, "logs", "game.log");
         var shotDir = Path.Combine(_repoRoot, "screenshots");
         _log = new GameLog(logPath);
@@ -69,8 +73,8 @@ public class Game1 : Game
         _console = new DebugConsole(_font, _sprites.WhitePixel, _log, _timeScale);
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
-        var mapPath = Path.Combine(_repoRoot, "content", "maps", "town_center.json");
-        _scenes.ChangeScene(new TitleScene(_sprites, _font, _scenes, mapPath, msg => _log.Info(msg)));
+        _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
+        _scenes.ChangeScene(new TitleScene(_sprites, _font, _events));
         _log.Info("Scene -> Title");
     }
 
@@ -139,9 +143,31 @@ public class Game1 : Game
 
     protected override void UnloadContent()
     {
+        _events.Unsubscribe<MapChangeRequest>(OnMapChangeRequest);
         Window.TextInput -= OnTextInput;
         _sceneTarget.Dispose();
         base.UnloadContent();
+    }
+
+    private void OnMapChangeRequest(MapChangeRequest request)
+    {
+        var path = Path.Combine(_mapsDir, $"{request.MapId}.json");
+        try
+        {
+            var map = MapLoader.LoadFromFile(path);
+            _scenes.ChangeScene(new WorldScene(
+                _sprites,
+                _font,
+                map,
+                _events,
+                request.SpawnX,
+                request.SpawnY));
+            _log.Info($"Scene -> World ({map.Id}) spawn {request.SpawnX},{request.SpawnY}");
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"Map change failed ({request.MapId}): {ex.Message}");
+        }
     }
 
     private void OnTextInput(object? sender, TextInputEventArgs e) =>

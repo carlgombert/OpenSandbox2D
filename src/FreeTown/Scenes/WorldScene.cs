@@ -12,20 +12,32 @@ public sealed class WorldScene : IScene
     private readonly SpriteFactory _sprites;
     private readonly PixelFont _font;
     private readonly TileMap _map;
+    private readonly EventBus _events;
     private readonly Player _player;
     private readonly Camera _camera = new();
+    private bool _onDoor;
 
-    public string Name => "World";
+    public string Name => $"World:{_map.Id}";
     public Player Player => _player;
     public Point PlayerTile => new(_player.TileX(_map.TileSize), _player.TileY(_map.TileSize));
 
-    public WorldScene(SpriteFactory sprites, PixelFont font, TileMap map)
+    public WorldScene(
+        SpriteFactory sprites,
+        PixelFont font,
+        TileMap map,
+        EventBus events,
+        int? spawnTileX = null,
+        int? spawnTileY = null)
     {
         _sprites = sprites;
         _font = font;
         _map = map;
-        var px = map.SpawnX * map.TileSize + (map.TileSize - Player.BodyWidth) / 2f;
-        var py = map.SpawnY * map.TileSize + (map.TileSize - Player.BodyHeight) / 2f;
+        _events = events;
+
+        var sx = spawnTileX ?? map.SpawnX;
+        var sy = spawnTileY ?? map.SpawnY;
+        var px = sx * map.TileSize + (map.TileSize - Player.BodyWidth) / 2f;
+        var py = sy * map.TileSize + (map.TileSize - Player.BodyHeight) / 2f;
         _player = new Player(0, px, py);
     }
 
@@ -44,6 +56,11 @@ public sealed class WorldScene : IScene
             Game1.VirtualHeight,
             _map.PixelWidth,
             _map.PixelHeight);
+
+        var tile = PlayerTile;
+        _onDoor = _map.TryGetDoor(tile.X, tile.Y, out var door);
+        if (_onDoor && input.LocalPlayer.Confirm)
+            _events.Publish(new MapChangeRequest(door.Target, door.SpawnX, door.SpawnY));
     }
 
     public void Draw(SpriteBatch spriteBatch)
@@ -61,11 +78,13 @@ public sealed class WorldScene : IScene
             {
                 var id = _map.TileAt(tx, ty);
                 var color = TileColors.ForId(id);
+                if (_map.TryGetDoor(tx, ty, out _))
+                    color = Palette.Teal;
+
                 var dx = (int)(tx * ts - _camera.X);
                 var dy = (int)(ty * ts - _camera.Y);
                 spriteBatch.Draw(pixel, new Rectangle(dx, dy, ts, ts), color);
 
-                // Light grid lines on path tiles for readability
                 if (id == 2)
                     spriteBatch.Draw(pixel, new Rectangle(dx, dy, ts, 1), Palette.Slate);
             }
@@ -78,6 +97,15 @@ public sealed class WorldScene : IScene
             new Rectangle(px, py, (int)Player.BodyWidth, (int)Player.BodyHeight),
             Palette.Gold);
 
-        _font.Draw(spriteBatch, "WASD MOVE", 4, Game1.VirtualHeight - 12, Palette.Paper, 1);
+        if (_onDoor)
+        {
+            const string prompt = "ENTER";
+            var textX = (Game1.VirtualWidth - _font.MeasureWidth(prompt)) / 2;
+            _font.Draw(spriteBatch, prompt, textX, 8, Palette.Gold, 1);
+        }
+        else
+        {
+            _font.Draw(spriteBatch, "WASD MOVE", 4, Game1.VirtualHeight - 12, Palette.Paper, 1);
+        }
     }
 }

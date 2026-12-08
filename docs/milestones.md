@@ -1,6 +1,6 @@
 # Free Town milestones
 
-**Current: 1 — Walk** (slice A ready for playtest — walk/collision/camera; doors next)
+**Current: 2 — Talk** (m1 complete; Talk in progress)
 
 Do not begin the next milestone until the current one’s exit criteria pass and the work is committed.
 

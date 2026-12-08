@@ -1,6 +1,5 @@
 using FreeTown.Core;
 using FreeTown.Rendering;
-using FreeTown.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -10,25 +9,16 @@ public sealed class TitleScene : IScene
 {
     private readonly SpriteFactory _sprites;
     private readonly PixelFont _font;
-    private readonly SceneManager _scenes;
-    private readonly string _mapPath;
-    private readonly Action<string> _log;
+    private readonly EventBus _events;
     private float _pulse;
 
     public string Name => "Title";
 
-    public TitleScene(
-        SpriteFactory sprites,
-        PixelFont font,
-        SceneManager scenes,
-        string mapPath,
-        Action<string> log)
+    public TitleScene(SpriteFactory sprites, PixelFont font, EventBus events)
     {
         _sprites = sprites;
         _font = font;
-        _scenes = scenes;
-        _mapPath = mapPath;
-        _log = log;
+        _events = events;
     }
 
     public void Enter() { }
@@ -41,9 +31,8 @@ public sealed class TitleScene : IScene
         if (!input.LocalPlayer.Confirm)
             return;
 
-        var map = MapLoader.LoadFromFile(_mapPath);
-        _scenes.ChangeScene(new WorldScene(_sprites, _font, map));
-        _log($"Scene -> World ({map.Id})");
+        // Default town spawn; map file still defines the authoritative spawn if we pass matching coords.
+        _events.Publish(new MapChangeRequest("town_center", 19, 15));
     }
 
     public void Draw(SpriteBatch spriteBatch)

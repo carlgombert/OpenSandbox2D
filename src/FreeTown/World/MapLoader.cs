@@ -62,6 +62,24 @@ public static class MapLoader
         for (var i = 0; i < expected; i++)
             collision[i] = dto.Collision[i] != 0;
 
+        var doors = new List<Door>();
+        if (dto.Doors is not null)
+        {
+            foreach (var d in dto.Doors)
+            {
+                if (string.IsNullOrWhiteSpace(d.Target))
+                    throw new InvalidDataException($"Map {dto.Id}: door target is required.");
+                if (d.X < 0 || d.Y < 0 || d.X >= dto.Width || d.Y >= dto.Height)
+                    throw new InvalidDataException(
+                        $"Map {dto.Id}: door at ({d.X},{d.Y}) out of bounds.");
+                if (collision[d.Y * dto.Width + d.X])
+                    throw new InvalidDataException(
+                        $"Map {dto.Id}: door at ({d.X},{d.Y}) sits on a solid tile.");
+
+                doors.Add(new Door(d.X, d.Y, d.Target, d.SpawnX, d.SpawnY));
+            }
+        }
+
         return new TileMap(
             dto.Id,
             dto.Width,
@@ -70,7 +88,8 @@ public static class MapLoader
             dto.Tiles,
             collision,
             spawnX,
-            spawnY);
+            spawnY,
+            doors);
     }
 
     private sealed class MapDto
@@ -82,6 +101,7 @@ public static class MapLoader
         public int[]? Tiles { get; set; }
         public int[]? Collision { get; set; }
         public SpawnDto? Spawn { get; set; }
+        public List<DoorDto>? Doors { get; set; }
     }
 
     private sealed class SpawnDto
@@ -91,5 +111,22 @@ public static class MapLoader
 
         [JsonPropertyName("y")]
         public int Y { get; set; }
+    }
+
+    private sealed class DoorDto
+    {
+        [JsonPropertyName("x")]
+        public int X { get; set; }
+
+        [JsonPropertyName("y")]
+        public int Y { get; set; }
+
+        public string Target { get; set; } = "";
+
+        [JsonPropertyName("spawnX")]
+        public int SpawnX { get; set; }
+
+        [JsonPropertyName("spawnY")]
+        public int SpawnY { get; set; }
     }
 }

@@ -2,6 +2,8 @@ namespace FreeTown.World;
 
 public sealed class TileMap
 {
+    private readonly Dictionary<(int x, int y), Door> _doorsByTile;
+
     public string Id { get; }
     public int Width { get; }
     public int Height { get; }
@@ -10,6 +12,7 @@ public sealed class TileMap
     public bool[] Collision { get; }
     public int SpawnX { get; }
     public int SpawnY { get; }
+    public IReadOnlyList<Door> Doors { get; }
 
     public int PixelWidth => Width * TileSize;
     public int PixelHeight => Height * TileSize;
@@ -22,7 +25,8 @@ public sealed class TileMap
         int[] tiles,
         bool[] collision,
         int spawnX,
-        int spawnY)
+        int spawnY,
+        IReadOnlyList<Door>? doors = null)
     {
         if (tiles.Length != width * height)
             throw new ArgumentException("tiles length must equal width * height.");
@@ -37,6 +41,10 @@ public sealed class TileMap
         Collision = collision;
         SpawnX = spawnX;
         SpawnY = spawnY;
+        Doors = doors ?? Array.Empty<Door>();
+        _doorsByTile = new Dictionary<(int x, int y), Door>(Doors.Count);
+        foreach (var door in Doors)
+            _doorsByTile[(door.X, door.Y)] = door;
     }
 
     public bool InBounds(int tx, int ty) =>
@@ -51,4 +59,7 @@ public sealed class TileMap
             return true;
         return Collision[ty * Width + tx];
     }
+
+    public bool TryGetDoor(int tx, int ty, out Door door) =>
+        _doorsByTile.TryGetValue((tx, ty), out door);
 }

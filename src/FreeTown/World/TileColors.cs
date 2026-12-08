@@ -13,6 +13,7 @@ public static class TileColors
         4 => Palette.Brick,    // building
         5 => Palette.River,    // water
         6 => Palette.Ink,      // wall trim
+        7 => Palette.Teal,     // door
         _ => Palette.Night
     };
 }
