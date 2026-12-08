@@ -260,7 +260,7 @@ public class Game1 : Game
         var path = Path.Combine(_mapsDir, $"{mapId}.json");
         try
         {
-            var map = MapLoader.LoadFromFile(path);
+            var map = MapLoader.LoadFromFile(path, _props.Defs);
             world = CreateWorldScene(map);
             _scenes.ChangeScene(world);
             _scenes.ApplyPending();
@@ -683,7 +683,7 @@ public class Game1 : Game
         var path = Path.Combine(_mapsDir, $"{request.MapId}.json");
         try
         {
-            var map = MapLoader.LoadFromFile(path);
+            var map = MapLoader.LoadFromFile(path, _props.Defs);
             _scenes.ChangeScene(CreateWorldScene(map, request.SpawnX, request.SpawnY));
             _log.Info($"Scene -> World ({map.Id}) spawn {request.SpawnX},{request.SpawnY} npcs={_npcs.Count}");
         }
@@ -783,7 +783,8 @@ public class Game1 : Game
             hit: false,
             inventoryToggle: false,
             inventoryScroll: 0,
-            rouletteToggle: false);
+            rouletteToggle: false,
+            slotsToggle: false);
 
     private void OnStartDialogue(StartDialogueRequest request)
     {

@@ -264,6 +264,14 @@ public sealed class GameHud
                 y += bodySize + 8;
                 _font.Draw(spriteBatch, state.RouletteStatus ?? "", new Vector2(x, y), Palette.Fog, smallSize);
                 break;
+
+            case HudMode.Slots:
+                _font.Draw(spriteBatch, $"Слоты / Slots   $ {state.Wallet}", new Vector2(x, y), Palette.Gold, titleSize);
+                y += titleSize + 8;
+                _font.Draw(spriteBatch, state.SlotsReelsLine ?? "", new Vector2(x, y), Palette.Pink, bodySize);
+                y += bodySize + 8;
+                _font.Draw(spriteBatch, state.SlotsStatus ?? "", new Vector2(x, y), Palette.Fog, smallSize);
+                break;
         }
     }
 

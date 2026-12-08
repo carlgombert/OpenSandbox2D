@@ -16,6 +16,11 @@ public sealed class CasinoConfig
     public int RouletteMaxBet { get; }
     public IReadOnlyList<int> RouletteBetSteps { get; }
 
+    public IReadOnlyList<string> SlotsMaps { get; }
+    public int SlotsMinBet { get; }
+    public int SlotsMaxBet { get; }
+    public IReadOnlyList<int> SlotsBetSteps { get; }
+
     public CasinoConfig(
         IReadOnlyList<string> blackjackMaps,
         int minBet,
@@ -26,7 +31,11 @@ public sealed class CasinoConfig
         IReadOnlyList<string>? rouletteMaps = null,
         int rouletteMinBet = 10,
         int rouletteMaxBet = 100,
-        IReadOnlyList<int>? rouletteBetSteps = null)
+        IReadOnlyList<int>? rouletteBetSteps = null,
+        IReadOnlyList<string>? slotsMaps = null,
+        int slotsMinBet = 5,
+        int slotsMaxBet = 50,
+        IReadOnlyList<int>? slotsBetSteps = null)
     {
         BlackjackMaps = blackjackMaps;
         MinBet = minBet;
@@ -38,6 +47,12 @@ public sealed class CasinoConfig
         RouletteMinBet = rouletteMinBet;
         RouletteMaxBet = rouletteMaxBet;
         RouletteBetSteps = rouletteBetSteps is { Count: > 0 } ? rouletteBetSteps : betSteps;
+        SlotsMaps = slotsMaps ?? Array.Empty<string>();
+        SlotsMinBet = slotsMinBet;
+        SlotsMaxBet = slotsMaxBet;
+        SlotsBetSteps = slotsBetSteps is { Count: > 0 }
+            ? slotsBetSteps
+            : new[] { 5, 10, 25 };
     }
 
     public bool OffersBlackjack(string mapId) =>
@@ -45,6 +60,9 @@ public sealed class CasinoConfig
 
     public bool OffersRoulette(string mapId) =>
         RouletteMaps.Any(m => string.Equals(m, mapId, StringComparison.OrdinalIgnoreCase));
+
+    public bool OffersSlots(string mapId) =>
+        SlotsMaps.Any(m => string.Equals(m, mapId, StringComparison.OrdinalIgnoreCase));
 
     public static CasinoConfig LoadFromFile(string path)
     {
@@ -61,6 +79,8 @@ public sealed class CasinoConfig
         var steps = bj.BetSteps is { Count: > 0 } ? bj.BetSteps : new List<int> { 10, 25, 50 };
         var rou = dto.Roulette;
         var rouSteps = rou?.BetSteps is { Count: > 0 } ? rou.BetSteps : steps;
+        var slots = dto.Slots;
+        var slotSteps = slots?.BetSteps is { Count: > 0 } ? slots.BetSteps : new List<int> { 5, 10, 25 };
 
         return new CasinoConfig(
             bj.Maps ?? new List<string>(),
@@ -72,13 +92,18 @@ public sealed class CasinoConfig
             rou?.Maps ?? new List<string>(),
             rou is null || rou.MinBet <= 0 ? 10 : rou.MinBet,
             rou is null || rou.MaxBet <= 0 ? 100 : rou.MaxBet,
-            rouSteps);
+            rouSteps,
+            slots?.Maps ?? new List<string>(),
+            slots is null || slots.MinBet <= 0 ? 5 : slots.MinBet,
+            slots is null || slots.MaxBet <= 0 ? 50 : slots.MaxBet,
+            slotSteps);
     }
 
     private sealed class RootDto
     {
         public BlackjackDto? Blackjack { get; set; }
         public RouletteDto? Roulette { get; set; }
+        public SlotsDto? Slots { get; set; }
     }
 
     private sealed class BlackjackDto
@@ -92,6 +117,14 @@ public sealed class CasinoConfig
     }
 
     private sealed class RouletteDto
+    {
+        public List<string>? Maps { get; set; }
+        public int MinBet { get; set; }
+        public int MaxBet { get; set; }
+        public List<int>? BetSteps { get; set; }
+    }
+
+    private sealed class SlotsDto
     {
         public List<string>? Maps { get; set; }
         public int MinBet { get; set; }

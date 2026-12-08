@@ -61,6 +61,7 @@ public static class PlayerInput
         else if (input.WasPressed(Keys.PageDown) || input.WasPressed(Keys.OemCloseBrackets))
             inventoryScroll = 1;
         var rouletteToggle = input.WasPressed(Keys.G);
+        var slotsToggle = input.WasPressed(Keys.V);
 
         return new PlayerIntent(
             playerId,
@@ -77,6 +78,7 @@ public static class PlayerInput
             hit,
             inventoryToggle,
             inventoryScroll,
-            rouletteToggle);
+            rouletteToggle,
+            slotsToggle);
     }
 }

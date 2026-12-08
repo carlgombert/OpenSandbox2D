@@ -12,5 +12,11 @@
     "minBet": 10,
     "maxBet": 100,
     "betSteps": [10, 25, 50]
+  },
+  "slots": {
+    "maps": ["interior_bar"],
+    "minBet": 5,
+    "maxBet": 50,
+    "betSteps": [5, 10, 25]
   }
 }

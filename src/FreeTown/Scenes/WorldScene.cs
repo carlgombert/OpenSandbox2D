@@ -40,6 +40,7 @@ public sealed class WorldScene : IScene
     private readonly CasinoConfig? _casino;
     private readonly BlackjackTable? _blackjack;
     private readonly RouletteTable? _roulette;
+    private readonly SlotMachine? _slots;
     private readonly DecorLayout? _decor;
     private readonly string? _decorSavePath;
     private readonly bool[]? _baseCollision;
@@ -56,6 +57,7 @@ public sealed class WorldScene : IScene
     private bool _shopMode;
     private bool _blackjackMode;
     private bool _rouletteMode;
+    private bool _slotsMode;
     private int _catalogIndex;
     private int _ghostRotation;
     private int _betStepIndex;
@@ -124,6 +126,11 @@ public sealed class WorldScene : IScene
         if (casino is not null && casino.OffersRoulette(map.Id))
         {
             _roulette = new RouletteTable(casino.RouletteMinBet, casino.RouletteMaxBet);
+        }
+
+        if (casino is not null && casino.OffersSlots(map.Id))
+        {
+            _slots = new SlotMachine(casino.SlotsMinBet, casino.SlotsMaxBet);
         }
 
         var decorateHere = furniture is not null &&
@@ -206,6 +213,7 @@ public sealed class WorldScene : IScene
                 _shopMode = false;
                 _blackjackMode = false;
                 _rouletteMode = false;
+                _slotsMode = false;
             }
             else if (_shop is not null && _furniture is not null)
             {
@@ -213,6 +221,7 @@ public sealed class WorldScene : IScene
                 _decorateMode = false;
                 _blackjackMode = false;
                 _rouletteMode = false;
+                _slotsMode = false;
             }
             else if (_blackjack is not null)
             {
@@ -220,6 +229,7 @@ public sealed class WorldScene : IScene
                 _decorateMode = false;
                 _shopMode = false;
                 _rouletteMode = false;
+                _slotsMode = false;
             }
         }
 
@@ -229,6 +239,25 @@ public sealed class WorldScene : IScene
             _blackjackMode = false;
             _decorateMode = false;
             _shopMode = false;
+            _slotsMode = false;
+        }
+
+        if (input.LocalPlayer.SlotsToggle && _slots is not null)
+        {
+            _slotsMode = !_slotsMode;
+            _blackjackMode = false;
+            _rouletteMode = false;
+            _decorateMode = false;
+            _shopMode = false;
+        }
+
+        if (_slotsMode && _slots is not null)
+        {
+            UpdateSlots(input.LocalPlayer);
+            FollowCamera();
+            _onDoor = false;
+            _nearbyNpc = null;
+            return;
         }
 
         if (_rouletteMode && _roulette is not null)
@@ -447,7 +476,9 @@ public sealed class WorldScene : IScene
             return new HudState { Visible = false };
 
         var mode = HudMode.None;
-        if (_rouletteMode && _roulette is not null)
+        if (_slotsMode && _slots is not null)
+            mode = HudMode.Slots;
+        else if (_rouletteMode && _roulette is not null)
             mode = HudMode.Roulette;
         else if (_blackjackMode && _blackjack is not null)
             mode = HudMode.Blackjack;
@@ -468,9 +499,9 @@ public sealed class WorldScene : IScene
                 if (_blackjack is not null)
                     modeHint = "F блэкджек · blackjack";
                 if (_roulette is not null)
-                    modeHint = string.IsNullOrEmpty(modeHint)
-                        ? "G рулетка · roulette"
-                        : $"{modeHint}   G рулетка · roulette";
+                    modeHint = AppendHint(modeHint, "G рулетка · roulette");
+                if (_slots is not null)
+                    modeHint = AppendHint(modeHint, "V слоты · slots");
             }
         }
 
@@ -623,8 +654,41 @@ public sealed class WorldScene : IScene
             };
         }
 
+        if (mode == HudMode.Slots && _slots is not null && _casino is not null)
+        {
+            var steps = _casino.SlotsBetSteps;
+            var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
+            var reels = _slots.Phase == SlotPhase.Settled
+                ? _slots.FormatReelsEn()
+                : "— | — | —";
+            var status = _slots.Phase switch
+            {
+                SlotPhase.Betting => $"Ставка ${bet} · 1-3 размер · Space крутить · V выход",
+                SlotPhase.Settled =>
+                    $"{(_slots.LastPayout > 0 ? $"×{_slots.LastMultiplier}  +{_slots.LastPayout}" : "Пусто / No win")}  · Space дальше",
+                _ => "..."
+            };
+
+            return new HudState
+            {
+                Visible = true,
+                HpCurrent = state.HpCurrent,
+                HpMax = state.HpMax,
+                Wallet = state.Wallet,
+                EquippedWeaponId = state.EquippedWeaponId,
+                Mode = mode,
+                SlotsReelsLine = reels,
+                SlotsStatus = status,
+                SlotsPhase = _slots.Phase,
+                InventoryEntries = state.InventoryEntries
+            };
+        }
+
         return state;
     }
+
+    private static string AppendHint(string? current, string next) =>
+        string.IsNullOrEmpty(current) ? next : $"{current}   {next}";
 
     private static readonly RouletteBetKind[] RouletteBetKinds =
     {
@@ -749,8 +813,7 @@ public sealed class WorldScene : IScene
             _fx.SunDirY,
             _fx.LengthScale,
             _fx.WallHeightPx,
-            castSun: !_isInterior,
-            solidProps: EnumerateProps().Select(o => (o.X, o.Y, o.Solid)));
+            castSun: !_isInterior);
 
         _mapShadow = _shadows.CreateMapShadowTexture(
             alpha,
@@ -811,13 +874,25 @@ public sealed class WorldScene : IScene
             !_isInterior &&
             _shadows.TryGetSilhouette(prop.PropId, out var silTex, out var originX, out var originY))
         {
-            // Prop world top-left is (X - AnchorX, Y - AnchorY); silhouette origin is in that space.
-            var worldX = prop.X - def.AnchorX + originX + ox;
-            var worldY = prop.Y - def.AnchorY + originY + oy;
-            var dx = PixelSnap.ToScreen(worldX, _camera.X);
-            var dy = PixelSnap.ToScreen(worldY, _camera.Y);
+            // Baked tex (0,0) is sprite-space (originX, originY). Scale about the feet
+            // so prop.X/Y stay planted — scaling from top-left left a gap (looked like a
+            // second blob under the sprite).
+            PropShadowDraw.ScaledTopLeft(
+                prop.X,
+                prop.Y,
+                def.AnchorX,
+                def.AnchorY,
+                originX,
+                originY,
+                scale,
+                ox,
+                oy,
+                out var worldX,
+                out var worldY);
             var w = Math.Max(1, (int)MathF.Round(silTex.Width * scale));
             var h = Math.Max(1, (int)MathF.Round(silTex.Height * scale));
+            var dx = PixelSnap.ToScreen(worldX, _camera.X);
+            var dy = PixelSnap.ToScreen(worldY, _camera.Y);
             spriteBatch.Draw(silTex, new Rectangle(dx, dy, w, h), tint);
             return;
         }
@@ -987,6 +1062,35 @@ public sealed class WorldScene : IScene
             return;
 
         ShopPurchase.TryBuy(_shop, _furniture, _wallet, _inventory, item.Id);
+    }
+
+    private void UpdateSlots(in PlayerIntent intent)
+    {
+        if (_slots is null || _casino is null)
+            return;
+
+        var steps = _casino.SlotsBetSteps;
+        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= steps.Count)
+            _betStepIndex = intent.WeaponSlot - 1;
+
+        switch (_slots.Phase)
+        {
+            case SlotPhase.Betting:
+            case SlotPhase.Settled:
+                if (_slots.Phase == SlotPhase.Settled && intent.Confirm)
+                {
+                    _slots.Acknowledge();
+                    return;
+                }
+
+                if (intent.Confirm)
+                {
+                    var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
+                    _slots.TrySpin(_wallet, bet);
+                }
+
+                break;
+        }
     }
 
     private void UpdateRoulette(in PlayerIntent intent)

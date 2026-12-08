@@ -1,6 +1,6 @@
 # Free Town milestones
 
-**Current: 5 — Gamble** (slice B: European roulette at the bar)
+**Current: 6 — Ride** (slice A: stations + ticket + ride scene)
 
 LAN (milestone 7) is postponed until the single-player loop is basically finished (after Fill / into Polish). Skip it when advancing Current.
 
