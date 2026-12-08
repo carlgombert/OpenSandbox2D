@@ -9,13 +9,30 @@ public sealed class MapProp
     public bool Solid { get; }
     /// <summary>Quarter turns clockwise (0–3).</summary>
     public int Rotation { get; }
+    public bool Readable { get; }
+    public string TextRu { get; }
+    public string TextEn { get; }
 
-    public MapProp(string propId, float x, float y, bool solid = false, int rotation = 0)
+    public MapProp(
+        string propId,
+        float x,
+        float y,
+        bool solid = false,
+        int rotation = 0,
+        bool readable = false,
+        string textRu = "",
+        string textEn = "")
     {
         PropId = propId;
         X = x;
         Y = y;
         Solid = solid;
         Rotation = ((rotation % 4) + 4) % 4;
+        Readable = readable;
+        TextRu = textRu ?? "";
+        TextEn = textEn ?? "";
     }
+
+    public bool HasReadText =>
+        Readable && (!string.IsNullOrWhiteSpace(TextRu) || !string.IsNullOrWhiteSpace(TextEn));
 }

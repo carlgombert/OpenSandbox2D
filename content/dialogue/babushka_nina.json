@@ -5,15 +5,26 @@
   "nodes": {
     "greet": {
       "portrait": "neutral",
-      "ru": "Ты опять без хлеба пришёл?",
-      "en": "You came without bread again?",
+      "ru": "О, явился. Хлеб принёс?",
+      "en": "Oh, there you are. Did you bring any bread?",
       "choices": [
         {
-          "ru": "Вот, держи.",
-          "en": "Here you go.",
+          "ru": "Вот, возьмите.",
+          "en": "Here, take the bread.",
           "requires": { "item": "bread" },
           "effects": [{ "takeItem": "bread" }, { "setFlag": "fed_nina" }],
           "next": "thanks"
+        },
+        {
+          "ru": "Я же уже приносил.",
+          "en": "I already brought some.",
+          "requires": { "flag": "fed_nina" },
+          "next": "remembered"
+        },
+        {
+          "ru": "Давайте просто поговорим.",
+          "en": "Let's just talk.",
+          "next": "hub"
         },
         {
           "ru": "Отстань, бабка.",
@@ -30,18 +41,145 @@
     },
     "thanks": {
       "portrait": "happy",
-      "ru": "Добрый мальчик. Заходи ещё.",
-      "en": "Good boy. Come again.",
+      "ru": "Ну вот, другое дело. Держи монетку. На троллейбус не хватит, но хоть что-то.",
+      "en": "Well, that's more like it. Here, take a coin. It won't cover the trolleybus, but it's something.",
       "choices": [
-        { "ru": "Пока.", "en": "Bye.", "next": null }
+        {
+          "ru": "Спасибо.",
+          "en": "Thanks.",
+          "effects": [{ "giveItem": "coin" }],
+          "next": "hub"
+        },
+        {
+          "ru": "Пока.",
+          "en": "Bye.",
+          "effects": [{ "giveItem": "coin" }],
+          "next": null
+        }
+      ]
+    },
+    "remembered": {
+      "portrait": "happy",
+      "ru": "Помню, приносил. Не все такие. Садись... хотя нет, скамейка мокрая. Стой.",
+      "en": "I remember, you did. Not everyone does. Sit down... actually no, the bench is wet. Stand.",
+      "choices": [
+        { "ru": "Давайте поговорим.", "en": "Let's talk.", "next": "hub" },
+        { "ru": "Мне пора.", "en": "I should go.", "next": null }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "ru": "Ну, спрашивай. Я тут всё равно весь день.",
+      "en": "Go on, ask. I'm here all day anyway.",
+      "choices": [
+        { "ru": "Как во дворе дела?", "en": "How's the courtyard?", "next": "courtyard" },
+        { "ru": "Что про соседей слышно?", "en": "Any news about the neighbors?", "next": "gossip" },
+        { "ru": "Где тут можно поесть?", "en": "Where can I get food?", "next": "food" },
+        { "ru": "Вы Ивана знаете?", "en": "Do you know Ivan?", "next": "about_ivan" },
+        { "ru": "А Ольга из бара?", "en": "What about Olga at the bar?", "next": "about_olga" },
+        {
+          "ru": "Лена просила потише.",
+          "en": "Lena asked me to keep it down.",
+          "requires": { "flag": "lena_quiet" },
+          "next": "about_lena"
+        },
+        { "ru": "Мне пора.", "en": "I should go.", "next": "bye" }
+      ]
+    },
+    "courtyard": {
+      "portrait": "neutral",
+      "ru": "Всё по-старому. В подъезде на третьем лампочка с весны не горит, никто не меняет. Голуби вот хорошо живут.",
+      "en": "Same as ever. The bulb on the third floor has been out since spring and nobody changes it. The pigeons are doing well, at least.",
+      "choices": [
+        { "ru": "Понятно.", "en": "Got it.", "next": "hub" },
+        { "ru": "Вы тут давно живёте?", "en": "Have you lived here long?", "next": "how_long" }
+      ]
+    },
+    "how_long": {
+      "portrait": "neutral",
+      "ru": "Сорок один год. Памятник при мне ставили. Помню, как мужики его везли, чуть не уронили.",
+      "en": "Forty-one years. They put that monument up while I was living here. I remember the men hauling it in. They nearly dropped it.",
+      "choices": [
+        { "ru": "Ого.", "en": "Wow.", "next": "hub" }
+      ]
+    },
+    "gossip": {
+      "portrait": "neutral",
+      "ru": "Иван за стулья дерёт, как за дворцовую мебель. Ольга в баре людей до последней копейки обирает, ещё и чаем поит. А Павел на станции орёт на всех, кто на минуту опоздал.",
+      "en": "Ivan charges palace prices for a chair. Olga cleans people out at the bar down to the last kopek, then serves them tea. And Pavel at the station yells at anybody who's a minute late.",
+      "choices": [
+        {
+          "ru": "Запомню.",
+          "en": "I'll remember that.",
+          "effects": [{ "setFlag": "nina_gossip" }],
+          "next": "hub"
+        }
+      ]
+    },
+    "food": {
+      "portrait": "neutral",
+      "ru": "Хлеб ко мне. Остальное сам найдёшь. Я тебе не столовая.",
+      "en": "The bread comes to me. The rest you find yourself. I'm not a canteen.",
+      "choices": [
+        { "ru": "Суровая вы.", "en": "You're tough.", "next": "food_hard" },
+        { "ru": "Ладно.", "en": "Alright.", "next": "hub" }
+      ]
+    },
+    "food_hard": {
+      "portrait": "neutral",
+      "ru": "Какая есть. У меня пенсия, а не буфет.",
+      "en": "That's how it is. I get a pension, I don't run a buffet.",
+      "choices": [
+        { "ru": "Принесу хлеба.", "en": "I'll bring bread.", "next": "hub" }
+      ]
+    },
+    "about_ivan": {
+      "portrait": "neutral",
+      "ru": "Иван нормальный, пока платишь. А не платишь — слова от него не добьёшься.",
+      "en": "Ivan's fine as long as you pay. Don't, and you won't get a word out of him.",
+      "choices": [
+        { "ru": "Ясно.", "en": "Right.", "next": "hub" },
+        { "ru": "А драться он умеет?", "en": "Does he fight?", "next": "ivan_fight" }
+      ]
+    },
+    "ivan_fight": {
+      "portrait": "worried",
+      "ru": "Умеет. А я нет. У меня колени.",
+      "en": "He can. I can't. My knees.",
+      "choices": [
+        { "ru": "Понял.", "en": "Understood.", "next": "hub" }
+      ]
+    },
+    "about_olga": {
+      "portrait": "neutral",
+      "ru": "Ольга всякого навидалась и делает вид, что нет. Чай у неё хороший. А в карты я бы с ней не садилась.",
+      "en": "Olga's seen everything and acts like she hasn't. Her tea is good. I wouldn't sit down to cards with her.",
+      "choices": [
+        { "ru": "Учту.", "en": "Noted.", "next": "hub" }
+      ]
+    },
+    "about_lena": {
+      "portrait": "neutral",
+      "ru": "Лена в шесть утра на смену встаёт. После десяти шуметь не надо, а то потом ходит по двору с таким лицом.",
+      "en": "Lena's up at six for her shift. Don't make noise after ten, or she'll go around the courtyard with that look on her face.",
+      "choices": [
+        { "ru": "Буду потише.", "en": "I'll keep it down.", "next": "hub" }
       ]
     },
     "scared": {
       "portrait": "worried",
-      "ru": "Ладно, ладно... иди уже.",
-      "en": "Alright, alright... go already.",
+      "ru": "Ты чего... ладно, ладно, иди. Только хлеба потом всё равно принеси.",
+      "en": "What's got into you... fine, fine, go. Just bring the bread later anyway.",
       "choices": [
         { "ru": "Ухожу.", "en": "I'm going.", "next": null }
+      ]
+    },
+    "bye": {
+      "portrait": "neutral",
+      "ru": "Иди. И с пистолетом тут не бегай, голуби пугаются.",
+      "en": "Go on. And don't run around here with a gun, you'll scare the pigeons.",
+      "choices": [
+        { "ru": "Пока.", "en": "Bye.", "next": null }
       ]
     }
   }

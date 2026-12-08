@@ -1,0 +1,12 @@
+{
+  "Key": "interior_wall",
+  "TileId": 35,
+  "Fallback": "interior_wall_n",
+  "Masks": {
+    "0": "interior_wall_n",
+    "1": "interior_wall_n",
+    "2": "interior_wall_e",
+    "3": "interior_wall_sw",
+    "15": "interior_wall_n"
+  }
+}

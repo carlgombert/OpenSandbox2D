@@ -1,0 +1,201 @@
+{
+  "id": "mechanic_sergei",
+  "character": "mechanic_sergei",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "ru": "Чего надо? Если помочь — давай. Если просто смотреть, отойди, тут трактор разобран.",
+      "en": "What do you need? If you want to help, fine. If you're just looking, step back, there's a tractor in pieces here.",
+      "choices": [
+        { "ru": "Могу помочь.", "en": "I can help.", "next": "help" },
+        { "ru": "Просто гуляю.", "en": "Just walking around.", "next": "walking" },
+        { "ru": "Поговорим?", "en": "Let's talk.", "next": "hub" },
+        {
+          "ru": "Я ключ принёс.",
+          "en": "I brought a wrench.",
+          "requires": { "item": "wrench" },
+          "effects": [{ "takeItem": "wrench" }, { "setFlag": "helped_sergei" }],
+          "next": "wrench_thanks"
+        },
+        {
+          "ru": "Я тебе ключ уже приносил.",
+          "en": "I already brought you a wrench.",
+          "requires": { "flag": "helped_sergei" },
+          "next": "already_helped"
+        },
+        { "ru": "Пойду.", "en": "I'll go.", "next": null }
+      ]
+    },
+    "help": {
+      "portrait": "neutral",
+      "ru": "Мне нужен гаечный ключ. Мой пропал, а пальцами много не открутишь.",
+      "en": "I need a wrench. Mine's gone missing, and you can't turn much with your fingers.",
+      "choices": [
+        {
+          "ru": "Поищу.",
+          "en": "I'll look for one.",
+          "effects": [{ "setFlag": "sergei_needs_wrench" }],
+          "next": "help_hint"
+        },
+        {
+          "ru": "Вот, держи.",
+          "en": "Here you go.",
+          "requires": { "item": "wrench" },
+          "effects": [{ "takeItem": "wrench" }, { "setFlag": "helped_sergei" }],
+          "next": "wrench_thanks"
+        },
+        { "ru": "Не сейчас.", "en": "Not now.", "next": "hub" }
+      ]
+    },
+    "help_hint": {
+      "portrait": "neutral",
+      "ru": "У Ивана в магазине спроси. Он говорит, что торгует одной мебелью, но железки у него где-то водятся.",
+      "en": "Ask Ivan at the shop. He says he only sells furniture, but he's got hardware somewhere.",
+      "choices": [
+        { "ru": "Схожу.", "en": "I'll go.", "next": null },
+        { "ru": "Ещё вопрос.", "en": "One more question.", "next": "hub" }
+      ]
+    },
+    "walking": {
+      "portrait": "neutral",
+      "ru": "Гуляй. Только по грядкам не ходи и под ноги смотри, тут болты валяются.",
+      "en": "Walk around. Just stay off the beds and watch your step, there are bolts all over the ground.",
+      "choices": [
+        { "ru": "Буду осторожен.", "en": "I'll be careful.", "next": "hub" },
+        { "ru": "Ладно.", "en": "Alright.", "next": null }
+      ]
+    },
+    "wrench_thanks": {
+      "portrait": "happy",
+      "ru": "Вот это дело. Теперь работа пойдёт. Держи монету, это не зарплата, просто спасибо.",
+      "en": "Now we're talking. Work can actually get done. Here's a coin. Not wages, just thanks.",
+      "choices": [
+        {
+          "ru": "Спасибо.",
+          "en": "Thanks.",
+          "effects": [{ "giveItem": "coin" }],
+          "next": "hub"
+        },
+        {
+          "ru": "Деньги не нужны.",
+          "en": "I don't need money.",
+          "next": "no_coin"
+        }
+      ]
+    },
+    "no_coin": {
+      "portrait": "neutral",
+      "ru": "Как знаешь. Тогда заходи просто так, поболтаем.",
+      "en": "Suit yourself. Come by anytime, then, we can talk.",
+      "choices": [
+        { "ru": "Зайду.", "en": "I will.", "next": "hub" }
+      ]
+    },
+    "already_helped": {
+      "portrait": "happy",
+      "ru": "Помню. С тех пор ключ у меня. Обычно люди приходят только когда им что-то нужно.",
+      "en": "I remember. I've had the wrench ever since. Usually people only show up when they want something.",
+      "choices": [
+        { "ru": "Рад.", "en": "Glad to hear it.", "next": "hub" },
+        { "ru": "Пока.", "en": "Bye.", "next": null }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "ru": "Говори. Только без бумажек, у меня руки заняты.",
+      "en": "Go ahead. Just no paperwork, my hands are full.",
+      "choices": [
+        { "ru": "Что чинишь?", "en": "What are you fixing?", "next": "fixing" },
+        { "ru": "Про поезд.", "en": "About the train.", "next": "train" },
+        { "ru": "Про Павла.", "en": "About Pavel.", "next": "about_pavel" },
+        { "ru": "Что там в городе?", "en": "What's going on in town?", "next": "town" },
+        {
+          "ru": "Где взять ключ?",
+          "en": "Where do I get a wrench?",
+          "requires": { "flag": "sergei_needs_wrench" },
+          "next": "help_hint"
+        },
+        {
+          "ru": "Я ж тебе ключ отдал.",
+          "en": "I already gave you the wrench.",
+          "requires": { "flag": "helped_sergei" },
+          "next": "already_helped"
+        },
+        { "ru": "Мне пора.", "en": "I should go.", "next": "bye" }
+      ]
+    },
+    "fixing": {
+      "portrait": "neutral",
+      "ru": "Что сломалось, то и чиню. Трактор, прицеп, иногда у соседей насос. Вчера вот сцепку менял.",
+      "en": "Whatever's broken. Tractor, trailer, sometimes a neighbor's pump. Yesterday I replaced a hitch.",
+      "choices": [
+        { "ru": "Понятно.", "en": "I see.", "next": "hub" },
+        { "ru": "Часто ломается?", "en": "Does it break often?", "next": "breaks" }
+      ]
+    },
+    "breaks": {
+      "portrait": "neutral",
+      "ru": "Постоянно. Чем люди больше торопятся, тем больше ломают. Мне это на руку.",
+      "en": "All the time. The more people rush, the more they break. Works out fine for me.",
+      "choices": [
+        { "ru": "Логично.", "en": "Makes sense.", "next": "hub" }
+      ]
+    },
+    "train": {
+      "portrait": "neutral",
+      "ru": "Поезд понятный: едет или не едет. С людьми сложнее. Поэтому я больше по железу.",
+      "en": "A train's straightforward. It runs or it doesn't. People are harder. That's why I stick to machines.",
+      "choices": [
+        { "ru": "Понимаю.", "en": "I get it.", "next": "hub" }
+      ]
+    },
+    "about_pavel": {
+      "portrait": "neutral",
+      "ru": "Павел орёт на опоздавших, я на ржавчину. Оба правы, обоим не до шуток.",
+      "en": "Pavel yells at latecomers, I yell at rust. We're both right, and neither of us is any fun.",
+      "choices": [
+        {
+          "ru": "Он говорил про ключи на путях.",
+          "en": "He told me about tools left on the tracks.",
+          "requires": { "flag": "pavel_rules" },
+          "next": "pavel_track"
+        },
+        { "ru": "Ясно.", "en": "Fair.", "next": "hub" }
+      ]
+    },
+    "pavel_track": {
+      "portrait": "neutral",
+      "ru": "Было один раз. Оставил ключ на путях, поезд проехал, и ключа не стало. С тех пор не оставляю.",
+      "en": "It happened once. I left a wrench on the tracks, a train ran over it, and that was the end of the wrench. I don't do that anymore.",
+      "choices": [
+        { "ru": "Урок усвоен.", "en": "Lesson learned.", "next": "hub" }
+      ]
+    },
+    "town": {
+      "portrait": "neutral",
+      "ru": "В городе асфальт и суета. Здесь грязь, но тихо. Мне так больше нравится.",
+      "en": "In town it's pavement and noise. Out here it's mud, but it's quiet. I like it better.",
+      "choices": [
+        { "ru": "Мне тоже.", "en": "Same here.", "next": "hub" },
+        { "ru": "Иногда город нужен.", "en": "Sometimes you need the town.", "next": "need_town" }
+      ]
+    },
+    "need_town": {
+      "portrait": "neutral",
+      "ru": "Нужен, конечно. Ивану за мебелью, Ольге за чаем. Но потом возвращайся.",
+      "en": "Sure you do. Ivan for furniture, Olga for tea. Then come back.",
+      "choices": [
+        { "ru": "Вернусь.", "en": "I will.", "next": "hub" }
+      ]
+    },
+    "bye": {
+      "portrait": "neutral",
+      "ru": "Давай. Если услышишь скрежет, это я без ключа.",
+      "en": "See you. If you hear grinding, that's me without a wrench.",
+      "choices": [
+        { "ru": "Услышу.", "en": "Will do.", "next": null }
+      ]
+    }
+  }
+}

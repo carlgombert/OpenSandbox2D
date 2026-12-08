@@ -2,7 +2,7 @@
 
 ## Project
 
-2D top-down pixel game in C# on MonoGame (DesktopGL), Stardew-style perspective.
+2D pixel game in C# on MonoGame (DesktopGL). **Not** flat top-down: camera is a **3/4 top-down orthographic projection** (three-quarters view), Stardew-style — facades and character faces read from the south, roofs and backs from the north.
 Sandbox: no story, no reputation system. Supports LAN co-op (listen-server, 2–4 players).
 
 - Design: [docs/concept.md](docs/concept.md)

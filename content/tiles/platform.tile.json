@@ -1,0 +1,29 @@
+{
+  "id": "platform",
+  "size": 16,
+  "chars": {
+    "c": "fog",
+    "k": "charcoal",
+    "g": "gold",
+    "a": "concrete",
+    "m": "warmgrey"
+  },
+  "pixels": [
+    "mmmmmmmmmmmmmmmm",
+    "mccccccccccccccm",
+    "mcaaaaaaaaaaaacm",
+    "mcaaaaaaaaaaaacm",
+    "mcaagggggggaaacm",
+    "mcaaaaaaaaaaaacm",
+    "mcaaaaaaaaaaaacm",
+    "mccccccccccccccm",
+    "mcaaaaaaaaaaaacm",
+    "mcaaaaaaaaaaaacm",
+    "mcaaaaaaaaaaaacm",
+    "mcaaaaaaaaaaaacm",
+    "mccccccccccccccm",
+    "mmmmmmmmmmmmmmmm",
+    "kkkkkkkkkkkkkkkk",
+    "kkkkkkkkkkkkkkkk"
+  ]
+}

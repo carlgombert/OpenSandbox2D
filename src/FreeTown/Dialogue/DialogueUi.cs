@@ -61,10 +61,57 @@ public sealed class DialogueUi
             _selected = Math.Max(0, choices.Count - 1);
 
         var scale = Math.Max(1, screenBounds.Height / Game1.VirtualHeight);
-        var panelHeight = Math.Clamp(110 * scale, 160, screenBounds.Height / 2);
-        var panelY = screenBounds.Bottom - panelHeight;
         var pad = 10 * scale;
         var portraitSize = 64 * scale;
+        var gap = 8f * Math.Max(1f, scale * 0.5f);
+
+        var nameSize = 18f * Math.Max(1f, scale * 0.55f);
+        var bodySize = 16f * Math.Max(1f, scale * 0.55f);
+        var subSize = 13f * Math.Max(1f, scale * 0.55f);
+        var choiceSize = 14f * Math.Max(1f, scale * 0.55f);
+
+        var textX = screenBounds.X + pad + portraitSize + pad;
+        var textMaxW = Math.Max(80f, screenBounds.Right - pad - textX);
+
+        // Shrink type a notch when many choices so the panel stays usable.
+        if (choices.Count >= 5)
+        {
+            bodySize *= 0.92f;
+            subSize *= 0.92f;
+            choiceSize *= 0.9f;
+        }
+
+        var ruLines = Wrap(node.Ru, bodySize, textMaxW);
+        var enLines = Wrap(node.En, subSize, textMaxW);
+
+        var speakerBlock =
+            nameSize + 2f +
+            subSize + 6f +
+            ruLines.Count * (bodySize + 2f) +
+            enLines.Count * (subSize + 2f);
+
+        var choiceLine = choiceSize + 5f;
+        var choiceBlock = choices.Count * choiceLine;
+        var contentColumn = Math.Max(portraitSize, speakerBlock);
+        var needed = pad + contentColumn + gap + choiceBlock + pad;
+        var maxPanel = (int)(screenBounds.Height * 0.72f);
+        var minPanel = Math.Max(160, portraitSize + pad * 2 + (int)(choiceLine * 2));
+        var panelHeight = (int)Math.Clamp(needed, minPanel, maxPanel);
+        var panelY = screenBounds.Bottom - panelHeight;
+
+        // If still tight, drop choice type a little more and remeasure.
+        var innerBottom = panelY + panelHeight - pad;
+        var choiceStartY = panelY + pad + contentColumn + gap;
+        if (choiceStartY + choiceBlock > innerBottom && choices.Count > 0)
+        {
+            var available = Math.Max(choiceLine, innerBottom - (panelY + pad + portraitSize + gap));
+            choiceSize = Math.Max(11f, (available / choices.Count) - 5f);
+            choiceLine = choiceSize + 5f;
+            choiceBlock = choices.Count * choiceLine;
+            needed = pad + Math.Max(portraitSize, speakerBlock) + gap + choiceBlock + pad;
+            panelHeight = (int)Math.Clamp(needed, minPanel, maxPanel);
+            panelY = screenBounds.Bottom - panelHeight;
+        }
 
         spriteBatch.Draw(
             _pixel,
@@ -80,31 +127,81 @@ public sealed class DialogueUi
         var portraitRect = new Rectangle(px, py, portraitSize, portraitSize);
         DrawPortrait(spriteBatch, node.Portrait, portraitRect);
 
-        var nameSize = 18f * Math.Max(1f, scale * 0.55f);
-        var bodySize = 16f * Math.Max(1f, scale * 0.55f);
-        var subSize = 13f * Math.Max(1f, scale * 0.55f);
-        var choiceSize = 14f * Math.Max(1f, scale * 0.55f);
-
-        var textX = px + portraitSize + pad;
         float textY = py;
         _font.Draw(spriteBatch, SpeakerRu, new Vector2(textX, textY), Palette.Gold, nameSize);
         textY += nameSize + 2f;
         _font.Draw(spriteBatch, SpeakerEn, new Vector2(textX, textY), Palette.Fog, subSize);
         textY += subSize + 6f;
-        _font.Draw(spriteBatch, node.Ru, new Vector2(textX, textY), Palette.Paper, bodySize);
-        textY += bodySize + 2f;
-        _font.Draw(spriteBatch, node.En, new Vector2(textX, textY), Palette.Fog, subSize);
+        foreach (var line in ruLines)
+        {
+            _font.Draw(spriteBatch, line, new Vector2(textX, textY), Palette.Paper, bodySize);
+            textY += bodySize + 2f;
+        }
 
-        float choiceY = panelY + panelHeight - pad - choices.Count * (choiceSize + 4f);
-        choiceY = Math.Max(choiceY, textY + 8f);
+        foreach (var line in enLines)
+        {
+            _font.Draw(spriteBatch, line, new Vector2(textX, textY), Palette.Fog, subSize);
+            textY += subSize + 2f;
+        }
+
+        // Choices sit below portrait and body, indented so they never cover the face.
+        var choiceY = Math.Max(py + portraitSize + gap, textY + gap);
+        var choiceX = textX;
         for (var i = 0; i < choices.Count; i++)
         {
             var prefix = i == _selected ? ">" : " ";
-            var label = $"{prefix}{i + 1}. {choices[i].Ru}  /  {choices[i].En}";
+            // Player choices: English only. NPC lines above stay ru + en.
+            var label = $"{prefix}{i + 1}. {choices[i].En}";
+            var wrapped = Wrap(label, choiceSize, screenBounds.Right - pad - choiceX);
             var color = i == _selected ? Palette.Gold : Palette.Paper;
-            _font.Draw(spriteBatch, label, new Vector2(screenBounds.X + pad, choiceY), color, choiceSize);
-            choiceY += choiceSize + 4;
+            foreach (var line in wrapped)
+            {
+                if (choiceY + choiceSize > panelY + panelHeight - pad * 0.5f)
+                    break;
+                _font.Draw(spriteBatch, line, new Vector2(choiceX, choiceY), color, choiceSize);
+                choiceY += choiceSize + 2f;
+            }
+
+            choiceY += 3f;
         }
+    }
+
+    private List<string> Wrap(string text, float size, float maxWidth)
+    {
+        var result = new List<string>();
+        if (string.IsNullOrEmpty(text))
+        {
+            result.Add("");
+            return result;
+        }
+
+        if (_font.Measure(text, size).X <= maxWidth)
+        {
+            result.Add(text);
+            return result;
+        }
+
+        var words = text.Split(' ');
+        var line = "";
+        foreach (var word in words)
+        {
+            var candidate = line.Length == 0 ? word : line + " " + word;
+            if (_font.Measure(candidate, size).X <= maxWidth || line.Length == 0)
+            {
+                line = candidate;
+                continue;
+            }
+
+            result.Add(line);
+            line = word;
+        }
+
+        if (line.Length > 0)
+            result.Add(line);
+
+        if (result.Count == 0)
+            result.Add(text);
+        return result;
     }
 
     private void DrawPortrait(SpriteBatch spriteBatch, string expression, Rectangle dest)

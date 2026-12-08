@@ -5,27 +5,159 @@
   "nodes": {
     "greet": {
       "portrait": "neutral",
-      "ru": "Мебель за наличные. Нажми F у прилавка — или просто смотри.",
-      "en": "Furniture for cash. Press F at the counter — or just look around.",
+      "ru": "Мебель, за наличные. Смотри сколько хочешь, но ничего не ломай.",
+      "en": "Furniture, cash only. Look as much as you like, but don't break anything.",
       "choices": [
+        { "ru": "Что у вас есть?", "en": "What are you selling?", "next": "stock" },
+        { "ru": "Как у вас покупать?", "en": "How do I buy?", "next": "how_buy" },
+        { "ru": "Давайте поговорим.", "en": "Let's talk.", "next": "hub" },
         {
-          "ru": "Понял, спасибо.",
-          "en": "Got it, thanks.",
-          "next": "browse"
+          "ru": "Сергею нужен гаечный ключ.",
+          "en": "Sergei needs a wrench.",
+          "requires": { "flag": "sergei_needs_wrench" },
+          "next": "wrench_ask"
         },
-        {
-          "ru": "Позже зайду.",
-          "en": "I'll come back later.",
-          "next": null
-        }
+        { "ru": "Зайду потом.", "en": "I'll come back later.", "next": null }
       ]
     },
-    "browse": {
+    "stock": {
       "portrait": "neutral",
-      "ru": "F — каталог. Домой потом расставишь.",
-      "en": "F opens the catalog. Place it at home later.",
+      "ru": "Кровати, столы, ящики, прилавки. Всё тяжёлое. Сломаешь — твоя проблема, не моя.",
+      "en": "Beds, tables, crates, counters. All heavy. If you break one, that's your problem, not mine.",
       "choices": [
-        { "ru": "Хорошо.", "en": "Okay.", "next": null }
+        {
+          "ru": "Убедили.",
+          "en": "Convincing.",
+          "effects": [{ "setFlag": "ivan_pitch" }],
+          "next": "hub"
+        },
+        { "ru": "Дорого?", "en": "Expensive?", "next": "price" }
+      ]
+    },
+    "price": {
+      "portrait": "neutral",
+      "ru": "Дороже, чем на рынке. Зато не развалится. Хочешь — бери, не хочешь — смотри дальше.",
+      "en": "More than at the market. But it won't fall apart. Take it or leave it.",
+      "choices": [
+        { "ru": "Ясно.", "en": "Clear.", "next": "hub" }
+      ]
+    },
+    "how_buy": {
+      "portrait": "neutral",
+      "ru": "Подойди к прилавку, там каталог. Домой сам понесёшь, сам расставишь. Я не грузчик.",
+      "en": "Come to the counter, there's a catalog. You carry it home and set it up yourself. I'm not a mover.",
+      "choices": [
+        { "ru": "Понял.", "en": "Got it.", "next": "hub" },
+        { "ru": "Спасибо.", "en": "Thanks.", "next": null }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "ru": "Ну? Давай быстрее, у меня тут дел полно.",
+      "en": "Well? Make it quick, I've got work to do.",
+      "choices": [
+        { "ru": "Откуда мебель?", "en": "Where's the furniture from?", "next": "origin" },
+        { "ru": "Вы Нину знаете?", "en": "Do you know Nina?", "next": "about_nina" },
+        { "ru": "Что там с баром?", "en": "What about the bar?", "next": "about_olga" },
+        { "ru": "Инструмент есть?", "en": "Got any tools?", "next": "tools" },
+        {
+          "ru": "Про ключ для Сергея.",
+          "en": "About the wrench for Sergei.",
+          "requires": { "flag": "sergei_needs_wrench" },
+          "next": "wrench_ask"
+        },
+        {
+          "ru": "Ключ пригодился.",
+          "en": "The wrench helped.",
+          "requires": { "flag": "helped_sergei" },
+          "next": "wrench_done"
+        },
+        { "ru": "Мне пора.", "en": "I should go.", "next": "bye" }
+      ]
+    },
+    "origin": {
+      "portrait": "neutral",
+      "ru": "Беру из старых мастерских, привожу в порядок. Скрипит — это нормально, дерево старое.",
+      "en": "I pick it up from old workshops and fix it up. A bit of creaking is normal, the wood is old.",
+      "choices": [
+        { "ru": "Ничего, переживу.", "en": "I can live with that.", "next": "hub" }
+      ]
+    },
+    "about_nina": {
+      "portrait": "neutral",
+      "ru": "Нина хорошая. Но я мебель продаю, а не хлеб меняю.",
+      "en": "Nina's nice. But I sell furniture, I don't trade for bread.",
+      "choices": [
+        { "ru": "Справедливо.", "en": "Fair.", "next": "hub" }
+      ]
+    },
+    "about_olga": {
+      "portrait": "neutral",
+      "ru": "Чай у Ольги хороший. А вот в карты у неё садиться не советую. Лучше стул купи, он хотя бы у тебя останется.",
+      "en": "Olga's tea is good. I wouldn't sit down to cards with her, though. Buy a chair instead. At least you get to keep it.",
+      "choices": [
+        { "ru": "Это реклама?", "en": "Is that an ad?", "next": "hub" }
+      ]
+    },
+    "tools": {
+      "portrait": "neutral",
+      "ru": "Стулья продаю, не гайки. Хотя пара ключей у меня где-то валяется.",
+      "en": "I sell chairs, not hardware. Though I might have a couple of wrenches lying around somewhere.",
+      "choices": [
+        { "ru": "Намёк понял.", "en": "I'll take the hint.", "next": "hub" }
+      ]
+    },
+    "wrench_ask": {
+      "portrait": "neutral",
+      "ru": "Сергей опять без ключа? Вот ведь. Держи, только верни. А то я знаю, где его ферма.",
+      "en": "Sergei's out of wrenches again? Typical. Take this one, but bring it back. I know where his farm is.",
+      "choices": [
+        {
+          "ru": "Возьму.",
+          "en": "I'll take it.",
+          "effects": [{ "giveItem": "wrench" }],
+          "next": "wrench_given"
+        },
+        {
+          "ru": "У меня уже есть.",
+          "en": "I already have one.",
+          "requires": { "item": "wrench" },
+          "next": "wrench_have"
+        },
+        { "ru": "Потом.", "en": "Later.", "next": "hub" }
+      ]
+    },
+    "wrench_given": {
+      "portrait": "neutral",
+      "ru": "Под поезд только не урони. Павел потом всем мозг вынесет.",
+      "en": "Just don't drop it under a train. Pavel will never shut up about it.",
+      "choices": [
+        { "ru": "Отнесу.", "en": "I'll deliver it.", "next": "hub" },
+        { "ru": "Пока.", "en": "Bye.", "next": null }
+      ]
+    },
+    "wrench_have": {
+      "portrait": "neutral",
+      "ru": "Так чего пристаёшь? Неси Сергею.",
+      "en": "Then why are you bothering me? Take it to Sergei.",
+      "choices": [
+        { "ru": "Уже иду.", "en": "On my way.", "next": null }
+      ]
+    },
+    "wrench_done": {
+      "portrait": "happy",
+      "ru": "Выходит, ферма ещё жива. Хорошо. Мне меньше жалоб, ему меньше нытья.",
+      "en": "So the farm's still running. Good. Fewer complaints for me, less moaning from him.",
+      "choices": [
+        { "ru": "Рад помочь.", "en": "Glad to help.", "next": "hub" }
+      ]
+    },
+    "bye": {
+      "portrait": "neutral",
+      "ru": "Дверь за собой закрой.",
+      "en": "Close the door behind you.",
+      "choices": [
+        { "ru": "Ухожу.", "en": "Leaving.", "next": null }
       ]
     }
   }

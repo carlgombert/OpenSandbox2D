@@ -1,0 +1,33 @@
+{
+  "id": "station_upper",
+  "size": 16,
+  "chars": {
+    "s": "slate",
+    "o": "ochre",
+    "g": "gold",
+    "b": "ash",
+    "a": "concrete",
+    "n": "navy",
+    "r": "crimson",
+    "e": "ink",
+    "p": "paper"
+  },
+  "pixels": [
+    "ssssssssssssssss",
+    "sbbbbbbbbbbbbbbs",
+    "snoooooooooooons",
+    "snopppopppoppons",
+    "snoooooooooooons",
+    "snorrggrorrggons",
+    "snoooooooooooons",
+    "snopppopppoppons",
+    "snoooooooooooons",
+    "snaaaaaaaaaaaans",
+    "snaaaaaaaaaaaans",
+    "snbbbbbbbbbbbbns",
+    "sneeeeeeeeeeeens",
+    "ssssssssssssssss",
+    "aaaaaaaaaaaaaaaa",
+    "bbbbbbbbbbbbbbbb"
+  ]
+}

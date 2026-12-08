@@ -24,7 +24,11 @@ public static class NpcPanic
             var dx = cx - worldX;
             var dy = cy - worldY;
             if (dx * dx + dy * dy <= r2)
+            {
                 npc.Alerted = true;
+                npc.Mode = FreeTown.NpcAi.NpcMode.Panic;
+                npc.CalmTimer = 0f;
+            }
         }
     }
 

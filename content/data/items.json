@@ -10,6 +10,11 @@
     "category": "misc"
   },
   {
+    "id": "wrench",
+    "name": { "ru": "Гаечный ключ", "en": "Wrench" },
+    "category": "misc"
+  },
+  {
     "id": "bed",
     "name": { "ru": "Кровать", "en": "Bed" },
     "category": "furniture",

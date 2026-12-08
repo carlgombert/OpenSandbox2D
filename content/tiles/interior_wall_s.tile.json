@@ -1,0 +1,30 @@
+{
+  "Id": "interior_wall_s",
+  "Size": 16,
+  "Chars": {
+    ".": "",
+    "a": "moss",
+    "b": "woodlight",
+    "c": "bark",
+    "d": "wood",
+    "j": "plank"
+  },
+  "Pixels": [
+    "cccccccccccccccc",
+    "jjjjjjjjjjjjjjjj",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "dddddddddddddddd",
+    "cccccccccccccccc",
+    "dddddddddddddddd",
+    "dddddddddddddddd",
+    "dddddddddddddddd",
+    "dddddddddddddddd",
+    "dddddddddddddddd",
+    "dddddddddddddddd",
+    "dddddddddddddddd",
+    "dddddddddddddddd",
+    "dddddddddddddddd",
+    "dddddddddddddddd"
+  ]
+}

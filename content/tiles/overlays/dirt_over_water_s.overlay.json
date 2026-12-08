@@ -5,7 +5,17 @@
     ".": "",
     "a": "soil",
     "b": "soildark",
-    "c": "dust"
+    "c": "dust",
+    "d": "waterlight",
+    "e": "foam",
+    "f": "stone",
+    "g": "mud",
+    "h": "charcoal",
+    "i": "bark",
+    "j": "river",
+    "k": "deepwater",
+    "m": "ash",
+    "n": "slate"
   },
   "pixels": [
     "................",
@@ -16,13 +26,13 @@
     "................",
     "................",
     "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "..c.ccc...ccc...",
-    "bb.b..b....bb.bb",
-    "a..a...a..a.aa.."
+    ".a.j.d.a.j.a.j..",
+    "a.ja.ja.ja.ja.ja",
+    "aa.jajaa.jajaa.j",
+    "e.d.e.d.e.d.e.d.",
+    "hbhhbhhbhhbhhbhh",
+    "bhhibhbhhibhbhhi",
+    "hhbghbhhbghbhhbg",
+    "c.f.c.f.c.e.c.f."
   ]
 }

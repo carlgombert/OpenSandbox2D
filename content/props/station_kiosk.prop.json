@@ -1,0 +1,63 @@
+{
+  "id": "station_kiosk",
+  "width": 20,
+  "height": 32,
+  "anchorX": 10,
+  "anchorY": 30,
+  "hitbox": {
+    "x": 4,
+    "y": 24,
+    "w": 12,
+    "h": 6
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.85
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "n": "navy",
+    "c": "concrete",
+    "s": "slate",
+    "g": "gunmetal",
+    "o": "ochre",
+    "a": "ash",
+    "r": "crimson",
+    "y": "gold"
+  },
+  "pixels": [
+    "....................",
+    "....................",
+    "..iiiiiiiiiiiiiiii..",
+    "..innnnnnnnnnnnnni..",
+    "..inccccccccccccni..",
+    "..incyyyyyyyyyycni..",
+    "..incyiiiiiiiiycni..",
+    "..incyiiyyrriiycni..",
+    "..incyiiiiiiiiycni..",
+    "..incyyyyyyyyyycni..",
+    "..inccccccccccccni..",
+    "..innnnnnnnnnnnnni..",
+    "..iiiiiiiiiiiiiiii..",
+    "......ggssgg........",
+    "......ggssgg........",
+    "......ggssgg........",
+    "......ggssgg........",
+    "......ggssgg........",
+    "......ggssgg........",
+    "......ggssgg........",
+    "......ggssgg........",
+    "......ggssgg........",
+    "......ggssgg........",
+    ".....sgaaaaags......",
+    "....sgaaaaaaaaags...",
+    "...iaaaaaaaaaaaaai..",
+    "...iccccccccccccci..",
+    "...iccccccccccccci..",
+    "...iiiiiiiiiiiiiii..",
+    "....................",
+    "....................",
+    "...................."
+  ]
+}

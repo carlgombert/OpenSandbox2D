@@ -79,9 +79,10 @@ public sealed class GameHud
 
         string? label = state.Prompt switch
         {
-            HudPrompt.Talk => "ГОВОРИТЬ / TALK",
-            HudPrompt.Enter => "ВОЙТИ / ENTER",
-            HudPrompt.Train => "ПОЕЗД / TRAIN",
+            HudPrompt.Talk => "TALK",
+            HudPrompt.Enter => "ENTER",
+            HudPrompt.Train => "TRAIN",
+            HudPrompt.Read => "READ",
             _ => null
         };
         if (label is null)
@@ -164,7 +165,7 @@ public sealed class GameHud
             Palette.Gold,
             titleSize);
 
-        var hint = IsBagOpen ? "I/Esc закрыть · close" : "I сумка · bag";
+        var hint = IsBagOpen ? "I/Esc close" : "I bag";
         if (!IsBagOpen && state.ModeHint is not null)
             hint = $"{state.ModeHint}   {hint}";
         var hintSize = _font.Measure(hint, smallSize);
@@ -192,6 +193,7 @@ public sealed class GameHud
             HudMode.Shop => Math.Clamp(140 * scale, 180, screenBounds.Height / 2),
             HudMode.Ticket => Math.Clamp(140 * scale, 180, screenBounds.Height / 2),
             HudMode.Blackjack => Math.Clamp(110 * scale, 150, screenBounds.Height / 3),
+            HudMode.Read => Math.Clamp(120 * scale, 160, screenBounds.Height / 2),
             _ => Math.Clamp(90 * scale, 120, screenBounds.Height / 4)
         };
         var panel = new Rectangle(
@@ -207,14 +209,14 @@ public sealed class GameHud
         switch (state.Mode)
         {
             case HudMode.Decorate:
-                _font.Draw(spriteBatch, "Обставить / Decorate", new Vector2(x, y), Palette.Gold, titleSize);
+                _font.Draw(spriteBatch, "Decorate", new Vector2(x, y), Palette.Gold, titleSize);
                 y += titleSize + 6;
-                var decorName = $"{state.DecorItemRu} / {state.DecorItemEn}  ×{state.DecorOwned}";
+                var decorName = $"{state.DecorItemEn}  ×{state.DecorOwned}";
                 _font.Draw(spriteBatch, decorName, new Vector2(x, y), Palette.Paper, bodySize);
                 y += bodySize + 8;
                 _font.Draw(
                     spriteBatch,
-                    "F выход · 1-9 выбор · Space поставить · R поворот · X убрать",
+                    "F exit · 1-9 select · Space place · R rotate · X remove",
                     new Vector2(x, y),
                     Palette.Fog,
                     smallSize);
@@ -223,14 +225,14 @@ public sealed class GameHud
             case HudMode.Shop:
                 _font.Draw(
                     spriteBatch,
-                    $"{state.ShopTitleRu} / {state.ShopTitleEn}   $ {state.Wallet}",
+                    $"{state.ShopTitleEn}   $ {state.Wallet}",
                     new Vector2(x, y),
                     Palette.Gold,
                     titleSize);
                 y += titleSize + 8;
                 foreach (var line in state.ShopLines)
                 {
-                    var text = $"{line.Index}  {line.NameRu} / {line.NameEn}  ${line.Price}  ×{line.Owned}";
+                    var text = $"{line.Index}  {line.NameEn}  ${line.Price}  ×{line.Owned}";
                     _font.Draw(
                         spriteBatch,
                         text,
@@ -243,14 +245,14 @@ public sealed class GameHud
                 y = panel.Bottom - pad - smallSize;
                 _font.Draw(
                     spriteBatch,
-                    "F выход · 1-9 выбор · Space купить / buy",
+                    "F exit · 1-9 select · Space buy",
                     new Vector2(x, y),
                     Palette.Fog,
                     smallSize);
                 break;
 
             case HudMode.Blackjack:
-                _font.Draw(spriteBatch, $"Блэкджек / Blackjack   $ {state.Wallet}", new Vector2(x, y), Palette.Gold, titleSize);
+                _font.Draw(spriteBatch, $"Blackjack   $ {state.Wallet}", new Vector2(x, y), Palette.Gold, titleSize);
                 y += titleSize + 8;
                 _font.Draw(spriteBatch, state.BlackjackDealerLine ?? "", new Vector2(x, y), Palette.Paper, bodySize);
                 y += bodySize + 4;
@@ -260,7 +262,7 @@ public sealed class GameHud
                 break;
 
             case HudMode.Roulette:
-                _font.Draw(spriteBatch, $"Рулетка / Roulette   $ {state.Wallet}", new Vector2(x, y), Palette.Gold, titleSize);
+                _font.Draw(spriteBatch, $"Roulette   $ {state.Wallet}", new Vector2(x, y), Palette.Gold, titleSize);
                 y += titleSize + 8;
                 _font.Draw(spriteBatch, state.RouletteResultLine ?? "", new Vector2(x, y), Palette.Paper, bodySize);
                 y += bodySize + 8;
@@ -268,7 +270,7 @@ public sealed class GameHud
                 break;
 
             case HudMode.Slots:
-                _font.Draw(spriteBatch, $"Слоты / Slots   $ {state.Wallet}", new Vector2(x, y), Palette.Gold, titleSize);
+                _font.Draw(spriteBatch, $"Slots   $ {state.Wallet}", new Vector2(x, y), Palette.Gold, titleSize);
                 y += titleSize + 8;
                 _font.Draw(spriteBatch, state.SlotsReelsLine ?? "", new Vector2(x, y), Palette.Pink, bodySize);
                 y += bodySize + 8;
@@ -278,16 +280,16 @@ public sealed class GameHud
             case HudMode.Ticket:
                 _font.Draw(
                     spriteBatch,
-                    $"Билет / Ticket  {state.TicketFromRu} / {state.TicketFromEn}   $ {state.Wallet}",
+                    $"Ticket  {state.TicketFromEn}   $ {state.Wallet}",
                     new Vector2(x, y),
                     Palette.Gold,
                     titleSize);
                 y += titleSize + 8;
-                _font.Draw(spriteBatch, $"Цена / Price  ${state.TicketPrice}", new Vector2(x, y), Palette.Paper, bodySize);
+                _font.Draw(spriteBatch, $"Price  ${state.TicketPrice}", new Vector2(x, y), Palette.Paper, bodySize);
                 y += bodySize + 6;
                 foreach (var line in state.TicketLines)
                 {
-                    var text = $"{line.Index}  {line.NameRu} / {line.NameEn}";
+                    var text = $"{line.Index}  {line.NameEn}";
                     _font.Draw(
                         spriteBatch,
                         text,
@@ -300,12 +302,74 @@ public sealed class GameHud
                 y = panel.Bottom - pad - smallSize;
                 _font.Draw(
                     spriteBatch,
-                    "1-9 выбор · Space купить и сесть · X закрыть",
+                    "1-9 select · Space buy and board · X close",
+                    new Vector2(x, y),
+                    Palette.Fog,
+                    smallSize);
+                break;
+
+            case HudMode.Read:
+                _font.Draw(spriteBatch, "Read", new Vector2(x, y), Palette.Gold, titleSize);
+                y += titleSize + 8;
+                var textMaxW = panel.Width - pad * 2;
+                foreach (var line in Wrap(state.ReadTextRu ?? "", bodySize, textMaxW))
+                {
+                    _font.Draw(spriteBatch, line, new Vector2(x, y), Palette.Paper, bodySize);
+                    y += bodySize + 2;
+                }
+
+                y += 4;
+                foreach (var line in Wrap(state.ReadTextEn ?? "", smallSize, textMaxW))
+                {
+                    _font.Draw(spriteBatch, line, new Vector2(x, y), Palette.Fog, smallSize);
+                    y += smallSize + 2;
+                }
+
+                y = panel.Bottom - pad - smallSize;
+                _font.Draw(
+                    spriteBatch,
+                    "Space / Enter close · X close",
                     new Vector2(x, y),
                     Palette.Fog,
                     smallSize);
                 break;
         }
+    }
+
+    private List<string> Wrap(string text, float fontSize, float maxWidth)
+    {
+        var result = new List<string>();
+        if (string.IsNullOrWhiteSpace(text))
+            return result;
+
+        foreach (var paragraph in text.Replace("\r\n", "\n").Split('\n'))
+        {
+            if (paragraph.Length == 0)
+            {
+                result.Add("");
+                continue;
+            }
+
+            var words = paragraph.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var line = "";
+            foreach (var word in words)
+            {
+                var candidate = line.Length == 0 ? word : line + " " + word;
+                if (_font.Measure(candidate, fontSize).X <= maxWidth || line.Length == 0)
+                {
+                    line = candidate;
+                    continue;
+                }
+
+                result.Add(line);
+                line = word;
+            }
+
+            if (line.Length > 0)
+                result.Add(line);
+        }
+
+        return result;
     }
 
     private void DrawBag(
@@ -329,13 +393,13 @@ public sealed class GameHud
 
         float x = panel.X + pad;
         float y = panel.Y + pad;
-        _font.Draw(spriteBatch, "Сумка / Inventory", new Vector2(x, y), Palette.Gold, titleSize);
+        _font.Draw(spriteBatch, "Inventory", new Vector2(x, y), Palette.Gold, titleSize);
         y += titleSize + 10;
 
         var entries = state.InventoryEntries;
         if (entries.Count == 0)
         {
-            _font.Draw(spriteBatch, "Пусто / Empty", new Vector2(x, y), Palette.Fog, bodySize);
+            _font.Draw(spriteBatch, "Empty", new Vector2(x, y), Palette.Fog, bodySize);
             return;
         }
 
@@ -348,7 +412,7 @@ public sealed class GameHud
         {
             var (id, count) = entries[i];
             var def = _items.GetOrFallback(id);
-            var line = $"{def.NameRu} / {def.NameEn}   ×{count}";
+            var line = $"{def.NameEn}   ×{count}";
             _font.Draw(spriteBatch, line, new Vector2(x, y), Palette.Paper, bodySize);
             y += bodySize + 6;
         }
@@ -357,7 +421,7 @@ public sealed class GameHud
         {
             _font.Draw(
                 spriteBatch,
-                "[ ] / PgUp PgDn прокрутка · scroll",
+                "[ ] / PgUp PgDn scroll",
                 new Vector2(x, panel.Bottom - pad - smallSize),
                 Palette.Fog,
                 smallSize);

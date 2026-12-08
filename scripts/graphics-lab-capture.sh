@@ -39,11 +39,11 @@ run_shot() {
 }
 
 echo "Capturing cameras into $OUT"
-# town_center grew to 48x36; plaza centered near tile (24,18) → 384,288
+# town_center is 96x64; cameras listed in docs/graphics-lab/CAMERAS.md
 run_shot town_center 384,260 plaza
 run_shot town_center 240,200 street
 run_shot town_center 96,96 trees
-run_shot town_center 656,272 water
+run_shot town_center 1040,680 water
 run_shot interior_home 96,80 interior
 
 echo "Done."

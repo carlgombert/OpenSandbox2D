@@ -1,0 +1,8 @@
+namespace FreeTown.NpcAi;
+
+public interface IWalkGrid
+{
+    int Width { get; }
+    int Height { get; }
+    bool IsBlocked(int tx, int ty);
+}

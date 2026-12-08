@@ -4,7 +4,7 @@
 
 ## 1. One-line pitch
 
-A top-down pixel-art sandbox set in a fictionalized Pridnestrovian Moldavian Republic, where you can decorate a home, gamble in a casino, ride the town train, talk to dozens of Russian-speaking locals, and shoot anyone you like — alone or with friends on the same LAN. The game has no fixed tone: it is absurd in whatever way you choose to play it.
+A 3/4 top-down (three-quarters view) pixel-art sandbox set in a fictionalized Pridnestrovian Moldavian Republic, where you can decorate a home, gamble in a casino, ride the town train, talk to dozens of Russian-speaking locals, and shoot anyone you like — alone or with friends on the same LAN. The game has no fixed tone: it is absurd in whatever way you choose to play it.
 
 ## 2. Design pillars
 
@@ -34,7 +34,7 @@ A **fictionalized** version of Transnistria (Pridnestrovie): Soviet-era apartmen
 
 ## 5. Perspective and visuals
 
-- **View:** top-down 3/4 perspective, similar to Stardew Valley. Tile-based maps.
+- **View:** **not** flat / bird’s-eye top-down. The camera is a **3/4 top-down orthographic projection** (also called **three-quarters view**), similar to Stardew Valley: ground plane from above, southern facades and faces readable, roofs and northern backs visible. Tile-based maps.
 - **Art:** pixel art on a fixed small palette (16 to 32 colors) for visual consistency.
 - **Tile size:** 16x16 for terrain and furniture, with characters around 16x32.
 - **Portraits:** larger, more detailed face portraits (around 64x64) shown in dialogue, with a few expression variants per character.
@@ -79,7 +79,7 @@ There is no required loop, but the default flow looks like this:
 
 ### 7.3 Combat and "shoot anyone"
 
-- Real-time top-down shooting, aim with mouse or stick.
+- Real-time three-quarters-view shooting, aim with mouse or stick.
 - Small weapon roster to start: pistol, shotgun, rifle.
 - **Anyone can be shot**, including named characters and shopkeepers.
 - Dead NPCs drop their items and stay dead. Their shop, quests, and dialogue are unavailable from then on.
@@ -157,6 +157,8 @@ The town has **many** characters. To keep that manageable, split them into tiers
 - **Background citizens:** reusable sprites with randomized short barks and no portraits.
 
 Every character has a name, a home or workplace, a schedule, and a simple reaction to violence (flee, fight, or ignore).
+
+NPC AI (schedules, pathfinding, panic interrupt): [npc-ai.md](npc-ai.md).
 
 ## 10. Audio
 
@@ -279,7 +281,7 @@ A conversation is a graph of nodes. Each node has a speaker line and optional ch
 | `items.json` | Furniture, food, ammo, misc | id, name (ru/en), price, sprite, category, size in tiles |
 | `weapons.json` | Guns | id, damage, fire rate, magazine, spread, projectile speed |
 | `npcs.json` | Characters | id, name (ru/en), tier, sprite, portrait set, home, schedule, panic behavior |
-| `shops.json` | Stores | id, owner, stock list, hours |
+| `shops.json` | Stores | id, owner, stock list, hours (see [npc-ai.md](npc-ai.md)) |
 | `stations.json` | Train stops | id, name (ru/en), district, map position |
 | `casino.json` | Table limits and payouts | game, min bet, max bet, payout table |
 
@@ -367,7 +369,7 @@ Put this at the repository root and adjust as the project grows.
 # Free Town: agent rules
 
 ## Project
-2D top-down pixel game in C# on MonoGame (DesktopGL), Stardew-style perspective.
+2D pixel game in C# on MonoGame (DesktopGL). Not flat top-down: 3/4 top-down orthographic (three-quarters view), Stardew-style.
 Sandbox: no story, no reputation system. LAN co-op (listen-server, 2–4). See docs/concept.md.
 
 ## Commands

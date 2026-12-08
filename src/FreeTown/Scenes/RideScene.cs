@@ -53,14 +53,12 @@ public sealed class RideScene : IScene
             Palette.Ink);
 
         var t = Math.Clamp(_elapsed / Math.Max(0.01f, _ride.DurationSeconds), 0f, 1f);
-        var title = "ПОЕЗД / TRAIN";
-        var route = $"{_ride.FromNameRu} → {_ride.ToNameRu}";
-        var routeEn = $"{_ride.FromNameEn} → {_ride.ToNameEn}";
+        var title = "TRAIN";
+        var route = $"{_ride.FromNameEn} → {_ride.ToNameEn}";
         var progress = $"[{new string('#', (int)(t * 12))}{new string('.', 12 - (int)(t * 12))}]";
 
         DrawCentered(spriteBatch, title, 80, Palette.Gold);
         DrawCentered(spriteBatch, route, 120, Palette.Paper);
-        DrawCentered(spriteBatch, routeEn, 132, Palette.Fog);
         DrawCentered(spriteBatch, progress, 170, Palette.Pink);
     }
 

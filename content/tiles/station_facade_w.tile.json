@@ -1,0 +1,33 @@
+{
+  "id": "station_facade_w",
+  "size": 16,
+  "chars": {
+    "k": "charcoal",
+    "o": "ochre",
+    "g": "gold",
+    "a": "concrete",
+    "b": "ash",
+    "n": "navy",
+    "r": "crimson",
+    "e": "ink",
+    "p": "paper"
+  },
+  "pixels": [
+    "ennnnnnnnnnnnnnn",
+    "eoooooooooooooon",
+    "eopppopppoppppon",
+    "eoooooooooooooon",
+    "eorrggrrorrggron",
+    "eoooooooooooooon",
+    "eopppopppoppppon",
+    "eoooooooooooooon",
+    "eaaaaaaaaaaaaaan",
+    "eaaaaaaaaaaaaaan",
+    "ebbbbbbbbbbbbbbn",
+    "ebbbbbbbbbbbbbbn",
+    "eeeeeeeeeeeeeeen",
+    "ekkkkkkkkkkkkkkn",
+    "ekkkkkkkkkkkkkkn",
+    "ennnnnnnnnnnnnnn"
+  ]
+}

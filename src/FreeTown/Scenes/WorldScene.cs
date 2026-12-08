@@ -4,6 +4,7 @@ using FreeTown.Core;
 using FreeTown.Decor;
 using FreeTown.Economy;
 using FreeTown.Entities;
+using FreeTown.NpcAi;
 using FreeTown.Rendering;
 using FreeTown.Travel;
 using FreeTown.Ui;
@@ -27,7 +28,9 @@ public sealed class WorldScene : IScene
     private readonly EventBus _events;
     private readonly Inventory _inventory;
     private readonly Wallet _wallet;
-    private readonly List<Npc> _npcs;
+    private readonly NpcWorld _npcWorld;
+    private readonly Func<float> _getHour;
+    private readonly List<Npc> _npcs = new();
     private readonly Player _player;
     private readonly Camera _camera = new();
     private readonly IReadOnlyDictionary<string, Weapon> _weapons;
@@ -53,6 +56,7 @@ public sealed class WorldScene : IScene
     private float _fireCooldown;
     private bool _onDoor;
     private Npc? _nearbyNpc;
+    private MapProp? _nearbyReadable;
     private readonly float _spawnX;
     private readonly float _spawnY;
     private bool _decorateMode;
@@ -61,6 +65,8 @@ public sealed class WorldScene : IScene
     private bool _rouletteMode;
     private bool _slotsMode;
     private bool _ticketMode;
+    private bool _readMode;
+    private MapProp? _readProp;
     private int _catalogIndex;
     private int _ghostRotation;
     private int _betStepIndex;
@@ -68,11 +74,14 @@ public sealed class WorldScene : IScene
     private int _ticketDestIndex;
     private StationDef? _nearbyStation;
     private StationDef? _ticketFrom;
+    private float _shopClosedTimer;
+    private Npc? _overlayNpc;
 
     public string Name => $"World:{_map.Id}";
     public Player Player => _player;
     public Camera Camera => _camera;
     public TileMap Map => _map;
+    public Npc? OverlayNpc => _nearbyNpc ?? _overlayNpc;
     public string EquippedWeaponId => _weapon.Id;
     public Point PlayerTile => new(_player.TileX(_map.TileSize), _player.TileY(_map.TileSize));
     /// <summary>When false, skip prompts/HP bar (screenshot harness).</summary>
@@ -87,7 +96,8 @@ public sealed class WorldScene : IScene
         ShadowResources shadows,
         TileMap map,
         EventBus events,
-        IReadOnlyList<Npc> npcs,
+        NpcWorld npcWorld,
+        Func<float> getHour,
         IReadOnlyDictionary<string, Weapon> weapons,
         Inventory inventory,
         Wallet wallet,
@@ -108,6 +118,8 @@ public sealed class WorldScene : IScene
         _shadows = shadows;
         _map = map;
         _events = events;
+        _npcWorld = npcWorld;
+        _getHour = getHour;
         _inventory = inventory;
         _wallet = wallet;
         _weapons = weapons;
@@ -162,13 +174,11 @@ public sealed class WorldScene : IScene
         BakeMapShadow();
         BakeLights();
 
-        var onMap = npcs.Where(n => n.MapId == map.Id).ToList();
-        _npcs = map.Id == "town_center"
-            ? NpcCatalog.SpawnStressCrowd(map, onMap, targetCount: 30, map.TileSize)
-            : onMap;
+        RefreshVisibleNpcs();
 
         var sx = spawnTileX ?? map.SpawnX;
         var sy = spawnTileY ?? map.SpawnY;
+        (sx, sy) = Collision.ResolveWalkableSpawn(map, sx, sy);
         _spawnX = sx * map.TileSize + (map.TileSize - Player.BodyWidth) / 2f;
         _spawnY = sy * map.TileSize + (map.TileSize - Player.BodyHeight) / 2f;
         _player = new Player(0, _spawnX, _spawnY);
@@ -212,6 +222,9 @@ public sealed class WorldScene : IScene
     {
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         _fireCooldown = Math.Max(0f, _fireCooldown - dt);
+        _shopClosedTimer = Math.Max(0f, _shopClosedTimer - dt);
+        RefreshVisibleNpcs();
+        CloseShopIfNeeded();
 
         if (input.LocalPlayer.DecorToggle)
         {
@@ -225,7 +238,7 @@ public sealed class WorldScene : IScene
             }
             else if (_shop is not null && _furniture is not null)
             {
-                _shopMode = !_shopMode;
+                TryToggleShop();
                 _decorateMode = false;
                 _blackjackMode = false;
                 _rouletteMode = false;
@@ -259,6 +272,12 @@ public sealed class WorldScene : IScene
             _shopMode = false;
         }
 
+        if (_readMode)
+        {
+            UpdateRead(input.LocalPlayer, dt);
+            return;
+        }
+
         if (_ticketMode && _stations is not null && _ticketFrom is not null)
         {
             UpdateTicket(input.LocalPlayer);
@@ -266,6 +285,7 @@ public sealed class WorldScene : IScene
             FollowCamera();
             _onDoor = false;
             _nearbyNpc = null;
+            _nearbyReadable = null;
             return;
         }
 
@@ -275,6 +295,7 @@ public sealed class WorldScene : IScene
             FollowCamera();
             _onDoor = false;
             _nearbyNpc = null;
+            _nearbyReadable = null;
             return;
         }
 
@@ -284,6 +305,7 @@ public sealed class WorldScene : IScene
             FollowCamera();
             _onDoor = false;
             _nearbyNpc = null;
+            _nearbyReadable = null;
             return;
         }
 
@@ -293,6 +315,7 @@ public sealed class WorldScene : IScene
             FollowCamera();
             _onDoor = false;
             _nearbyNpc = null;
+            _nearbyReadable = null;
             return;
         }
 
@@ -303,6 +326,7 @@ public sealed class WorldScene : IScene
             FollowCamera();
             _onDoor = false;
             _nearbyNpc = null;
+            _nearbyReadable = null;
             return;
         }
 
@@ -313,6 +337,7 @@ public sealed class WorldScene : IScene
             FollowCamera();
             _onDoor = false;
             _nearbyNpc = null;
+            _nearbyReadable = null;
             return;
         }
 
@@ -324,9 +349,8 @@ public sealed class WorldScene : IScene
         var playerCy = _player.Y + Player.BodyHeight / 2f;
 
         if (TryFire(input.LocalPlayer))
-            NpcPanic.AlertNearby(_npcs, playerCx, playerCy);
+            _npcWorld.AlertNearbyOnMap(_map.Id, playerCx, playerCy);
 
-        UpdatePanic(dt, playerCx, playerCy);
         UpdateProjectiles(dt);
         CollectPickups();
 
@@ -337,6 +361,7 @@ public sealed class WorldScene : IScene
         _onDoor = _map.TryGetInteractDoor(tile.X, tile.Y, out var door);
         _nearbyNpc = _npcs.FirstOrDefault(n => n.IsAdjacentTo(tile.X, tile.Y, _map.TileSize));
         _nearbyStation = _stations?.FindAdjacent(_map.Id, tile.X, tile.Y);
+        _nearbyReadable = FindNearbyReadable();
 
         if (!input.LocalPlayer.Confirm)
             return;
@@ -358,6 +383,12 @@ public sealed class WorldScene : IScene
             return;
         }
 
+        if (_nearbyReadable is not null)
+        {
+            OpenRead(_nearbyReadable);
+            return;
+        }
+
         if (_nearbyStation is not null)
         {
             _ticketFrom = _nearbyStation;
@@ -371,8 +402,53 @@ public sealed class WorldScene : IScene
         }
     }
 
+    private MapProp? FindNearbyReadable() =>
+        ReadablePropProbe.FindNearest(
+            _map.Objects,
+            id => _props.TryGet(id, out var def, out _) ? def : null,
+            _player.X,
+            _player.Y,
+            Player.BodyWidth,
+            Player.BodyHeight);
+
+    private void OpenRead(MapProp prop)
+    {
+        _readMode = true;
+        _readProp = prop;
+        _ticketMode = false;
+        _slotsMode = false;
+        _rouletteMode = false;
+        _blackjackMode = false;
+        _shopMode = false;
+        _decorateMode = false;
+    }
+
+    private void CloseRead()
+    {
+        _readMode = false;
+        _readProp = null;
+    }
+
+    private void UpdateRead(in PlayerIntent intent, float dt)
+    {
+        _player.Update(_map, intent, dt);
+        FollowCamera();
+        _onDoor = false;
+        _nearbyNpc = null;
+        _nearbyStation = null;
+        _nearbyReadable = FindNearbyReadable();
+
+        var stillNear = _readProp is not null &&
+                        _nearbyReadable is not null &&
+                        ReferenceEquals(_nearbyReadable, _readProp);
+        if (!stillNear || intent.Confirm || intent.DecorRemove)
+            CloseRead();
+    }
+
     public void Draw(SpriteBatch spriteBatch)
     {
+        RefreshVisibleNpcs();
+
         DrawWorld(spriteBatch);
         DrawHud(spriteBatch);
     }
@@ -398,7 +474,8 @@ public sealed class WorldScene : IScene
                 if (BuildingPerspective.IsOverhead(id) || IsLegacyPropTile(id))
                     continue;
                 DrawTile(spriteBatch, pixel, tx, ty, ts);
-                DrawOverlays(spriteBatch, tx, ty, ts, id);
+                var overlayId = id == RailTerrainId ? InferRailUnderlay(tx, ty) : id;
+                DrawOverlays(spriteBatch, tx, ty, ts, overlayId);
                 DrawDecal(spriteBatch, tx, ty, ts);
             }
         }
@@ -512,7 +589,9 @@ public sealed class WorldScene : IScene
             return new HudState { Visible = false };
 
         var mode = HudMode.None;
-        if (_ticketMode && _ticketFrom is not null)
+        if (_readMode && _readProp is not null)
+            mode = HudMode.Read;
+        else if (_ticketMode && _ticketFrom is not null)
             mode = HudMode.Ticket;
         else if (_slotsMode && _slots is not null)
             mode = HudMode.Slots;
@@ -529,17 +608,19 @@ public sealed class WorldScene : IScene
         if (mode == HudMode.None)
         {
             if (_decor is not null)
-                modeHint = "F обставить · decorate";
+                modeHint = "F decorate";
+            else if (_shopClosedTimer > 0f)
+                modeHint = "закрыто / closed";
             else if (_shop is not null)
-                modeHint = "F магазин · shop";
+                modeHint = IsShopOpenNow() ? "F shop" : "F shop (closed)";
             else
             {
                 if (_blackjack is not null)
-                    modeHint = "F блэкджек · blackjack";
+                    modeHint = "F blackjack";
                 if (_roulette is not null)
-                    modeHint = AppendHint(modeHint, "G рулетка · roulette");
+                    modeHint = AppendHint(modeHint, "G roulette");
                 if (_slots is not null)
-                    modeHint = AppendHint(modeHint, "V слоты · slots");
+                    modeHint = AppendHint(modeHint, "V slots");
             }
         }
 
@@ -550,6 +631,8 @@ public sealed class WorldScene : IScene
                 prompt = HudPrompt.Talk;
             else if (_onDoor)
                 prompt = HudPrompt.Enter;
+            else if (_nearbyReadable is not null)
+                prompt = HudPrompt.Read;
             else if (_nearbyStation is not null)
                 prompt = HudPrompt.Train;
         }
@@ -566,6 +649,23 @@ public sealed class WorldScene : IScene
             ModeHint = modeHint,
             InventoryEntries = _inventory.Entries
         };
+
+        if (mode == HudMode.Read && _readProp is not null)
+        {
+            return new HudState
+            {
+                Visible = state.Visible,
+                HpCurrent = state.HpCurrent,
+                HpMax = state.HpMax,
+                Wallet = state.Wallet,
+                EquippedWeaponId = state.EquippedWeaponId,
+                Prompt = HudPrompt.None,
+                Mode = HudMode.Read,
+                ReadTextRu = _readProp.TextRu,
+                ReadTextEn = _readProp.TextEn,
+                InventoryEntries = state.InventoryEntries
+            };
+        }
 
         if (mode == HudMode.Decorate && _furniture is not null)
         {
@@ -634,10 +734,10 @@ public sealed class WorldScene : IScene
                 : "?";
             var status = _blackjack.Phase switch
             {
-                BlackjackPhase.Betting => $"Ставка ${bet} · 1-3 размер · Space раздать · F выход",
-                BlackjackPhase.PlayerTurn => "H взять · Space остановиться · F выход",
+                BlackjackPhase.Betting => $"Bet ${bet} · 1-3 size · Space deal · F exit",
+                BlackjackPhase.PlayerTurn => "H hit · Space stand · F exit",
                 BlackjackPhase.Settled =>
-                    $"{OutcomeLabel(_blackjack.Outcome)}  +{_blackjack.LastPayout}  · Space дальше",
+                    $"{OutcomeLabel(_blackjack.Outcome)}  +{_blackjack.LastPayout}  · Space continue",
                 _ => "..."
             };
 
@@ -649,9 +749,9 @@ public sealed class WorldScene : IScene
                 Wallet = state.Wallet,
                 EquippedWeaponId = state.EquippedWeaponId,
                 Mode = mode,
-                BlackjackDealerLine = $"Дилер / Dealer  {dealerCards}  ({dealerTotal})",
+                BlackjackDealerLine = $"Dealer  {dealerCards}  ({dealerTotal})",
                 BlackjackPlayerLine =
-                    $"Вы / You  {_blackjack.Player.Format()}  ({_blackjack.Player.SoftTotal})",
+                    $"You  {_blackjack.Player.Format()}  ({_blackjack.Player.SoftTotal})",
                 BlackjackStatus = status,
                 BlackjackPhase = _blackjack.Phase,
                 InventoryEntries = state.InventoryEntries
@@ -668,14 +768,14 @@ public sealed class WorldScene : IScene
                 ? RouletteWheel.ColorOf(_roulette.LastNumber).ToString()
                 : "-";
             var resultLine = _roulette.Phase == RoulettePhase.Settled
-                ? $"Выпало / Spin  {_roulette.LastNumber} ({color})"
-                : "Выберите ставку · pick a bet";
+                ? $"Spin  {_roulette.LastNumber} ({color})"
+                : "Pick a bet";
             var status = _roulette.Phase switch
             {
                 RoulettePhase.Betting =>
-                    $"{RoulettePayout.LabelRu(kind)} / {RoulettePayout.LabelEn(kind)}  ${bet}  · 1-3$ · R вид · Space крутить · G выход",
+                    $"{RoulettePayout.LabelEn(kind)}  ${bet}  · 1-3$ · R type · Space spin · G exit",
                 RoulettePhase.Settled =>
-                    $"{(_roulette.LastWon ? "Выигрыш / Win" : "Проигрыш / Lose")}  +{_roulette.LastPayout}  · Space дальше",
+                    $"{(_roulette.LastWon ? "Win" : "Lose")}  +{_roulette.LastPayout}  · Space continue",
                 _ => "..."
             };
 
@@ -703,9 +803,9 @@ public sealed class WorldScene : IScene
                 : "— | — | —";
             var status = _slots.Phase switch
             {
-                SlotPhase.Betting => $"Ставка ${bet} · 1-3 размер · Space крутить · V выход",
+                SlotPhase.Betting => $"Bet ${bet} · 1-3 size · Space spin · V exit",
                 SlotPhase.Settled =>
-                    $"{(_slots.LastPayout > 0 ? $"×{_slots.LastMultiplier}  +{_slots.LastPayout}" : "Пусто / No win")}  · Space дальше",
+                    $"{(_slots.LastPayout > 0 ? $"×{_slots.LastMultiplier}  +{_slots.LastPayout}" : "No win")}  · Space continue",
                 _ => "..."
             };
 
@@ -813,9 +913,37 @@ public sealed class WorldScene : IScene
         }
     }
 
+    private const int RailTerrainId = 21;
+
     private void DrawTile(SpriteBatch spriteBatch, Texture2D pixel, int tx, int ty, int ts)
     {
         var id = _map.TileAt(tx, ty);
+        // Rails are a transparent overlay on the ground beneath (inferred from neighbors).
+        if (id == RailTerrainId)
+        {
+            var under = InferRailUnderlay(tx, ty);
+            DrawTerrainBody(spriteBatch, pixel, tx, ty, ts, under);
+            if (_tiles.TryGetAt(RailTerrainId, tx, ty, _map.TileAt, _map.Width, _map.Height, out var railTex))
+            {
+                var dx = PixelSnap.ToScreen(tx * ts, _camera.X);
+                var dy = PixelSnap.ToScreen(ty * ts, _camera.Y);
+                spriteBatch.Draw(railTex, new Rectangle(dx, dy, ts, ts), Color.White);
+            }
+
+            return;
+        }
+
+        DrawTerrainBody(spriteBatch, pixel, tx, ty, ts, id);
+    }
+
+    private void DrawTerrainBody(
+        SpriteBatch spriteBatch,
+        Texture2D pixel,
+        int tx,
+        int ty,
+        int ts,
+        int id)
+    {
         var dx = PixelSnap.ToScreen(tx * ts, _camera.X);
         var dy = PixelSnap.ToScreen(ty * ts, _camera.Y);
         var dest = new Rectangle(dx, dy, ts, ts);
@@ -838,6 +966,48 @@ public sealed class WorldScene : IScene
         if (_map.TryGetDoor(tx, ty, out _))
             color = Palette.Teal;
         spriteBatch.Draw(pixel, dest, color * tint);
+    }
+
+    /// <summary>
+    /// Pick ground under a rail cell from orthogonal neighbors (platform / sand / path / …).
+    /// </summary>
+    private int InferRailUnderlay(int tx, int ty)
+    {
+        var best = 1; // grass
+        var bestScore = -1;
+        Consider(tx, ty - 1);
+        Consider(tx, ty + 1);
+        Consider(tx - 1, ty);
+        Consider(tx + 1, ty);
+        return best;
+
+        void Consider(int nx, int ny)
+        {
+            if (!_map.InBounds(nx, ny))
+                return;
+            var n = _map.TileAt(nx, ny);
+            // Platform is a raised walk surface — never use it as rail ballast underlay.
+            if (n == RailTerrainId || n == 33 || BuildingPerspective.IsStructure(n) || n == 6)
+                return;
+            var score = n switch
+            {
+                10 => 50, // gravel
+                13 => 40, // sand
+                2 => 30,  // path
+                11 => 28, // sidewalk
+                9 => 26,  // cobble
+                8 => 22,  // dirt
+                14 => 20, // mud
+                3 => 18,  // plaza
+                12 => 16, // asphalt
+                1 => 10,  // grass
+                _ => 1
+            };
+            if (score <= bestScore)
+                return;
+            bestScore = score;
+            best = n;
+        }
     }
 
     private void DrawDecal(SpriteBatch spriteBatch, int tx, int ty, int ts)
@@ -1489,9 +1659,12 @@ public sealed class WorldScene : IScene
         DrawProp(spriteBatch, ghost, ok ? new Color(255, 255, 255, 160) : new Color(255, 160, 160, 160));
     }
 
-    /// <summary>Old prop-as-tile ids; skipped on ground once maps use objects.</summary>
+    /// <summary>
+    /// Old prop-as-tile ids; skipped on ground once maps use objects.
+    /// Rail (21) and dock (22) are real ground singles — do not skip them.
+    /// </summary>
     private static bool IsLegacyPropTile(int id) =>
-        id is >= 16 and <= 24 or (>= 28 and <= 32);
+        id is (>= 16 and <= 20) or 23 or 24 or (>= 28 and <= 32);
 
     private void DrawBody(
         SpriteBatch spriteBatch,
@@ -1568,22 +1741,49 @@ public sealed class WorldScene : IScene
         return true;
     }
 
-    private void UpdatePanic(float dt, float playerCx, float playerCy)
+    private void RefreshVisibleNpcs()
     {
-        foreach (var npc in _npcs)
+        _npcs.Clear();
+        foreach (var npc in _npcWorld.OnMap(_map.Id))
+            _npcs.Add(npc);
+
+        _overlayNpc = _npcs.FirstOrDefault(n => !n.IsDead && !n.IsBackground);
+    }
+
+    public void AbsorbNpcShots()
+    {
+        foreach (var shot in _npcWorld.DrainPendingShots())
+            _projectiles.Add(shot);
+    }
+
+    private void TryToggleShop()
+    {
+        if (_shop is null || _furniture is null)
+            return;
+        if (!IsShopOpenNow())
         {
-            if (npc.IsDead)
-                continue;
+            _shopMode = false;
+            _shopClosedTimer = 2.5f;
+            return;
+        }
 
-            npc.IsMoving = false;
-            NpcPanic.UpdateFlee(npc, playerCx, playerCy, _map, dt);
-            if (npc.Alerted && npc.Panic == PanicKind.Fight)
-                NpcPanic.FaceToward(npc, playerCx, playerCy);
-            else if (!npc.IsMoving)
-                NpcPanic.TickIdleAnim(npc, dt);
+        _shopMode = !_shopMode;
+    }
 
-            if (NpcPanic.TryFightShot(npc, playerCx, playerCy, dt, out var shot) && shot is not null)
-                _projectiles.Add(shot);
+    private bool IsShopOpenNow()
+    {
+        if (_shop is null)
+            return false;
+        var owner = string.IsNullOrWhiteSpace(_shop.OwnerId) ? null : _npcWorld.Find(_shop.OwnerId);
+        return ShopHours.IsOpen(_shop, _getHour(), owner);
+    }
+
+    private void CloseShopIfNeeded()
+    {
+        if (_shopMode && !IsShopOpenNow())
+        {
+            _shopMode = false;
+            _shopClosedTimer = 2.5f;
         }
     }
 
@@ -1634,7 +1834,7 @@ public sealed class WorldScene : IScene
 
             var wasAlive = !npc.IsDead;
             npc.Health.Damage(p.Damage);
-            NpcPanic.AlertNearby(_npcs, npc.X + Npc.BodyWidth / 2f, npc.Y + Npc.BodyHeight / 2f);
+            _npcWorld.AlertNearbyOnMap(_map.Id, npc.X + Npc.BodyWidth / 2f, npc.Y + Npc.BodyHeight / 2f);
             if (wasAlive && npc.IsDead)
             {
                 _pickups.Add(new WorldPickup(

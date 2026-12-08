@@ -30,11 +30,10 @@ public sealed class TileArtDocument
         doc.Grid.Chars.Clear();
         foreach (var (ch, name) in CharGrid.CharsFromDto(dto.Chars))
             doc.Grid.Chars[ch] = name;
-        if (!doc.Grid.Chars.ContainsKey('.'))
-            doc.Grid.Chars['.'] = "";
         if (dto.Pixels is null)
             throw new InvalidDataException("pixels required");
         doc.Grid.LoadPixels(dto.Pixels);
+        doc.Grid.NormalizeTransparentDot();
         return doc;
     }
 

@@ -4,6 +4,12 @@
   "height": 28,
   "anchorX": 10,
   "anchorY": 27,
+  "hitbox": {
+    "x": 2,
+    "y": 22,
+    "w": 16,
+    "h": 4
+  },
   "shadow": {
     "mode": "silhouette",
     "scale": 1.2
@@ -13,8 +19,8 @@
     "a": "bark",
     "b": "woodlight",
     "c": "wood",
-    "e": "ink",
-    "d": "woodmid"
+    "d": "woodmid",
+    "e": "ink"
   },
   "pixels": [
     "....................",

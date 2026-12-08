@@ -123,6 +123,56 @@ public class DoorTests
         }
     }
 
+    [Fact]
+    public void ContentMaps_LeavingInterior_SpawnsAtTownDoorApron()
+    {
+        var root = FindRepoRoot();
+        var maps = Path.Combine(root, "content", "maps");
+        var town = MapLoader.LoadFromFile(Path.Combine(maps, "town_center.json"));
+
+        foreach (var entrance in town.Doors.GroupBy(d => d.Target).Select(g => g.First()))
+        {
+            var interiorPath = Path.Combine(maps, $"{entrance.Target}.json");
+            Assert.True(File.Exists(interiorPath), $"Missing interior map for {entrance.Target}");
+            var interior = MapLoader.LoadFromFile(interiorPath);
+            var exit = interior.Doors.First(d => d.Target == "town_center");
+
+            // Exit should drop the player on/near the matching exterior door, on walkable ground.
+            var (sx, sy) = Collision.ResolveWalkableSpawn(town, exit.SpawnX, exit.SpawnY);
+            Assert.False(town.IsBlocked(sx, sy), $"{entrance.Target} exit spawn blocked at {sx},{sy}");
+            var dist = Math.Abs(sx - entrance.X) + Math.Abs(sy - entrance.Y);
+            Assert.True(
+                dist <= 2,
+                $"{entrance.Target} exit spawn ({exit.SpawnX},{exit.SpawnY})→({sx},{sy}) too far from door ({entrance.X},{entrance.Y}) dist={dist}");
+        }
+    }
+
+    [Fact]
+    public void ResolveWalkableSpawn_NudgeSouthOfBlockedDoor()
+    {
+        var json = """
+            {
+              "id": "door_apron",
+              "width": 3,
+              "height": 4,
+              "tileSize": 16,
+              "tiles": [4,4,4, 4,7,4, 4,7,4, 1,1,1],
+              "collision": [1,1,1, 1,1,1, 1,1,1, 0,0,0],
+              "spawn": { "x": 1, "y": 3 },
+              "doors": [
+                { "x": 1, "y": 2, "target": "inside", "spawnX": 1, "spawnY": 2 }
+              ]
+            }
+            """;
+
+        var map = MapLoader.LoadFromJson(json);
+        Assert.True(map.IsBlocked(1, 2));
+        var (x, y) = Collision.ResolveWalkableSpawn(map, 1, 2);
+        Assert.Equal(1, x);
+        Assert.Equal(3, y);
+        Assert.False(map.IsBlocked(x, y));
+    }
+
     private static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

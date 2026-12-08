@@ -1,0 +1,29 @@
+{
+  "Id": "interior_wall_w",
+  "Size": 16,
+  "Chars": {
+    ".": "",
+    "a": "wood",
+    "b": "woodlight",
+    "c": "bark",
+    "j": "plank"
+  },
+  "Pixels": [
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc",
+    "..........cabbjc"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "station_wall_w",
+  "size": 16,
+  "chars": {
+    "c": "fog",
+    "y": "mortardark",
+    "o": "ochre",
+    "a": "concrete",
+    "b": "ash",
+    "d": "cement",
+    "e": "ink",
+    "p": "paper"
+  },
+  "pixels": [
+    "eaaaaaaaaaaaaaac",
+    "eaooooooooooooya",
+    "eaaaaaaaaaaaaaaa",
+    "eaopppopppoppoya",
+    "eaaaaaaaaaaaaaaa",
+    "eaooooooooooooya",
+    "eaaaaaaaaaaaaaaa",
+    "eaopppopppoppoya",
+    "eaaaaaaaaaaaaaaa",
+    "eaooooooooooooya",
+    "eaaaaaaaaaaaaaaa",
+    "eaddddddddddddya",
+    "eaaaaaaaaaaaaaaa",
+    "eaddddddddddddya",
+    "eaaaaaaaaaaaaaaa",
+    "ebbbbbbbbbbbbbbb"
+  ]
+}

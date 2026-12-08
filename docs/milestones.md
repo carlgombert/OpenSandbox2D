@@ -1,6 +1,6 @@
 # Free Town milestones
 
-**Current: 6 — Ride** (slice A: stations + ticket + ride scene)
+**Current: 6 — Ride** (station building + rails + beach/farm maps)
 
 LAN (milestone 7) is postponed until the single-player loop is basically finished (after Fill / into Polish). Skip it when advancing Current.
 
@@ -19,7 +19,7 @@ Do not begin the next milestone until the current one’s exit criteria pass and
 | 5 | Gamble | Blackjack, roulette, slots, wallet/chips | Payout tests pass; each game playable with real money |
 | 6 | Ride | Train line, stations, tickets, ride scene | Ticket between 3+ stations |
 | 7 | LAN | Discovery, host/join, input sync, remote players, host authority | Two LAN machines: walk and shoot in the same town |
-| 8 | Fill the town | Districts, cast tiers, schedules, shops, jobs | 5 districts; 10 key + 20 regular characters |
+| 8 | Fill the town | Districts, cast tiers, schedules, shops, jobs | 5 districts; 10 key + 20 regular characters; NPC AI in [npc-ai.md](npc-ai.md) |
 | 9 | Polish | Sound, art, title, settings, saving, Russian proofreading, LAN lobby polish | Friend-playable build, including LAN |
 
 Each milestone should be playable and fun on its own before moving on. Full design: [concept.md](concept.md).

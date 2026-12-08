@@ -57,9 +57,10 @@ public class WalkAnimTests
     }
 
     [Fact]
-    public void BuildingPerspective_OnlyNorthernmostRowIsRoof()
+    public void BuildingPerspective_TwoNorthernRowsAreRoof()
     {
-        // Column of 4 building tiles (west side → brick): roof, upper, wall, facade
+        // Column of 4 building tiles (west side → brick):
+        // back roof, eave roof, upper, facade
         int TileAt(int x, int y)
         {
             if (x == 1 && y is >= 0 and <= 3)
@@ -68,9 +69,26 @@ public class WalkAnimTests
         }
 
         Assert.Equal("building_facade_brick_alone", BuildingPerspective.PickBuildingDef(TileAt, 3, 5, 1, 3));
-        Assert.Equal("building_wall_brick_alone", BuildingPerspective.PickBuildingDef(TileAt, 3, 5, 1, 2));
-        Assert.Equal("building_upper_brick_alone", BuildingPerspective.PickBuildingDef(TileAt, 3, 5, 1, 1));
-        Assert.Equal("building_roof_n", BuildingPerspective.PickBuildingDef(TileAt, 3, 5, 1, 0));
+        Assert.Equal("building_upper_brick_alone", BuildingPerspective.PickBuildingDef(TileAt, 3, 5, 1, 2));
+        Assert.Equal("building_roof_n", BuildingPerspective.PickBuildingDef(TileAt, 3, 5, 1, 1));
+        Assert.Equal("building_roof_back_n", BuildingPerspective.PickBuildingDef(TileAt, 3, 5, 1, 0));
+    }
+
+    [Fact]
+    public void BuildingPerspective_FiveTallKeepsWallUnderUpper()
+    {
+        int TileAt(int x, int y)
+        {
+            if (x == 1 && y is >= 0 and <= 4)
+                return 4;
+            return 1;
+        }
+
+        Assert.Equal("building_facade_brick_alone", BuildingPerspective.PickBuildingDef(TileAt, 3, 6, 1, 4));
+        Assert.Equal("building_wall_brick_alone", BuildingPerspective.PickBuildingDef(TileAt, 3, 6, 1, 3));
+        Assert.Equal("building_upper_brick_alone", BuildingPerspective.PickBuildingDef(TileAt, 3, 6, 1, 2));
+        Assert.Equal("building_roof_n", BuildingPerspective.PickBuildingDef(TileAt, 3, 6, 1, 1));
+        Assert.Equal("building_roof_back_n", BuildingPerspective.PickBuildingDef(TileAt, 3, 6, 1, 0));
     }
 
     [Fact]
@@ -85,5 +103,21 @@ public class WalkAnimTests
 
         // width 4 → mid=2; minX=2 is not < 2, so concrete
         Assert.Equal("building_facade_concrete_alone", BuildingPerspective.PickBuildingDef(TileAt, 4, 4, 2, 2));
+    }
+
+    [Fact]
+    public void BuildingPerspective_StationUsesStationArt()
+    {
+        int TileAt(int x, int y)
+        {
+            if (x == 1 && y is >= 0 and <= 3)
+                return BuildingPerspective.StationId;
+            return 1;
+        }
+
+        Assert.Equal("station_facade_alone", BuildingPerspective.PickBuildingDef(TileAt, 3, 5, 1, 3));
+        Assert.Equal("station_upper_alone", BuildingPerspective.PickBuildingDef(TileAt, 3, 5, 1, 2));
+        Assert.Equal("station_roof_n", BuildingPerspective.PickBuildingDef(TileAt, 3, 5, 1, 1));
+        Assert.Equal("station_roof_back_n", BuildingPerspective.PickBuildingDef(TileAt, 3, 5, 1, 0));
     }
 }

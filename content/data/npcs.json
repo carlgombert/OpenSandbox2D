@@ -1,7 +1,10 @@
 [
   {
     "id": "babushka_nina",
-    "name": { "ru": "Бабушка Нина", "en": "Babushka Nina" },
+    "name": {
+      "ru": "Бабушка Нина",
+      "en": "Babushka Nina"
+    },
     "map": "town_center",
     "x": 16,
     "y": 12,
@@ -9,11 +12,25 @@
     "color": "pink",
     "sprite": "npc_nina",
     "portrait": "nina",
-    "panic": "flee"
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "bench": { "map": "town_center", "x": 16, "y": 12 },
+      "corner": { "map": "town_center", "x": 12, "y": 14 }
+    },
+    "schedule": [
+      { "from": 0, "to": 7, "place": "bench", "do": "sleep" },
+      { "from": 7, "to": 12, "place": "bench", "do": "idle" },
+      { "from": 12, "to": 18, "place": "corner", "do": "wander" },
+      { "from": 18, "to": 24, "place": "bench", "do": "idle" }
+    ]
   },
   {
     "id": "shopkeeper_ivan",
-    "name": { "ru": "Иван", "en": "Ivan" },
+    "name": {
+      "ru": "Иван",
+      "en": "Ivan"
+    },
     "map": "interior_shop",
     "x": 5,
     "y": 4,
@@ -21,11 +38,24 @@
     "color": "rust",
     "sprite": "npc_ivan",
     "portrait": "ivan",
-    "panic": "fight"
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "home": { "map": "interior_shop", "x": 2, "y": 5 },
+      "work": { "map": "interior_shop", "x": 5, "y": 4 }
+    },
+    "schedule": [
+      { "from": 0, "to": 8, "place": "home", "do": "sleep" },
+      { "from": 8, "to": 18, "place": "work", "do": "work" },
+      { "from": 18, "to": 24, "place": "home", "do": "idle" }
+    ]
   },
   {
     "id": "bartender_olga",
-    "name": { "ru": "Ольга", "en": "Olga" },
+    "name": {
+      "ru": "Ольга",
+      "en": "Olga"
+    },
     "map": "interior_bar",
     "x": 6,
     "y": 3,
@@ -33,6 +63,168 @@
     "color": "river",
     "sprite": "npc_olga",
     "portrait": "olga",
-    "panic": "ignore"
+    "panic": "ignore",
+    "tier": "key",
+    "places": {
+      "bar": { "map": "interior_bar", "x": 6, "y": 3 },
+      "side": { "map": "interior_bar", "x": 3, "y": 4 }
+    },
+    "schedule": [
+      { "from": 0, "to": 10, "place": "side", "do": "sleep" },
+      { "from": 10, "to": 23, "place": "bar", "do": "work" },
+      { "from": 23, "to": 24, "place": "side", "do": "idle" }
+    ]
+  },
+  {
+    "id": "conductor_pavel",
+    "name": {
+      "ru": "Павел",
+      "en": "Pavel"
+    },
+    "map": "interior_station",
+    "x": 9,
+    "y": 2,
+    "dialogue": "conductor_pavel",
+    "color": "slate",
+    "sprite": "npc_pavel",
+    "portrait": "pavel",
+    "panic": "ignore",
+    "tier": "key",
+    "places": {
+      "desk": { "map": "interior_station", "x": 9, "y": 2 },
+      "platform": { "map": "town_center", "x": 22, "y": 8 }
+    },
+    "schedule": [
+      { "from": 0, "to": 6, "place": "desk", "do": "sleep" },
+      { "from": 6, "to": 12, "place": "desk", "do": "work" },
+      { "from": 12, "to": 14, "place": "platform", "do": "idle" },
+      { "from": 14, "to": 22, "place": "desk", "do": "work" },
+      { "from": 22, "to": 24, "place": "desk", "do": "idle" }
+    ]
+  },
+  {
+    "id": "neighbor_lena",
+    "name": {
+      "ru": "Лена",
+      "en": "Lena"
+    },
+    "map": "interior_home",
+    "x": 3,
+    "y": 4,
+    "dialogue": "neighbor_lena",
+    "color": "moss",
+    "sprite": "npc_lena",
+    "portrait": "lena",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "home": { "map": "interior_home", "x": 3, "y": 4 },
+      "station": { "map": "interior_station", "x": 4, "y": 4 }
+    },
+    "schedule": [
+      { "from": 0, "to": 5, "place": "home", "do": "sleep" },
+      { "from": 5, "to": 14, "place": "station", "do": "work" },
+      { "from": 14, "to": 22, "place": "home", "do": "idle" },
+      { "from": 22, "to": 24, "place": "home", "do": "sleep" }
+    ]
+  },
+  {
+    "id": "mechanic_sergei",
+    "name": {
+      "ru": "Сергей",
+      "en": "Sergei"
+    },
+    "map": "farm",
+    "x": 18,
+    "y": 13,
+    "dialogue": "mechanic_sergei",
+    "color": "rust",
+    "sprite": "npc_sergei",
+    "portrait": "sergei",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "shed": { "map": "farm", "x": 18, "y": 13 },
+      "yard": { "map": "farm", "x": 14, "y": 16 }
+    },
+    "schedule": [
+      { "from": 0, "to": 7, "place": "shed", "do": "sleep" },
+      { "from": 7, "to": 12, "place": "shed", "do": "work" },
+      { "from": 12, "to": 17, "place": "yard", "do": "wander" },
+      { "from": 17, "to": 21, "place": "shed", "do": "work" },
+      { "from": 21, "to": 24, "place": "shed", "do": "idle" }
+    ]
+  },
+  {
+    "id": "bg_courtyard_a",
+    "name": { "ru": "Житель", "en": "Local" },
+    "map": "town_center",
+    "x": 10,
+    "y": 18,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_a",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "home": { "map": "town_center", "x": 10, "y": 18 }
+    },
+    "schedule": [
+      { "from": 0, "to": 24, "place": "home", "do": "wander" }
+    ]
+  },
+  {
+    "id": "bg_courtyard_b",
+    "name": { "ru": "Жительница", "en": "Local" },
+    "map": "town_center",
+    "x": 20,
+    "y": 16,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_b",
+    "panic": "ignore",
+    "tier": "background",
+    "places": {
+      "home": { "map": "town_center", "x": 20, "y": 16 }
+    },
+    "schedule": [
+      { "from": 0, "to": 24, "place": "home", "do": "wander" }
+    ]
+  },
+  {
+    "id": "bg_farm_a",
+    "name": { "ru": "Рабочий", "en": "Worker" },
+    "map": "farm",
+    "x": 10,
+    "y": 12,
+    "dialogue": "",
+    "color": "moss",
+    "sprite": "civilian_c",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "home": { "map": "farm", "x": 10, "y": 12 }
+    },
+    "schedule": [
+      { "from": 0, "to": 24, "place": "home", "do": "wander" }
+    ]
+  },
+  {
+    "id": "bg_beach_a",
+    "name": { "ru": "Прохожий", "en": "Passerby" },
+    "map": "beach",
+    "x": 12,
+    "y": 10,
+    "dialogue": "",
+    "color": "sky",
+    "sprite": "civilian_a",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "home": { "map": "beach", "x": 12, "y": 10 }
+    },
+    "schedule": [
+      { "from": 0, "to": 24, "place": "home", "do": "wander" }
+    ]
   }
 ]

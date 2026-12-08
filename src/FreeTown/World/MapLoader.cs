@@ -107,7 +107,15 @@ public static class MapLoader
                 if (string.IsNullOrWhiteSpace(o.Prop))
                     throw new InvalidDataException($"Map {dto.Id}: object prop id is required.");
                 var propId = o.Prop.Trim();
-                objects.Add(new MapProp(propId, o.X, o.Y, o.Solid));
+                objects.Add(new MapProp(
+                    propId,
+                    o.X,
+                    o.Y,
+                    o.Solid,
+                    rotation: 0,
+                    readable: o.Readable,
+                    textRu: o.Text?.Ru ?? "",
+                    textEn: o.Text?.En ?? ""));
 
                 if (!o.Solid)
                     continue;
@@ -298,6 +306,16 @@ public static class MapLoader
         public float Y { get; set; }
 
         public bool Solid { get; set; }
+
+        public bool Readable { get; set; }
+
+        public BilingualTextDto? Text { get; set; }
+    }
+
+    private sealed class BilingualTextDto
+    {
+        public string Ru { get; set; } = "";
+        public string En { get; set; } = "";
     }
 
     private sealed class LightingDto

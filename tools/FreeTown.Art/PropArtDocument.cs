@@ -19,6 +19,26 @@ public sealed class PropArtDocument
     /// <summary>Opaque extras (shadow, lights, emissive…) preserved on save.</summary>
     private JsonObject? _extras;
 
+    public static PropArtDocument Create(string id, int width, int height, string fillPalette = "bark")
+    {
+        if (width <= 0 || height <= 0)
+            throw new ArgumentOutOfRangeException(nameof(width));
+        var grid = new CharGrid(width, height);
+        grid.Chars['a'] = fillPalette.Trim().ToLowerInvariant();
+        var ax = width / 2;
+        var ay = height;
+        return new PropArtDocument
+        {
+            Id = id,
+            Width = width,
+            Height = height,
+            AnchorX = ax,
+            AnchorY = ay,
+            Grid = grid,
+            Hitbox = HitboxRect.DefaultFor(width, height, ax, ay)
+        };
+    }
+
     public static PropArtDocument Load(string path)
     {
         var root = JsonNode.Parse(File.ReadAllText(path)) as JsonObject
@@ -40,9 +60,8 @@ public sealed class PropArtDocument
         grid.Chars.Clear();
         foreach (var (ch, name) in CharGrid.CharsFromDto(charsDto))
             grid.Chars[ch] = name;
-        if (!grid.Chars.ContainsKey('.'))
-            grid.Chars['.'] = "";
         grid.LoadPixels(pixels);
+        grid.NormalizeTransparentDot();
 
         var ax = root["anchorX"]?.GetValue<int>() ?? width / 2;
         var ay = root["anchorY"]?.GetValue<int>() ?? height;

@@ -71,10 +71,14 @@ public sealed class TileCatalog
         int height,
         out TileDef def)
     {
-        if (terrainId == BuildingPerspective.BuildingId)
+        if (terrainId == BuildingPerspective.BuildingId ||
+            terrainId == BuildingPerspective.StationId)
         {
             var id = BuildingPerspective.PickBuildingDef(tileAt, width, height, tx, ty);
             if (_defs.TryGetValue(id, out def!))
+                return true;
+            if (terrainId == BuildingPerspective.StationId &&
+                _defs.TryGetValue("station_roof", out def!))
                 return true;
             if (_defs.TryGetValue("building_roof", out def!))
                 return true;

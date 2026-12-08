@@ -53,6 +53,10 @@ public sealed class TilePreviewCatalog
         return catalog;
     }
 
+    /// <summary>Terrains that draw a single fill; adjacency blends come from edge overlays.</summary>
+    public static bool UsesFillOnly(int terrainId) =>
+        terrainId is >= 1 and <= 3 or 5 or (>= 8 and <= 15) or (>= 25 and <= 27);
+
     public bool TryBakeAt(
         int terrainId,
         int tx,
@@ -94,11 +98,18 @@ public sealed class TilePreviewCatalog
         int height,
         out string defId)
     {
-        if (terrainId == BuildingPerspective.BuildingId)
+        if (terrainId == BuildingPerspective.BuildingId ||
+            terrainId == BuildingPerspective.StationId)
         {
             defId = BuildingPerspective.PickBuildingDef(tileAt, width, height, tx, ty);
             if (_grids.ContainsKey(defId))
                 return true;
+            if (terrainId == BuildingPerspective.StationId && _grids.ContainsKey("station_roof"))
+            {
+                defId = "station_roof";
+                return true;
+            }
+
             if (_grids.ContainsKey("building_roof"))
             {
                 defId = "building_roof";
@@ -122,6 +133,13 @@ public sealed class TilePreviewCatalog
 
             defId = "";
             return false;
+        }
+
+        // Ground terrains: fill only; adjacency blends come from edge overlays.
+        if (UsesFillOnly(terrainId) && _autotiles.TryGetValue(terrainId, out var fillSet))
+        {
+            defId = fillSet.Fallback;
+            return _grids.ContainsKey(defId);
         }
 
         if (_autotiles.TryGetValue(terrainId, out var set))

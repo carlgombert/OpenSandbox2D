@@ -41,6 +41,11 @@
       "overlay": "dirt_over_water"
     },
     {
+      "self": "water",
+      "neighbor": "grass",
+      "overlay": "grass_over_water"
+    },
+    {
       "self": "grass",
       "neighbor": "dirt",
       "overlay": "dirt_over_grass"

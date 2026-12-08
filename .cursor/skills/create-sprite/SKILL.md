@@ -10,6 +10,7 @@ description: >-
 
 ## Rules
 
+- **View:** **not** flat top-down. Sprites are drawn for a **3/4 top-down orthographic** (three-quarters) camera — readable south faces, north backs, east/west profiles.
 - Walk bodies: `content/sprites/*.character.json` — **16×24** frames, **4 dirs × 4 frames**.
 - Portraits: `content/portraits/*.portrait.json` — **64×64**, id `{stem}_{expression}`.
 - Props: `content/props/*.prop.json` — any size; set `anchorX`/`anchorY` (feet). Place via map `objects`.

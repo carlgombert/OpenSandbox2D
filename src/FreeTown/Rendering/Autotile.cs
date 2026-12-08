@@ -80,16 +80,19 @@ public sealed class AutotileSet
 }
 
 /// <summary>
-/// Stardew-style 3/4 buildings: two southern rows are wall facade (ground + upper),
-/// cells farther north are roof. Structure tiles = building (4) or door (7).
+/// Stardew-style 3/4 buildings: southernmost row is facade; the two northernmost
+/// structure rows are roof (back slab + eave). Structure = building (4), door (7), station (34).
 /// </summary>
 public static class BuildingPerspective
 {
     public const int BuildingId = 4;
     public const int DoorId = 7;
+    public const int StationId = 34;
+    /// <summary>How many northern structure rows resolve as roof.</summary>
+    public const int RoofRows = 2;
 
     public static bool IsStructure(int tileId) =>
-        tileId == BuildingId || tileId == DoorId;
+        tileId == BuildingId || tileId == DoorId || tileId == StationId;
 
     /// <summary>Tiles drawn in the Y-sorted overhead pass (not flat ground).</summary>
     public static bool IsOverhead(int tileId) =>
@@ -103,26 +106,29 @@ public static class BuildingPerspective
         int tx,
         int ty)
     {
-        var depth = DepthFromSouth(tileAt, width, height, tx, ty);
+        var fromSouth = DepthFromSouth(tileAt, width, height, tx, ty);
+        var fromNorth = DepthFromNorth(tileAt, width, height, tx, ty);
         var e = StructureAt(tileAt, width, height, tx + 1, ty);
         var w = StructureAt(tileAt, width, height, tx - 1, ty);
-        var n = StructureAt(tileAt, width, height, tx, ty - 1);
-        var material = PickMaterial(tileAt, width, height, tx, ty);
+        var station = UsesStationArt(tileAt, width, height, tx, ty);
+        var material = station ? "" : PickMaterial(tileAt, width, height, tx, ty);
 
-        // Northernmost structure row only = roof slab (taller buildings grow walls, not roof).
-        if (!n)
-            return PickRoofDef(e, w);
+        // Always keep the southernmost row as the ground facade.
+        if (fromSouth == 0)
+            return EdgeName(station ? "station_facade" : $"building_facade_{material}", e, w);
 
-        if (depth == 0)
-            return EdgeName($"building_facade_{material}", e, w);
+        // Top RoofRows (except facade) = roof. Northernmost uses back tiles (no eave).
+        if (fromNorth < RoofRows)
+        {
+            var back = fromNorth == 0;
+            return station ? PickStationRoofDef(e, w, back) : PickRoofDef(e, w, back);
+        }
 
-        // Row directly under the roof gets the cornice/upper band.
-        var northIsRoof = StructureAt(tileAt, width, height, tx, ty - 1)
-            && !StructureAt(tileAt, width, height, tx, ty - 2);
-        if (northIsRoof)
-            return EdgeName($"building_upper_{material}", e, w);
+        // First band under the roof slab = cornice / upper.
+        if (fromNorth == RoofRows)
+            return EdgeName(station ? "station_upper" : $"building_upper_{material}", e, w);
 
-        return EdgeName($"building_wall_{material}", e, w);
+        return EdgeName(station ? "station_wall" : $"building_wall_{material}", e, w);
     }
 
     /// <summary>Doors span two structure rows: south = lower, north = upper lintel.</summary>
@@ -151,6 +157,27 @@ public static class BuildingPerspective
         {
             depth++;
             y++;
+            if (depth > 32)
+                break;
+        }
+
+        return depth;
+    }
+
+    /// <summary>0 = northernmost structure row; increases toward south.</summary>
+    public static int DepthFromNorth(
+        Func<int, int, int> tileAt,
+        int width,
+        int height,
+        int tx,
+        int ty)
+    {
+        var depth = 0;
+        var y = ty;
+        while (StructureAt(tileAt, width, height, tx, y - 1))
+        {
+            depth++;
+            y--;
             if (depth > 32)
                 break;
         }
@@ -195,15 +222,79 @@ public static class BuildingPerspective
         return minX * 2 < width ? "brick" : "concrete";
     }
 
-    private static string PickRoofDef(bool e, bool w)
+    private static string PickRoofDef(bool e, bool w, bool back)
     {
+        var stem = back ? "building_roof_back" : "building_roof";
         if (e && w)
-            return "building_roof";
+            return stem;
         if (e)
-            return "building_roof_nw";
+            return stem + "_nw";
         if (w)
-            return "building_roof_ne";
-        return "building_roof_n";
+            return stem + "_ne";
+        return stem + "_n";
+    }
+
+    private static string PickStationRoofDef(bool e, bool w, bool back)
+    {
+        var stem = back ? "station_roof_back" : "station_roof";
+        if (e && w)
+            return stem;
+        if (e)
+            return stem + "_nw";
+        if (w)
+            return stem + "_ne";
+        return stem + "_n";
+    }
+
+    /// <summary>Station art if this cell or its connected structure blob uses station terrain.</summary>
+    public static bool UsesStationArt(
+        Func<int, int, int> tileAt,
+        int width,
+        int height,
+        int tx,
+        int ty)
+    {
+        if (tileAt(tx, ty) == StationId)
+            return true;
+        // Door stacks embedded in a station facade should still resolve station walls nearby;
+        // for the door cell itself PickDoorDef is used. For adjacent building cells, scan the blob.
+        for (var y = ty; StructureAt(tileAt, width, height, tx, y); y++)
+        {
+            for (var x = tx; StructureAt(tileAt, width, height, x, y); x++)
+            {
+                if (tileAt(x, y) == StationId)
+                    return true;
+            }
+
+            for (var x = tx - 1; StructureAt(tileAt, width, height, x, y); x--)
+            {
+                if (tileAt(x, y) == StationId)
+                    return true;
+            }
+
+            if (y > ty + 32)
+                break;
+        }
+
+        for (var y = ty - 1; StructureAt(tileAt, width, height, tx, y); y--)
+        {
+            for (var x = tx; StructureAt(tileAt, width, height, x, y); x++)
+            {
+                if (tileAt(x, y) == StationId)
+                    return true;
+            }
+
+            for (var x = tx - 1; StructureAt(tileAt, width, height, x, y); x--)
+            {
+                if (tileAt(x, y) == StationId)
+                    return true;
+            }
+
+            if (ty - y > 32)
+                break;
+        }
+
+        return false;
     }
 
     private static string EdgeName(string stem, bool e, bool w)

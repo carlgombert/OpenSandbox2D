@@ -1,0 +1,174 @@
+{
+  "id": "conductor_pavel",
+  "character": "conductor_pavel",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "ru": "Станция. Если по делу — слушаю. Если просто стоите, отойдите от путей.",
+      "en": "This is a station. If you have business, I'm listening. If you're just standing around, step away from the tracks.",
+      "choices": [
+        { "ru": "Как проехать?", "en": "How do I ride?", "next": "how_ride" },
+        { "ru": "Куда идёт поезд?", "en": "Where does the train go?", "next": "destinations" },
+        { "ru": "Можно поговорить?", "en": "Can we talk?", "next": "hub" },
+        {
+          "ru": "Вам привет от Лены.",
+          "en": "Lena says hello.",
+          "requires": { "flag": "lena_quiet" },
+          "next": "lena_hello"
+        },
+        { "ru": "Извините, ухожу.", "en": "Sorry, I'm leaving.", "next": null }
+      ]
+    },
+    "how_ride": {
+      "portrait": "neutral",
+      "ru": "Билет берёте в киоске на улице, потом на посадку. На рельсах не стоять.",
+      "en": "You buy a ticket at the kiosk outside, then you board. Don't stand on the rails.",
+      "choices": [
+        {
+          "ru": "Понятно.",
+          "en": "Got it.",
+          "effects": [{ "setFlag": "pavel_rules" }],
+          "next": "hub"
+        },
+        { "ru": "Сколько стоит?", "en": "How much?", "next": "price" }
+      ]
+    },
+    "price": {
+      "portrait": "neutral",
+      "ru": "Пятнадцать. Скидок нет.",
+      "en": "Fifteen. No discounts.",
+      "choices": [
+        {
+          "ru": "Ясно.",
+          "en": "Okay.",
+          "effects": [{ "setFlag": "pavel_rules" }],
+          "next": "hub"
+        }
+      ]
+    },
+    "destinations": {
+      "portrait": "neutral",
+      "ru": "Город, пляж, ферма. Больше никуда. Между станциями ничего интересного нет.",
+      "en": "Town, beach, farm. That's all. There's nothing interesting between stations.",
+      "choices": [
+        { "ru": "А на ферме что?", "en": "What's at the farm?", "next": "why_farm" },
+        { "ru": "Пляж зимой?", "en": "The beach in winter?", "next": "beach" },
+        { "ru": "Ясно.", "en": "Clear.", "next": "hub" }
+      ]
+    },
+    "why_farm": {
+      "portrait": "neutral",
+      "ru": "Там Сергей, механик. Что в городе ломается, везут к нему. Грязи там много, но поезд из-за неё опаздывать не должен.",
+      "en": "Sergei the mechanic is out there. Whatever breaks in town gets taken to him. It's muddy, but that's no reason for the train to run late.",
+      "choices": [
+        { "ru": "Понял.", "en": "Understood.", "next": "hub" }
+      ]
+    },
+    "beach": {
+      "portrait": "neutral",
+      "ru": "Пляж никуда не делся. Купаться или нет — ваше дело. Поезд ходит по расписанию.",
+      "en": "The beach hasn't gone anywhere. Swim or don't, that's up to you. The train runs on schedule.",
+      "choices": [
+        { "ru": "Ясно.", "en": "Okay.", "next": "hub" }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "ru": "Что-то ещё? Время идёт.",
+      "en": "Anything else? Time's passing.",
+      "choices": [
+        { "ru": "Почему вы такой строгий?", "en": "Why are you so strict?", "next": "strict" },
+        { "ru": "Что скажете про Лену?", "en": "What about Lena?", "next": "about_lena" },
+        { "ru": "А про Ольгу?", "en": "And Olga?", "next": "about_olga" },
+        {
+          "ru": "Сергей просил ключ.",
+          "en": "Sergei asked for a wrench.",
+          "requires": { "flag": "sergei_needs_wrench" },
+          "next": "about_sergei"
+        },
+        {
+          "ru": "Правила я уже знаю.",
+          "en": "I already know the rules.",
+          "requires": { "flag": "pavel_rules" },
+          "next": "knows_rules"
+        },
+        { "ru": "Мне пора.", "en": "I should go.", "next": "bye" }
+      ]
+    },
+    "strict": {
+      "portrait": "neutral",
+      "ru": "Работа такая. Поезд опозданий не прощает, значит, и я не должен.",
+      "en": "It's the job. A train doesn't forgive delays, so I can't either.",
+      "choices": [
+        { "ru": "Понимаю.", "en": "That makes sense.", "next": "hub" },
+        { "ru": "Это чересчур.", "en": "That's a bit much.", "next": "strict_hard" }
+      ]
+    },
+    "strict_hard": {
+      "portrait": "neutral",
+      "ru": "Лучше строго, чем опоздать. Опоздание бьёт по всем.",
+      "en": "Better strict than late. A delay costs everybody.",
+      "choices": [
+        { "ru": "Ладно.", "en": "Alright.", "next": "hub" }
+      ]
+    },
+    "about_lena": {
+      "portrait": "neutral",
+      "ru": "Лена работает аккуратно. Раз в месяц опаздывает на минуту и каждый раз делает такое лицо, будто это не её вина.",
+      "en": "Lena's a careful worker. Once a month she's a minute late, and every time she makes a face like it isn't her fault.",
+      "choices": [
+        { "ru": "Я ей не скажу.", "en": "I won't tell her.", "next": "hub" }
+      ]
+    },
+    "lena_hello": {
+      "portrait": "neutral",
+      "ru": "Передайте, что привет принят. И что на работу лучше приходить вовремя, чем присылать приветы.",
+      "en": "Tell her the greeting is received. And that she'd do better arriving on time than sending hellos.",
+      "choices": [
+        { "ru": "Передам.", "en": "I'll tell her.", "next": "hub" },
+        { "ru": "Могли бы и помягче.", "en": "You could be nicer.", "next": "lena_cruel" }
+      ]
+    },
+    "lena_cruel": {
+      "portrait": "neutral",
+      "ru": "Расписание не я составлял. Я его просто читаю.",
+      "en": "I didn't write the timetable. I just read it.",
+      "choices": [
+        { "ru": "Понял.", "en": "Understood.", "next": "hub" }
+      ]
+    },
+    "about_olga": {
+      "portrait": "neutral",
+      "ru": "В бар не хожу. Мне вставать в пять.",
+      "en": "I don't go to the bar. I get up at five.",
+      "choices": [
+        { "ru": "Логично.", "en": "Fair.", "next": "hub" }
+      ]
+    },
+    "about_sergei": {
+      "portrait": "neutral",
+      "ru": "Пусть чинит. Только ключи на путях пусть не оставляет. Я один раз уже вытаскивал оттуда чужой инструмент.",
+      "en": "Let him fix things. Just tell him not to leave tools on the tracks. I've already pulled someone else's tool out of there once.",
+      "choices": [
+        { "ru": "Предупрежу.", "en": "I'll warn him.", "next": "hub" }
+      ]
+    },
+    "knows_rules": {
+      "portrait": "happy",
+      "ru": "Хорошо. Значит, объявления кто-то читает. Редкость.",
+      "en": "Good. So someone actually reads the notices. That's rare.",
+      "choices": [
+        { "ru": "Стараюсь.", "en": "I try.", "next": "hub" }
+      ]
+    },
+    "bye": {
+      "portrait": "neutral",
+      "ru": "В дверях не стойте. Проходите.",
+      "en": "Don't stand in the doorway. Move along.",
+      "choices": [
+        { "ru": "Ухожу.", "en": "Leaving.", "next": null }
+      ]
+    }
+  }
+}

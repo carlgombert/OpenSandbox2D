@@ -1,7 +1,7 @@
 {
-  "id": "door_upper",
-  "size": 16,
-  "chars": {
+  "Id": "door_upper",
+  "Size": 16,
+  "Chars": {
     ".": "",
     "a": "brick",
     "b": "brickdark",
@@ -12,29 +12,30 @@
     "g": "woodmid",
     "h": "plank",
     "i": "woodlight",
-    "n": "night",
-    "r": "roof",
-    "s": "roofmid",
-    "u": "roofshadow",
-    "v": "roofdeep",
+    "j": "gold",
+    "m": "bark",
+    "p": "concrete",
+    "q": "ash",
+    "s": "slate",
+    "u": "dust",
     "y": "mortardark"
   },
-  "pixels": [
-    "vvvvvvvvvvvvvvvv",
-    "urrssrrssrrssrru",
-    "aaaaaaaaaaaaaaaa",
-    "ydydydydydydydyd",
-    "aaeeeeeeeeeeeeaa",
-    "aadffffffffffdaa",
-    "aadfgggggggggfda",
-    "aadfghhhhhhhgfda",
-    "aadfghhhhhhhgfda",
-    "aadfgiiiiiiigfda",
-    "aadfghhhhhhhgfda",
-    "aadfgggggggggfda",
-    "aadffffffffffdaa",
-    "aaeeeeeeeeeeeeaa",
-    "aaaaaaaaaaaaaaaa",
-    "ydydydydydydydyd"
+  "Pixels": [
+    "ffffffffffffffff",
+    "fggggggggggggggf",
+    "fgffffffffffffgf",
+    "fgffiiiiiiiiffgf",
+    "fgfiiiiiiiiiifgf",
+    "fgfiiiiiiiiiifgf",
+    "fgfiiiiiiiiiifgf",
+    "fgfiiiiiiiiiifgf",
+    "fgfiiiiiiiiiifgf",
+    "fgfiiiiiiiiiifgf",
+    "fgfiiiiiiiiiifgf",
+    "fgfiiiiiiiiiifgf",
+    "fgffiiiiiiiiffgf",
+    "fgffffffffffffgf",
+    "fggggggggggjjjgf",
+    "fffffffffffjjjff"
   ]
 }

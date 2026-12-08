@@ -44,22 +44,35 @@ public sealed class CharacterArtDocument
         doc.Grid.Chars.Clear();
         foreach (var (ch, name) in CharGrid.CharsFromDto(dto.Chars))
             doc.Grid.Chars[ch] = name;
-        if (!doc.Grid.Chars.ContainsKey('.'))
-            doc.Grid.Chars['.'] = "";
         if (dto.Pixels is null)
             throw new InvalidDataException("pixels required");
         doc.Grid.LoadPixels(dto.Pixels);
+        doc.Grid.NormalizeTransparentDot();
         return doc;
     }
 
-    public static CharacterArtDocument Create(string id)
+    public static CharacterArtDocument Create(
+        string id,
+        int frameWidth = 16,
+        int frameHeight = 24,
+        int frameCount = 4,
+        IReadOnlyList<string>? dirs = null)
     {
-        var grid = new CharGrid(64, 96);
+        var dirList = dirs is { Count: > 0 }
+            ? dirs.Select(d => d.Trim().ToLowerInvariant()).ToList()
+            : DefaultDirs.ToList();
+        var w = frameWidth * frameCount;
+        var h = frameHeight * dirList.Count;
+        var grid = new CharGrid(w, h);
         grid.Chars['o'] = "ink";
         grid.Chars['s'] = "skin";
         return new CharacterArtDocument
         {
             Id = id,
+            FrameWidth = frameWidth,
+            FrameHeight = frameHeight,
+            FrameCount = frameCount,
+            Dirs = dirList,
             Grid = grid
         };
     }

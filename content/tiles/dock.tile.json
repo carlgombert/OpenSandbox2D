@@ -7,24 +7,26 @@
     "c": "bark",
     "d": "dust",
     "e": "ink",
+    "o": "ochre",
+    "s": "soil",
     ".": ""
   },
   "pixels": [
     "eaaaaeaaaaeaaaae",
-    "eaaaaeaaaaeaaaae",
+    "eabbaeabbaeabbae",
     "ebbbbebbbbebbbbe",
+    "eboooebeooebeooe",
+    "eaaaaeaaaaeaaaae",
+    "eabbaeabbaeabbae",
     "ebbbbebbbbebbbbe",
+    "eboooebeooebeooe",
     "eaaaaeaaaaeaaaae",
-    "eaaaaeaaaaeaaaae",
+    "eabbaeabbaeabbae",
     "ebbbbebbbbebbbbe",
-    "ebbbbebbbbebbbbe",
+    "eboooebeooebeooe",
     "eaaaaeaaaaeaaaae",
-    "eaaaaeaaaaeaaaae",
-    "ebbbbebbbbebbbbe",
-    "ebbbbebbbbebbbbe",
-    "eaaaaeaaaaeaaaae",
-    "eaaaaeaaaaeaaaae",
+    "ecccccccccccccce",
     "cccccccccccccccc",
-    "cccccccccccccccc"
+    "ssssssssssssssss"
   ]
 }

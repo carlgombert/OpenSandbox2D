@@ -1,0 +1,40 @@
+{
+  "id": "grass_over_water_w",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "a": "moss",
+    "b": "mossdark",
+    "c": "leaf",
+    "d": "waterlight",
+    "e": "foam",
+    "f": "soil",
+    "g": "soildark",
+    "h": "charcoal",
+    "i": "bark",
+    "j": "river",
+    "k": "deepwater",
+    "m": "dust",
+    "n": "weed",
+    "o": "sand",
+    "p": "seagreen"
+  },
+  "pixels": [
+    "cfgfeoo.........",
+    ".gf..o.o........",
+    "aficd.j.........",
+    ".gf..joj........",
+    "cggfeo..........",
+    ".ff..jjd........",
+    "nggmdoo.........",
+    ".ff..o.o........",
+    "cgife.j.........",
+    ".gf..joj........",
+    "afgcdo..........",
+    ".gf..jjo........",
+    "cfgfeoo.........",
+    ".gf..o.j........",
+    "ngimd.j.........",
+    ".ff..jo........."
+  ]
+}

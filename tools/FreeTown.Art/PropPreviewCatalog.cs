@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace FreeTown.Art;
 
 /// <summary>Studio-side prop defs for map preview / placement (mirrors game PropDef art).</summary>

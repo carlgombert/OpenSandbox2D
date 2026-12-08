@@ -86,4 +86,66 @@ public class DialogueRunnerTests
             """;
         Assert.Throws<InvalidDataException>(() => DialogueLoader.LoadFromJson(json));
     }
+
+    [Fact]
+    public void ContentDialogue_AllFilesLoad_AndNextNodesExist()
+    {
+        var dir = Path.Combine(FindRepoRoot(), "content", "dialogue");
+        var files = Directory.GetFiles(dir, "*.json");
+        Assert.True(files.Length >= 6, $"Expected at least 6 dialogue files, found {files.Length}");
+
+        foreach (var path in files)
+        {
+            var graph = DialogueLoader.LoadFromFile(path);
+            Assert.False(string.IsNullOrWhiteSpace(graph.Id), path);
+            Assert.Contains(graph.Start, graph.Nodes.Keys);
+
+            foreach (var (nodeId, node) in graph.Nodes)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(node.Ru), $"{path}:{nodeId}");
+                Assert.False(string.IsNullOrWhiteSpace(node.En), $"{path}:{nodeId}");
+                foreach (var choice in node.Choices)
+                {
+                    if (string.IsNullOrEmpty(choice.Next))
+                        continue;
+                    Assert.True(
+                        graph.Nodes.ContainsKey(choice.Next),
+                        $"{path}:{nodeId} -> missing next '{choice.Next}'");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void SergeiWrenchQuest_TakesItemAndSetsFlag()
+    {
+        var path = Path.Combine(FindRepoRoot(), "content", "dialogue", "mechanic_sergei.json");
+        var graph = DialogueLoader.LoadFromFile(path);
+        var inv = new Inventory();
+        inv.Give("wrench");
+        var ctx = new PlayerDialogueContext(inv);
+        var runner = new DialogueRunner();
+        runner.Start(graph, ctx);
+
+        var deliver = runner.VisibleChoices.First(c => c.En.Contains("brought a wrench", StringComparison.OrdinalIgnoreCase));
+        var index = runner.VisibleChoices.ToList().IndexOf(deliver);
+        runner.Choose(index);
+
+        Assert.Equal(0, inv.GetCount("wrench"));
+        Assert.True(ctx.HasFlag("helped_sergei"));
+        Assert.Contains("coin", runner.CurrentNode!.En, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string FindRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "FreeTown.sln")))
+                return dir.FullName;
+            dir = dir.Parent;
+        }
+
+        throw new InvalidOperationException("Could not find repo root from test base directory.");
+    }
 }

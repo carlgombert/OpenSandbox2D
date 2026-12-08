@@ -4,6 +4,12 @@
   "height": 42,
   "anchorX": 16,
   "anchorY": 42,
+  "hitbox": {
+    "x": 5,
+    "y": 35,
+    "w": 24,
+    "h": 7
+  },
   "shadow": {
     "mode": "silhouette",
     "scale": 1.25
@@ -16,9 +22,9 @@
     "d": "silver",
     "e": "gold",
     "f": "ink",
+    "g": "gunmetal",
     "n": "navy",
-    "s": "slate",
-    "g": "gunmetal"
+    "s": "slate"
   },
   "pixels": [
     "................................",

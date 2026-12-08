@@ -42,12 +42,17 @@ public sealed class ShopCatalog
         {
             if (d.Name is null)
                 throw new InvalidDataException($"Shop '{d.Id}' missing name.");
+            float? open = d.Hours?.Open;
+            float? close = d.Hours?.Close;
             list.Add(new ShopDef(
                 d.Id,
                 d.Map ?? "",
                 d.Name.Ru ?? "",
                 d.Name.En ?? "",
-                d.Stock ?? new List<string>()));
+                d.Stock ?? new List<string>(),
+                d.Owner,
+                open,
+                close));
         }
 
         return new ShopCatalog(list);
@@ -59,6 +64,14 @@ public sealed class ShopCatalog
         public string? Map { get; set; }
         public NameDto? Name { get; set; }
         public List<string>? Stock { get; set; }
+        public string? Owner { get; set; }
+        public HoursDto? Hours { get; set; }
+    }
+
+    private sealed class HoursDto
+    {
+        public float Open { get; set; }
+        public float Close { get; set; }
     }
 
     private sealed class NameDto

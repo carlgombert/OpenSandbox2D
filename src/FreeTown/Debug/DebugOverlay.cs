@@ -1,5 +1,7 @@
 using FreeTown.Core;
+using FreeTown.Entities;
 using FreeTown.Rendering;
+using FreeTown.Scenes;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -40,7 +42,7 @@ public sealed class DebugOverlay
 
         var scene = _scenes.Current?.Name ?? "(none)";
         var tile = playerTile is { } t ? $"{t.X},{t.Y}" : "-,-";
-        var lines = new[]
+        var lines = new List<string>
         {
             $"FPS:{_fps:0}",
             $"SCENE:{scene}",
@@ -48,6 +50,9 @@ public sealed class DebugOverlay
             $"RES:{virtualWidth}x{virtualHeight}",
             "F1 OVERLAY  F2 SHOT  ` CONSOLE"
         };
+
+        if (_scenes.Current is WorldScene world && world.OverlayNpc is { } npc)
+            lines.Add($"NPC:{npc.Id} {npc.Mode}/{npc.Activity} {npc.SchedulePlaceId}");
 
         var y = 4;
         foreach (var line in lines)

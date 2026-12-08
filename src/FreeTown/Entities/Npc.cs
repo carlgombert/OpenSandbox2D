@@ -1,4 +1,5 @@
 using FreeTown.Combat;
+using FreeTown.NpcAi;
 using FreeTown.Rendering;
 
 namespace FreeTown.Entities;
@@ -11,13 +12,14 @@ public sealed class Npc
     public string Id { get; }
     public string NameRu { get; }
     public string NameEn { get; }
-    public string MapId { get; }
+    public string MapId { get; set; }
     public string DialogueId { get; }
     public string ColorKey { get; }
     public string SpriteId { get; }
     public string PortraitStem { get; }
     public PanicKind Panic { get; }
-    public bool IsBackground { get; }
+    public NpcTier Tier { get; }
+    public bool IsBackground => Tier == NpcTier.Background;
     public Health Health { get; }
     public float X { get; set; }
     public float Y { get; set; }
@@ -27,6 +29,18 @@ public sealed class Npc
     public int AnimFrame { get; set; }
     public bool IsMoving { get; set; }
     public float AnimTime { get; set; }
+
+    public NpcMode Mode { get; set; } = NpcMode.Schedule;
+    public NpcActivity Activity { get; set; } = NpcActivity.Idle;
+    public string SchedulePlaceId { get; set; } = "";
+    public float CalmTimer { get; set; }
+    public float WanderCooldown { get; set; }
+    public bool NeedsRepath { get; set; } = true;
+    public int StuckFrames { get; set; }
+    public int PathIndex { get; set; }
+    public List<(int X, int Y)> Path { get; } = new();
+    public IReadOnlyDictionary<string, NpcPlace> Places { get; }
+    public IReadOnlyList<ScheduleBlock> Schedule { get; }
 
     public bool IsDead => Health.IsDead;
     public bool CanTalk => !IsDead && !IsBackground && !string.IsNullOrWhiteSpace(DialogueId);
@@ -45,7 +59,10 @@ public sealed class Npc
         bool isBackground = false,
         int maxHealth = 3,
         string? spriteId = null,
-        string? portraitStem = null)
+        string? portraitStem = null,
+        NpcTier tier = NpcTier.Regular,
+        IReadOnlyDictionary<string, NpcPlace>? places = null,
+        IReadOnlyList<ScheduleBlock>? schedule = null)
     {
         Id = id;
         NameRu = nameRu;
@@ -56,10 +73,12 @@ public sealed class Npc
         SpriteId = string.IsNullOrWhiteSpace(spriteId) ? "civilian_a" : spriteId;
         PortraitStem = portraitStem?.Trim() ?? "";
         Panic = panic;
-        IsBackground = isBackground;
+        Tier = isBackground ? NpcTier.Background : tier;
         Health = new Health(maxHealth);
-        X = tileX * tileSize + 2f;
-        Y = tileY * tileSize;
+        X = tileX * tileSize + (tileSize - BodyWidth) / 2f;
+        Y = tileY * tileSize + (tileSize - BodyHeight) / 2f;
+        Places = places ?? new Dictionary<string, NpcPlace>(StringComparer.OrdinalIgnoreCase);
+        Schedule = schedule ?? Array.Empty<ScheduleBlock>();
     }
 
     public int TileX(int tileSize) => (int)((X + BodyWidth / 2f) / tileSize);

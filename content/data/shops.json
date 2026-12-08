@@ -2,6 +2,8 @@
   {
     "id": "furniture_store",
     "map": "interior_shop",
+    "owner": "shopkeeper_ivan",
+    "hours": { "open": 8, "close": 18 },
     "name": { "ru": "Мебель", "en": "Furniture" },
     "stock": ["bed", "table", "crate", "counter", "bar", "planter"]
   }

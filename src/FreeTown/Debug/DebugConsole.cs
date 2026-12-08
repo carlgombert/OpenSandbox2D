@@ -14,6 +14,7 @@ public sealed class DebugConsole
     private readonly TimeScale _timeScale;
     private readonly WorldClock _clock;
     private readonly Action? _onFxChanged;
+    private readonly Func<string, string, string>? _onNpcGoto;
     private readonly List<string> _history = new();
     private string _buffer = string.Empty;
     private RenderFxConfig _fx;
@@ -27,7 +28,8 @@ public sealed class DebugConsole
         TimeScale timeScale,
         RenderFxConfig fx,
         WorldClock clock,
-        Action? onFxChanged = null)
+        Action? onFxChanged = null,
+        Func<string, string, string>? onNpcGoto = null)
     {
         _font = font;
         _pixel = pixel;
@@ -36,6 +38,7 @@ public sealed class DebugConsole
         _fx = fx;
         _clock = clock;
         _onFxChanged = onFxChanged;
+        _onNpcGoto = onNpcGoto;
         _history.Add("Type help then Enter.");
     }
 
@@ -127,7 +130,13 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx hour|daylight|...");
+                _history.Add("help echo set_time fx hour|daylight|... npc_goto");
+                break;
+            case "npc_goto":
+                if (parts.Length < 3 || _onNpcGoto is null)
+                    _history.Add("usage: npc_goto <id> <place>");
+                else
+                    _history.Add(_onNpcGoto(parts[1], parts[2]));
                 break;
             case "echo":
                 var msg = parts.Length > 1 ? string.Join(' ', parts.Skip(1)) : string.Empty;

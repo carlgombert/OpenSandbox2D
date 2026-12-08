@@ -4,6 +4,12 @@
   "height": 22,
   "anchorX": 20,
   "anchorY": 22,
+  "hitbox": {
+    "x": 0,
+    "y": 18,
+    "w": 40,
+    "h": 4
+  },
   "chars": {
     ".": "",
     "a": "bark",

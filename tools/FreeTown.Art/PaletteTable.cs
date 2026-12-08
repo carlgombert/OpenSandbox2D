@@ -36,6 +36,38 @@ public sealed class PaletteTable
 
     public bool TryNamed(string name, out Rgba color) => _byName.TryGetValue(name, out color);
 
+    /// <summary>Nearest opaque palette name by squared RGB distance. Alpha &lt; 128 → null (transparent).</summary>
+    public string? NearestName(byte r, byte g, byte b, byte a = 255) =>
+        NearestName(r, g, b, a, Names);
+
+    /// <summary>Nearest opaque palette name among <paramref name="candidates"/>.</summary>
+    public string? NearestName(
+        byte r, byte g, byte b, byte a, IEnumerable<string> candidates)
+    {
+        if (a < 128)
+            return null;
+
+        string? best = null;
+        var bestDist = int.MaxValue;
+        foreach (var name in candidates)
+        {
+            if (!_byName.TryGetValue(name, out var c))
+                continue;
+            var dr = c.R - r;
+            var dg = c.G - g;
+            var db = c.B - b;
+            var dist = dr * dr + dg * dg + db * db;
+            if (dist >= bestDist)
+                continue;
+            bestDist = dist;
+            best = name;
+            if (dist == 0)
+                break;
+        }
+
+        return best;
+    }
+
     private sealed class EntryDto
     {
         public string Name { get; set; } = "";

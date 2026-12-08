@@ -1,0 +1,166 @@
+{
+  "id": "neighbor_lena",
+  "character": "neighbor_lena",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "ru": "А, сосед. Если шуметь пришёл — не надо. Если по делу, говори потише.",
+      "en": "Oh, hi, neighbor. If you're here to make noise, don't. If it's something else, keep your voice down.",
+      "choices": [
+        { "ru": "После десяти буду потише.", "en": "I'll be quieter after ten.", "next": "quiet_deal" },
+        { "ru": "Как дела?", "en": "How are you?", "next": "how_are" },
+        { "ru": "Поговорим?", "en": "Let's talk.", "next": "hub" },
+        {
+          "ru": "Павел опять кричит.",
+          "en": "Pavel's yelling again.",
+          "requires": { "flag": "pavel_rules" },
+          "next": "pavel_yell"
+        },
+        { "ru": "Ладно, пойду.", "en": "Alright, I'm off.", "next": null }
+      ]
+    },
+    "quiet_deal": {
+      "portrait": "happy",
+      "ru": "Вот и договорились. Я не вредная, просто мне в шесть утра на смену.",
+      "en": "There, that's settled. I'm not being difficult, I just have a six a.m. shift.",
+      "choices": [
+        {
+          "ru": "Понял.",
+          "en": "Got it.",
+          "effects": [{ "setFlag": "lena_quiet" }],
+          "next": "hub"
+        },
+        {
+          "ru": "Хорошей смены.",
+          "en": "Have a good shift.",
+          "effects": [{ "setFlag": "lena_quiet" }],
+          "next": null
+        }
+      ]
+    },
+    "how_are": {
+      "portrait": "neutral",
+      "ru": "Устала, если честно. Сплю плохо, на работе нервы. Приду домой — чай, и всё.",
+      "en": "Tired, honestly. I sleep badly and work wears me out. I get home, have some tea, and that's it.",
+      "choices": [
+        { "ru": "Могу сахар одолжить.", "en": "I can lend you some sugar.", "next": "sugar" },
+        { "ru": "Тяжело.", "en": "Sounds rough.", "next": "hub" }
+      ]
+    },
+    "sugar": {
+      "portrait": "happy",
+      "ru": "Спасибо, это мило. Но после десяти всё равно не греми.",
+      "en": "Thanks, that's kind. But still, no banging around after ten.",
+      "choices": [
+        { "ru": "Справедливо.", "en": "Fair.", "next": "hub" }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "ru": "Ну что? Только тихо, стены тонкие.",
+      "en": "So? Quietly, please. The walls are thin.",
+      "choices": [
+        { "ru": "Где ты работаешь?", "en": "Where do you work?", "next": "job" },
+        { "ru": "Что за человек Павел?", "en": "What's Pavel like?", "next": "about_pavel" },
+        { "ru": "А Нина во дворе?", "en": "What about Nina in the courtyard?", "next": "about_nina" },
+        { "ru": "Что за квартира мне досталась?", "en": "What's the deal with my apartment?", "next": "apartment" },
+        {
+          "ru": "Я же обещал тишину.",
+          "en": "I promised quiet.",
+          "requires": { "flag": "lena_quiet" },
+          "next": "quiet_ok"
+        },
+        { "ru": "Мне пора.", "en": "I should go.", "next": "bye" }
+      ]
+    },
+    "job": {
+      "portrait": "neutral",
+      "ru": "На станции, в кассе. Бумаги, люди, свистки. Павел кричит, если на минуту опоздаешь. Иногда мне самой хочется на него наорать.",
+      "en": "At the station, in the ticket office. Paperwork, people, whistles. Pavel yells if you're a minute late. Sometimes I'd like to yell right back.",
+      "choices": [
+        { "ru": "Сочувствую.", "en": "I sympathize.", "next": "hub" },
+        { "ru": "Что-нибудь ему передать?", "en": "Want me to tell him anything?", "next": "message" }
+      ]
+    },
+    "message": {
+      "portrait": "neutral",
+      "ru": "Скажи ему, что минута — это не преступление. Он не послушает, но мне станет легче.",
+      "en": "Tell him a minute isn't a crime. He won't listen, but I'll feel better.",
+      "choices": [
+        {
+          "ru": "Передам.",
+          "en": "I'll tell him.",
+          "effects": [{ "setFlag": "lena_quiet" }],
+          "next": "hub"
+        }
+      ]
+    },
+    "about_pavel": {
+      "portrait": "neutral",
+      "ru": "Нормальный мужик, пока вовремя приходишь. Опоздаешь — запишет в журнал и два дня будет припоминать.",
+      "en": "He's fine as long as you show up on time. Be late and he writes it in the logbook and brings it up for two days.",
+      "choices": [
+        { "ru": "Точно.", "en": "Sounds right.", "next": "hub" }
+      ]
+    },
+    "pavel_yell": {
+      "portrait": "neutral",
+      "ru": "Знаю. На станции его и в кассе слышно. У меня потом весь вечер звон в ушах.",
+      "en": "I know. You can hear him all the way in the ticket office. My ears ring the rest of the evening.",
+      "choices": [
+        { "ru": "Держись.", "en": "Hang in there.", "next": "hub" },
+        { "ru": "Может, чаю у Ольги?", "en": "Maybe tea at Olga's?", "next": "olga_suggest" }
+      ]
+    },
+    "olga_suggest": {
+      "portrait": "neutral",
+      "ru": "Можно. Ольга нальёт и ничего не спросит. После смены это то, что надо.",
+      "en": "Could be. Olga will pour it and not ask questions. That's what you want after a shift.",
+      "choices": [
+        { "ru": "Понял.", "en": "Got it.", "next": "hub" }
+      ]
+    },
+    "about_nina": {
+      "portrait": "neutral",
+      "ru": "Нина голубей кормит. Принесёшь ей хлеба — будет к тебе добрая. А будешь шуметь — весь двор запомнит.",
+      "en": "Nina feeds the pigeons. Bring her bread and she'll like you. Make noise and the whole courtyard will remember it.",
+      "choices": [
+        { "ru": "Запомню.", "en": "I'll remember.", "next": "hub" }
+      ]
+    },
+    "apartment": {
+      "portrait": "neutral",
+      "ru": "Жить можно. Обставить можно, у Ивана мебель есть. Только не собирай ничего в три часа ночи, у меня смена, а не концерт.",
+      "en": "It's livable. You can furnish it, Ivan sells furniture. Just don't put anything together at three in the morning. I have a shift, not a concert.",
+      "choices": [
+        { "ru": "А у Ивана мебель нормальная?", "en": "Is Ivan's furniture any good?", "next": "ivan_quiet" },
+        { "ru": "Ладно.", "en": "Okay.", "next": "hub" }
+      ]
+    },
+    "ivan_quiet": {
+      "portrait": "neutral",
+      "ru": "Нормальная. Только тяжёлая. Уронишь на лестнице — весь дом услышит.",
+      "en": "Decent. Heavy, though. Drop it on the stairs and the whole building will hear.",
+      "choices": [
+        { "ru": "Не уроню.", "en": "I won't.", "next": "hub" }
+      ]
+    },
+    "quiet_ok": {
+      "portrait": "happy",
+      "ru": "Вот видишь, можно быть нормальным соседом. Редко, но можно.",
+      "en": "See? You can be a decent neighbor. It doesn't happen often, but it can.",
+      "choices": [
+        { "ru": "Стараюсь.", "en": "I'm trying.", "next": "hub" }
+      ]
+    },
+    "bye": {
+      "portrait": "neutral",
+      "ru": "Иди, только дверью не хлопай.",
+      "en": "Go on. Just don't slam the door.",
+      "choices": [
+        { "ru": "Пока.", "en": "Bye.", "next": null }
+      ]
+    }
+  }
+}

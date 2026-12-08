@@ -10,13 +10,14 @@ description: >-
 
 ## Rules
 
+- **View:** **not** flat / bird’s-eye top-down. Art is for a **3/4 top-down orthographic projection** (three-quarters view).
 - Author under `content/tiles/` as `.tile.json` (and `sets/*.autotile.json` when needed).
 - Use only names from `content/data/palette.json` (128-color ramps). Empty char → transparent.
 - Buildings: southern rows are **facade/upper**; farther north is **roof** (`BuildingPerspective`).
 - Ground seams: prefer **overlays** (`content/tiles/overlays/` + `tile_edges.json`) over new edge tile variants.
 - Freestanding trees/furniture are **props** (`content/props/`), not terrain tiles.
 - Default size **16**. Rows and row length must equal `size`.
-- Do not use ArtStudio (`tools/FreeTown.Art*`). Do not invent RGB in tile files.
+- Prefer editing JSON directly; Art Studio (`tools/FreeTown.ArtStudio`) is also valid for the same format. Do not invent RGB in tile files.
 - Keep existing ids in `content/data/tile_kinds.json` stable; append new kinds with the next free id.
 - Every kind needs `ru` + `en` names and a palette key. Add art under `content/tiles/` and wire autotile or `singles.json`.
 - Feel free to add town/interior variety (dirt, cobble, furniture, flora, rails, etc.).

@@ -9,7 +9,7 @@ Always capture the **same** set so runs compare fairly. World units are pixels (
 | `plaza` | `town_center` | `384,260` | Civic core, monument, cobble/path/grass (map 48×36) |
 | `street` | `town_center` | `240,200` | Building facade + path + props |
 | `trees` | `town_center` | `96,96` | Vegetation silhouette / corner density |
-| `water` | `town_center` | `656,272` | Water / edge material (east strip) |
+| `water` | `town_center` | `1040,680` | Pond / shore ledge (sand·grass·dirt; map 96×64) |
 | `interior` | `interior_home` | `96,80` | Indoor material + furniture read |
 
 Default capture hour: **12** (day). Optional night pair: same cameras with `--hour 21` when testing lights (layer E).

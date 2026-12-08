@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace FreeTown.Rendering;
 
 /// <summary>
-/// Shared game palette (128 colors). Call <see cref="Load"/> from content/data/palette.json at startup.
+/// Shared game palette (256 colors). Call <see cref="Load"/> from content/data/palette.json at startup.
 /// </summary>
 public static class Palette
 {
@@ -103,7 +103,7 @@ public static class Palette
 
     public static void LoadDefaults()
     {
-        // Keep in sync with content/data/palette.json (128 colors).
+        // Keep in sync with content/data/palette.json (256 colors).
         var path = FindPalettePath();
         if (path is not null)
         {
@@ -269,6 +269,134 @@ public static class Palette
         yield return ("navy", 40, 52, 96);
         yield return ("crimson", 160, 40, 48);
         yield return ("wine", 112, 36, 56);
+        yield return ("void", 8, 8, 12);
+        yield return ("soot", 22, 20, 24);
+        yield return ("graphite", 40, 42, 48);
+        yield return ("gunsmoke", 90, 92, 100);
+        yield return ("pavement", 112, 110, 108);
+        yield return ("sidewalk", 144, 142, 138);
+        yield return ("bleached", 220, 218, 214);
+        yield return ("ivory", 244, 240, 232);
+        yield return ("bone", 228, 220, 208);
+        yield return ("linen", 212, 204, 192);
+        yield return ("peat", 56, 40, 28);
+        yield return ("umber", 100, 68, 40);
+        yield return ("tan", 184, 156, 120);
+        yield return ("khaki", 164, 152, 112);
+        yield return ("biscuit", 200, 176, 140);
+        yield return ("caramel", 168, 116, 72);
+        yield return ("cinnamon", 148, 88, 56);
+        yield return ("sienna", 132, 76, 48);
+        yield return ("sepia", 108, 80, 52);
+        yield return ("toast", 176, 132, 88);
+        yield return ("plaster", 220, 208, 196);
+        yield return ("stucco", 196, 184, 172);
+        yield return ("limewash", 236, 228, 212);
+        yield return ("cinder", 76, 72, 68);
+        yield return ("asphalt", 52, 52, 56);
+        yield return ("grout", 156, 148, 140);
+        yield return ("brickpale", 200, 132, 112);
+        yield return ("brickdeep", 96, 40, 36);
+        yield return ("adobe", 176, 116, 84);
+        yield return ("claydull", 156, 116, 92);
+        yield return ("steel", 120, 128, 136);
+        yield return ("steeldark", 72, 78, 88);
+        yield return ("steelight", 168, 176, 184);
+        yield return ("brass", 176, 148, 72);
+        yield return ("brassdark", 132, 108, 48);
+        yield return ("bronze", 140, 100, 56);
+        yield return ("verdigris", 72, 128, 112);
+        yield return ("lead", 88, 92, 96);
+        yield return ("chrome", 200, 204, 208);
+        yield return ("oxidized", 96, 108, 88);
+        yield return ("slateblue", 72, 84, 112);
+        yield return ("slategreen", 68, 92, 84);
+        yield return ("burgundy", 96, 32, 48);
+        yield return ("maroon", 120, 40, 48);
+        yield return ("oxblood", 88, 24, 32);
+        yield return ("mustard", 188, 160, 56);
+        yield return ("amber", 208, 148, 48);
+        yield return ("honey", 216, 172, 80);
+        yield return ("saffron", 228, 168, 64);
+        yield return ("burntorange", 188, 96, 48);
+        yield return ("lawn", 72, 140, 64);
+        yield return ("meadow", 120, 164, 88);
+        yield return ("chartreuse", 168, 196, 72);
+        yield return ("mint", 128, 184, 148);
+        yield return ("jade", 56, 132, 108);
+        yield return ("emerald", 40, 120, 88);
+        yield return ("thicket", 32, 68, 44);
+        yield return ("reed", 132, 148, 84);
+        yield return ("hay", 196, 180, 108);
+        yield return ("lichen", 140, 164, 112);
+        yield return ("lagoon", 48, 112, 132);
+        yield return ("harbor", 56, 88, 120);
+        yield return ("ice", 188, 212, 224);
+        yield return ("frost", 220, 232, 236);
+        yield return ("mist", 184, 192, 200);
+        yield return ("smog", 148, 148, 152);
+        yield return ("storm", 60, 72, 96);
+        yield return ("twilight", 72, 64, 104);
+        yield return ("dawn", 220, 180, 160);
+        yield return ("sunset", 212, 120, 88);
+        yield return ("afterglow", 232, 148, 112);
+        yield return ("moon", 200, 208, 220);
+        yield return ("skinfair", 244, 216, 192);
+        yield return ("skintan", 188, 140, 100);
+        yield return ("skinolive", 168, 128, 96);
+        yield return ("skinbrown", 128, 88, 64);
+        yield return ("skindark", 84, 56, 40);
+        yield return ("rosy", 228, 164, 152);
+        yield return ("ginger", 176, 96, 56);
+        yield return ("blonde", 220, 188, 120);
+        yield return ("platinum", 232, 228, 220);
+        yield return ("raven", 28, 24, 32);
+        yield return ("indigo", 48, 56, 120);
+        yield return ("periwinkle", 120, 132, 184);
+        yield return ("violet", 112, 72, 140);
+        yield return ("lavender", 168, 148, 188);
+        yield return ("magenta", 176, 64, 120);
+        yield return ("fuchsia", 200, 88, 148);
+        yield return ("coral", 216, 120, 104);
+        yield return ("salmon", 224, 148, 128);
+        yield return ("peach", 236, 184, 152);
+        yield return ("apricot", 228, 164, 112);
+        yield return ("signalred", 216, 56, 56);
+        yield return ("signalyellow", 232, 200, 64);
+        yield return ("signalgreen", 64, 168, 88);
+        yield return ("neonblue", 72, 140, 200);
+        yield return ("neoncyan", 72, 188, 196);
+        yield return ("neonpink", 220, 96, 160);
+        yield return ("neongreen", 96, 204, 112);
+        yield return ("lamplight", 240, 200, 120);
+        yield return ("lamport", 188, 140, 72);
+        yield return ("fluorescent", 184, 220, 120);
+        yield return ("wool", 176, 168, 160);
+        yield return ("felt", 148, 120, 112);
+        yield return ("denimmid", 72, 88, 136);
+        yield return ("denimdark", 40, 52, 88);
+        yield return ("canvas", 188, 172, 140);
+        yield return ("burlap", 156, 132, 96);
+        yield return ("velvet", 88, 40, 64);
+        yield return ("silk", 232, 220, 228);
+        yield return ("corduroy", 120, 88, 64);
+        yield return ("plaidred", 168, 56, 56);
+        yield return ("trashbag", 36, 40, 36);
+        yield return ("plastic", 168, 184, 176);
+        yield return ("rubber", 48, 44, 40);
+        yield return ("tire", 28, 28, 32);
+        yield return ("cigarette", 196, 180, 148);
+        yield return ("ashtray", 108, 104, 96);
+        yield return ("poster", 220, 72, 72);
+        yield return ("graffiti", 72, 168, 140);
+        yield return ("chalk", 228, 228, 232);
+        yield return ("crayon", 64, 112, 176);
+        yield return ("coal", 16, 16, 20);
+        yield return ("putty", 180, 172, 160);
+        yield return ("mauve", 140, 112, 128);
+        yield return ("aubergine", 72, 40, 64);
+        yield return ("turquoise", 56, 152, 148);
+        yield return ("seafoam", 144, 196, 180);
     }
 
     private sealed class PaletteEntryDto

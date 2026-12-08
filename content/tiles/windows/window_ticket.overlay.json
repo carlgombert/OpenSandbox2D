@@ -1,0 +1,39 @@
+{
+  "id": "window_ticket",
+  "width": 32,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "e": "ink",
+    "n": "navy",
+    "o": "ochre",
+    "g": "gold",
+    "r": "crimson",
+    "f": "windowdark",
+    "h": "windowlight",
+    "w": "warmgrey",
+    "s": "silver",
+    "a": "ash",
+    "c": "concrete",
+    "k": "charcoal",
+    "m": "gunmetal"
+  },
+  "pixels": [
+    "................................",
+    ".eeeeeeeeeeeeeeeeeeeeeeeeeeeeee.",
+    ".ennnnnnnnnnnnnnnnnnnnnnnnnnnne.",
+    ".enooggooggooggooggooggooggoone.",
+    ".enwwwwwwwwwwwwsswwwwwwwwwwwwne.",
+    ".enwfffffffffffssfffffffffffwne.",
+    ".enwfhfhfhfhfhfssfhfhfhfhfhfwne.",
+    ".enwfffffffffffssfffffffffffwne.",
+    ".enwwwwwwwwwwwwsswwwwwwwwwwwwne.",
+    ".enooggooggooggooggooggooggoone.",
+    ".ennnnnnnmmmmmmmmmmmmmmnnnnnnne.",
+    ".ennnnnnnmmssssssssssmmnnnnnnne.",
+    ".ecccccccccccccrrccccccccccccce.",
+    ".ecaaaaaaaaaaaaaaaaaaaaaaaaaace.",
+    ".ekkkkkkkkkkkkkkkkkkkkkkkkkkkke.",
+    "................................"
+  ]
+}

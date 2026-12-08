@@ -28,12 +28,24 @@ public sealed class PortraitArtDocument
         doc.Grid.Chars.Clear();
         foreach (var (ch, name) in CharGrid.CharsFromDto(dto.Chars))
             doc.Grid.Chars[ch] = name;
-        if (!doc.Grid.Chars.ContainsKey('.'))
-            doc.Grid.Chars['.'] = "";
         if (dto.Pixels is null)
             throw new InvalidDataException("pixels required");
         doc.Grid.LoadPixels(dto.Pixels);
+        doc.Grid.NormalizeTransparentDot();
         return doc;
+    }
+
+    public static PortraitArtDocument Create(string id, int size = 64)
+    {
+        var grid = new CharGrid(size, size);
+        grid.Chars['s'] = "skin";
+        grid.Chars['o'] = "ink";
+        return new PortraitArtDocument
+        {
+            Id = id,
+            Size = size,
+            Grid = grid
+        };
     }
 
     public void Save(string path)

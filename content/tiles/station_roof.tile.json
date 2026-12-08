@@ -1,0 +1,29 @@
+{
+  "id": "station_roof",
+  "size": 16,
+  "chars": {
+    "v": "roofdeep",
+    "x": "roofshadow",
+    "o": "ochre",
+    "n": "navy",
+    "e": "ink"
+  },
+  "pixels": [
+    "vvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvv",
+    "vvxvvvvvvvvxvvvv",
+    "vvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvv",
+    "vvvvxvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvv",
+    "vvxvvvvvvvvxvvvv",
+    "vvvvvvvvvvvvvvvv",
+    "xxxxxxxxxxxxxxxx",
+    "nnnnnnnnnnnnnnnn",
+    "noooooooooooooon",
+    "nnnnnnnnnnnnnnnn",
+    "eeeeeeeeeeeeeeee"
+  ]
+}

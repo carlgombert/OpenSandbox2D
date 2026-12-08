@@ -4,17 +4,23 @@
   "height": 16,
   "anchorX": 14,
   "anchorY": 15,
+  "hitbox": {
+    "x": 3,
+    "y": 11,
+    "w": 22,
+    "h": 4
+  },
   "shadow": {
     "mode": "silhouette",
     "scale": 1.15
   },
   "chars": {
     ".": "",
-    "i": "ink",
-    "c": "concrete",
-    "s": "silver",
     "a": "ash",
-    "g": "gunmetal"
+    "c": "concrete",
+    "g": "gunmetal",
+    "i": "ink",
+    "s": "silver"
   },
   "pixels": [
     "............................",

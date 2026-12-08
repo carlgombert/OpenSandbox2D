@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\FreeTown\FreeTown.csproj" />
+    <ProjectReference Include="..\..\tools\FreeTown.Art\FreeTown.Art.csproj" />
   </ItemGroup>
 
 </Project>

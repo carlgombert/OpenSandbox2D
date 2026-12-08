@@ -6,6 +6,7 @@ using FreeTown.Decor;
 using FreeTown.Dialogue;
 using FreeTown.Economy;
 using FreeTown.Entities;
+using FreeTown.NpcAi;
 using FreeTown.Rendering;
 using FreeTown.Scenes;
 using FreeTown.Travel;
@@ -68,6 +69,8 @@ public class Game1 : Game
     private LightingSample _lightingSample;
     private float _lightAnimTime;
     private IReadOnlyList<Npc> _npcs = Array.Empty<Npc>();
+    private NpcWorld _npcWorld = null!;
+    private readonly Dictionary<string, TileMap> _mapCache = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyDictionary<string, Weapon> _weapons = new Dictionary<string, Weapon>();
     private FurnitureCatalog _furniture = null!;
     private ShopCatalog _shops = null!;
@@ -93,7 +96,7 @@ public class Game1 : Game
         _graphics = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
-        Window.Title = "Свободный Город / Free Town";
+        Window.Title = "Free Town";
         Window.AllowUserResizing = true;
 
         var scale = harness.RunMode == HarnessArgs.Mode.Interactive
@@ -193,6 +196,7 @@ public class Game1 : Game
         _dialogueContext.SetStat("intimidation", 0);
 
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "npcs.json"));
+        _npcWorld = new NpcWorld(_npcs, LookupMap);
         _weapons = WeaponCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "weapons.json"));
         _furniture = FurnitureCatalog.LoadFromFile(Path.Combine(_dataDir, "furniture.json"));
         _shops = ShopCatalog.LoadFromFile(Path.Combine(_dataDir, "shops.json"));
@@ -203,6 +207,8 @@ public class Game1 : Game
         if (!_weapons.ContainsKey("pistol") || !_weapons.ContainsKey("shotgun") || !_weapons.ContainsKey("rifle"))
             throw new InvalidDataException("weapons.json must define pistol, shotgun, and rifle.");
 
+        _npcWorld.TickAll(_clock.Hour, 0f, null, null, null);
+
         _overlay = new DebugOverlay(_pixelFont, _scenes);
         _console = new DebugConsole(
             _pixelFont,
@@ -211,7 +217,8 @@ public class Game1 : Game
             _timeScale,
             _renderFx,
             _clock,
-            OnRenderFxChanged);
+            OnRenderFxChanged,
+            OnNpcGoto);
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
         _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
@@ -321,6 +328,23 @@ public class Game1 : Game
         _clock.Update(dt);
         _lightAnimTime += dt;
         SyncLightingFromClock();
+
+        float? threatX = null;
+        float? threatY = null;
+        string? threatMapId = null;
+        if (_scenes.Current is WorldScene threatWorld)
+        {
+            threatX = threatWorld.Player.X + Player.BodyWidth / 2f;
+            threatY = threatWorld.Player.Y + Player.BodyHeight / 2f;
+            threatMapId = threatWorld.Map.Id;
+            _mapCache[threatWorld.Map.Id] = threatWorld.Map;
+        }
+
+        _npcWorld.TickAll(_clock.Hour, dt, threatX, threatY, threatMapId);
+        if (_scenes.Current is WorldScene shotWorld)
+            shotWorld.AbsorbNpcShots();
+        else
+            _ = _npcWorld.DrainPendingShots();
 
         if (_dialogue.IsActive && !_console.IsOpen)
         {
@@ -690,7 +714,8 @@ public class Game1 : Game
         {
             var map = MapLoader.LoadFromFile(path, _props.Defs);
             _scenes.ChangeScene(CreateWorldScene(map, request.SpawnX, request.SpawnY));
-            _log.Info($"Scene -> World ({map.Id}) spawn {request.SpawnX},{request.SpawnY} npcs={_npcs.Count}");
+            _mapCache[map.Id] = map;
+            _log.Info($"Scene -> World ({map.Id}) spawn {request.SpawnX},{request.SpawnY} npcs={_npcWorld.All.Count}");
         }
         catch (Exception ex)
         {
@@ -707,8 +732,10 @@ public class Game1 : Game
         _log.Info($"Scene -> Ride {request.FromStationId} -> {request.ToStationId}");
     }
 
-    private WorldScene CreateWorldScene(TileMap map, int? spawnX = null, int? spawnY = null) =>
-        new(
+    private WorldScene CreateWorldScene(TileMap map, int? spawnX = null, int? spawnY = null)
+    {
+        _mapCache[map.Id] = map;
+        return new(
             _sprites,
             _tiles,
             _overlays,
@@ -717,7 +744,8 @@ public class Game1 : Game
             _shadows,
             map,
             _events,
-            _npcs,
+            _npcWorld,
+            () => _clock.Hour,
             _weapons,
             _inventory,
             _wallet,
@@ -729,6 +757,40 @@ public class Game1 : Game
             _savesDir,
             spawnX,
             spawnY);
+    }
+
+    private TileMap? LookupMap(string mapId)
+    {
+        if (_scenes.Current is WorldScene world &&
+            string.Equals(world.Map.Id, mapId, StringComparison.OrdinalIgnoreCase))
+            return world.Map;
+
+        if (_mapCache.TryGetValue(mapId, out var cached))
+            return cached;
+
+        var path = Path.Combine(_mapsDir, $"{mapId}.json");
+        if (!File.Exists(path) || _props is null)
+            return null;
+
+        try
+        {
+            var map = MapLoader.LoadFromFile(path, _props.Defs);
+            _mapCache[map.Id] = map;
+            return map;
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"Map cache load failed ({mapId}): {ex.Message}");
+            return null;
+        }
+    }
+
+    private string OnNpcGoto(string npcId, string placeId)
+    {
+        if (_npcWorld.TryGotoPlace(npcId, placeId))
+            return $"npc {npcId} -> {placeId}";
+        return $"npc_goto failed ({npcId}, {placeId})";
+    }
 
     private void ReloadRenderFx()
     {
@@ -830,6 +892,9 @@ public class Game1 : Game
         "nina_intro" => Path.Combine(_dialogueDir, "babushka_nina.json"),
         "ivan_shop" => Path.Combine(_dialogueDir, "shopkeeper_ivan.json"),
         "olga_bar" => Path.Combine(_dialogueDir, "bartender_olga.json"),
+        "conductor_pavel" => Path.Combine(_dialogueDir, "conductor_pavel.json"),
+        "neighbor_lena" => Path.Combine(_dialogueDir, "neighbor_lena.json"),
+        "mechanic_sergei" => Path.Combine(_dialogueDir, "mechanic_sergei.json"),
         _ => Path.Combine(_dialogueDir, $"{dialogueId}.json")
     };
 

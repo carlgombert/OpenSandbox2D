@@ -1,12 +1,14 @@
 # Free Town art — agent pixel system
 
-All game art is **palette-index JSON**, not PNGs. Agents author and diff it as text. Ignore `tools/FreeTown.Art*` for now (to be rebuilt against this format).
+All game art is **palette-index JSON**, not PNGs. Agents author and diff it as text. Humans can use **Art Studio** (`dotnet run --project tools/FreeTown.ArtStudio`) for the same files — New asset wizard, tile kinds, pixel/autotile/map/prop editors.
 
-**Perspective:** top-down **3/4**. Characters: south face, north back, east/west profile. Buildings: ground facade + upper wall + roof. Freestanding props are **not** forced into 16×16 cells.
+**Perspective:** **not** flat top-down. Use a **3/4 top-down orthographic projection** (three-quarters view). Characters: south face, north back, east/west profile. Buildings: ground facade + upper wall + roof. Freestanding props are **not** forced into 16×16 cells.
 
-## Palette (128 colors)
+## Palette (256 colors)
 
 [`content/data/palette.json`](../content/data/palette.json) — shared by everything. Never put raw RGB in art files.
+
+Terrain kinds in [`content/data/tile_kinds.json`](../content/data/tile_kinds.json) may set `"solid": true`. Art Studio Paint then stamps map collision for that terrain (authoring default; maps still store the collision grid).
 
 ## Layers
 
@@ -14,7 +16,7 @@ All game art is **palette-index JSON**, not PNGs. Agents author and diff it as t
 | --- | --- | --- |
 | Base fill | Yes | One fill per terrain (`grass_fill`, …) |
 | Edge overlays | Yes, on top of fill | Side/corner blends when neighbors differ |
-| Buildings | Yes | Facade/upper/roof via `BuildingPerspective` |
+| Buildings | Yes | Facade/upper + **two** roof rows via `BuildingPerspective` (back slab + eave) |
 | Props | No — world XY | Trees, bushes, furniture (`content/props/`) |
 | Actors | No | Player / NPCs |
 
@@ -52,10 +54,13 @@ Drawn **on the self cell**. Runtime appends `_n/_e/_s/_w` and corners `_ne/_nw/_
   "height": 48,
   "anchorX": 16,
   "anchorY": 48,
+  "hitbox": { "x": 12, "y": 40, "w": 8, "h": 8 },
   "chars": { ".": "", "a": "bark" },
   "pixels": ["…"]
 }
 ```
+
+`hitbox` is a solid AABB in **sprite pixels** (top-left origin). Edit the red box in Art Studio → **Prop editor** tab. Missing hitbox → small default at the feet.
 
 Map placement:
 
@@ -63,7 +68,7 @@ Map placement:
 "objects": [{ "prop": "tree_oak", "x": 56, "y": 80, "solid": true }]
 ```
 
-`x,y` = world pixels at the **anchor** (feet). `solid` stamps collision on tiles overlapping the sprite’s ground band (feet row × width).
+`x,y` = world pixels at the **anchor** (feet). `solid: true` enables the prop’s pixel hitbox (not a full tile stamp).
 
 ## Character sheets
 

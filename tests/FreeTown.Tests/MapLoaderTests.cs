@@ -48,4 +48,46 @@ public class MapLoaderTests
 
         Assert.Throws<InvalidDataException>(() => MapLoader.LoadFromJson(json));
     }
+
+    [Fact]
+    public void LoadFromJson_ReadableProp_ParsesText()
+    {
+        var json = """
+            {
+              "id": "signs",
+              "width": 2,
+              "height": 2,
+              "tileSize": 16,
+              "tiles": [1, 1, 1, 1],
+              "collision": [0, 0, 0, 0],
+              "spawn": { "x": 0, "y": 0 },
+              "objects": [
+                {
+                  "prop": "sign_municipal",
+                  "x": 24,
+                  "y": 20,
+                  "solid": true,
+                  "readable": true,
+                  "text": { "ru": "Станция", "en": "Station" }
+                }
+              ]
+            }
+            """;
+
+        var map = MapLoader.LoadFromJson(json);
+        Assert.Single(map.Objects);
+        var prop = map.Objects[0];
+        Assert.True(prop.Readable);
+        Assert.Equal("Станция", prop.TextRu);
+        Assert.Equal("Station", prop.TextEn);
+        Assert.True(prop.HasReadText);
+    }
+
+    [Fact]
+    public void ReadablePropProbe_IsNear_UsesSpriteBounds()
+    {
+        var prop = new MapProp("sign", 40, 40, solid: true, readable: true, textRu: "а", textEn: "a");
+        Assert.True(ReadablePropProbe.IsNear(prop, def: null, playerX: 28, playerY: 28, playerW: 12, playerH: 12));
+        Assert.False(ReadablePropProbe.IsNear(prop, def: null, playerX: 80, playerY: 80, playerW: 12, playerH: 12));
+    }
 }

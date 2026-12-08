@@ -1,0 +1,28 @@
+{
+  "id": "building_roof_back_ne",
+  "size": 16,
+  "chars": {
+    ".": "",
+    "r": "roofdeep",
+    "s": "roofshadow",
+    "z": "slate"
+  },
+  "pixels": [
+    "ssssssssssssssss",
+    "rrrrrrrrrrrrrrrs",
+    "rrsrrrrrrrrsrrrs",
+    "rrrrrrrrrrrrrrrs",
+    "rrrrrrrrrrrrrrrs",
+    "rrrrsrrrrrrrrrrs",
+    "rrrrrrrrrrrrrrrs",
+    "rrrrrrrrrrrrrrrs",
+    "rrrrrrrrrrrrrrrs",
+    "rrsrrrrrrrrsrrrs",
+    "rrrrrrrrrrrrrrrs",
+    "rrrrrrrrrrrrrrrs",
+    "rrsrrrrrrrrsrrrs",
+    "rrrrrrrrrrrrrrrs",
+    "rrrrsrrrrrrrrrrs",
+    "rrrrrrrrrrrrrrrs"
+  ]
+}
