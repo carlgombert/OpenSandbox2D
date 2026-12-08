@@ -1,29 +1,29 @@
 {
-  "id": "woodfloor_edge_s",
-  "size": 16,
-  "chars": {
+  "Id": "woodfloor_edge_s",
+  "Size": 16,
+  "Chars": {
+    ".": "",
     "a": "wood",
     "b": "woodlight",
     "c": "dust",
     "d": "bark",
-    "e": "ink",
-    ".": ""
+    "e": "ink"
   },
-  "pixels": [
-    "eeeeeeeeeeeeceee",
-    "eaaaaaaaeaacaaaa",
-    "eaaaaaaaeacaaaaa",
-    "eeeeeeeeeceeeeee",
-    "ebbbbbbbcbbbbbbb",
-    "ebbbbbbcebbbbbbb",
-    "eeeeeeceeeeeeeee",
-    "eaaaacaaeaaaaaaa",
-    "eaaacaaaeaaaaaaa",
-    "eeeceeeeeeeeeeee",
-    "ebcbbbbbebbbbbbc",
-    "ecbbbbbbebbbbbcb",
-    "ceeeeeeeeeeeecee",
-    "eaaaaaaaeaaacaaa",
+  "Pixels": [
+    "eeeeeeeeeeee.eee",
+    "eaaaaaaaeaaaaaaa",
+    "eaaaaaaaeaaaaaaa",
+    "eeeeeeeee.eeeeee",
+    "ebbbbbbb.bbbbbbb",
+    "ebbbbbbbebbbbbbb",
+    "eeeeee.eeeeeeeee",
+    "eaaaaaaaeaaaaaaa",
+    "eaaaaaaaeaaaaaaa",
+    "eee.eeeeeeeeeeee",
+    "ebbbbbbbebbbbbbb",
+    "ebbbbbbbebbbbbbb",
+    ".eeeeeeeeeeee.ee",
+    "eaaaaaaaeaaaaaaa",
     "dddddddddddddddd",
     "eeeeeeeeeeeeeeee"
   ]

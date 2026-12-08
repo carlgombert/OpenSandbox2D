@@ -1,29 +1,29 @@
 {
-  "id": "woodfloor_alone",
-  "size": 16,
-  "chars": {
+  "Id": "woodfloor_alone",
+  "Size": 16,
+  "Chars": {
+    ".": "",
     "a": "wood",
     "b": "woodlight",
     "c": "dust",
     "d": "bark",
-    "e": "ink",
-    ".": ""
+    "e": "ink"
   },
-  "pixels": [
+  "Pixels": [
     "edeeeeeeeeeeeede",
     "edddddddddddddde",
-    "edaaaaaaecaaaade",
-    "edeeeeeeceeeeede",
-    "edbbbbbcebbbbbde",
-    "edbbbbcbebbbbbde",
-    "edeeeceeeeeeeede",
-    "edaacaaaeaaaaade",
-    "edacaaaaeaaaaade",
-    "edceeeeeeeeeeede",
+    "edaaaaaaeaaaaade",
+    "edeeeeee.eeeeede",
     "edbbbbbbebbbbbde",
-    "edbbbbbbebbbbcde",
-    "edeeeeeeeeeecede",
-    "edaaaaaaeaacaade",
+    "edbbbbbbebbbbbde",
+    "edeee.eeeeeeeede",
+    "edaaaaaaeaaaaade",
+    "edaaaaaaeaaaaade",
+    "ed.eeeeeeeeeeede",
+    "edbbbbbbebbbbbde",
+    "edbbbbbbebbbbbde",
+    "edeeeeeeeeee.ede",
+    "edaaaaaaeaaaaade",
     "edddddddddddddde",
     "edeeeeeeeeeeeede"
   ]
