@@ -72,13 +72,7 @@ public sealed class DialogueUi
             new Rectangle(screenBounds.X, panelY, screenBounds.Width, Math.Max(2, scale)),
             Palette.Gold);
 
-        var portraitColor = ColorKey switch
-        {
-            "rust" => Palette.Rust,
-            "river" => Palette.River,
-            "pink" => Palette.Pink,
-            _ => Palette.Teal
-        };
+        var portraitColor = Palette.Named(ColorKey);
         var px = screenBounds.X + pad;
         var py = panelY + pad;
         spriteBatch.Draw(_pixel, new Rectangle(px, py, portraitSize, portraitSize), portraitColor);

@@ -1,4 +1,5 @@
-﻿using FreeTown.Core;
+﻿using FreeTown.Combat;
+using FreeTown.Core;
 using FreeTown.Debug;
 using FreeTown.Dialogue;
 using FreeTown.Economy;
@@ -38,6 +39,7 @@ public class Game1 : Game
     private ScreenshotService _screenshots = null!;
     private GameLog _log = null!;
     private IReadOnlyList<Npc> _npcs = Array.Empty<Npc>();
+    private Weapon _pistol = null!;
     private string _repoRoot = "";
     private string _mapsDir = "";
     private string _dialogueDir = "";
@@ -73,10 +75,15 @@ public class Game1 : Game
         _repoRoot = FindRepoRoot();
         _mapsDir = Path.Combine(_repoRoot, "content", "maps");
         _dialogueDir = Path.Combine(_repoRoot, "content", "dialogue");
+        var dataDir = Path.Combine(_repoRoot, "content", "data");
         var logPath = Path.Combine(_repoRoot, "logs", "game.log");
         var shotDir = Path.Combine(_repoRoot, "screenshots");
         _log = new GameLog(logPath);
         _log.Info("Game starting");
+
+        Palette.Load(Path.Combine(dataDir, "palette.json"));
+        TileColors.Load(Path.Combine(dataDir, "tile_kinds.json"));
+        _log.Info($"Palette colors: {Palette.Names.Count}; tile kinds: {TileColors.Kinds.Count}");
 
         _sprites = new SpriteFactory(GraphicsDevice);
         _pixelFont = new PixelFont(_sprites.WhitePixel);
@@ -88,6 +95,9 @@ public class Game1 : Game
         _dialogueContext.SetStat("intimidation", 0);
 
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "npcs.json"));
+        var weapons = WeaponCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "weapons.json"));
+        if (!weapons.TryGetValue("pistol", out _pistol!))
+            throw new InvalidDataException("weapons.json must define pistol.");
 
         _overlay = new DebugOverlay(_pixelFont, _scenes);
         _console = new DebugConsole(_pixelFont, _sprites.WhitePixel, _log, _timeScale);
@@ -134,7 +144,7 @@ public class Game1 : Game
         {
             var intent = _console.IsOpen
                 ? PlayerIntent.None(0)
-                : PlayerInput.FromKeyboard(_input, playerId: 0);
+                : BuildGameplayIntent();
             var frame = new FrameInput(intent);
 
             var scaled = new GameTime(
@@ -233,6 +243,7 @@ public class Game1 : Game
                 map,
                 _events,
                 _npcs,
+                _pistol,
                 request.SpawnX,
                 request.SpawnY));
             _log.Info($"Scene -> World ({map.Id}) spawn {request.SpawnX},{request.SpawnY}");
@@ -241,6 +252,27 @@ public class Game1 : Game
         {
             _log.Error($"Map change failed ({request.MapId}): {ex.Message}");
         }
+    }
+
+    private PlayerIntent BuildGameplayIntent()
+    {
+        var dest = GetLetterboxDestination();
+        var mouse = _input.MouseState;
+        float aimX = 0f;
+        float aimY = 0f;
+        var allowFire = false;
+
+        if (_scenes.Current is WorldScene world &&
+            dest.Width > 0 &&
+            dest.Contains(mouse.X, mouse.Y))
+        {
+            var virtualX = (mouse.X - dest.X) * (VirtualWidth / (float)dest.Width);
+            var virtualY = (mouse.Y - dest.Y) * (VirtualHeight / (float)dest.Height);
+            world.TryVirtualToWorld(virtualX, virtualY, out aimX, out aimY);
+            allowFire = true;
+        }
+
+        return PlayerInput.FromDevices(_input, aimX, aimY, allowFire, playerId: 0);
     }
 
     private void OnStartDialogue(StartDialogueRequest request)

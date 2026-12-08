@@ -4,8 +4,13 @@ namespace FreeTown.Core;
 
 public static class PlayerInput
 {
-    /// <summary>Maps keyboard to player 0 intents. 4-direction; horizontal wins if both axes pressed.</summary>
-    public static PlayerIntent FromKeyboard(Input input, int playerId = 0)
+    /// <summary>Maps keyboard/mouse to player intents. Aim is already in world pixels.</summary>
+    public static PlayerIntent FromDevices(
+        Input input,
+        float worldAimX,
+        float worldAimY,
+        bool allowFire,
+        int playerId = 0)
     {
         var mx = 0;
         var my = 0;
@@ -24,6 +29,7 @@ public static class PlayerInput
         }
 
         var confirm = input.WasPressed(Keys.Enter) || input.WasPressed(Keys.Space);
-        return new PlayerIntent(playerId, mx, my, confirm);
+        var fire = allowFire && input.IsMouseDown(MouseButton.Left);
+        return new PlayerIntent(playerId, mx, my, confirm, worldAimX, worldAimY, fire);
     }
 }

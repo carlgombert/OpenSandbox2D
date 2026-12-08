@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pistol",
+    "damage": 1,
+    "fireInterval": 0.22,
+    "projectileSpeed": 260,
+    "spread": 0
+  }
+]

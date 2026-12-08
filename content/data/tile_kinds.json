@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "key": "grass",
+    "palette": "moss",
+    "name": { "ru": "Трава", "en": "Grass" }
+  },
+  {
+    "id": 2,
+    "key": "path",
+    "palette": "fog",
+    "name": { "ru": "Тропинка", "en": "Path" }
+  },
+  {
+    "id": 3,
+    "key": "plaza",
+    "palette": "slate",
+    "name": { "ru": "Площадь", "en": "Plaza" }
+  },
+  {
+    "id": 4,
+    "key": "building",
+    "palette": "brick",
+    "name": { "ru": "Здание", "en": "Building" }
+  },
+  {
+    "id": 5,
+    "key": "water",
+    "palette": "river",
+    "name": { "ru": "Вода", "en": "Water" }
+  },
+  {
+    "id": 6,
+    "key": "wall",
+    "palette": "ink",
+    "name": { "ru": "Стена", "en": "Wall" }
+  },
+  {
+    "id": 7,
+    "key": "door",
+    "palette": "teal",
+    "name": { "ru": "Дверь", "en": "Door" }
+  }
+]

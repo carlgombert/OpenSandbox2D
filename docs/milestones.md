@@ -1,6 +1,6 @@
 # Free Town milestones
 
-**Current: 3 — Shoot** (m2 complete; Shoot slice A in progress)
+**Current: 3 — Shoot** (slice A ready for playtest — pistol, kill NPC, talk disabled)
 
 Do not begin the next milestone until the current one’s exit criteria pass and the work is committed.
 

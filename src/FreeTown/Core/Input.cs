@@ -27,4 +27,28 @@ public sealed class Input
 
     public KeyboardState KeyboardState => _current;
     public MouseState MouseState => _mouseCurrent;
+
+    public bool IsMouseDown(MouseButton button) => button switch
+    {
+        MouseButton.Left => _mouseCurrent.LeftButton == ButtonState.Pressed,
+        MouseButton.Right => _mouseCurrent.RightButton == ButtonState.Pressed,
+        _ => false
+    };
+
+    public bool WasMousePressed(MouseButton button) => button switch
+    {
+        MouseButton.Left =>
+            _mouseCurrent.LeftButton == ButtonState.Pressed &&
+            _mousePrevious.LeftButton == ButtonState.Released,
+        MouseButton.Right =>
+            _mouseCurrent.RightButton == ButtonState.Pressed &&
+            _mousePrevious.RightButton == ButtonState.Released,
+        _ => false
+    };
+}
+
+public enum MouseButton
+{
+    Left,
+    Right
 }
