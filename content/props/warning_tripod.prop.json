@@ -1,0 +1,38 @@
+{
+  "id": "warning_tripod",
+  "width": 14,
+  "height": 18,
+  "anchorX": 7,
+  "anchorY": 17,
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.7
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "y": "signalyellow",
+    "c": "charcoal",
+    "r": "signalred"
+  },
+  "pixels": [
+    "..............",
+    "..............",
+    ".....iiii.....",
+    "....iyyyyi....",
+    "...iyrrrryi...",
+    "...iyrrrryi...",
+    "...iyyyyyyi...",
+    "....iiccii....",
+    ".....icci.....",
+    ".....icci.....",
+    ".....icci.....",
+    "....iiccii....",
+    "....ii..ii....",
+    "...ii....ii...",
+    "...ii....ii...",
+    "..............",
+    "..............",
+    ".............."
+  ]
+}

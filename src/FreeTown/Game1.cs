@@ -728,7 +728,7 @@ public class Game1 : Game
         if (_dialogue.IsActive)
             return;
 
-        _scenes.ChangeScene(new RideScene(_sprites, _pixelFont, _events, in request));
+        _scenes.ChangeScene(new RideScene(_sprites, _gameFont, _events, in request));
         _log.Info($"Scene -> Ride {request.FromStationId} -> {request.ToStationId}");
     }
 
@@ -874,7 +874,6 @@ public class Game1 : Game
             var file = ResolveDialogueFile(request.DialogueId);
             var graph = DialogueLoader.LoadFromFile(file);
             _dialogue.Start(graph, _dialogueContext);
-            _dialogueUi.SpeakerRu = request.SpeakerRu;
             _dialogueUi.SpeakerEn = request.SpeakerEn;
             _dialogueUi.ColorKey = request.ColorKey;
             _dialogueUi.PortraitStem = request.PortraitStem;

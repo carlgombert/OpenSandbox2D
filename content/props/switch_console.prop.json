@@ -1,0 +1,47 @@
+{
+  "id": "switch_console",
+  "width": 16,
+  "height": 18,
+  "anchorX": 8,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 2,
+    "y": 11,
+    "w": 12,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.8
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "g": "gunmetal",
+    "s": "slate",
+    "t": "steel",
+    "y": "signalyellow",
+    "r": "signalred",
+    "n": "signalgreen"
+  },
+  "pixels": [
+    "................",
+    "....iiiiiiii....",
+    "...iggggggggi...",
+    "...igttttttgi...",
+    "...igtyytytgi...",
+    "...igtnyrntgi...",
+    "...igtyytytgi...",
+    "...igttttttgi...",
+    "...iggggggggi...",
+    "....issssssi....",
+    "....isiiiiis....",
+    "....isiiiiis....",
+    "....isiiiiis....",
+    "....isiiiiis....",
+    "...iissssssii...",
+    "....iiiiiiii....",
+    "................",
+    "................"
+  ]
+}

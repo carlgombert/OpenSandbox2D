@@ -4,7 +4,9 @@
   "height": 44,
   "anchorX": 14,
   "anchorY": 44,
-  "shadow": { "mode": "silhouette" },
+  "shadow": {
+    "mode": "silhouette"
+  },
   "chars": {
     ".": "",
     "i": "ink",

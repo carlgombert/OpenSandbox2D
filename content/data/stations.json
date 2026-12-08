@@ -37,6 +37,17 @@
       "tileY": 11,
       "spawnX": 23,
       "spawnY": 11
+    },
+    {
+      "id": "pressworks",
+      "name": {
+        "en": "Pressworks"
+      },
+      "map": "pressworks",
+      "tileX": 13,
+      "tileY": 10,
+      "spawnX": 13,
+      "spawnY": 10
     }
   ]
 }

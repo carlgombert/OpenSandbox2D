@@ -24,15 +24,15 @@ public sealed class FurnitureDef
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Furniture id required.", nameof(id));
-        if (string.IsNullOrWhiteSpace(nameRu) || string.IsNullOrWhiteSpace(nameEn))
-            throw new ArgumentException("Furniture needs ru and en names.");
+        if (string.IsNullOrWhiteSpace(nameEn))
+            throw new ArgumentException("Furniture needs an English name.");
         if (string.IsNullOrWhiteSpace(propId))
             throw new ArgumentException("Furniture prop id required.", nameof(propId));
         if (widthTiles < 1 || heightTiles < 1)
             throw new ArgumentOutOfRangeException(nameof(widthTiles), "Footprint must be >= 1 tile.");
 
         Id = id;
-        NameRu = nameRu;
+        NameRu = nameRu ?? "";
         NameEn = nameEn;
         PropId = propId;
         WidthTiles = widthTiles;

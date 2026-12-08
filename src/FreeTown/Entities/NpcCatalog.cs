@@ -24,8 +24,8 @@ public static class NpcCatalog
         {
             if (string.IsNullOrWhiteSpace(d.Id))
                 throw new InvalidDataException("NPC id is required.");
-            if (d.Name is null || string.IsNullOrWhiteSpace(d.Name.Ru) || string.IsNullOrWhiteSpace(d.Name.En))
-                throw new InvalidDataException($"NPC {d.Id}: name.ru and name.en required.");
+            if (d.Name is null || string.IsNullOrWhiteSpace(d.Name.En))
+                throw new InvalidDataException($"NPC {d.Id}: name.en required.");
 
             var places = ParsePlaces(d.Id, d.Places);
             var schedule = ParseSchedule(d.Id, d.Schedule);
@@ -35,7 +35,7 @@ public static class NpcCatalog
 
             list.Add(new Npc(
                 d.Id,
-                d.Name.Ru,
+                d.Name.Ru ?? "",
                 d.Name.En,
                 d.Map ?? "",
                 d.X,
@@ -102,7 +102,7 @@ public static class NpcCatalog
             };
             result.Add(new Npc(
                 $"crowd_{i}",
-                "Житель",
+                "",
                 "Local",
                 map.Id,
                 x,

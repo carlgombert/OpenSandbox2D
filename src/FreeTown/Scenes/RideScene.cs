@@ -9,7 +9,7 @@ namespace FreeTown.Scenes;
 public sealed class RideScene : IScene
 {
     private readonly SpriteFactory _sprites;
-    private readonly PixelFont _font;
+    private readonly GameFont _font;
     private readonly EventBus _events;
     private readonly StartRideRequest _ride;
     private float _elapsed;
@@ -18,7 +18,7 @@ public sealed class RideScene : IScene
 
     public RideScene(
         SpriteFactory sprites,
-        PixelFont font,
+        GameFont font,
         EventBus events,
         in StartRideRequest ride)
     {
@@ -53,18 +53,18 @@ public sealed class RideScene : IScene
             Palette.Ink);
 
         var t = Math.Clamp(_elapsed / Math.Max(0.01f, _ride.DurationSeconds), 0f, 1f);
-        var title = "TRAIN";
-        var route = $"{_ride.FromNameEn} → {_ride.ToNameEn}";
-        var progress = $"[{new string('#', (int)(t * 12))}{new string('.', 12 - (int)(t * 12))}]";
+        var filled = (int)(t * 12);
+        var progress = $"[{new string('#', filled)}{new string('.', 12 - filled)}]";
 
-        DrawCentered(spriteBatch, title, 80, Palette.Gold);
-        DrawCentered(spriteBatch, route, 120, Palette.Paper);
-        DrawCentered(spriteBatch, progress, 170, Palette.Pink);
+        DrawCentered(spriteBatch, "TRAIN", 80, Palette.Gold, 22f);
+        DrawCentered(spriteBatch, $"{_ride.FromNameEn} → {_ride.ToNameEn}", 120, Palette.Paper, 16f);
+        DrawCentered(spriteBatch, progress, 170, Palette.Pink, 16f);
     }
 
-    private void DrawCentered(SpriteBatch spriteBatch, string text, int y, Color color)
+    private void DrawCentered(SpriteBatch spriteBatch, string text, int y, Color color, float size)
     {
-        var x = (Game1.VirtualWidth - _font.MeasureWidth(text)) / 2;
-        _font.Draw(spriteBatch, text, x, y, color, 1);
+        var width = _font.Measure(text, size).X;
+        var x = (Game1.VirtualWidth - width) / 2f;
+        _font.Draw(spriteBatch, text, new Vector2(x, y), color, size);
     }
 }

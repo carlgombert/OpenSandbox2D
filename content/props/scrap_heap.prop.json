@@ -1,0 +1,44 @@
+{
+  "id": "scrap_heap",
+  "width": 24,
+  "height": 16,
+  "anchorX": 12,
+  "anchorY": 15,
+  "hitbox": {
+    "x": 3,
+    "y": 10,
+    "w": 18,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "s": "slate",
+    "t": "steel",
+    "r": "rust",
+    "c": "charcoal",
+    "g": "gunmetal"
+  },
+  "pixels": [
+    "........................",
+    "........................",
+    "........................",
+    "........ii..ii..........",
+    "......iissrrssi.........",
+    "....iissttggttssi.......",
+    "...issttrrttggrttsi.....",
+    "..isttggttssttggttsi....",
+    "..ittrrttggttrrttggi....",
+    "..igggttttssttttgggi....",
+    "..iscccggrrrrggccsi.....",
+    "...issccccccccccssi.....",
+    "....iissssssssssii......",
+    "......iiiiiiiiii........",
+    "........................",
+    "........................"
+  ]
+}

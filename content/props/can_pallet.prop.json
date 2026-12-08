@@ -1,0 +1,46 @@
+{
+  "id": "can_pallet",
+  "width": 20,
+  "height": 18,
+  "anchorX": 10,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 2,
+    "y": 12,
+    "w": 16,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "w": "wood",
+    "m": "woodmid",
+    "t": "tin",
+    "l": "tinlight",
+    "s": "steel"
+  },
+  "pixels": [
+    "....................",
+    "....................",
+    "..tltltltltltltltl..",
+    "..lttttttttttttttl..",
+    "..tltltltltltltltl..",
+    "..lttttttttttttttl..",
+    "..tltltltltltltltl..",
+    "..lttttttttttttttl..",
+    "..tltltltltltltltl..",
+    "..lttttttttttttttl..",
+    "..mmmmmmmmmmmmmmmm..",
+    "..mwwmwwmwwmwwmwwm..",
+    "..mwwmwwmwwmwwmwwm..",
+    "..mwwwwwwwwwwwwwwm..",
+    "..iiiiiiiiiiiiiiii..",
+    "....................",
+    "....................",
+    "...................."
+  ]
+}

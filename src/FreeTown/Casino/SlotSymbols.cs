@@ -27,16 +27,6 @@ public static class SlotLabels
         _ => "?"
     };
 
-    public static string Ru(SlotSymbol s) => s switch
-    {
-        SlotSymbol.Cherry => "ВИШНЯ",
-        SlotSymbol.Lemon => "ЛИМОН",
-        SlotSymbol.Bell => "КОЛОКОЛ",
-        SlotSymbol.Bar => "БАР",
-        SlotSymbol.Seven => "СЕМЁРКА",
-        _ => "?"
-    };
-
     public static string Short(SlotSymbol s) => s switch
     {
         SlotSymbol.Cherry => "C",

@@ -156,6 +156,32 @@
     ]
   },
   {
+    "id": "joffery_hopstein",
+    "name": {
+      "ru": "Джоффери Хопстайн",
+      "en": "Joffery Hopstein"
+    },
+    "map": "town_center",
+    "x": 76,
+    "y": 60,
+    "dialogue": "epstein_island",
+    "color": "slate",
+    "sprite": "npc_hopstein",
+    "portrait": "hopstein",
+    "panic": "ignore",
+    "tier": "key",
+    "places": {
+      "stoop": { "map": "town_center", "x": 76, "y": 60 },
+      "walk": { "map": "town_center", "x": 80, "y": 60 }
+    },
+    "schedule": [
+      { "from": 0, "to": 8, "place": "stoop", "do": "sleep" },
+      { "from": 8, "to": 18, "place": "stoop", "do": "idle" },
+      { "from": 18, "to": 22, "place": "walk", "do": "wander" },
+      { "from": 22, "to": 24, "place": "stoop", "do": "idle" }
+    ]
+  },
+  {
     "id": "bg_courtyard_a",
     "name": { "ru": "Житель", "en": "Local" },
     "map": "town_center",

@@ -10,7 +10,7 @@ Sandbox pixel game (fictionalized Transnistria). Camera is **3/4 top-down orthog
 ## Stack
 
 - C# / .NET 8+, MonoGame DesktopGL
-- Content in JSON (ru + en), maps in Tiled TMX
+- Content in JSON (English player-facing strings; legacy `ru` optional), maps in Tiled TMX
 - Docs: `docs/concept.md`, `docs/milestones.md`, `AGENTS.md`
 
 ## Working rules

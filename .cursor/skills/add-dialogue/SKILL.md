@@ -1,9 +1,9 @@
 ---
 name: add-dialogue
 description: >-
-  Adds or edits bilingual Free Town dialogue JSON graphs for NPCs. Use when
-  creating characters, conversation nodes, choices, conditions, or effects, or
-  when the user mentions dialogue, babushka, ru/en lines, or content/dialogue.
+  Adds or edits Free Town dialogue JSON graphs for NPCs. Use when creating
+  characters, conversation nodes, choices, conditions, or effects, or when the
+  user mentions dialogue, babushka, or content/dialogue.
 ---
 
 # Add dialogue
@@ -11,7 +11,8 @@ description: >-
 ## Rules
 
 - One file per character under `content/dialogue/`.
-- Every line and choice has `ru` and `en`. Never leave one blank.
+- Player-facing text is **English only** (`en`). Do not show Russian in-game.
+- Legacy `ru` fields are optional (may be omitted or left for archival). Do not require them.
 - IDs: lowercase `snake_case`.
 - Wire the character in `content/data/npcs.json` when adding someone new.
 
@@ -25,18 +26,15 @@ description: >-
   "nodes": {
     "greet": {
       "portrait": "neutral",
-      "ru": "Ты опять без хлеба пришёл?",
       "en": "You came without bread again?",
       "choices": [
         {
-          "ru": "Вот, держи.",
           "en": "Here you go.",
           "requires": { "item": "bread" },
           "effects": [{ "takeItem": "bread" }, { "setFlag": "fed_nina" }],
           "next": "thanks"
         },
         {
-          "ru": "До свидания.",
           "en": "Goodbye.",
           "next": null
         }
@@ -49,10 +47,9 @@ description: >-
 ## Steps
 
 1. Confirm character tier and purpose (key / regular / bark only).
-2. Add or edit the JSON graph; keep graphs small and readable.
+2. Add or edit the JSON graph; keep graphs small and readable; write English `en` lines.
 3. Ensure conditions/effects match existing loader keys.
-4. Note that all Russian should be native-speaker reviewed before release.
-5. Commit when asked, e.g. `m2: add babushka_nina intro dialogue`.
+4. Commit when asked, e.g. `m2: add babushka_nina intro dialogue`.
 
 ## Reference
 

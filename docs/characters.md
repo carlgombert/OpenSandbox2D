@@ -1,6 +1,6 @@
 # Free Town characters
 
-Key cast currently in `content/data/npcs.json`. Dialogue is sincere and flat; absurd player behavior does not break their tone. Russian needs native review before release.
+Key cast currently in `content/data/npcs.json`. Dialogue is sincere and flat; absurd player behavior does not break their tone. On-screen dialogue is English only.
 
 Schedules and panic interrupt: [npc-ai.md](npc-ai.md).
 
@@ -12,6 +12,7 @@ Schedules and panic interrupt: [npc-ai.md](npc-ai.md).
 | `conductor_pavel` | Station | ignore | Desk work most of day; brief platform idle midday | Bureaucratic martinet. The timetable is sacred. Soft only about the rails themselves. | Official phrasing, minutes and regulations, lecturing |
 | `neighbor_lena` | Player’s home / station shift | flee | Home sleep; station work 5–14; home evenings | Tired early-shift worker under Pavel. Wants quiet after ten. Friendly, then firm. | Practical sarcasm, sleep, neighbor politics |
 | `mechanic_sergei` | Farm / machines | fight | Shed sleep/work; yard wander midday | Grease philosopher. Trusts bolts more than people. Will fight for a toolbox. | Engine metaphors, mud, honest labor, contempt for paperwork |
+| `joffery_hopstein` | East edge of town | ignore | Sleep and idle on the east grass; short evening wander | Polite, unhurried, allergic to detail. Lives quietly and treats favors like errands. | Smooth, short sentences. Never raises his voice. Offers help, then changes the subject. |
 
 Background wanderers: `bg_courtyard_a/b` (town), `bg_farm_a`, `bg_beach_a`.
 
@@ -39,3 +40,8 @@ Background wanderers: `bg_courtyard_a/b` (town), `bg_farm_a`, `bg_beach_a`.
 | `bread` | Consumable; Nina |
 | `wrench` | Misc; Sergei’s ask, can come from Ivan |
 | `coin` | Misc; occasional dialogue reward |
+| `epstein_pitch` | Heard Hopstein's offer of connections |
+| `epstein_job_active` | Accepted Hopstein's delivery |
+| `epstein_job_complete` | Returned the sealed parcel unopened |
+| `epstein_job_failed` | Told Hopstein the parcel was opened |
+| `sealed_parcel` | Misc; Hopstein's delivery, given when the job is accepted |

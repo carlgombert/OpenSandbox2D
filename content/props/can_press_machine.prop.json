@@ -1,0 +1,54 @@
+{
+  "id": "can_press_machine",
+  "width": 28,
+  "height": 24,
+  "anchorX": 14,
+  "anchorY": 23,
+  "hitbox": {
+    "x": 3,
+    "y": 15,
+    "w": 22,
+    "h": 7
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 1.05
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "s": "steeldark",
+    "t": "steel",
+    "l": "steelight",
+    "r": "signalred",
+    "y": "signalyellow",
+    "g": "gunmetal",
+    "c": "charcoal"
+  },
+  "pixels": [
+    "............................",
+    "..........iiiiii............",
+    "........iissssssi...........",
+    ".......istttttttsi..........",
+    "......istllllllllsi.........",
+    "......istttrrrrttsi.........",
+    "......istttrrrrttsi.........",
+    "....iiiissssssssssiiiii.....",
+    "....itttttttttttttttttti....",
+    "....ittttyyyyyyyyttttti.....",
+    "....ittttyiiiiiiyttttti.....",
+    "....ittttyyyyyyyyttttti.....",
+    "....igggggggggggggggggi.....",
+    "....igccccccccccccccccgi....",
+    "....igccttttttttttttccgi....",
+    "....igccttttttttttttccgi....",
+    "....igccccccccccccccccgi....",
+    "....igggggggggggggggggi.....",
+    ".....ii....ii..ii....ii.....",
+    ".....ii....ii..ii....ii.....",
+    ".....ii....ii..ii....ii.....",
+    "....iiii..iiiiiiii..iiii....",
+    "............................",
+    "............................"
+  ]
+}

@@ -610,7 +610,7 @@ public sealed class WorldScene : IScene
             if (_decor is not null)
                 modeHint = "F decorate";
             else if (_shopClosedTimer > 0f)
-                modeHint = "закрыто / closed";
+                modeHint = "closed";
             else if (_shop is not null)
                 modeHint = IsShopOpenNow() ? "F shop" : "F shop (closed)";
             else

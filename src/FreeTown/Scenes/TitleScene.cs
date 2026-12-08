@@ -41,15 +41,11 @@ public sealed class TitleScene : IScene
         spriteBatch.Draw(pixel, new Rectangle(0, 0, 480, 270), Palette.Night);
         spriteBatch.Draw(pixel, new Rectangle(0, 180, 480, 90), Palette.Ink);
 
-        var title = "SVOBODNYI GOROD";
-        var subtitle = "FREE TOWN";
+        var title = "FREE TOWN";
         var hint = "ENTER OR SPACE TO WALK";
 
         var titleX = (480 - _font.MeasureWidth(title) * 2) / 2;
-        _font.Draw(spriteBatch, title, titleX, 88, Palette.Paper, 2);
-
-        var subX = (480 - _font.MeasureWidth(subtitle)) / 2;
-        _font.Draw(spriteBatch, subtitle, subX, 120, Palette.Gold, 1);
+        _font.Draw(spriteBatch, title, titleX, 100, Palette.Paper, 2);
 
         var alpha = 0.55f + 0.45f * MathF.Sin(_pulse * 3f);
         var hintColor = Palette.Fog * alpha;

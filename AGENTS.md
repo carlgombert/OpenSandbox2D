@@ -29,14 +29,14 @@ Put `export PATH="$HOME/.dotnet:$PATH"` in your shell rc so plain `dotnet` resol
 - Simulation is host-authoritative and keyed by player id. Systems must not read raw keyboard/mouse; input is routed per player so solo and LAN share one path.
 - Networking lives in `Net/` (`System.Net.Sockets` unless a package is approved). No online accounts or internet matchmaking.
 - Content lives in `content/` as JSON, PNG, TMX. Do not hardcode dialogue or item data.
-- Every player-facing string has `ru` and `en`. Never leave one blank.
+- **English only** for all player-facing UI and dialogue on screen. Do not show Russian in HUD, dialogue, ride, or menus. Legacy `ru` fields in JSON may exist but are ignored for display; new content needs `en` only.
 - Sprites are requested by name via `SpriteFactory`. Do not load textures directly.
 
 ## Rendering
 
 - Draw to a fixed-size render target, scale with `SamplerState.PointClamp`.
 - Use only colors from `Rendering/Palette.cs`.
-- Text uses FontStashSharp with a Cyrillic-capable TTF.
+- Text uses FontStashSharp with a licensed TTF (Latin is enough for UI).
 
 ## Style
 
@@ -60,7 +60,7 @@ Prefer these project skills when relevant:
 
 - `milestone-slice` — one feature toward the current milestone
 - `bug-report` — fix from playtest evidence
-- `add-dialogue` — bilingual JSON conversations
+- `add-dialogue` — English dialogue JSON conversations
 - `create-tile` — palette-index tile JSON and autotile sets (see [docs/art.md](docs/art.md))
 - `create-sprite` — 3/4 body sprites and dialogue portraits
 - `graphics-lab` — recursive look improvement vs craft references (see [docs/graphics-lab/README.md](docs/graphics-lab/README.md))

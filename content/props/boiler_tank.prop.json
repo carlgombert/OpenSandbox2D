@@ -1,0 +1,48 @@
+{
+  "id": "boiler_tank",
+  "width": 28,
+  "height": 20,
+  "anchorX": 14,
+  "anchorY": 18,
+  "hitbox": {
+    "x": 3,
+    "y": 11,
+    "w": 22,
+    "h": 6
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "s": "steeldark",
+    "t": "steel",
+    "l": "steelight",
+    "r": "rust",
+    "g": "gunmetal"
+  },
+  "pixels": [
+    "............................",
+    ".......iiiiiiiiiiiiii.......",
+    ".....iisllllllllllllsii.....",
+    "....isttttttttttttttttsi....",
+    "...isttttttttttttttttttsi...",
+    "...itttllllttttttllllttti...",
+    "..isttttttttttttttttttttsi..",
+    "..itttttttttttttttttttttti..",
+    "..ittttttttrrrrtttttttttti..",
+    "..itttttttttttttttttttttti..",
+    "..isttttttttttttttttttttsi..",
+    "...iggggggggggggggggggggi...",
+    "...ig..g..........g..g.g....",
+    "...ig..g..........g..g.g....",
+    "...ig..g..........g..g.g....",
+    "...igggg..........gggggi....",
+    "....iissssssssssssssssii....",
+    ".....iiiiiiiiiiiiiiiiii.....",
+    "............................",
+    "............................"
+  ]
+}

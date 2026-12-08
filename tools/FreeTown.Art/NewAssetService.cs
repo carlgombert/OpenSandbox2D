@@ -54,8 +54,9 @@ public sealed class NewAssetService
         key = AssetId.Normalize(key);
         AssetId.EnsureValid(key, "terrain key");
         EnsurePalette(palette);
-        if (string.IsNullOrWhiteSpace(nameEn) || string.IsNullOrWhiteSpace(nameRu))
-            throw new ArgumentException("Both English and Russian names are required");
+        if (string.IsNullOrWhiteSpace(nameEn))
+            throw new ArgumentException("English name is required");
+        nameRu ??= "";
 
         var kindsPath = Path.Combine(_contentRoot, "data", "tile_kinds.json");
         var kinds = TileKindDocument.Load(kindsPath);
@@ -103,8 +104,9 @@ public sealed class NewAssetService
         fallbackTileId = AssetId.Normalize(fallbackTileId);
         AssetId.EnsureValid(fallbackTileId, "fallback tile id");
         EnsurePalette(palette);
-        if (string.IsNullOrWhiteSpace(nameEn) || string.IsNullOrWhiteSpace(nameRu))
-            throw new ArgumentException("Both English and Russian names are required");
+        if (string.IsNullOrWhiteSpace(nameEn))
+            throw new ArgumentException("English name is required");
+        nameRu ??= "";
 
         var tilePath = Path.Combine(_contentRoot, "tiles", $"{fallbackTileId}.tile.json");
         if (!File.Exists(tilePath))

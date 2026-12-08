@@ -45,18 +45,18 @@ public static class DialogueLoader
         var nodes = new Dictionary<string, DialogueNode>(StringComparer.Ordinal);
         foreach (var (key, nodeDto) in dto.Nodes)
         {
-            if (string.IsNullOrWhiteSpace(nodeDto.Ru) || string.IsNullOrWhiteSpace(nodeDto.En))
+            if (string.IsNullOrWhiteSpace(nodeDto.En))
                 throw new InvalidDataException(
-                    $"Dialogue {dto.Id} node '{key}': ru and en are required.");
+                    $"Dialogue {dto.Id} node '{key}': en is required.");
 
             var choices = new List<DialogueChoice>();
             if (nodeDto.Choices is not null)
             {
                 foreach (var c in nodeDto.Choices)
                 {
-                    if (string.IsNullOrWhiteSpace(c.Ru) || string.IsNullOrWhiteSpace(c.En))
+                    if (string.IsNullOrWhiteSpace(c.En))
                         throw new InvalidDataException(
-                            $"Dialogue {dto.Id} node '{key}': choice ru and en are required.");
+                            $"Dialogue {dto.Id} node '{key}': choice en is required.");
 
                     DialogueRequires? req = null;
                     if (c.Requires is not null)

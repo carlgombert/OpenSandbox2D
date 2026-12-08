@@ -312,17 +312,10 @@ public sealed class GameHud
                 _font.Draw(spriteBatch, "Read", new Vector2(x, y), Palette.Gold, titleSize);
                 y += titleSize + 8;
                 var textMaxW = panel.Width - pad * 2;
-                foreach (var line in Wrap(state.ReadTextRu ?? "", bodySize, textMaxW))
+                foreach (var line in Wrap(state.ReadTextEn ?? "", bodySize, textMaxW))
                 {
                     _font.Draw(spriteBatch, line, new Vector2(x, y), Palette.Paper, bodySize);
                     y += bodySize + 2;
-                }
-
-                y += 4;
-                foreach (var line in Wrap(state.ReadTextEn ?? "", smallSize, textMaxW))
-                {
-                    _font.Draw(spriteBatch, line, new Vector2(x, y), Palette.Fog, smallSize);
-                    y += smallSize + 2;
                 }
 
                 y = panel.Bottom - pad - smallSize;

@@ -26,12 +26,12 @@ public sealed class ShopDef
             throw new ArgumentException("Shop id required.", nameof(id));
         if (string.IsNullOrWhiteSpace(mapId))
             throw new ArgumentException("Shop map id required.", nameof(mapId));
-        if (string.IsNullOrWhiteSpace(nameRu) || string.IsNullOrWhiteSpace(nameEn))
-            throw new ArgumentException("Shop needs ru and en names.");
+        if (string.IsNullOrWhiteSpace(nameEn))
+            throw new ArgumentException("Shop needs an English name.");
 
         Id = id;
         MapId = mapId;
-        NameRu = nameRu;
+        NameRu = nameRu ?? "";
         NameEn = nameEn;
         Stock = stock;
         OwnerId = ownerId?.Trim() ?? "";

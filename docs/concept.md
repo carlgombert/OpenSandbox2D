@@ -1,10 +1,10 @@
-# Свободный Город (Free Town)
+# Free Town
 
 *Working title. Game concept document, v0.1*
 
 ## 1. One-line pitch
 
-A 3/4 top-down (three-quarters view) pixel-art sandbox set in a fictionalized Pridnestrovian Moldavian Republic, where you can decorate a home, gamble in a casino, ride the town train, talk to dozens of Russian-speaking locals, and shoot anyone you like — alone or with friends on the same LAN. The game has no fixed tone: it is absurd in whatever way you choose to play it.
+A 3/4 top-down (three-quarters view) pixel-art sandbox set in a fictionalized Pridnestrovian Moldavian Republic, where you can decorate a home, gamble in a casino, ride the town train, talk to dozens of locals, and shoot anyone you like — alone or with friends on the same LAN. The game has no fixed tone: it is absurd in whatever way you choose to play it.
 
 ## 2. Design pillars
 
@@ -12,7 +12,7 @@ A 3/4 top-down (three-quarters view) pixel-art sandbox set in a fictionalized Pr
 2. **Sandbox first.** There is no required story and no persistent world state to track. Systems work in the moment: shoot, gamble, decorate, ride.
 3. **Everything is a place you can walk into.** Every building is enterable and every character is talkable.
 4. **Small, dense, readable.** One compact town with lots of detail beats a huge empty map.
-5. **Bilingual by design.** Russian first, English below, everywhere.
+5. **English-only UI.** All player-facing HUD, dialogue, and menus are English. Do not show Russian on screen.
 6. **LAN multiplayer.** Drop-in co-op on the local network. Same toys, shared town, no online account or matchmaking.
 
 ## 3. Tone: deliberately undefined
@@ -63,19 +63,16 @@ There is no required loop, but the default flow looks like this:
 ### 7.2 Dialogue
 
 - Stardew-style layout: a character portrait beside a text box.
-- Each line is shown **in Russian first, with the English translation below.**
+- Each line is shown **in English only.**
 - Fallout-style choice menus: several response options, some gated by stats or items (for example Charm, Intimidation, Luck, or a held item).
 - Dialogue outcomes can start quests, change prices, open or close doors, or turn a conversation into a fight.
-- Data-driven: dialogue lives in JSON or similar files, one entry per line with `ru` and `en` fields. This makes it easy to proofread and extend.
+- Data-driven: dialogue lives in JSON files with required `en` fields. Legacy `ru` keys may exist but are not shown.
 
 ```
-{ "speaker": "Бабушка Нина",
-  "ru": "Ты опять без хлеба пришёл?",
+{ "speaker": "Babushka Nina",
   "en": "You came without bread again?",
   "choices": [ ... ] }
 ```
-
-**Note:** all Russian text should be reviewed by a native speaker before release.
 
 ### 7.3 Combat and "shoot anyone"
 
@@ -174,7 +171,7 @@ The game is **code-only C# on MonoGame**, built with Cursor so the AI agent can 
 | --- | --- | --- |
 | Language | C# on .NET 8 or later | Matches your background; strong AI coverage |
 | Framework | MonoGame 3.8.x, DesktopGL template | Windows, Mac, Linux; largest community and docs |
-| Text | FontStashSharp | Loads TTF at runtime; handles Cyrillic cleanly |
+| Text | FontStashSharp | Loads TTF at runtime; English UI |
 | UI | Hand-rolled dialogue box and menus | Fixed layouts; full control; Myra only if needed |
 | Maps | Tiled editor with TiledCS or MonoGame.Extended | Paint the town and interiors visually, load TMX files |
 | Data | JSON via System.Text.Json | Dialogue, items, NPCs, shops; hot-reloadable |
@@ -230,7 +227,7 @@ FreeTown/
     sprites/                # PNGs (empty at first; code-drawn sprites used)
     portraits/              # character face PNGs
     audio/                  # sfx and music
-    fonts/                  # TTF with Cyrillic support
+    fonts/                  # TTF for English UI
   tests/FreeTown.Tests/     # casino math, dialogue conditions, save/load, net message round-trip
 ```
 
@@ -278,11 +275,11 @@ A conversation is a graph of nodes. Each node has a speaker line and optional ch
 
 | File | Holds | Key fields |
 | --- | --- | --- |
-| `items.json` | Furniture, food, ammo, misc | id, name (ru/en), price, sprite, category, size in tiles |
+| `items.json` | Furniture, food, ammo, misc | id, name (en; ru optional), price, sprite, category, size in tiles |
 | `weapons.json` | Guns | id, damage, fire rate, magazine, spread, projectile speed |
-| `npcs.json` | Characters | id, name (ru/en), tier, sprite, portrait set, home, schedule, panic behavior |
+| `npcs.json` | Characters | id, name (en; ru optional), tier, sprite, portrait set, home, schedule, panic behavior |
 | `shops.json` | Stores | id, owner, stock list, hours (see [npc-ai.md](npc-ai.md)) |
-| `stations.json` | Train stops | id, name (ru/en), district, map position |
+| `stations.json` | Train stops | id, name (en; ru optional), district, map position |
 | `casino.json` | Table limits and payouts | game, min bet, max bet, payout table |
 
 ### Rules for data
@@ -310,7 +307,7 @@ Art must never block gameplay. Every sprite is requested by name through one `Sp
 - Draw the world to a small fixed render target (for example 480x270) and scale it up with `SamplerState.PointClamp`. This keeps pixels crisp at any window size.
 - Use one shared palette of 16 to 32 colors. Everything, code-drawn or imported, is mapped to it.
 - Use integer scaling when possible so no pixel is a different size from its neighbors.
-- Fonts must include Cyrillic. Choose a pixel-style TTF with full Cyrillic coverage and check its license before shipping.
+- Choose a licensed TTF suitable for English UI (Cyrillic not required).
 
 ### Where real art can come from
 
@@ -383,13 +380,13 @@ Sandbox: no story, no reputation system. LAN co-op (listen-server, 2–4). See d
 - Scenes communicate through SceneManager and EventBus, never by direct reference.
 - Simulation is host-authoritative and keyed by player id; Net/ owns sockets.
 - Content lives in content/ as JSON, PNG, TMX. Do not hardcode dialogue or item data.
-- Every player-facing string has ru and en. Never leave one blank.
+- Player-facing strings are English (`en`). Do not show Russian on screen; legacy `ru` is optional.
 - Sprites are requested by name via SpriteFactory. Do not load textures directly.
 
 ## Rendering
 - Draw to a fixed-size render target, scale with SamplerState.PointClamp.
 - Use only colors from Rendering/Palette.cs.
-- Text uses FontStashSharp with a Cyrillic-capable TTF.
+- Text uses FontStashSharp with a licensed TTF (English UI).
 
 ## Style
 - Small files, one responsibility each. Prefer composition over deep inheritance.
@@ -412,14 +409,14 @@ This is a big game. Build it in playable layers:
 | --- | --- | --- | --- |
 | 0 | Setup | Repo, MonoGame DesktopGL project, AGENTS.md, render target, scene manager, debug overlay, screenshot hotkey, console | Scaled window opens; F1 overlay and a console command work |
 | 1 | Walk | Tiled town map, player movement, collision, camera, doors to interior scenes | Walk the whole town and enter and leave 3 buildings without clipping |
-| 2 | Talk | Cyrillic font, dialogue box with portrait, ru/en lines, choices, conditions, JSON loader | 3 NPCs with branching dialogue; one choice gated by an item; both languages shown |
+| 2 | Talk | Dialogue box with portrait, English lines, choices, conditions, JSON loader | 3 NPCs with branching dialogue; one choice gated by an item; English on screen |
 | 3 | Shoot | Pistol, projectiles, health, NPC death and drops, panic behavior, then shotgun and rifle | Kill any NPC; its shop and dialogue are gone; no crashes with 30 NPCs on screen |
 | 4 | Decorate | Furniture catalog, shop purchase, grid placement mode, rotate, remove, save and load | Furnish the apartment, quit, reload, and see the same layout |
 | 5 | Gamble | Blackjack, then roulette and slots, wallet and chips | Payout tests pass; each game is playable end to end with real money |
 | 6 | Ride | Train line, stations, tickets, ride scene | Buy a ticket and travel between 3 or more stations |
 | 7 | LAN | Discovery, host/join lobby, input sync, remote players, host authority | Two machines on one LAN: host and join, walk and shoot in the same town |
 | 8 | Fill the town | All districts, cast tiers, NPC schedules, shops, jobs | 5 districts explorable; 10 key characters and 20 regulars |
-| 9 | Polish | Sound, real art, title screen, settings, saving, Russian proofreading | A build a friend can play from start to finish, including LAN |
+| 9 | Polish | Sound, real art, title screen, settings, saving | A build a friend can play from start to finish, including LAN |
 
 Each milestone should be playable and fun on its own before moving on.
 
@@ -428,8 +425,7 @@ Each milestone should be playable and fun on its own before moving on.
 - **Scope creep.** Too many systems at once. Mitigation: strict milestone order and exit criteria.
 - **Agent cannot see the game.** Visual bugs take longer to fix. Mitigation: debug overlay, screenshots, log file, precise bug reports.
 - **Missing engine tooling.** MonoGame has no built-in UI, scene editor, or tilemap system. Mitigation: Tiled, FontStashSharp, and thin hand-rolled systems.
-- **Dialogue volume.** Dozens of bilingual characters take a lot of writing. Mitigation: tiered cast and data-driven content.
-- **Russian accuracy.** Mitigation: native-speaker proofreading before release.
+- **Dialogue volume.** Dozens of characters take a lot of writing. Mitigation: tiered cast and data-driven content.
 - **Art consistency.** Mitigation: fixed palette, shared tile sizes, one SpriteFactory.
 - **Sensitive content.** Real-world setting plus violence. Mitigation: fictionalized town and invented characters.
 - **LAN netcode complexity.** Desync and authority bugs. Mitigation: host-authoritative sim from day one; message round-trip unit tests; dedicated milestone 7 after core toys work.

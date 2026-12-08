@@ -150,9 +150,9 @@ public partial class NewAssetViewModel : ViewModelBase
 
         if (SelectedType == NewAssetType.TerrainKind)
         {
-            if (string.IsNullOrWhiteSpace(NameEn) || string.IsNullOrWhiteSpace(NameRu))
+            if (string.IsNullOrWhiteSpace(NameEn))
             {
-                ErrorText = "Terrain kinds need both English and Russian names.";
+                ErrorText = "Terrain kinds need an English name.";
                 return;
             }
 

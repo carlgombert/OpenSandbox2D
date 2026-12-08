@@ -12,7 +12,7 @@ Do not begin the next milestone until the current one’s exit criteria pass and
 | --- | --- | --- | --- |
 | 0 | Setup | Repo, MonoGame DesktopGL, AGENTS.md, render target, scene manager, debug overlay, screenshot hotkey, console | Scaled window opens; F1 overlay and a console command work |
 | 1 | Walk | Tiled town map, movement, collision, camera, doors | Walk the town; enter and leave 3 buildings without clipping |
-| 2 | Talk | Cyrillic font, dialogue box, ru/en, choices, conditions, JSON loader | 3 NPCs with branching dialogue; one item-gated choice; both languages shown |
+| 2 | Talk | Dialogue box, English lines, choices, conditions, JSON loader | 3 NPCs with branching dialogue; one item-gated choice; English on screen |
 | 3 | Shoot | Pistol, projectiles, health, death/drops, panic, shotgun, rifle | Kill any NPC; shop/dialogue gone; stable with 30 NPCs |
 | — | Art | Palette-index tiles, autotile, TileAtlas, first town/interior pack | Walk town + interiors; tiles read as patterned art, not flat color blocks |
 | 4 | Decorate | Catalog, shop, grid placement, rotate, remove, save/load | Furnish apartment, quit, reload, same layout |
@@ -20,7 +20,7 @@ Do not begin the next milestone until the current one’s exit criteria pass and
 | 6 | Ride | Train line, stations, tickets, ride scene | Ticket between 3+ stations |
 | 7 | LAN | Discovery, host/join, input sync, remote players, host authority | Two LAN machines: walk and shoot in the same town |
 | 8 | Fill the town | Districts, cast tiers, schedules, shops, jobs | 5 districts; 10 key + 20 regular characters; NPC AI in [npc-ai.md](npc-ai.md) |
-| 9 | Polish | Sound, art, title, settings, saving, Russian proofreading, LAN lobby polish | Friend-playable build, including LAN |
+| 9 | Polish | Sound, art, title, settings, saving, LAN lobby polish | Friend-playable build, including LAN |
 
 Each milestone should be playable and fun on its own before moving on. Full design: [concept.md](concept.md).
 
@@ -42,7 +42,7 @@ Agents commit **only when the user asks** (for example “commit this slice” o
 - Prefix with milestone id: `m0:`, `m1:`, …
 - Examples:
   - `m0: add SceneManager and fixed render target`
-  - `m2: load bilingual dialogue graphs from JSON`
+  - `m2: load dialogue graphs from JSON`
   - `m3: complete combat milestone — panic and death drops`
   - `m4: fix furniture rotation snapping off-grid`
   - `m7: add LAN host discovery and join lobby`

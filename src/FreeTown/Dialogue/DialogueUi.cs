@@ -11,7 +11,6 @@ public sealed class DialogueUi
     private readonly Texture2D _pixel;
     private int _selected;
 
-    public string SpeakerRu { get; set; } = "";
     public string SpeakerEn { get; set; } = "";
     public string ColorKey { get; set; } = "pink";
     public string PortraitStem { get; set; } = "";
@@ -45,7 +44,7 @@ public sealed class DialogueUi
 
     /// <summary>
     /// Draws in screen/backbuffer space (after the pixel world is upscaled)
-    /// so TTF text stays sharp.
+    /// so TTF text stays sharp. English-only player-facing text.
     /// </summary>
     public void Draw(
         SpriteBatch spriteBatch,
@@ -67,28 +66,22 @@ public sealed class DialogueUi
 
         var nameSize = 18f * Math.Max(1f, scale * 0.55f);
         var bodySize = 16f * Math.Max(1f, scale * 0.55f);
-        var subSize = 13f * Math.Max(1f, scale * 0.55f);
         var choiceSize = 14f * Math.Max(1f, scale * 0.55f);
 
         var textX = screenBounds.X + pad + portraitSize + pad;
         var textMaxW = Math.Max(80f, screenBounds.Right - pad - textX);
 
-        // Shrink type a notch when many choices so the panel stays usable.
         if (choices.Count >= 5)
         {
             bodySize *= 0.92f;
-            subSize *= 0.92f;
             choiceSize *= 0.9f;
         }
 
-        var ruLines = Wrap(node.Ru, bodySize, textMaxW);
-        var enLines = Wrap(node.En, subSize, textMaxW);
+        var enLines = Wrap(node.En, bodySize, textMaxW);
 
         var speakerBlock =
-            nameSize + 2f +
-            subSize + 6f +
-            ruLines.Count * (bodySize + 2f) +
-            enLines.Count * (subSize + 2f);
+            nameSize + 6f +
+            enLines.Count * (bodySize + 2f);
 
         var choiceLine = choiceSize + 5f;
         var choiceBlock = choices.Count * choiceLine;
@@ -99,7 +92,6 @@ public sealed class DialogueUi
         var panelHeight = (int)Math.Clamp(needed, minPanel, maxPanel);
         var panelY = screenBounds.Bottom - panelHeight;
 
-        // If still tight, drop choice type a little more and remeasure.
         var innerBottom = panelY + panelHeight - pad;
         var choiceStartY = panelY + pad + contentColumn + gap;
         if (choiceStartY + choiceBlock > innerBottom && choices.Count > 0)
@@ -128,29 +120,19 @@ public sealed class DialogueUi
         DrawPortrait(spriteBatch, node.Portrait, portraitRect);
 
         float textY = py;
-        _font.Draw(spriteBatch, SpeakerRu, new Vector2(textX, textY), Palette.Gold, nameSize);
-        textY += nameSize + 2f;
-        _font.Draw(spriteBatch, SpeakerEn, new Vector2(textX, textY), Palette.Fog, subSize);
-        textY += subSize + 6f;
-        foreach (var line in ruLines)
+        _font.Draw(spriteBatch, SpeakerEn, new Vector2(textX, textY), Palette.Gold, nameSize);
+        textY += nameSize + 6f;
+        foreach (var line in enLines)
         {
             _font.Draw(spriteBatch, line, new Vector2(textX, textY), Palette.Paper, bodySize);
             textY += bodySize + 2f;
         }
 
-        foreach (var line in enLines)
-        {
-            _font.Draw(spriteBatch, line, new Vector2(textX, textY), Palette.Fog, subSize);
-            textY += subSize + 2f;
-        }
-
-        // Choices sit below portrait and body, indented so they never cover the face.
         var choiceY = Math.Max(py + portraitSize + gap, textY + gap);
         var choiceX = textX;
         for (var i = 0; i < choices.Count; i++)
         {
             var prefix = i == _selected ? ">" : " ";
-            // Player choices: English only. NPC lines above stay ru + en.
             var label = $"{prefix}{i + 1}. {choices[i].En}";
             var wrapped = Wrap(label, choiceSize, screenBounds.Right - pad - choiceX);
             var color = i == _selected ? Palette.Gold : Palette.Paper;
@@ -213,7 +195,6 @@ public sealed class DialogueUi
             return;
         }
 
-        // Fallback: tinted block with simple face marks.
         spriteBatch.Draw(_pixel, dest, Palette.Named(ColorKey));
         var eye = Math.Max(4, dest.Width / 10);
         spriteBatch.Draw(_pixel, new Rectangle(dest.X + dest.Width / 5, dest.Y + dest.Height / 4, eye, eye), Palette.Paper);

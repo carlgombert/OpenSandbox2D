@@ -23,13 +23,13 @@ public sealed class StationDef
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Station id required.", nameof(id));
-        if (string.IsNullOrWhiteSpace(nameRu) || string.IsNullOrWhiteSpace(nameEn))
-            throw new ArgumentException("Station needs ru and en names.");
+        if (string.IsNullOrWhiteSpace(nameEn))
+            throw new ArgumentException("Station needs an English name.");
         if (string.IsNullOrWhiteSpace(mapId))
             throw new ArgumentException("Station map id required.", nameof(mapId));
 
         Id = id;
-        NameRu = nameRu;
+        NameRu = nameRu ?? "";
         NameEn = nameEn;
         MapId = mapId;
         TileX = tileX;

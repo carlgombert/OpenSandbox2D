@@ -16,7 +16,7 @@ Craft references are cozy Western / pastoral pixel towns. Free Town is a **ficti
 | --- | --- |
 | Flower boxes, cherry petals | Weeds, dry grass, dust, cracked concrete |
 | Picket fences, cafe tables | Pipe rails, concrete planters, benches, crates |
-| Brick storefronts + neon | Concrete / panel blocks, painted metal signs, Cyrillic |
+| Brick storefronts + neon | Concrete / panel blocks, painted metal signs, municipal plaques |
 | Joja / shop branding | Gastronom, kiosk, state / municipal notices, faded posters |
 | Delivery truck, scooters | Marshrutka vibe, old sedan, handcart, trolleybus stop (when added) |
 | Log cabin / cottage | Khrushchyovka, courtyard block, flat roof + satellite dish later |
@@ -33,7 +33,7 @@ Craft references are cozy Western / pastoral pixel towns. Free Town is a **ficti
 - Monument / plaza as civic focus (already in town_center).
 - Courtyards over manicured parks.
 - Buildings should feel **utilitarian first**, decorative second.
-- Signs: bilingual content elsewhere; prop art may use blocky glyphs — never leave player-facing UI strings English-only when they are real UI (props can be decorative).
+- Signs: readable prop text and all HUD/dialogue are **English only**. Prop art may use blocky decorative glyphs.
 
 ## Failures to avoid
 

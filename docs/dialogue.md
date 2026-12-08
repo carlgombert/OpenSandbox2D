@@ -2,7 +2,7 @@
 
 Dump of all player-facing dialogue from `content/dialogue/`. Source of truth is the JSON; this file is a reading copy.
 
-Every line has `ru` / `en`. Russian needs native review before release.
+On-screen dialogue is **English only**. JSON may still contain legacy `ru` fields; the game does not display them. New writing should prioritize `en`.
 
 | File | Graph id | Character |
 | --- | --- | --- |
@@ -29,11 +29,10 @@ The player says вы to Nina, Ivan, and Pavel, and ты to Olga, Lena, and Serge
 ## What changed
 
 - Removed the aphorisms and stacked metaphors (Pavel yelling at minutes, mud forgiving, furniture as a person). Each line now says one plain thing, and only some lines are jokes.
-- Fixed Russian errors in the original, such as «я орёт».
 - Took key prompts (F, G, V) out of speech. Show those in the UI instead.
 - Replaced the tram with a trolleybus.
 - Gave each character a different rhythm and vocabulary, so they no longer all gossip in the same cadence.
-- The Russian still needs a native-speaker review before release.
+- UI and dialogue display are English-only; do not restore bilingual HUD.
 
 ## Babushka Nina (`nina_intro`)
 
@@ -951,3 +950,23 @@ Start: `greet`
 | Choice (en) | ru | next |
 | --- | --- | --- |
 | Will do. | Услышу. | end |
+
+## Joffery Hopstein (`epstein_island`)
+
+Start: `greet`. Graph: [content/dialogue/epstein_island.json](../content/dialogue/epstein_island.json).
+
+The authored tree in JSON matches the polished draft: Moldova backstory, music branch, Trump and Musk branches, island line, and the delivery job. The only implementation-specific addition is two return choices on `greet` so the current dialogue runner can actually reach `job_done` and `job_opened` after the player leaves with the parcel.
+
+Job wiring in the shipped graph:
+
+| Choice / node | Effects / note |
+| --- | --- |
+| `job_offer` -> `I'll do it.` | `setFlag epstein_job_active`, `giveItem sealed_parcel` |
+| `job_contents` -> `Understood.` | `setFlag epstein_job_active`, `giveItem sealed_parcel` |
+| `job_pay` -> `I'll take the coin.` | `setFlag epstein_job_active`, `giveItem sealed_parcel`, `giveItem coin` |
+| `job_pay` -> `Favor is fine.` | `setFlag epstein_job_active`, `giveItem sealed_parcel` |
+| `job_accept` | Concrete line filled in as station kiosk -> courtyard bench |
+| `greet` -> `I left it where you said.` | `takeItem sealed_parcel`, `giveItem coin`, `setFlag epstein_job_complete` -> `job_done` |
+| `greet` -> `I opened it.` | `takeItem sealed_parcel`, `setFlag epstein_job_failed` -> `job_opened` |
+
+`job_done` uses portrait `happy`.

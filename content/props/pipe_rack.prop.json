@@ -1,0 +1,46 @@
+{
+  "id": "pipe_rack",
+  "width": 32,
+  "height": 18,
+  "anchorX": 16,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 2,
+    "y": 11,
+    "w": 28,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "i": "ink",
+    "g": "gunmetal",
+    "s": "slate",
+    "t": "steel",
+    "l": "lead",
+    "r": "rust"
+  },
+  "pixels": [
+    "................................",
+    "................................",
+    "................................",
+    "..i..........................i..",
+    "..igggggggggggggggggggggggggi...",
+    "..isssssssssssssssssssssssssi...",
+    "..igggggggggggggggggggggggggi...",
+    "..i..........................i..",
+    "..i..tttttttt..lllllll..rrr.i...",
+    "..i..tttttttt..lllllll..rrr.i...",
+    "..i..tttttttt..lllllll..rrr.i...",
+    "..i..........................i..",
+    "..igggggggggggggggggggggggggi...",
+    "..isssssssssssssssssssssssssi...",
+    "..i..........................i..",
+    "..iiiiiiiiiiiiiiiiiiiiiiiiiiii..",
+    "................................",
+    "................................"
+  ]
+}

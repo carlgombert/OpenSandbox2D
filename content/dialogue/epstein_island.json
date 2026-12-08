@@ -1,0 +1,335 @@
+{
+  "id": "epstein_island",
+  "character": "joffery_hopstein",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "ru": "Добрый день. Сюда редко заходят случайно. Если вам что-то нужно — я обычно могу помочь. Если нет — тоже ничего страшного.",
+      "en": "Good afternoon. People rarely wander in here by accident. If you need something, I can usually help. If not, that's fine too.",
+      "choices": [
+        { "ru": "С чем вы можете помочь?", "en": "What can you help with?", "next": "offer" },
+        { "ru": "Кто вы?", "en": "Who are you?", "next": "who" },
+        { "ru": "Давайте поговорим.", "en": "Let's talk.", "next": "hub" },
+        {
+          "ru": "Я оставил это, где вы сказали.",
+          "en": "I left it where you said.",
+          "requires": { "item": "sealed_parcel" },
+          "effects": [
+            { "takeItem": "sealed_parcel" },
+            { "giveItem": "coin" },
+            { "setFlag": "epstein_job_complete" }
+          ],
+          "next": "job_done"
+        },
+        {
+          "ru": "Я открыл это.",
+          "en": "I opened it.",
+          "requires": { "item": "sealed_parcel" },
+          "effects": [
+            { "takeItem": "sealed_parcel" },
+            { "setFlag": "epstein_job_failed" }
+          ],
+          "next": "job_opened"
+        },
+        { "ru": "До свидания.", "en": "Goodbye.", "next": null }
+      ]
+    },
+    "offer": {
+      "portrait": "neutral",
+      "ru": "Связи, в основном. Иногда деньги, иногда нужное знакомство. Люди приходят с просьбами, я смотрю, что реально сделать. Ничего сложного.",
+      "en": "Connections, mostly. Sometimes money, sometimes the right introduction. People come with requests, I see what's actually possible. Nothing complicated.",
+      "choices": [
+        {
+          "ru": "Мне интересно.",
+          "en": "I'm interested.",
+          "effects": [{ "setFlag": "epstein_pitch" }],
+          "next": "hub"
+        },
+        { "ru": "Звучит расплывчато.", "en": "Sounds vague.", "next": "vague" }
+      ]
+    },
+    "vague": {
+      "portrait": "neutral",
+      "ru": "Так и задумано. Чем меньше деталей, тем проще всем. Если нужно что-то конкретное — скажите. Если нет — можем просто поговорить.",
+      "en": "That's intentional. The fewer details, the easier it is for everyone. If you need something specific, say so. If not, we can just talk.",
+      "choices": [
+        { "ru": "Хорошо.", "en": "Alright.", "next": "hub" }
+      ]
+    },
+    "who": {
+      "portrait": "neutral",
+      "ru": "Человек, который предпочитает, чтобы о нём поменьше писали. Сейчас живу тихо, в Молдове. Раньше было шумнее.",
+      "en": "Someone who prefers that as little as possible gets written about him. Living quietly in Moldova these days. It used to be noisier.",
+      "choices": [
+        { "ru": "Говорят, вы умерли в тюрьме.", "en": "People say you died in prison.", "next": "faked_death" },
+        { "ru": "Почему Молдова?", "en": "Why Moldova?", "next": "moldova" },
+        { "ru": "Понял.", "en": "Got it.", "next": "hub" }
+      ]
+    },
+    "faked_death": {
+      "portrait": "neutral",
+      "ru": "Удобная версия. Официально меня нет, и многим так спокойнее. На практике я просто уехал туда, где меньше вопросов. Никакой драмы.",
+      "en": "A convenient version. Officially I don't exist, and that makes a lot of people more comfortable. In practice I just went somewhere with fewer questions. No drama.",
+      "choices": [
+        { "ru": "Как это устроили?", "en": "How did that work?", "next": "how_escape" },
+        { "ru": "То есть вы просто прячетесь.", "en": "So you're just hiding.", "next": "hiding" },
+        { "ru": "Ясно.", "en": "I see.", "next": "hub" }
+      ]
+    },
+    "how_escape": {
+      "portrait": "neutral",
+      "ru": "Друзья помогли. Те, кому было выгоднее, чтобы я исчез из поля зрения. Бумаги, тело, маршрут — всё обычное. Потом уже сам.",
+      "en": "Friends helped. The ones who preferred I disappear from view. Paperwork, a body, a route — all routine. After that I handled the rest.",
+      "choices": [
+        { "ru": "И теперь Молдова.", "en": "And now Moldova.", "next": "moldova" },
+        { "ru": "Понял.", "en": "Understood.", "next": "hub" }
+      ]
+    },
+    "hiding": {
+      "portrait": "neutral",
+      "ru": "Можно и так сказать. Здесь мало кто смотрит новости и ещё меньше кто верит им. Мне это подходит.",
+      "en": "You could put it that way. Few people here watch the news, and even fewer believe it. That suits me.",
+      "choices": [
+        { "ru": "Логично.", "en": "Fair enough.", "next": "hub" }
+      ]
+    },
+    "moldova": {
+      "portrait": "neutral",
+      "ru": "Тихо, недорого, почти никто не ищет меня именно здесь. Можно слушать музыку, читать, иногда принимать гостей. Мне этого достаточно.",
+      "en": "Quiet, inexpensive, almost no one is looking for me specifically here. I can listen to music, read, occasionally have guests. That's enough.",
+      "choices": [
+        { "ru": "Какую музыку?", "en": "What music?", "next": "music" },
+        { "ru": "Могли бы куда угодно.", "en": "You could have gone anywhere.", "next": "anywhere" },
+        { "ru": "Логично.", "en": "Makes sense.", "next": "hub" }
+      ]
+    },
+    "anywhere": {
+      "portrait": "neutral",
+      "ru": "Мог. Выбрал здесь. Паспорт простой, границы мягкие, и никто не ждёт меня именно в Молдове.",
+      "en": "I could have. I chose here. The passport is simple, the borders are soft, and nobody's expecting me specifically in Moldova.",
+      "choices": [
+        { "ru": "Понял.", "en": "Got it.", "next": "hub" }
+      ]
+    },
+    "music": {
+      "portrait": "neutral",
+      "ru": "Drake, в основном. Иногда sombr. Что-нибудь спокойное, без крика. Хорошо ложится на вечер.",
+      "en": "Drake, mostly. Sometimes sombr. Something calm, nothing loud. Sits well in the evening.",
+      "choices": [
+        { "ru": "Дрейк?", "en": "Drake?", "next": "drake" },
+        { "ru": "Сомбр?", "en": "Sombr?", "next": "sombr" },
+        { "ru": "Не то, что я представлял.", "en": "Not what I pictured.", "next": "music_unexpected" }
+      ]
+    },
+    "drake": {
+      "portrait": "neutral",
+      "ru": "Да. Спокойный голос, нормальные тексты. Можно слушать и не отвлекаться.",
+      "en": "Yes. Calm voice, decent lyrics. You can listen without getting distracted.",
+      "choices": [
+        { "ru": "Понятно.", "en": "Fair.", "next": "hub" }
+      ]
+    },
+    "sombr": {
+      "portrait": "neutral",
+      "ru": "Тоже. Тихий, без лишнего. Здесь вечерами и так тихо, так что подходит.",
+      "en": "Him too. Quiet, nothing extra. Evenings are quiet enough here anyway, so it fits.",
+      "choices": [
+        { "ru": "Хорошо.", "en": "Alright.", "next": "hub" }
+      ]
+    },
+    "music_unexpected": {
+      "portrait": "neutral",
+      "ru": "Большинство так и думает. Люди ждут чего-то другого. Мне просто нравится, когда не орёт.",
+      "en": "Most people do. They expect something else. I just like it when it isn't shouting.",
+      "choices": [
+        { "ru": "Понял.", "en": "Got it.", "next": "hub" }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "ru": "Что-нибудь ещё? Я никуда не тороплюсь.",
+      "en": "Anything else? I'm not in a rush.",
+      "choices": [
+        { "ru": "Важные люди, которых вы знали.", "en": "Important people you knew.", "next": "important_people" },
+        {
+          "ru": "Про то дело.",
+          "en": "About that job.",
+          "requires": { "flag": "epstein_pitch" },
+          "next": "job_offer"
+        },
+        {
+          "ru": "Что на острове?",
+          "en": "What's on the island?",
+          "requires": { "flag": "epstein_pitch" },
+          "next": "island"
+        },
+        { "ru": "Мне пора.", "en": "I should go.", "next": "bye" }
+      ]
+    },
+    "island": {
+      "portrait": "neutral",
+      "ru": "Тихое место. Туда приезжали те, кому надо было отдохнуть от лишних глаз. Я туда гостей не вожу просто так.",
+      "en": "A quiet place. People who needed to get away from extra eyes used to come there. I don't take guests there just for the sake of it.",
+      "choices": [
+        { "ru": "Ясно.", "en": "I see.", "next": "hub" }
+      ]
+    },
+    "important_people": {
+      "portrait": "neutral",
+      "ru": "Было много знакомых. Некоторые до сих пор на виду. Я редко обсуждаю их поимённо — им это обычно не нравится.",
+      "en": "There were a lot of acquaintances. Some are still in the public eye. I rarely discuss them by name — they usually don't like it.",
+      "choices": [
+        { "ru": "Трамп?", "en": "Trump?", "next": "trump" },
+        { "ru": "Маск?", "en": "Musk?", "next": "musk" },
+        { "ru": "Неважно.", "en": "Never mind.", "next": "hub" }
+      ]
+    },
+    "trump": {
+      "portrait": "neutral",
+      "ru": "Пересекались несколько раз. Он любит, когда вокруг много людей и шума. Я предпочитал более спокойные компании. Ничего особенного.",
+      "en": "We crossed paths a few times. He likes it when there are a lot of people and noise around. I preferred quieter company. Nothing special.",
+      "choices": [
+        { "ru": "И всё?", "en": "That's all?", "next": "trump_more" },
+        { "ru": "Хорошо.", "en": "Alright.", "next": "hub" }
+      ]
+    },
+    "trump_more": {
+      "portrait": "neutral",
+      "ru": "Почти. Общие знакомые, пара мероприятий. Дальше уже неинтересно.",
+      "en": "Pretty much. Mutual acquaintances, a couple of events. After that it stops being interesting.",
+      "choices": [
+        { "ru": "Понял.", "en": "Got it.", "next": "hub" }
+      ]
+    },
+    "musk": {
+      "portrait": "neutral",
+      "ru": "Он очень хотел попасть на остров. Писал, звонил, просил через других. Мне это не казалось хорошей идеей, так что я не приглашал. Он продолжал настаивать.",
+      "en": "He really wanted to get to the island. Wrote, called, asked through other people. It didn't seem like a good idea to me, so I didn't invite him. He kept insisting.",
+      "choices": [
+        { "ru": "Почему нет?", "en": "Why not?", "next": "musk_why" },
+        { "ru": "Он так сильно хотел?", "en": "He was that desperate?", "next": "musk_desperate" },
+        { "ru": "Я видел файлы.", "en": "I saw the files.", "next": "musk_files" },
+        { "ru": "Понял.", "en": "Understood.", "next": "hub" }
+      ]
+    },
+    "musk_why": {
+      "portrait": "neutral",
+      "ru": "Не всем нужно было там быть. Он слишком хотел, и это уже само по себе было ответом.",
+      "en": "Not everyone needed to be there. He wanted it too much, and that in itself was the answer.",
+      "choices": [
+        { "ru": "Ясно.", "en": "Clear.", "next": "hub" }
+      ]
+    },
+    "musk_desperate": {
+      "portrait": "neutral",
+      "ru": "Да. Каждый раз одно и то же: можно я приеду, я тоже хочу, почему мне нельзя. Я говорил нет.",
+      "en": "Yes. Every time the same thing: can I come, I want to too, why can't I. I said no.",
+      "choices": [
+        { "ru": "Ясно.", "en": "Got it.", "next": "hub" }
+      ]
+    },
+    "musk_files": {
+      "portrait": "neutral",
+      "ru": "Тогда вы видели, сколько раз он просил. Я просто говорил нет. На этом всё.",
+      "en": "Then you saw how many times he asked. I just said no. That's all there is to it.",
+      "choices": [
+        { "ru": "Хорошо.", "en": "Alright.", "next": "hub" }
+      ]
+    },
+    "job_offer": {
+      "portrait": "neutral",
+      "ru": "Есть небольшая просьба. Нужно передать одну вещь из города в определённое место. Не открывать. Я заплачу или окажу услугу — как вам удобнее.",
+      "en": "There's a small favor. Something needs to be taken from town to a certain place. Don't open it. I'll pay or return the favor — whichever you prefer.",
+      "choices": [
+        { "ru": "Что внутри?", "en": "What's inside?", "next": "job_contents" },
+        { "ru": "Сколько?", "en": "How much?", "next": "job_pay" },
+        {
+          "ru": "Сделаю.",
+          "en": "I'll do it.",
+          "effects": [
+            { "setFlag": "epstein_job_active" },
+            { "giveItem": "sealed_parcel" }
+          ],
+          "next": "job_accept"
+        },
+        { "ru": "Нет, спасибо.", "en": "No thanks.", "next": "hub" }
+      ]
+    },
+    "job_contents": {
+      "portrait": "neutral",
+      "ru": "Лучше не знать. Так проще для всех, включая вас. Если откроете — на этом сотрудничество закончится.",
+      "en": "Better not to know. It's simpler for everyone, including you. If you open it, the arrangement ends there.",
+      "choices": [
+        {
+          "ru": "Понял.",
+          "en": "Understood.",
+          "effects": [
+            { "setFlag": "epstein_job_active" },
+            { "giveItem": "sealed_parcel" }
+          ],
+          "next": "job_accept"
+        },
+        { "ru": "Тогда нет.", "en": "Then no.", "next": "hub" }
+      ]
+    },
+    "job_pay": {
+      "portrait": "neutral",
+      "ru": "Монета сейчас, ещё одна когда вернётесь. Или услуга потом. Как скажете.",
+      "en": "A coin now, another when you get back. Or a favor later. Your choice.",
+      "choices": [
+        {
+          "ru": "Возьму монету.",
+          "en": "I'll take the coin.",
+          "effects": [
+            { "setFlag": "epstein_job_active" },
+            { "giveItem": "sealed_parcel" },
+            { "giveItem": "coin" }
+          ],
+          "next": "job_accept"
+        },
+        {
+          "ru": "Услуга подойдёт.",
+          "en": "Favor is fine.",
+          "effects": [
+            { "setFlag": "epstein_job_active" },
+            { "giveItem": "sealed_parcel" }
+          ],
+          "next": "job_accept"
+        }
+      ]
+    },
+    "job_accept": {
+      "portrait": "neutral",
+      "ru": "Хорошо. Заберите у киоска на станции, оставьте на скамейке во дворе. Потом возвращайтесь. Ничего сложного.",
+      "en": "Good. Pick it up from the kiosk at the station, leave it on the courtyard bench. Then come back. Nothing complicated.",
+      "choices": [
+        { "ru": "Я вернусь.", "en": "I'll be back.", "next": null }
+      ]
+    },
+    "job_done": {
+      "portrait": "happy",
+      "ru": "Принесли. Не открывали. Вот вторая монета. Если ещё что-то понадобится — вы знаете, где меня найти.",
+      "en": "You brought it. Didn't open it. Here's the second coin. If I need anything else, you know where to find me.",
+      "choices": [
+        { "ru": "Спасибо.", "en": "Thanks.", "next": null }
+      ]
+    },
+    "job_opened": {
+      "portrait": "neutral",
+      "ru": "Открыли. Тогда всё. Больше с этим не приходите.",
+      "en": "You opened it. Then that's it. Don't come back with this.",
+      "choices": [
+        { "ru": "Хорошо.", "en": "Alright.", "next": null }
+      ]
+    },
+    "bye": {
+      "portrait": "neutral",
+      "ru": "До встречи. Если что-то понадобится — вы знаете, где меня найти.",
+      "en": "Until next time. If you need anything, you know where to find me.",
+      "choices": [
+        { "ru": "Пока.", "en": "Bye.", "next": null }
+      ]
+    }
+  }
+}

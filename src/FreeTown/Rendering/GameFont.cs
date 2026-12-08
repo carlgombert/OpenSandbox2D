@@ -13,7 +13,7 @@ public sealed class GameFont : IDisposable
         if (!File.Exists(ttfPath))
             throw new FileNotFoundException($"Font not found: {ttfPath}", ttfPath);
 
-        // Higher atlas resolution keeps Cyrillic strokes clean when drawn at UI sizes.
+        // Higher atlas resolution keeps strokes clean when drawn at UI sizes.
         _fontSystem = new FontSystem(new FontSystemSettings
         {
             FontResolutionFactor = 2f,

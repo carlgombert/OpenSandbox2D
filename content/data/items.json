@@ -10,6 +10,11 @@
     "category": "misc"
   },
   {
+    "id": "sealed_parcel",
+    "name": { "ru": "Запечатанная посылка", "en": "Sealed parcel" },
+    "category": "misc"
+  },
+  {
     "id": "wrench",
     "name": { "ru": "Гаечный ключ", "en": "Wrench" },
     "category": "misc"

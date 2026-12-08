@@ -54,15 +54,4 @@ public static class RoulettePayout
         _ => "?"
     };
 
-    public static string LabelRu(RouletteBetKind kind) => kind switch
-    {
-        RouletteBetKind.Red => "Красное",
-        RouletteBetKind.Black => "Чёрное",
-        RouletteBetKind.Odd => "Нечёт",
-        RouletteBetKind.Even => "Чёт",
-        RouletteBetKind.Dozen1 => "1-12",
-        RouletteBetKind.Dozen2 => "13-24",
-        RouletteBetKind.Dozen3 => "25-36",
-        _ => "?"
-    };
 }

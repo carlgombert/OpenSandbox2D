@@ -24,11 +24,11 @@ public sealed class ItemDef
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Item id required.", nameof(id));
-        if (string.IsNullOrWhiteSpace(nameRu) || string.IsNullOrWhiteSpace(nameEn))
-            throw new ArgumentException("Item needs ru and en names.");
+        if (string.IsNullOrWhiteSpace(nameEn))
+            throw new ArgumentException("Item needs an English name.");
 
         Id = id;
-        NameRu = nameRu;
+        NameRu = nameRu ?? "";
         NameEn = nameEn;
         Category = category;
         Icon = icon;

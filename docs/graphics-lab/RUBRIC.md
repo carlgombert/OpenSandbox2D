@@ -25,7 +25,7 @@ Write scores in each run’s `CRITIQUE.md`. Use integers **1–5**. Half-points 
 
 | Axis | 1 | 3 | 5 |
 | --- | --- | --- | --- |
-| **Theme fit** | Generic fantasy / US main street | Mild post-Soviet hints | Courtyards, concrete, Cyrillic signs, utilitarian props, monument culture |
+| **Theme fit** | Generic fantasy / US main street | Mild post-Soviet hints | Courtyards, concrete, municipal signs, utilitarian props, monument culture |
 
 Theme score must **not** drag craft scores down when the shot is intentionally mid-polish. Track both.
 
