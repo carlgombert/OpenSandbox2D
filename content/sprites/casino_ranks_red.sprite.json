@@ -1,0 +1,18 @@
+{
+  "id": "casino_ranks_red",
+  "width": 91,
+  "height": 7,
+  "chars": {
+    ".": "",
+    "a": "crimson"
+  },
+  "pixels": [
+    ".aaa....aaa...aaaa......a...aaaaa...aaa...aaaaa...aaa....aaa....a..aa...aaa...aaa...a...a..",
+    "a...a..a...a......a....aa...a......a..........a..a...a..a...a..aa.a..a...a...a...a..a..a...",
+    "a...a......a......a...a.a...aaaa...a.........a...a...a..a...a...a.a..a...a...a...a..a.a....",
+    "aaaaa....aa....aaa...a..a.......a..aaaa.....a.....aaa....aaaa...a.a..a...a...a...a..aa.....",
+    "a...a...a.........a..aaaaa......a..a...a....a....a...a......a...a.a..a...a...a.a.a..a.a....",
+    "a...a..a..........a.....a...a...a..a...a...a.....a...a......a...a.a..aa..a...a..a...a..a...",
+    "a...a..aaaaa..aaaa......a....aaa....aaa....a......aaa....aaa...aaa.aa..aa.....aa.a..a...a.."
+  ]
+}

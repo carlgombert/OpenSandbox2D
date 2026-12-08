@@ -21,6 +21,15 @@ public sealed class CasinoConfig
     public int SlotsMaxBet { get; }
     public IReadOnlyList<int> SlotsBetSteps { get; }
 
+    /// <summary>Chip denominations on the blackjack rack (bet is built from chips).</summary>
+    public IReadOnlyList<int> BlackjackChips { get; init; } = new[] { 10, 25, 50, 100 };
+
+    /// <summary>Chip denominations on the roulette rack.</summary>
+    public IReadOnlyList<int> RouletteChips { get; init; } = new[] { 5, 10, 25, 50 };
+
+    /// <summary>Table labels (casino.json "text").</summary>
+    public CasinoText Text { get; init; } = new(new Dictionary<string, string>());
+
     public CasinoConfig(
         IReadOnlyList<string> blackjackMaps,
         int minBet,
@@ -96,7 +105,12 @@ public sealed class CasinoConfig
             slots?.Maps ?? new List<string>(),
             slots is null || slots.MinBet <= 0 ? 5 : slots.MinBet,
             slots is null || slots.MaxBet <= 0 ? 50 : slots.MaxBet,
-            slotSteps);
+            slotSteps)
+        {
+            BlackjackChips = bj.Chips is { Count: > 0 } ? bj.Chips : steps,
+            RouletteChips = rou?.Chips is { Count: > 0 } ? rou.Chips : rouSteps,
+            Text = CasinoText.Parse(json, Path.GetFileName(path))
+        };
     }
 
     private sealed class RootDto
@@ -114,6 +128,7 @@ public sealed class CasinoConfig
         public float BlackjackPayout { get; set; }
         public int Decks { get; set; }
         public List<int>? BetSteps { get; set; }
+        public List<int>? Chips { get; set; }
     }
 
     private sealed class RouletteDto
@@ -122,6 +137,7 @@ public sealed class CasinoConfig
         public int MinBet { get; set; }
         public int MaxBet { get; set; }
         public List<int>? BetSteps { get; set; }
+        public List<int>? Chips { get; set; }
     }
 
     private sealed class SlotsDto
@@ -130,5 +146,6 @@ public sealed class CasinoConfig
         public int MinBet { get; set; }
         public int MaxBet { get; set; }
         public List<int>? BetSteps { get; set; }
+        public List<int>? Chips { get; set; }
     }
 }

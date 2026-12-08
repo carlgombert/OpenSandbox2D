@@ -1,0 +1,37 @@
+{
+  "id": "casino_court_q_black",
+  "width": 12,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "gold",
+    "b": "hairdark",
+    "c": "golddark",
+    "d": "signalred",
+    "e": "skin",
+    "f": "ink",
+    "g": "skinmid",
+    "h": "lips",
+    "i": "ivory",
+    "j": "indigo",
+    "k": "navy"
+  },
+  "pixels": [
+    "............",
+    "...a.aa.a...",
+    "...aaaaaa...",
+    "..bcaddacb..",
+    "..beeeeeeb..",
+    "..befggfeb..",
+    "..beeggeeb..",
+    "..bbehhebb..",
+    "..bbbeebbb..",
+    ".biijjjjiib.",
+    ".bjjjjjjjjb.",
+    "..jjjiijjj..",
+    ".kjjjaajjjk.",
+    ".kjjjaajjjk.",
+    ".kkjjjjjjkk.",
+    "..kkkkkkkk.."
+  ]
+}

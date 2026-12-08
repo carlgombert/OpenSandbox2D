@@ -2,21 +2,70 @@
   "blackjack": {
     "maps": ["interior_bar"],
     "minBet": 10,
-    "maxBet": 100,
+    "maxBet": 200,
     "blackjackPayout": 1.5,
     "decks": 4,
-    "betSteps": [10, 25, 50]
+    "betSteps": [10, 25, 50],
+    "chips": [10, 25, 50, 100]
   },
   "roulette": {
     "maps": ["interior_bar"],
-    "minBet": 10,
-    "maxBet": 100,
-    "betSteps": [10, 25, 50]
+    "minBet": 5,
+    "maxBet": 250,
+    "betSteps": [10, 25, 50],
+    "chips": [5, 10, 25, 50]
   },
   "slots": {
     "maps": ["interior_bar"],
     "minBet": 5,
     "maxBet": 50,
     "betSteps": [5, 10, 25]
+  },
+  "text": {
+    "leave": { "ru": "Уйти", "en": "Leave" },
+    "bank": { "ru": "Банк", "en": "Bank" },
+    "bet": { "ru": "Ставка", "en": "Bet" },
+    "clear": { "ru": "Сброс", "en": "Clear" },
+    "next": { "ru": "Дальше", "en": "Continue" },
+    "place_bet": { "ru": "Поставьте фишки", "en": "Place your chips" },
+    "no_money": { "ru": "Не хватает денег", "en": "Not enough money" },
+    "min_bet": { "ru": "Минимальная ставка ${0}", "en": "Minimum bet ${0}" },
+    "max_bet": { "ru": "Максимальная ставка ${0}", "en": "Maximum bet ${0}" },
+    "dealer": { "ru": "Дилер", "en": "Dealer" },
+    "you": { "ru": "Вы", "en": "You" },
+
+    "deal": { "ru": "Раздать", "en": "Deal" },
+    "hit": { "ru": "Ещё", "en": "Hit" },
+    "stand": { "ru": "Хватит", "en": "Stand" },
+    "double": { "ru": "Удвоить", "en": "Double" },
+    "bj_pays": { "ru": "БЛЭКДЖЕК ПЛАТИТ 3 К 2", "en": "BLACKJACK PAYS 3 TO 2" },
+    "bj_stands": { "ru": "Дилер останавливается на 17", "en": "Dealer stands on 17" },
+    "bj_hint_bet": { "ru": "1–4 фишки · Backspace убрать · Space раздать", "en": "1–4 chips · Backspace undo · Space deal" },
+    "bj_hint_play": { "ru": "H ещё · Space хватит · D удвоить", "en": "H hit · Space stand · D double" },
+    "bj_hint_done": { "ru": "Space — дальше (та же ставка)", "en": "Space — continue (same bet)" },
+    "bj_out_blackjack": { "ru": "Блэкджек!", "en": "Blackjack!" },
+    "bj_out_win": { "ru": "Вы выиграли", "en": "You win" },
+    "bj_out_dealer_bust": { "ru": "У дилера перебор", "en": "Dealer busts" },
+    "bj_out_push": { "ru": "Ничья", "en": "Push" },
+    "bj_out_bust": { "ru": "Перебор", "en": "Bust" },
+    "bj_out_lose": { "ru": "Дилер выиграл", "en": "Dealer wins" },
+    "bj_out_dealer_blackjack": { "ru": "У дилера блэкджек", "en": "Dealer blackjack" },
+
+    "spin": { "ru": "Крутить", "en": "Spin" },
+    "rebet": { "ru": "Повтор", "en": "Rebet" },
+    "ro_title": { "ru": "Рулетка", "en": "Roulette" },
+    "ro_last": { "ru": "Последние", "en": "Last spins" },
+    "ro_number": { "ru": "Число {0}", "en": "Number {0}" },
+    "ro_column": { "ru": "Колонка {0}", "en": "Column {0}" },
+    "ro_pays": { "ru": "платит {0} к 1", "en": "pays {0} to 1" },
+    "ro_no_more": { "ru": "Ставок больше нет", "en": "No more bets" },
+    "ro_red": { "ru": "Красное", "en": "Red" },
+    "ro_black": { "ru": "Чёрное", "en": "Black" },
+    "ro_zero": { "ru": "Зеро", "en": "Zero" },
+    "ro_win": { "ru": "Выплата ${0}", "en": "Paid ${0}" },
+    "ro_lose": { "ru": "Мимо — минус ${0}", "en": "No win — lost ${0}" },
+    "ro_hint_bet": { "ru": "Стрелки/мышь · Space фишка · Backspace убрать · R крутить", "en": "Arrows/mouse · Space chip · Backspace undo · R spin" },
+    "ro_hint_spin": { "ru": "Шарик катится…", "en": "The ball is rolling…" },
+    "ro_hint_done": { "ru": "Space — новая игра", "en": "Space — next round" }
   }
 }

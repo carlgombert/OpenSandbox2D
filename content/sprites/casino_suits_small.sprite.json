@@ -1,0 +1,17 @@
+{
+  "id": "casino_suits_small",
+  "width": 20,
+  "height": 5,
+  "chars": {
+    ".": "",
+    "a": "raven",
+    "b": "crimson"
+  },
+  "pixels": [
+    "..a..bb.bb..b....a..",
+    ".aaa.bbbbb.bbb..aaa.",
+    "aaaaabbbbbbbbbba.a.a",
+    "a.a.a.bbb..bbb.aaaaa",
+    "..a....b....b....a.."
+  ]
+}

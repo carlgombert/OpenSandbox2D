@@ -252,6 +252,13 @@ public class Game1 : Game
 
                 world.ShowHud = false;
                 world.CenterCamera(_harness.CenterX, _harness.CenterY);
+                if (_harness.Casino is { } casinoArg)
+                {
+                    var parts = casinoArg.Split(':');
+                    if (!world.DebugStageCasino(parts[0], parts.Length > 1 ? parts[1] : "bet"))
+                        _log.Error($"Harness: no '{parts[0]}' table on {_harness.MapId}");
+                }
+
                 SyncLightingFromClock();
                 if (_scenes.Current is WorldScene lit)
                     lit.RebakeGroundFx(_renderFx);
@@ -316,6 +323,10 @@ public class Game1 : Game
                     _gameHud.CloseBag();
                 else if (_dialogue.IsActive)
                     _dialogue.Stop();
+                else if (_scenes.Current is WorldScene { IsCasinoOpen: true })
+                {
+                    // The table closes itself from PlayerIntent.Cancel.
+                }
                 else
                     Exit();
             }
@@ -403,7 +414,11 @@ public class Game1 : Game
                 samplerState: SamplerState.LinearClamp,
                 blendState: BlendState.AlphaBlend);
             if (_scenes.Current is WorldScene hudWorld && hudWorld.ShowHud)
+            {
                 _gameHud.Draw(_spriteBatch, hudWorld.CaptureHudState(), dest);
+                if (hudWorld.IsCasinoOpen)
+                    hudWorld.DrawCasinoText(_spriteBatch, _gameFont, dest);
+            }
             if (_dialogue.IsActive)
                 _dialogueUi.Draw(_spriteBatch, _dialogue, dest);
             _spriteBatch.End();
@@ -429,6 +444,16 @@ public class Game1 : Game
         // 2) Lightmap multiply + emissive (before HUD).
         if (_renderFx.Lights && _scenes.Current is WorldScene litWorld)
             ApplyLighting(litWorld);
+
+        // 2b) Open casino table covers the world, unlit.
+        if (_scenes.Current is WorldScene { IsCasinoOpen: true } casinoWorld)
+        {
+            _spriteBatch.Begin(
+                samplerState: SamplerState.PointClamp,
+                blendState: BlendState.AlphaBlend);
+            casinoWorld.DrawCasino(_spriteBatch);
+            _spriteBatch.End();
+        }
 
         // 3) Debug overlay / console after lighting (player HUD is screen-space).
         if (includeHud)
@@ -590,6 +615,24 @@ public class Game1 : Game
     private void CaptureWorldShot(string outPath, int scale)
     {
         DrawWorldToSceneTarget();
+        if (_scenes.Current is WorldScene { IsCasinoOpen: true } casinoWorld)
+        {
+            // Casino text is screen-space TTF: compose it over the upscaled frame.
+            using var composed = new RenderTarget2D(GraphicsDevice, VirtualWidth * scale, VirtualHeight * scale);
+            var dest = new Rectangle(0, 0, composed.Width, composed.Height);
+            GraphicsDevice.SetRenderTarget(composed);
+            GraphicsDevice.Clear(Palette.Black);
+            _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+            _spriteBatch.Draw(_sceneTarget, dest, Color.White);
+            _spriteBatch.End();
+            _spriteBatch.Begin(samplerState: SamplerState.LinearClamp, blendState: BlendState.AlphaBlend);
+            casinoWorld.DrawCasinoText(_spriteBatch, _gameFont, dest);
+            _spriteBatch.End();
+            GraphicsDevice.SetRenderTarget(null);
+            Console.WriteLine(_screenshots.SaveRenderTarget(composed, outPath, 1));
+            return;
+        }
+
         var path = _screenshots.SaveRenderTarget(_sceneTarget, outPath, scale);
         Console.WriteLine(path);
     }
@@ -829,18 +872,31 @@ public class Game1 : Game
         float aimX = 0f;
         float aimY = 0f;
         var allowFire = false;
+        var virtualX = 0f;
+        var virtualY = 0f;
+        var pointerActive = false;
 
         if (_scenes.Current is WorldScene world &&
+            IsActive &&
             dest.Width > 0 &&
             dest.Contains(mouse.X, mouse.Y))
         {
-            var virtualX = (mouse.X - dest.X) * (VirtualWidth / (float)dest.Width);
-            var virtualY = (mouse.Y - dest.Y) * (VirtualHeight / (float)dest.Height);
+            virtualX = (mouse.X - dest.X) * (VirtualWidth / (float)dest.Width);
+            virtualY = (mouse.Y - dest.Y) * (VirtualHeight / (float)dest.Height);
             world.TryVirtualToWorld(virtualX, virtualY, out aimX, out aimY);
             allowFire = true;
+            pointerActive = true;
         }
 
-        return PlayerInput.FromDevices(_input, aimX, aimY, allowFire, playerId: 0);
+        return PlayerInput.FromDevices(
+            _input,
+            aimX,
+            aimY,
+            allowFire,
+            playerId: 0,
+            pointerX: virtualX,
+            pointerY: virtualY,
+            pointerActive: pointerActive);
     }
 
     /// <summary>Bag open: keep movement, strip shoot / talk / mode keys.</summary>

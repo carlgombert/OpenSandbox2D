@@ -1,0 +1,23 @@
+{
+  "id": "casino_chip_100",
+  "width": 12,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "gold",
+    "c": "slate",
+    "d": "soot",
+    "e": "golddark"
+  },
+  "pixels": [
+    "...aaabbb...",
+    ".bbaaaaabaa.",
+    "bbaaccccaaaa",
+    "aaaaccccaabb",
+    "aaabaaaaabba",
+    "dabbbbaaaaad",
+    ".deaaaabadd.",
+    "...dddded..."
+  ]
+}

@@ -17,6 +17,9 @@ public sealed class BlackjackTable
     public BlackjackHand Player { get; } = new();
     public BlackjackHand Dealer { get; } = new();
     public bool DealerHoleRevealed { get; private set; }
+    /// <summary>Increments on every deal so views can restart their dealing animation.</summary>
+    public int Round { get; private set; }
+    public bool Doubled { get; private set; }
 
     public BlackjackTable(int minBet, int maxBet, float blackjackPayout = 1.5f, int decks = 4, Random? rng = null)
     {
@@ -48,6 +51,8 @@ public sealed class BlackjackTable
         if (!wallet.TrySpend(bet))
             return false;
 
+        Round++;
+        Doubled = false;
         Bet = bet;
         Outcome = BlackjackOutcome.None;
         LastPayout = 0;
@@ -99,6 +104,31 @@ public sealed class BlackjackTable
 
         SettleVsDealer(wallet);
         return true;
+    }
+
+    /// <summary>Double down: only on the first two cards, and only if the wallet covers the bet again.</summary>
+    public bool CanDouble(Wallet wallet) =>
+        Phase == BlackjackPhase.PlayerTurn && Player.Cards.Count == 2 && wallet.Balance >= Bet;
+
+    /// <summary>Doubles the stake, draws exactly one card, then stands (or busts).</summary>
+    public bool TryDouble(Wallet wallet)
+    {
+        if (!CanDouble(wallet) || !wallet.TrySpend(Bet))
+            return false;
+
+        Bet *= 2;
+        Doubled = true;
+        Player.Add(_shoe.Draw());
+        if (Player.IsBust)
+        {
+            Outcome = BlackjackOutcome.PlayerBust;
+            LastPayout = 0;
+            DealerHoleRevealed = true;
+            Phase = BlackjackPhase.Settled;
+            return true;
+        }
+
+        return TryStand(wallet);
     }
 
     public void Acknowledge()

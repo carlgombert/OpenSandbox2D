@@ -21,7 +21,9 @@ public enum HudPrompt
     Talk,
     Enter,
     Train,
-    Read
+    Read,
+    /// <summary>Next to a casino table.</summary>
+    Play
 }
 
 public sealed class HudShopLine
@@ -53,15 +55,6 @@ public sealed class HudState
     public string? ShopTitleRu { get; init; }
     public string? ShopTitleEn { get; init; }
     public IReadOnlyList<HudShopLine> ShopLines { get; init; } = Array.Empty<HudShopLine>();
-
-    public string? BlackjackDealerLine { get; init; }
-    public string? BlackjackPlayerLine { get; init; }
-    public string? BlackjackStatus { get; init; }
-    public BlackjackPhase BlackjackPhase { get; init; }
-
-    public string? RouletteResultLine { get; init; }
-    public string? RouletteStatus { get; init; }
-    public RoulettePhase RoulettePhase { get; init; }
 
     public string? SlotsReelsLine { get; init; }
     public string? SlotsStatus { get; init; }

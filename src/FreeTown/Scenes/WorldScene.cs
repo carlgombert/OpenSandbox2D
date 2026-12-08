@@ -8,6 +8,7 @@ using FreeTown.NpcAi;
 using FreeTown.Rendering;
 using FreeTown.Travel;
 using FreeTown.Ui;
+using FreeTown.Ui.Casino;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -45,6 +46,8 @@ public sealed class WorldScene : IScene
     private readonly BlackjackTable? _blackjack;
     private readonly RouletteTable? _roulette;
     private readonly SlotMachine? _slots;
+    private readonly BlackjackScreen? _blackjackScreen;
+    private readonly RouletteScreen? _rouletteScreen;
     private readonly StationCatalog? _stations;
     private readonly DecorLayout? _decor;
     private readonly string? _decorSavePath;
@@ -67,10 +70,10 @@ public sealed class WorldScene : IScene
     private bool _ticketMode;
     private bool _readMode;
     private MapProp? _readProp;
+    private CasinoTableKind? _nearbyCasinoTable;
     private int _catalogIndex;
     private int _ghostRotation;
     private int _betStepIndex;
-    private int _rouletteBetKindIndex;
     private int _ticketDestIndex;
     private StationDef? _nearbyStation;
     private StationDef? _ticketFrom;
@@ -141,11 +144,23 @@ public sealed class WorldScene : IScene
                 casino.MaxBet,
                 casino.BlackjackPayout,
                 casino.Decks);
+            _blackjackScreen = new BlackjackScreen(
+                _blackjack,
+                wallet,
+                new CasinoPainter(sprites),
+                casino.Text,
+                casino.BlackjackChips);
         }
 
         if (casino is not null && casino.OffersRoulette(map.Id))
         {
             _roulette = new RouletteTable(casino.RouletteMinBet, casino.RouletteMaxBet);
+            _rouletteScreen = new RouletteScreen(
+                _roulette,
+                wallet,
+                new CasinoPainter(sprites),
+                casino.Text,
+                casino.RouletteChips);
         }
 
         if (casino is not null && casino.OffersSlots(map.Id))
@@ -226,6 +241,16 @@ public sealed class WorldScene : IScene
         RefreshVisibleNpcs();
         CloseShopIfNeeded();
 
+        if (IsCasinoOpen)
+        {
+            UpdateCasino(input.LocalPlayer, dt);
+            FollowCamera();
+            _onDoor = false;
+            _nearbyNpc = null;
+            _nearbyReadable = null;
+            return;
+        }
+
         if (input.LocalPlayer.DecorToggle)
         {
             if (_decor is not null)
@@ -246,21 +271,15 @@ public sealed class WorldScene : IScene
             }
             else if (_blackjack is not null)
             {
-                _blackjackMode = !_blackjackMode;
-                _decorateMode = false;
-                _shopMode = false;
-                _rouletteMode = false;
-                _slotsMode = false;
+                OpenCasino(blackjack: true);
+                return;
             }
         }
 
         if (input.LocalPlayer.RouletteToggle && _roulette is not null)
         {
-            _rouletteMode = !_rouletteMode;
-            _blackjackMode = false;
-            _decorateMode = false;
-            _shopMode = false;
-            _slotsMode = false;
+            OpenCasino(blackjack: false);
+            return;
         }
 
         if (input.LocalPlayer.SlotsToggle && _slots is not null)
@@ -292,26 +311,6 @@ public sealed class WorldScene : IScene
         if (_slotsMode && _slots is not null)
         {
             UpdateSlots(input.LocalPlayer);
-            FollowCamera();
-            _onDoor = false;
-            _nearbyNpc = null;
-            _nearbyReadable = null;
-            return;
-        }
-
-        if (_rouletteMode && _roulette is not null)
-        {
-            UpdateRoulette(input.LocalPlayer);
-            FollowCamera();
-            _onDoor = false;
-            _nearbyNpc = null;
-            _nearbyReadable = null;
-            return;
-        }
-
-        if (_blackjackMode && _blackjack is not null)
-        {
-            UpdateBlackjack(input.LocalPlayer);
             FollowCamera();
             _onDoor = false;
             _nearbyNpc = null;
@@ -362,6 +361,7 @@ public sealed class WorldScene : IScene
         _nearbyNpc = _npcs.FirstOrDefault(n => n.IsAdjacentTo(tile.X, tile.Y, _map.TileSize));
         _nearbyStation = _stations?.FindAdjacent(_map.Id, tile.X, tile.Y);
         _nearbyReadable = FindNearbyReadable();
+        _nearbyCasinoTable = FindNearbyCasinoTable();
 
         if (!input.LocalPlayer.Confirm)
             return;
@@ -389,6 +389,12 @@ public sealed class WorldScene : IScene
             return;
         }
 
+        if (_nearbyCasinoTable is { } table)
+        {
+            OpenCasino(blackjack: table == CasinoTableKind.Blackjack);
+            return;
+        }
+
         if (_nearbyStation is not null)
         {
             _ticketFrom = _nearbyStation;
@@ -410,6 +416,140 @@ public sealed class WorldScene : IScene
             _player.Y,
             Player.BodyWidth,
             Player.BodyHeight);
+
+    private enum CasinoTableKind
+    {
+        Blackjack,
+        Roulette
+    }
+
+    private const string BlackjackTableProp = "casino_blackjack_table";
+    private const string RouletteTableProp = "casino_roulette_table";
+
+    /// <summary>True while a full-screen casino table is open (Game1 keeps Esc from quitting).</summary>
+    public bool IsCasinoOpen =>
+        (_blackjackMode && _blackjackScreen is not null) ||
+        (_rouletteMode && _rouletteScreen is not null);
+
+    private CasinoTableKind? FindNearbyCasinoTable()
+    {
+        foreach (var prop in _map.Objects)
+        {
+            CasinoTableKind kind;
+            if (prop.PropId == BlackjackTableProp && _blackjackScreen is not null)
+                kind = CasinoTableKind.Blackjack;
+            else if (prop.PropId == RouletteTableProp && _rouletteScreen is not null)
+                kind = CasinoTableKind.Roulette;
+            else
+                continue;
+
+            var def = _props.TryGet(prop.PropId, out var d, out _) ? d : null;
+            if (ReadablePropProbe.IsNear(prop, def, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, 6f, requireReadable: false))
+                return kind;
+        }
+
+        return null;
+    }
+
+    private void OpenCasino(bool blackjack)
+    {
+        _readMode = false;
+        _ticketMode = false;
+        _slotsMode = false;
+        _shopMode = false;
+        _decorateMode = false;
+        _blackjackMode = blackjack && _blackjackScreen is not null;
+        _rouletteMode = !blackjack && _rouletteScreen is not null;
+        if (_blackjackMode)
+            _blackjackScreen!.Open();
+        if (_rouletteMode)
+            _rouletteScreen!.Open();
+    }
+
+    private void UpdateCasino(in PlayerIntent intent, float dt)
+    {
+        if (_blackjackMode && _blackjackScreen is not null)
+        {
+            if (intent.DecorToggle || !_blackjackScreen.Update(intent, dt))
+                _blackjackMode = false;
+        }
+        else if (_rouletteMode && _rouletteScreen is not null)
+        {
+            if (intent.RouletteToggle || !_rouletteScreen.Update(intent, dt))
+                _rouletteMode = false;
+        }
+    }
+
+    /// <summary>Pixel layer of the open table, drawn after lighting into the virtual target.</summary>
+    public void DrawCasino(SpriteBatch spriteBatch)
+    {
+        if (_blackjackMode)
+            _blackjackScreen?.DrawPixels(spriteBatch);
+        else if (_rouletteMode)
+            _rouletteScreen?.DrawPixels(spriteBatch);
+    }
+
+    /// <summary>Text layer of the open table, drawn in screen space over the upscaled frame.</summary>
+    public void DrawCasinoText(SpriteBatch spriteBatch, GameFont font, Rectangle dest)
+    {
+        var painter = new CasinoTextPainter(spriteBatch, font, dest);
+        if (_blackjackMode)
+            _blackjackScreen?.DrawText(painter);
+        else if (_rouletteMode)
+            _rouletteScreen?.DrawText(painter);
+    }
+
+    /// <summary>Screenshot harness: open a table in a scripted state.</summary>
+    public bool DebugStageCasino(string game, string step)
+    {
+        if (game == "blackjack" && _blackjackScreen is not null && _blackjack is not null)
+        {
+            OpenCasino(blackjack: true);
+            var idle = PlayerIntent.None(0);
+            if (step is "play" or "result")
+            {
+                _blackjack.TryDeal(_wallet, 50);
+                if (_blackjack.Phase == BlackjackPhase.PlayerTurn)
+                    _blackjack.TryHit(_wallet);
+                if (step == "result" && _blackjack.Phase == BlackjackPhase.PlayerTurn)
+                    _blackjack.TryStand(_wallet);
+            }
+            else
+            {
+                foreach (var slot in new[] { 3, 2, 1 })
+                    _blackjackScreen.Update(new PlayerIntent(0, 0, 0, false, weaponSlot: slot), 0f);
+            }
+
+            _blackjackScreen.Update(idle, 0f);
+            _blackjackScreen.Snap();
+            _blackjackScreen.Update(idle, 0f);
+            return true;
+        }
+
+        if (game == "roulette" && _rouletteScreen is not null)
+        {
+            OpenCasino(blackjack: false);
+            _rouletteScreen.DebugPlace(RouletteBetKind.Straight, 17, 2);
+            _rouletteScreen.DebugPlace(RouletteBetKind.Red, -1, 3);
+            _rouletteScreen.DebugPlace(RouletteBetKind.Dozen2, -1, 1);
+            _rouletteScreen.DebugPlace(RouletteBetKind.Column3, -1, 0);
+            var idle = PlayerIntent.None(0);
+            if (step is "spin" or "result")
+            {
+                _rouletteScreen.DebugSpin();
+                _rouletteScreen.Update(idle, 0f);
+                if (step == "spin")
+                    _rouletteScreen.SnapToSpinProgress(0.45f);
+                else
+                    _rouletteScreen.Snap();
+            }
+
+            _rouletteScreen.Update(idle, 0.016f);
+            return true;
+        }
+
+        return false;
+    }
 
     private void OpenRead(MapProp prop)
     {
@@ -633,6 +773,8 @@ public sealed class WorldScene : IScene
                 prompt = HudPrompt.Enter;
             else if (_nearbyReadable is not null)
                 prompt = HudPrompt.Read;
+            else if (_nearbyCasinoTable is not null)
+                prompt = HudPrompt.Play;
             else if (_nearbyStation is not null)
                 prompt = HudPrompt.Train;
         }
@@ -720,80 +862,6 @@ public sealed class WorldScene : IScene
             };
         }
 
-        if (mode == HudMode.Blackjack && _blackjack is not null && _casino is not null)
-        {
-            var steps = _casino.BetSteps;
-            var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
-            var dealerCards = _blackjack.DealerHoleRevealed
-                ? _blackjack.Dealer.Format()
-                : (_blackjack.Dealer.Cards.Count == 0
-                    ? "-"
-                    : $"{_blackjack.Dealer.Cards[0]} ??");
-            var dealerTotal = _blackjack.DealerHoleRevealed
-                ? _blackjack.Dealer.SoftTotal.ToString()
-                : "?";
-            var status = _blackjack.Phase switch
-            {
-                BlackjackPhase.Betting => $"Bet ${bet} · 1-3 size · Space deal · F exit",
-                BlackjackPhase.PlayerTurn => "H hit · Space stand · F exit",
-                BlackjackPhase.Settled =>
-                    $"{OutcomeLabel(_blackjack.Outcome)}  +{_blackjack.LastPayout}  · Space continue",
-                _ => "..."
-            };
-
-            return new HudState
-            {
-                Visible = true,
-                HpCurrent = state.HpCurrent,
-                HpMax = state.HpMax,
-                Wallet = state.Wallet,
-                EquippedWeaponId = state.EquippedWeaponId,
-                Mode = mode,
-                BlackjackDealerLine = $"Dealer  {dealerCards}  ({dealerTotal})",
-                BlackjackPlayerLine =
-                    $"You  {_blackjack.Player.Format()}  ({_blackjack.Player.SoftTotal})",
-                BlackjackStatus = status,
-                BlackjackPhase = _blackjack.Phase,
-                InventoryEntries = state.InventoryEntries
-            };
-        }
-
-        if (mode == HudMode.Roulette && _roulette is not null && _casino is not null)
-        {
-            var steps = _casino.RouletteBetSteps;
-            var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
-            var kinds = RouletteBetKinds;
-            var kind = kinds[Math.Clamp(_rouletteBetKindIndex, 0, kinds.Length - 1)];
-            var color = _roulette.LastNumber >= 0
-                ? RouletteWheel.ColorOf(_roulette.LastNumber).ToString()
-                : "-";
-            var resultLine = _roulette.Phase == RoulettePhase.Settled
-                ? $"Spin  {_roulette.LastNumber} ({color})"
-                : "Pick a bet";
-            var status = _roulette.Phase switch
-            {
-                RoulettePhase.Betting =>
-                    $"{RoulettePayout.LabelEn(kind)}  ${bet}  · 1-3$ · R type · Space spin · G exit",
-                RoulettePhase.Settled =>
-                    $"{(_roulette.LastWon ? "Win" : "Lose")}  +{_roulette.LastPayout}  · Space continue",
-                _ => "..."
-            };
-
-            return new HudState
-            {
-                Visible = true,
-                HpCurrent = state.HpCurrent,
-                HpMax = state.HpMax,
-                Wallet = state.Wallet,
-                EquippedWeaponId = state.EquippedWeaponId,
-                Mode = mode,
-                RouletteResultLine = resultLine,
-                RouletteStatus = status,
-                RoulettePhase = _roulette.Phase,
-                InventoryEntries = state.InventoryEntries
-            };
-        }
-
         if (mode == HudMode.Slots && _slots is not null && _casino is not null)
         {
             var steps = _casino.SlotsBetSteps;
@@ -862,17 +930,6 @@ public sealed class WorldScene : IScene
 
     private static string AppendHint(string? current, string next) =>
         string.IsNullOrEmpty(current) ? next : $"{current}   {next}";
-
-    private static readonly RouletteBetKind[] RouletteBetKinds =
-    {
-        RouletteBetKind.Red,
-        RouletteBetKind.Black,
-        RouletteBetKind.Odd,
-        RouletteBetKind.Even,
-        RouletteBetKind.Dozen1,
-        RouletteBetKind.Dozen2,
-        RouletteBetKind.Dozen3
-    };
 
     /// <summary>Redraw emissive props after lightmap multiply so they stay bright.</summary>
     public void DrawEmissive(SpriteBatch spriteBatch, float hour)
@@ -1405,87 +1462,6 @@ public sealed class WorldScene : IScene
                 break;
         }
     }
-
-    private void UpdateRoulette(in PlayerIntent intent)
-    {
-        if (_roulette is null || _casino is null)
-            return;
-
-        var steps = _casino.RouletteBetSteps;
-        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= steps.Count)
-            _betStepIndex = intent.WeaponSlot - 1;
-
-        if (intent.DecorRotate)
-            _rouletteBetKindIndex = (_rouletteBetKindIndex + 1) % RouletteBetKinds.Length;
-
-        switch (_roulette.Phase)
-        {
-            case RoulettePhase.Betting:
-            case RoulettePhase.Settled:
-                if (_roulette.Phase == RoulettePhase.Settled && intent.Confirm)
-                {
-                    _roulette.Acknowledge();
-                    return;
-                }
-
-                if (intent.Confirm)
-                {
-                    var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
-                    var kind = RouletteBetKinds[Math.Clamp(_rouletteBetKindIndex, 0, RouletteBetKinds.Length - 1)];
-                    _roulette.TrySpin(_wallet, bet, kind);
-                }
-
-                break;
-        }
-    }
-
-    private void UpdateBlackjack(in PlayerIntent intent)
-    {
-        if (_blackjack is null || _casino is null)
-            return;
-
-        var steps = _casino.BetSteps;
-        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= steps.Count)
-            _betStepIndex = intent.WeaponSlot - 1;
-
-        switch (_blackjack.Phase)
-        {
-            case BlackjackPhase.Betting:
-            case BlackjackPhase.Settled:
-                if (_blackjack.Phase == BlackjackPhase.Settled && intent.Confirm)
-                {
-                    _blackjack.Acknowledge();
-                    return;
-                }
-
-                if (intent.Confirm)
-                {
-                    var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
-                    _blackjack.TryDeal(_wallet, bet);
-                }
-
-                break;
-
-            case BlackjackPhase.PlayerTurn:
-                if (intent.Hit)
-                    _blackjack.TryHit(_wallet);
-                else if (intent.Confirm)
-                    _blackjack.TryStand(_wallet);
-                break;
-        }
-    }
-
-    private static string OutcomeLabel(BlackjackOutcome outcome) => outcome switch
-    {
-        BlackjackOutcome.PlayerBlackjack => "BLACKJACK",
-        BlackjackOutcome.DealerBlackjack => "DEALER BJ",
-        BlackjackOutcome.PlayerWin => "YOU WIN",
-        BlackjackOutcome.DealerWin => "DEALER WINS",
-        BlackjackOutcome.Push => "PUSH",
-        BlackjackOutcome.PlayerBust => "BUST",
-        BlackjackOutcome.DealerBust => "DEALER BUST",
-        _ => "—"
-    };
 
     private void UpdateDecorate(in PlayerIntent intent)
     {

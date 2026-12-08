@@ -1,0 +1,25 @@
+{
+  "id": "casino_suits_large",
+  "width": 44,
+  "height": 11,
+  "chars": {
+    ".": "",
+    "a": "raven",
+    "b": "crimson",
+    "c": "signalred",
+    "d": "slate"
+  },
+  "pixels": [
+    ".....a.....................b.........aaa....",
+    "....aaa.....bcb...bbb.....bbb.......adaaa...",
+    "...aaaaa...bcbbb.bbbbb...bbbbb......aaaaa...",
+    "..aadaaaa..bbbbbbbbbbb..bbcbbbb......aaa....",
+    ".aadaaaaaa.bbbbbbbbbbb.bbcbbbbbb..aa..a..aa.",
+    "aaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbadaaaaaaaaa",
+    "aaaaaaaaaaa.bbbbbbbbb..bbbbbbbbb.aaaaaaaaaaa",
+    ".aaa.a.aaa...bbbbbbb....bbbbbbb...aa..a..aa.",
+    ".....a........bbbbb......bbbbb........a.....",
+    "....aaa........bbb........bbb........aaa....",
+    "...aaaaa........b..........b........aaaaa..."
+  ]
+}

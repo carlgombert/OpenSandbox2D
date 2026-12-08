@@ -79,7 +79,7 @@ public class RouletteTests
         var repo = FindRepoRoot();
         var cfg = CasinoConfig.LoadFromFile(Path.Combine(repo, "content", "data", "casino.json"));
         Assert.True(cfg.OffersRoulette("interior_bar"));
-        Assert.Equal(10, cfg.RouletteMinBet);
+        Assert.Equal(5, cfg.RouletteMinBet);
     }
 
     private static string FindRepoRoot()

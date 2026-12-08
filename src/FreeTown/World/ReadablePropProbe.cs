@@ -16,9 +16,10 @@ public static class ReadablePropProbe
         float playerY,
         float playerW,
         float playerH,
-        float pad = 10f)
+        float pad = 10f,
+        bool requireReadable = true)
     {
-        if (!prop.Readable)
+        if (requireReadable && !prop.Readable)
             return false;
 
         float left, top, width, height;
