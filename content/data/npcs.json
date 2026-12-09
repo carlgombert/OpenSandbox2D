@@ -231,5 +231,468 @@
     "schedule": [
       {"from": 0, "to": 24, "place": "home", "do": "wander"}
     ]
-  }
+  },
+ {
+  "id": "casino_barbu",
+  "name": {
+   "en": "Madame Barbu"
+  },
+  "map": "interior_casino",
+  "x": 19,
+  "y": 6,
+  "dialogue": "casino_barbu",
+  "color": "moss",
+  "sprite": "npc_barbu",
+  "portrait": "barbu",
+  "panic": "ignore",
+  "tier": "key",
+  "places": {
+   "office": {
+    "map": "interior_casino",
+    "x": 19,
+    "y": 6
+   },
+   "floor": {
+    "map": "interior_casino",
+    "x": 11,
+    "y": 10
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 11,
+    "place": "office",
+    "do": "sleep"
+   },
+   {
+    "from": 11,
+    "to": 20,
+    "place": "office",
+    "do": "work"
+   },
+   {
+    "from": 20,
+    "to": 24,
+    "place": "floor",
+    "do": "wander"
+   }
+  ]
+ },
+ {
+  "id": "notary_gruzin",
+  "name": {
+   "en": "Notary Gruzin"
+  },
+  "map": "interior_admin",
+  "x": 18,
+  "y": 6,
+  "dialogue": "notary_gruzin",
+  "color": "rust",
+  "sprite": "npc_gruzin",
+  "portrait": "gruzin",
+  "panic": "flee",
+  "tier": "key",
+  "places": {
+   "office": {
+    "map": "interior_admin",
+    "x": 18,
+    "y": 6
+   },
+   "square": {
+    "map": "town_center",
+    "x": 101,
+    "y": 14
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 9,
+    "place": "office",
+    "do": "sleep"
+   },
+   {
+    "from": 9,
+    "to": 17,
+    "place": "office",
+    "do": "work"
+   },
+   {
+    "from": 17,
+    "to": 20,
+    "place": "square",
+    "do": "idle"
+   },
+   {
+    "from": 20,
+    "to": 24,
+    "place": "office",
+    "do": "sleep"
+   }
+  ]
+ },
+ {
+  "id": "clerk_boris",
+  "name": {
+   "en": "Clerk Boris"
+  },
+  "map": "interior_admin",
+  "x": 5,
+  "y": 6,
+  "dialogue": "clerk_boris",
+  "color": "fog",
+  "sprite": "npc_boris",
+  "portrait": "boris",
+  "panic": "flee",
+  "tier": "key",
+  "places": {
+   "desk": {
+    "map": "interior_admin",
+    "x": 5,
+    "y": 6
+   },
+   "bench": {
+    "map": "interior_admin",
+    "x": 2,
+    "y": 10
+   },
+   "bar": {
+    "map": "interior_bar",
+    "x": 10,
+    "y": 6
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 8,
+    "place": "bench",
+    "do": "sleep"
+   },
+   {
+    "from": 8,
+    "to": 17,
+    "place": "desk",
+    "do": "work"
+   },
+   {
+    "from": 17,
+    "to": 23,
+    "place": "bar",
+    "do": "idle"
+   },
+   {
+    "from": 23,
+    "to": 24,
+    "place": "bench",
+    "do": "sleep"
+   }
+  ]
+ },
+ {
+  "id": "foreman_tamara",
+  "name": {
+   "en": "Foreman Tamara"
+  },
+  "map": "pressworks",
+  "x": 38,
+  "y": 28,
+  "dialogue": "foreman_tamara",
+  "color": "rust",
+  "sprite": "npc_tamara",
+  "portrait": "tamara",
+  "panic": "fight",
+  "tier": "key",
+  "places": {
+   "office": {
+    "map": "pressworks",
+    "x": 20,
+    "y": 22
+   },
+   "floor": {
+    "map": "interior_pressworks_factory",
+    "x": 18,
+    "y": 13
+   },
+   "yard": {
+    "map": "pressworks",
+    "x": 38,
+    "y": 28
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 6,
+    "place": "office",
+    "do": "sleep"
+   },
+   {
+    "from": 6,
+    "to": 12,
+    "place": "floor",
+    "do": "work"
+   },
+   {
+    "from": 12,
+    "to": 18,
+    "place": "yard",
+    "do": "work"
+   },
+   {
+    "from": 18,
+    "to": 24,
+    "place": "office",
+    "do": "sleep"
+   }
+  ]
+ },
+ {
+  "id": "lifeguard_mitya",
+  "name": {
+   "en": "Mitya"
+  },
+  "map": "beach",
+  "x": 27,
+  "y": 19,
+  "dialogue": "lifeguard_mitya",
+  "color": "sky",
+  "sprite": "npc_mitya",
+  "portrait": "mitya",
+  "panic": "flee",
+  "tier": "key",
+  "places": {
+   "tower": {
+    "map": "beach",
+    "x": 27,
+    "y": 19
+   },
+   "pavilion": {
+    "map": "beach",
+    "x": 8,
+    "y": 18
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 7,
+    "place": "pavilion",
+    "do": "sleep"
+   },
+   {
+    "from": 7,
+    "to": 20,
+    "place": "tower",
+    "do": "work"
+   },
+   {
+    "from": 20,
+    "to": 24,
+    "place": "pavilion",
+    "do": "idle"
+   }
+  ]
+ },
+ {
+  "id": "baker_dusya",
+  "name": {
+   "en": "Dusya"
+  },
+  "map": "town_center",
+  "x": 19,
+  "y": 48,
+  "dialogue": "baker_dusya",
+  "color": "pink",
+  "sprite": "npc_dusya",
+  "portrait": "dusya",
+  "panic": "flee",
+  "tier": "key",
+  "places": {
+   "kiosk": {
+    "map": "town_center",
+    "x": 19,
+    "y": 48
+   },
+   "courtyard": {
+    "map": "town_center",
+    "x": 10,
+    "y": 44
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 6,
+    "place": "kiosk",
+    "do": "sleep"
+   },
+   {
+    "from": 6,
+    "to": 19,
+    "place": "kiosk",
+    "do": "work"
+   },
+   {
+    "from": 19,
+    "to": 22,
+    "place": "courtyard",
+    "do": "wander"
+   },
+   {
+    "from": 22,
+    "to": 24,
+    "place": "kiosk",
+    "do": "sleep"
+   }
+  ]
+ },
+ {
+  "id": "caretaker_gleb",
+  "name": {
+   "en": "Gleb"
+  },
+  "map": "cemetery",
+  "x": 6,
+  "y": 17,
+  "dialogue": "caretaker_gleb",
+  "color": "moss",
+  "sprite": "npc_gleb",
+  "portrait": "gleb",
+  "panic": "ignore",
+  "tier": "key",
+  "places": {
+   "hut": {
+    "map": "cemetery",
+    "x": 6,
+    "y": 17
+   },
+   "rows": {
+    "map": "cemetery",
+    "x": 24,
+    "y": 26
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 8,
+    "place": "hut",
+    "do": "sleep"
+   },
+   {
+    "from": 8,
+    "to": 18,
+    "place": "rows",
+    "do": "wander"
+   },
+   {
+    "from": 18,
+    "to": 22,
+    "place": "hut",
+    "do": "idle"
+   },
+   {
+    "from": 22,
+    "to": 24,
+    "place": "hut",
+    "do": "sleep"
+   }
+  ]
+ },
+ {
+  "id": "guard_valera",
+  "name": {
+   "en": "Valera"
+  },
+  "map": "terminus",
+  "x": 34,
+  "y": 24,
+  "dialogue": "guard_valera",
+  "color": "moss",
+  "sprite": "npc_valera",
+  "portrait": "valera",
+  "panic": "fight",
+  "tier": "key",
+  "places": {
+   "post": {
+    "map": "terminus",
+    "x": 34,
+    "y": 24
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 6,
+    "place": "post",
+    "do": "sleep"
+   },
+   {
+    "from": 6,
+    "to": 24,
+    "place": "post",
+    "do": "work"
+   }
+  ]
+ },
+ {
+  "id": "bg_casino_dealer",
+  "name": {
+   "en": "Dealer"
+  },
+  "map": "interior_casino",
+  "x": 5,
+  "y": 10,
+  "dialogue": "",
+  "color": "slate",
+  "sprite": "civilian_dealer",
+  "panic": "ignore",
+  "tier": "background",
+  "places": {
+   "table": {
+    "map": "interior_casino",
+    "x": 5,
+    "y": 10
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "table",
+    "do": "work"
+   }
+  ]
+ },
+ {
+  "id": "bg_cemetery_mourner",
+  "name": {
+   "en": "Mourner"
+  },
+  "map": "cemetery",
+  "x": 24,
+  "y": 28,
+  "dialogue": "",
+  "color": "slate",
+  "sprite": "civilian_mourner",
+  "panic": "flee",
+  "tier": "background",
+  "places": {
+   "rows": {
+    "map": "cemetery",
+    "x": 24,
+    "y": 28
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "rows",
+    "do": "wander"
+   }
+  ]
+ }
 ]

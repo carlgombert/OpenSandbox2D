@@ -31,6 +31,14 @@ public sealed class WorldClock
         _hourOverride = _hour;
     }
 
+    /// <summary>Jump the running clock forward (sleep). A pinned debug hour stays pinned, at the new value.</summary>
+    public void AdvanceTo(float hour)
+    {
+        _hour = TimeOfDayLighting.NormalizeHour(hour);
+        if (_hourOverride is not null)
+            _hourOverride = _hour;
+    }
+
     public void ClearHourOverride() => _hourOverride = null;
 
     public void SetDaylightOverride(float? value) =>

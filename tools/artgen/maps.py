@@ -13,7 +13,7 @@ DOORS: dict[str, tuple[int, int]] = {}  # town door aprons, filled by town()
 
 # ====================================================================== town
 def town() -> MapBuilder:
-    W, H = 80, 56
+    W, H = 128, 56   # 0..79 original town; 80..127 the civic quarter (maps_story.py)
     mb = MapBuilder("town_center", W, H, fill=GRASS, seed=7)
     rng = mb.rng
 
@@ -150,6 +150,10 @@ def town() -> MapBuilder:
     mb.prop("transformer", 61.5, 43.5)
     for (x, y) in ((60, 31), (75, 31), (59, 45), (77, 41)):
         mb.prop(rng.choice(["tree_poplar", "tree_oak"]), x, y)
+
+    # --- civic quarter: casino, monument square, depot, administration (docs/story.md)
+    import maps_story
+    maps_story.civic_quarter(mb)
 
     # --- scatter weeds on grass
     for _ in range(70):
@@ -319,8 +323,8 @@ def pressworks() -> MapBuilder:
     mb.solid(0, 2, W, 5)
     mb.rect(6, 7, 20, 1, PLATFORM)
     mb.prop("platform_canopy", 16, 7.4, solid=False)
-    mb.prop("station_kiosk", 13, 7)
-    mb.prop("bench_concrete", 19, 7)
+    mb.prop("station_kiosk", 11, 7)
+    mb.prop("bench_concrete", 21, 7)
     mb.prop("lamp_post", 7, 7)
     mb.prop("lamp_post", 25, 7)
     for x in range(0, W, 2):
@@ -414,7 +418,7 @@ def beach() -> MapBuilder:
     mb.solid(0, 2, W, 5)
     mb.rect(14, 7, 20, 1, PLATFORM)
     mb.prop("platform_canopy", 24, 7.4, solid=False)
-    mb.prop("station_kiosk", 24, 7)
+    mb.prop("station_kiosk", 28, 7)
     mb.prop("bench_concrete", 18, 7)
     mb.prop("lamp_post", 15, 7)
     mb.prop("lamp_post", 33, 7)
@@ -472,7 +476,7 @@ def farm() -> MapBuilder:
     mb.solid(0, 2, W, 5)
     mb.rect(14, 7, 20, 1, PLATFORM)
     mb.prop("platform_canopy", 24, 7.4, solid=False)
-    mb.prop("station_kiosk", 24, 7)
+    mb.prop("station_kiosk", 28, 7)
     mb.prop("lamp_post", 15, 7)
     mb.prop("lamp_post", 33, 7)
     mb.line(24, 8, 24, 28, PATH, 2)
@@ -518,6 +522,8 @@ def farm() -> MapBuilder:
 def generate():
     built = [town()]
     built += [home(), shop(), bar(), station_hall(), factory_floor(), pressworks(), beach(), farm()]
+    import maps_story
+    built += maps_story.generate(DOORS)
     for mb in built:
         mb.write()
     return built

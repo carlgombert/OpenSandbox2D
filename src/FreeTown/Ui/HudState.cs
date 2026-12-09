@@ -12,6 +12,7 @@ public enum HudMode
     Slots,
     Ticket,
     Read,
+    Vendor,
     /// <summary>Rod out at a fishing spot; the catch meter is drawn by the world.</summary>
     Fishing
 }
@@ -25,6 +26,8 @@ public enum HudPrompt
     Read,
     /// <summary>Next to a casino table.</summary>
     Play,
+    Sleep,
+    Buy,
     /// <summary>Standing on a fishing spot.</summary>
     Fish
 }
@@ -78,4 +81,8 @@ public sealed record HudState
     public IReadOnlyList<HudShopLine> TicketLines { get; init; } = Array.Empty<HudShopLine>();
 
     public string? ReadTextEn { get; init; }
+
+    public string? VendorTitleEn { get; init; }
+    public string? VendorNoteEn { get; init; }
+    public IReadOnlyList<HudShopLine> VendorLines { get; init; } = Array.Empty<HudShopLine>();
 }

@@ -270,13 +270,13 @@
   },
   {
    "prop": "station_kiosk",
-   "x": 216,
+   "x": 184,
    "y": 127,
    "solid": true
   },
   {
    "prop": "bench_concrete",
-   "x": 312,
+   "x": 344,
    "y": 127,
    "solid": true
   },

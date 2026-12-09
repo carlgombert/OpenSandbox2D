@@ -42,6 +42,8 @@ public sealed class WorldScene : IScene
     private readonly List<LightDef> _bakedLights = new();
     private readonly FurnitureCatalog? _furniture;
     private readonly ShopDef? _shop;
+    private readonly VendorCatalog? _vendors;
+    private readonly SleepTransition _sleep = new();
     private readonly CasinoConfig? _casino;
     private readonly BlackjackTable? _blackjack;
     private readonly RouletteTable? _roulette;
@@ -67,10 +69,18 @@ public sealed class WorldScene : IScene
     private string? _doorTarget;
     private Npc? _nearbyNpc;
     private MapProp? _nearbyReadable;
+    private PlacedFurniture? _nearbyBed;
+    private (MapProp Prop, VendorDef Vendor)? _nearbyVendor;
     private readonly float _spawnX;
     private readonly float _spawnY;
     private bool _decorateMode;
     private bool _shopMode;
+    private bool _vendorMode;
+    private VendorDef? _activeVendor;
+    private MapProp? _activeVendorProp;
+    private int _vendorIndex;
+    private float _vendorClosedTimer;
+    private string? _vendorClosedNotice;
     private bool _blackjackMode;
     private bool _rouletteMode;
     private bool _slotsMode;
@@ -100,6 +110,9 @@ public sealed class WorldScene : IScene
     /// <summary>When false, skip prompts/HP bar (screenshot harness).</summary>
     public bool ShowHud { get; set; } = true;
 
+    private readonly List<Action> _frameDraws = new();
+    private readonly HashSet<Action> _emissiveDraws = new();
+
     public WorldScene(
         SpriteFactory sprites,
         TileAtlas tiles,
@@ -126,6 +139,7 @@ public sealed class WorldScene : IScene
         int? spawnTileY = null,
         GroundRenderer? ground = null,
         ISfxSink? sfx = null,
+        VendorCatalog? vendors = null,
         FishingCatalog? fishing = null)
     {
         _groundRenderer = ground;
@@ -150,6 +164,7 @@ public sealed class WorldScene : IScene
         _isInterior = map.Id.StartsWith("interior", StringComparison.OrdinalIgnoreCase);
         _items = items;
         _weapons = weapons;
+        _vendors = vendors;
 
         _shop = shops is not null && shops.TryGetForMap(map.Id, out var shopOnMap)
             ? shopOnMap
@@ -287,16 +302,29 @@ public sealed class WorldScene : IScene
     {
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         _shopClosedTimer = Math.Max(0f, _shopClosedTimer - dt);
+        _vendorClosedTimer = Math.Max(0f, _vendorClosedTimer - dt);
         RefreshVisibleNpcs();
         CloseShopIfNeeded();
+
+        if (_sleep.Active)
+        {
+            if (_sleep.Update(dt))
+            {
+                _player.Health.ReviveFull();
+                _events.Publish(new SleepRequest(_player.PlayerId, SleepTransition.WakeHour));
+                _events.Publish(new HudToast("Slept until 07:00", "ui_sun"));
+            }
+
+            FollowCamera();
+            ClearNearbyPrompts();
+            return;
+        }
 
         if (IsCasinoOpen)
         {
             UpdateCasino(input.LocalPlayer, dt);
             FollowCamera();
-            _onDoor = false;
-            _nearbyNpc = null;
-            _nearbyReadable = null;
+            ClearNearbyPrompts();
             return;
         }
 
@@ -306,6 +334,7 @@ public sealed class WorldScene : IScene
             {
                 _decorateMode = !_decorateMode;
                 _shopMode = false;
+                _vendorMode = false;
                 _blackjackMode = false;
                 _rouletteMode = false;
                 _slotsMode = false;
@@ -314,6 +343,7 @@ public sealed class WorldScene : IScene
             {
                 TryToggleShop();
                 _decorateMode = false;
+                _vendorMode = false;
                 _blackjackMode = false;
                 _rouletteMode = false;
                 _slotsMode = false;
@@ -338,11 +368,22 @@ public sealed class WorldScene : IScene
             _rouletteMode = false;
             _decorateMode = false;
             _shopMode = false;
+            _vendorMode = false;
         }
 
         if (_readMode)
         {
             UpdateRead(input.LocalPlayer, dt);
+            return;
+        }
+
+        if (_vendorMode && _activeVendor is not null)
+        {
+            UpdateVendor(input.LocalPlayer);
+            _player.Update(_map, input.LocalPlayer, dt);
+            FollowCamera();
+            ClearNearbyPrompts();
+            CloseVendorIfNeeded();
             return;
         }
 
@@ -401,6 +442,8 @@ public sealed class WorldScene : IScene
             _onDoor = false;
             _nearbyNpc = null;
             _nearbyReadable = null;
+            _nearbyBed = null;
+            _nearbyVendor = null;
             _nearbyFishingSpot = null;
             return;
         }
@@ -427,6 +470,10 @@ public sealed class WorldScene : IScene
         _nearbyNpc = _npcs.FirstOrDefault(n => n.IsAdjacentTo(tile.X, tile.Y, _map.TileSize));
         _nearbyStation = _stations?.FindAdjacent(_map.Id, tile.X, tile.Y);
         _nearbyReadable = FindNearbyReadable();
+        _nearbyBed = _decor is not null && _furniture is not null
+            ? FurnitureUseProbe.FindAdjacent(_decor, _furniture, tile.X, tile.Y, "sleep")
+            : null;
+        _nearbyVendor = FindNearbyVendor();
         _nearbyCasinoTable = FindNearbyCasinoTable();
         _nearbyFishingSpot = _fishing.SpotAt(tile.X, tile.Y);
 
@@ -456,6 +503,18 @@ public sealed class WorldScene : IScene
             return;
         }
 
+        if (_nearbyBed is not null)
+        {
+            StartSleep();
+            return;
+        }
+
+        if (_nearbyVendor is { } vendorHit)
+        {
+            TryOpenVendor(vendorHit.Prop, vendorHit.Vendor);
+            return;
+        }
+
         if (_nearbyCasinoTable is { } table)
         {
             OpenCasino(blackjack: table == CasinoTableKind.Blackjack);
@@ -477,8 +536,50 @@ public sealed class WorldScene : IScene
             _rouletteMode = false;
             _blackjackMode = false;
             _shopMode = false;
+            _vendorMode = false;
             _decorateMode = false;
         }
+    }
+
+    private void ClearNearbyPrompts()
+    {
+        _onDoor = false;
+        _doorTarget = null;
+        _nearbyNpc = null;
+        _nearbyReadable = null;
+        _nearbyBed = null;
+        _nearbyVendor = null;
+        _nearbyStation = null;
+        _nearbyCasinoTable = null;
+    }
+
+    private void StartSleep()
+    {
+        _readMode = false;
+        _ticketMode = false;
+        _slotsMode = false;
+        _rouletteMode = false;
+        _blackjackMode = false;
+        _shopMode = false;
+        _vendorMode = false;
+        _decorateMode = false;
+        _sleep.TryStart();
+    }
+
+    private (MapProp Prop, VendorDef Vendor)? FindNearbyVendor()
+    {
+        if (_vendors is null)
+            return null;
+        foreach (var prop in _map.Objects)
+        {
+            if (!_vendors.TryGetForProp(prop.PropId, out var vendor))
+                continue;
+            var def = _props.TryGet(prop.PropId, out var d, out _) ? d : null;
+            if (ReadablePropProbe.IsNear(prop, def, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, 8f, requireReadable: false))
+                return (prop, vendor);
+        }
+
+        return null;
     }
 
     private MapProp? FindNearbyReadable() =>
@@ -503,6 +604,9 @@ public sealed class WorldScene : IScene
     public bool IsCasinoOpen =>
         (_blackjackMode && _blackjackScreen is not null) ||
         (_rouletteMode && _rouletteScreen is not null);
+
+    /// <summary>True while a modal (casino table or street stall) should consume Esc instead of quitting.</summary>
+    public bool HasEscapeModal => IsCasinoOpen || _vendorMode || _fishing.Active;
 
     private CasinoTableKind? FindNearbyCasinoTable()
     {
@@ -530,6 +634,7 @@ public sealed class WorldScene : IScene
         _ticketMode = false;
         _slotsMode = false;
         _shopMode = false;
+        _vendorMode = false;
         _decorateMode = false;
         _blackjackMode = blackjack && _blackjackScreen is not null;
         _rouletteMode = !blackjack && _rouletteScreen is not null;
@@ -596,6 +701,19 @@ public sealed class WorldScene : IScene
             case "shop" when _shop is not null && _furniture is not null:
                 _shopMode = true;
                 return true;
+            case "vendor" when _vendors is not null:
+                foreach (var obj in _map.Objects)
+                {
+                    if (!_vendors.TryGetForProp(obj.PropId, out var v))
+                        continue;
+                    _activeVendor = v;
+                    _activeVendorProp = obj;
+                    _vendorIndex = 0;
+                    _vendorMode = true;
+                    return true;
+                }
+
+                return false;
             case "decorate" when _decor is not null && _furniture is not null:
                 _decorateMode = true;
                 return true;
@@ -682,6 +800,7 @@ public sealed class WorldScene : IScene
         _rouletteMode = false;
         _blackjackMode = false;
         _shopMode = false;
+        _vendorMode = false;
         _decorateMode = false;
     }
 
@@ -775,6 +894,8 @@ public sealed class WorldScene : IScene
 
         // Y-sort: buildings + props + actors.
         var drawables = new List<(float sortY, Action draw)>();
+        _emissiveDraws.Clear();
+        var hour = _getHour();
 
         for (var ty = Math.Max(0, startTy - 1); ty <= Math.Min(_map.Height - 1, endTy + 1); ty++)
         {
@@ -805,7 +926,10 @@ public sealed class WorldScene : IScene
         foreach (var prop in EnumerateProps())
         {
             var captured = prop;
-            drawables.Add((captured.Y, () => DrawProp(spriteBatch, captured)));
+            Action draw = () => DrawProp(spriteBatch, captured);
+            drawables.Add((captured.Y, draw));
+            if (_props.TryGet(prop.PropId, out var def, out _) && def.IsEmissiveAt(hour))
+                _emissiveDraws.Add(draw);
         }
 
         foreach (var npc in _npcs)
@@ -864,9 +988,11 @@ public sealed class WorldScene : IScene
 
         _combat.AddDrawables(drawables, spriteBatch, _player, _npcs);
 
-        drawables.Sort((a, b) => a.sortY.CompareTo(b.sortY));
-        foreach (var d in drawables)
-            d.draw();
+        // Stable: equal feet lines keep insertion order, so overlapping props never swap frame to frame.
+        _frameDraws.Clear();
+        _frameDraws.AddRange(drawables.OrderBy(d => d.sortY).Select(d => d.draw));
+        foreach (var draw in _frameDraws)
+            draw();
 
         _fishing.DrawWorld(spriteBatch, _player, _camera.X, _camera.Y);
 
@@ -889,8 +1015,12 @@ public sealed class WorldScene : IScene
             return new HudState { Visible = false };
 
         var mode = HudMode.None;
-        if (_readMode && _readProp is not null)
+        if (_sleep.Active)
+            mode = HudMode.None;
+        else if (_readMode && _readProp is not null)
             mode = HudMode.Read;
+        else if (_vendorMode && _activeVendor is not null)
+            mode = HudMode.Vendor;
         else if (_ticketMode && _ticketFrom is not null)
             mode = HudMode.Ticket;
         else if (_slotsMode && _slots is not null)
@@ -917,12 +1047,16 @@ public sealed class WorldScene : IScene
             Mode = mode
         };
 
+        if (_sleep.Active)
+            return state;
+
         return mode switch
         {
             HudMode.None => CaptureFreeRoam(state),
             HudMode.Read => state with { ReadTextEn = _readProp!.TextEn },
             HudMode.Decorate => state with { DecorLines = DecorLines() },
             HudMode.Shop => CaptureShop(state),
+            HudMode.Vendor => CaptureVendor(state),
             HudMode.Slots => CaptureSlots(state),
             HudMode.Ticket => CaptureTicket(state),
             HudMode.Fishing => state with { Hints = _fishing.Hints() },
@@ -960,12 +1094,21 @@ public sealed class WorldScene : IScene
             (prompt, target) = (HudPrompt.Enter, _doorTarget);
         else if (_nearbyReadable is not null)
             prompt = HudPrompt.Read;
+        else if (_nearbyBed is not null)
+            (prompt, target) = (HudPrompt.Sleep, "Bed");
+        else if (_nearbyVendor is { } vendorHit)
+            (prompt, target) = (HudPrompt.Buy, vendorHit.Vendor.NameEn);
         else if (_nearbyCasinoTable is { } table)
             (prompt, target) = (HudPrompt.Play, table == CasinoTableKind.Blackjack ? "Blackjack" : "Roulette");
         else if (_nearbyStation is not null)
             (prompt, target) = (HudPrompt.Train, _nearbyStation.NameEn);
         else if (_nearbyFishingSpot is not null)
             prompt = HudPrompt.Fish;
+
+        if (notice is null && _vendorClosedTimer > 0f)
+            notice = _vendorClosedNotice;
+        else if (notice is null && _nearbyVendor is { } closedHit && !IsVendorOpenNow(closedHit.Vendor))
+            notice = VendorClosedMessage(closedHit.Vendor);
 
         return state with { Prompt = prompt, PromptTarget = target, Hints = hints, Notice = notice };
     }
@@ -1014,6 +1157,29 @@ public sealed class WorldScene : IScene
         return state with { ShopTitleEn = _shop.NameEn, ShopLines = lines };
     }
 
+    private HudState CaptureVendor(HudState state)
+    {
+        var vendor = _activeVendor!;
+        var lines = new List<HudShopLine>(vendor.Stock.Count);
+        var selected = Math.Clamp(_vendorIndex, 0, Math.Max(0, vendor.Stock.Count - 1));
+        for (var i = 0; i < vendor.Stock.Count; i++)
+        {
+            var offer = vendor.Stock[i];
+            var def = _items.GetOrFallback(offer.ItemId);
+            lines.Add(new HudShopLine
+            {
+                Index = i + 1,
+                ItemId = offer.ItemId,
+                NameEn = def.NameEn,
+                Price = offer.Price,
+                Owned = _inventory.GetCount(offer.ItemId),
+                Selected = i == selected
+            });
+        }
+
+        return state with { VendorTitleEn = vendor.NameEn, VendorNoteEn = vendor.NoteEn, VendorLines = lines };
+    }
+
     private HudState CaptureSlots(HudState state)
     {
         var steps = _casino!.SlotsBetSteps;
@@ -1047,18 +1213,48 @@ public sealed class WorldScene : IScene
         return state with { TicketFromEn = _ticketFrom.NameEn, TicketPrice = _stations.TicketPrice, TicketLines = lines };
     }
 
-    /// <summary>Redraw emissive props after lightmap multiply so they stay bright.</summary>
-    public void DrawEmissive(SpriteBatch spriteBatch, float hour)
+    /// <summary>True when this frame has props that glow and need the emissive pass.</summary>
+    public bool HasEmissive => _emissiveDraws.Count > 0;
+
+    /// <summary>
+    /// Unlit layer for glowing props, drawn into a cleared target in the frame's Y-sort order:
+    /// emissive props paint, and everything sorted in front of them (actors, canopies, trees)
+    /// cuts its silhouette out, so a lamp never draws over the player standing before it.
+    /// Begins and ends the batch itself.
+    /// </summary>
+    public void DrawEmissive(SpriteBatch spriteBatch)
     {
-        foreach (var prop in EnumerateProps())
+        bool? erasing = null;
+        foreach (var draw in _frameDraws)
         {
-            if (!_props.TryGet(prop.PropId, out var def, out var tex))
+            var emissive = _emissiveDraws.Contains(draw);
+            if (!emissive && erasing is null)
                 continue;
-            if (!def.IsEmissiveAt(hour))
-                continue;
-            DrawProp(spriteBatch, prop);
+            if (erasing != !emissive)
+            {
+                if (erasing is not null)
+                    spriteBatch.End();
+                spriteBatch.Begin(
+                    samplerState: SamplerState.PointClamp,
+                    blendState: emissive ? BlendState.AlphaBlend : EraseBlend);
+                erasing = !emissive;
+            }
+
+            draw();
         }
+
+        if (erasing is not null)
+            spriteBatch.End();
     }
+
+    /// <summary>Removes destination color and alpha wherever the source sprite is opaque.</summary>
+    private static readonly BlendState EraseBlend = new()
+    {
+        ColorSourceBlend = Blend.Zero,
+        ColorDestinationBlend = Blend.InverseSourceAlpha,
+        AlphaSourceBlend = Blend.Zero,
+        AlphaDestinationBlend = Blend.InverseSourceAlpha
+    };
 
     public IReadOnlyList<LightDef> BakedLights => _bakedLights;
 
@@ -1522,6 +1718,120 @@ public sealed class WorldScene : IScene
         ShopPurchase.TryBuy(_shop, _furniture, _wallet, _inventory, item.Id);
     }
 
+    private void TryOpenVendor(MapProp prop, VendorDef vendor)
+    {
+        if (!IsVendorOpenNow(vendor))
+        {
+            _vendorMode = false;
+            _activeVendor = null;
+            _activeVendorProp = null;
+            _vendorClosedNotice = VendorClosedMessage(vendor);
+            _vendorClosedTimer = 2.5f;
+            return;
+        }
+
+        _activeVendor = vendor;
+        _activeVendorProp = prop;
+        _vendorIndex = 0;
+        _vendorMode = true;
+        _readMode = false;
+        _ticketMode = false;
+        _slotsMode = false;
+        _rouletteMode = false;
+        _blackjackMode = false;
+        _shopMode = false;
+        _decorateMode = false;
+    }
+
+    private void CloseVendor()
+    {
+        _vendorMode = false;
+        _activeVendor = null;
+        _activeVendorProp = null;
+    }
+
+    private bool IsVendorOpenNow(VendorDef vendor)
+    {
+        var owner = string.IsNullOrWhiteSpace(vendor.OwnerId) ? null : _npcWorld.Find(vendor.OwnerId);
+        return VendorPurchase.IsOpen(vendor, _getHour(), _map.Id, owner);
+    }
+
+    private string VendorClosedMessage(VendorDef vendor)
+    {
+        if (!string.IsNullOrWhiteSpace(vendor.OwnerId))
+        {
+            var owner = _npcWorld.Find(vendor.OwnerId);
+            if (owner is { IsDead: true })
+                return "Closed · nobody is running the stall";
+        }
+
+        return vendor.HasHours
+            ? $"Closed · open {vendor.OpenHour:0}:00–{vendor.CloseHour:0}:00"
+            : "Closed right now";
+    }
+
+    private void CloseVendorIfNeeded()
+    {
+        if (!_vendorMode || _activeVendor is null)
+            return;
+
+        if (!IsVendorOpenNow(_activeVendor))
+        {
+            _vendorClosedNotice = VendorClosedMessage(_activeVendor);
+            _vendorClosedTimer = 2.5f;
+            CloseVendor();
+            return;
+        }
+
+        if (_activeVendorProp is not null)
+        {
+            var def = _props.TryGet(_activeVendorProp.PropId, out var d, out _) ? d : null;
+            if (!ReadablePropProbe.IsNear(_activeVendorProp, def, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, 12f, requireReadable: false))
+                CloseVendor();
+        }
+    }
+
+    private void UpdateVendor(in PlayerIntent intent)
+    {
+        if (_activeVendor is null || _activeVendor.Stock.Count == 0)
+        {
+            CloseVendor();
+            return;
+        }
+
+        if (intent.Cancel || intent.DecorRemove || intent.DecorToggle)
+        {
+            CloseVendor();
+            return;
+        }
+
+        var count = _activeVendor.Stock.Count;
+        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= count)
+            _vendorIndex = intent.WeaponSlot - 1;
+        else if (intent.NavY != 0)
+            _vendorIndex = (_vendorIndex + intent.NavY + count) % count;
+
+        if (!intent.Confirm)
+            return;
+
+        var offer = _activeVendor.Stock[Math.Clamp(_vendorIndex, 0, count - 1)];
+        var result = VendorPurchase.TryBuy(_activeVendor, IsVendorOpenNow(_activeVendor), _wallet, _inventory, offer.ItemId);
+        switch (result)
+        {
+            case VendorBuyResult.NoMoney:
+                _events.Publish(new HudToast($"Need ${offer.Price}", "ui_coin"));
+                break;
+            case VendorBuyResult.BagFull:
+                _events.Publish(new HudToast("Bag is full", "ui_bag"));
+                break;
+            case VendorBuyResult.Closed:
+                _vendorClosedNotice = VendorClosedMessage(_activeVendor);
+                _vendorClosedTimer = 2.5f;
+                CloseVendor();
+                break;
+        }
+    }
+
     private void DrawStationMarkers(SpriteBatch spriteBatch, Texture2D pixel, int ts)
     {
         if (_stations is null)
@@ -1855,7 +2165,8 @@ public sealed class WorldScene : IScene
         switch (ItemUse.TryUseSelected(_inventory, _items, _player.Health, out var def))
         {
             case ItemUseResult.Healed:
-                _events.Publish(new HudToast($"Ate the {def!.NameEn.ToLowerInvariant()}  +{def.Heal} HP", def.Icon));
+                var verb = string.Equals(def!.Id, "kvass", StringComparison.OrdinalIgnoreCase) ? "Drank" : "Ate";
+                _events.Publish(new HudToast($"{verb} the {def.NameEn.ToLowerInvariant()}  +{def.Heal} HP", def.Icon));
                 break;
             case ItemUseResult.AlreadyFull:
                 _events.Publish(new HudToast("Not hungry right now", def!.Icon));
@@ -1896,7 +2207,7 @@ public sealed class WorldScene : IScene
     public void AbsorbNpcShots()
     {
         var shots = _npcWorld.DrainPendingShots();
-        if (IsCasinoOpen || _decorateMode || _shopMode || _slotsMode || _ticketMode || _readMode)
+        if (IsCasinoOpen || _decorateMode || _shopMode || _vendorMode || _slotsMode || _ticketMode || _readMode || _sleep.Active)
             return;
         foreach (var shot in shots)
         {
@@ -2145,13 +2456,22 @@ public sealed class WorldScene : IScene
         _fishing.DrawOverlay(spriteBatch, _player, _camera.X, _camera.Y);
     }
 
+    /// <summary>Fade-to-black overlay while sleeping in a bed.</summary>
+    public void DrawSleepFade(SpriteBatch spriteBatch)
+    {
+        var alpha = _sleep.Alpha;
+        if (alpha <= 0.001f)
+            return;
+        spriteBatch.Draw(
+            _sprites.WhitePixel,
+            new Rectangle(0, 0, Game1.VirtualWidth, Game1.VirtualHeight),
+            Palette.Black * alpha);
+    }
+
     /// <summary>The in-world reticle replaces the OS cursor during normal play.</summary>
     public bool ShowCrosshair =>
-        !IsCasinoOpen && !_decorateMode && !_shopMode && !_slotsMode && !_ticketMode && !_readMode &&
-        !_fishing.Active && !CrosshairSuppressed;
-
-    /// <summary>Rod out at a fishing spot (Game1 keeps Esc from quitting).</summary>
-    public bool IsFishing => _fishing.Active;
+        !IsCasinoOpen && !_decorateMode && !_shopMode && !_vendorMode && !_slotsMode && !_ticketMode && !_readMode &&
+        !_sleep.Active && !_fishing.Active && !CrosshairSuppressed;
 
     /// <summary>Harness: stand on the map's fishing spot and play up to a phase.</summary>
     public bool DebugStageFishing(string phase)

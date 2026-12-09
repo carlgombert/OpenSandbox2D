@@ -1,0 +1,112 @@
+{
+  "id": "lifeguard_mitya",
+  "character": "lifeguard_mitya",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "worried",
+      "en": "Stop! Don't move! ...Sorry. Reflex. You looked like you were about to drown. On land. It happens more than you'd think.",
+      "choices": [
+        {
+          "en": "I need your signal lantern.",
+          "next": "lantern"
+        },
+        {
+          "en": "Did you know Grisha Valkov?",
+          "next": "grisha"
+        },
+        {
+          "en": "How's the water?",
+          "next": "water"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "lantern": {
+      "portrait": "neutral",
+      "en": "The old railway lantern? It's yours if you find my whistle. A bird took it to the pier. A big bird. A professional, I think.",
+      "choices": [
+        {
+          "en": "I'll get it back.",
+          "effects": [
+            {
+              "setFlag": "mitya_whistle_lost"
+            }
+          ],
+          "next": "lantern_yes"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "lantern_yes": {
+      "portrait": "happy",
+      "en": "You're a hero. I'd blow the whistle for you, if I had it. That's how lifeguards cry.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "water": {
+      "portrait": "neutral",
+      "en": "Wet. Cold in the morning, warm by two, dangerous always. The river doesn't care about you. I care about you. That is the arrangement.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "grisha": {
+      "portrait": "neutral",
+      "en": "He swam out to the buoy every morning at 6:40 sharp. Then he'd wave, like he'd won something. I never saw him swim back. He was just there again the next day.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "I'm listening. And watching the water. I can do both.",
+      "choices": [
+        {
+          "en": "The lantern.",
+          "next": "lantern"
+        },
+        {
+          "en": "The water.",
+          "next": "water"
+        },
+        {
+          "en": "Grisha.",
+          "next": "grisha"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

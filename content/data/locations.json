@@ -7,5 +7,10 @@
   "pressworks": "Pressworks",
   "interior_pressworks_factory": "Press Shop",
   "beach": "Beach",
-  "farm": "Collective Farm"
+  "farm": "Collective Farm",
+  "interior_casino": "Casino Barbu",
+  "interior_admin": "Administration",
+  "interior_lost_property": "Lost Property",
+  "cemetery": "Hillside Cemetery",
+  "terminus": "Terminus Customs Post"
 }

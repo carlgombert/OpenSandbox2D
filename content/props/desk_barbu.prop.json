@@ -1,0 +1,88 @@
+{
+  "id": "desk_barbu",
+  "width": 54,
+  "height": 34,
+  "anchorX": 27,
+  "anchorY": 33,
+  "hitbox": {
+    "x": 1,
+    "y": 14,
+    "w": 52,
+    "h": 19
+  },
+  "lights": [
+    {
+      "offset": [
+        -18,
+        -27
+      ],
+      "radius": 54,
+      "color": [
+        0.75,
+        1.0,
+        0.7
+      ],
+      "intensity": 0.6
+    }
+  ],
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "trunkshadow",
+    "c": "bark",
+    "d": "barkmid",
+    "e": "crimson",
+    "f": "sepia",
+    "g": "emerald",
+    "h": "signalred",
+    "i": "ash",
+    "j": "jade",
+    "k": "leafmid",
+    "l": "putty",
+    "m": "gold",
+    "n": "lamplight",
+    "o": "bone",
+    "p": "frost",
+    "q": "ivory"
+  },
+  "pixels": [
+    "......................................................",
+    "...........................................ee.........",
+    "..........................................eeee........",
+    "..........................................eeee........",
+    ".....jjjjjjjjj.............................ee.........",
+    ".aaaaaaaamaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakaaaaaaaa.",
+    "addddddddmddddddddddddddddddddddddddddddddddkdddddddda",
+    "adddddnnnnnnddddddddddddddddddddddddddddddddkdddddddda",
+    "adddddggggggddddoooooooooooloooooooooodddddpppddddddda",
+    "adddddggggggddddooiiiiiiiioloiiiiiiioodddddpppddddddda",
+    "adddddggggggddddoooooooooooloooooooooodddddpppddhhhdda",
+    "adddddggggggddddooiiiiiiiioloiiiiiiiooddddddddddqqqdda",
+    "adddddggggggddddooooooooooolooooooooooddddddddddhhhdda",
+    "adddddggggggddddooiiiiiiiioloiiiiiiiooddddddddddddddda",
+    "adddddddddddddddooooooooooolooooooooooddddddddddddddda",
+    "adddddddddddddddooiiiiiiiioloeeeeeiiooddddddddddddddda",
+    "adddddddddddddddooooooooooolooooooooooddddddddddddddda",
+    "affffffffffffffffffffffffffffffffffffffffffffffffffffa",
+    "abcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbba",
+    "ammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmba",
+    "abcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbba",
+    "abcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbba",
+    "abcbbbbbbbmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmbbbbbbcbba",
+    "abcbbbbbbbmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmbbbbbbcbba",
+    "abcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbba",
+    "abcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbba",
+    "abcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbba",
+    "abcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbba",
+    "abcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbba",
+    "abcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbba",
+    "ammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmba",
+    "abcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbbbbbbbbbbbcbba",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    "......................................................"
+  ]
+}

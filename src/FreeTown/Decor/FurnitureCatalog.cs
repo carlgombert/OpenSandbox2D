@@ -63,7 +63,8 @@ public sealed class FurnitureCatalog
                 d.Width <= 0 ? 1 : d.Width,
                 d.Height <= 0 ? 1 : d.Height,
                 d.Solid,
-                d.Price));
+                d.Price,
+                d.Use));
         }
 
         var defaults = new Dictionary<string, IReadOnlyList<PlacedFurniture>>(StringComparer.OrdinalIgnoreCase);
@@ -100,6 +101,7 @@ public sealed class FurnitureCatalog
         public int Height { get; set; }
         public bool Solid { get; set; } = true;
         public int Price { get; set; }
+        public string? Use { get; set; }
     }
 
     private sealed class NameDto

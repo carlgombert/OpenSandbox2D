@@ -37,9 +37,12 @@ class Look:
     stripe: Optional[str] = None     # tracksuit side stripes
     accent: Optional[str] = None     # tie / buttons / scarf dots
     moustache: bool = False
+    beard: bool = False
     glasses: bool = False
     blush: bool = False
     eye: str = "ink"
+    shorts: bool = False             # legs ramp is the shorts; bare skin below the knee
+    necklace: Optional[str] = None   # pearls / whistle cord colour (portrait + sprite dot)
 
 
 def put(cv: Canvas, x: int, y: int, c: Optional[str]) -> None:
@@ -222,6 +225,23 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
         for y in range(11, 15):
             put(cv, 7, y, lk.stripe or "bone")
         put(cv, 7, 11, "steelight")
+    elif st == "tank":
+        # scooped neck and bare shoulders either side of the straps
+        hrow(cv, 6, 9, 10, lk.skin[1]); put(cv, 7, 11, lk.skin[1]); put(cv, 8, 11, lk.skin[0])
+        for y in (10, 11):
+            put(cv, 4, y, lk.skin[2]); put(cv, 11, y, lk.skin[0])
+    elif st == "gown":
+        # sweetheart neckline: skin down to the pearls
+        hrow(cv, 5, 10, 10, lk.skin[1]); hrow(cv, 6, 9, 11, lk.skin[1])
+        put(cv, 10, 10, lk.skin[0]); put(cv, 9, 11, lk.skin[0])
+        put(cv, 7, 12, lk.skin[0]); put(cv, 8, 12, lk.skin[0])
+    if lk.necklace:
+        if st == "gown":
+            hrow(cv, 6, 9, 11, lk.necklace); put(cv, 9, 11, darker(lk.necklace))
+        else:
+            # cord from the neck down to a whistle on the chest
+            put(cv, 6, 11, lk.necklace); put(cv, 7, 12, darker(lk.necklace)); put(cv, 7, 13, "chrome")
+            put(cv, 8, 13, "steel")
     if lk.apron:
         ab, ad = lk.apron
         block(cv, 5, 12, 10, 18 if not lk.skirt else 17, ab)
@@ -255,6 +275,10 @@ def torso_side(cv: Canvas, lk: Look) -> None:
         ld, lb, ll = lk.legs
         block(cv, 8, 12, 10, 15, lb)
         put(cv, 9, 10, lb); put(cv, 9, 11, lb)
+    elif st in ("tank", "gown"):
+        put(cv, 10, 10, lk.skin[1]); put(cv, 9, 10, lk.skin[0])
+        if st == "tank":
+            put(cv, 5, 10, lk.skin[0])
     elif st in ("jacket", "suit", "coat", "uniform", "shirt", "dress", "cardigan"):
         put(cv, 10, 10, lk.under or lighter(b, 2))
         put(cv, 10, 11, lk.under or lighter(b, 2))
@@ -273,6 +297,21 @@ def arms_front(cv: Canvas, lk: Look, f: int) -> None:
     d, b, l = lk.top
     sleeve_end = 15
     short = lk.top_style == "overalls"
+    if lk.top_style == "tank":
+        # bare arms: skin all the way, lit on the left
+        for side in ("l", "r"):
+            swing = 0
+            if f == 1:
+                swing = -1 if side == "l" else 1
+            elif f == 3:
+                swing = 1 if side == "l" else -1
+            xo, xi = (2, 3) if side == "l" else (13, 12)
+            end = sleeve_end + swing
+            for y in range(11, end + 2):
+                put(cv, xo, y, lk.skin[2] if side == "l" else lk.skin[1])
+                put(cv, xi, y, lk.skin[1] if side == "l" else lk.skin[0])
+            put(cv, xi, 10, lk.skin[1])
+        return
     for side in ("l", "r"):
         swing = 0
         if f == 1:
@@ -305,6 +344,13 @@ def arm_side(cv: Canvas, lk: Look, f: int) -> None:
     d, b, l = lk.top
     hand_dx = {0: 0, 1: 2, 2: 0, 3: -2}[f]
     short = lk.top_style == "overalls"
+    if lk.top_style == "tank":
+        for y in range(11, 17):
+            t = (y - 11) / 4
+            x = round(7 + hand_dx * min(1.0, t))
+            put(cv, x, y, lk.skin[1])
+            put(cv, x + 1, y, lk.skin[0])
+        return
     pts = []
     for y in range(11, 16):
         t = (y - 11) / 4
@@ -350,6 +396,14 @@ def head_front(cv: Canvas, lk: Look, back: bool) -> None:
             hrow(cv, 5, 7, 5, "steel"); hrow(cv, 8, 10, 5, "steel")
             put(cv, 5, 6, "steel"); put(cv, 10, 6, "steel")
             put(cv, 7, 6, "frost"); put(cv, 8, 6, "frost")
+        if lk.beard:
+            bd, bb, bl = lk.hair
+            for (x, y) in ((4, 7), (4, 8), (5, 8), (5, 9), (6, 9), (6, 10), (7, 10)):
+                put(cv, x, y, bl if y < 9 else bb)
+            for (x, y) in ((11, 7), (11, 8), (10, 8), (10, 9), (9, 9), (9, 10), (8, 10)):
+                put(cv, x, y, bb if y < 9 else bd)
+            put(cv, 7, 9, bb); put(cv, 8, 9, bd); put(cv, 7, 11, bd)
+            hrow(cv, 6, 9, 8, bb); put(cv, 7, 8, "lips" if lk.blush else bd); put(cv, 8, 8, bd)
     else:
         put(cv, 6, 9, s0)
     hair_front(cv, lk, back)
@@ -410,6 +464,22 @@ def hair_front(cv: Canvas, lk: Look, back: bool) -> None:
 def hat_front(cv: Canvas, lk: Look, back: bool) -> None:
     d, b, l, acc = lk.hat
     st = lk.hair_style
+    if st == "hardhat":
+        # moulded dome with a centre ridge, then a full brim
+        block(cv, 4, 0, 11, 3, b)
+        hrow(cv, 5, 10, 0, b); put(cv, 4, 0, None); put(cv, 11, 0, None)
+        hrow(cv, 5, 6, 1, l); put(cv, 5, 2, l); put(cv, 6, 0, l)
+        for y in range(0, 4):
+            put(cv, 11, y, d)
+        put(cv, 7, 0, l); put(cv, 7, 1, l); put(cv, 8, 1, b); put(cv, 8, 2, d)  # ridge
+        hrow(cv, 3, 12, 3, b); hrow(cv, 3, 12, 4, d); put(cv, 3, 3, l); put(cv, 12, 3, d)
+        if not back:
+            hrow(cv, 6, 9, 5, lk.skin[0])
+            put(cv, 6, 6, lk.eye); put(cv, 9, 6, lk.eye)
+            put(cv, 9, 2, acc)  # sticker
+        else:
+            block(cv, 4, 5, 11, 7, lk.hair[1]); hrow(cv, 5, 10, 8, lk.hair[0])
+        return
     if st == "scarf":
         block(cv, 4, 1, 11, 3, b)
         hrow(cv, 5, 10, 0, b)
@@ -474,6 +544,11 @@ def head_side(cv: Canvas, lk: Look) -> None:
         put(cv, 11, 8, hb if lk.hair_style != "bald" else "hairgrey")
     if lk.glasses:
         put(cv, 11, 6, "frost"); hrow(cv, 9, 11, 5, "steel")
+    if lk.beard:
+        bd, bb, bl = lk.hair
+        for (x, y) in ((8, 8), (9, 8), (8, 9), (9, 9), (10, 9), (11, 9), (9, 10), (10, 10), (8, 7)):
+            put(cv, x, y, bb if y < 10 else bd)
+        put(cv, 10, 8, bb); put(cv, 11, 8, "lips" if lk.blush else bd); put(cv, 12, 8, bb)
     st = lk.hair_style
     if st in ("short", "bun", "long", "perm", "wild"):
         top = 1
@@ -514,6 +589,12 @@ def head_side(cv: Canvas, lk: Look) -> None:
             for (x, y) in ((6, 2), (9, 2), (5, 6), (6, 9)):
                 put(cv, x, y, acc)
             put(cv, 7, 6, b); put(cv, 7, 7, b)
+        elif st == "hardhat":
+            block(cv, 5, 0, 11, 3, b); put(cv, 5, 0, None); put(cv, 11, 0, None)
+            hrow(cv, 6, 8, 1, l); put(cv, 6, 0, l)
+            hrow(cv, 3, 13, 3, b); hrow(cv, 3, 13, 4, d); put(cv, 13, 3, l)
+            put(cv, 10, 1, d); put(cv, 11, 2, d)
+            block(cv, 5, 5, 6, 7, lk.hair[1])
         else:
             peaked = st == "peaked"
             block(cv, 5, 0, 11, 3, b)
@@ -541,6 +622,15 @@ def frame(lk: Look, direction: str, f: int) -> Canvas:
         torso_side(cv, lk)
         head_side(cv, lk)
         arm_side(cv, lk, f)
+    if lk.shorts:
+        # below the hem the legs are bare: map the legs ramp onto the skin ramp
+        d, b, l = lk.legs
+        to_skin = {d: lk.skin[0], b: lk.skin[1], l: lk.skin[2]}
+        for y in range(18, 21):
+            for x in range(3, 13):
+                c = cv.get(x, y)
+                if c in to_skin:
+                    cv.set(x, y, to_skin[c])
     cv.outline(None, darken=2)
     if direction == "west":
         m = Canvas(FW, FH)
@@ -594,6 +684,54 @@ LOOKS: dict[str, Look] = {
     "npc_hopstein": Look(hair=("hairgrey", "hairwhite", "white"), hair_style="wild", glasses=True,
                          top=("raven", "charcoal", "slate"), top_style="suit", under="ivory", accent="crimson",
                          legs=("raven", "charcoal", "slate"), shoes=("coal", "soot")),
+    # ---- story cast (docs/story.md)
+    # casino owner: platinum updo, emerald velvet gown, pearls
+    "npc_barbu": Look(hair=("sand", "platinum", "cream"), hair_style="bun",
+                      top=("thicket", "emerald", "jade"), top_style="gown", necklace="ivory",
+                      legs=("thicket", "emerald", "jade"), skirt=True, stockings="soot",
+                      shoes=("coal", "golddark"), blush=True),
+    # notary: bald crown, grey fringe, round glasses, brown three-piece, burgundy tie
+    "npc_gruzin": Look(hair=("ash", "hairgrey", "fog"), hair_style="bald", glasses=True,
+                       top=("trunkshadow", "bark", "barkmid"), top_style="suit", under="ivory", accent="burgundy",
+                       legs=("trunkshadow", "bark", "barkmid"), shoes=("coal", "soot")),
+    # clerk: combed dark hair, moustache, mustard cardigan over a shirt and tie
+    "npc_boris": Look(hair=("raven", "hairdark", "hair"), hair_style="short", moustache=True,
+                      top=("golddark", "ochre", "mustard"), top_style="cardigan", under="paper", accent="brassdark",
+                      legs=("graphite", "gunsmoke", "stone"), shoes=("soot", "bark")),
+    # foreman: yellow hard hat, orange hi-vis jacket, navy work trousers
+    "npc_tamara": Look(hair=("umber", "auburn", "ginger"), hair_style="hardhat",
+                       hat=("golddark", "signalyellow", "honey", "signalred"),
+                       top=("sienna", "burntorange", "apricot"), top_style="jacket", under="navy",
+                       legs=("coatdark", "navy", "indigo"), shoes=("soot", "bark"), stripe="silver"),
+    # lifeguard: sun-bleached hair, white vest, red shorts, whistle on a cord
+    "npc_mitya": Look(hair=("toast", "blonde", "cream"), hair_style="short", skin=("skinshadow", "skintan", "skinmid"),
+                      top=("silver", "white", "white"), top_style="tank", necklace="signalred",
+                      legs=("oxblood", "signalred", "coral"), shorts=True, shoes=("tire", "rubber")),
+    # baker: blonde perm, rose blouse, flour-white apron
+    "npc_dusya": Look(hair=("honey", "blonde", "cream"), hair_style="perm",
+                      top=("wine", "rosy", "pinklight"), top_style="shirt", under="pinklight",
+                      legs=("aubergine", "mauve", "lavender"), skirt=True, stockings="skinmid",
+                      apron=("ivory", "linen"), shoes=("soot", "charcoal"), blush=True),
+    # caretaker: flat cap, grey beard, quilted telogreika, rubber boots
+    "npc_gleb": Look(hair=("ash", "hairgrey", "fog"), hair_style="cap", beard=True,
+                     hat=("trunkshadow", "bark", "barkmid", "bark"),
+                     top=("pinedark", "thicket", "slategreen"), top_style="coat", under="wool",
+                     legs=("soot", "graphite", "gunsmoke"), shoes=("coal", "rubber"), accent="iron"),
+    # customs guard: olive peaked cap and uniform, moustache
+    "npc_valera": Look(hair=("hairdark", "hair", "barkmid"), hair_style="peaked",
+                       hat=("pinedark", "olive", "sage", "signalgreen"), moustache=True,
+                       top=("pinedark", "olive", "sage"), top_style="uniform", under="khaki", accent="brass",
+                       legs=("pinedark", "olive", "sage"), shoes=("coal", "soot")),
+    # casino dealer (background): black waistcoat, white shirt, bow tie
+    "civilian_dealer": Look(hair=("raven", "hairdark", "hair"), hair_style="short",
+                            top=("coal", "raven", "charcoal"), top_style="suit", under="white", accent="crimson",
+                            legs=("coal", "raven", "charcoal"), shoes=("coal", "soot")),
+    # mourner (background): black headscarf, dark coat
+    "civilian_mourner": Look(hair=("hairgrey", "hairwhite", "white"), hair_style="scarf",
+                             hat=("coal", "raven", "charcoal", "graphite"),
+                             top=("coal", "raven", "charcoal"), top_style="coat", under="graphite",
+                             legs=("soot", "charcoal", "slate"), skirt=True, stockings="soot",
+                             shoes=("coal", "soot")),
     # locals
     "civilian_a": Look(hair=("hairgrey", "ash", "fog"), hair_style="cap", hat=("cinder", "warmgrey", "putty", "warmgrey"),
                        top=("ashtray", "khaki", "canvas"), top_style="jacket", under="bone",

@@ -40,6 +40,26 @@ public sealed class NpcWorld
         }
     }
 
+    /// <summary>
+    /// After a time skip (sleep): resolve each living NPC's schedule for <paramref name="hour"/>
+    /// and place them there, instead of having them walk across town in front of the player.
+    /// </summary>
+    public void SnapToSchedules(float hour)
+    {
+        TickAll(hour, 0f, null, null, null);
+        _pendingShots.Clear();
+        foreach (var npc in _npcs)
+        {
+            if (npc.IsDead || npc.Mode != NpcMode.Schedule || string.IsNullOrWhiteSpace(npc.SchedulePlaceId))
+                continue;
+            if (!npc.Places.TryGetValue(npc.SchedulePlaceId, out var place))
+                continue;
+            var map = _mapLookup(place.MapId);
+            NpcBrain.TeleportToPlace(npc, place, map);
+            npc.NeedsRepath = false;
+        }
+    }
+
     public IReadOnlyList<ShotRequest> DrainPendingShots()
     {
         if (_pendingShots.Count == 0)

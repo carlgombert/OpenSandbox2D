@@ -26,6 +26,7 @@ public sealed class GameHud
     private readonly ReadPanel _read;
     private readonly SlotsPanel _slots;
     private readonly KeyHint[] _shopKeys;
+    private readonly KeyHint[] _vendorKeys;
     private readonly KeyHint[] _ticketKeys;
     private readonly KeyHint[] _decorKeys;
 
@@ -44,6 +45,7 @@ public sealed class GameHud
         _read = new ReadPanel(paint, _measure);
         _slots = new SlotsPanel(paint, _measure);
         _shopKeys = Keys(("1-9", "Select"), ("Space", "Buy"), ("F", "Leave"));
+        _vendorKeys = Keys(("1-9", "Select"), ("Space", "Buy"), ("X", "Close"));
         _ticketKeys = Keys(("1-9", "Select"), ("Space", "Buy and board"), ("X", "Close"));
         _decorKeys = Keys(("1-9", "Pick"), ("Space", "Place"), ("R", "Rotate"), ("X", "Pick up"), ("F", "Done"));
 
@@ -124,6 +126,9 @@ public sealed class GameHud
             case HudMode.Shop:
                 _list.DrawPixels(sb, ShopSpec(s));
                 break;
+            case HudMode.Vendor:
+                _list.DrawPixels(sb, VendorSpec(s));
+                break;
             case HudMode.Ticket:
                 _list.DrawPixels(sb, TicketSpec(s));
                 break;
@@ -139,6 +144,10 @@ public sealed class GameHud
     private ListSpec ShopSpec(HudState s) => new(
         $"{s.ShopTitleEn} Shop", "Bought furniture goes to your bag.", s.ShopLines, _shopKeys,
         Icons: true, Prices: true, Owned: true, X: 130, Y: 34, Width: 220, ShowWallet: true);
+
+    private ListSpec VendorSpec(HudState s) => new(
+        s.VendorTitleEn ?? "Stall", s.VendorNoteEn ?? "", s.VendorLines, _vendorKeys,
+        Icons: true, Prices: true, Owned: true, X: 130, Y: 46, Width: 220, ShowWallet: true);
 
     private ListSpec TicketSpec(HudState s) => new(
         "Train Tickets", $"From {s.TicketFromEn} · one way ${s.TicketPrice}", s.TicketLines, _ticketKeys,
@@ -239,6 +248,9 @@ public sealed class GameHud
             {
                 case HudMode.Shop:
                     _list.DrawText(t, ShopSpec(s), s.Wallet);
+                    break;
+                case HudMode.Vendor:
+                    _list.DrawText(t, VendorSpec(s), s.Wallet);
                     break;
                 case HudMode.Ticket:
                     _list.DrawText(t, TicketSpec(s), s.Wallet);

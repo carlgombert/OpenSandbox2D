@@ -1,0 +1,52 @@
+{
+  "id": "water_barrel",
+  "width": 16,
+  "height": 22,
+  "anchorX": 8,
+  "anchorY": 21,
+  "hitbox": {
+    "x": 3,
+    "y": 16,
+    "w": 10,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "navy",
+    "b": "indigo",
+    "c": "harbor",
+    "d": "denimmid",
+    "e": "neonblue",
+    "f": "steel",
+    "g": "skymid",
+    "h": "waterlight"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "..........f.....",
+    "....aaaaaaaf....",
+    "..aaeeeeeeefaa..",
+    ".aeeccccccccfea.",
+    ".aeehhccccccfea.",
+    ".ageegccccgeffa.",
+    ".aegeeeeddddffa.",
+    ".agegeeeeddbbba.",
+    ".aegegeeddbbbba.",
+    ".agegeeeeddbbba.",
+    ".aegeeeeddddbba.",
+    ".agegeeeeddbbba.",
+    ".aegegeeddbbbba.",
+    ".agegeeeeddbbba.",
+    ".aegeeeeddddbba.",
+    ".agegeeeeddbbba.",
+    ".aegegeeddbbbba.",
+    ".agegeeeeddbbba.",
+    ".aeeeeeedddbbba.",
+    "..aeeeeedddbba.."
+  ]
+}

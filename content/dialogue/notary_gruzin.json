@@ -1,0 +1,141 @@
+{
+  "id": "notary_gruzin",
+  "character": "notary_gruzin",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Ah. The heir. Or an heir. Forgive me, I can't see you very well. I have lost my glasses again. They are on my face, I am told, but I cannot confirm it.",
+      "choices": [
+        {
+          "en": "The will?",
+          "next": "will"
+        },
+        {
+          "en": "What was Grisha like?",
+          "next": "grisha"
+        },
+        {
+          "en": "Can I help you with something?",
+          "next": "glasses"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "will": {
+      "portrait": "neutral",
+      "en": "To my great-nephew or great-niece, whichever turns up: Apartment 14, Block 7, and the debts thereof. To my relatives, and whoever else turns up: the rest. Also, in the envelope, a spoon. The spoon is not in the will. It is simply in the envelope.",
+      "choices": [
+        {
+          "en": "Why a spoon?",
+          "effects": [
+            {
+              "setFlag": "will_read"
+            }
+          ],
+          "next": "spoon"
+        },
+        {
+          "en": "What debts?",
+          "effects": [
+            {
+              "setFlag": "will_read"
+            }
+          ],
+          "next": "debts"
+        }
+      ]
+    },
+    "spoon": {
+      "portrait": "neutral",
+      "en": "I asked him that. He said, 'Anatoly, a man should leave something he can't explain.' Then he asked to borrow a pen and did not return it.",
+      "choices": [
+        {
+          "en": "What debts?",
+          "next": "debts"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "debts": {
+      "portrait": "worried",
+      "en": "Only the one. It is with Madame Barbu, at the casino. I would describe it as large, and also as a matter of the railway.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "grisha": {
+      "portrait": "neutral",
+      "en": "A punctual man. He came to every appointment exactly on time, including several that had not been made yet.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "glasses": {
+      "portrait": "neutral",
+      "en": "If you see my glasses, tell me where they are. Do not bring them. I would only lose them on the way back.",
+      "choices": [
+        {
+          "en": "They're on your face.",
+          "next": "on_face"
+        },
+        {
+          "en": "I'll keep an eye out.",
+          "next": "hub"
+        }
+      ]
+    },
+    "on_face": {
+      "portrait": "happy",
+      "en": "So everyone says. I find it a very convenient story.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "Is there anything else in the estate?",
+      "choices": [
+        {
+          "en": "The will again.",
+          "next": "will"
+        },
+        {
+          "en": "About Grisha.",
+          "next": "grisha"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

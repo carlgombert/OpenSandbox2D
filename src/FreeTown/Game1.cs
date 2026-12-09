@@ -40,6 +40,7 @@ public class Game1 : Game
     private SpriteBatch _spriteBatch = null!;
     private RenderTarget2D _sceneTarget = null!;
     private RenderTarget2D _lightTarget = null!;
+    private RenderTarget2D _emissiveTarget = null!;
 
     private readonly SceneManager _scenes = new();
     private readonly EventBus _events = new();
@@ -82,6 +83,7 @@ public class Game1 : Game
     private SfxBank? _sfx;
     private FurnitureCatalog _furniture = null!;
     private ShopCatalog _shops = null!;
+    private VendorCatalog _vendors = null!;
     private CasinoConfig _casino = null!;
     private ItemCatalog _items = null!;
     private FishingCatalog _fishing = null!;
@@ -149,6 +151,7 @@ public class Game1 : Game
             DepthFormat.None,
             0,
             RenderTargetUsage.PreserveContents);
+        _emissiveTarget = new RenderTarget2D(GraphicsDevice, VirtualWidth, VirtualHeight);
 
         _repoRoot = FindRepoRoot();
         _mapsDir = Path.Combine(_repoRoot, "content", "maps");
@@ -223,6 +226,8 @@ public class Game1 : Game
         }
         _furniture = FurnitureCatalog.LoadFromFile(Path.Combine(_dataDir, "furniture.json"));
         _shops = ShopCatalog.LoadFromFile(Path.Combine(_dataDir, "shops.json"));
+        _vendors = VendorCatalog.LoadFromFile(Path.Combine(_dataDir, "vendors.json"));
+        _vendors.Validate(_items);
         _casino = CasinoConfig.LoadFromFile(Path.Combine(_dataDir, "casino.json"));
         _stations = StationCatalog.LoadFromFile(Path.Combine(_dataDir, "stations.json"));
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
@@ -247,6 +252,7 @@ public class Game1 : Game
         _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
         _events.Subscribe<StartDialogueRequest>(OnStartDialogue);
         _events.Subscribe<StartRideRequest>(OnStartRide);
+        _events.Subscribe<SleepRequest>(OnSleep);
         _events.Subscribe<HudToast>(_gameHud.Toast);
 
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
@@ -385,9 +391,9 @@ public class Game1 : Game
                     DropFromBag(_gameHud.CloseBag());
                 else if (_dialogue.IsActive)
                     _dialogue.Stop();
-                else if (_scenes.Current is WorldScene { IsCasinoOpen: true } or WorldScene { IsFishing: true })
+                else if (_scenes.Current is WorldScene { HasEscapeModal: true })
                 {
-                    // The table (or the rod) closes itself from PlayerIntent.Cancel.
+                    // The open table, stall or fishing rod closes itself from PlayerIntent.Cancel.
                 }
                 else
                     Exit();
@@ -534,6 +540,7 @@ public class Game1 : Game
                 samplerState: SamplerState.PointClamp,
                 blendState: BlendState.AlphaBlend);
             glowWorld.DrawGlow(_spriteBatch);
+            glowWorld.DrawSleepFade(_spriteBatch);
             _spriteBatch.End();
         }
 
@@ -653,10 +660,18 @@ public class Game1 : Game
         _spriteBatch.Draw(_lightTarget, Vector2.Zero, Color.White);
         _spriteBatch.End();
 
+        if (!world.HasEmissive)
+            return;
+
+        // Glowing props go to their own layer so actors in front can cut them out.
+        GraphicsDevice.SetRenderTarget(_emissiveTarget);
+        GraphicsDevice.Clear(Color.Transparent);
+        world.DrawEmissive(_spriteBatch);
+        GraphicsDevice.SetRenderTarget(_sceneTarget);
         _spriteBatch.Begin(
             samplerState: SamplerState.PointClamp,
             blendState: BlendState.AlphaBlend);
-        world.DrawEmissive(_spriteBatch, _clock.Hour);
+        _spriteBatch.Draw(_emissiveTarget, Vector2.Zero, Color.White);
         _spriteBatch.End();
     }
 
@@ -847,6 +862,7 @@ public class Game1 : Game
         _lightTextures.Dispose();
         _sceneTarget.Dispose();
         _lightTarget.Dispose();
+        _emissiveTarget.Dispose();
         base.UnloadContent();
     }
 
@@ -925,6 +941,14 @@ public class Game1 : Game
         _log.Info($"Scene -> Ride {request.FromStationId} -> {request.ToStationId}");
     }
 
+    private void OnSleep(SleepRequest request)
+    {
+        _clock.AdvanceTo(request.WakeHour);
+        _npcWorld.SnapToSchedules(_clock.Hour);
+        SyncLightingFromClock();
+        _log.Info($"Player {request.PlayerId} slept until {request.WakeHour:0}:00");
+    }
+
     private WorldScene CreateWorldScene(TileMap map, int? spawnX = null, int? spawnY = null)
     {
         _mapCache[map.Id] = map;
@@ -954,6 +978,7 @@ public class Game1 : Game
             spawnY,
             _ground,
             _sfx,
+            _vendors,
             _fishing);
     }
 
