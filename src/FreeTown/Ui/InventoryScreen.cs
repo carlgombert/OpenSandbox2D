@@ -1,3 +1,4 @@
+using FreeTown.Audio;
 using FreeTown.Core;
 using FreeTown.Economy;
 using FreeTown.Rendering;
@@ -28,6 +29,7 @@ public sealed class InventoryScreen
     private readonly InventoryCursor _cursor = new();
     private readonly KeyHint[] _help;
     private readonly UiText _measure;
+    private readonly ISfxSink? _sfx;
     private int _kbdSlot;
     private bool _keyboard;
     private int _hover = -1;
@@ -35,12 +37,13 @@ public sealed class InventoryScreen
     private float _px, _py;
     private bool _pointer;
 
-    public InventoryScreen(UiPainter paint, Inventory inv, ItemCatalog items, UiText measure)
+    public InventoryScreen(UiPainter paint, Inventory inv, ItemCatalog items, UiText measure, ISfxSink? sfx = null)
     {
         _paint = paint;
         _inv = inv;
         _items = items;
         _measure = measure;
+        _sfx = sfx;
         _help = new[]
         {
             new KeyHint(measure, "Shift", "Move"),
@@ -55,14 +58,19 @@ public sealed class InventoryScreen
 
     public void Open()
     {
+        var wasOpen = IsOpen;
         IsOpen = true;
         _kbdSlot = _inv.SelectedHotbar;
         _keyboard = false;
+        if (!wasOpen)
+            _sfx?.Play(WorldSfx.UiOpen);
     }
 
     /// <summary>Close and put the held stack back. Returns what did not fit (drop it).</summary>
     public ItemStack? Close()
     {
+        if (IsOpen)
+            _sfx?.Play(WorldSfx.UiClose);
         IsOpen = false;
         return _cursor.Return(_inv);
     }
@@ -108,7 +116,10 @@ public sealed class InventoryScreen
         if (intent.NavX != 0 || intent.NavY != 0)
         {
             _keyboard = true;
-            _kbdSlot = Step(_kbdSlot, intent.NavX, intent.NavY);
+            var next = Step(_kbdSlot, intent.NavX, intent.NavY);
+            if (next != _kbdSlot)
+                _sfx?.Play(WorldSfx.UiMove);
+            _kbdSlot = next;
         }
 
         if (intent.Click)
@@ -119,10 +130,12 @@ public sealed class InventoryScreen
                     InventoryCursor.QuickMove(_inv, _hover);
                 else
                     _cursor.LeftClick(_inv, _hover);
+                _sfx?.Play(WorldSfx.UiClick);
             }
             else if (_hoverSort)
             {
                 _inv.SortBag(SortRank);
+                _sfx?.Play(WorldSfx.UiOpen, 0.8f);
             }
             else if (!Window.Contains((int)_px, (int)_py) && _cursor.IsHolding)
             {
@@ -131,7 +144,10 @@ public sealed class InventoryScreen
         }
 
         if (intent.Undo && Focus >= 0)
+        {
             _cursor.RightClick(_inv, Focus);
+            _sfx?.Play(WorldSfx.UiClick, 0.85f, pitch: 0.08f);
+        }
 
         if (intent.Confirm && _keyboard)
         {
@@ -139,10 +155,14 @@ public sealed class InventoryScreen
                 InventoryCursor.QuickMove(_inv, _kbdSlot);
             else
                 _cursor.LeftClick(_inv, _kbdSlot);
+            _sfx?.Play(WorldSfx.UiClick);
         }
 
         if (intent.WeaponSlot is >= 1 and <= Inventory.HotbarSize && Focus >= 0 && !_cursor.IsHolding)
+        {
             SwapWithHotbar(Focus, intent.WeaponSlot - 1);
+            _sfx?.Play(WorldSfx.UiClick);
+        }
 
         if (intent.Drop && Focus >= 0 && _inv.TakeFromSlot(Focus, 1) is { } one)
             return one;

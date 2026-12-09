@@ -9,25 +9,13 @@
       "tileX": 14,
       "tileY": 4,
       "spawnX": 12,
-      "spawnY": 5
-    },
-    {
-      "id": "beach",
-      "name": {"ru": "Пляж", "en": "Beach"},
-      "map": "beach",
-      "tileX": 28,
-      "tileY": 7,
-      "spawnX": 24,
-      "spawnY": 9
-    },
-    {
-      "id": "farm",
-      "name": {"ru": "Ферма", "en": "Farm"},
-      "map": "farm",
-      "tileX": 28,
-      "tileY": 7,
-      "spawnX": 24,
-      "spawnY": 9
+      "spawnY": 5,
+      "cutsceneMap": "town_center",
+      "platformX": 52.0,
+      "arriveMap": "town_center",
+      "arriveX": 54,
+      "arriveY": 8,
+      "lineOrder": 0
     },
     {
       "id": "pressworks",
@@ -36,7 +24,31 @@
       "tileX": 11,
       "tileY": 7,
       "spawnX": 13,
-      "spawnY": 9
+      "spawnY": 9,
+      "platformX": 16.5,
+      "lineOrder": 1
+    },
+    {
+      "id": "beach",
+      "name": {"ru": "Пляж", "en": "Beach"},
+      "map": "beach",
+      "tileX": 28,
+      "tileY": 7,
+      "spawnX": 24,
+      "spawnY": 9,
+      "platformX": 24.5,
+      "lineOrder": 2
+    },
+    {
+      "id": "farm",
+      "name": {"ru": "Ферма", "en": "Farm"},
+      "map": "farm",
+      "tileX": 28,
+      "tileY": 7,
+      "spawnX": 24,
+      "spawnY": 9,
+      "platformX": 24.5,
+      "lineOrder": 3
     },
     {
       "id": "cemetery",
@@ -45,7 +57,9 @@
       "tileX": 28,
       "tileY": 7,
       "spawnX": 24,
-      "spawnY": 9
+      "spawnY": 9,
+      "platformX": 24.5,
+      "lineOrder": 4
     },
     {
       "id": "terminus",
@@ -54,7 +68,9 @@
       "tileX": 29,
       "tileY": 7,
       "spawnX": 25,
-      "spawnY": 9
+      "spawnY": 9,
+      "platformX": 25.5,
+      "lineOrder": 5
     }
   ]
 }

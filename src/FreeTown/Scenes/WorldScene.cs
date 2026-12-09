@@ -38,6 +38,8 @@ public sealed partial class WorldScene : IScene
     private readonly Player _player;
     private readonly Camera _camera = new();
     private readonly WorldCombat _combat;
+    private readonly ISfxSink? _sfx;
+    private readonly FootstepTracker _footsteps = new();
     private readonly List<WorldPickup> _pickups = new();
     private readonly Random _dropRng = new(7);
     private readonly bool _isInterior;
@@ -160,6 +162,7 @@ public sealed partial class WorldScene : IScene
         _getHour = getHour;
         _inventory = inventory;
         _wallet = wallet;
+        _sfx = sfx;
         _combat = new WorldCombat(combatConfig, weapons, map, sprites, sfx);
         _fishing = new WorldFishing(fishing, map.Id, inventory, items, events, getHour, sprites, sfx);
         _fx = fx;
@@ -329,6 +332,7 @@ public sealed partial class WorldScene : IScene
             if (_sleep.Update(dt))
             {
                 _player.Health.ReviveFull();
+                _sfx?.Play(WorldSfx.SleepWake);
                 _events.Publish(new SleepRequest(_player.PlayerId, SleepTransition.WakeHour));
                 _events.Publish(new HudToast("Slept until 07:00", "ui_sun"));
             }
@@ -371,6 +375,7 @@ public sealed partial class WorldScene : IScene
         {
             UpdateVendor(input.LocalPlayer);
             _player.Update(_map, input.LocalPlayer, dt);
+            PlayFootstep();
             FollowCamera();
             ClearNearbyPrompts();
             CloseVendorIfNeeded();
@@ -381,6 +386,7 @@ public sealed partial class WorldScene : IScene
         {
             UpdateTicket(input.LocalPlayer);
             _player.Update(_map, input.LocalPlayer, dt);
+            PlayFootstep();
             FollowCamera();
             _onDoor = false;
             _nearbyNpc = null;
@@ -391,8 +397,12 @@ public sealed partial class WorldScene : IScene
         if (_shopMode && _shop is not null && _furniture is not null)
         {
             if (input.LocalPlayer.Cancel)
+            {
                 _shopMode = false;
+                _sfx?.Play(WorldSfx.UiClose);
+            }
             _player.Update(_map, input.LocalPlayer, dt);
+            PlayFootstep();
             FollowCamera();
             _onDoor = false;
             _nearbyNpc = null;
@@ -404,6 +414,7 @@ public sealed partial class WorldScene : IScene
         {
             UpdateDecorate(input.LocalPlayer);
             _player.Update(_map, input.LocalPlayer, dt);
+            PlayFootstep();
             FollowCamera();
             _onDoor = false;
             _nearbyNpc = null;
@@ -475,6 +486,7 @@ public sealed partial class WorldScene : IScene
 
         if (_onDoor)
         {
+            _sfx?.Play(WorldSfx.DoorOpen);
             _events.Publish(new MapChangeRequest(door.Target, door.SpawnX, door.SpawnY));
             return;
         }
@@ -526,6 +538,7 @@ public sealed partial class WorldScene : IScene
             _shopMode = false;
             _vendorMode = false;
             _decorateMode = false;
+            _sfx?.Play(WorldSfx.UiOpen);
         }
     }
 
@@ -551,7 +564,8 @@ public sealed partial class WorldScene : IScene
         _shopMode = false;
         _vendorMode = false;
         _decorateMode = false;
-        _sleep.TryStart();
+        if (_sleep.TryStart())
+            _sfx?.Play(WorldSfx.SleepStart);
     }
 
     private (MapProp Prop, VendorDef Vendor)? FindNearbyVendor()
@@ -922,17 +936,22 @@ public sealed partial class WorldScene : IScene
         _shopMode = false;
         _vendorMode = false;
         _decorateMode = false;
+        _sfx?.Play(WorldSfx.PaperOpen);
     }
 
     private void CloseRead()
     {
+        if (!_readMode)
+            return;
         _readMode = false;
         _readProp = null;
+        _sfx?.Play(WorldSfx.PaperClose);
     }
 
     private void UpdateRead(in PlayerIntent intent, float dt)
     {
         _player.Update(_map, intent, dt);
+        PlayFootstep();
         FollowCamera();
         _onDoor = false;
         _nearbyNpc = null;
@@ -1075,16 +1094,21 @@ public sealed partial class WorldScene : IScene
                 captured)));
         }
 
-        drawables.Add((_player.Y + Player.BodyHeight, () => DrawBody(
-            spriteBatch,
-            "player",
-            _player.X,
-            _player.Y,
-            Player.BodyWidth,
-            Player.BodyHeight,
-            _player.Facing,
-            _player.AnimFrame,
-            flashPlayer: true)));
+        if (_cutscene is not { Active: true, PlayerHidden: true })
+        {
+            drawables.Add((_player.Y + Player.BodyHeight, () => DrawBody(
+                spriteBatch,
+                "player",
+                _player.X,
+                _player.Y,
+                Player.BodyWidth,
+                Player.BodyHeight,
+                _player.Facing,
+                _player.AnimFrame,
+                flashPlayer: true)));
+        }
+
+        AddCutsceneDrawables(drawables, spriteBatch);
 
         foreach (var pickup in _pickups)
         {
@@ -1126,6 +1150,7 @@ public sealed partial class WorldScene : IScene
 
         // Droplets, chips, smoke and brass in the air.
         _combat.DrawAir(spriteBatch);
+        DrawCutsceneSmoke(spriteBatch);
     }
 
     /// <summary>Legacy virtual-res HUD — screen-space <see cref="GameHud"/> owns drawing now.</summary>
@@ -1136,7 +1161,7 @@ public sealed partial class WorldScene : IScene
 
     public HudState CaptureHudState()
     {
-        if (!ShowHud)
+        if (!ShowHud || IsCutsceneActive)
             return new HudState { Visible = false };
 
         var mode = HudMode.None;
@@ -1560,7 +1585,10 @@ public sealed partial class WorldScene : IScene
             DrawActorBlob(spriteBatch, npc.X, npc.Y, Npc.BodyWidth, Npc.BodyHeight, tint);
         }
 
-        DrawActorBlob(spriteBatch, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, tint);
+        if (_cutscene is not { Active: true, PlayerHidden: true })
+            DrawActorBlob(spriteBatch, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, tint);
+
+        DrawCutsceneShadows(spriteBatch, tint);
 
         foreach (var pickup in _pickups)
         {
@@ -1806,6 +1834,7 @@ public sealed partial class WorldScene : IScene
             _activeVendorProp = null;
             _vendorClosedNotice = VendorClosedMessage(vendor);
             _vendorClosedTimer = 2.5f;
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
@@ -1820,10 +1849,13 @@ public sealed partial class WorldScene : IScene
         _blackjackMode = false;
         _shopMode = false;
         _decorateMode = false;
+        _sfx?.Play(WorldSfx.UiOpen);
     }
 
     private void CloseVendor()
     {
+        if (_vendorMode)
+            _sfx?.Play(WorldSfx.UiClose);
         _vendorMode = false;
         _activeVendor = null;
         _activeVendorProp = null;
@@ -1890,13 +1922,19 @@ public sealed partial class WorldScene : IScene
         var result = VendorPurchase.TryBuy(_activeVendor, IsVendorOpenNow(_activeVendor), _wallet, _inventory, offer.ItemId);
         switch (result)
         {
+            case VendorBuyResult.Bought:
+                _sfx?.Play(WorldSfx.CoinPickup);
+                break;
             case VendorBuyResult.NoMoney:
+                _sfx?.Play(WorldSfx.UiError);
                 _events.Publish(new HudToast($"Need ${offer.Price}", "ui_coin"));
                 break;
             case VendorBuyResult.BagFull:
+                _sfx?.Play(WorldSfx.UiError);
                 _events.Publish(new HudToast("Bag is full", "ui_bag"));
                 break;
             case VendorBuyResult.Closed:
+                _sfx?.Play(WorldSfx.UiError);
                 _vendorClosedNotice = VendorClosedMessage(_activeVendor);
                 _vendorClosedTimer = 2.5f;
                 CloseVendor();
@@ -1941,6 +1979,7 @@ public sealed partial class WorldScene : IScene
         {
             _ticketMode = false;
             _ticketFrom = null;
+            _sfx?.Play(WorldSfx.UiClose);
         }
     }
 
@@ -1953,7 +1992,12 @@ public sealed partial class WorldScene : IScene
         if (dest is null)
             return;
         if (!TicketPurchase.TryBuy(_stations, _wallet, _ticketFrom.Id, dest.Id, out _))
+        {
+            _sfx?.Play(WorldSfx.UiError);
             return;
+        }
+
+        _sfx?.Play(WorldSfx.CoinPickup);
 
         var from = _ticketFrom;
         _ticketMode = false;
@@ -2036,9 +2080,12 @@ public sealed partial class WorldScene : IScene
 
     private void UpdateHotbar(in PlayerIntent intent)
     {
+        var before = _inventory.SelectedHotbar;
         if (intent.WeaponSlot is >= 1 and <= Inventory.HotbarSize)
             _inventory.SelectHotbar(intent.WeaponSlot - 1);
         _inventory.CycleHotbar(intent.HotbarScroll);
+        if (_inventory.SelectedHotbar != before && CurrentWeapon() is null)
+            _sfx?.Play(WorldSfx.UiMove);
     }
 
     /// <summary>The gun in the selected hotbar slot, if any.</summary>
@@ -2056,10 +2103,13 @@ public sealed partial class WorldScene : IScene
         switch (ItemUse.TryUseSelected(_inventory, _items, _player.Health, out var def))
         {
             case ItemUseResult.Healed:
-                var verb = string.Equals(def!.Id, "kvass", StringComparison.OrdinalIgnoreCase) ? "Drank" : "Ate";
+                var isDrink = string.Equals(def!.Id, "kvass", StringComparison.OrdinalIgnoreCase);
+                _sfx?.Play(isDrink ? WorldSfx.Drink : WorldSfx.Eat);
+                var verb = isDrink ? "Drank" : "Ate";
                 _events.Publish(new HudToast($"{verb} the {def.NameEn.ToLowerInvariant()}  +{def.Heal} HP", def.Icon));
                 break;
             case ItemUseResult.AlreadyFull:
+                _sfx?.Play(WorldSfx.UiError);
                 _events.Publish(new HudToast("Not hungry right now", def!.Icon));
                 break;
         }
@@ -2084,6 +2134,7 @@ public sealed partial class WorldScene : IScene
         var x = _player.X + Player.BodyWidth / 2f - 3f + fx;
         var y = _player.Y + Player.BodyHeight - 6f + fy;
         _pickups.Add(new WorldPickup(x, y, stack.Id, stack.Count, delay: 1.5f));
+        _sfx?.Play(WorldSfx.ItemDrop);
     }
 
     private void RefreshVisibleNpcs()
@@ -2116,10 +2167,12 @@ public sealed partial class WorldScene : IScene
         {
             _shopMode = false;
             _shopClosedTimer = 2.5f;
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
         _shopMode = !_shopMode;
+        _sfx?.Play(_shopMode ? WorldSfx.UiOpen : WorldSfx.UiClose);
     }
 
     private bool IsShopOpenNow()
@@ -2152,6 +2205,7 @@ public sealed partial class WorldScene : IScene
 
         var (look, speed) = _combat.PrepareMove(intent, _player);
         _player.Update(_map, intent, dt, lookOverride ?? look, speed);
+        PlayFootstep();
         _combat.Simulate(intent, _player, _npcs, dt);
         HandleCombatEvents();
         _combat.FinishFrame(dt, _player);
@@ -2227,6 +2281,8 @@ public sealed partial class WorldScene : IScene
                     p.Z = 0f;
                     if (p.Vz < -45f)
                     {
+                        if (p.IsCash)
+                            _sfx?.Play(WorldSfx.CoinBounce, 0.7f, pan: PanForWorldX(p.X));
                         p.Vz = -p.Vz * 0.42f;
                         p.Vx *= 0.55f;
                         p.Vy *= 0.55f;
@@ -2299,12 +2355,16 @@ public sealed partial class WorldScene : IScene
             {
                 var cash = pickup.Amount * pickup.Count;
                 _wallet.Add(cash);
+                _sfx?.Play(WorldSfx.CoinPickup);
                 _events.Publish(new HudToast($"+${cash}", "ui_coin"));
                 pickup.Count = 0;
             }
             else
             {
+                var before = pickup.Count;
                 pickup.Count = _inventory.Give(pickup.ItemId, pickup.Count);
+                if (pickup.Count < before)
+                    _sfx?.Play(WorldSfx.ItemPickup);
             }
 
             if (pickup.Count > 0)
@@ -2329,6 +2389,41 @@ public sealed partial class WorldScene : IScene
         _player.SetPosition(_spawnX, _spawnY);
         _player.Health.ReviveFull();
         _combat.Reset();
+        _footsteps.Reset();
+    }
+
+    private void PlayFootstep()
+    {
+        if (_sfx is null)
+            return;
+
+        var tile = PlayerTile;
+        string? key = _map.InBounds(tile.X, tile.Y) ? TileColors.KeyForId(_map.TileAt(tile.X, tile.Y)) : null;
+        var step = _footsteps.Update(_player.IsMoving, _player.AnimFrame, key, IsStandingOnRug(tile.X, tile.Y));
+        if (step is { } s)
+            _sfx.Play(s.SfxId, s.Volume, pitch: s.Pitch);
+    }
+
+    private bool IsStandingOnRug(int tx, int ty)
+    {
+        if (_decor is null || _furniture is null)
+            return false;
+        foreach (var placed in _decor.Placed)
+        {
+            if (!_furniture.TryGet(placed.FurnitureId, out var def) || def.Placement != FurniturePlacement.Rug)
+                continue;
+            def.Footprint(placed.Rotation, out var w, out var h);
+            if (tx >= placed.TileX && tx < placed.TileX + w && ty >= placed.TileY && ty < placed.TileY + h)
+                return true;
+        }
+
+        return false;
+    }
+
+    private float PanForWorldX(float worldX)
+    {
+        var center = _camera.X + Game1.VirtualWidth / 2f;
+        return Math.Clamp((worldX - center) / (Game1.VirtualWidth * 0.5f), -0.85f, 0.85f);
     }
 
     /// <summary>Tracers, muzzle flashes, sparks and the crosshair: drawn after the lightmap so they glow.</summary>
@@ -2345,6 +2440,7 @@ public sealed partial class WorldScene : IScene
             Game1.VirtualHeight,
             _player);
         _fishing.DrawOverlay(spriteBatch, _player, _camera.X, _camera.Y);
+        DrawCutsceneGlow(spriteBatch);
     }
 
     /// <summary>Fade-to-black overlay while sleeping in a bed.</summary>
@@ -2361,7 +2457,7 @@ public sealed partial class WorldScene : IScene
 
     /// <summary>The in-world reticle replaces the OS cursor during normal play.</summary>
     public bool ShowCrosshair =>
-        !IsCasinoOpen && !_decorateMode && !_shopMode && !_vendorMode && !_slotsMode && !_ticketMode && !_readMode &&
+        !IsCasinoOpen && !IsCutsceneActive && !_decorateMode && !_shopMode && !_vendorMode && !_slotsMode && !_ticketMode && !_readMode &&
         !_sleep.Active && !_fishing.Active && !CrosshairSuppressed;
 
     /// <summary>Harness: stand on the map's fishing spot and play up to a phase.</summary>
@@ -2375,8 +2471,23 @@ public sealed partial class WorldScene : IScene
     /// <summary>Set by the host while dialogue, the bag or the console is up.</summary>
     public bool CrosshairSuppressed { get; set; }
 
-    /// <summary>Muzzle flashes and glowing rounds for the lightmap.</summary>
-    public IReadOnlyList<LightDef> DynamicLights => _combat.CollectLights();
+    /// <summary>Muzzle flashes, glowing rounds, and cutscene train lights for the lightmap.</summary>
+    public IReadOnlyList<LightDef> DynamicLights
+    {
+        get
+        {
+            var combat = _combat.CollectLights();
+            var cut = CollectCutsceneLights();
+            if (cut.Count == 0)
+                return combat;
+            if (combat.Count == 0)
+                return cut;
+            var merged = new List<LightDef>(combat.Count + cut.Count);
+            merged.AddRange(combat);
+            merged.AddRange(cut);
+            return merged;
+        }
+    }
 
     /// <summary>
     /// Harness: put the player at a point, hold the trigger with <paramref name="weaponId"/> at the

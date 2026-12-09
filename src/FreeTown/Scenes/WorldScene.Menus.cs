@@ -1,3 +1,4 @@
+using FreeTown.Audio;
 using FreeTown.Core;
 using FreeTown.Economy;
 
@@ -23,14 +24,29 @@ public sealed partial class WorldScene
                 BoardTo(dest);
                 break;
             case MenuVerb.DecorPick when action.Id is { } piece:
-                _decorEditor?.PickFromBag(piece);
+                if (_decorEditor is not null && _decorEditor.PickFromBag(piece))
+                    _sfx?.Play(WorldSfx.DecorLift);
                 break;
             case MenuVerb.DecorTurn:
-                _decorEditor?.Rotate();
+                if (_decorEditor?.Held is not null)
+                {
+                    _decorEditor.Rotate();
+                    _sfx?.Play(WorldSfx.DecorRotate);
+                }
                 break;
             case MenuVerb.DecorStore:
-                if (_decorEditor is not null && !_decorEditor.Store())
-                    _events.Publish(new HudToast("Bag is full", "ui_bag"));
+                if (_decorEditor is not null)
+                {
+                    if (_decorEditor.Store())
+                    {
+                        _sfx?.Play(WorldSfx.DecorStore);
+                    }
+                    else
+                    {
+                        _sfx?.Play(WorldSfx.UiError);
+                        _events.Publish(new HudToast("Bag is full", "ui_bag"));
+                    }
+                }
                 PersistIfDirty();
                 break;
             case MenuVerb.ToggleDecorate:
@@ -41,6 +57,7 @@ public sealed partial class WorldScene
 
     private void CloseMenus()
     {
+        var closeGeneric = _shopMode || _slotsMode || _ticketMode;
         if (_readMode)
             CloseRead();
         if (_vendorMode)
@@ -49,6 +66,8 @@ public sealed partial class WorldScene
         _slotsMode = false;
         _ticketMode = false;
         _ticketFrom = null;
+        if (closeGeneric)
+            _sfx?.Play(WorldSfx.UiClose);
     }
 
     private void BuyFromShop(string id)
@@ -59,14 +78,23 @@ public sealed partial class WorldScene
         {
             _shopMode = false;
             _shopClosedTimer = 2.5f;
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
         if (!_inventory.CanFit(id))
+        {
+            _sfx?.Play(WorldSfx.UiError);
             _events.Publish(new HudToast("Bag is full", "ui_bag"));
+        }
         else if (!_wallet.CanAfford(def.Price))
+        {
+            _sfx?.Play(WorldSfx.UiError);
             _events.Publish(new HudToast($"Need ${def.Price}", "ui_coin"));
-        else
-            ShopPurchase.TryBuy(_shop, _furniture, _wallet, _inventory, id);
+        }
+        else if (ShopPurchase.TryBuy(_shop, _furniture, _wallet, _inventory, id))
+        {
+            _sfx?.Play(WorldSfx.CoinPickup);
+        }
     }
 }

@@ -16,6 +16,8 @@ public sealed class SfxRecipe
     public int Seed { get; init; } = 1;
     /// <summary>Soft-clip drive; higher = punchier and more compressed.</summary>
     public float Drive { get; init; } = 1.5f;
+    /// <summary>Fade-in time per hit, seconds. Longer values soften rustles and swells.</summary>
+    public float Attack { get; init; } = 0.0008f;
 
     public float NoiseAmp { get; init; }
     public float NoiseDecay { get; init; } = 25f;
@@ -47,6 +49,8 @@ public sealed class SfxRecipe
     public int Repeats { get; init; }
     public float RepeatDelay { get; init; } = 0.1f;
     public float RepeatGain { get; init; } = 0.8f;
+    /// <summary>Frequency multiplier applied to tone and ring layers on each repeat (1 = unchanged).</summary>
+    public float RepeatPitchStep { get; init; } = 1f;
     /// <summary>Delay before the first hit, seconds.</summary>
     public float Delay { get; init; }
 

@@ -1,9 +1,12 @@
 """Dialogue portraits: 64x64 head-and-shoulders busts, one per NPC and expression.
 
 Colours come from characters.LOOKS so the bust matches the walk sheet. Light
-from the upper left (same as everything else). Each portrait is drawn on a
-transparent figure layer, outlined selectively, then laid over a small
-backdrop that hints at where the NPC lives (shop tiles, bar glow, platform...).
+from the upper left (same as everything else). Heads come from
+portrait_face.py: each NPC has its own proportions (Face), the head is turned
+slightly towards the dialogue text, and features are placed on the turned
+head. Each portrait is drawn on a transparent figure layer, outlined
+selectively, then laid over a small backdrop that hints at where the NPC lives
+(shop tiles, bar glow, platform...).
 
 Expressions: neutral, happy, worried (the ones dialogue JSON uses).
 
@@ -13,37 +16,34 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Callable, Optional
 
 from characters import LOOKS, Look
-from pix import CONTENT, Canvas, _dump, bayer, darker, hash2, lighter, ramp
+from pix import CONTENT, Canvas, _dump, bayer, darker, hash2, lighter
+import portrait_face as pf
+from portrait_face import SKIN_FAIR, SKIN_TAN, Face, edges, fx, inside, mid
 
 S = 64
 CX = 32.0
 EXPRESSIONS = ("neutral", "happy", "worried")
-L = (-0.52, -0.6, 0.6)
-_ln = math.sqrt(sum(c * c for c in L))
-L = tuple(c / _ln for c in L)
-
-SKIN_FAIR = ["skindeep", "skinshadow", "skinmid", "skin", "skinpale", "skinfair"]
-SKIN_TAN = ["skindark", "skinbrown", "skinshadow", "skintan", "skinmid", "skin"]
+L = pf.L
 
 
 @dataclass
 class Bust:
     look: Look
+    face: Face = field(default_factory=Face)
     skin: list[str] = field(default_factory=lambda: SKIN_FAIR)
     eye: str = "denimmid"            # iris colour
-    jaw: float = 11.0                # jaw half-width
     age: int = 0                     # 0 young, 1 lined, 2 old
     stubble: bool = False
+    tache: str = "walrus"            # walrus, trim, thin
+    holds: str = ""                  # "tea": a tulip glass of tea on a saucer, lower left
     backdrop: str = "plain"
     bg: tuple[str, ...] = ("slate", "gunmetal", "pebble")
 
 
 # ---------------------------------------------------------------- helpers
-def clamp(v: float, a: float = 0.0, b: float = 1.0) -> float:
-    return a if v < a else b if v > b else v
+clamp = pf.clamp
 
 
 def ell(x: int, y: int, cx: float, cy: float, rx: float, ry: float) -> float:
@@ -75,21 +75,13 @@ def mirror(x: int) -> int:
     return S - 1 - x
 
 
-def put(cv: Canvas, x: int, y: int, c: Optional[str]) -> None:
-    cv.put(x, y, c)
-
-
-def sym(cv: Canvas, x: int, y: int, c: str, c2: Optional[str] = None) -> None:
+def sym(cv: Canvas, x: int, y: int, c: str, c2: str | None = None) -> None:
     """Put at x and its mirror (c2 for the shadowed right side)."""
     cv.put(x, y, c)
     cv.put(mirror(x), y, c2 or c)
 
 
-# ---------------------------------------------------------------- geometry
-def face_mask(b: Bust, x: int, y: int) -> bool:
-    return ell(x, y, CX, 25, 12.5, 13.5) <= 1 or ell(x, y, CX, 31.5, b.jaw, 12) <= 1
-
-
+# ---------------------------------------------------------------- body
 def torso_hw(y: int) -> float:
     t = clamp((y - 45) / 9)
     return 9 + 18 * (t * t * (3 - 2 * t))
@@ -108,18 +100,9 @@ def cloth_v(x: int, y: int) -> float:
     return v
 
 
-# ---------------------------------------------------------------- layers
 def draw_body(cv: Canvas, b: Bust) -> None:
     lk = b.look
     top = r4(lk.top)
-    # neck
-    for y in range(37, 52):
-        for x in range(26, 38):
-            v = light(x, y, CX, 44, 7, 14) - 0.15
-            if y < 42:
-                v -= 0.35 * (1 - (y - 37) / 5)  # chin shadow
-            cv.set(x, y, q(b.skin, clamp(0.2 + v * 0.55), x, y))
-    # torso
     for y in range(45, S):
         for x in range(S):
             if torso_mask(x, y):
@@ -232,6 +215,9 @@ def draw_body(cv: Canvas, b: Bust) -> None:
                     c = cv.get(x, y)
                     if c in top and hash2(x // 2, y // 3, 4) < 0.18:
                         cv.set(x, y, top[min(3, top.index(c) + 1)])
+            # collarbones
+            cv.line(23, 46, 28, 47, sk[2])
+            cv.line(35, 47, 40, 46, sk[1])
         if lk.necklace:
             nr = [darker(lk.necklace, 2), darker(lk.necklace), lk.necklace, lighter(lk.necklace)]
             if style == "gown":
@@ -272,6 +258,9 @@ def draw_body(cv: Canvas, b: Bust) -> None:
                 cv.set(mirror(sx + 1), y, ar[0])
         return
 
+    if lk.emblem:
+        _jersey(cv, b, top)
+        return
     # shirt / sweater: crew neck rib
     for x in range(S):
         for y in range(45, 50):
@@ -280,209 +269,42 @@ def draw_body(cv: Canvas, b: Bust) -> None:
                 cv.set(x, y, top[3] if x < 32 else top[1])
 
 
-def draw_ears(cv: Canvas, b: Bust) -> None:
-    for cx in (19.5, 44.5):
-        for y in range(25, 36):
-            for x in range(16, 48):
-                if ell(x, y, cx, 30, 2.2, 3.8) <= 1:
-                    v = 0.55 if cx < 32 else 0.2
-                    cv.set(x, y, q(b.skin, v, x, y))
-        inner = 19 if cx < 32 else 44
-        cv.set(inner, 29, b.skin[1])
-        cv.set(inner, 30, b.skin[1])
-
-
-def draw_face(cv: Canvas, b: Bust) -> None:
-    for y in range(8, 46):
-        for x in range(14, 50):
-            if face_mask(b, x, y):
-                v = light(x, y, CX, 27, 13.5, 17)
-                # cheekbones catch light, jaw edge goes darker
-                if y > 38:
-                    v -= 0.08 * (y - 38)
-                idx = 1 + v * 3.4
-                c = b.skin[max(1, min(4, int(round(idx + (bayer(x, y) - 0.5) * 0.12))))]
-                cv.set(x, y, c)
+def _jersey(cv: Canvas, b: Bust, top: list[str]) -> None:
+    """Football jersey: woven diamond texture, V-neck, crest, gold chain and pendant."""
+    lk = b.look
     sk = b.skin
-    # eye sockets
-    for x in range(23, 30):
-        sym(cv, x, 27, sk[2] if cv.get(x, 27) != sk[1] else sk[1], sk[1])
-    # nose
-    for y in range(30, 35):
-        cv.set(31, y, sk[4])
-        cv.set(33, y, sk[2])
-    cv.set(33, 34, sk[1])
-    cv.set(31, 34, sk[5])
-    cv.set(32, 34, sk[4])
-    cv.set(30, 35, sk[1])
-    cv.set(31, 35, sk[2])
-    cv.set(32, 35, sk[2])
-    cv.set(33, 35, sk[1])
-    cv.set(34, 35, sk[2])
-    # forehead and cheek highlights
-    for x, y in ((26, 21), (27, 21), (27, 20), (25, 33), (26, 33)):
-        cv.set(x, y, sk[5] if y < 30 else sk[4])
-    # philtrum / chin
-    cv.set(32, 36, sk[2])
-    cv.hline(30, 41, 4, sk[2])
-    cv.set(30, 40, sk[4])
-    if b.look.blush:
-        for x, y in ((24, 34), (25, 34), (24, 35), (38, 34), (39, 34), (39, 35)):
-            cv.set(x, y, "blush" if x < 32 else "salmon")
-    if b.stubble:
-        for y in range(36, 44):
-            for x in range(22, 42):
-                if face_mask(b, x, y) and hash2(x, y, 3) < 0.35 and not (29 <= x <= 34 and 37 <= y <= 39):
-                    c = cv.get(x, y)
-                    if c in sk:
-                        cv.set(x, y, sk[max(0, sk.index(c) - 1)])
-    if b.age >= 1:
-        cv.line(29, 36, 28, 38, sk[2])
-        cv.line(34, 36, 35, 38, sk[1])
-        sym(cv, 22, 30, sk[2], sk[1])
-        sym(cv, 22, 31, sk[2], sk[1])
-    if b.age >= 2:
-        cv.hline(27, 19, 10, sk[2])
-        cv.hline(28, 17, 8, sk[2])
-        sym(cv, 25, 32, sk[2], sk[1])
-        sym(cv, 26, 32, sk[2], sk[1])
-        cv.set(28, 39, sk[2])
-        cv.set(35, 39, sk[1])
-
-
-def draw_eyes(cv: Canvas, b: Bust, expr: str) -> None:
-    sk = b.skin
-    lash = darker(b.look.hair[0]) if b.look.hair_style != "bald" else "soot"
-    lash = "soot" if b.look.hair[1] in ("hairwhite", "hairgrey") else lash
-    iris = [darker(b.eye), b.eye, lighter(b.eye)]
-    for side in (0, 1):
-        xs = [25, 26, 27, 28] if side == 0 else [mirror(x) for x in (25, 26, 27, 28)]
-        xs.sort()
-        inner = xs[-1] if side == 0 else xs[0]
-        outer = xs[0] if side == 0 else xs[-1]
-        white = "bone" if side == 0 else "stucco"
-        if expr == "happy":
-            # smiling eyes: closed upward arcs
-            for x in xs:
-                cv.set(x, 29, lash)
-            cv.set(outer, 30, lash)
-            cv.set(inner, 30, lash)
-            cv.set(outer, 29, sk[3])
-            cv.set(inner, 29, sk[3])
-            for x in xs[1:3]:
-                cv.set(x, 28, lash)
-                cv.set(x, 30, sk[4] if side == 0 else sk[3])
-            for x in xs:
-                cv.set(x, 31, sk[2])
-            continue
-        wide = expr == "worried"
-        top = 28 if wide else 29
-        for x in xs:
-            cv.set(x, top - 1 if wide else top - 1, lash if x != outer or not wide else sk[2])
-        for y in range(top, 31):
-            for x in xs:
-                cv.set(x, y, white)
-        ix = xs[1:3]
-        for y in range(top, 31):
-            cv.set(ix[0], y, iris[1])
-            cv.set(ix[1], y, iris[0])
-        cv.set(ix[0] if side == 0 else ix[1], 30, "ink")
-        cv.set(ix[1] if side == 0 else ix[0], 30, iris[0])
-        cv.set(ix[0], top, "white")
-        cv.set(outer, top - 1, lash)
-        cv.set(outer + (-1 if side == 0 else 1), top - 1 if not wide else top, lash)
-        for x in xs:
-            cv.set(x, 31, sk[2] if b.age else sk[3])
-
-
-def draw_brows(cv: Canvas, b: Bust, expr: str) -> None:
-    hb = b.look.hair
-    c = hb[0] if b.look.hair_style not in ("bald",) else "hairgrey"
-    if b.look.hair[1] in ("hairwhite",):
-        c = "hairgrey" if b.look.hair_style != "wild" else "hairwhite"
-    thick = b.look.moustache or b.look.hair_style in ("wild", "short", "peaked", "bald")
-    for side in (0, 1):
-        xs = [24, 25, 26, 27, 28]
-        for i, x in enumerate(xs):
-            if expr == "worried":
-                y = 26 - (1 if i >= 3 else 0) - (1 if i == 4 else 0)
-            elif expr == "happy":
-                y = 25 + (1 if i in (0, 4) else 0)
-            else:
-                y = 26 if i < 4 else 26
-                if i == 0:
-                    y = 27
-            px = x if side == 0 else mirror(x)
-            col = c if side == 0 else darker(c) if c not in ("hairwhite",) else "hairgrey"
-            cv.set(px, y, col)
-            if thick and i < 4:
-                cv.set(px, y - 1, col if i in (1, 2) else lighter(col) if side == 0 else col)
-    if expr == "worried":
-        cv.set(31, 24, b.skin[2])
-        cv.set(32, 24, b.skin[2])
-
-
-def draw_mouth(cv: Canvas, b: Bust, expr: str) -> None:
-    sk = b.skin
-    lip = "lips" if b.look.blush else sk[1]
-    dark = "wine" if b.look.blush else sk[0]
-    if expr == "happy":
-        cv.hline(29, 38, 6, dark)
-        cv.set(28, 37, dark)
-        cv.set(35, 37, dark)
-        cv.hline(30, 39, 4, "bone")
-        cv.set(33, 39, "stucco")
-        cv.hline(30, 40, 4, lip)
-        cv.set(29, 39, dark)
-        cv.set(34, 39, dark)
-        cv.set(27, 36, sk[2])
-        cv.set(36, 36, sk[1])
-        return
-    if expr == "worried":
-        cv.hline(30, 38, 4, dark)
-        cv.set(29, 39, dark)
-        cv.set(34, 39, dark)
-        cv.hline(31, 39, 2, lip)
-        cv.hline(31, 40, 2, sk[4])
-        return
-    cv.hline(29, 38, 6, dark)
-    cv.set(29, 38, sk[1])
-    cv.set(34, 38, sk[1])
-    cv.hline(30, 39, 4, lip)
-    cv.set(30, 39, sk[2])
-    cv.hline(31, 40, 2, sk[4])
-
-
-def draw_beard(cv: Canvas, b: Bust) -> None:
-    """Full beard along the jaw and over the chin; the mouth stays a dark slot."""
-    hr = r4(b.look.hair)
-    for y in range(31, 50):
-        for x in range(14, 50):
-            d = abs(x + 0.5 - CX)
-            on_jaw = face_mask(b, x, y) and (y >= 37 or d > 10.5 - (y - 31) * 0.4)
-            under = ell(x, y, CX, 42, b.jaw - 0.5, 7.5) <= 1
-            if not (on_jaw or under):
-                continue
-            if 29 <= x <= 34 and 37 <= y <= 39:
-                continue  # lips
-            v = light(x, y, CX, 36, 14, 14)
-            s = hash2(int((x + 0.5 - CX) * 0.8), y // 2, 13)
-            cv.set(x, y, q(hr, clamp(v * 0.9 + (s - 0.5) * 0.45), x, y, 0.4))
-    cv.hline(29, 38, 6, hr[0])
-    cv.hline(30, 39, 4, "lips" if b.look.blush else b.skin[1])
-
-
-def draw_moustache(cv: Canvas, b: Bust) -> None:
-    hr = r4(b.look.hair) if b.look.hair_style not in ("bald",) else ["soildark", "hairdark", "hair", "beard"]
-    if b.look.hair_style == "bald":
-        hr = ["hairdark", "hair", "beard", "hairgrey"]
-    for y in range(35, 39):
-        for x in range(27, 37):
-            d = abs(x + 0.5 - CX)
-            if (y == 35 and d < 3.5) or (y == 36 and d < 4.6) or (y == 37 and 1.2 < d < 5) or (y == 38 and 3 < d < 5):
-                v = 0.85 - (x - 27) / 12 - (y - 35) * 0.12
-                cv.set(x, y, q(hr, clamp(v), x, y, 0.4))
-    cv.set(32, 35, hr[1])
+    for y in range(45, S):
+        for x in range(S):
+            c = cv.get(x, y)
+            if c in top and torso_mask(x, y) and (x + y) % 4 == 0 and (x - y) % 4 == 0:
+                cv.set(x, y, top[max(0, top.index(c) - 1)])
+    # V-neck: skin down to a point, trimmed in the darker red
+    for y in range(44, 53):
+        half = max(0.0, 5.5 - (y - 44) * 0.75)
+        for x in range(S):
+            d = x + 0.5 - (CX + 0.5)
+            if abs(d) <= half:
+                cv.set(x, y, sk[2] if d < 0 else sk[1])
+            elif abs(d) <= half + 1.2:
+                cv.set(x, y, top[0])
+    # crest: white crescent and star on the far chest
+    ex, ey = 40, 55
+    for y in range(ey - 3, ey + 4):
+        for x in range(ex - 3, ex + 4):
+            o = ell(x, y, ex + 0.5, ey + 0.5, 3.0, 3.2) <= 1
+            i = ell(x, y, ex + 1.6, ey + 0.2, 2.4, 2.6) <= 1
+            if o and not i:
+                cv.set(x, y, lk.emblem)
+    for x, y in ((ex + 3, ey), (ex + 4, ey), (ex + 5, ey), (ex + 4, ey - 1), (ex + 4, ey + 1)):
+        cv.set(x, y, lk.emblem)
+    # chain from the neck sides down to a crescent pendant
+    if lk.necklace:
+        g = lk.necklace
+        for i in range(9):
+            cv.set(27 + i // 2, 45 + i, g if i % 2 == 0 else darker(g))
+            cv.set(36 - i // 3, 45 + i, darker(g))
+        for x, y, c in ((31, 54, g), (32, 55, g), (31, 56, g), (30, 55, darker(g)), (33, 54, darker(g))):
+            cv.set(x, y, c)
 
 
 # ---------------------------------------------------------------- hair
@@ -490,108 +312,309 @@ def hair_ramp(b: Bust) -> list[str]:
     return r4(b.look.hair)
 
 
-def hair_v(x: int, y: int, cy: float = 24, rx: float = 15, ry: float = 15.5) -> float:
-    v = 0.22 + 0.78 * light(x, y, CX, cy, rx, ry)
-    strand = hash2(int((x + 0.5 - CX) * 0.9 + y * 0.15), 0, 11)
+def hx(f: Face) -> float:
+    """Centre of the hair mass: the back of the turned head is on the near side."""
+    return f.x0 - 0.4
+
+
+def fore(f: Face) -> float:
+    """Midline of the forehead (hairline centre)."""
+    return fx(f, 0.0, f.brow - 4)
+
+
+def hair_v(f: Face, x: int, y: int, ry: float = 16.0) -> float:
+    v = 0.22 + 0.78 * light(x, y, hx(f) - 1, f.brow - 3, f.skull + 3, ry)
+    strand = hash2(int((x + 0.5 - fore(f)) * 0.9 + y * 0.2), 0, 11)
     return clamp(v + (strand - 0.5) * 0.35)
 
 
-def hairline(x: int, base: float = 18.5) -> float:
-    d = abs(x + 0.5 - CX)
-    return base + max(0.0, d - 6.5) * 1.1
+def hairline(f: Face, x: int, base: float) -> float:
+    d = abs(x + 0.5 - fore(f))
+    return base + max(0.0, d - 5.0) * 1.15
+
+
+def cranium(f: Face, x: int, y: int, grow: float) -> bool:
+    cy = f.brow - 1
+    return ell(x, y, hx(f), cy, f.skull + grow, cy - f.crown + grow) <= 1
+
+
+def hat_ramp(b: Bust) -> list[str]:
+    hat = b.look.hat
+    return [darker(hat[0]), hat[0], hat[1], hat[2]]
 
 
 def hair_back(cv: Canvas, b: Bust) -> None:
+    f = b.face
     st = b.look.hair_style
     hr = hair_ramp(b)
-    if st == "bald":
-        gr = ["graphite", "gunsmoke", "hairgrey", "fog"]
-        for y in range(20, 34):
-            for x in range(16, 26):
-                if ell(x, y, 20.5, 27, 3.6, 7) <= 1:
-                    s = hash2(x, y // 2, 3)
-                    cv.set(x, y, q(gr, clamp(0.75 - (y - 20) / 30 + (s - 0.5) * 0.4), x, y, 0.3))
-                    mx = mirror(x)
-                    cv.set(mx, y, q(gr, clamp(0.4 - (y - 20) / 30 + (s - 0.5) * 0.4), mx, y, 0.3))
     if st == "long":
-        for y in range(12, 58):
-            for x in range(14, 50):
-                d = abs(x + 0.5 - CX)
-                w = 16.5 if y < 40 else 16.5 - (y - 40) * 0.25
-                if ell(x, y, CX, 24, 16.5, 14) <= 1 or (y >= 24 and d <= w and y < 56 - (d > 14) * 2):
-                    v = hair_v(x, y, 30, 18, 26) - 0.2
+        for y in range(10, 58):
+            for x in range(10, 54):
+                d = x + 0.5 - hx(f)
+                w = f.skull + 4.0 - max(0, y - 40) * 0.3
+                if cranium(f, x, y, 3.0) or (y >= f.brow and abs(d) <= w and y < 55 - (abs(d) > w - 2) * 2):
+                    v = hair_v(f, x, y, 26) - 0.25
                     cv.set(x, y, q(hr, v, x, y, 0.4))
     elif st == "bun":
-        for y in range(2, 18):
-            for x in range(20, 44):
-                if ell(x, y, CX, 10, 7.5, 6.5) <= 1:
-                    v = light(x, y, CX, 10, 7.5, 6.5)
-                    s = hash2(int((x - 32) * 0.7 - (y - 10) * 0.7), 0, 5)
+        bx, by = hx(f) - 1.5, f.crown - 0.5
+        for y in range(0, int(f.crown) + 7):
+            for x in range(int(bx) - 9, int(bx) + 10):
+                if ell(x, y, bx, by, 7.0, 5.6) <= 1:
+                    v = light(x, y, bx, by, 7.0, 5.6)
+                    s = hash2(int((x - bx) * 0.7 - (y - by) * 0.7), 0, 5)
                     cv.set(x, y, q(hr, clamp(v + (s - 0.5) * 0.3), x, y, 0.3))
+        # the twist of the bun
+        cv.line(int(bx) - 4, int(by) + 2, int(bx) + 2, int(by) - 3, hr[0])
+    elif st == "perm":
+        cy = f.brow - 3
+        for y in range(2, f.mouth + 1):
+            for x in range(4, 60):
+                ang = math.atan2(y + 0.5 - cy, x + 0.5 - hx(f))
+                rr = 1.0 + 0.06 * math.sin(ang * 11)
+                e = ell(x, y, hx(f), cy, (f.skull + 5.0) * rr, 15.5 * rr)
+                if e <= 1 and y < f.mouth - 1 + (abs(x + 0.5 - hx(f)) > f.skull + 2) * 2:
+                    v = hair_v(f, x, y, 18) - 0.2
+                    cv.set(x, y, q(hr, v, x, y, 0.4))
+        _curls(cv, hr, 0, f.mouth + 1)
+    elif st == "fez":
+        cy = f.brow - 2
+        for y in range(4, f.mouth):
+            for x in range(4, 60):
+                ang = math.atan2(y + 0.5 - cy, x + 0.5 - hx(f))
+                rr = 1.0 + 0.08 * math.sin(ang * 9 + 0.6)
+                if ell(x, y, hx(f) - 0.5, cy, (f.skull + 4.2) * rr, 14.0 * rr) <= 1:
+                    v = hair_v(f, x, y, 18) - 0.2
+                    cv.set(x, y, q(hr, v, x, y, 0.4))
+        _curls(cv, hr, 0, f.mouth)
     elif st == "wild":
-        for y in range(5, 44):
-            for x in range(6, 58):
-                ang = math.atan2(y + 0.5 - 24, x + 0.5 - CX)
+        cx, cy = hx(f), f.brow - 2
+        for y in range(3, f.mouth + 2):
+            for x in range(4, 60):
+                ang = math.atan2(y + 0.5 - cy, x + 0.5 - cx)
                 rr = 17.5 + 3.0 * math.sin(ang * 7 + 1.3) + 1.5 * math.sin(ang * 13)
-                dx, dy = (x + 0.5 - CX) / 1.15, (y + 0.5 - 24)
-                if dx * dx + dy * dy <= rr * rr and y < 40 - (abs(x + 0.5 - CX) < 12) * 6:
-                    v = light(x, y, CX, 22, 21, 19)
+                dx, dy = (x + 0.5 - cx) / 1.15, (y + 0.5 - cy)
+                low = y < f.nose + 1 - (abs(x + 0.5 - cx) < f.skull + 1) * 6
+                if dx * dx + dy * dy <= rr * rr and low:
+                    v = light(x, y, cx, cy - 2, 21, 19)
                     s = hash2(int(ang * 9), int(math.hypot(dx, dy) / 3), 2)
                     cv.set(x, y, q(hr, clamp(v + (s - 0.5) * 0.5), x, y, 0.5))
     elif st == "scarf":
-        hat = b.look.hat
-        sr = [darker(hat[0]), hat[0], hat[1], hat[2]]
-        for y in range(8, 54):
-            for x in range(10, 54):
-                inside = ell(x, y, CX, 25, 16.5, 17.5) <= 1
-                d = abs(x + 0.5 - CX)
-                # drape down to the knot under the chin
-                drape = 30 <= y <= 50 and d <= 15.5 - max(0, y - 40) * 0.9
-                if inside or drape:
-                    v = light(x, y, CX, 26, 18, 20)
+        sr = hat_ramp(b)
+        for y in range(6, 54):
+            for x in range(8, 56):
+                inside_ = ell(x, y, hx(f) + 0.5, f.brow + 1, f.skull + 4.5, 18.0) <= 1
+                d = abs(x + 0.5 - (hx(f) + 1.5))
+                drape = f.eye + 4 <= y <= 51 and d <= f.skull + 3.5 - max(0, y - (f.chin - 2)) * 1.0
+                if inside_ or drape:
+                    v = light(x, y, hx(f), f.brow + 2, 19, 21)
                     cv.set(x, y, q(sr, v, x, y, 0.4))
 
 
+def _curls(cv: Canvas, hr: list[str], y0: int, y1: int) -> None:
+    """Tight perm curls: a lit nub and a dark underside on a staggered grid."""
+    for y in range(y0, y1):
+        for x in range(S):
+            c = cv.get(x, y)
+            if c not in hr:
+                continue
+            gx, gy = x % 3, (y + (x // 3) % 2) % 3
+            if gx == 0 and gy == 0:
+                cv.set(x, y, hr[min(3, hr.index(c) + 1)])
+            elif gx == 1 and gy == 1:
+                cv.set(x, y, hr[max(0, hr.index(c) - 1)])
+
+
+def _temples(cv: Canvas, b: Bust, hr: list[str], top: int, near_bot: int, far_bot: int, width: int = 2) -> None:
+    """Hair down the sides of the face to the ears (sideburns / temples)."""
+    f = b.face
+    for y in range(top, near_bot):
+        xn, _ = edges(f, y)
+        for k in range(width):
+            cv.set(xn + k, y, hr[1] if k == 0 else hr[0])
+    for y in range(top, far_bot):
+        _, xf = edges(f, y)
+        for k in range(max(1, width - 1)):
+            cv.set(xf - k, y, hr[0])
+
+
+def hair_shadow(cv: Canvas, b: Bust) -> None:
+    """Hair sits on the skin: darken its lower edge and the skin just under it."""
+    hr = hair_ramp(b)
+    sk = b.skin
+    src = cv.copy()
+    for y in range(1, S - 1):
+        for x in range(S):
+            c = src.get(x, y)
+            if c in hr and src.get(x, y + 1) in sk:
+                cv.set(x, y, hr[max(0, hr.index(c) - 1)])
+            if c in sk and src.get(x, y - 1) in hr:
+                pf.tone(cv, sk, x, y, -1)
+            elif c in sk and src.get(x - 1, y) in hr and src.get(x, y - 1) not in sk:
+                pf.tone(cv, sk, x, y, -1)
+
+
+def _fez_front(cv: Canvas, b: Bust, hr: list[str]) -> None:
+    f = b.face
+    m = fore(f)
+    # curly fringe tumbling over the forehead and temples
+    base = f.brow - 6
+    for y in range(4, f.eye + 3):
+        for x in range(6, 58):
+            if not cranium(f, x, y, 2.2):
+                continue
+            d = x + 0.5 - m
+            bump = 1.4 * math.sin(x * 1.1 + 0.4)
+            line = base + bump + max(0.0, abs(d) - 4) * (0.95 if d < 0 else 1.3)
+            if y < line or not inside(f, x, y):
+                cv.set(x, y, q(hr, hair_v(f, x, y), x, y, 0.4))
+    _curls(cv, hr, 0, f.eye + 3)
+    # the fez: a short truncated cone perched on the curls, tilted back a little
+    hat = b.look.hat
+    fr = [darker(hat[0]), hat[0], hat[1], hat[2]]
+    cx = hx(f) + 1.0
+    top, bot = 1, f.brow - 9
+    for y in range(top, bot + 1):
+        t = (y - top) / (bot - top)
+        hw = 6.6 + 1.9 * t
+        for x in range(4, 60):
+            u = (x + 0.5 - cx) / hw
+            if abs(u) <= 1:
+                v = clamp(0.55 - u * 0.5 + (0.12 if y == bot - 1 else 0))
+                cv.set(x, y, q(fr, v, x, y, 0.3))
+    # felt crown seen from just below: a lighter rim at the top, dark band at the base
+    for x in range(int(cx - 6), int(cx + 6)):
+        cv.set(x, top, fr[3] if x < cx else fr[2])
+    for x in range(int(cx - 8.5), int(cx + 9)):
+        if cv.get(x, bot) in fr:
+            cv.set(x, bot, fr[0])
+    # tassel: cord from the button over the near edge, a black brush hanging by the temple
+    tc = hat[3]
+    cv.set(int(cx), top, tc)
+    cv.set(int(cx) - 1, top, tc)
+    cv.line(int(cx) - 2, top + 1, int(cx - 6.8), top + 3, tc)
+    tx = int(cx - 8.5)
+    for y in range(top + 3, top + 16):
+        w = 1 if y < top + 10 else 2
+        for k in range(w + 1):
+            cv.set(tx - k, y, "graphite" if k == 0 else "coal")
+    for k in range(3):
+        cv.set(tx - k, top + 16, "soot")
+
+
+def _tea(cv: Canvas, b: Bust) -> None:
+    """A tulip glass of strong red tea on a saucer, held up in the lower left."""
+    sk = b.skin
+    cx, y0 = 13, 44
+    halves = [3.5, 3.5, 3.0, 2.4, 1.8, 1.4, 1.8, 2.4, 3.0, 3.0]
+    tea = ["brickdeep", "brickmid", "brick", "rust"]
+    for r, hw in enumerate(halves):
+        y = y0 + r
+        for x in range(int(cx - hw - 0.5), int(cx + hw + 1.5)):
+            d = (x + 0.5 - (cx + 0.5)) / (hw + 0.5)
+            edge = abs(d) > 0.72
+            if r == 0:
+                c = "frost" if x < cx + 1 else "fog"
+            elif r == 1:
+                c = "frost" if edge else ("rust" if x < cx else "brick")
+            elif edge:
+                c = "frost" if d < 0 else "silver"
+            else:
+                c = q(tea, clamp(0.55 - d * 0.5 - r * 0.04), x, y, 0.2)
+            cv.set(x, y, c)
+    cv.set(int(cx) - 1, y0 + 3, "white")     # glint on the glass
+    cv.set(int(cx) - 1, y0 + 7, "frost")
+    sy = y0 + len(halves)
+    for x in range(cx - 5, cx + 7):
+        cv.set(x, sy, "ivory" if x < cx + 3 else "bone")
+        cv.set(x, sy + 1, "stucco")
+    for x in (cx - 4, cx, cx + 4):
+        cv.set(x, sy, "signalred")
+    # hand from below: fingers under the saucer, thumb over its rim, a red-stone ring
+    for y in range(sy + 2, S):
+        for x in range(cx - 4, cx + 4):
+            d = x - (cx - 4)
+            cv.set(x, y, sk[3] if d < 3 else sk[2] if d < 6 else sk[1])
+    for y in (sy + 3, sy + 5):
+        cv.hline(cx - 3, y, 5, sk[1])
+    cv.set(cx - 5, sy - 1, sk[3])
+    cv.set(cx - 4, sy - 1, sk[2])
+    cv.set(cx + 1, sy + 4, "gold")
+    cv.set(cx + 2, sy + 4, "crimson")
+    cv.set(cx + 3, sy + 4, "golddark")
+    # the sleeve's edge at the bottom of the frame
+    lk = b.look
+    for x in range(cx - 6, cx + 6):
+        cv.set(x, S - 4, darker(lk.top[0]))
+        for y in range(S - 3, S):
+            cv.set(x, y, lk.top[1] if x < cx else lk.top[0])
+
+
+def _earring(cv: Canvas, b: Bust) -> None:
+    f = b.face
+    xn, _ = edges(f, f.nose)
+    x = xn - 1
+    for dx, dy, c in ((0, 1, b.look.earring), (-1, 2, darker(b.look.earring)), (0, 3, b.look.earring)):
+        cv.set(x + dx, f.nose + dy, c)
+
+
 def hair_front(cv: Canvas, b: Bust) -> None:
+    f = b.face
     st = b.look.hair_style
     hr = hair_ramp(b)
+    m = fore(f)
+    sk = b.skin
     if st == "bald":
-        # crown shine and grey fringe over the ears
-        for x, y in ((25, 15), (26, 15), (27, 14), (24, 16), (26, 14)):
-            cv.set(x, y, b.skin[5])
+        # grey tufts above the ears, crown shine
+        gr = r4(b.look.hair)
+        for side, rx, ry in ((-1, 2.4, 4.0), (1, 1.5, 3.2)):
+            ty = f.eye - 4.0
+            xn, xf = edges(f, int(ty))
+            tx = (xn + 1.2) if side < 0 else (xf + 0.3)
+            for y in range(int(ty - ry) - 1, f.eye - 1):
+                for x in range(int(tx - rx) - 1, int(tx + rx) + 2):
+                    if ell(x, y, tx, ty, rx, ry) <= 1:
+                        sv = hash2(x, y // 2, 3)
+                        v = light(x, y, tx - 1, ty - 1, rx + 1, ry + 1) - (0.0 if side < 0 else 0.35)
+                        cv.set(x, y, q(gr, clamp(v + (sv - 0.5) * 0.3), x, y, 0.3))
+        cx = hx(f) - 4
+        for x, y in ((cx, f.crown + 3), (cx + 1, f.crown + 3), (cx + 2, f.crown + 2), (cx - 1, f.crown + 4),
+                     (cx, f.crown + 4)):
+            cv.set(int(x), int(y), sk[5])
         return
     if st == "scarf":
+        sr = hat_ramp(b)
         hat = b.look.hat
-        sr = [darker(hat[0]), hat[0], hat[1], hat[2]]
         # grey hair peeking at the forehead
-        for x in range(24, 40):
-            y = int(19 + abs(x + 0.5 - CX) * 0.15)
-            cv.set(x, y, "hairwhite" if x < 32 else "hairgrey")
-            cv.set(x, y - 1, "hairgrey" if x < 32 else darker("hairgrey"))
-        # scarf front edge (folded hem) framing the face
-        for y in range(10, 48):
-            for x in range(10, 54):
-                if ell(x, y, CX, 25, 16.5, 17.5) <= 1 or (30 <= y <= 50 and abs(x + 0.5 - CX) <= 15.5 - max(0, y - 40) * 0.9):
-                    on_face = face_mask(b, x, y) and y > 17
-                    if not on_face and (y < 18 or abs(x + 0.5 - CX) > 9.5 or y > 43):
-                        v = light(x, y, CX, 26, 18, 20)
-                        cv.set(x, y, q(sr, v, x, y, 0.4))
-        # hem line
-        for y in range(10, 46):
-            for x in range(12, 52):
-                c = cv.get(x, y)
-                if c in sr and any(cv.get(x + dx, y + dy) in b.skin for dx, dy in ((1, 0), (-1, 0), (0, 1))):
-                    cv.set(x, y, sr[3] if x < 32 else sr[2])
-        # knot
-        for y in range(43, 51):
-            for x in range(26, 39):
-                if ell(x, y, CX, 46.5, 5.5, 3.6) <= 1:
-                    cv.set(x, y, q(sr, light(x, y, CX, 46, 5.5, 4), x, y, 0.2))
-        for x, y in ((28, 51), (27, 52), (29, 52), (36, 51), (37, 52), (35, 52)):
-            cv.set(x, y, sr[2] if x < 32 else sr[1])
-        # flower print
-        for y in range(8, 53):
+        for x in range(int(m) - 7, int(m) + 6):
+            y = int(f.brow - 6 + abs(x + 0.5 - m) * 0.2)
+            if inside(f, x, y):
+                cv.set(x, y, "hairwhite" if x < m else "hairgrey")
+                cv.set(x, y - 1, "hairgrey" if x < m else darker("hairgrey"))
+        # the scarf's front edge frames the face in a smooth oval
+        ox, oy = fx(f, -0.8, f.eye + 3), (f.brow - 6 + f.chin + 1) / 2
+        orx, ory = f.cheek - 0.7, (f.chin + 1 - (f.brow - 6)) / 2
+        for y in range(4, f.chin + 2):
+            for x in range(4, 60):
+                if inside(f, x, y) and ell(x, y, ox, oy, orx, ory) > 1:
+                    v = light(x, y, hx(f), f.brow + 2, 19, 21)
+                    cv.set(x, y, q(sr, v, x, y, 0.4))
+        # hem line where cloth meets skin
+        for y in range(6, 50):
             for x in range(8, 56):
+                c = cv.get(x, y)
+                if c in sr and any(cv.get(x + dx, y + dy) in sk for dx, dy in ((1, 0), (-1, 0), (0, 1))):
+                    cv.set(x, y, sr[3] if x < m else sr[2])
+        # knot under the chin
+        kx = mid(f, f.chin) - 1
+        for y in range(f.chin, f.chin + 8):
+            for x in range(kx - 7, kx + 8):
+                if ell(x, y, kx + 0.5, f.chin + 3.5, 5.0, 3.2) <= 1:
+                    cv.set(x, y, q(sr, light(x, y, kx, f.chin + 3, 5.5, 4), x, y, 0.2))
+        for dx, dy in ((-4, 7), (-5, 8), (-3, 8), (4, 7), (5, 8), (3, 8)):
+            cv.set(kx + dx, f.chin + dy, sr[2] if dx < 0 else sr[1])
+        # flower print
+        for y in range(6, 54):
+            for x in range(6, 58):
                 c = cv.get(x, y)
                 if c in sr and hash2(x // 4, y // 4, 9) < 0.45 and x % 4 == (y // 4) % 2 * 2 + 1 and y % 4 == 1:
                     cv.set(x, y, hat[3])
@@ -600,144 +623,148 @@ def hair_front(cv: Canvas, b: Bust) -> None:
                             cv.set(x + dx, y + dy, "bone" if c != sr[0] else "linen")
         return
     if st == "peaked":
+        cr = hat_ramp(b)
         hat = b.look.hat
-        cr = [darker(hat[0]), hat[0], hat[1], hat[2]]
-        # short sideburns
-        for y in range(21, 27):
-            for x in (20, 21):
-                if y < 26 or x == 21:
-                    cv.set(x, y, hr[2] if x == 21 and y < 24 else hr[1])
-                    cv.set(mirror(x), y, hr[1] if y < 24 else hr[0])
-        # crown (wider than the head, flat top)
-        for y in range(5, 20):
-            for x in range(13, 51):
-                d = abs(x + 0.5 - CX)
-                if ell(x, y, CX, 12, 18.5, 7.5) <= 1 or (12 <= y <= 19 and d <= 14.5 - (y - 12) * 0.2):
-                    v = light(x, y, CX - 3, 10, 22, 10)
+        _temples(cv, b, hr, f.brow - 4, f.eye + 1, f.eye - 1)
+        # crown: wider than the head, flat top, sits forward on the turned head
+        ccx = hx(f) + 1.0
+        for y in range(3, f.brow - 4):
+            for x in range(8, 56):
+                d = abs(x + 0.5 - ccx)
+                if ell(x, y, ccx, 10, f.skull + 7.5, 7.0) <= 1 or (10 <= y and d <= f.skull + 3.5 - (y - 10) * 0.2):
+                    v = light(x, y, ccx - 4, 8, 22, 10)
                     cv.set(x, y, q(cr, v, x, y, 0.3))
-        # band
         band = [darker(hat[3], 2), darker(hat[3]), hat[3], lighter(hat[3])]
-        for y in (16, 17, 18):
-            for x in range(18, 46):
+        by = f.brow - 7
+        for y in (by, by + 1, by + 2):
+            for x in range(8, 56):
                 if cv.get(x, y) in cr:
-                    cv.set(x, y, q(band, 0.8 - (x - 18) / 36 - (y - 16) * 0.1, x, y, 0.2))
-        # badge
-        for x, y, c in ((31, 13, "gold"), (32, 13, "golddark"), (31, 14, "golddark"), (32, 14, "brassdark"),
-                        (30, 14, "gold"), (33, 14, "brassdark"), (31, 15, "brassdark"), (32, 15, "brassdark")):
+                    cv.set(x, y, q(band, 0.85 - (x - 18) / 36 - (y - by) * 0.1, x, y, 0.2))
+        bx = int(m) + 1
+        for x, y, c in ((bx, by - 3, "gold"), (bx + 1, by - 3, "golddark"), (bx - 1, by - 2, "gold"),
+                        (bx, by - 2, "golddark"), (bx + 1, by - 2, "brassdark"), (bx, by - 1, "brassdark")):
             cv.set(x, y, c)
-        # visor
-        for x in range(20, 44):
-            if face_mask(b, x, 21):
-                cv.set(x, 21, b.skin[1] if x > 28 else b.skin[2])
-        for y in range(19, 22):
-            for x in range(16, 48):
-                if ell(x, y, CX, 18.0, 14.5, 3.2) <= 1 and y >= 19:
-                    cv.set(x, y, "soot" if y > 19 else "coal")
-        cv.hline(21, 20, 9, "graphite")
-        cv.hline(23, 20, 4, "gunmetal")
+        # visor juts forward: shifted towards the far side, shadow on the brow
+        vx = m + 1.5
+        for y in range(by + 2, by + 6):
+            for x in range(8, 56):
+                if ell(x, y, vx, by + 2.5, f.skull + 2.5, 2.6) <= 1 and y >= by + 3:
+                    cv.set(x, y, "soot" if y > by + 3 else "coal")
+        cv.hline(int(vx) - 10, by + 3, 9, "graphite")
+        cv.hline(int(vx) - 8, by + 3, 4, "gunmetal")
+        for x in range(8, 56):
+            for y in (by + 5, by + 6):
+                if cv.get(x, y) in sk:
+                    pf.tone(cv, sk, x, y, -2 if y == by + 5 else -1)
         return
     if st in ("hardhat", "cap"):
+        cr = hat_ramp(b)
         hat = b.look.hat
-        cr = [darker(hat[0]), hat[0], hat[1], hat[2]]
-        # hair at the temples / over the ears under the brim
-        for y in range(19, 30):
-            for x in (18, 19, 20, 21):
-                if ell(x, y, CX, 26, 14.5, 14) <= 1:
-                    cv.set(x, y, q(hr, 0.7 - (y - 19) / 22, x, y, 0.3))
-                    cv.set(mirror(x), y, q(hr, 0.35 - (y - 19) / 30, mirror(x), y, 0.3))
+        _temples(cv, b, hr, f.brow - 5, f.eye + 1, f.eye)
         if st == "hardhat":
-            for y in range(2, 21):
-                for x in range(10, 54):
-                    if ell(x, y, CX, 19, 16.5, 16) <= 1 and y < 19:
-                        v = light(x, y, CX - 2, 14, 18, 14)
+            dx = hx(f) + 0.8
+            for y in range(1, f.brow - 3):
+                for x in range(6, 58):
+                    if ell(x, y, dx, f.brow - 5, f.skull + 5.0, 16) <= 1 and y < f.brow - 5:
+                        v = light(x, y, dx - 2, 12, 18, 14)
                         cv.set(x, y, q(cr, clamp(v + 0.1), x, y, 0.3))
-            # moulded centre ridge
-            for y in range(4, 19):
-                cv.set(31, y, cr[3]); cv.set(32, y, cr[3] if y < 8 else cr[2]); cv.set(33, y, cr[1])
-            # brim, wide, seen slightly from above
-            for y in range(16, 23):
-                for x in range(8, 56):
-                    if ell(x, y, CX, 19.0, 22.5, 3.6) <= 1:
-                        top = y < 19
+            rx = int(m)
+            for y in range(4, f.brow - 6):
+                cv.set(rx, y, cr[3])
+                cv.set(rx + 1, y, cr[3] if y < 8 else cr[2])
+                cv.set(rx + 2, y, cr[1])
+            # brim, wide, seen slightly from above, juts forward
+            bcx, bcy = m - 0.5, f.brow - 5.0
+            for y in range(int(bcy) - 3, int(bcy) + 4):
+                for x in range(4, 60):
+                    if ell(x, y, bcx, bcy, f.skull + 10.5, 3.5) <= 1:
+                        top = y < bcy
                         cv.set(x, y, q(cr, (0.85 if top else 0.3) - (x - 8) / 140, x, y, 0.2))
-            cv.hline(11, 22, 42, cr[0])
-            # safety sticker + rivets
-            cv.rect(38, 10, 4, 3, hat[3]); cv.hline(38, 10, 4, lighter(hat[3]))
-            for (x, y) in ((22, 15), (42, 15)):
-                cv.set(x, y, cr[0])
-            # shade from the brim on the forehead
-            for x in range(18, 46):
-                for y in (23, 24):
-                    c = cv.get(x, y)
-                    if c in b.skin and c != b.skin[0]:
-                        cv.set(x, y, b.skin[max(0, b.skin.index(c) - 2 + (y - 23))])
+            cv.hline(int(bcx - f.skull - 8), int(bcy) + 3, int(2 * f.skull + 16), cr[0])
+            cv.rect(rx + 6, 9, 4, 3, hat[3])
+            cv.hline(rx + 6, 9, 4, lighter(hat[3]))
+            for x in range(8, 56):
+                for y in (int(bcy) + 4, int(bcy) + 5):
+                    if cv.get(x, y) in sk:
+                        pf.tone(cv, sk, x, y, -2 if y == int(bcy) + 4 else -1)
             return
         # flat cap (kepka): broad soft crown pulled forward, short stiff peak
-        for y in range(5, 22):
-            for x in range(10, 54):
-                if ell(x, y, CX + 1, 16.0, 16.0, 7.8) <= 1 and y < 21:
-                    v = light(x, y, CX - 4, 11, 20, 10)
+        ccx = hx(f) + 1.5
+        for y in range(3, f.brow - 2):
+            for x in range(6, 58):
+                if ell(x, y, ccx, f.brow - 8.5, f.skull + 5.0, 7.8) <= 1 and y < f.brow - 3:
+                    v = light(x, y, ccx - 5, 10, 20, 10)
                     s = hash2(x // 2, y, 31)
                     cv.set(x, y, q(cr, clamp(v + (s - 0.5) * 0.18), x, y, 0.3))
-        cv.line(20, 13, 30, 8, cr[3])          # crown seam catching the light
-        cv.set(33, 7, cr[0]); cv.set(32, 7, cr[1])  # button
-        for y in range(18, 23):
-            for x in range(14, 50):
-                if ell(x, y, CX, 20.5, 14.0, 2.4) <= 1:
-                    cv.set(x, y, cr[0] if y > 20 else cr[1])
-        for x in range(18, 46):
-            c = cv.get(x, 23)
-            if c in b.skin:
-                cv.set(x, 23, b.skin[max(0, b.skin.index(c) - 2)])
+        cv.line(int(ccx) - 11, f.brow - 11, int(ccx) - 1, f.brow - 16, cr[3])
+        cv.set(int(ccx) + 1, f.brow - 17, cr[0])
+        cv.set(int(ccx), f.brow - 17, cr[1])
+        pcx, pcy = m + 2.0, f.brow - 3.5
+        for y in range(int(pcy) - 2, int(pcy) + 3):
+            for x in range(6, 58):
+                if ell(x, y, pcx, pcy, f.skull + 1.5, 2.3) <= 1:
+                    cv.set(x, y, cr[0] if y > pcy else cr[1])
+        for x in range(8, 56):
+            y = int(pcy) + 2
+            if cv.get(x, y) in sk:
+                pf.tone(cv, sk, x, y, -2)
         return
     if st == "wild":
         # high forehead: thin wisps across the top, bushy at the temples
-        for y in range(10, 24):
-            for x in range(14, 50):
-                d = abs(x + 0.5 - CX)
-                if face_mask(b, x, y) and y < hairline(x, 13) and (d > 5 or hash2(x, y, 4) < 0.35):
-                    cv.set(x, y, q(hr, hair_v(x, y), x, y, 0.5))
+        for y in range(4, f.brow - 3):
+            for x in range(8, 56):
+                d = abs(x + 0.5 - m)
+                if inside(f, x, y) and y < hairline(f, x, f.brow - 10) and (d > 5 or hash2(x, y, 4) < 0.35):
+                    cv.set(x, y, q(hr, hair_v(f, x, y), x, y, 0.5))
+        return
+    if st == "fez":
+        _fez_front(cv, b, hr)
+        return
+    if st == "perm":
+        base = f.brow - 5
+        for y in range(2, f.eye + 2):
+            for x in range(6, 58):
+                if not cranium(f, x, y, 2.5):
+                    continue
+                bump = 1.2 * math.sin(x * 1.25)
+                d = x + 0.5 - m
+                line = base + bump + max(0.0, abs(d) - 5) * (1.0 if d < 0 else 1.25)
+                if y < line or not inside(f, x, y):
+                    cv.set(x, y, q(hr, hair_v(f, x, y), x, y, 0.4))
+        _curls(cv, hr, 0, f.eye + 2)
         return
     # cap of hair over the cranium (short / long / bun)
-    base = {"short": 18.0, "long": 18.5, "bun": 19.0}.get(st, 18.5)
-    for y in range(6, 40):
-        for x in range(12, 52):
-            in_cap = ell(x, y, CX, 24, 14.2, 15) <= 1 and y < hairline(x, base)
+    base = {"short": f.brow - 6.5, "long": f.brow - 5.5, "bun": f.brow - 5.5}.get(st, f.brow - 6)
+    for y in range(2, f.chin + 1):
+        for x in range(6, 58):
+            d = x + 0.5 - m
             if st == "short":
                 fringe = 1 if hash2(x, 0, 8) < 0.45 else 0
-                in_cap = ell(x, y, CX, 24.5, 13.8, 14.6) <= 1 and y < hairline(x, base) + fringe
-            if st == "long":
-                # side parting: fringe sweeps from the left over the right temple
-                sweep = base + (x - 22) * 0.18 if x > 22 else base
-                in_cap = ell(x, y, CX, 24, 14.5, 15) <= 1 and y < max(sweep, hairline(x, base))
-                in_cap = in_cap or (abs(x + 0.5 - CX) > 11.5 and 22 <= y <= 39 and ell(x, y, CX, 28, 15.5, 20) <= 1)
-            if st == "bun":
-                in_cap = ell(x, y, CX, 24, 14, 14.6) <= 1 and y < hairline(x, base)
-                in_cap = in_cap or (abs(x + 0.5 - CX) > 11.8 and 20 <= y <= 31 and ell(x, y, CX, 26, 14.2, 17) <= 1)
-            if in_cap:
-                v = hair_v(x, y)
-                cv.set(x, y, q(hr, v, x, y, 0.4))
+                on = cranium(f, x, y, 1.3) and y < hairline(f, x, base) + fringe
+            elif st == "long":
+                # side parting on the near side: the fringe sweeps across to the far temple
+                sweep = base + 0.6 + max(0.0, d + 3) * 0.32 if d > -3 else base
+                on = cranium(f, x, y, 2.6) and y < max(sweep, hairline(f, x, base))
+                xn, xf = edges(f, y)
+                if f.brow - 2 <= y <= f.chin - 1 and xn - 3 <= x <= xf + 2:
+                    on = on or x - xn < (2 if y < f.mouth else 1) or xf - x < 1
+            else:  # bun: pulled back tight, covers the tops of the ears
+                on = cranium(f, x, y, 1.0) and y < hairline(f, x, base)
+            if on:
+                cv.set(x, y, q(hr, hair_v(f, x, y), x, y, 0.4))
+    if st == "short":
+        _temples(cv, b, hr, f.brow - 3, f.eye + 2, f.eye, 1)
     if st == "bun":
-        for y in range(10, 19):
-            cv.set(31, y, hr[0])
+        _temples(cv, b, hr, f.brow - 3, f.eye, f.eye - 1, 2)
+        # combed-back grooves
+        for k in range(3):
+            x0 = int(m) - 6 + k * 4
+            cv.line(x0, int(base) - 1, x0 - 2, int(f.crown) + 2, hr[0 if k else 1])
     if st == "long":
-        cv.line(22, 15, 27, 19, hr[3])
-        cv.line(36, 13, 41, 19, hr[0])
+        cv.line(int(m) - 4, int(f.crown) + 3, int(m) - 3, int(base), hr[0])
+        cv.line(int(m) - 1, int(base) + 1, int(m) + 7, int(base) + 4, hr[3])
 
 
-def draw_glasses(cv: Canvas, b: Bust) -> None:
-    fr, fr2 = "gunmetal", "graphite"
-    for cx in (26.5, 37.5):
-        for y in range(25, 34):
-            for x in range(21, 43):
-                e = ell(x, y, cx + 0.5, 29.5, 4.4, 3.6)
-                if 0.62 <= e <= 1.0:
-                    cv.set(x, y, fr if cx < 32 else fr2)
-    cv.hline(30, 28, 4, fr)
-    cv.set(23, 27, "frost")
-    cv.set(34, 27, "frost")
-    cv.hline(18, 28, 4, fr2)
-    cv.hline(42, 28, 4, fr2)
 
 
 # ---------------------------------------------------------------- backdrops
@@ -984,6 +1011,33 @@ def _story_backdrop(cv: Canvas, kind: str) -> None:
         cv.rect(42, 36, 12, 2, cr[1]); cv.hline(42, 36, 12, cr[2])
         cv.rect(44, 44, 8, 2, cr[1])
         cv.ellipse(48, 37, 3.5, 3.5, None)
+    elif kind == "clinic":
+        # mint waiting-room wall, white tiled dado, a pinned postcard of a domed skyline
+        for y in range(S):
+            for x in range(S):
+                v = 0.85 - math.hypot(x - 22, y - 16) / 70
+                cv.set(x, y, q(["oxidized", "sage", "mint", "seafoam"], clamp(v), x, y, 0.2))
+        for y in range(42, S):
+            for x in range(S):
+                c = "bone" if (x + 2) % 8 and (y - 42) % 6 else "putty"
+                cv.set(x, y, c if x < 40 else ("stucco" if c == "bone" else "ashtray"))
+        cv.hline(0, 41, S, "oxidized"); cv.hline(0, 42, S, "fog")
+        px0, py0, pw, ph = 47, 9, 14, 18
+        cv.rect(px0 - 1, py0 - 1, pw + 2, ph + 2, "oxidized")
+        cv.rect(px0, py0, pw, ph, "ivory")
+        for y in range(py0 + 1, py0 + 12):
+            for x in range(px0 + 1, px0 + pw - 1):
+                cv.set(x, y, q(["sunset", "afterglow", "dawn"], clamp((y - py0) / 11), x, y, 0.6))
+        sil = "dusk"
+        cv.ellipse(px0 + 6.5, py0 + 10.5, 3.2, 2.6, sil)
+        cv.rect(px0 + 2, py0 + 10, 10, 2, sil)
+        for mx in (px0 + 2, px0 + 11):
+            cv.vline(mx, py0 + 3, 8, sil); cv.set(mx, py0 + 2, sil)
+        cv.set(px0 + 6, py0 + 7, sil)
+        for y in range(py0 + 12, py0 + ph - 1):
+            for x in range(px0 + 1, px0 + pw - 1):
+                cv.set(x, y, "lagoon" if (x + y) % 5 else "waterlight")
+        cv.set(px0 + pw // 2, py0 - 2, "signalred")
     elif kind == "customs":
         # open field sky behind a red-and-white boom barrier
         for y in range(S):
@@ -1013,58 +1067,127 @@ def frame(cv: Canvas) -> None:
 
 # ---------------------------------------------------------------- busts
 BUSTS: dict[str, Bust] = {
-    "nina": Bust(LOOKS["npc_nina"], eye="slateblue", jaw=10.5, age=2, backdrop="courtyard",
-                 bg=("lichen", "seafoam", "mint")),
-    "ivan": Bust(LOOKS["npc_ivan"], eye="beard", jaw=12.0, age=1, backdrop="tiles",
-                 bg=("slateblue", "periwinkle", "horizon")),
-    "olga": Bust(LOOKS["npc_olga"], eye="seagreen", jaw=10.4, age=1, backdrop="bar",
-                 bg=("trunkshadow", "sepia", "umber")),
-    "pavel": Bust(LOOKS["npc_pavel"], eye="slate", jaw=11.6, age=1, backdrop="station",
-                  bg=("gunsmoke", "stone", "coolgrey")),
-    "lena": Bust(LOOKS["npc_lena"], eye="jade", jaw=10.2, age=0, backdrop="wallpaper",
-                 bg=("tan", "biscuit", "linen")),
-    "sergei": Bust(LOOKS["npc_sergei"], skin=SKIN_TAN, eye="hair", jaw=12.0, age=0, stubble=True,
-                   backdrop="garage", bg=("graphite", "lead", "iron")),
-    "hopstein": Bust(LOOKS["npc_hopstein"], eye="slate", jaw=11.0, age=2, backdrop="sea",
-                     bg=("dusk", "twilight", "sunset")),
-    # story cast
-    "barbu": Bust(LOOKS["npc_barbu"], eye="emerald", jaw=10.2, age=1, backdrop="casino",
-                  bg=("oxblood", "burgundy", "maroon")),
-    "gruzin": Bust(LOOKS["npc_gruzin"], eye="sepia", jaw=11.4, age=2, backdrop="office",
-                   bg=("umber", "sepia", "toast")),
-    "boris": Bust(LOOKS["npc_boris"], eye="umber", jaw=11.2, age=1, backdrop="counter",
-                  bg=("slategreen", "oxidized", "sage")),
-    "tamara": Bust(LOOKS["npc_tamara"], eye="slateblue", jaw=11.0, age=1, backdrop="factory",
-                   bg=("graphite", "steeldark", "lead")),
-    "mitya": Bust(LOOKS["npc_mitya"], skin=SKIN_TAN, eye="skymid", jaw=11.2, age=0, backdrop="lifeguard",
-                  bg=("skymid", "sky", "cloud")),
-    "dusya": Bust(LOOKS["npc_dusya"], eye="denimmid", jaw=12.2, age=1, backdrop="bakery",
-                  bg=("bark", "barkmid", "woodmid")),
-    "gleb": Bust(LOOKS["npc_gleb"], eye="slate", jaw=11.4, age=2, backdrop="cemetery",
-                 bg=("coolgrey", "fog", "mist")),
-    "valera": Bust(LOOKS["npc_valera"], eye="hair", jaw=12.0, age=1, stubble=True, backdrop="customs",
-                   bg=("horizon", "skymid", "sky")),
+    # babushka: soft round face, hooded smiling eyes, button nose
+    "nina": Bust(LOOKS["npc_nina"], Face(cheek=10.8, jaw=9.8, jaw_y=38.5, chin_w=3.8, chin=42, eye_kind="hooded",
+                                         nose_kind="button", mouth_w=2.8, teeth=False),
+                 eye="slateblue", age=2, backdrop="courtyard", bg=("lichen", "seafoam", "mint")),
+    # shopkeeper: broad, bulbous nose, bushy brows under a bald dome
+    "ivan": Bust(LOOKS["npc_ivan"], Face(skull=11.4, cheek=11.2, jaw=10.4, chin_w=4.2, chin=43, brow_th=2,
+                                         nose_kind="bulb", mouth_w=3.4),
+                 eye="beard", age=1, backdrop="tiles", bg=("slateblue", "periwinkle", "horizon")),
+    # bartender: high cheekbones, narrow jaw, knowing look
+    "olga": Bust(LOOKS["npc_olga"], Face(cheek=10.4, jaw=8.4, chin_w=2.8, eye_kind="lashes", cheekbones=True,
+                                         lips="natural", mouth_w=3.0),
+                 eye="seagreen", age=1, backdrop="bar", bg=("trunkshadow", "sepia", "umber")),
+    # conductor: long face, hooked nose, trim moustache
+    "pavel": Bust(LOOKS["npc_pavel"], Face(skull=10.8, cheek=10.4, jaw=9.0, chin_w=3.4, chin=44, jaw_y=39,
+                                           nose_kind="hook", mouth_w=3.2),
+                  eye="slate", age=1, tache="trim", backdrop="station", bg=("gunsmoke", "stone", "coolgrey")),
+    # neighbour: young oval face, freckles
+    "lena": Bust(LOOKS["npc_lena"], Face(cheek=10.2, jaw=8.2, chin_w=2.6, chin=42, eye_kind="lashes",
+                                         nose_kind="button", lips="natural", mouth_w=2.9, freckles=True),
+                 eye="jade", age=0, backdrop="wallpaper", bg=("tan", "biscuit", "linen")),
+    # mechanic: square jaw, broad nose, deep-set eyes, stubble
+    "sergei": Bust(LOOKS["npc_sergei"], Face(skull=11.2, cheek=10.8, jaw=10.2, jaw_y=39, chin_w=4.4, chin=44,
+                                             brow_th=2, eye_kind="deep", nose_kind="broad", mouth_w=3.3),
+                   skin=SKIN_TAN, eye="hair", age=0, stubble=True, backdrop="garage",
+                   bg=("graphite", "lead", "iron")),
+    # eccentric: long thin face, big hooked nose, bushy white brows
+    "hopstein": Bust(LOOKS["npc_hopstein"], Face(skull=10.6, cheek=10.0, jaw=8.4, chin_w=3.0, chin=44, jaw_y=39,
+                                                 brow_th=2, brow_up=2, nose_kind="hook", mouth_w=3.0,
+                                                 cheekbones=True),
+                     eye="slate", age=2, backdrop="sea", bg=("dusk", "twilight", "sunset")),
+    # ---- story cast
+    # casino owner: sculpted cheekbones, arched brows, red lips, beauty mark
+    "barbu": Bust(LOOKS["npc_barbu"], Face(cheek=10.3, jaw=8.2, chin_w=2.6, chin=43, eye_kind="lashes",
+                                           brow_up=1, cheekbones=True, lips="rouge", mouth_w=3.0, teeth=False,
+                                           mole=(3.6, 35)),
+                  eye="emerald", age=1, backdrop="casino", bg=("oxblood", "burgundy", "maroon")),
+    # notary: heavy jowls, hooded eyes, round nose
+    "gruzin": Bust(LOOKS["npc_gruzin"], Face(skull=11.2, cheek=11.2, jaw=10.8, jaw_y=40, chin_w=4.8, chin=44,
+                                             eye_kind="hooded", nose_kind="bulb", mouth_w=3.0, teeth=False),
+                   eye="sepia", age=2, backdrop="office", bg=("umber", "sepia", "toast")),
+    # clerk: narrow face, narrow eyes, long straight nose, pencil moustache
+    "boris": Bust(LOOKS["npc_boris"], Face(skull=10.4, cheek=9.8, jaw=8.6, chin_w=3.0, chin=44, jaw_y=39,
+                                           eye_kind="narrow", mouth_w=3.0),
+                  eye="umber", age=1, tache="trim", backdrop="counter", bg=("slategreen", "oxidized", "sage")),
+    # foreman: strong jaw, heavy brows, no-nonsense
+    "tamara": Bust(LOOKS["npc_tamara"], Face(cheek=10.8, jaw=9.8, jaw_y=39, chin_w=3.8, brow_th=2,
+                                             lips="natural", mouth_w=3.3),
+                   eye="slateblue", age=1, backdrop="factory", bg=("graphite", "steeldark", "lead")),
+    # lifeguard: chiselled jaw, cleft chin, big grin
+    "mitya": Bust(LOOKS["npc_mitya"], Face(cheek=10.6, jaw=10.0, jaw_y=39, chin_w=4.0, chin=44, dimple=True,
+                                           mouth_w=3.4),
+                  skin=SKIN_TAN, eye="skymid", age=0, backdrop="lifeguard", bg=("skymid", "sky", "cloud")),
+    # baker: full round cheeks, button nose
+    "dusya": Bust(LOOKS["npc_dusya"], Face(cheek=11.3, jaw=10.4, jaw_y=38, chin_w=4.2, chin=42,
+                                           nose_kind="button", lips="natural", mouth_w=3.4),
+                  eye="denimmid", age=1, backdrop="bakery", bg=("bark", "barkmid", "woodmid")),
+    # caretaker: deep-set eyes, big nose, grey beard
+    "gleb": Bust(LOOKS["npc_gleb"], Face(cheek=10.8, jaw=9.8, chin=43, brow_th=2, eye_kind="deep",
+                                         nose_kind="bulb", mouth_w=3.0),
+                 eye="slate", age=2, backdrop="cemetery", bg=("coolgrey", "fog", "mist")),
+    # customs guard: heavy square face, narrow eyes, walrus moustache, stubble
+    "valera": Bust(LOOKS["npc_valera"], Face(skull=11.4, cheek=11.0, jaw=10.6, jaw_y=39, chin_w=4.6, chin=44,
+                                             brow_th=2, eye_kind="narrow", nose_kind="broad", mouth_w=3.4),
+                   eye="hair", age=1, stubble=True, backdrop="customs", bg=("horizon", "skymid", "sky")),
+    # clinic receptionist: long young face, easy grin, thin moustache, fez and a glass of tea
+    "peter": Bust(LOOKS["npc_peter"], Face(skull=10.8, cheek=10.3, jaw=9.2, jaw_y=39, chin_w=3.4, chin=44,
+                                           mouth_w=3.7, eye_gap=5.1),
+                  eye="periwinkle", age=0, tache="thin", holds="tea", backdrop="clinic",
+                  bg=("oxidized", "sage", "mint")),
 }
 
 
+def _lash(b: Bust) -> str:
+    if b.face.eye_kind == "lashes":
+        return "raven"
+    return "bark" if b.skin is SKIN_FAIR else "soot"
+
+
+def _brow_ramp(b: Bust) -> tuple[str, str, str]:
+    lk = b.look
+    if lk.hair_style == "bald" or lk.hair[1] in ("hairwhite", "hairgrey"):
+        return ("ash", "hairgrey", "fog") if lk.hair_style != "wild" else ("hairgrey", "hairwhite", "white")
+    return (darker(lk.hair[0]), lk.hair[0], lk.hair[1])
+
+
+def _facial_hair_ramp(b: Bust) -> list[str]:
+    if b.look.hair_style == "bald":
+        return ["hairdark", "hair", "beard", "hairgrey"]
+    return r4(b.look.hair)
+
+
 def portrait(b: Bust, expr: str) -> Canvas:
+    f, sk = b.face, b.skin
     fg = Canvas(S, S)
     hair_back(fg, b)
+    pf.draw_neck(fg, f, sk, older=b.age >= 2)
     draw_body(fg, b)
-    draw_ears(fg, b)
-    draw_face(fg, b)
-    draw_eyes(fg, b, expr)
-    draw_brows(fg, b, expr)
-    draw_mouth(fg, b, expr)
+    pf.draw_far_ear(fg, f, sk)
+    pf.draw_skin(fg, f, sk)
+    pf.draw_near_ear(fg, f, sk)
+    pf.draw_sockets(fg, f, sk, deep=f.eye_kind == "deep")
+    pf.draw_nose(fg, f, sk)
+    pf.draw_details(fg, f, sk, b.age, b.look.blush, expr)
+    if b.stubble:
+        pf.draw_stubble(fg, f, sk)
+    pf.draw_mouth(fg, f, sk, expr)
+    pf.draw_eyes(fg, f, sk, expr, b.eye, _lash(b))
+    pf.draw_brows(fg, f, sk, expr, _brow_ramp(b))
     if b.look.beard:
-        draw_beard(fg, b)
-        if expr == "happy":
-            fg.hline(30, 38, 4, "bone")
+        pf.draw_beard(fg, f, _facial_hair_ramp(b), expr)
     if b.look.moustache or b.look.beard:
-        draw_moustache(fg, b)
+        pf.draw_moustache(fg, f, _facial_hair_ramp(b), b.tache)
     hair_front(fg, b)
+    if b.look.hair_style in ("short", "long", "bun", "perm", "wild", "fez"):
+        hair_shadow(fg, b)
+    if b.look.earring:
+        _earring(fg, b)
     if b.look.glasses:
-        draw_glasses(fg, b)
+        pf.draw_glasses(fg, f)
+    if b.holds == "tea":
+        _tea(fg, b)
     fg.outline(darken=2)
     cv = backdrop(b)
     cv.blit(fg, 0, 0)

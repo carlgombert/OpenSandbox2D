@@ -638,6 +638,53 @@
   ]
  },
  {
+  "id": "receptionist_peter",
+  "name": {
+   "en": "Peter"
+  },
+  "map": "interior_clinic",
+  "x": 8,
+  "y": 3,
+  "dialogue": "receptionist_peter",
+  "color": "crimson",
+  "sprite": "npc_peter",
+  "portrait": "peter",
+  "panic": "flee",
+  "tier": "key",
+  "places": {
+   "desk": {
+    "map": "interior_clinic",
+    "x": 8,
+    "y": 3
+   },
+   "waiting": {
+    "map": "interior_clinic",
+    "x": 5,
+    "y": 8
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 8,
+    "place": "waiting",
+    "do": "sleep"
+   },
+   {
+    "from": 8,
+    "to": 19,
+    "place": "desk",
+    "do": "work"
+   },
+   {
+    "from": 19,
+    "to": 24,
+    "place": "waiting",
+    "do": "idle"
+   }
+  ]
+ },
+ {
   "id": "bg_casino_dealer",
   "name": {
    "en": "Dealer"

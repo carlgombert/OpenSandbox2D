@@ -2,6 +2,8 @@ namespace FreeTown.Travel;
 
 public sealed class StationDef
 {
+    public const float DefaultRailY = 5.75f;
+
     public string Id { get; }
     public string NameRu { get; }
     public string NameEn { get; }
@@ -10,6 +12,18 @@ public sealed class StationDef
     public int TileY { get; }
     public int SpawnX { get; }
     public int SpawnY { get; }
+    /// <summary>Outdoor map used for the train departure/arrival cutscene (defaults to <see cref="MapId"/>).</summary>
+    public string CutsceneMapId { get; }
+    /// <summary>Horizontal platform center tile for camera &amp; train stop alignment.</summary>
+    public float PlatformX { get; }
+    /// <summary>Track vertical anchor tile where train bogies sit on the rails.</summary>
+    public float RailY { get; }
+    /// <summary>Map where the player disembarks after arriving (defaults to <see cref="MapId"/>).</summary>
+    public string ArriveMapId { get; }
+    public int ArriveX { get; }
+    public int ArriveY { get; }
+    /// <summary>Order along the west-to-east rail line (determines train travel direction).</summary>
+    public int LineOrder { get; }
 
     public StationDef(
         string id,
@@ -19,7 +33,14 @@ public sealed class StationDef
         int tileX,
         int tileY,
         int spawnX,
-        int spawnY)
+        int spawnY,
+        string? cutsceneMapId = null,
+        float? platformX = null,
+        float? railY = null,
+        string? arriveMapId = null,
+        int? arriveX = null,
+        int? arriveY = null,
+        int lineOrder = 0)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Station id required.", nameof(id));
@@ -36,6 +57,13 @@ public sealed class StationDef
         TileY = tileY;
         SpawnX = spawnX;
         SpawnY = spawnY;
+        CutsceneMapId = string.IsNullOrWhiteSpace(cutsceneMapId) ? mapId : cutsceneMapId;
+        PlatformX = platformX ?? spawnX;
+        RailY = railY ?? DefaultRailY;
+        ArriveMapId = string.IsNullOrWhiteSpace(arriveMapId) ? mapId : arriveMapId;
+        ArriveX = arriveX ?? spawnX;
+        ArriveY = arriveY ?? spawnY;
+        LineOrder = lineOrder;
     }
 
     public bool IsAdjacentTo(int tileX, int tileY) =>

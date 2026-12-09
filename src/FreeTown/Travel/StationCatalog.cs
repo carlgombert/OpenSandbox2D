@@ -58,8 +58,9 @@ public sealed class StationCatalog
             throw new InvalidDataException("stations.json needs at least 2 stations.");
 
         var list = new List<StationDef>(dto.Stations.Count);
-        foreach (var d in dto.Stations)
+        for (var i = 0; i < dto.Stations.Count; i++)
         {
+            var d = dto.Stations[i];
             if (d.Name is null)
                 throw new InvalidDataException($"Station '{d.Id}' missing name.");
             list.Add(new StationDef(
@@ -70,7 +71,14 @@ public sealed class StationCatalog
                 d.TileX,
                 d.TileY,
                 d.SpawnX,
-                d.SpawnY));
+                d.SpawnY,
+                d.CutsceneMap,
+                d.PlatformX,
+                d.RailY,
+                d.ArriveMap,
+                d.ArriveX,
+                d.ArriveY,
+                d.LineOrder ?? i));
         }
 
         return new StationCatalog(
@@ -95,6 +103,13 @@ public sealed class StationCatalog
         public int TileY { get; set; }
         public int SpawnX { get; set; }
         public int SpawnY { get; set; }
+        public string? CutsceneMap { get; set; }
+        public float? PlatformX { get; set; }
+        public float? RailY { get; set; }
+        public string? ArriveMap { get; set; }
+        public int? ArriveX { get; set; }
+        public int? ArriveY { get; set; }
+        public int? LineOrder { get; set; }
     }
 
     private sealed class NameDto

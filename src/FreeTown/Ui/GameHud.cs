@@ -1,3 +1,4 @@
+using FreeTown.Audio;
 using FreeTown.Core;
 using FreeTown.Economy;
 using FreeTown.Rendering;
@@ -28,19 +29,21 @@ public sealed class GameHud
     private readonly ShopScreen _shop;
     private readonly DecorTray _tray;
     private readonly ReadPanel _read;
+    private readonly ISfxSink? _sfx;
     private HudMode _lastMode = HudMode.None;
 
-    public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations, PropAtlas props)
+    public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations, PropAtlas props, ISfxSink? sfx = null)
     {
         _paint = paint;
         _inv = inv;
         _items = items;
+        _sfx = sfx;
         _measure = UiText.Measurer(font);
         _status = new StatusView(paint, locations, _measure);
         _hotbar = new HotbarView(paint, inv, items);
         _toasts = new ToastFeed(paint, _measure);
         _prompt = new PromptView(paint, locations, _measure);
-        _bag = new InventoryScreen(paint, inv, items, _measure);
+        _bag = new InventoryScreen(paint, inv, items, _measure, sfx);
         _list = new ListPanel(paint, items);
         _shop = new ShopScreen(paint, items, props, _measure);
         _tray = new DecorTray(paint, items, _measure);
@@ -143,7 +146,15 @@ public sealed class GameHud
             if (!ui.Over(HudLayout.HotbarSlot(i)))
                 continue;
             if (ui.Click)
+            {
+                var before = _inv.SelectedHotbar;
                 _inv.SelectHotbar(i);
+                var isWeapon = _inv.SelectedStack is { } st &&
+                               _items.TryGet(st.Id, out var def) &&
+                               def.WeaponId is not null;
+                if (_inv.SelectedHotbar != before && !isWeapon)
+                    _sfx?.Play(WorldSfx.UiMove);
+            }
             return MenuResult.Eat;
         }
 

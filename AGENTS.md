@@ -1,4 +1,4 @@
-# Free Town: agent rules
+# Kafkaesque Adventures in Transnistria and the Greater Eastern Europe: agent rules
 
 ## Project
 

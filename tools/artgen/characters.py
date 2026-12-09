@@ -22,7 +22,7 @@ Ramp3 = tuple[str, str, str]  # dark, base, light
 @dataclass
 class Look:
     hair: Ramp3 = ("hairdark", "hair", "barkmid")
-    hair_style: str = "short"        # short, bald, long, bun, perm, wild, scarf, cap, peaked
+    hair_style: str = "short"        # short, bald, long, bun, perm, wild, scarf, cap, peaked, fez (curls + fez)
     hat: Optional[tuple[str, str, str, str]] = None  # dark, base, light, band/accent
     skin: tuple[str, str, str] = ("skinmid", "skin", "skinpale")
     top: Ramp3 = ("coatdark", "coat", "coatlight")
@@ -43,6 +43,8 @@ class Look:
     eye: str = "ink"
     shorts: bool = False             # legs ramp is the shorts; bare skin below the knee
     necklace: Optional[str] = None   # pearls / whistle cord colour (portrait + sprite dot)
+    emblem: Optional[str] = None     # chest crest colour (football jersey)
+    earring: Optional[str] = None    # small hoop on the ear lobe (portrait)
 
 
 def put(cv: Canvas, x: int, y: int, c: Optional[str]) -> None:
@@ -185,6 +187,11 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
         u = lk.under or lighter(b, 2)
         hrow(cv, 6, 9, 10, u)
         put(cv, 7, 11, u); put(cv, 8, 11, u)
+        if lk.emblem:
+            put(cv, 9, 12, lk.emblem)
+        if lk.necklace and st == "shirt":
+            # gold chain with a small pendant
+            put(cv, 6, 11, darker(lk.necklace)); put(cv, 7, 12, lk.necklace)
         if st == "cardigan":
             for y in range(12, bottom):
                 put(cv, 7, y, d)
@@ -238,7 +245,7 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
     if lk.necklace:
         if st == "gown":
             hrow(cv, 6, 9, 11, lk.necklace); put(cv, 9, 11, darker(lk.necklace))
-        else:
+        elif st == "tank":
             # cord from the neck down to a whistle on the chest
             put(cv, 6, 11, lk.necklace); put(cv, 7, 12, darker(lk.necklace)); put(cv, 7, 13, "chrome")
             put(cv, 8, 13, "steel")
@@ -411,7 +418,7 @@ def head_front(cv: Canvas, lk: Look, back: bool) -> None:
 
 def hair_front(cv: Canvas, lk: Look, back: bool) -> None:
     hd, hb, hl = lk.hair
-    st = lk.hair_style
+    st = "perm" if lk.hair_style == "fez" else lk.hair_style
     if st in ("short", "bun", "long", "perm", "wild"):
         top = 1 if st in ("perm", "wild") else 2
         block(cv, 4, top, 11, 3, hb)
@@ -464,6 +471,16 @@ def hair_front(cv: Canvas, lk: Look, back: bool) -> None:
 def hat_front(cv: Canvas, lk: Look, back: bool) -> None:
     d, b, l, acc = lk.hat
     st = lk.hair_style
+    if st == "fez":
+        # small flat-topped fez perched on the curls, tassel hanging to one side
+        hrow(cv, 6, 9, 0, b); put(cv, 6, 0, l)
+        hrow(cv, 5, 10, 1, b); put(cv, 5, 1, l); put(cv, 10, 1, d)
+        hrow(cv, 5, 10, 2, d if back else b); put(cv, 10, 2, d)
+        if back:
+            put(cv, 7, 1, acc); put(cv, 7, 2, acc); put(cv, 7, 3, acc)
+        else:
+            put(cv, 8, 0, acc); put(cv, 11, 1, acc); put(cv, 11, 2, acc); put(cv, 11, 3, acc)
+        return
     if st == "hardhat":
         # moulded dome with a centre ridge, then a full brim
         block(cv, 4, 0, 11, 3, b)
@@ -549,7 +566,7 @@ def head_side(cv: Canvas, lk: Look) -> None:
         for (x, y) in ((8, 8), (9, 8), (8, 9), (9, 9), (10, 9), (11, 9), (9, 10), (10, 10), (8, 7)):
             put(cv, x, y, bb if y < 10 else bd)
         put(cv, 10, 8, bb); put(cv, 11, 8, "lips" if lk.blush else bd); put(cv, 12, 8, bb)
-    st = lk.hair_style
+    st = "perm" if lk.hair_style == "fez" else lk.hair_style
     if st in ("short", "bun", "long", "perm", "wild"):
         top = 1
         block(cv, 5, 2, 11, 3, hb)
@@ -589,6 +606,11 @@ def head_side(cv: Canvas, lk: Look) -> None:
             for (x, y) in ((6, 2), (9, 2), (5, 6), (6, 9)):
                 put(cv, x, y, acc)
             put(cv, 7, 6, b); put(cv, 7, 7, b)
+        elif lk.hair_style == "fez":
+            hrow(cv, 7, 10, 0, b); put(cv, 7, 0, l)
+            hrow(cv, 6, 11, 1, b); put(cv, 6, 1, l); put(cv, 11, 1, d)
+            hrow(cv, 6, 11, 2, b); put(cv, 11, 2, d)
+            put(cv, 8, 0, acc); put(cv, 5, 1, acc); put(cv, 5, 2, acc); put(cv, 5, 3, acc)
         elif st == "hardhat":
             block(cv, 5, 0, 11, 3, b); put(cv, 5, 0, None); put(cv, 11, 0, None)
             hrow(cv, 6, 8, 1, l); put(cv, 6, 0, l)
@@ -732,6 +754,12 @@ LOOKS: dict[str, Look] = {
                              top=("coal", "raven", "charcoal"), top_style="coat", under="graphite",
                              legs=("soot", "charcoal", "slate"), skirt=True, stockings="soot",
                              shoes=("coal", "soot")),
+    # clinic receptionist: dirty-blond curls under a fez, red football jersey, thin moustache
+    "npc_peter": Look(hair=("caramel", "toast", "honey"), hair_style="fez",
+                      hat=("oxblood", "maroon", "crimson", "soot"), moustache=True,
+                      top=("maroon", "crimson", "signalred"), top_style="shirt", under="maroon",
+                      emblem="ivory", necklace="gold", earring="gold", eye="slateblue",
+                      legs=("denimdark", "denim", "denimlight"), shoes=("soot", "bone")),
     # locals
     "civilian_a": Look(hair=("hairgrey", "ash", "fog"), hair_style="cap", hat=("cinder", "warmgrey", "putty", "warmgrey"),
                        top=("ashtray", "khaki", "canvas"), top_style="jacket", under="bone",

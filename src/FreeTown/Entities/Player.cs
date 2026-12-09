@@ -38,6 +38,19 @@ public sealed class Player
         Y = y;
     }
 
+    public void SetCutscenePose(float x, float y, Facing facing, bool moving, float dt)
+    {
+        X = x;
+        Y = y;
+        Facing = facing;
+        IsMoving = moving;
+        var frame = AnimFrame;
+        var anim = _animTime;
+        WalkAnim.Step(moving, dt, ref anim, ref frame);
+        _animTime = anim;
+        AnimFrame = frame;
+    }
+
     /// <summary>Moves by a collision-checked offset (knockback, recoil). Does not animate.</summary>
     public void Push(TileMap map, float dx, float dy)
     {

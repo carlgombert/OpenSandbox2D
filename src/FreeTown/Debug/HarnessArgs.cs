@@ -27,6 +27,8 @@ public sealed class HarnessArgs
     public string? Combat { get; init; }
     /// <summary>Fish on the map's spot before the shot: ready|charge|cast|wait|bite|reel|catch.</summary>
     public string? Fishing { get; init; }
+    /// <summary>Run a cutscene to a timestamp before the shot: "train:from:to[:seconds]" or "id[:seconds]".</summary>
+    public string? Cutscene { get; init; }
     public IReadOnlyDictionary<string, bool> FxOverrides { get; init; } =
         new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
@@ -63,6 +65,7 @@ public sealed class HarnessArgs
             string? ui = null;
             string? combat = null;
             string? fishing = null;
+            string? cutscene = null;
             var fx = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
             while (i + 1 < args.Length && args[i + 1].StartsWith("--", StringComparison.Ordinal))
@@ -136,6 +139,16 @@ public sealed class HarnessArgs
 
                     fishing = args[++i];
                 }
+                else if (flag == "--cutscene")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--cutscene requires train:from:to[:seconds] or id[:seconds].";
+                        return false;
+                    }
+
+                    cutscene = args[++i];
+                }
                 else if (flag == "--fx")
                 {
                     if (i + 1 >= args.Length)
@@ -168,6 +181,7 @@ public sealed class HarnessArgs
                 Ui = ui,
                 Combat = combat,
                 Fishing = fishing,
+                Cutscene = cutscene,
                 FxOverrides = fx
             };
             return true;
