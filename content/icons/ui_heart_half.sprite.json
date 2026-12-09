@@ -1,0 +1,25 @@
+{
+  "id": "ui_heart_half",
+  "width": 11,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "maroon",
+    "d": "crimson",
+    "e": "coral"
+  },
+  "pixels": [
+    "..aa...aa..",
+    ".adda.abba.",
+    "adeedabbbba",
+    "adedddbbbba",
+    "adddddbbbba",
+    ".accccbbba.",
+    "..acccbba..",
+    "...accba...",
+    "....aca....",
+    ".....a....."
+  ]
+}

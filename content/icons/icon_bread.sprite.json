@@ -1,0 +1,35 @@
+{
+  "id": "icon_bread",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "peat",
+    "b": "oxblood",
+    "c": "soildark",
+    "d": "brickdeep",
+    "e": "umber",
+    "f": "sepia",
+    "g": "sienna",
+    "h": "cinnamon",
+    "i": "caramel"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "....dddddddd....",
+    "..ddiiiiiiiidd..",
+    ".diihhhhhhhhiid.",
+    "dihhghhhghhhghid",
+    "bhhhhghhhghhhghb",
+    "cfhhhhhhhhhhhhfc",
+    "cfffffffffffffaa",
+    "eeeeeeeeeeeeeeaa",
+    "eefeeefeeefeeeaa",
+    "eeeeeeeeeeeeeaaa",
+    ".eaaaaaaaaaaaaa.",
+    "..aaaaaaaaaaaa..",
+    "................"
+  ]
+}

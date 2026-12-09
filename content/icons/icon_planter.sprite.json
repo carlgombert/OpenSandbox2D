@@ -1,0 +1,40 @@
+{
+  "id": "icon_planter",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "peat",
+    "c": "canopydark",
+    "d": "thicket",
+    "e": "mossdark",
+    "f": "soil",
+    "g": "mossmid",
+    "h": "pavement",
+    "i": "leafmid",
+    "j": "concrete",
+    "k": "sidewalk",
+    "l": "leaflight",
+    "m": "fog",
+    "n": "leafbright"
+  },
+  "pixels": [
+    "................",
+    ".......g.g......",
+    "......glclg.....",
+    ".....cliicc.....",
+    "....ciinliic....",
+    "...dilicgilid...",
+    "..dggddiigdggd..",
+    "...hbegeebebh...",
+    "..hkffffffffkh..",
+    "..jmmmmmmmmmmj..",
+    "..ajjjjjjjjjja..",
+    "..ajjjjjjjjjja..",
+    "..ajjjjjjjjjja..",
+    "..ajjjjjjjjjja..",
+    "..ajjjjjjjjjja..",
+    "...aaaaaaaaaa..."
+  ]
+}

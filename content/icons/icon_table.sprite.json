@@ -1,0 +1,37 @@
+{
+  "id": "icon_table",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "roofdeep",
+    "c": "oxblood",
+    "d": "bark",
+    "e": "maroon",
+    "f": "barkmid",
+    "g": "crimson",
+    "h": "stone",
+    "i": "coral",
+    "j": "salmon",
+    "k": "white"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    ".hheehheehheehh.",
+    "hkkiikkiikkiikkh",
+    "hkkiikkiikkiikkh",
+    "eiikkiikkiikkiie",
+    "eiikkiikkiikkiie",
+    "hkkiikkiikkiikkh",
+    "hkkkkkkkkkkkkkkh",
+    "cgjgjgjgjgjgjgjg",
+    "beeeeeeeeeeeeeeb",
+    ".bfaaabbbbbaada.",
+    ".afaa......aada.",
+    ".afa........ada.",
+    "..a..........a.."
+  ]
+}

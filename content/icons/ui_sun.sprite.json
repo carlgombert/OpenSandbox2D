@@ -1,0 +1,25 @@
+{
+  "id": "ui_sun",
+  "width": 11,
+  "height": 11,
+  "chars": {
+    ".": "",
+    "a": "honey",
+    "b": "gold",
+    "c": "signalyellow",
+    "d": "cream"
+  },
+  "pixels": [
+    ".....c.....",
+    "...........",
+    "..c..a..c..",
+    "...aaaab...",
+    "...adabb...",
+    "c.aaabbbb.c",
+    "...abbbb...",
+    "...bbbbb...",
+    "..c..b..c..",
+    "...........",
+    ".....c....."
+  ]
+}

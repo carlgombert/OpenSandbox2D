@@ -4,23 +4,37 @@ public enum ItemCategory
 {
     Misc,
     Consumable,
-    Furniture
+    Furniture,
+    Weapon
 }
 
 public sealed class ItemDef
 {
+    public const int DefaultMaxStack = 99;
+
     public string Id { get; }
     public string NameRu { get; }
     public string NameEn { get; }
     public ItemCategory Category { get; }
-    public string? Icon { get; }
+    /// <summary>Sprite id of the 16×16 icon (defaults to <c>icon_&lt;id&gt;</c>).</summary>
+    public string Icon { get; }
+    public string DescriptionEn { get; }
+    public int MaxStack { get; }
+    /// <summary>weapons.json id when this item is a gun.</summary>
+    public string? WeaponId { get; }
+    /// <summary>HP restored when used (consumables).</summary>
+    public int Heal { get; }
 
     public ItemDef(
         string id,
         string nameRu,
         string nameEn,
         ItemCategory category,
-        string? icon = null)
+        string? icon = null,
+        string? descriptionEn = null,
+        int maxStack = 0,
+        string? weaponId = null,
+        int heal = 0)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Item id required.", nameof(id));
@@ -31,6 +45,26 @@ public sealed class ItemDef
         NameRu = nameRu ?? "";
         NameEn = nameEn;
         Category = category;
-        Icon = icon;
+        Icon = string.IsNullOrWhiteSpace(icon) ? $"icon_{id}" : icon;
+        DescriptionEn = descriptionEn ?? "";
+        WeaponId = string.IsNullOrWhiteSpace(weaponId) ? null : weaponId;
+        MaxStack = maxStack > 0 ? maxStack : category switch
+        {
+            ItemCategory.Weapon => 1,
+            ItemCategory.Furniture => 9,
+            ItemCategory.Consumable => 20,
+            _ => DefaultMaxStack
+        };
+        Heal = Math.Max(0, heal);
     }
+
+    public bool IsUsable => Category == ItemCategory.Consumable && Heal > 0;
+
+    public string CategoryLabelEn => Category switch
+    {
+        ItemCategory.Weapon => "Weapon",
+        ItemCategory.Consumable => "Food",
+        ItemCategory.Furniture => "Furniture",
+        _ => "Item"
+    };
 }

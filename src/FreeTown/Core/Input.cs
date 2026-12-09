@@ -25,6 +25,11 @@ public sealed class Input
     public bool WasReleased(Keys key) =>
         _current.IsKeyUp(key) && _previous.IsKeyDown(key);
 
+    /// <summary>Mouse wheel notches this frame (+1 = rolled away from the player).</summary>
+    public int WheelNotches => (_mouseCurrent.ScrollWheelValue - _mousePrevious.ScrollWheelValue) / 120;
+
+    public bool ShiftDown => _current.IsKeyDown(Keys.LeftShift) || _current.IsKeyDown(Keys.RightShift);
+
     public KeyboardState KeyboardState => _current;
     public MouseState MouseState => _mouseCurrent;
 

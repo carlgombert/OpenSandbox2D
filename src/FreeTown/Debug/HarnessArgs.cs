@@ -21,6 +21,8 @@ public sealed class HarnessArgs
     public int Scale { get; init; } = 1;
     /// <summary>Open a casino table before the shot: "blackjack|roulette[:bet|play|spin|result]".</summary>
     public string? Casino { get; init; }
+    /// <summary>Show the HUD and stage a screen: hud | bag | shop | ticket | read | slots | decorate | dialogue[:npc].</summary>
+    public string? Ui { get; init; }
     public IReadOnlyDictionary<string, bool> FxOverrides { get; init; } =
         new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
@@ -37,7 +39,7 @@ public sealed class HarnessArgs
         {
             if (i + 3 >= args.Length)
             {
-                error = "Usage: --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--scale N] [--fx name=on|off,...]";
+                error = "Usage: --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--scale N] [--ui SCREEN] [--fx name=on|off,...]";
                 return false;
             }
 
@@ -54,6 +56,7 @@ public sealed class HarnessArgs
             float? daylight = null;
             var scale = 1;
             string? casino = null;
+            string? ui = null;
             var fx = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
             while (i + 1 < args.Length && args[i + 1].StartsWith("--", StringComparison.Ordinal))
@@ -97,6 +100,16 @@ public sealed class HarnessArgs
 
                     casino = args[++i];
                 }
+                else if (flag == "--ui")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--ui requires hud|bag|shop|ticket|read|slots|decorate|dialogue[:npc].";
+                        return false;
+                    }
+
+                    ui = args[++i];
+                }
                 else if (flag == "--fx")
                 {
                     if (i + 1 >= args.Length)
@@ -126,6 +139,7 @@ public sealed class HarnessArgs
                 Daylight = daylight,
                 Scale = scale,
                 Casino = casino,
+                Ui = ui,
                 FxOverrides = fx
             };
             return true;
@@ -177,7 +191,7 @@ public sealed class HarnessArgs
     public const string HelpText =
         """
         Free Town harness:
-          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette[:step]]
+          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|dialogue[:npc]]
           --contact-sheet <outPath.png>
           --check-pixel-snap [outPath.png]
         """;

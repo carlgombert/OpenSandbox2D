@@ -1,0 +1,23 @@
+{
+  "id": "ui_heart_empty",
+  "width": 11,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "gunsmoke"
+  },
+  "pixels": [
+    "..aa...aa..",
+    ".abba.abba.",
+    "abccbabbbba",
+    "abcbbbbbbba",
+    "abbbbbbbbba",
+    ".abbbbbbba.",
+    "..abbbbba..",
+    "...abbba...",
+    "....aba....",
+    ".....a....."
+  ]
+}

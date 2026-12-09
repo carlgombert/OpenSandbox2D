@@ -564,7 +564,7 @@ public sealed class RouletteScreen
 
     // ---------------- Drawing: text ----------------
 
-    public void DrawText(in CasinoTextPainter t)
+    public void DrawText(in UiText t)
     {
         t.Draw(_text.En("ro_title"), WheelX + _wheel.Width / 2f, 9, 10f, Palette.Gold, TextAlign.Center);
         t.Draw("European · 0–36", WheelX + _wheel.Width / 2f, 21, 5f, Palette.Named("mint"), TextAlign.Center);
@@ -592,7 +592,7 @@ public sealed class RouletteScreen
         t.Draw(_text.En(hint), 240, 226, 5.5f, Palette.Named("mint"), TextAlign.Center);
     }
 
-    private void DrawBoardLabels(in CasinoTextPainter t)
+    private void DrawBoardLabels(in UiText t)
     {
         for (var i = 0; i < _layout.Spots.Count; i++)
         {
@@ -653,7 +653,7 @@ public sealed class RouletteScreen
         };
     }
 
-    private void DrawInfo(in CasinoTextPainter t)
+    private void DrawInfo(in UiText t)
     {
         var focus = _hover >= 0 ? _hover : _cursor;
         var x = BoardX + 8;
@@ -672,7 +672,7 @@ public sealed class RouletteScreen
         t.Draw(line, x, 177, 6.5f, Spinning ? Palette.Named("pinklight") : Palette.Gold);
     }
 
-    private void DrawResultText(in CasinoTextPainter t)
+    private void DrawResultText(in UiText t)
     {
         var n = _table.LastNumber;
         var colorId = RouletteWheel.ColorOf(n) switch

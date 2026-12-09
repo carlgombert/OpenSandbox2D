@@ -1,5 +1,4 @@
 using FreeTown.Casino;
-using FreeTown.Economy;
 
 namespace FreeTown.Ui;
 
@@ -26,48 +25,53 @@ public enum HudPrompt
     Play
 }
 
-public sealed class HudShopLine
+/// <summary>A key and what it does, shown as a keycap hint.</summary>
+public readonly record struct HudHint(string Key, string LabelEn);
+
+/// <summary>One row of a shop, ticket or decorate list.</summary>
+public sealed record HudShopLine
 {
     public int Index { get; init; }
-    public string NameRu { get; init; } = "";
+    /// <summary>Item id for the icon; empty for rows without one (stations).</summary>
+    public string ItemId { get; init; } = "";
     public string NameEn { get; init; } = "";
     public int Price { get; init; }
     public int Owned { get; init; }
     public bool Selected { get; init; }
 }
 
-/// <summary>Immutable-ish snapshot of world HUD for screen-space drawing.</summary>
-public sealed class HudState
+/// <summary>Snapshot of the world for the screen HUD. Inventory and wallet are read live by the HUD.</summary>
+public sealed record HudState
 {
     public bool Visible { get; init; } = true;
     public int HpCurrent { get; init; }
     public int HpMax { get; init; }
     public int Wallet { get; init; }
-    public string EquippedWeaponId { get; init; } = "pistol";
+    public string MapId { get; init; } = "";
+    public float Hour { get; init; }
+
     public HudPrompt Prompt { get; init; }
+    /// <summary>Who or what the prompt is about ("Nina", "Station Square").</summary>
+    public string? PromptTarget { get; init; }
     public HudMode Mode { get; init; }
-    public string? ModeHint { get; init; }
+    /// <summary>Context keys for this room (F decorate, G roulette...).</summary>
+    public IReadOnlyList<HudHint> Hints { get; init; } = Array.Empty<HudHint>();
+    /// <summary>Short status line ("Shop is closed").</summary>
+    public string? Notice { get; init; }
 
-    public string? DecorItemRu { get; init; }
-    public string? DecorItemEn { get; init; }
-    public int DecorOwned { get; init; }
+    public IReadOnlyList<HudShopLine> DecorLines { get; init; } = Array.Empty<HudShopLine>();
 
-    public string? ShopTitleRu { get; init; }
     public string? ShopTitleEn { get; init; }
     public IReadOnlyList<HudShopLine> ShopLines { get; init; } = Array.Empty<HudShopLine>();
 
-    public string? SlotsReelsLine { get; init; }
+    public IReadOnlyList<string> SlotsReels { get; init; } = Array.Empty<string>();
     public string? SlotsStatus { get; init; }
     public SlotPhase SlotsPhase { get; init; }
+    public int SlotsBet { get; init; }
 
-    public string? TicketFromRu { get; init; }
     public string? TicketFromEn { get; init; }
     public int TicketPrice { get; init; }
     public IReadOnlyList<HudShopLine> TicketLines { get; init; } = Array.Empty<HudShopLine>();
 
-    public string? ReadTextRu { get; init; }
     public string? ReadTextEn { get; init; }
-
-    public IReadOnlyList<(string Id, int Count)> InventoryEntries { get; init; } =
-        Array.Empty<(string, int)>();
 }

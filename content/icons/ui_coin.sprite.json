@@ -1,0 +1,28 @@
+{
+  "id": "ui_coin",
+  "width": 9,
+  "height": 9,
+  "chars": {
+    ".": "",
+    "a": "soil",
+    "b": "brassdark",
+    "c": "golddark",
+    "d": "lamport",
+    "e": "brass",
+    "f": "honey",
+    "g": "biscuit",
+    "h": "gold",
+    "i": "cream"
+  },
+  "pixels": [
+    "gigggdd..",
+    ".giiiffa.",
+    "giifhhhea",
+    "gifhhhecc",
+    "gihhheecc",
+    "dfhheecbc",
+    "dfheecbbc",
+    ".deccbbc.",
+    "..acccc.."
+  ]
+}

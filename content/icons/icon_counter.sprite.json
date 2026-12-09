@@ -1,0 +1,40 @@
+{
+  "id": "icon_counter",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "graphite",
+    "c": "bark",
+    "d": "irondark",
+    "e": "barkmid",
+    "f": "wood",
+    "g": "lead",
+    "h": "iron",
+    "i": "stone",
+    "j": "steel",
+    "k": "signalgreen",
+    "l": "plank",
+    "m": "steelight",
+    "n": "paper"
+  },
+  "pixels": [
+    ".........ii.....",
+    "........dnnddd..",
+    ".......djjjjjjd.",
+    ".......gmmmmmmg.",
+    ".......bhhhhhhb.",
+    ".fffffffhkbhbhf.",
+    "flllllllghghghlf",
+    "fllllllllllllllf",
+    "fllllllllllllllf",
+    "aeeeeceeeeceeeea",
+    "aeeeeceeeeceeeea",
+    "aeeeeceeeeceeeea",
+    "aeeeeceeeeceeeea",
+    "aeeeeceeeeceeeea",
+    "aeeeeceeeeceeeea",
+    ".aaaaaaaaaaaaaa."
+  ]
+}

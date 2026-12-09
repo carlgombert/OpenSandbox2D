@@ -1,0 +1,24 @@
+{
+  "id": "ui_heart_full",
+  "width": 11,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "maroon",
+    "c": "crimson",
+    "d": "coral"
+  },
+  "pixels": [
+    "..aa...aa..",
+    ".acca.acba.",
+    "acddcaccbba",
+    "acdcccccbba",
+    "accccccbbba",
+    ".abbbbbbba.",
+    "..abbbbba..",
+    "...abbba...",
+    "....aba....",
+    ".....a....."
+  ]
+}

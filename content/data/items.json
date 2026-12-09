@@ -1,58 +1,86 @@
 [
   {
+    "id": "pistol",
+    "name": { "en": "Pistol" },
+    "category": "weapon",
+    "weapon": "pistol",
+    "description": { "en": "A Makarov. Old, heavy, and it never jams." }
+  },
+  {
+    "id": "shotgun",
+    "name": { "en": "Shotgun" },
+    "category": "weapon",
+    "weapon": "shotgun",
+    "description": { "en": "Double-barrel hunting gun. Wide spread, slow to reload." }
+  },
+  {
+    "id": "rifle",
+    "name": { "en": "Rifle" },
+    "category": "weapon",
+    "weapon": "rifle",
+    "description": { "en": "Carbine with a worn walnut stock. Hits hard and far." }
+  },
+  {
     "id": "bread",
     "name": { "ru": "Хлеб", "en": "Bread" },
-    "category": "consumable"
+    "category": "consumable",
+    "heal": 2,
+    "description": { "en": "A brick of dark rye from the bakery. Eat to restore 2 health." }
   },
   {
     "id": "coin",
     "name": { "ru": "Монета", "en": "Coin" },
-    "category": "misc"
+    "category": "misc",
+    "description": { "en": "A five-ruble coin. It won't cover the trolleybus." }
   },
   {
     "id": "sealed_parcel",
     "name": { "ru": "Запечатанная посылка", "en": "Sealed parcel" },
-    "category": "misc"
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "Brown paper, twine and a red wax seal. Don't open it." }
   },
   {
     "id": "wrench",
     "name": { "ru": "Гаечный ключ", "en": "Wrench" },
-    "category": "misc"
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "A heavy adjustable wrench. Someone at the garage needs one." }
   },
   {
     "id": "bed",
     "name": { "ru": "Кровать", "en": "Bed" },
     "category": "furniture",
-    "icon": "bed"
+    "description": { "en": "Iron-frame bed with a wool blanket. Place it at home with F." }
   },
   {
     "id": "table",
     "name": { "ru": "Стол", "en": "Table" },
     "category": "furniture",
-    "icon": "table"
+    "description": { "en": "Kitchen table with an oilcloth top. Place it at home with F." }
   },
   {
     "id": "crate",
     "name": { "ru": "Ящик", "en": "Crate" },
     "category": "furniture",
-    "icon": "crate"
+    "description": { "en": "Wooden crate. Storage, seat or side table. Place it with F." }
   },
   {
     "id": "counter",
     "name": { "ru": "Стойка", "en": "Counter" },
     "category": "furniture",
-    "icon": "counter"
+    "description": { "en": "Shop counter with a cash drawer. Place it with F." }
   },
   {
     "id": "bar",
     "name": { "ru": "Бар", "en": "Bar" },
     "category": "furniture",
-    "icon": "bar"
+    "description": { "en": "A home bar. Every apartment needs one. Place it with F." }
   },
   {
     "id": "planter",
     "name": { "ru": "Кашпо", "en": "Planter" },
     "category": "furniture",
-    "icon": "planter_concrete"
+    "description": { "en": "Concrete planter with something green in it. Place it with F." }
   }
 ]

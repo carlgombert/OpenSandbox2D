@@ -1,0 +1,41 @@
+{
+  "id": "icon_bed",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "abyss",
+    "b": "roofdeep",
+    "c": "oxblood",
+    "d": "navy",
+    "e": "indigo",
+    "f": "maroon",
+    "g": "crimson",
+    "h": "stone",
+    "i": "grout",
+    "j": "fog",
+    "k": "salmon",
+    "l": "linen",
+    "m": "bone",
+    "n": "ivory",
+    "o": "white"
+  },
+  "pixels": [
+    "................",
+    ".aaaaaaaaaaaaaa.",
+    "aeeedeedeedeeeda",
+    "aeaadaadaadaaada",
+    "aehhdhhdaada.ada",
+    "aeoooooobbdbbbda",
+    "bfoommmmffgfffgc",
+    "cgoommmlgggggggc",
+    "bfgfffgfffgfffgc",
+    "bfgfffgfffgfffgc",
+    "cggggggggggggggc",
+    "gkkkkkkkkkkkkkkg",
+    "jnnnnnnnmmmmmmmi",
+    "bccccccccccccccb",
+    "adffffffffffffda",
+    ".abbbbbbbbbbbba."
+  ]
+}
