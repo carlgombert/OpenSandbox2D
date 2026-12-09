@@ -1,0 +1,17 @@
+{
+  "id": "cap",
+  "width": 3,
+  "height": 3,
+  "chars": {
+    ".": "",
+    "a": "maroon",
+    "b": "crimson",
+    "c": "pavement",
+    "d": "coral"
+  },
+  "pixels": [
+    ".db",
+    "dba",
+    "ac."
+  ]
+}

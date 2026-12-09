@@ -1,0 +1,19 @@
+{
+  "id": "puddle_mud",
+  "width": 10,
+  "height": 5,
+  "chars": {
+    ".": "",
+    "a": "soildark",
+    "b": "mud",
+    "c": "harbor",
+    "d": "skymid"
+  },
+  "pixels": [
+    "..aabbba..",
+    ".abccaccb.",
+    "abcaddaccb",
+    ".bbccccbb.",
+    "...bbbb..."
+  ]
+}

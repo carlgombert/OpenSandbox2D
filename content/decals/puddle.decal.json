@@ -1,18 +1,19 @@
 {
   "id": "puddle",
-  "width": 8,
+  "width": 11,
   "height": 5,
   "chars": {
     ".": "",
-    "a": "river",
-    "b": "deepwater",
-    "c": "night"
+    "a": "gunmetal",
+    "b": "harbor",
+    "c": "skymid",
+    "d": "waterlight"
   },
   "pixels": [
-    "........",
-    "...a.b.c",
-    "........",
-    ".c......",
-    "..c...cc"
+    "...aaaaa...",
+    ".aabcccbaa.",
+    "abccddccbba",
+    ".abbccbbba.",
+    "...aaaaa..."
   ]
 }

@@ -16,8 +16,6 @@ if (args is ["--gen-ground-fx"])
         Console.WriteLine($"Wrote {fill} variants x{count}");
     }
 
-    DecalGenerator.WriteAll(Path.Combine(root, "content", "decals"));
-    Console.WriteLine("Wrote decals");
     return 0;
 }
 

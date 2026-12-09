@@ -35,15 +35,15 @@
     "9": "cobble"
   },
   "decalsByTerrain": {
-    "grass": { "density": 0.14, "ids": ["tuft", "leaf", "litter", "pebble"] },
-    "path": { "density": 0.10, "ids": ["pebble", "crack", "stain", "litter"] },
-    "cobble": { "density": 0.08, "ids": ["crack", "stain", "puddle", "pebble"] },
-    "dirt": { "density": 0.12, "ids": ["pebble", "leaf", "litter", "stain"] },
-    "plaza": { "density": 0.06, "ids": ["crack", "stain", "puddle"] },
-    "sand": { "density": 0.07, "ids": ["pebble", "litter", "stain"] },
-    "asphalt": { "density": 0.07, "ids": ["crack", "stain", "puddle"] },
-    "sidewalk": { "density": 0.05, "ids": ["crack", "stain", "litter"] },
-    "gravel": { "density": 0.08, "ids": ["pebble", "tuft", "litter"] },
-    "factory": { "density": 0.05, "ids": ["stain", "crack"] }
+    "grass": { "density": 0.16, "ids": ["tuft", "tuft_small", "daisy", "dandelion", "clover", "leaf", "molehill"] },
+    "path": { "density": 0.10, "ids": ["pebble", "stone", "twig", "husks", "leaf"] },
+    "cobble": { "density": 0.08, "ids": ["crack", "weed_crack", "husks", "butt", "puddle", "litter"] },
+    "dirt": { "density": 0.12, "ids": ["pebble", "twig", "leaf", "husks", "puddle_mud"] },
+    "plaza": { "density": 0.07, "ids": ["crack", "crack_b", "stain", "butt", "husks", "puddle", "weed_crack"] },
+    "sand": { "density": 0.07, "ids": ["shell", "seaweed", "footprints", "stone", "cap"] },
+    "asphalt": { "density": 0.07, "ids": ["tar_crack", "oil", "patch", "puddle", "butt"] },
+    "sidewalk": { "density": 0.06, "ids": ["crack_b", "stain", "butt", "husks", "litter", "weed_crack", "cap"] },
+    "gravel": { "density": 0.08, "ids": ["weed_dry", "stone", "pebble", "litter", "cap"] },
+    "factory": { "density": 0.05, "ids": ["oil", "bolt", "scuff", "crack_b"] }
   }
 }

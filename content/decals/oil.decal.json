@@ -1,0 +1,19 @@
+{
+  "id": "oil",
+  "width": 9,
+  "height": 5,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "aubergine",
+    "d": "teal"
+  },
+  "pixels": [
+    "..bbb....",
+    ".baaabb..",
+    "bacdaab.b",
+    ".baaaab..",
+    "...bb...."
+  ]
+}

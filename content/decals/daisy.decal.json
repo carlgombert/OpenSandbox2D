@@ -1,0 +1,19 @@
+{
+  "id": "daisy",
+  "width": 6,
+  "height": 5,
+  "chars": {
+    ".": "",
+    "a": "mossmid",
+    "b": "lawn",
+    "c": "honey",
+    "d": "white"
+  },
+  "pixels": [
+    ".d....",
+    "dcd.d.",
+    ".d.dcd",
+    ".b..d.",
+    ".ba.b."
+  ]
+}

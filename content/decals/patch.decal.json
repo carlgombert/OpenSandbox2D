@@ -1,0 +1,21 @@
+{
+  "id": "patch",
+  "width": 12,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "charcoal"
+  },
+  "pixels": [
+    ".aaaaaaaaaa.",
+    "abbbbbbbcbba",
+    "abbbbbbbbbba",
+    "abbbbcbcbcba",
+    "abbbbbbbbbba",
+    "abbcbbbbbbba",
+    "acccbbbbbbba",
+    ".aaaaaaaaaa."
+  ]
+}

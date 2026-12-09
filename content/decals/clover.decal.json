@@ -1,0 +1,17 @@
+{
+  "id": "clover",
+  "width": 6,
+  "height": 4,
+  "chars": {
+    ".": "",
+    "a": "mossmid",
+    "b": "meadow",
+    "c": "leaflight"
+  },
+  "pixels": [
+    ".cc.cc",
+    "cbbcbb",
+    ".bbab.",
+    "..aa.."
+  ]
+}

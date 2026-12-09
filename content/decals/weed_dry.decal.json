@@ -1,0 +1,19 @@
+{
+  "id": "weed_dry",
+  "width": 7,
+  "height": 5,
+  "chars": {
+    ".": "",
+    "a": "weed",
+    "b": "olive",
+    "c": "reed",
+    "d": "hay"
+  },
+  "pixels": [
+    "d..c..d",
+    ".c.cdc.",
+    "cbccbc.",
+    ".bbabb.",
+    "..aaa.."
+  ]
+}

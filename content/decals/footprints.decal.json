@@ -1,0 +1,18 @@
+{
+  "id": "footprints",
+  "width": 9,
+  "height": 6,
+  "chars": {
+    ".": "",
+    "a": "toast",
+    "b": "tan"
+  },
+  "pixels": [
+    ".bb......",
+    "bab......",
+    "bab...bb.",
+    ".b...bab.",
+    "....bab..",
+    ".....b..."
+  ]
+}

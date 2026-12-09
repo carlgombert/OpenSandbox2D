@@ -1,0 +1,19 @@
+{
+  "id": "weed_crack",
+  "width": 6,
+  "height": 5,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "mossdark",
+    "c": "mossmid",
+    "d": "leaflight"
+  },
+  "pixels": [
+    "..d.d.",
+    ".dcdc.",
+    "..cc..",
+    "aabcaa",
+    "....a."
+  ]
+}

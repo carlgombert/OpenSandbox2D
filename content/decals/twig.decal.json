@@ -1,16 +1,19 @@
 {
   "id": "twig",
-  "width": 7,
-  "height": 3,
+  "width": 10,
+  "height": 5,
   "chars": {
     ".": "",
-    "a": "bark",
-    "b": "wood",
-    "c": "soildark"
+    "a": "trunkshadow",
+    "b": "bark",
+    "c": "barkmid",
+    "d": "woodmid"
   },
   "pixels": [
-    "..c..cb",
-    "...cb.b",
-    "a.b.aa."
+    "....d.....",
+    "dc..dc....",
+    ".bcccbbc.d",
+    "..aa.bbbcb",
+    ".......aa."
   ]
 }

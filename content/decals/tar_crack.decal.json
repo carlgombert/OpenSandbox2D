@@ -1,0 +1,16 @@
+{
+  "id": "tar_crack",
+  "width": 12,
+  "height": 4,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot"
+  },
+  "pixels": [
+    "aa..........",
+    ".aaa......aa",
+    "...abaa.aab.",
+    "......aaa..."
+  ]
+}

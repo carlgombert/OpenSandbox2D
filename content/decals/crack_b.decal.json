@@ -1,0 +1,20 @@
+{
+  "id": "crack_b",
+  "width": 8,
+  "height": 7,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "pavement",
+    "c": "cement"
+  },
+  "pixels": [
+    "........",
+    "........",
+    "..aa..cc",
+    "cc..aa..",
+    "....bb..",
+    ".....b..",
+    ".....c.."
+  ]
+}

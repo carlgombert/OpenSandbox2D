@@ -1,0 +1,17 @@
+{
+  "id": "seaweed",
+  "width": 8,
+  "height": 4,
+  "chars": {
+    ".": "",
+    "a": "pinedark",
+    "b": "seagreen",
+    "c": "tan"
+  },
+  "pixels": [
+    "..b....b",
+    ".bab..ba",
+    "ba.abba.",
+    "c..cc.c."
+  ]
+}

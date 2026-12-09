@@ -1,16 +1,18 @@
 {
   "id": "pebble",
-  "width": 4,
-  "height": 3,
+  "width": 8,
+  "height": 4,
   "chars": {
     ".": "",
-    "a": "ash",
-    "b": "concrete",
-    "c": "slate"
+    "a": "gunsmoke",
+    "b": "stone",
+    "c": "coolgrey",
+    "d": "silver"
   },
   "pixels": [
-    "....",
-    ".b..",
-    ".a.."
+    ".dc.....",
+    "dccb..d.",
+    ".bba.dcb",
+    "......ba"
   ]
 }

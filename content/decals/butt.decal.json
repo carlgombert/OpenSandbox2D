@@ -1,0 +1,17 @@
+{
+  "id": "butt",
+  "width": 6,
+  "height": 3,
+  "chars": {
+    ".": "",
+    "a": "ash",
+    "b": "pavement",
+    "c": "saffron",
+    "d": "bone"
+  },
+  "pixels": [
+    "a.....",
+    ".dddcc",
+    "..bb.."
+  ]
+}

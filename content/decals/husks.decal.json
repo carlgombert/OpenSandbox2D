@@ -1,0 +1,18 @@
+{
+  "id": "husks",
+  "width": 7,
+  "height": 5,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "bone"
+  },
+  "pixels": [
+    "c......",
+    "ba..ca.",
+    "...ba..",
+    ".ca...c",
+    "..b..ba"
+  ]
+}

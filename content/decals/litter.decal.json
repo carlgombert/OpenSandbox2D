@@ -1,17 +1,18 @@
 {
   "id": "litter",
-  "width": 6,
+  "width": 5,
   "height": 4,
   "chars": {
     ".": "",
-    "a": "paper",
-    "b": "dust",
-    "c": "ash"
+    "a": "stone",
+    "b": "fog",
+    "c": "paper",
+    "d": "white"
   },
   "pixels": [
-    ".....c",
-    "....a.",
-    ".....a",
-    "......"
+    ".dcd.",
+    "dcbcd",
+    "cbdbc",
+    ".cca."
   ]
 }

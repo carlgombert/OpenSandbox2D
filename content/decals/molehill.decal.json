@@ -1,0 +1,18 @@
+{
+  "id": "molehill",
+  "width": 9,
+  "height": 4,
+  "chars": {
+    ".": "",
+    "a": "soildark",
+    "b": "mud",
+    "c": "soil",
+    "d": "soillight"
+  },
+  "pixels": [
+    "...dda...",
+    ".dcccca..",
+    "dccbccba.",
+    "acbbbbaaa"
+  ]
+}

@@ -1,17 +1,19 @@
 {
   "id": "crack",
-  "width": 8,
-  "height": 4,
+  "width": 11,
+  "height": 6,
   "chars": {
     ".": "",
-    "a": "ink",
-    "b": "slate",
-    "c": "charcoal"
+    "a": "graphite",
+    "b": "pavement",
+    "c": "cement"
   },
   "pixels": [
-    ".a...c..",
-    "...c....",
-    "...c....",
-    "........"
+    "...........",
+    "...........",
+    "...........",
+    "ccaaaa..ac.",
+    "...bbbaa..c",
+    "......bb..."
   ]
 }

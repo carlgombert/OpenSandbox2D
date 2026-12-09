@@ -1,17 +1,20 @@
 {
   "id": "leaf",
   "width": 5,
-  "height": 4,
+  "height": 5,
   "chars": {
     ".": "",
-    "a": "leaf",
-    "b": "leaflight",
-    "c": "drygrass"
+    "a": "barkmid",
+    "b": "mossmid",
+    "c": "ochre",
+    "d": "leafyellow",
+    "e": "cream"
   },
   "pixels": [
-    ".ca.b",
-    ".....",
-    ".....",
-    "....."
+    ".ed..",
+    "eddc.",
+    "ddcca",
+    ".cc.a",
+    "..b.."
   ]
 }
