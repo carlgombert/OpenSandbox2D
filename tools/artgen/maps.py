@@ -425,7 +425,7 @@ def pressworks() -> MapBuilder:
 
 # ====================================================================== beach
 def beach() -> MapBuilder:
-    W, H = 48, 32
+    W, H = 48, 44
     mb = MapBuilder("beach", W, H, fill=SAND, seed=13)
     rng = mb.rng
     mb.rect(0, 0, W, 2, GRASS, solid=True)
@@ -447,15 +447,18 @@ def beach() -> MapBuilder:
     mb.blob(40, 10, 6, 2, TALLGRASS)
     mb.line(24, 8, 24, 13, PATH, 2)
     # sea
-    mb.rect(0, 24, W, 8, WATER, solid=True)
+    mb.rect(0, 24, W, H - 24, WATER, solid=True)
     for i in range(W):
         mb.rect(i, 23, 1, 1, WATER if rng.random() < 0.35 else SAND, solid=None)
     for x in range(W):
         if mb.get(x, 23) == WATER:
             mb.solid(x, 23)
-    mb.rect(30, 21, 2, 10, DOCK, solid=False)
-    mb.solid(30, 31, 2, 1)
-    mb.prop("rowboat", 33.5, 26.5, solid=False)
+    # fishing pier: long walkway out to a wide end platform (fishing spot, see fishing.json)
+    mb.rect(30, 21, 2, 11, DOCK, solid=False)
+    mb.rect(27, 32, 8, 3, DOCK, solid=False)
+    mb.prop("crate", 28, 32)
+    mb.prop("barrels", 34, 32)
+    mb.prop("rowboat", 34.5, 27.5, solid=False)
     # beach life
     mb.building("bld_pavilion", 6, 13, {})
     mb.prop("table_round", 6.5, 17)

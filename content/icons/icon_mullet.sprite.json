@@ -1,0 +1,38 @@
+{
+  "id": "icon_mullet",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "cinder",
+    "d": "steeldark",
+    "e": "gunsmoke",
+    "f": "stone",
+    "g": "concrete",
+    "h": "coolgrey",
+    "i": "cement",
+    "j": "fog",
+    "k": "silver",
+    "l": "chrome"
+  },
+  "pixels": [
+    "................",
+    "...........bab..",
+    ".........bbbafb.",
+    "......bbbbbjfjg.",
+    ".....beebhebhki.",
+    "....beeblffhic..",
+    "....bebhffhjki..",
+    "....bbhefhjki...",
+    "...bbeffhjkeb...",
+    "...beffhjkeeb...",
+    "..bbefhjkibb....",
+    "bbeefjjki.......",
+    "eebdebgi........",
+    "bb.beb..........",
+    "..beb...........",
+    "..beb..........."
+  ]
+}

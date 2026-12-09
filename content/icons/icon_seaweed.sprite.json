@@ -1,0 +1,30 @@
+{
+  "id": "icon_seaweed",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "thicket",
+    "b": "emerald",
+    "c": "leafmid",
+    "d": "leafbright"
+  },
+  "pixels": [
+    "......aa........",
+    ".....aaaa..a....",
+    "....aabbaaaaa...",
+    "...aabdbaaabaa..",
+    "..aabdcababdaa..",
+    "..aabaaaabbdaa..",
+    "...aabaaabdaa...",
+    "....aababdbaa...",
+    "...aabdbbdaa....",
+    "..aabdaaabbaa...",
+    ".aabdaa.aabbaa..",
+    ".aabbaa..aabdaa.",
+    "..aabbaa.aabbaa.",
+    "...aabaa..aabaa.",
+    "....aaa....aaa..",
+    ".....a......a..."
+  ]
+}

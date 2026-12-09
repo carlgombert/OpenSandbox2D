@@ -112,6 +112,7 @@ public static class PlayerInput
             hotbarScroll: -input.WheelNotches,
             quickMove: input.ShiftDown,
             drop: input.WasPressed(Keys.Q),
-            reload: input.WasPressed(Keys.R));
+            reload: input.WasPressed(Keys.R),
+            hold: input.IsDown(Keys.Space) || input.IsDown(Keys.Enter) || input.IsMouseDown(MouseButton.Left));
     }
 }

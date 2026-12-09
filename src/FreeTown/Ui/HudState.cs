@@ -12,7 +12,9 @@ public enum HudMode
     Slots,
     Ticket,
     Read,
-    Vendor
+    Vendor,
+    /// <summary>Rod out at a fishing spot; the catch meter is drawn by the world.</summary>
+    Fishing
 }
 
 public enum HudPrompt
@@ -25,7 +27,9 @@ public enum HudPrompt
     /// <summary>Next to a casino table.</summary>
     Play,
     Sleep,
-    Buy
+    Buy,
+    /// <summary>Standing on a fishing spot.</summary>
+    Fish
 }
 
 /// <summary>A key and what it does, shown as a keycap hint.</summary>

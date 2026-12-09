@@ -1,0 +1,38 @@
+{
+  // Fishing spots are tile rectangles; standing inside one shows the "Fish" prompt.
+  "spots": [
+    { "map": "beach", "x": 27, "y": 32, "w": 8, "h": 3, "cast": "south" }
+  ],
+  "tuning": {
+    "chargeRate": 0.9,
+    "castMin": 1.5,
+    "castMax": 4.5,
+    "castFlight": 0.55,
+    "biteMin": 1.6,
+    "biteMax": 7.0,
+    "powerWaitCut": 0.4,
+    "biteWindow": 0.85,
+    "depthBias": 1.2,
+    "barSize": 0.27,
+    "barLift": 4.2,
+    "barGravity": 3.4,
+    "barBounce": 0.4,
+    "catchRate": 0.3,
+    "drainRate": 0.2,
+    "startProgress": 0.3,
+    "resultTime": 1.6
+  },
+  // Each fish id is also its item id in items.json. Hours wrap midnight when "toHour" < "fromHour".
+  "fish": [
+    { "id": "sprat",     "difficulty": 12, "behavior": "smooth",  "weight": 10, "minCm": 6,  "maxCm": 14 },
+    { "id": "herring",   "difficulty": 28, "behavior": "mixed",   "weight": 8,  "minCm": 18, "maxCm": 34, "fromHour": 5, "toHour": 21 },
+    { "id": "flounder",  "difficulty": 38, "behavior": "sinker",  "weight": 5,  "minCm": 20, "maxCm": 45 },
+    { "id": "mullet",    "difficulty": 42, "behavior": "floater", "weight": 5,  "minCm": 22, "maxCm": 48, "fromHour": 8, "toHour": 19 },
+    { "id": "mackerel",  "difficulty": 58, "behavior": "dart",    "weight": 4,  "minCm": 25, "maxCm": 42, "fromHour": 5, "toHour": 12 },
+    { "id": "sea_bass",  "difficulty": 64, "behavior": "mixed",   "weight": 3,  "minCm": 30, "maxCm": 70, "fromHour": 16, "toHour": 23 },
+    { "id": "eel",       "difficulty": 74, "behavior": "sinker",  "weight": 3,  "minCm": 45, "maxCm": 95, "fromHour": 20, "toHour": 5 },
+    { "id": "sturgeon",  "difficulty": 86, "behavior": "dart",    "weight": 0.6, "minCm": 80, "maxCm": 160 },
+    { "id": "old_boot",  "junk": true, "weight": 2.5, "minCm": 26, "maxCm": 30 },
+    { "id": "seaweed",   "junk": true, "weight": 2.5, "minCm": 20, "maxCm": 60 }
+  ]
+}

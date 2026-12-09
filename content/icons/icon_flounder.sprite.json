@@ -1,0 +1,36 @@
+{
+  "id": "icon_flounder",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "peat",
+    "c": "soildark",
+    "d": "umber",
+    "e": "soil",
+    "f": "sepia",
+    "g": "khaki",
+    "h": "tan",
+    "i": "biscuit",
+    "j": "chrome"
+  },
+  "pixels": [
+    ".......ccggdd...",
+    ".....ccffiidde..",
+    "....cffddehadge.",
+    "...cffdfhgfgghg.",
+    "..cffdfjdffehhig",
+    "..cfdfdhfggfghe.",
+    "..dddihfggghfig.",
+    "..ddfffggghhhig.",
+    "..ddifgggdhhig..",
+    "..cfiggghhhiig..",
+    "cccfgghhhhiig...",
+    "fffegihhiigg....",
+    "cccefiiigg......",
+    "..bebggg........",
+    "..cfc...........",
+    "..cfc..........."
+  ]
+}
