@@ -1,0 +1,37 @@
+{
+  "id": "icon_sprat",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "steeldark",
+    "d": "slateblue",
+    "e": "lead",
+    "f": "gunsmoke",
+    "g": "tin",
+    "h": "cement",
+    "i": "tinlight",
+    "j": "silver",
+    "k": "chrome"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "...........ad...",
+    ".........bbagd..",
+    ".......dbcfgie..",
+    "......dgciffb...",
+    ".....dgckgijh...",
+    ".....bcigijh....",
+    ".....aegijh.....",
+    "...ddegijh......",
+    "..dggfieh.......",
+    ".dgddgd.........",
+    "..d.dgd.........",
+    "...dgd..........",
+    "....d...........",
+    "................"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "icon_sturgeon",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "steeldark",
+    "d": "slate",
+    "e": "gunsmoke",
+    "f": "ash",
+    "g": "concrete",
+    "h": "sidewalk",
+    "i": "cement",
+    "j": "grout",
+    "k": "fog",
+    "l": "silver",
+    "m": "chrome",
+    "n": "bone"
+  },
+  "pixels": [
+    "............dbd.",
+    "...........bdefd",
+    "..........bcaflg",
+    ".........behdknk",
+    "........belfikgg",
+    ".......bemfkli..",
+    "......delfkli...",
+    "....djdlfkld....",
+    "...dfnkfklffd...",
+    "...dfeflnjfd....",
+    "...beflnj.d.....",
+    ".dddflij........",
+    "dffddi..........",
+    "dddfd...........",
+    "d.dfd...........",
+    ".ddd............"
+  ]
+}

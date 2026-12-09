@@ -1,0 +1,39 @@
+{
+  "id": "icon_mackerel",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "abyss",
+    "c": "navy",
+    "d": "thicket",
+    "e": "slategreen",
+    "f": "iron",
+    "g": "verdigris",
+    "h": "pavement",
+    "i": "sidewalk",
+    "j": "cement",
+    "k": "tinlight",
+    "l": "silver",
+    "m": "chrome"
+  },
+  "pixels": [
+    "................",
+    "...........ead..",
+    ".........bbeagd.",
+    "........bbbbglj.",
+    ".......bbeleklj.",
+    ".....bbbmlgkih..",
+    "....bcbbbgklmf..",
+    "....bcelgklmf...",
+    "....bbbgklmcb...",
+    "....begklmcb....",
+    "..bbbglljfb.....",
+    "bbccbljj........",
+    "ccbbcb..........",
+    "bb.bcb..........",
+    "..bcb...........",
+    "..bcb..........."
+  ]
+}

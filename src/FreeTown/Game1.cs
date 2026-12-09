@@ -6,6 +6,7 @@ using FreeTown.Debug;
 using FreeTown.Decor;
 using FreeTown.Dialogue;
 using FreeTown.Economy;
+using FreeTown.Fishing;
 using FreeTown.Entities;
 using FreeTown.NpcAi;
 using FreeTown.Rendering;
@@ -83,6 +84,7 @@ public class Game1 : Game
     private ShopCatalog _shops = null!;
     private CasinoConfig _casino = null!;
     private ItemCatalog _items = null!;
+    private FishingCatalog _fishing = null!;
     private StationCatalog _stations = null!;
     private string _repoRoot = "";
     private string _mapsDir = "";
@@ -213,6 +215,7 @@ public class Game1 : Game
         _npcWorld = new NpcWorld(_npcs, LookupMap);
         _weapons = WeaponCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "weapons.json"));
         _combatConfig = CombatConfig.LoadFromFile(Path.Combine(_dataDir, "combat.json"));
+        _fishing = FishingCatalog.LoadFromFile(Path.Combine(_dataDir, "fishing.json"));
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
         {
             _sfx = SfxBank.TryCreate(SfxRecipe.LoadFromFile(Path.Combine(_dataDir, "sfx.json")), _log.Error);
@@ -281,6 +284,8 @@ public class Game1 : Game
                         _log.Error($"Harness: unknown weapon '{parts[0]}'");
                 }
 
+                if (_harness.Fishing is { } fishPhase && !world.DebugStageFishing(fishPhase))
+                    _log.Error($"Harness: no fishing spot on {_harness.MapId}");
                 if (_harness.Ui is { } ui)
                     StageHarnessUi(world, ui);
                 if (_harness.Casino is { } casinoArg)
@@ -380,9 +385,9 @@ public class Game1 : Game
                     DropFromBag(_gameHud.CloseBag());
                 else if (_dialogue.IsActive)
                     _dialogue.Stop();
-                else if (_scenes.Current is WorldScene { IsCasinoOpen: true })
+                else if (_scenes.Current is WorldScene { IsCasinoOpen: true } or WorldScene { IsFishing: true })
                 {
-                    // The table closes itself from PlayerIntent.Cancel.
+                    // The table (or the rod) closes itself from PlayerIntent.Cancel.
                 }
                 else
                     Exit();
@@ -948,7 +953,8 @@ public class Game1 : Game
             spawnX,
             spawnY,
             _ground,
-            _sfx);
+            _sfx,
+            _fishing);
     }
 
     private TileMap? LookupMap(string mapId)

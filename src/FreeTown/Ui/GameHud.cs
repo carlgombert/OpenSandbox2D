@@ -86,7 +86,7 @@ public sealed class GameHud
     }
 
     private List<KeyHint> RightHints(HudState s) =>
-        s.Mode == HudMode.None ? s.Hints.Select(h => new KeyHint(_measure, h.Key, h.LabelEn)).ToList() : new List<KeyHint>();
+        s.Mode is HudMode.None or HudMode.Fishing ? s.Hints.Select(h => new KeyHint(_measure, h.Key, h.LabelEn)).ToList() : new List<KeyHint>();
 
     // ------------------------------------------------------------------ pixel pass
 

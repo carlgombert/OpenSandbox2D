@@ -13,6 +13,7 @@ import math
 
 from pix import CONTENT, Canvas, RAMPS, _dump, darker, lighter
 from shapes import box
+from icons_fish import FISH_ICONS
 
 S = 16
 OUT = CONTENT / "icons"
@@ -422,6 +423,7 @@ ICONS = {
     "icon_bar": home_bar,
     "icon_planter": planter,
     "icon_unknown": unknown,
+    **{k: (lambda fn=fn: finish(fn())) for k, fn in FISH_ICONS.items()},
     "ui_heart_full": lambda: heart("full"),
     "ui_heart_half": lambda: heart("half"),
     "ui_heart_empty": lambda: heart("empty"),

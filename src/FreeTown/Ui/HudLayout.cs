@@ -51,6 +51,7 @@ public static class HudFormat
         HudPrompt.Read => "Read",
         HudPrompt.Play => "Play",
         HudPrompt.Train => "Tickets at",
+        HudPrompt.Fish => "Fish",
         _ => ""
     };
 }

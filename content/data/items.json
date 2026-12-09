@@ -82,5 +82,73 @@
     "name": { "ru": "Кашпо", "en": "Planter" },
     "category": "furniture",
     "description": { "en": "Concrete planter with something green in it. Place it with F." }
+  },
+  {
+    "id": "sprat",
+    "name": { "en": "Sprat" },
+    "category": "consumable",
+    "heal": 1,
+    "description": { "en": "A finger of silver. Fry a handful. Restores 1 health." }
+  },
+  {
+    "id": "herring",
+    "name": { "en": "Herring" },
+    "category": "consumable",
+    "heal": 2,
+    "description": { "en": "Oily, salty, perfect with black bread. Restores 2 health." }
+  },
+  {
+    "id": "flounder",
+    "name": { "en": "Flounder" },
+    "category": "consumable",
+    "heal": 3,
+    "description": { "en": "Flat as a plate, both eyes on one side. Restores 3 health." }
+  },
+  {
+    "id": "mullet",
+    "name": { "en": "Mullet" },
+    "category": "consumable",
+    "heal": 3,
+    "description": { "en": "Grey mullet, a surface cruiser. Good smoked. Restores 3 health." }
+  },
+  {
+    "id": "mackerel",
+    "name": { "en": "Mackerel" },
+    "category": "consumable",
+    "heal": 4,
+    "description": { "en": "Striped and fast. Fought the whole way in. Restores 4 health." }
+  },
+  {
+    "id": "sea_bass",
+    "name": { "en": "Sea bass" },
+    "category": "consumable",
+    "heal": 5,
+    "description": { "en": "Evening feeder with a spiny back. Restores 5 health." }
+  },
+  {
+    "id": "eel",
+    "name": { "en": "Eel" },
+    "category": "consumable",
+    "heal": 6,
+    "description": { "en": "Slippery, stubborn and only out after dark. Restores 6 health." }
+  },
+  {
+    "id": "sturgeon",
+    "name": { "en": "Sturgeon" },
+    "category": "consumable",
+    "heal": 10,
+    "description": { "en": "An armoured giant from the deep channel. Restores 10 health." }
+  },
+  {
+    "id": "old_boot",
+    "name": { "en": "Old boot" },
+    "category": "misc",
+    "description": { "en": "A waterlogged boot. Its owner is long gone." }
+  },
+  {
+    "id": "seaweed",
+    "name": { "en": "Seaweed" },
+    "category": "misc",
+    "description": { "en": "A slimy green tangle off the end of the pier." }
   }
 ]

@@ -5,6 +5,7 @@ using FreeTown.Core;
 using FreeTown.Decor;
 using FreeTown.Economy;
 using FreeTown.Entities;
+using FreeTown.Fishing;
 using FreeTown.NpcAi;
 using FreeTown.Rendering;
 using FreeTown.Rendering.Fx;
@@ -74,6 +75,8 @@ public sealed class WorldScene : IScene
     private bool _rouletteMode;
     private bool _slotsMode;
     private bool _ticketMode;
+    private readonly WorldFishing _fishing;
+    private FishingSpot? _nearbyFishingSpot;
     private bool _readMode;
     private MapProp? _readProp;
     private CasinoTableKind? _nearbyCasinoTable;
@@ -122,7 +125,8 @@ public sealed class WorldScene : IScene
         int? spawnTileX = null,
         int? spawnTileY = null,
         GroundRenderer? ground = null,
-        ISfxSink? sfx = null)
+        ISfxSink? sfx = null,
+        FishingCatalog? fishing = null)
     {
         _groundRenderer = ground;
         _sprites = sprites;
@@ -138,6 +142,7 @@ public sealed class WorldScene : IScene
         _inventory = inventory;
         _wallet = wallet;
         _combat = new WorldCombat(combatConfig, weapons, map, sprites, sfx);
+        _fishing = new WorldFishing(fishing, map.Id, inventory, items, events, getHour, sprites, sfx);
         _fx = fx;
         _furniture = furniture;
         _casino = casino;
@@ -384,6 +389,22 @@ public sealed class WorldScene : IScene
             return;
         }
 
+        if (_fishing.Active && _fishing.ShouldExit(input.LocalPlayer))
+            _fishing.Stop();
+        if (_fishing.Active)
+        {
+            // rod out: gun holstered, feet planted; the world (bullets, NPCs, pickups) keeps running
+            _combat.Equip(null);
+            if (StepCombat(PlayerIntent.None(input.LocalPlayer.PlayerId), dt, _fishing.Facing))
+                _fishing.Update(input.LocalPlayer, dt, _player);
+            FollowCamera();
+            _onDoor = false;
+            _nearbyNpc = null;
+            _nearbyReadable = null;
+            _nearbyFishingSpot = null;
+            return;
+        }
+
         UpdateHotbar(input.LocalPlayer);
         _combat.Equip(CurrentWeapon());
         if (!StepCombat(input.LocalPlayer, dt))
@@ -407,6 +428,7 @@ public sealed class WorldScene : IScene
         _nearbyStation = _stations?.FindAdjacent(_map.Id, tile.X, tile.Y);
         _nearbyReadable = FindNearbyReadable();
         _nearbyCasinoTable = FindNearbyCasinoTable();
+        _nearbyFishingSpot = _fishing.SpotAt(tile.X, tile.Y);
 
         if (!input.LocalPlayer.Confirm)
             return;
@@ -437,6 +459,12 @@ public sealed class WorldScene : IScene
         if (_nearbyCasinoTable is { } table)
         {
             OpenCasino(blackjack: table == CasinoTableKind.Blackjack);
+            return;
+        }
+
+        if (_nearbyFishingSpot is not null)
+        {
+            _fishing.Start(_nearbyFishingSpot);
             return;
         }
 
@@ -840,6 +868,8 @@ public sealed class WorldScene : IScene
         foreach (var d in drawables)
             d.draw();
 
+        _fishing.DrawWorld(spriteBatch, _player, _camera.X, _camera.Y);
+
         if (_decorateMode)
             DrawDecorGhost(spriteBatch);
 
@@ -873,6 +903,8 @@ public sealed class WorldScene : IScene
             mode = HudMode.Shop;
         else if (_decorateMode && _furniture is not null)
             mode = HudMode.Decorate;
+        else if (_fishing.Active)
+            mode = HudMode.Fishing;
 
         var state = new HudState
         {
@@ -893,6 +925,7 @@ public sealed class WorldScene : IScene
             HudMode.Shop => CaptureShop(state),
             HudMode.Slots => CaptureSlots(state),
             HudMode.Ticket => CaptureTicket(state),
+            HudMode.Fishing => state with { Hints = _fishing.Hints() },
             _ => state
         };
     }
@@ -931,6 +964,8 @@ public sealed class WorldScene : IScene
             (prompt, target) = (HudPrompt.Play, table == CasinoTableKind.Blackjack ? "Blackjack" : "Roulette");
         else if (_nearbyStation is not null)
             (prompt, target) = (HudPrompt.Train, _nearbyStation.NameEn);
+        else if (_nearbyFishingSpot is not null)
+            prompt = HudPrompt.Fish;
 
         return state with { Prompt = prompt, PromptTarget = target, Hints = hints, Notice = notice };
     }
@@ -1905,7 +1940,7 @@ public sealed class WorldScene : IScene
     /// <summary>
     /// One frame of gunplay. Returns false during hit-stop, when the rest of the frame should be skipped.
     /// </summary>
-    private bool StepCombat(in PlayerIntent intent, float dt)
+    private bool StepCombat(in PlayerIntent intent, float dt, Facing? lookOverride = null)
     {
         if (_combat.Frozen)
         {
@@ -1914,7 +1949,7 @@ public sealed class WorldScene : IScene
         }
 
         var (look, speed) = _combat.PrepareMove(intent, _player);
-        _player.Update(_map, intent, dt, look, speed);
+        _player.Update(_map, intent, dt, lookOverride ?? look, speed);
         _combat.Simulate(intent, _player, _npcs, dt);
         HandleCombatEvents();
         _combat.FinishFrame(dt, _player);
@@ -2107,12 +2142,24 @@ public sealed class WorldScene : IScene
             Game1.VirtualWidth,
             Game1.VirtualHeight,
             _player);
+        _fishing.DrawOverlay(spriteBatch, _player, _camera.X, _camera.Y);
     }
 
     /// <summary>The in-world reticle replaces the OS cursor during normal play.</summary>
     public bool ShowCrosshair =>
         !IsCasinoOpen && !_decorateMode && !_shopMode && !_slotsMode && !_ticketMode && !_readMode &&
-        !CrosshairSuppressed;
+        !_fishing.Active && !CrosshairSuppressed;
+
+    /// <summary>Rod out at a fishing spot (Game1 keeps Esc from quitting).</summary>
+    public bool IsFishing => _fishing.Active;
+
+    /// <summary>Harness: stand on the map's fishing spot and play up to a phase.</summary>
+    public bool DebugStageFishing(string phase)
+    {
+        var ok = _fishing.DebugStage(phase, _player, _map);
+        FollowCamera();
+        return ok;
+    }
 
     /// <summary>Set by the host while dialogue, the bag or the console is up.</summary>
     public bool CrosshairSuppressed { get; set; }
