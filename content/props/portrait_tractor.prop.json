@@ -1,0 +1,51 @@
+{
+  "id": "portrait_tractor",
+  "width": 24,
+  "height": 28,
+  "anchorX": 12,
+  "anchorY": 32,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "tire",
+    "b": "crimson",
+    "c": "signalred",
+    "d": "lawn",
+    "e": "golddark",
+    "f": "sky",
+    "g": "honey",
+    "h": "gold"
+  },
+  "pixels": [
+    "eeeeeeeeeeeeeeeeeeeeeeee",
+    "egggggggggggggggggggggge",
+    "eheeeeeeeeeeeeeeeeeeeehe",
+    "eheffffffffffffffffffehe",
+    "eheffffffffffffffffffehe",
+    "eheffffffffffffffffffehe",
+    "eheffffffffffffffffffehe",
+    "eheffffbbbbffffffffffehe",
+    "eheffffbbbbffffffffffehe",
+    "eheffffbbbbffffffffffehe",
+    "eheffffbbbbccccccffffehe",
+    "eheffffccccccccccffffehe",
+    "eheddddccccccccccddddehe",
+    "eheddddaaaaccccccddddehe",
+    "eheddddaaaaddddaaddddehe",
+    "eheddddaaaadddaaaadddehe",
+    "eheddddaaaaddddaaddddehe",
+    "eheddddddddddddddddddehe",
+    "eheddddddddddddddddddehe",
+    "eheeeeeeeeeeeeeeeeeeeehe",
+    "ehhhhhhhhhhhhhhhhhhhhhhe",
+    "eeeeeeeeeeeeeeeeeeeeeeee",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ]
+}

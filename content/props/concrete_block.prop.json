@@ -1,0 +1,47 @@
+{
+  "id": "concrete_block",
+  "width": 30,
+  "height": 18,
+  "anchorX": 15,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 11
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "signalred",
+    "c": "concrete",
+    "d": "cement",
+    "e": "fog",
+    "f": "silver",
+    "g": "ivory"
+  },
+  "pixels": [
+    "..............................",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "affffffffffffffffffffffffffffa",
+    "adddddddddddddddddddddddddddca",
+    "adddddddddddddddddddddddddddca",
+    "adddddddddddddddddddddddddddca",
+    "agbbbbggggbbbbggggbbbbggggbbca",
+    "abbbbggggbbbbggggbbbbggggbbbca",
+    "abbbggggbbbbggggbbbbggggbbbbca",
+    "abbggggbbbbggggbbbbggggbbbbgca",
+    "abggggbbbbggggbbbbggggbbbbggca",
+    "acdcdcdcdcdcdcdcdcdcdcdcdcdcca",
+    "adcdcdcdcdcdcdcdcdcdcdcdcdcdca",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    ".............................."
+  ]
+}

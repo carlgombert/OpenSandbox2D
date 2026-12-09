@@ -1,0 +1,61 @@
+{
+  "id": "filing_cabinet",
+  "width": 16,
+  "height": 30,
+  "anchorX": 8,
+  "anchorY": 29,
+  "hitbox": {
+    "x": 1,
+    "y": 18,
+    "w": 14,
+    "h": 11
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.7
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "gunsmoke",
+    "c": "signalred",
+    "d": "stone",
+    "e": "coolgrey",
+    "f": "fog",
+    "g": "mist",
+    "h": "chrome",
+    "i": "paper"
+  },
+  "pixels": [
+    ".aaaiiiiicaaaaa.",
+    "afffiiiiiifffffa",
+    "affffffffffffffa",
+    "agggggggggggggga",
+    "aeeeeeeeeeeeeeda",
+    "aeeeeeeeeeeeeeda",
+    "aebbbbbbbbbbbbda",
+    "aeeeeeeeeeeeeeda",
+    "aeeeeehhhheeeeda",
+    "aeeeeeeiieeeeeda",
+    "aeeeeeeeeeeeeeda",
+    "aeeeeeeeeeeeeeda",
+    "aebbbbbbbbbbbbda",
+    "aeeeeeeeeeeeeeda",
+    "aeeeeehhhheeeeda",
+    "aeeeeeeiieeeeeda",
+    "aeeeeeeeeeeeeeda",
+    "aeeeeeeeeeeeeeda",
+    "aebbbbbbbbbbbbda",
+    "aeeeeeeeeeeeeeda",
+    "adededhhhhededda",
+    "aededediiedededa",
+    "adededededededda",
+    "aedededededededa",
+    "adbbbbbbbbbbbbda",
+    "aedededededededa",
+    "adededhhhhededda",
+    "aededediiedededa",
+    "adededededededda",
+    ".aaaaaaaaaaaaaa."
+  ]
+}

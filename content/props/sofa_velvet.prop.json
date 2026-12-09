@@ -1,0 +1,54 @@
+{
+  "id": "sofa_velvet",
+  "width": 46,
+  "height": 26,
+  "anchorX": 23,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 1,
+    "y": 12,
+    "w": 44,
+    "h": 13
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "oxblood",
+    "c": "burgundy",
+    "d": "maroon",
+    "e": "crimson",
+    "f": "gold"
+  },
+  "pixels": [
+    "...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...",
+    "..aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea..",
+    "..aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea..",
+    "..adddddddddddddddddddddddddddddddddddddddca..",
+    "..adddddddddddddddddddddddddddddddddddddddca..",
+    "aaaaaddddddddddddddddddddddddddddddddddddaaaaa",
+    "eeeeeafdddddfdddddfdddddfdddddfdddddfdddaeeeee",
+    "eeeeeaddddddddddddddddddddddddddddddddddaeeeee",
+    "eeeeeaddddddddddddddddddddddddddddddddddaeeeee",
+    "ddddcadddfdddddfdddddfdddddfdddddfdddddfaccccb",
+    "ddddcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccb",
+    "ddddcaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccb",
+    "ddddcaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccb",
+    "ddddcaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccb",
+    "ddddcaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccb",
+    "ddddcaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccb",
+    "ddddcaddddddddddddddddddddddddddddddddddaccccb",
+    "ddddcaddddddddddddddddddddddddddddddddddaccccb",
+    "dcdccaddddddddddddddddddddddddddddddddddacbcbb",
+    "cdcdcaddddddddddddddddddddddddddddddddddabcbcb",
+    "dcdccacdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdacbcbb",
+    "cdcdcadcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcabcbcb",
+    "dcdffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaffcbb",
+    "aaaff....................................ffaaa",
+    "...ff....................................ff...",
+    ".............................................."
+  ]
+}

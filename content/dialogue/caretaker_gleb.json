@@ -1,0 +1,121 @@
+{
+  "id": "caretaker_gleb",
+  "character": "caretaker_gleb",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Mm. Visitor. Wipe your feet on the way out, not the way in. The dead don't mind mud, but I do.",
+      "choices": [
+        {
+          "en": "I'm looking for Grisha Valkov's grave.",
+          "next": "grave"
+        },
+        {
+          "en": "Do you live here?",
+          "next": "live"
+        },
+        {
+          "en": "Can I see the chapel?",
+          "next": "chapel"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "grave": {
+      "portrait": "neutral",
+      "en": "Which one? He's got three. Magician by the hut, grandmaster by the far wall, and the little plain one by the south hedge. Each came on a different lorry from a different town.",
+      "choices": [
+        {
+          "en": "Which one is really him?",
+          "next": "which"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "which": {
+      "portrait": "neutral",
+      "en": "All three. It is simpler. I sweep them in rotation. Nobody has complained, and he never would.",
+      "choices": [
+        {
+          "en": "That doesn't make sense.",
+          "next": "sense"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "sense": {
+      "portrait": "happy",
+      "en": "Nothing here makes sense. That's why it's so peaceful. Nobody expects anything.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "live": {
+      "portrait": "neutral",
+      "en": "Thirty years in the hut. The pay is small, the neighbours are quiet, the trains stop on request. I never request.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "chapel": {
+      "portrait": "neutral",
+      "en": "Locked. I have the key. I also have a rule: I open it for weddings, funerals and hail. Bring me one of those.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "Mm?",
+      "choices": [
+        {
+          "en": "Grisha's graves.",
+          "next": "grave"
+        },
+        {
+          "en": "Your hut.",
+          "next": "live"
+        },
+        {
+          "en": "The chapel.",
+          "next": "chapel"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

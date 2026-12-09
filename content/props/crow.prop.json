@@ -1,0 +1,31 @@
+{
+  "id": "crow",
+  "width": 10,
+  "height": 9,
+  "anchorX": 5,
+  "anchorY": 8,
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.3
+  },
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "graphite",
+    "d": "slate",
+    "e": "lead",
+    "f": "golddark"
+  },
+  "pixels": [
+    "..........",
+    "..........",
+    "......baf.",
+    "...bdb.ac.",
+    "..bbbbb...",
+    "...bbbbb..",
+    "....cc..b.",
+    "....e.e...",
+    ".........."
+  ]
+}

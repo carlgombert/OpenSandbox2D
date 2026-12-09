@@ -1,0 +1,52 @@
+{
+  "id": "cemetery_wall",
+  "width": 32,
+  "height": 24,
+  "anchorX": 16,
+  "anchorY": 23,
+  "hitbox": {
+    "x": 0,
+    "y": 8,
+    "w": 32,
+    "h": 15
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "mossmid",
+    "b": "putty",
+    "c": "stucco",
+    "d": "plaster",
+    "e": "limewash",
+    "f": "ivory"
+  },
+  "pixels": [
+    "................................",
+    "................................",
+    "................................",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "ffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffff",
+    "cccccccddddcccdddddddddddddddddd",
+    "ccccccdddddccddddddddddddddddddd",
+    "ccdddddddddddddddddddddddddddddd",
+    "cddddddddddddddddddddddddddddddd",
+    "dddddddddddddddddddddddddddddddd",
+    "dddddddddddddddddddddddddddddddd",
+    "ddddeedddddddddddddddddddddddddd",
+    "dddddddddddddddddddddddddddddddd",
+    "dddddddddddddddccccddddddddddddd",
+    "ddcccddddddddddcccccdddddddddddd",
+    "dddddddddddddddccccccddddddddddd",
+    "ddddddddddddddcccccccccccddddddd",
+    "cddddcccccddccccccbbccccccdddddd",
+    "cddddccccaddaaccbbbbccccccdddddd",
+    "ccdddcdddcdddccbbbccdddccccdddcc",
+    "ccdddddddcddddcbbbccdddccccccccc"
+  ]
+}

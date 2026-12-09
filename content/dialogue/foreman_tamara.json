@@ -1,0 +1,112 @@
+{
+  "id": "foreman_tamara",
+  "character": "foreman_tamara",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Hard hat. No? Then stand behind the yellow line and talk fast. The presses don't stop for visitors.",
+      "choices": [
+        {
+          "en": "I need a governor valve for the 6:40.",
+          "next": "valve"
+        },
+        {
+          "en": "Did you know Grisha Valkov?",
+          "next": "grisha"
+        },
+        {
+          "en": "Any work going?",
+          "next": "work"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "valve": {
+      "portrait": "neutral",
+      "en": "A valve for the locomotive. We press cans, not valves. A valve is a can with ambition. Bring me steel and I'll put it through Press Two.",
+      "choices": [
+        {
+          "en": "Where do I get steel?",
+          "effects": [
+            {
+              "setFlag": "valve_promised"
+            }
+          ],
+          "next": "steel"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "steel": {
+      "portrait": "neutral",
+      "en": "Sergei at the farm sits on a mountain of scrap and calls it a collection. And you work one shift on the line first. Nobody gets a favour from Press Two without paying in sweat.",
+      "choices": [
+        {
+          "en": "Fair.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "work": {
+      "portrait": "neutral",
+      "en": "Shifts start at six. Wear boots. Don't put your hand where the cans go. If you hear the horn, you are either late or in the wrong place.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "grisha": {
+      "portrait": "neutral",
+      "en": "He came for a tour once and stayed three days. Fixed the conveyor with a spoon. I still don't know how. I still don't know where he slept.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "What else.",
+      "choices": [
+        {
+          "en": "The valve.",
+          "next": "valve"
+        },
+        {
+          "en": "Work.",
+          "next": "work"
+        },
+        {
+          "en": "Grisha.",
+          "next": "grisha"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

@@ -39,6 +39,7 @@ public class Game1 : Game
     private SpriteBatch _spriteBatch = null!;
     private RenderTarget2D _sceneTarget = null!;
     private RenderTarget2D _lightTarget = null!;
+    private RenderTarget2D _emissiveTarget = null!;
 
     private readonly SceneManager _scenes = new();
     private readonly EventBus _events = new();
@@ -147,6 +148,7 @@ public class Game1 : Game
             DepthFormat.None,
             0,
             RenderTargetUsage.PreserveContents);
+        _emissiveTarget = new RenderTarget2D(GraphicsDevice, VirtualWidth, VirtualHeight);
 
         _repoRoot = FindRepoRoot();
         _mapsDir = Path.Combine(_repoRoot, "content", "maps");
@@ -648,10 +650,18 @@ public class Game1 : Game
         _spriteBatch.Draw(_lightTarget, Vector2.Zero, Color.White);
         _spriteBatch.End();
 
+        if (!world.HasEmissive)
+            return;
+
+        // Glowing props go to their own layer so actors in front can cut them out.
+        GraphicsDevice.SetRenderTarget(_emissiveTarget);
+        GraphicsDevice.Clear(Color.Transparent);
+        world.DrawEmissive(_spriteBatch);
+        GraphicsDevice.SetRenderTarget(_sceneTarget);
         _spriteBatch.Begin(
             samplerState: SamplerState.PointClamp,
             blendState: BlendState.AlphaBlend);
-        world.DrawEmissive(_spriteBatch, _clock.Hour);
+        _spriteBatch.Draw(_emissiveTarget, Vector2.Zero, Color.White);
         _spriteBatch.End();
     }
 
@@ -842,6 +852,7 @@ public class Game1 : Game
         _lightTextures.Dispose();
         _sceneTarget.Dispose();
         _lightTarget.Dispose();
+        _emissiveTarget.Dispose();
         base.UnloadContent();
     }
 

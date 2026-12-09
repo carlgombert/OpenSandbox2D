@@ -1,0 +1,121 @@
+{
+  "id": "guard_valera",
+  "character": "guard_valera",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Halt. Documents. ...No documents? Then proceed. No, wait. Halt. Present something.",
+      "choices": [
+        {
+          "en": "Present what?",
+          "next": "present"
+        },
+        {
+          "en": "What are you guarding?",
+          "next": "guarding"
+        },
+        {
+          "en": "Did you know Grisha Valkov?",
+          "next": "grisha"
+        },
+        {
+          "en": "I'll go back.",
+          "next": null
+        }
+      ]
+    },
+    "present": {
+      "portrait": "neutral",
+      "en": "Anything. A ticket, a spoon, a reasonable explanation. Regulations say I must inspect something. They don't say what.",
+      "choices": [
+        {
+          "en": "I have a spoon, actually.",
+          "next": "spoon"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "spoon": {
+      "portrait": "happy",
+      "en": "A spoon. Hm. Valkov had a spoon. He presented it every Sunday. I stamped his hand. You may proceed. There is nowhere to proceed to, but you may.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "guarding": {
+      "portrait": "worried",
+      "en": "The border. The border moved. Then it moved again. Nobody told me where. The post stayed. I stayed. The barrier goes up by itself sometimes. It knows something.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "grisha": {
+      "portrait": "neutral",
+      "en": "A spy. A bad one. He told me so himself, every Sunday, and asked if I'd noticed. I never had. He seemed pleased.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "pigeons": {
+      "portrait": "neutral",
+      "en": "Nina's pigeons stop here. They bring letters. I read them aloud to the barrier. It keeps us both informed.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "State your business.",
+      "choices": [
+        {
+          "en": "What are you guarding?",
+          "next": "guarding"
+        },
+        {
+          "en": "About Grisha.",
+          "next": "grisha"
+        },
+        {
+          "en": "Those pigeons.",
+          "next": "pigeons"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

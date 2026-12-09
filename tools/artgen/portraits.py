@@ -204,6 +204,52 @@ def draw_body(cv: Canvas, b: Bust) -> None:
             cv.set(40, 54, "signalred")
         return
 
+    if style in ("tank", "gown"):
+        sk = b.skin
+        for y in range(44, S):
+            for x in range(S):
+                if not torso_mask(x, y):
+                    continue
+                d = abs(x + 0.5 - CX)
+                if style == "tank":
+                    bare = d > 12.5 or (d < 7.5 and y < 51 + (7.5 - d) * 0.5)
+                else:
+                    # off-the-shoulder velvet: bare above a sweetheart line
+                    bare = y < 50 - abs(d - 5.5) * 0.35 or (d < 3.5 and y < 54 - d)
+                if bare:
+                    v = light(x, y, CX, 52, 26, 16) - (0.1 if d > 12.5 and style == "tank" else 0)
+                    cv.set(x, y, q(sk, clamp(0.25 + v * 0.6), x, y, 0.25))
+        if style == "tank":
+            # strap edges
+            for y in range(45, S):
+                for sx in (int(CX - 13), int(CX + 12)):
+                    if torso_mask(sx, y):
+                        cv.set(sx, y, top[1] if sx > CX else top[2])
+        else:
+            # velvet sheen across the bodice
+            for y in range(50, S):
+                for x in range(20, 44):
+                    c = cv.get(x, y)
+                    if c in top and hash2(x // 2, y // 3, 4) < 0.18:
+                        cv.set(x, y, top[min(3, top.index(c) + 1)])
+        if lk.necklace:
+            nr = [darker(lk.necklace, 2), darker(lk.necklace), lk.necklace, lighter(lk.necklace)]
+            if style == "gown":
+                for i, x in enumerate(range(23, 42, 2)):
+                    y = int(44 + ((x - CX) / 9.5) ** 2 * -3.5 + 5)
+                    cv.set(x, y, nr[3] if x < 32 else nr[2])
+                    cv.set(x + 1, y, nr[1])
+                    cv.set(x, y + 1, nr[0])
+            else:
+                for i in range(12):
+                    cv.set(25 + i // 2, 44 + i, nr[2] if i % 3 else nr[1])
+                    cv.set(mirror(25 + i // 2), 44 + i, nr[1])
+                cv.rect(30, 56, 5, 3, "chrome")
+                cv.hline(30, 56, 5, "white")
+                cv.hline(30, 58, 5, "steel")
+                cv.set(29, 57, "steel")
+        return
+
     if style == "dress":
         # round white collar + apron bib
         for y in range(45, 51):
@@ -407,6 +453,25 @@ def draw_mouth(cv: Canvas, b: Bust, expr: str) -> None:
     cv.hline(31, 40, 2, sk[4])
 
 
+def draw_beard(cv: Canvas, b: Bust) -> None:
+    """Full beard along the jaw and over the chin; the mouth stays a dark slot."""
+    hr = r4(b.look.hair)
+    for y in range(31, 50):
+        for x in range(14, 50):
+            d = abs(x + 0.5 - CX)
+            on_jaw = face_mask(b, x, y) and (y >= 37 or d > 10.5 - (y - 31) * 0.4)
+            under = ell(x, y, CX, 42, b.jaw - 0.5, 7.5) <= 1
+            if not (on_jaw or under):
+                continue
+            if 29 <= x <= 34 and 37 <= y <= 39:
+                continue  # lips
+            v = light(x, y, CX, 36, 14, 14)
+            s = hash2(int((x + 0.5 - CX) * 0.8), y // 2, 13)
+            cv.set(x, y, q(hr, clamp(v * 0.9 + (s - 0.5) * 0.45), x, y, 0.4))
+    cv.hline(29, 38, 6, hr[0])
+    cv.hline(30, 39, 4, "lips" if b.look.blush else b.skin[1])
+
+
 def draw_moustache(cv: Canvas, b: Bust) -> None:
     hr = r4(b.look.hair) if b.look.hair_style not in ("bald",) else ["soildark", "hairdark", "hair", "beard"]
     if b.look.hair_style == "bald":
@@ -571,6 +636,60 @@ def hair_front(cv: Canvas, b: Bust) -> None:
         cv.hline(21, 20, 9, "graphite")
         cv.hline(23, 20, 4, "gunmetal")
         return
+    if st in ("hardhat", "cap"):
+        hat = b.look.hat
+        cr = [darker(hat[0]), hat[0], hat[1], hat[2]]
+        # hair at the temples / over the ears under the brim
+        for y in range(19, 30):
+            for x in (18, 19, 20, 21):
+                if ell(x, y, CX, 26, 14.5, 14) <= 1:
+                    cv.set(x, y, q(hr, 0.7 - (y - 19) / 22, x, y, 0.3))
+                    cv.set(mirror(x), y, q(hr, 0.35 - (y - 19) / 30, mirror(x), y, 0.3))
+        if st == "hardhat":
+            for y in range(2, 21):
+                for x in range(10, 54):
+                    if ell(x, y, CX, 19, 16.5, 16) <= 1 and y < 19:
+                        v = light(x, y, CX - 2, 14, 18, 14)
+                        cv.set(x, y, q(cr, clamp(v + 0.1), x, y, 0.3))
+            # moulded centre ridge
+            for y in range(4, 19):
+                cv.set(31, y, cr[3]); cv.set(32, y, cr[3] if y < 8 else cr[2]); cv.set(33, y, cr[1])
+            # brim, wide, seen slightly from above
+            for y in range(16, 23):
+                for x in range(8, 56):
+                    if ell(x, y, CX, 19.0, 22.5, 3.6) <= 1:
+                        top = y < 19
+                        cv.set(x, y, q(cr, (0.85 if top else 0.3) - (x - 8) / 140, x, y, 0.2))
+            cv.hline(11, 22, 42, cr[0])
+            # safety sticker + rivets
+            cv.rect(38, 10, 4, 3, hat[3]); cv.hline(38, 10, 4, lighter(hat[3]))
+            for (x, y) in ((22, 15), (42, 15)):
+                cv.set(x, y, cr[0])
+            # shade from the brim on the forehead
+            for x in range(18, 46):
+                for y in (23, 24):
+                    c = cv.get(x, y)
+                    if c in b.skin and c != b.skin[0]:
+                        cv.set(x, y, b.skin[max(0, b.skin.index(c) - 2 + (y - 23))])
+            return
+        # flat cap (kepka): broad soft crown pulled forward, short stiff peak
+        for y in range(5, 22):
+            for x in range(10, 54):
+                if ell(x, y, CX + 1, 16.0, 16.0, 7.8) <= 1 and y < 21:
+                    v = light(x, y, CX - 4, 11, 20, 10)
+                    s = hash2(x // 2, y, 31)
+                    cv.set(x, y, q(cr, clamp(v + (s - 0.5) * 0.18), x, y, 0.3))
+        cv.line(20, 13, 30, 8, cr[3])          # crown seam catching the light
+        cv.set(33, 7, cr[0]); cv.set(32, 7, cr[1])  # button
+        for y in range(18, 23):
+            for x in range(14, 50):
+                if ell(x, y, CX, 20.5, 14.0, 2.4) <= 1:
+                    cv.set(x, y, cr[0] if y > 20 else cr[1])
+        for x in range(18, 46):
+            c = cv.get(x, 23)
+            if c in b.skin:
+                cv.set(x, 23, b.skin[max(0, b.skin.index(c) - 2)])
+        return
     if st == "wild":
         # high forehead: thin wisps across the top, bushy at the temples
         for y in range(10, 24):
@@ -717,7 +836,172 @@ def backdrop(b: Bust) -> Canvas:
         cv.set(55, 18, "pinedark")
         cv.rect(54, 19, 2, 4, "bark")
         cv.rect(51, 18, 7, 2, "pine")
+    else:
+        _story_backdrop(cv, kind)
     return cv
+
+
+def _story_backdrop(cv: Canvas, kind: str) -> None:
+    """Backdrops for the story cast (casino, offices, beach, cemetery...)."""
+    if kind == "casino":
+        # red velvet curtain in heavy folds, gold rope, a row of marquee bulbs
+        vr = ["void", "oxblood", "burgundy", "maroon", "crimson"]
+        for y in range(S):
+            for x in range(S):
+                fold = 0.5 + 0.5 * math.sin(x * 0.55 + math.sin(y * 0.08) * 0.8)
+                v = fold * 0.75 + 0.2 - y / 220 - abs(x - 22) / 240
+                cv.set(x, y, q(vr, clamp(v), x, y, 0.5))
+        # gold tie-backs gathering the curtain at either side
+        for x0 in (0, 50):
+            for x in range(x0, x0 + 14):
+                y = int(36 + 3 * math.sin((x - x0) / 14 * math.pi))
+                cv.set(x, y, "gold"); cv.set(x, y + 1, "golddark")
+                if x % 3 == 0:
+                    cv.set(x, y + 1, "honey")
+            tx = 12 if x0 == 0 else 51
+            cv.rect(tx, 38, 2, 6, "gold"); cv.vline(tx + 1, 38, 6, "golddark")
+            for k in range(4):
+                cv.set(tx - 1 + k, 44, "brassdark" if k % 2 else "gold")
+        cv.rect(0, 0, S, 8, "soot")
+        cv.hline(0, 7, S, "golddark"); cv.hline(0, 8, S, "brassdark")
+        for x in range(3, S, 6):
+            on = (x // 6) % 2 == 0
+            cv.set(x, 3, "lamplight" if on else "amber"); cv.set(x + 1, 3, "cream" if on else "honey")
+            cv.set(x, 4, "amber"); cv.set(x + 1, 4, "lamplight" if on else "amber")
+    elif kind == "office":
+        # wall of document binders, two shelves, warm desk light
+        cv.rect(0, 0, S, S, "toast")
+        for y in range(S):
+            for x in range(S):
+                cv.set(x, y, q(["umber", "sepia", "toast", "tan"], clamp(0.75 - math.hypot(x - 20, y - 14) / 70), x, y, 0.2))
+        spines = ["navy", "burgundy", "slategreen", "ochre", "indigo", "maroon", "olive", "storm"]
+        for sy, sh in ((5, 18), (29, 18)):
+            cv.rect(0, sy + sh, S, 3, "bark"); cv.hline(0, sy + sh, S, "woodlight")
+            x = 0
+            i = 0
+            while x < S:
+                w = 3 + int(hash2(i, sy, 1) * 3)
+                c = spines[int(hash2(i, sy, 2) * len(spines))]
+                top = sy + int(hash2(i, sy, 3) * 3)
+                for xx in range(x, min(S, x + w)):
+                    for yy in range(top, sy + sh):
+                        cv.set(xx, yy, lighter(c) if xx == x else (darker(c) if xx == x + w - 1 else c))
+                    cv.set(xx, sy + sh - 6, "bone")
+                    cv.set(xx, sy + sh - 5, "linen")
+                x += w + (1 if hash2(i, sy, 4) < 0.3 else 0)
+                i += 1
+    elif kind == "counter":
+        # institutional green wall, a numbered queue sign and a clock
+        for y in range(S):
+            for x in range(S):
+                base = 0.7 - y / 150
+                c = q(["slategreen", "oxidized", "sage", "lichen"], clamp(base), x, y, 0.2)
+                if y > 40:
+                    c = q(["thicket", "slategreen", "oxidized", "sage"], clamp(0.55 - (y - 40) / 60), x, y, 0.2)
+                cv.set(x, y, c)
+        cv.hline(0, 40, S, "lichen"); cv.hline(0, 41, S, "thicket")
+        cv.rect(46, 6, 16, 11, "soot"); cv.frame(46, 6, 16, 11, "steel")
+        from shapes import text as _t
+        _t(cv, 48, 9, "47", "signalred")
+        cv.set(56, 10, "coral"); cv.set(57, 12, "coral")
+        cv.ellipse(9.5, 11.5, 6, 6, "graphite")
+        cv.ellipse(9.5, 11.5, 5, 5, "bone")
+        cv.vline(9, 8, 4, "ink"); cv.hline(9, 11, 3, "ink")
+        cv.rect(2, 26, 12, 9, "paper"); cv.frame(2, 26, 12, 9, "putty")
+        for yy in (28, 30, 32):
+            cv.hline(4, yy, 8, "ash")
+    elif kind == "factory":
+        # sodium-lit hall: girders, hazard band, haze
+        for y in range(S):
+            for x in range(S):
+                v = 0.8 - math.hypot(x - 18, y - 10) / 60
+                cv.set(x, y, q(["coal", "graphite", "steeldark", "lead", "amber"], clamp(v), x, y, 0.5))
+        for gx in (4, 52):
+            cv.rect(gx, 0, 6, 46, "steeldark"); cv.vline(gx, 0, 46, "lead"); cv.vline(gx + 5, 0, 46, "soot")
+            for y in range(4, 46, 8):
+                cv.line(gx + 1, y, gx + 4, y + 6, "iron")
+        cv.rect(0, 14, S, 3, "steeldark"); cv.hline(0, 14, S, "lead")
+        for y in range(46, 52):
+            for x in range(S):
+                cv.set(x, y, "signalyellow" if ((x + y) // 4) % 2 == 0 else "coal")
+        cv.ellipse(30, 4, 6, 2, "lamplight"); cv.ellipse(30, 4, 3, 1, "cream")
+    elif kind == "lifeguard":
+        # bright noon: sky, a band of river, a red-and-white flag
+        for y in range(S):
+            for x in range(S):
+                if y < 34:
+                    c = q(["skydeep", "skymid", "sky", "cloud"], clamp(0.3 + y / 40), x, y, 0.6)
+                    if 6 < y < 12 and 34 < x < 60 and hash2(x // 3, y // 2, 3) < 0.55:
+                        c = "cloud"
+                elif y < 44:
+                    c = q(["harbor", "lagoon", "river", "waterlight"], clamp(0.75 - (y - 34) / 20), x, y, 0.6)
+                    if hash2(x // 3, y, 7) < 0.15:
+                        c = "foam"
+                else:
+                    c = q(["tan", "biscuit", "sand", "cream"], clamp(0.8 - (y - 44) / 30), x, y, 0.3)
+                cv.set(x, y, c)
+        cv.vline(7, 6, 40, "woodmid"); cv.vline(8, 6, 40, "bark")
+        for y in range(6, 18):
+            for x in range(9, 19 - (y - 6) // 3):
+                cv.set(x, y, "signalred" if (y - 6) // 6 == 0 else "ivory")
+    elif kind == "bakery":
+        # kiosk shelves stacked with loaves and batons
+        for y in range(S):
+            for x in range(S):
+                cv.set(x, y, q(["trunkshadow", "bark", "barkmid", "woodmid"], clamp(0.7 - math.hypot(x - 22, y - 14) / 60), x, y, 0.3))
+        loaf = ["umber", "toast", "caramel", "biscuit", "cream"]
+        for sy in (16, 36):
+            cv.rect(0, sy, S, 3, "woodlight"); cv.hline(0, sy + 2, S, "bark")
+            for i, lx in enumerate(range(2, S, 10)):
+                for yy in range(sy - 7, sy):
+                    for xx in range(lx, lx + 8):
+                        if ell(xx, yy, lx + 4, sy - 3, 4.2, 3.4) <= 1:
+                            v = light(xx, yy, lx + 4, sy - 3, 4.2, 3.4)
+                            cv.set(xx, yy, q(loaf, v, xx, yy, 0.4))
+                for k in range(3):
+                    cv.set(lx + 2 + k * 2, sy - 5 + k % 2, "sawdust")
+        for y in range(44, S):
+            cv.line(0, y, 6, y - 10, "caramel") if y % 9 == 0 else None
+    elif kind == "cemetery":
+        # overcast sky, birch trunks, the top of a painted iron cross
+        for y in range(S):
+            for x in range(S):
+                cv.set(x, y, q(["coolgrey", "fog", "mist", "silver"], clamp(0.85 - y / 80), x, y, 0.6))
+        for tx in (5, 54, 59):
+            for y in range(S):
+                w = 3 if tx != 59 else 2
+                for xx in range(tx, tx + w):
+                    c = "bone" if xx == tx else ("fog" if xx < tx + w - 1 else "ash")
+                    if hash2(xx // 2, y // 3, tx) < 0.2:
+                        c = "soot"
+                    cv.set(xx, y, c)
+        for y in range(0, 22):
+            for x in range(0, 16):
+                if hash2(x // 2, y // 2, 8) < 0.3 and y < 18:
+                    cv.set(x, y, "leafmid" if hash2(x, y, 9) < 0.5 else "leafyellow")
+        cr = ["navy", "denimmid", "periwinkle"]
+        cv.rect(47, 30, 2, 34, cr[1]); cv.vline(47, 30, 34, cr[2])
+        cv.rect(42, 36, 12, 2, cr[1]); cv.hline(42, 36, 12, cr[2])
+        cv.rect(44, 44, 8, 2, cr[1])
+        cv.ellipse(48, 37, 3.5, 3.5, None)
+    elif kind == "customs":
+        # open field sky behind a red-and-white boom barrier
+        for y in range(S):
+            for x in range(S):
+                if y < 40:
+                    c = q(["horizon", "skymid", "sky", "cloud"], clamp(0.2 + y / 45), x, y, 0.6)
+                else:
+                    c = q(["olive", "drygrass", "hay"], clamp(0.8 - (y - 40) / 30), x, y, 0.5)
+                cv.set(x, y, c)
+        for x in range(S):
+            for k in range(4):
+                y = 30 + k - x // 9
+                if 0 <= y < S:
+                    cv.set(x, y, ("signalred" if (x // 6) % 2 else "ivory") if k < 3 else "graphite")
+        cv.rect(52, 18, 12, 30, "ivory")
+        for y in range(18, 48, 6):
+            cv.rect(52, y, 12, 3, "signalgreen")
+        cv.vline(52, 18, 30, "silver")
 
 
 def frame(cv: Canvas) -> None:
@@ -743,6 +1027,23 @@ BUSTS: dict[str, Bust] = {
                    backdrop="garage", bg=("graphite", "lead", "iron")),
     "hopstein": Bust(LOOKS["npc_hopstein"], eye="slate", jaw=11.0, age=2, backdrop="sea",
                      bg=("dusk", "twilight", "sunset")),
+    # story cast
+    "barbu": Bust(LOOKS["npc_barbu"], eye="emerald", jaw=10.2, age=1, backdrop="casino",
+                  bg=("oxblood", "burgundy", "maroon")),
+    "gruzin": Bust(LOOKS["npc_gruzin"], eye="sepia", jaw=11.4, age=2, backdrop="office",
+                   bg=("umber", "sepia", "toast")),
+    "boris": Bust(LOOKS["npc_boris"], eye="umber", jaw=11.2, age=1, backdrop="counter",
+                  bg=("slategreen", "oxidized", "sage")),
+    "tamara": Bust(LOOKS["npc_tamara"], eye="slateblue", jaw=11.0, age=1, backdrop="factory",
+                   bg=("graphite", "steeldark", "lead")),
+    "mitya": Bust(LOOKS["npc_mitya"], skin=SKIN_TAN, eye="skymid", jaw=11.2, age=0, backdrop="lifeguard",
+                  bg=("skymid", "sky", "cloud")),
+    "dusya": Bust(LOOKS["npc_dusya"], eye="denimmid", jaw=12.2, age=1, backdrop="bakery",
+                  bg=("bark", "barkmid", "woodmid")),
+    "gleb": Bust(LOOKS["npc_gleb"], eye="slate", jaw=11.4, age=2, backdrop="cemetery",
+                 bg=("coolgrey", "fog", "mist")),
+    "valera": Bust(LOOKS["npc_valera"], eye="hair", jaw=12.0, age=1, stubble=True, backdrop="customs",
+                   bg=("horizon", "skymid", "sky")),
 }
 
 
@@ -755,7 +1056,11 @@ def portrait(b: Bust, expr: str) -> Canvas:
     draw_eyes(fg, b, expr)
     draw_brows(fg, b, expr)
     draw_mouth(fg, b, expr)
-    if b.look.moustache:
+    if b.look.beard:
+        draw_beard(fg, b)
+        if expr == "happy":
+            fg.hline(30, 38, 4, "bone")
+    if b.look.moustache or b.look.beard:
         draw_moustache(fg, b)
     hair_front(fg, b)
     if b.look.glasses:

@@ -97,6 +97,9 @@ public sealed class WorldScene : IScene
     /// <summary>When false, skip prompts/HP bar (screenshot harness).</summary>
     public bool ShowHud { get; set; } = true;
 
+    private readonly List<Action> _frameDraws = new();
+    private readonly HashSet<Action> _emissiveDraws = new();
+
     public WorldScene(
         SpriteFactory sprites,
         TileAtlas tiles,
@@ -747,6 +750,8 @@ public sealed class WorldScene : IScene
 
         // Y-sort: buildings + props + actors.
         var drawables = new List<(float sortY, Action draw)>();
+        _emissiveDraws.Clear();
+        var hour = _getHour();
 
         for (var ty = Math.Max(0, startTy - 1); ty <= Math.Min(_map.Height - 1, endTy + 1); ty++)
         {
@@ -777,7 +782,10 @@ public sealed class WorldScene : IScene
         foreach (var prop in EnumerateProps())
         {
             var captured = prop;
-            drawables.Add((captured.Y, () => DrawProp(spriteBatch, captured)));
+            Action draw = () => DrawProp(spriteBatch, captured);
+            drawables.Add((captured.Y, draw));
+            if (_props.TryGet(prop.PropId, out var def, out _) && def.IsEmissiveAt(hour))
+                _emissiveDraws.Add(draw);
         }
 
         foreach (var npc in _npcs)
@@ -836,9 +844,11 @@ public sealed class WorldScene : IScene
 
         _combat.AddDrawables(drawables, spriteBatch, _player, _npcs);
 
-        drawables.Sort((a, b) => a.sortY.CompareTo(b.sortY));
-        foreach (var d in drawables)
-            d.draw();
+        // Stable: equal feet lines keep insertion order, so overlapping props never swap frame to frame.
+        _frameDraws.Clear();
+        _frameDraws.AddRange(drawables.OrderBy(d => d.sortY).Select(d => d.draw));
+        foreach (var draw in _frameDraws)
+            draw();
 
         if (_decorateMode)
             DrawDecorGhost(spriteBatch);
@@ -1012,18 +1022,48 @@ public sealed class WorldScene : IScene
         return state with { TicketFromEn = _ticketFrom.NameEn, TicketPrice = _stations.TicketPrice, TicketLines = lines };
     }
 
-    /// <summary>Redraw emissive props after lightmap multiply so they stay bright.</summary>
-    public void DrawEmissive(SpriteBatch spriteBatch, float hour)
+    /// <summary>True when this frame has props that glow and need the emissive pass.</summary>
+    public bool HasEmissive => _emissiveDraws.Count > 0;
+
+    /// <summary>
+    /// Unlit layer for glowing props, drawn into a cleared target in the frame's Y-sort order:
+    /// emissive props paint, and everything sorted in front of them (actors, canopies, trees)
+    /// cuts its silhouette out, so a lamp never draws over the player standing before it.
+    /// Begins and ends the batch itself.
+    /// </summary>
+    public void DrawEmissive(SpriteBatch spriteBatch)
     {
-        foreach (var prop in EnumerateProps())
+        bool? erasing = null;
+        foreach (var draw in _frameDraws)
         {
-            if (!_props.TryGet(prop.PropId, out var def, out var tex))
+            var emissive = _emissiveDraws.Contains(draw);
+            if (!emissive && erasing is null)
                 continue;
-            if (!def.IsEmissiveAt(hour))
-                continue;
-            DrawProp(spriteBatch, prop);
+            if (erasing != !emissive)
+            {
+                if (erasing is not null)
+                    spriteBatch.End();
+                spriteBatch.Begin(
+                    samplerState: SamplerState.PointClamp,
+                    blendState: emissive ? BlendState.AlphaBlend : EraseBlend);
+                erasing = !emissive;
+            }
+
+            draw();
         }
+
+        if (erasing is not null)
+            spriteBatch.End();
     }
+
+    /// <summary>Removes destination color and alpha wherever the source sprite is opaque.</summary>
+    private static readonly BlendState EraseBlend = new()
+    {
+        ColorSourceBlend = Blend.Zero,
+        ColorDestinationBlend = Blend.InverseSourceAlpha,
+        AlphaSourceBlend = Blend.Zero,
+        AlphaDestinationBlend = Blend.InverseSourceAlpha
+    };
 
     public IReadOnlyList<LightDef> BakedLights => _bakedLights;
 

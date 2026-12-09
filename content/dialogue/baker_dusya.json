@@ -1,0 +1,165 @@
+{
+  "id": "baker_dusya",
+  "character": "baker_dusya",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "Bread! Fresh this morning, or this afternoon, depending when you're asking. You're Grisha's heir, aren't you. Everybody's talking.",
+      "choices": [
+        {
+          "en": "One loaf, please.",
+          "requires": {
+            "item": "coin"
+          },
+          "effects": [
+            {
+              "takeItem": "coin"
+            },
+            {
+              "giveItem": "bread"
+            }
+          ],
+          "next": "sold"
+        },
+        {
+          "en": "What are they saying?",
+          "next": "gossip"
+        },
+        {
+          "en": "Did you know Grisha?",
+          "next": "grisha"
+        },
+        {
+          "en": "Tell me about the wake.",
+          "next": "wake"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "sold": {
+      "portrait": "happy",
+      "en": "There you are. If Nina asks, it's from yesterday, and I said it was from today. She likes to catch me out.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "gossip": {
+      "portrait": "neutral",
+      "en": "That you're selling the flat. That you're keeping it. That you're a spy, like him. Sergei started that one. I'm keeping an open mind.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "grisha": {
+      "portrait": "neutral",
+      "en": "A very good customer. Two loaves a day, one black, one white, for forty years. I never once saw him eat bread.",
+      "choices": [
+        {
+          "en": "Then who ate it?",
+          "next": "who"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "who": {
+      "portrait": "neutral",
+      "en": "That's the question, isn't it. The pigeons are very well fed in this courtyard. I'm just saying.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "wake": {
+      "portrait": "neutral",
+      "en": "Day seven, seven in the evening, here in the courtyard. Nina's cooking. Ivan is renting the chairs. I'm doing the bread, obviously. You should say a few words.",
+      "choices": [
+        {
+          "en": "What do I say?",
+          "next": "say"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "say": {
+      "portrait": "happy",
+      "en": "Something true, if you have it. Something nice, if you don't. Everyone else is going to describe a different man, so you can't really be wrong.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "Anything else, love?",
+      "choices": [
+        {
+          "en": "One loaf, please.",
+          "requires": {
+            "item": "coin"
+          },
+          "effects": [
+            {
+              "takeItem": "coin"
+            },
+            {
+              "giveItem": "bread"
+            }
+          ],
+          "next": "sold"
+        },
+        {
+          "en": "Gossip.",
+          "next": "gossip"
+        },
+        {
+          "en": "Grisha.",
+          "next": "grisha"
+        },
+        {
+          "en": "The wake.",
+          "next": "wake"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

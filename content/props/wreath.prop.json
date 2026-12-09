@@ -1,0 +1,57 @@
+{
+  "id": "wreath",
+  "width": 20,
+  "height": 22,
+  "anchorX": 10,
+  "anchorY": 21,
+  "hitbox": {
+    "x": 5,
+    "y": 18,
+    "w": 10,
+    "h": 3
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.5
+  },
+  "chars": {
+    ".": "",
+    "a": "bark",
+    "b": "pine",
+    "c": "maroon",
+    "d": "mossdark",
+    "e": "crimson",
+    "f": "pinelight",
+    "g": "signalred",
+    "h": "sage",
+    "i": "coral",
+    "j": "gold",
+    "k": "mist",
+    "l": "signalyellow",
+    "m": "white"
+  },
+  "pixels": [
+    "....................",
+    ".......hhffhf.......",
+    ".....hhhhigffdf.....",
+    "....hhhfffffffff....",
+    "...hfffhffdffffdf...",
+    "...hhfffffdffdfmk...",
+    "..hhgefh.....ddddd..",
+    "..hhfhf.......fddd..",
+    "..hhff.........ddd..",
+    "..hfff.........ddd..",
+    "..ffff.........dbb..",
+    "..ffdd.........ddd..",
+    "..fdff.........bdd..",
+    "..fljff.......ddge..",
+    "...dfdff.....bbdd...",
+    "...fdddddddbdddbb...",
+    "....fdfeeeeeebbb....",
+    ".....ddeeeeeebb.....",
+    ".......eeeeee.......",
+    "....a..eeeeee..a....",
+    "....a..ceeeec..a....",
+    "....a..........a...."
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "portrait_horse",
+  "width": 24,
+  "height": 28,
+  "anchorX": 12,
+  "anchorY": 32,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "umber",
+    "b": "sienna",
+    "c": "lawn",
+    "d": "golddark",
+    "e": "sky",
+    "f": "honey",
+    "g": "gold"
+  },
+  "pixels": [
+    "dddddddddddddddddddddddd",
+    "dffffffffffffffffffffffd",
+    "dgddddddddddddddddddddgd",
+    "dgdeeeeeeeeeeeeeeeeeedgd",
+    "dgdeeeeeeeeeeeeeeeeeedgd",
+    "dgdeeeeeeeeeeeeeaeeeedgd",
+    "dgdeeeeeeeeeeeebbbeeedgd",
+    "dgdeeeeeeeeeeeebbbeeedgd",
+    "dgdeeeeeeeeeeeebbbeeedgd",
+    "dgdeeeebbbbbbbbbbbeeedgd",
+    "dgdeeeebbbbbbbbbbbeeedgd",
+    "dgdeeeebbbbbbbbbbeeeedgd",
+    "dgdccccbbbbbbbbbbccccdgd",
+    "dgdcccccacacccacaccccdgd",
+    "dgdcccccacacccacaccccdgd",
+    "dgdcccccacacccacaccccdgd",
+    "dgdcccccacacccacaccccdgd",
+    "dgdccccccccccccccccccdgd",
+    "dgdccccccccccccccccccdgd",
+    "dgddddddddddddddddddddgd",
+    "dggggggggggggggggggggggd",
+    "dddddddddddddddddddddddd",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
+  ]
+}
