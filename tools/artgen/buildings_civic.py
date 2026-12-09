@@ -56,7 +56,9 @@ def bulbs_row(cv: Canvas, x0: int, x1: int, y: int, lit: bool, step: int = 3, ph
             cv.set(x, y, "honey" if on else "amber")
 
 
-# ======================================================================== casino
+# ======================================================================== casino (SHELVED)
+# A stand-alone grand casino with a rooftop sign and a night-glow overlay. Not generated or placed:
+# the casino is the existing bar. Call casino() from generate() to bring it back.
 CASINO = Spec("bld_casino", w=15, d=5, floors=3, wall="plaster", wall_ramp=CREAM, trim="ivory", roof="pitched",
               roof_ramp=RAMPS["roof_green"], columns=1,
               ground_h=40, floor_h=24, bay=24, win_w=12, win_h=15, arched=True, lit_share=0.7,
@@ -584,10 +586,125 @@ def customs() -> None:
     cv.rect(16, fy - 6, 5, 6, "signalred"); cv.hline(16, fy - 6, 5, "coral"); cv.rect(15, fy - 1, 7, 2, "graphite")
     save_building(cv, s.id, s.d, fh)
 
+# ======================================================================== apartment block with shops
+SHOPS = Spec("bld_khrush_shops", w=14, d=4, floors=5, wall="panel", balconies=0.45, glazed=0.5,
+             doors=[Door(2, "shop", canopy=False, lamp=False), Door(7, "metal", label="4"),
+                    Door(11, "shop", canopy=False, lamp=False)],
+             windows_ground=False, seed=47, trim="bone",
+             signs=[Sign("CLOTHES", 0.4, 4.6, bg="aubergine", fg="pinklight", frame="steel"),
+                    Sign("BARBER", 9.4, 13.6, bg="navy", fg="ivory", frame="steel")])
+
+
+def shopfront(cv: Canvas, x0: int, x1: int, gy: int, bottom: int, kind: str) -> None:
+    """Ground-floor shop window with a little scene behind the glass."""
+    top = gy + 8
+    cv.rect(x0 - 1, top - 1, x1 - x0 + 2, bottom - top + 1, "graphite")
+    for y in range(top, bottom - 3):
+        for x in range(x0, x1):
+            cv.set(x, y, rstep(RAMPS["glass"], 3.6 - (y - top) * 0.08 + ((x + y) % 11 == 3) * 1.8))
+    if kind == "clothes":
+        # two mannequins in coats and a rail of hanging garments
+        for mx, coat in ((x0 + 6, "maroon"), (x0 + 16, "slategreen")):
+            cv.ellipse(mx, top + 3, 1.6, 1.6, "bone")
+            cv.rect(mx - 2, top + 5, 5, 9, coat); cv.vline(mx + 2, top + 5, 9, darker(coat))
+            cv.vline(mx, top + 14, 3, "steel")
+        cv.hline(x0 + 22, top + 3, x1 - x0 - 24, "steel")
+        for k, x in enumerate(range(x0 + 23, x1 - 2, 3)):
+            c = ("coral", "skymid", "mustard", "lavender", "jade", "ivory")[k % 6]
+            cv.rect(x, top + 4, 2, 8, c)
+        cv.rect(x0 + 1, bottom - 7, x1 - x0 - 2, 3, "aubergine")
+    else:
+        # barber's chair, the big mirror, a red-and-white pole outside
+        cv.rect(x0 + 3, top + 1, 14, 9, "frost"); cv.frame(x0 + 3, top + 1, 14, 9, "golddark")
+        cv.rect(x0 + 7, top + 9, 6, 5, "oxblood"); cv.rect(x0 + 6, top + 6, 8, 3, "crimson")
+        cv.vline(x0 + 10, top + 14, 3, "chrome")
+        cv.rect(x0 + 20, top + 2, 3, 3, "ivory"); cv.rect(x0 + 24, top + 2, 3, 3, "skymid")   # bottles
+        cv.rect(x0 + 1, bottom - 7, x1 - x0 - 2, 3, "navy")
+    cv.hline(x0 - 1, bottom - 4, x1 - x0 + 2, "cement")
+
+
+def barber_pole(cv: Canvas, x: int, y: int, h: int = 14) -> None:
+    cv.ellipse(x + 1, y - 1, 2, 1.4, "chrome")
+    for k in range(h):
+        for dx in range(3):
+            stripe = ((k + dx * 2) // 2) % 3
+            cv.set(x + dx, y + k, ("signalred", "ivory", "neonblue")[stripe] if dx < 2 else "steel")
+    cv.ellipse(x + 1, y + h, 2, 1.4, "chrome")
+
+
+def khrush_shops() -> None:
+    s = SHOPS
+    cv, fh = build(s)
+    fy = s.d * T
+    gy = fy + fh - s.ground_h
+    bottom = fy + fh - 4
+    shopfront(cv, 6, 28, gy, bottom, "clothes")
+    shopfront(cv, 50, 74, gy, bottom, "clothes")
+    shopfront(cv, 154, 176, gy, bottom, "barber")
+    shopfront(cv, 198, 222, gy, bottom, "barber")
+    barber_pole(cv, 194, gy + 8)
+    save_building(cv, s.id, s.d, fh)
+
+
+# ======================================================================== family planning clinic
+CLINIC = Spec("bld_clinic", w=9, d=4, floors=2, wall="plaster", wall_ramp=RAMPS["plaster_green"], trim="ivory",
+              roof="flat", ground_h=34, floor_h=24, bay=24, win_w=12, win_h=14,
+              doors=[Door(4, "shop", canopy=False, lamp=False)], seed=48, grime=0.25, roof_props=True)
+
+
+def clinic() -> None:
+    s = CLINIC
+    cv, fh = build(s)
+    W = cv.w
+    fy = s.d * T
+    gy = fy + fh - s.ground_h
+    cx = W // 2
+    bottom = fy + fh - 4
+    # white tiled ground floor
+    for y in range(gy, bottom):
+        for x in range(W):
+            c = cv.get(x, y)
+            if c in RAMPS["plaster_green"] or c is None:
+                v = 4.8 - (0.9 if (x % 6 == 0 or (y - gy) % 6 == 0) else 0) + (hash2(x // 6, (y - gy) // 6, 48) - 0.5) * 0.4
+                cv.set(x, y, rstep(["mortardark", "grout", "putty", "stucco", "limewash", "ivory", "white"], v))
+    # big ground windows with blinds half down
+    for wx in (10, 104):
+        cv.rect(wx - 1, gy + 7, 32, 18, "steel")
+        for y in range(gy + 8, gy + 24):
+            for x in range(wx, wx + 30):
+                c = rstep(RAMPS["glass"], 4.2 - (y - gy) * 0.06 + ((x + y) % 9 == 2) * 1.6)
+                if y < gy + 15:
+                    c = "bone" if (y - gy) % 2 else "linen"
+                cv.set(x, y, c)
+        cv.hline(wx - 1, gy + 25, 32, "silver")
+    # entrance: glass doors under a canopy, plus a ramp with a rail
+    cv.rect(cx - 30, gy + 1, 60, 4, "silver"); cv.hline(cx - 30, gy + 1, 60, "white")
+    cv.hline(cx - 30, gy + 5, 60, "concrete")
+    for k in range(1, 3):
+        for x in range(cx - 29, cx + 30):
+            c = cv.get(x, gy + 5 + k)
+            if c and bayer(x, k) < 0.7:
+                cv.set(x, gy + 5 + k, darker(c))
+    cv.line(cx + 12, bottom - 1, cx + 30, bottom - 6, "steel")
+    cv.line(cx + 12, bottom - 4, cx + 30, bottom - 9, "silver")
+    # sign band with a heart-in-a-circle mark
+    cv.rect(16, fy + 6, W - 32, 9, "white"); cv.frame(15, fy + 5, W - 30, 11, "seafoam")
+    text_center(cv, cx + 6, fy + 8, "PLANNED PARENTHOOD", "jade")
+    hx, hy = 24, fy + 10
+    cv.ellipse(hx, hy, 4, 4, "jade"); cv.ellipse(hx, hy, 3, 3, "white")
+    for (dx, dy) in ((-1, -1), (1, -1), (-2, 0), (-1, 0), (0, 0), (1, 0), (2, 0), (-1, 1), (0, 1), (1, 1), (0, 2)):
+        cv.set(hx + dx, hy + dy, "coral")
+    # hours plaque by the door
+    cv.rect(cx - 22, gy + 12, 9, 11, "white"); cv.frame(cx - 22, gy + 12, 9, 11, "jade")
+    for yy in (14, 16, 18, 20):
+        cv.hline(cx - 20, gy + yy, 5, "seafoam")
+    save_building(cv, s.id, s.d, fh)
+
 
 def generate() -> list[tuple[str, Canvas]]:
     OUT.clear()
-    casino(); admin(); depot(); chapel(); hut(); customs()
+    # casino() is shelved (kept for later): the town's casino lives in the bar, see docs/story.md
+    admin(); depot(); chapel(); hut(); customs(); khrush_shops(); clinic()
     return list(OUT)
 
 

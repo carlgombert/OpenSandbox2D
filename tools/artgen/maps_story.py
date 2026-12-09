@@ -17,16 +17,17 @@ def civic_quarter(mb: MapBuilder) -> None:
     rng = mb.rng
     x0 = CIVIC_X0
 
-    # --- casino (north of the street, west end of the quarter)
-    mb.rect(x0, 20, 17, 1, PLAZA)
-    mb.building("bld_casino", x0 + 1, 15, {7: ("interior_casino", 12, 12)})
-    mb.prop_px("bld_casino_glow", (x0 + 1) * T, 20 * T + 1, solid=False)
-    for x in (x0 + 4, x0 + 12):
-        mb.prop("topiary_gold", x + 0.5, 20)
-    mb.prop("velvet_rope", x0 + 6, 20.4, solid=False)
-    mb.prop("velvet_rope", x0 + 10.9, 20.4, solid=False)
+    # --- Block 4: a five-storey panel block with shops on the ground floor (north of the street).
+    # Clothes and barber shopfronts are drawn but not linked yet (future updates).
+    mb.rect(x0, 20, 17, 1, SIDEWALK)
+    mb.building("bld_khrush_shops", x0 + 2, 16, {})
     mb.prop("lamp_post", x0 + 1, 20.6)
-    mb.prop("lamp_post", x0 + 15.4, 20.6)
+    mb.prop("lamp_post", x0 + 15.6, 20.6)
+    mb.prop("trash_urn", x0 + 6.2, 20)
+    mb.prop("bench_concrete", x0 + 11.6, 20.2)
+    mb.readable("sign_municipal", x0 + 14.4, 20,
+                "Block 4. Ground floor: CLOTHES (opening soon) and BARBER (opening soon). "
+                "Both have been opening soon since the sign was painted.")
     mb.mark(x0, 20, 17, 2)
 
     # --- monument square
@@ -44,8 +45,8 @@ def civic_quarter(mb: MapBuilder) -> None:
         mb.prop("bench_concrete", sx0 + 2.5, y)
         mb.prop("bench_concrete", sx1 - 3.5, y)
     mb.prop("street_clock", sx1 - 1.5, 13)
-    mb.prop("lamp_post", sx0 + 6, 20.6)
-    mb.prop("lamp_post", sx1 - 6, 20.6)
+    mb.prop("lamp_post", sx0 + 4.5, 20.6)
+    mb.prop("lamp_post", sx1 - 5.5, 20.6)
     mb.prop("planter_concrete", sx0 + 3.5, 19)
     mb.prop("planter_concrete", sx1 - 4.5, 19)
     mb.mark(sx0, 9, sx1 - sx0, 13)
@@ -85,10 +86,25 @@ def civic_quarter(mb: MapBuilder) -> None:
     mb.prop("lamp_post", ax + 12, 43.6)
     mb.mark(x0 + 8, 27, 28, 17)
 
+    # --- family planning clinic (south of the street, west of the administration)
+    cx = x0 + 1
+    mb.rect(x0, 27, 10, 3, GRASS)
+    mb.building("bld_clinic", cx, 31, {4: ("interior_clinic", 8, 9)})
+    mb.rect(x0, 35, 10, 2, SIDEWALK)
+    mb.rect(cx + 3, 35, 3, 2, PLAZA)
+    mb.prop("bench_concrete", cx + 1, 36.2)
+    mb.prop("planter_concrete", cx + 7.5, 36)
+    mb.readable("sign_municipal", cx + 6.4, 36.4,
+                "Planned Parenthood. Free, confidential consultations. Walk-ins welcome. "
+                "No form required, which is a first for this street.")
+    mb.prop("bush_lilac", x0 + 0.6, 29)
+    mb.prop("bush_a", x0 + 8.6, 29.2)
+    mb.mark(x0, 27, 10, 10)
+
     # --- south-east: a quiet lawn of lindens and a path to nowhere in particular
     mb.line(ax + 8, 44, ax + 8, 54, PATH, 2)
     mb.line(x0 + 2, 49, x0 + 44, 49, PATH, 2)
-    for (x, y) in ((x0 + 3, 30), (x0 + 6, 35), (x0 + 3, 45), (x0 + 38, 30), (x0 + 42, 36), (x0 + 40, 46),
+    for (x, y) in ((x0 + 3, 45), (x0 + 38, 30), (x0 + 42, 36), (x0 + 40, 46),
                    (x0 + 14, 52), (x0 + 28, 53), (x0 + 36, 52), (x0 + 5, 53)):
         mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_birch", "tree_poplar"]), x, y)
     for (x, y) in ((x0 + 18, 47.6), (x0 + 30, 47.6)):
@@ -102,37 +118,60 @@ def civic_quarter(mb: MapBuilder) -> None:
 
 
 # ====================================================================== interiors
-def casino_interior() -> MapBuilder:
-    ax, ay = STORY_DOORS["interior_casino"]
-    mb = room("interior_casino", 24, 15, CARPET, WALL_WOOD, 12, "town_center", ax, ay)
-    mb.rect(9, 11, 7, 3, TILEFLOOR)                              # marble lobby by the door
-    # Madame Barbu's office, top right, behind a panelled partition
-    mb.rect(16, 3, 7, 5, PARQUET)
-    mb.rect(15, 3, 1, 6, WALL_PANEL, solid=True)
-    mb.rect(15, 8, 8, 1, WALL_PANEL, solid=True)
-    mb.t(19, 8, PARQUET, solid=False)
-    mb.prop("desk_barbu", 19, 4.6)
-    mb.prop("ledger_lectern", 16.8, 6.8)
-    mb.prop("safe_big", 21.7, 6.9)
-    mb.prop("palm_pot", 16.5, 3.8)
-    mb.wall_prop("portrait_horse", 19)
-    mb.wall_prop("clock_wall", 21.5)
-    # gaming floor
-    mb.wall_prop("neon_casino", 7.5)
-    mb.prop("cashier_cage", 3, 4.2)
-    for x in (7, 8.2, 9.4, 10.6, 11.8, 13):
-        mb.prop("slot_machine", x, 3.6)
-    mb.prop("casino_blackjack_table", 5, 8.2)
-    mb.prop("casino_roulette_table", 12, 8.6)
-    for (x, y) in ((1.6, 9.5), (22.4, 12.6), (1.6, 12.6)):
-        mb.prop("palm_pot", x, y)
-    for (x, y) in ((8.2, 6.2), (15.8, 10.8)):
-        mb.prop("column_marble", x, y)
-    mb.prop("sofa_velvet", 19.5, 12.2)
-    mb.prop("velvet_rope", 10.4, 12.6, solid=False)
-    mb.prop("velvet_rope", 13.6, 12.6, solid=False)
-    for (x, y) in ((4, 6), (11, 6), (5, 11), (12, 11), (19, 5), (19, 11)):
-        mb.light(x, y, radius=70, color=(1.0, 0.72, 0.42), intensity=0.9)
+def clinic_interior() -> MapBuilder:
+    ax, ay = STORY_DOORS["interior_clinic"]
+    mb = room("interior_clinic", 18, 11, TILEFLOOR, WALL_TILE, 8, "town_center", ax, ay)
+    # exam room, right, behind a partition with a curtain gap
+    mb.rect(12, 3, 1, 5, WALL_TILE, solid=True)
+    mb.rect(12, 7, 5, 1, WALL_TILE, solid=True)
+    mb.t(14, 7, TILEFLOOR, solid=False)
+    mb.prop("exam_bed", 14.5, 4.4)
+    mb.prop("cabinet_medical", 16.1, 6.2)
+    mb.prop("scale_medical", 13.4, 6.0)
+    mb.prop("privacy_screen", 14.5, 8.6, solid=False)
+    mb.wall_prop("poster_clinic_plan", 14.5)
+    # waiting room and reception
+    mb.wall_prop("poster_clinic_ask", 2.5)
+    mb.wall_prop("window_wall", 5.5)
+    mb.wall_prop("clock_wall", 8)
+    mb.wall_prop("window_wall", 10)
+    mb.prop("clinic_reception", 7, 4.6)
+    mb.prop("water_cooler", 1.6, 4)
+    mb.prop("brochure_rack", 10.6, 4.2)
+    for y in (6.6, 8.6):
+        mb.prop("bench_station", 3.4, y)
+    mb.prop("plant_pot", 1.6, 9.4)
+    mb.readable("sign_municipal", 10.6, 9.2,
+                "Welcome. Everything said in this building stays in this building. "
+                "The nurse asks that you also leave the tractor jokes outside.")
+    for (x, y) in ((4, 5), (8, 6), (14, 5)):
+        mb.light(x, y, radius=80, color=(0.92, 1.0, 0.96), intensity=0.7)
+    return mb
+
+
+def lena_interior() -> MapBuilder:
+    """Apartment 15, Block 7: Lena works early shifts. Blackout curtains, three alarm clocks, the timetable."""
+    ax, ay = STORY_DOORS["interior_lena"]
+    mb = room("interior_lena", 14, 11, PARQUET, WALL_PAPER, 7, "town_center", ax, ay)
+    mb.rect(1, 6, 4, 3, CARPET)
+    mb.wall_prop("window_wall", 3)
+    mb.wall_prop("timetable", 8.2)
+    mb.wall_prop("clock_wall", 10.2)
+    mb.wall_prop("poster_train", 11.5)
+    mb.prop("bed", 2.6, 5.2)
+    mb.prop("wardrobe", 5.4, 3.6)
+    mb.prop("lamp_floor", 1.4, 3)
+    mb.readable("table", 10, 6.2,
+                "A note on the table, in very neat handwriting: 'Early shift. If you are the new neighbour: "
+                "welcome. If you are the new neighbour with a drill: no.' Beside it, three alarm clocks.")
+    mb.prop("chair", 9, 6.4, solid=False)
+    mb.prop("chair", 11.2, 6.4, solid=False)
+    mb.prop("stove", 11.1, 3.4)
+    mb.prop("fridge", 12.4, 3.6)
+    mb.prop("coat_rack_full", 12.4, 8.8)
+    mb.prop("plant_pot", 1.5, 8.8)
+    mb.light(2, 4, radius=60, color=(1.0, 0.82, 0.55), intensity=0.6)
+    mb.light(10, 5, radius=70, color=(1.0, 0.9, 0.7), intensity=0.6)
     return mb
 
 
@@ -343,4 +382,4 @@ def terminus() -> MapBuilder:
 
 def generate(town_doors: dict[str, tuple[int, int]]) -> list[MapBuilder]:
     STORY_DOORS.update(town_doors)
-    return [casino_interior(), admin_interior(), lost_property_interior(), cemetery(), terminus()]
+    return [clinic_interior(), lena_interior(), admin_interior(), lost_property_interior(), cemetery(), terminus()]

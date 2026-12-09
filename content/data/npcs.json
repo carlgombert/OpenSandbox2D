@@ -93,9 +93,9 @@
   {
     "id": "neighbor_lena",
     "name": {"ru": "Лена", "en": "Lena"},
-    "map": "interior_home",
-    "x": 4,
-    "y": 6,
+    "map": "interior_lena",
+    "x": 5,
+    "y": 7,
     "dialogue": "neighbor_lena",
     "color": "moss",
     "sprite": "npc_lena",
@@ -103,7 +103,7 @@
     "panic": "flee",
     "tier": "key",
     "places": {
-      "home": {"map": "interior_home", "x": 4, "y": 6},
+      "home": {"map": "interior_lena", "x": 5, "y": 7},
       "station": {"map": "interior_station", "x": 3, "y": 5}
     },
     "schedule": [
@@ -237,7 +237,7 @@
   "name": {
    "en": "Madame Barbu"
   },
-  "map": "interior_casino",
+  "map": "interior_bar",
   "x": 19,
   "y": 6,
   "dialogue": "casino_barbu",
@@ -248,12 +248,12 @@
   "tier": "key",
   "places": {
    "office": {
-    "map": "interior_casino",
+    "map": "interior_bar",
     "x": 19,
     "y": 6
    },
    "floor": {
-    "map": "interior_casino",
+    "map": "interior_bar",
     "x": 11,
     "y": 10
    }
@@ -354,7 +354,7 @@
    },
    "bench": {
     "map": "interior_admin",
-    "x": 2,
+    "x": 3,
     "y": 10
    },
    "bar": {
@@ -642,8 +642,8 @@
   "name": {
    "en": "Dealer"
   },
-  "map": "interior_casino",
-  "x": 5,
+  "map": "interior_bar",
+  "x": 4,
   "y": 10,
   "dialogue": "",
   "color": "slate",
@@ -652,8 +652,8 @@
   "tier": "background",
   "places": {
    "table": {
-    "map": "interior_casino",
-    "x": 5,
+    "map": "interior_bar",
+    "x": 4,
     "y": 10
    }
   },

@@ -861,6 +861,153 @@ def suitcase_stack():
     save(cv, "suitcase_stack", (11, 27), (1, 20, 20, 7), BLOB(0.8))
 
 
+# ======================================================================== family planning clinic
+WHITE_ENAMEL = ["steel", "coolgrey", "fog", "mist", "white"]
+MINT = ["slategreen", "oxidized", "jade", "seafoam", "mint", "frost"]
+
+
+def _heart(cv, cx, cy, c, hi=None):
+    """5x4 pixel heart, top-left lobe at (cx-2, cy)."""
+    for (dx, dy) in ((-2, 0), (-1, 0), (1, 0), (2, 0), (-2, 1), (-1, 1), (0, 1), (1, 1), (2, 1),
+                     (-1, 2), (0, 2), (1, 2), (0, 3)):
+        cv.set(cx + dx, cy + dy, c)
+    if hi:
+        cv.set(cx - 2, cy, hi)
+
+
+def clinic_reception():
+    """Reception counter: white top, mint front with the heart logo, a beige CRT, a bell and tulips."""
+    cv = Canvas(50, 32)
+    box(cv, 1, 10, 48, 6, 14, MINT, top_i=4.4, front_i=3.2,
+        top_tex=lambda x, y: rstep(WHITE_ENAMEL, 3.4 + (0.6 if y == 0 else 0)))
+    cv.hline(1, 21, 48, "frost")
+    cv.ellipse(25, 22, 5, 4, "ivory"); cv.ellipse(25, 22, 4, 3, "frost")
+    _heart(cv, 25, 21, "coral", "salmon")
+    # computer: putty CRT seen from behind-left, keyboard
+    box(cv, 6, 2, 12, 3, 8, ["warmgrey", "putty", "bone", "linen", "ivory"], top_i=3.6, front_i=2.4)
+    cv.rect(8, 6, 8, 5, "windowdark"); cv.hline(9, 7, 4, "neoncyan"); cv.hline(9, 9, 6, "harbor")
+    cv.rect(7, 13, 11, 2, "bone"); cv.hline(7, 13, 11, "ivory")
+    # bell, appointment book, tulips in a jar
+    cv.ellipse(30, 13, 2, 1.5, "chrome"); cv.set(30, 11, "steel"); cv.set(29, 12, "white")
+    cv.rect(34, 11, 7, 4, "paper"); cv.vline(37, 11, 4, "ash"); cv.hline(35, 12, 2, "ash")
+    for (x, c) in ((44, "signalred"), (46, "signalyellow"), (45, "pink")):
+        cv.vline(x, 6, 6, "leafmid"); cv.rect(x - 1, 4 + (x % 2), 2, 2, c)
+    cv.rect(43, 10, 5, 4, "frost"); cv.hline(43, 10, 5, "white")
+    save(cv, "clinic_reception", (25, 31), (1, 14, 48, 17), BLOB(1.0))
+
+
+def exam_bed():
+    """Padded examination couch with its paper roll, chrome legs and a two-step stool."""
+    cv = Canvas(44, 28)
+    for x in (5, 36):
+        cv.vline(x, 12, 14, "steel"); cv.vline(x + 1, 12, 14, "chrome")
+    cv.hline(5, 22, 32, "steel")
+    box(cv, 3, 6, 36, 6, 5, MINT, top_i=4.2, front_i=2.6)
+    box(cv, 3, 2, 9, 5, 4, MINT, top_i=4.6, front_i=3)                  # raised head end
+    cv.rect(14, 6, 24, 6, "paper"); cv.vline(14, 6, 6, "ash")            # paper sheet
+    cv.rect(38, 5, 3, 8, "white"); cv.vline(40, 5, 8, "fog")             # the roll
+    box(cv, 26, 18, 10, 3, 6, ["graphite", "gunmetal", "steel", "coolgrey", "fog"], top_i=3.6, front_i=2.2)
+    cv.hline(26, 19, 10, "rubber")
+    save(cv, "exam_bed", (22, 27), (1, 8, 42, 18), BLOB(1.0))
+
+
+def privacy_screen():
+    """Three-panel folding screen: chrome frames, pale curtains pleated by the light."""
+    cv = Canvas(40, 36)
+    panels = ((1, 2, 12), (14, 0, 12), (27, 2, 12))
+    for (x, top, w) in panels:
+        for y in range(top + 2, 31):
+            for xx in range(x + 1, x + w - 1):
+                fold = ((xx - x) % 4)
+                v = 3.8 + (0.7 if fold == 1 else -0.5 if fold == 3 else 0) - (0.7 if x > 20 else 0)
+                cv.set(xx, y, rstep(MINT, v))
+        cv.frame(x, top, w, 31 - top, "steel")
+        cv.hline(x, top, w, "chrome")
+        cv.vline(x, top, 31 - top, "chrome")
+        for fx in (x + 1, x + w - 2):
+            cv.vline(fx, 31, 4, "steel")
+            cv.set(fx, 35, "rubber")
+    save(cv, "privacy_screen", (20, 35), (1, 30, 38, 5), BLOB(0.9))
+
+
+def scale_medical():
+    """Beam balance with a sliding weight, height rod raised."""
+    cv = Canvas(18, 42)
+    box(cv, 1, 31, 16, 5, 4, ["graphite", "gunmetal", "steel", "coolgrey", "fog", "mist"], top_i=4.2, front_i=2.4)
+    cv.rect(3, 32, 12, 3, "rubber")
+    cv.vline(13, 2, 30, "steel"); cv.vline(14, 2, 30, "chrome")
+    cv.rect(3, 12, 13, 2, "chrome"); cv.hline(3, 13, 13, "steel")
+    for x in range(4, 15, 2):
+        cv.set(x, 12, "graphite")
+    cv.rect(7, 11, 2, 4, "brass")
+    cv.rect(5, 1, 10, 2, "steel"); cv.hline(5, 1, 10, "chrome")          # height arm
+    cv.rect(14, 18, 2, 5, "ivory"); cv.set(14, 19, "signalred")
+    save(cv, "scale_medical", (9, 41), (1, 33, 16, 8), BLOB(0.7))
+
+
+def water_cooler():
+    cv = Canvas(14, 34)
+    box(cv, 2, 14, 10, 3, 16, WHITE_ENAMEL, top_i=3.6, front_i=2.4)
+    cv.rect(4, 21, 2, 2, "signalred"); cv.rect(8, 21, 2, 2, "neonblue")
+    cv.rect(4, 25, 6, 1, "graphite")
+    for y in range(1, 14):                                               # the blue bottle
+        w = 4 if y < 3 else 5
+        for x in range(7 - w, 7 + w):
+            cv.set(x, y, rstep(RAMPS["water"], 5.2 + (1.4 if x < 5 else 0) - (1 if x > 9 else 0)))
+    cv.rect(5, 0, 4, 2, "neonblue")
+    cv.hline(3, 7, 8, "skymid")
+    save(cv, "water_cooler", (7, 33), (2, 26, 10, 7), BLOB(0.5))
+
+
+def cabinet_medical():
+    """White cabinet with glass doors: boxes, bottles, a green cross on top."""
+    cv = Canvas(22, 38)
+    box(cv, 1, 4, 20, 3, 31, WHITE_ENAMEL, top_i=3.6, front_i=2.6)
+    for (x0, x1) in ((3, 10), (12, 19)):
+        for y in range(9, 26):
+            for x in range(x0, x1):
+                cv.set(x, y, rstep(RAMPS["glass"], 5.4 + ((x + y) % 7 == 1) * 1.6))
+    for yy in (14, 20):
+        cv.hline(3, yy, 16, "steel")
+    rng = random.Random(4)
+    for (y, n) in ((10, 4), (15, 4), (21, 4)):
+        for k in range(n):
+            x = 4 + k * 4 + (k >= 2) * 1
+            c = rng.choice(["amber", "paper", "signalgreen", "ivory", "coral"])
+            cv.rect(x, y + 1, 2, 3, c); cv.set(x, y, "white")
+    cv.vline(10, 8, 18, "steel"); cv.vline(11, 8, 18, "steel")
+    cv.rect(3, 28, 16, 5, "fog"); cv.hline(3, 28, 16, "mist"); cv.rect(9, 30, 4, 1, "chrome")
+    cv.rect(9, 0, 4, 4, "emerald"); cv.rect(8, 1, 6, 2, "emerald"); cv.set(10, 1, "jade")
+    save(cv, "cabinet_medical", (11, 37), (1, 26, 20, 11), BLOB(0.7))
+
+
+def brochure_rack():
+    cv = Canvas(16, 30)
+    cv.vline(7, 4, 24, "steel"); cv.vline(8, 4, 24, "chrome")
+    cv.ellipse(8, 28, 5, 1.2, "graphite")
+    cols = ["coral", "seafoam", "periwinkle", "signalyellow", "pink", "mint"]
+    for row in range(3):
+        y = 4 + row * 7
+        cv.rect(1, y + 4, 14, 2, "steel")
+        for k in range(3):
+            c = cols[(row * 3 + k) % len(cols)]
+            cv.rect(2 + k * 4, y, 4, 5, c); cv.hline(2 + k * 4, y, 4, lighter(c)); cv.set(3 + k * 4, y + 2, "ink")
+    save(cv, "brochure_rack", (8, 29), (4, 26, 8, 3), BLOB(0.5))
+
+
+def poster_clinic(pid, title, lines, bg):
+    """Wall poster: coloured header, heart, two lines of small print."""
+    cv = Canvas(30, 36)
+    cv.rect(0, 0, 30, 28, "ivory"); cv.frame(0, 0, 30, 28, "putty")
+    cv.rect(1, 1, 28, 7, bg); cv.hline(1, 1, 28, lighter(bg))
+    text_center(cv, 15, 2, title, "white")
+    _heart(cv, 15, 10, "coral", "salmon")
+    for i, s in enumerate(lines):
+        text_center(cv, 15, 15 + i * 6, s, "graphite")
+    cv.set(1, 1, "steel"); cv.set(28, 1, "steel")                      # pins
+    save(cv, pid, (15, 36), None, NONE)
+
+
 def generate() -> list[tuple[str, Canvas]]:
     OUT.clear()
     monument_tractor(); kiosk_bread(); tree_spruce(); flagpole(); board_honor(); topiary_gold(); velvet_rope()
@@ -882,6 +1029,10 @@ def generate() -> list[tuple[str, Canvas]]:
     portrait_wall("portrait_tractor", "tractor"); portrait_wall("portrait_horse", "horse"); flag_stand()
     cashier_cage(); desk_barbu(); ledger_lectern(); safe_big(); sofa_velvet(); column_marble(); palm_pot()
     umbrella_stand(); umbrella_pile(); umbrella_wall(); shelf_lost(); counter_lost(); suitcase_stack()
+    clinic_reception(); exam_bed(); privacy_screen(); scale_medical(); water_cooler(); cabinet_medical()
+    brochure_rack()
+    poster_clinic("poster_clinic_ask", "ASK US", ["FREE", "PRIVATE"], "jade")
+    poster_clinic("poster_clinic_plan", "PLAN", ["YOUR", "CHOICE"], "periwinkle")
     return list(OUT)
 
 

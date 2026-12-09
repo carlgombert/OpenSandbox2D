@@ -8,7 +8,7 @@
       "en": "Stop! Don't move! ...Sorry. Reflex. You looked like you were about to drown. On land. It happens more than you'd think.",
       "choices": [
         {
-          "en": "I need your signal lantern.",
+          "en": "You look worried.",
           "next": "lantern"
         },
         {
@@ -27,7 +27,7 @@
     },
     "lantern": {
       "portrait": "neutral",
-      "en": "The old railway lantern? It's yours if you find my whistle. A bird took it to the pier. A big bird. A professional, I think.",
+      "en": "My whistle. A bird took it to the pier. A big bird. A professional, I think. Without a whistle I am just a man shouting at a river.",
       "choices": [
         {
           "en": "I'll get it back.",
@@ -91,7 +91,7 @@
       "en": "I'm listening. And watching the water. I can do both.",
       "choices": [
         {
-          "en": "The lantern.",
+          "en": "The whistle.",
           "next": "lantern"
         },
         {

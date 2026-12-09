@@ -8,7 +8,7 @@
       "en": "Hard hat. No? Then stand behind the yellow line and talk fast. The presses don't stop for visitors.",
       "choices": [
         {
-          "en": "I need a governor valve for the 6:40.",
+          "en": "The 6:40 runs on a tractor valve now.",
           "next": "valve"
         },
         {
@@ -27,29 +27,10 @@
     },
     "valve": {
       "portrait": "neutral",
-      "en": "A valve for the locomotive. We press cans, not valves. A valve is a can with ambition. Bring me steel and I'll put it through Press Two.",
+      "en": "A tractor valve. In a locomotive. ...It will hold. Things in this country hold out of spite. If it cracks, bring it here and I'll put a proper one through Press Two. A valve is a can with ambition.",
       "choices": [
-        {
-          "en": "Where do I get steel?",
-          "effects": [
-            {
-              "setFlag": "valve_promised"
-            }
-          ],
-          "next": "steel"
-        },
         {
           "en": "Something else.",
-          "next": "hub"
-        }
-      ]
-    },
-    "steel": {
-      "portrait": "neutral",
-      "en": "Sergei at the farm sits on a mountain of scrap and calls it a collection. And you work one shift on the line first. Nobody gets a favour from Press Two without paying in sweat.",
-      "choices": [
-        {
-          "en": "Fair.",
           "next": "hub"
         },
         {

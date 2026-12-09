@@ -1,0 +1,63 @@
+{
+  "id": "privacy_screen",
+  "width": 40,
+  "height": 36,
+  "anchorX": 20,
+  "anchorY": 35,
+  "hitbox": {
+    "x": 1,
+    "y": 30,
+    "w": 38,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "a": "rubber",
+    "b": "steel",
+    "c": "mint",
+    "d": "seafoam",
+    "e": "chrome"
+  },
+  "pixels": [
+    "..............eeeeeeeeeeee..............",
+    "..............e..........b..............",
+    ".eeeeeeeeeeee.eccdcccdcccb.eeeeeeeeeeee.",
+    ".e..........b.eccdcccdcccb.e..........b.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".eccdcccdcccb.eccdcccdcccb.ecdddcdddcdb.",
+    ".ebbbbbbbbbbb.ebbbbbbbbbbb.ebbbbbbbbbbb.",
+    "..b........b...b........b...b........b..",
+    "..b........b...b........b...b........b..",
+    "..b........b...b........b...b........b..",
+    "..b........b...b........b...b........b..",
+    "..a........a...a........a...a........a.."
+  ]
+}

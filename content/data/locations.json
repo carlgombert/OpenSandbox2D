@@ -8,9 +8,10 @@
   "interior_pressworks_factory": "Press Shop",
   "beach": "Beach",
   "farm": "Collective Farm",
-  "interior_casino": "Casino Barbu",
   "interior_admin": "Administration",
   "interior_lost_property": "Lost Property",
   "cemetery": "Hillside Cemetery",
-  "terminus": "Terminus Customs Post"
+  "terminus": "Terminus Customs Post",
+  "interior_lena": "Lena's Flat",
+  "interior_clinic": "Planned Parenthood"
 }

@@ -95,7 +95,7 @@ def town() -> MapBuilder:
         mb.prop("tree_oak", x, y)
 
     # --- residential block, south-west (home)
-    mb.building("bld_khrush_a", 3, 34, {3: ("interior_home", 7, 9)})
+    mb.building("bld_khrush_a", 3, 34, {3: ("interior_home", 7, 9), 10: ("interior_lena", 7, 9)})
     mb.rect(2, 27, 17, 7, GRASS)
     mb.rect(2, 38, 17, 1, SIDEWALK)
     # courtyard
@@ -151,7 +151,7 @@ def town() -> MapBuilder:
     for (x, y) in ((60, 31), (75, 31), (59, 45), (77, 41)):
         mb.prop(rng.choice(["tree_poplar", "tree_oak"]), x, y)
 
-    # --- civic quarter: casino, monument square, depot, administration (docs/story.md)
+    # --- civic quarter: Block 4 shops, clinic, monument square, depot, administration (docs/story.md)
     import maps_story
     maps_story.civic_quarter(mb)
 
@@ -216,7 +216,7 @@ def shop() -> MapBuilder:
 
 def bar() -> MapBuilder:
     ax, ay = DOORS["interior_bar"]
-    mb = room("interior_bar", 16, 12, WOODFLOOR, WALL_WOOD, 8, "town_center", ax, ay)
+    mb = room("interior_bar", 23, 12, WOODFLOOR, WALL_WOOD, 8, "town_center", ax, ay)
     mb.rect(1, 3, 6, 2, PARQUET)
     mb.wall_prop("bottle_shelf", 3.5)
     mb.wall_prop("neon_bar", 7.5)
@@ -225,16 +225,33 @@ def bar() -> MapBuilder:
     mb.prop("bar", 4.5, 4)
     for x in (2, 3.5, 5):
         mb.prop("stool", x, 5.2, solid=False)
-    mb.rect(1, 6, 14, 4, CARPET)  # gaming floor
+    mb.rect(1, 6, 15, 4, CARPET)  # gaming floor
     mb.prop("casino_blackjack_table", 4, 8.2)
     mb.prop("casino_roulette_table", 11.5, 8.2)
     mb.prop("slot_machine", 12.4, 3.6)
     mb.prop("slot_machine", 13.5, 3.6)
+    mb.prop("slot_machine", 14.6, 3.6)
     mb.prop("table_round", 9.5, 4.6)
     mb.prop("stool", 8.6, 5.0, solid=False)
     mb.prop("plant_pot", 1.5, 9.5)
+    # Madame Barbu's office: back right, panelled partition, the house keeps its books here
+    mb.rect(17, 3, 5, 5, PARQUET)
+    mb.rect(16, 3, 1, 6, WALL_WOOD, solid=True)
+    mb.rect(16, 8, 6, 1, WALL_WOOD, solid=True)
+    mb.t(19, 8, PARQUET, solid=False)
+    mb.wall_prop("portrait_horse", 19)
+    mb.wall_prop("clock_wall", 21)
+    mb.prop("desk_barbu", 19, 4.6)
+    mb.prop("palm_pot", 17.1, 4)
+    mb.prop("ledger_lectern", 17.3, 6.8)
+    mb.prop("safe_big", 20.7, 7)
+    mb.prop("sofa_velvet", 19, 10.2)
+    mb.readable("sign_municipal", 21, 9.6,
+                "OFFICE. Madame Barbu. Debts settled, extended, inherited. Knock once. "
+                "Knocking twice counts as a second visit.")
     for (x, y) in (3, 5), (12, 5), (5, 9), (11, 9):
         mb.light(x, y, radius=60, color=(1.0, 0.7, 0.45), intensity=0.9)
+    mb.light(19, 5, radius=56, color=(1.0, 0.78, 0.5), intensity=0.8)
     return mb
 
 

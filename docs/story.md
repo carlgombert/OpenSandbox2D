@@ -36,16 +36,23 @@ Missions are listed in a simple in-game journal. Most can be done in any order w
 | **Arrival** | Station platform | Lena, Pavel | Station, the stalled train |
 | **The Reading** | Administration Building *(new)* | Notary Gruzin, Madame Barbu | Administration Building, first sight of the casino owner |
 | **Apartment 14** | Home, courtyard | Nina, Lena | Home, decorating, courtyard |
-| **The Ledger** | Casino | Madame Barbu, Olga | Casino, the debt (opens "Pay the Debt") |
+| **The Ledger** | Bar, Barbu's back office | Madame Barbu, Olga | The bar's gaming floor and office, the debt (opens "Pay the Debt") |
 
 ### Early-game mission: **Fix the 6:40**
 
-Pavel will not dispatch the train until three problems are fixed. Do them in any order. Together they cover most of the map.
+Pavel will not dispatch the train until three problems are fixed. Do them in any order. The train does not run yet, so **everything happens in the town center**; together the three steps tour most of it.
 
-1. **The Governor Valve** (engine part).
-   Sergei at the **farm** has the right tractor and no spare parts; he asks for a wrench (existing `wrench` item, from Ivan's shop). He gives you scrap steel. The **Pressworks** foreman, Tamara, presses the scrap into a valve, but only if you work one shift on the line.
-2. **The Signal Lantern** (the line has no working signal).
-   The old lantern hangs in the lifeguard hut at the **river beach**. Lifeguard Mitya will lend it if you retrieve his whistle, which a seagull-adjacent bird took to the pier.
+1. **The Governor Valve** (engine part). *Ivan, Notary Gruzin, Dusya. Furniture shop, Administration, Monument Square.*
+   - Pavel says the valve cracked in the spring and the spare is "on order" (since 1981).
+   - Ivan recognizes the part: "Same factory as the tractor on the square. Same mistake." **The Tractor That Waited** has the same governor valve. It waited for spare parts for seven years; now it can be one.
+   - The monument is town property. Notary Gruzin drafts a **Deed of Temporary Donation**. The tractor has to sign it, so you ink one of its tires and press the deed against it.
+   - Borrow Ivan's `wrench` (on the usual condition that it comes back) and unbolt the valve. Do it at night: by day Dusya watches the square from her kiosk, and by morning the whole courtyard knows.
+   - The plinth's sign gets a new line afterwards: "Temporarily on loan to the railway."
+2. **The Signal Lantern** (the line has no working signal). *Notary Gruzin, Lena, Nina. Lost Property, Lena's flat, Apartment 14.*
+   - Grisha's envelope from The Reading holds a spoon and a **lost-property ticket, number 640**.
+   - Lost Property in the depot is never staffed. Lena admits it is "technically my desk. Technically, I am never at it." She keeps the key in her flat and gives it to you after her shift (from 14:00) if you promise not to ring the bell.
+   - Ticket 640 is on shelf six, under about three hundred umbrellas: a railway signal lantern, logged as "small red umbrella, glows."
+   - It is dry. Nina keeps kerosene in the kitchen of Apartment 14 "for when the power goes, which is Tuesdays." She trades it for bread from Dusya's kiosk.
 3. **The Stamp** (a timetable is not valid until stamped).
    Clerk Boris at the **Administration Building** has the stamp. He cannot find it, because he left it with Olga at the **bar** as collateral for a tea debt. Pay the tea debt (or win it back at a table), and the stamp is yours.
 
@@ -87,7 +94,7 @@ Each entry lists giver, trigger, steps, flags, and reward. Flags follow the exis
 ### The Chair Count
 - **Giver:** Ivan. **Trigger:** Day 2 (Wake week), must be done before the Wake.
 - **Premise:** Ivan rents chairs for the Wake. The count must be exact.
-- **Steps:** Collect twelve chairs from around town (bar, casino, Administration Building, station, farm, courtyard). Each has a one-line story, such as "Grisha lost at chess in this one." Return them to the courtyard.
+- **Steps:** Collect twelve chairs from around town (bar, Barbu's office, Administration Building, station, clinic waiting room, courtyard). Each has a one-line story, such as "Grisha lost at chess in this one." Return them to the courtyard.
 - **Twist:** The count is always one more than Ivan's list. At the Wake, the thirteenth chair is left empty. Nobody explains it.
 - **Flags:** `chair_count_active`, `chair_count_done`, plus a collected-chairs counter.
 - **Reward:** coins, a furniture discount from Ivan, and a visible empty chair at the Wake.
@@ -105,8 +112,7 @@ Each entry lists giver, trigger, steps, flags, and reward. Flags follow the exis
 
 ### Pressworks Rush
 - **Giver:** Foreman Tamara. **Trigger:** After First Departure, once the Pressworks stop is open.
-- **Note:** The player has already been to the Pressworks on foot (for the valve). This mission is the first time they travel *from* it by train. The cargo goes the other direction.
-- **Premise:** The Pressworks has pressed 400 whistles for Mitya's lifeguard hut. They must reach **River Halt** on the 6:40, within tolerance.
+- **Premise:** The Pressworks has pressed 400 whistles for Mitya's lifeguard hut ("so it never happens again"). They must reach **River Halt** on the 6:40, within tolerance.
 - **Steps:**
   1. Pick up the crate from Tamara at 6:25.
   2. The crate is heavy and slows movement while carried.
@@ -159,10 +165,10 @@ Short, skippable, replayable from a journal. Each has a fallback.
 1. **The Stop.** The train halts 400 meters short of the station. The conductor announces: "Nistrovka. You have arrived." You walk the rest. *(Fallback: none needed, plays at new game.)*
 2. **The Reading of the Will.** The notary reads it aloud in a nearly empty office while a woman in the back row (Madame Barbu) takes notes. You are handed an apartment key, an envelope, and a spoon. *(Fallback: if the notary is dead, Clerk Boris reads from a photocopy.)*
 3. **Apartment 14.** The key works. Babushka Nina is already in the kitchen, eating. "Your uncle said you'd be late. He said it in 1998." *(Fallback: Lena finds you at the door instead.)*
-4. **The Ledger.** At the casino, Madame Barbu opens a leather book. The bet is in Grisha's handwriting, with the timetable stapled to the page. She makes a very reasonable offer. *(Fallback: Olga reads the ledger.)*
+4. **The Ledger.** In her office at the back of the bar, Madame Barbu opens a leather book. The bet is in Grisha's handwriting, with the timetable stapled to the page. She makes a very reasonable offer. *(Fallback: Olga reads the ledger.)*
 5. **First Departure.** After Fix the 6:40. The whole town is on the platform. The train starts, rolls, and stops, then leaves at 6:41. Pavel: "One minute is within the tolerance." Olga: "Of what?" Pavel: "Of the tolerance."
 6. **The Wake.** See below.
-7. **On Time.** Plays when the 6:40 arrives exactly on time. Nobody knows what to do. Pavel takes off his cap. Madame Barbu closes the book. Olga serves tea to everyone, and the casino stays open. Nothing ends.
+7. **On Time.** Plays when the 6:40 arrives exactly on time. Nobody knows what to do. Pavel takes off his cap. Madame Barbu closes the book. Olga serves tea to everyone, and the bar stays open. Nothing ends.
 
 ### The Wake (set day)
 
@@ -201,20 +207,23 @@ Rules:
 
 ### Existing maps and what they become
 
-- **Town center**: hub. Courtyard, Block 7, furniture shop, bar/casino floor, station, new Administration Building.
+- **Town center**: hub. Courtyard, Block 7 (Apartment 14, and Lena's flat next door), furniture shop, the bar with its gaming floor and Barbu's office, station, park pond, garages. East of the old town is the **civic quarter**: Block 4 (shops on the ground floor), the Planned Parenthood clinic, Monument Square, the depot and lost property, and the Administration Building.
 - **Farm**: Sergei, scrap, the tractor. Becomes a train stop: **Farm Halt**.
-- **Pressworks (factory)**: Tamara, the valve, repeatable shifts. Train stop: **Pressworks**.
-- **Beach (river)**: lifeguard hut, lantern, pier. Train stop: **River Halt**.
+- **Pressworks (factory)**: Tamara, the press line, repeatable shifts. Train stop: **Pressworks**.
+- **Beach (river)**: Mitya's lifeguard hut, the pier. Train stop: **River Halt**.
 
 ### New locations (suggestions)
 
 | Location | What it is | Why it exists |
 | --- | --- | --- |
 | **Administration Building** | Stern Soviet block with stamps, forms, and one very full coat rack. Notary Gruzin and Clerk Boris. | Reading of the Will; the stamp. |
-| **Casino** (big, multi-room) | Already planned in the concept doc. Madame Barbu's office, ledger room, back room for high stakes. | The Ledger; debt; gambling. |
+| **Barbu's office** (in the bar) | A panelled room behind the gaming floor: ebony desk, the ledger on a lectern, a safe dated 1997, a portrait of a horse. | The Ledger; debt; House Rules. |
+| **Block 4** | Five-storey panel block like Block 7, with a **clothes shop** and a **barber** on the ground floor. Both are "opening soon." | Future shops (clothing, haircuts). Doors are drawn, not yet linked. |
+| **Planned Parenthood** | Two-storey mint-green clinic beside the Administration Building. Reception, waiting room, exam room behind a screen. Free and confidential. | Fills out the civic quarter; a quiet, ordinary place in an absurd town. |
+| **Lena's flat** | Apartment 15, Block 7, next door to yours. Tidy, a timetable on the wall, three alarm clocks. | Lena lives here (not in Apartment 14). |
 | **Bread Kiosk** | Courtyard stall run by Dusya. Sells bread, feeds Nina's errands. | Bread Run; a daily reason to cross the courtyard. |
-| **Station depot and lost property office** | Behind the platform. Contains Grisha's old luggage tag and about 4,000 umbrellas. | Fix the 6:40 flavor; spoon-tour stop. |
-| **Monument Square** | Monument to an unnamed tractor, "The Tractor That Waited." | Center landmark; gag; Wake backdrop for flavor. |
+| **Station depot and lost property office** | East end of the line, in the civic quarter. Never staffed; Lena has the key. Contains Grisha's old luggage tag and about 4,000 umbrellas. | Fix the 6:40 flavor; spoon-tour stop. |
+| **Monument Square** | Monument to an unnamed tractor, "The Tractor That Waited." | Center landmark; donates its governor valve in Fix the 6:40. |
 | **Hillside Cemetery** | Grisha has three headstones, each from a different town. The caretaker, Gleb, tends all three. | Keeps Grisha unresolved; unlocked by the train. |
 | **Terminus: the Old Customs Post** | End of the line. A guard hut that guards nothing, a barrier that rises on its own, one very patient guard. | Terminus mission; late-game curiosity. |
 
@@ -238,9 +247,9 @@ All locked until **First Departure**. After that, Pavel opens them as he complet
 | --- | --- |
 | `babushka_nina` | Already in the kitchen; hosts the Wake; Grisha's most loyal (and least reliable) witness. |
 | `shopkeeper_ivan` | Furniture; supplies the wrench; rents chairs for the Wake. |
-| `bartender_olga` | Holds the stamp as collateral; keeps the casino books straight; serves tea at every milestone. |
-| `conductor_pavel` | Main quest-giver for Fix the 6:40 and On Time; unlocks stations. |
-| `neighbor_lena` | Station shift worker; first person you meet; sympathetic voice of reason. |
+| `bartender_olga` | Holds the stamp as collateral; keeps the gaming-floor books straight; serves tea at every milestone. |
+| `conductor_pavel` | Main quest-giver for Fix the 6:40 and On Time; unlocks stations. Refuses to dispatch until valve, lantern and stamp are in. |
+| `neighbor_lena` | Station shift worker; first person you meet; sympathetic voice of reason. Lives next door (Apartment 15). Holds the Lost Property key. |
 | `mechanic_sergei` | Gives scrap steel; believes Grisha was a bad spy. |
 | `joffery_hopstein` | Lives at the east edge of town. Offers "favors," mainly the sealed-envelope delivery. Polite, vague, never explains. |
 
@@ -248,11 +257,11 @@ All locked until **First Departure**. After that, Pavel opens them as he complet
 
 | Name | Role | Voice |
 | --- | --- | --- |
-| **Madame Zoya Barbu** | Casino owner; holds the bet. Polite, unhurried, always right about the odds. | Warm, precise, never raises her voice. Treats everything as a business proposition. |
+| **Madame Zoya Barbu** | Runs the bar's gaming floor from her back office; holds the bet. Polite, unhurried, always right about the odds. | Warm, precise, never raises her voice. Treats everything as a business proposition. |
 | **Notary Anatoly Gruzin** | Reads the will; keeps losing his glasses. | Formal, apologetic, reads everything as if it were a warning label. |
 | **Clerk Boris Tkach** | Administration; loses the stamp; refuses to stamp without a form. | Tired, procedural, quietly funny. |
-| **Foreman Tamara** | Pressworks. | Blunt, practical, expects you to keep up. |
-| **Mitya** | Lifeguard; owns the lantern and a very dignified whistle. | Cheerful, earnest, mildly dramatic about water. |
+| **Foreman Tamara** | Pressworks. Meets you after the train runs. | Blunt, practical, expects you to keep up. |
+| **Mitya** | Lifeguard at the river beach; owns a very dignified whistle, currently missing. | Cheerful, earnest, mildly dramatic about water. |
 | **Dusya** | Bread kiosk, courtyard. | Chatty, knows every rumor, sells the best bread in town. |
 | **Gleb** | Cemetery caretaker. | Quiet. Believes all three headstones are correct. |
 

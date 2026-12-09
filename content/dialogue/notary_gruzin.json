@@ -27,7 +27,7 @@
     },
     "will": {
       "portrait": "neutral",
-      "en": "To my great-nephew or great-niece, whichever turns up: Apartment 14, Block 7, and the debts thereof. To my relatives, and whoever else turns up: the rest. Also, in the envelope, a spoon. The spoon is not in the will. It is simply in the envelope.",
+      "en": "To my great-nephew or great-niece, whichever turns up: Apartment 14, Block 7, and the debts thereof. To my relatives, and whoever else turns up: the rest. Also, in the envelope, a spoon and a lost-property ticket, number 640. Neither is in the will. They are simply in the envelope.",
       "choices": [
         {
           "en": "Why a spoon?",
@@ -65,7 +65,7 @@
     },
     "debts": {
       "portrait": "worried",
-      "en": "Only the one. It is with Madame Barbu, at the casino. I would describe it as large, and also as a matter of the railway.",
+      "en": "Only the one. It is with Madame Barbu, in her office at the back of the bar. I would describe it as large, and also as a matter of the railway.",
       "choices": [
         {
           "en": "Something else.",
