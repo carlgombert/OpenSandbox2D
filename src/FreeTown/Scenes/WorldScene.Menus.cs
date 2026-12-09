@@ -22,12 +22,6 @@ public sealed partial class WorldScene
             case MenuVerb.Board when action.Id is { } dest:
                 BoardTo(dest);
                 break;
-            case MenuVerb.SetBet when _casino is not null:
-                _betStepIndex = Math.Clamp(action.Index, 0, _casino.SlotsBetSteps.Count - 1);
-                break;
-            case MenuVerb.Spin:
-                SpinSlots();
-                break;
             case MenuVerb.DecorPick when action.Id is { } piece:
                 _decorEditor?.PickFromBag(piece);
                 break;

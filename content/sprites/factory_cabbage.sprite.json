@@ -1,0 +1,22 @@
+{
+  "id": "factory_cabbage",
+  "width": 14,
+  "height": 14,
+  "chars": { ".": "", "o": "pinedark", "l": "mint", "m": "sage", "h": "ivory", "d": "fern" },
+  "pixels": [
+    "..............",
+    "..............",
+    "....oooooo....",
+    "..oollmmlloo..",
+    ".olllmlmmlllo.",
+    ".ollmhhmmllmo.",
+    "olllmhmmmlmmdo",
+    "ollmmmlmmmmmdo",
+    "olmmlmmmlmmddo",
+    "olmmmlmmmmmddo",
+    ".ommmmlmmmddo.",
+    ".oddmmmmmdddo.",
+    "..ooddddddoo..",
+    "....oooooo...."
+  ]
+}

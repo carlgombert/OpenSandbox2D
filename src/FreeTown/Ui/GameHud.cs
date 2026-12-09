@@ -28,7 +28,6 @@ public sealed class GameHud
     private readonly ShopScreen _shop;
     private readonly DecorTray _tray;
     private readonly ReadPanel _read;
-    private readonly SlotsPanel _slots;
     private HudMode _lastMode = HudMode.None;
 
     public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations, PropAtlas props)
@@ -46,7 +45,6 @@ public sealed class GameHud
         _shop = new ShopScreen(paint, items, props, _measure);
         _tray = new DecorTray(paint, items, _measure);
         _read = new ReadPanel(paint, _measure);
-        _slots = new SlotsPanel(paint, _measure);
 
         inv.ItemAdded += (id, amount) =>
         {
@@ -75,7 +73,7 @@ public sealed class GameHud
     }
 
     private static bool Hidden(HudState s) =>
-        !s.Visible || s.Mode is HudMode.Blackjack or HudMode.Roulette;
+        !s.Visible || s.Mode is HudMode.Blackjack or HudMode.Roulette or HudMode.Slots or HudMode.Factory;
 
     /// <summary>Shop is a full window; the rest of the HUD steps aside like it does for the bag.</summary>
     private static bool Modal(HudState s) => s.Mode == HudMode.Shop;
@@ -120,7 +118,6 @@ public sealed class GameHud
             HudMode.Vendor => _list.Update(ui, VendorSpec(s), s.Wallet),
             HudMode.Ticket => _list.Update(ui, TicketSpec(s), s.Wallet),
             HudMode.Read => _read.Update(ui, s),
-            HudMode.Slots => _slots.Update(ui, s),
             HudMode.Decorate => _tray.Update(ui, s),
             _ => UpdateFreeRoam(ui, s)
         };
@@ -212,9 +209,6 @@ public sealed class GameHud
             case HudMode.Read:
                 _read.DrawPixels(sb, s);
                 break;
-            case HudMode.Slots:
-                _slots.DrawPixels(sb, s);
-                break;
         }
     }
 
@@ -259,9 +253,6 @@ public sealed class GameHud
                     break;
                 case HudMode.Read:
                     _read.DrawText(t, s);
-                    break;
-                case HudMode.Slots:
-                    _slots.DrawText(t, s);
                     break;
             }
         }

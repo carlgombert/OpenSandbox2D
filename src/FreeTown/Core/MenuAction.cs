@@ -9,9 +9,6 @@ public enum MenuVerb
     Buy,
     /// <summary>Buy a ticket to station <see cref="MenuAction.Id"/> and board.</summary>
     Board,
-    /// <summary>Slot machine: pick bet step <see cref="MenuAction.Index"/>.</summary>
-    SetBet,
-    Spin,
     /// <summary>Decorate: take furniture <see cref="MenuAction.Id"/> from the bag onto the cursor.</summary>
     DecorPick,
     DecorTurn,

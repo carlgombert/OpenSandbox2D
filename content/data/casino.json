@@ -18,8 +18,9 @@
   "slots": {
     "maps": ["interior_bar"],
     "minBet": 5,
-    "maxBet": 50,
-    "betSteps": [5, 10, 25]
+    "maxBet": 250,
+    "betSteps": [5, 10, 25],
+    "chips": [5, 10, 25, 50]
   },
   "text": {
     "leave": { "ru": "Уйти", "en": "Leave" },
@@ -66,6 +67,37 @@
     "ro_lose": { "ru": "Мимо — минус ${0}", "en": "No win — lost ${0}" },
     "ro_hint_bet": { "ru": "Стрелки/мышь · Space фишка · Backspace убрать · R крутить", "en": "Arrows/mouse · Space chip · Backspace undo · R spin" },
     "ro_hint_spin": { "ru": "Шарик катится…", "en": "The ball is rolling…" },
-    "ro_hint_done": { "ru": "Space — новая игра", "en": "Space — next round" }
+    "ro_hint_done": { "ru": "Space — новая игра", "en": "Space — next round" },
+
+    "sl_title": { "en": "Lucky Sevens" },
+    "sl_subtitle": { "en": "3 reels · 5 lines" },
+    "sl_lines": { "en": "Lines" },
+    "sl_coin": { "en": "Coin" },
+    "sl_bet": { "en": "Bet" },
+    "sl_win": { "en": "Win" },
+    "sl_spin": { "en": "Spin" },
+    "sl_stop": { "en": "Stop" },
+    "sl_max": { "en": "Max Bet" },
+    "sl_pays": { "en": "Pays per coin" },
+    "sl_paylines": { "en": "Paylines" },
+    "sl_line": { "en": "Line {0}" },
+    "sl_combo_seven": { "en": "Three Sevens" },
+    "sl_combo_bar": { "en": "Three Bars" },
+    "sl_combo_bell": { "en": "Three Bells" },
+    "sl_combo_plum": { "en": "Three Plums" },
+    "sl_combo_lemon": { "en": "Three Lemons" },
+    "sl_combo_cherry3": { "en": "Three Cherries" },
+    "sl_combo_cherry2": { "en": "Two Cherries" },
+    "sl_combo_cherry1": { "en": "Cherry" },
+    "sl_win_one": { "en": "{0} on line {1} — pays ${2}" },
+    "sl_win_many": { "en": "{0} winning lines — pays ${1}" },
+    "sl_jackpot": { "en": "JACKPOT!" },
+    "sl_big_win": { "en": "BIG WIN!" },
+    "sl_winner": { "en": "WINNER" },
+    "sl_no_win": { "en": "No win — spin again" },
+    "sl_hint_idle": { "en": "1–4 coin · W/S lines · R max bet · Space spin" },
+    "sl_hint_spin": { "en": "Space — stop the reels" },
+    "sl_good_luck": { "en": "Good luck!" },
+    "sl_tagline": { "en": "Line up three Sevens for 100 × your coin" }
   }
 }

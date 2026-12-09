@@ -1,0 +1,27 @@
+{
+  "id": "casino_slot_mini_seven",
+  "width": 13,
+  "height": 12,
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "gold",
+    "c": "coral",
+    "d": "signalred",
+    "e": "crimson"
+  },
+  "pixels": [
+    ".abbbbbbbbba.",
+    ".abccccccccba",
+    ".abddddddddba",
+    ".abeeeeedddba",
+    ".abbaabcddea.",
+    "..aa.abdddba.",
+    "....abcddba..",
+    "....abddeba..",
+    "...abcddba...",
+    "...abddea....",
+    "..abcdeba....",
+    "...abbba....."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "casino_slot_mini_lemon",
+  "width": 13,
+  "height": 12,
+  "chars": {
+    ".": "",
+    "a": "umber",
+    "b": "leafmid",
+    "c": "leafbright",
+    "d": "cream",
+    "e": "signalyellow",
+    "f": "leafdeep",
+    "g": "mustard",
+    "h": "ochre"
+  },
+  "pixels": [
+    "......aa.....",
+    ".....abbaa...",
+    "...aaabcbba..",
+    "..adddeefba..",
+    ".addddeeegha.",
+    "aedddeeegghha",
+    "eeeeeeegghhhh",
+    "egeegggghhhhh",
+    "aagggghhhhhaa",
+    ".ahhhhhhhhha.",
+    "..aahhhhhaa..",
+    "....aaaaa...."
+  ]
+}

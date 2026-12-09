@@ -1,0 +1,26 @@
+{
+  "id": "casino_slot_mini_bar",
+  "width": 13,
+  "height": 12,
+  "chars": {
+    ".": "",
+    "a": "gold",
+    "b": "golddark",
+    "c": "coal",
+    "d": "ivory"
+  },
+  "pixels": [
+    ".............",
+    ".............",
+    ".aaaaaabbbbb.",
+    "bcccccccccccb",
+    "bddcccdccddcb",
+    "bdcdcdcdcdcdb",
+    "bddccdddcddcb",
+    "bdcdcdcdcdcdb",
+    "bddccdcdcdcdb",
+    "bcccccccccccb",
+    ".bbbbbbbbbbb.",
+    "............."
+  ]
+}

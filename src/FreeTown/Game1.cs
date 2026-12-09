@@ -8,6 +8,7 @@ using FreeTown.Dialogue;
 using FreeTown.Economy;
 using FreeTown.Fishing;
 using FreeTown.Entities;
+using FreeTown.Factory;
 using FreeTown.NpcAi;
 using FreeTown.Rendering;
 using FreeTown.Scenes;
@@ -85,6 +86,8 @@ public class Game1 : Game
     private ShopCatalog _shops = null!;
     private VendorCatalog _vendors = null!;
     private CasinoConfig _casino = null!;
+    /// <summary>Pressworks sorting-line job; lives for the session so shift count and best plan carry over.</summary>
+    private FactoryJob _factory = null!;
     private ItemCatalog _items = null!;
     private FishingCatalog _fishing = null!;
     private StationCatalog _stations = null!;
@@ -230,6 +233,7 @@ public class Game1 : Game
         _vendors = VendorCatalog.LoadFromFile(Path.Combine(_dataDir, "vendors.json"));
         _vendors.Validate(_items);
         _casino = CasinoConfig.LoadFromFile(Path.Combine(_dataDir, "casino.json"));
+        _factory = new FactoryJob(FactoryConfig.LoadFromFile(Path.Combine(_dataDir, "factory.json")));
         _stations = StationCatalog.LoadFromFile(Path.Combine(_dataDir, "stations.json"));
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
         _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations, _props);
@@ -1002,7 +1006,8 @@ public class Game1 : Game
             _ground,
             _sfx,
             _vendors,
-            _fishing);
+            _fishing,
+            _factory);
     }
 
     private TileMap? LookupMap(string mapId)

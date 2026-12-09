@@ -1,0 +1,22 @@
+{
+  "id": "factory_fish_b",
+  "width": 14,
+  "height": 14,
+  "chars": { ".": "", "o": "ink", "s": "steelight", "h": "frost", "b": "bone", "t": "slateblue", "f": "slateblue", "e": "coal" },
+  "pixels": [
+    "..............",
+    "..............",
+    "..............",
+    "......ooo.....",
+    ".....offo.....",
+    "oo..ooooooo...",
+    "oto.osshhssoo.",
+    ".otoossssssseo",
+    ".otossssssssso",
+    "oto.obbbbbboo.",
+    "oo...ooooooo..",
+    "..............",
+    "..............",
+    ".............."
+  ]
+}

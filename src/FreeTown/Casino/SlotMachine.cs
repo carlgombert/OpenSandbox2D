@@ -2,30 +2,29 @@ using FreeTown.Economy;
 
 namespace FreeTown.Casino;
 
-/// <summary>3-reel slots. Pure C# — no MonoGame types.</summary>
+/// <summary>
+/// Three-reel, five-line slot machine. The bet is coin × lines; each active line pays
+/// coin × multiplier. Pure C#: the screen only animates the stops decided here.
+/// </summary>
 public sealed class SlotMachine
 {
-    /// <summary>Weighted reel strip (more cherries/lemons than sevens).</summary>
-    private static readonly SlotSymbol[] ReelStrip =
-    {
-        SlotSymbol.Cherry, SlotSymbol.Cherry, SlotSymbol.Cherry, SlotSymbol.Cherry,
-        SlotSymbol.Lemon, SlotSymbol.Lemon, SlotSymbol.Lemon,
-        SlotSymbol.Bell, SlotSymbol.Bell,
-        SlotSymbol.Bar,
-        SlotSymbol.Seven
-    };
-
     private readonly Random _rng;
+    private readonly int[] _stops = new int[SlotReels.Count];
+    private readonly List<SlotLineWin> _wins = new();
 
     public int MinBet { get; }
     public int MaxBet { get; }
     public SlotPhase Phase { get; private set; } = SlotPhase.Betting;
-    public int Bet { get; private set; }
-    public SlotSymbol Reel0 { get; private set; }
-    public SlotSymbol Reel1 { get; private set; }
-    public SlotSymbol Reel2 { get; private set; }
+
+    /// <summary>Increments on every accepted spin (the screen uses it to start the reels).</summary>
+    public int Round { get; private set; }
+
+    public int Coin { get; private set; }
+    public int Lines { get; private set; }
+    public int Bet => Coin * Lines;
     public int LastPayout { get; private set; }
-    public int LastMultiplier { get; private set; }
+    public IReadOnlyList<int> Stops => _stops;
+    public IReadOnlyList<SlotLineWin> Wins => _wins;
 
     public SlotMachine(int minBet, int maxBet, Random? rng = null)
     {
@@ -36,79 +35,80 @@ public sealed class SlotMachine
         MinBet = minBet;
         MaxBet = maxBet;
         _rng = rng ?? new Random();
+        for (var r = 0; r < SlotReels.Count; r++)
+            _stops[r] = _rng.Next(SlotReels.StripLength(r));
     }
 
-    public bool TrySpin(Wallet wallet, int bet)
+    public SlotSymbol SymbolAt(int reel, int row) => SlotReels.SymbolAt(reel, _stops[reel], row);
+
+    /// <summary>Why a spin would be refused, or null when it would be accepted.</summary>
+    public SlotSpinError? Validate(Wallet wallet, int coin, int lines)
     {
-        if (Phase is not SlotPhase.Betting and not SlotPhase.Settled)
-            return false;
-        if (bet < MinBet || bet > MaxBet)
-            return false;
-        if (!wallet.TrySpend(bet))
+        if (coin < 1 || !SlotReels.LineChoices.Contains(lines))
+            return SlotSpinError.InvalidBet;
+        var bet = coin * lines;
+        if (bet < MinBet)
+            return SlotSpinError.BelowMin;
+        if (bet > MaxBet)
+            return SlotSpinError.AboveMax;
+        if (wallet.Balance < bet)
+            return SlotSpinError.NoMoney;
+        return null;
+    }
+
+    public bool TrySpin(Wallet wallet, int coin, int lines)
+    {
+        if (Validate(wallet, coin, lines) is not null || !wallet.TrySpend(coin * lines))
             return false;
 
-        Bet = bet;
-        Reel0 = Draw();
-        Reel1 = Draw();
-        Reel2 = Draw();
-        LastMultiplier = EvaluateMultiplier(Reel0, Reel1, Reel2);
-        LastPayout = bet * LastMultiplier;
-        if (LastPayout > 0)
-            wallet.Add(LastPayout);
-
-        Phase = SlotPhase.Settled;
+        for (var r = 0; r < SlotReels.Count; r++)
+            _stops[r] = _rng.Next(SlotReels.StripLength(r));
+        Settle(wallet, coin, lines);
         return true;
     }
 
-    public void Acknowledge()
+    /// <summary>Test helper: spin onto fixed stops without RNG.</summary>
+    public void ForceStops(Wallet wallet, int coin, int lines, int stop0, int stop1, int stop2)
     {
-        if (Phase == SlotPhase.Settled)
-            Phase = SlotPhase.Betting;
+        if (Validate(wallet, coin, lines) is { } error)
+            throw new InvalidOperationException($"Forced spin refused: {error}.");
+        wallet.TrySpend(coin * lines);
+        _stops[0] = stop0;
+        _stops[1] = stop1;
+        _stops[2] = stop2;
+        Settle(wallet, coin, lines);
     }
 
-    public string FormatReels() =>
-        $"{SlotLabels.Short(Reel0)}|{SlotLabels.Short(Reel1)}|{SlotLabels.Short(Reel2)}";
-
-    public string FormatReelsEn() =>
-        $"{SlotLabels.En(Reel0)} | {SlotLabels.En(Reel1)} | {SlotLabels.En(Reel2)}";
-
-    /// <summary>Test helper: force a settled line without RNG.</summary>
-    public void ForceResult(Wallet wallet, int bet, SlotSymbol a, SlotSymbol b, SlotSymbol c)
+    private void Settle(Wallet wallet, int coin, int lines)
     {
-        if (!wallet.TrySpend(bet))
-            throw new InvalidOperationException("Cannot afford forced spin.");
-        Bet = bet;
-        Reel0 = a;
-        Reel1 = b;
-        Reel2 = c;
-        LastMultiplier = EvaluateMultiplier(a, b, c);
-        LastPayout = bet * LastMultiplier;
-        if (LastPayout > 0)
-            wallet.Add(LastPayout);
-        Phase = SlotPhase.Settled;
-    }
-
-    public static int EvaluateMultiplier(SlotSymbol a, SlotSymbol b, SlotSymbol c)
-    {
-        if (a == b && b == c)
+        Coin = coin;
+        Lines = lines;
+        _wins.Clear();
+        LastPayout = 0;
+        for (var line = 0; line < lines; line++)
         {
-            return a switch
-            {
-                SlotSymbol.Seven => 50,
-                SlotSymbol.Bar => 20,
-                SlotSymbol.Bell => 10,
-                SlotSymbol.Lemon => 5,
-                SlotSymbol.Cherry => 3,
-                _ => 0
-            };
+            var (mult, count) = SlotPaytable.Evaluate(
+                SymbolAt(0, SlotReels.RowOf(line, 0)),
+                SymbolAt(1, SlotReels.RowOf(line, 1)),
+                SymbolAt(2, SlotReels.RowOf(line, 2)));
+            if (mult <= 0)
+                continue;
+            var pay = coin * mult;
+            _wins.Add(new SlotLineWin(line, SymbolAt(0, SlotReels.RowOf(line, 0)), count, mult, pay));
+            LastPayout += pay;
         }
 
-        // Two cherries on the left pays even money (stake returned as 1x).
-        if (a == SlotSymbol.Cherry && b == SlotSymbol.Cherry)
-            return 1;
-
-        return 0;
+        if (LastPayout > 0)
+            wallet.Add(LastPayout);
+        Round++;
+        Phase = SlotPhase.Settled;
     }
+}
 
-    private SlotSymbol Draw() => ReelStrip[_rng.Next(ReelStrip.Length)];
+public enum SlotSpinError
+{
+    InvalidBet,
+    BelowMin,
+    AboveMax,
+    NoMoney
 }

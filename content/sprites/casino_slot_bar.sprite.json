@@ -1,0 +1,41 @@
+{
+  "id": "casino_slot_bar",
+  "width": 26,
+  "height": 24,
+  "chars": {
+    ".": "",
+    "a": "gold",
+    "b": "golddark",
+    "c": "coal",
+    "d": "graphite",
+    "e": "white",
+    "f": "ivory",
+    "g": "void"
+  },
+  "pixels": [
+    "..........................",
+    "..........................",
+    "..........................",
+    "..........................",
+    "..........................",
+    ".aaaaaaaaaaaabbbbbbbbbbbb.",
+    "bccccccccccccccccccccccccb",
+    "bcddddddddddddddddddddddcb",
+    "bccccccccccccccccccccccccb",
+    "bccceeeeccceeecceeeecccccb",
+    "bcccfgggfcfcggfcfgggfccccb",
+    "bcccfgccfgfgccfgfgccfgcccb",
+    "bcccffffcgfffffgffffcgcccb",
+    "bcccfgggfcfgggfgfgfggccccb",
+    "bcccfgccfgfgccfgfgcfcccccb",
+    "bcccffffcgfgccfgfgccfccccb",
+    "bccccggggccgcccgcgcccgcccb",
+    "bcggggggggggggggggggggggcb",
+    "bccccccccccccccccccccccccb",
+    ".bbbbbbbbbbbbbbbbbbbbbbbb.",
+    "..........................",
+    "..........................",
+    "..........................",
+    ".........................."
+  ]
+}

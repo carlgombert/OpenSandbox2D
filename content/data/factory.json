@@ -1,0 +1,134 @@
+{
+  "maps": ["interior_pressworks_factory"],
+  "stationProp": "switch_console",
+
+  "shift": {
+    "seconds": 75,
+    "speedStart": 26,
+    "speedEnd": 72,
+    "spawnStart": 2.1,
+    "spawnEnd": 0.85,
+    "beltLength": 214,
+    "minGap": 34,
+    "openingRules": 2,
+    "amendments": [0.33, 0.66],
+    "amendmentPause": 3.5,
+    "maxStrikes": 5,
+    "focusChance": 0.55
+  },
+
+  "pay": {
+    "perItem": 1,
+    "streakStep": 5,
+    "maxMultiplier": 4,
+    "fine": 3,
+    "plan": 32
+  },
+
+  "medals": [
+    { "id": "loafer", "en": "Loafer", "minPlan": 0, "bonus": 0 },
+    { "id": "worker", "en": "Worker", "minPlan": 100, "bonus": 10 },
+    { "id": "shock", "en": "Shock Worker", "minPlan": 125, "bonus": 30 },
+    { "id": "hero", "en": "Hero of Labour", "minPlan": 150, "bonus": 75 }
+  ],
+
+  "standing": [
+    { "id": "std_cans", "tags": ["can"], "bin": "press", "en": "Cans go to the PRESS." },
+    { "id": "std_rest", "tags": [], "bin": "scrap", "en": "Everything else goes to SCRAP." }
+  ],
+
+  "rules": [
+    { "id": "blue_export", "tags": ["blue"], "bin": "export", "en": "Blue labels are export quality. Do not crush." },
+    { "id": "red_export", "tags": ["red"], "bin": "export", "en": "Red labels ship abroad this week." },
+    { "id": "green_scrap", "tags": ["green"], "bin": "scrap", "en": "Green labels are discontinued. Scrap them." },
+    { "id": "dented_scrap", "tags": ["dented"], "bin": "scrap", "en": "Dented cans go to scrap. We have standards." },
+    { "id": "dented_press", "tags": ["dented"], "bin": "press", "en": "Dented cans are pressed again. Twice is fine." },
+    { "id": "blue_dented_scrap", "tags": ["blue", "dented"], "bin": "scrap", "en": "Dented blue cans are not export quality. Scrap." },
+    { "id": "green_dented_export", "tags": ["green", "dented"], "bin": "export", "en": "Dented green cans go to export. Somebody wants them." },
+    { "id": "moving_export", "tags": ["moving"], "bin": "export", "en": "Anything that moves goes to export. Let them deal with it." },
+    { "id": "rat_scrap", "tags": ["rat"], "bin": "scrap", "en": "Rats go to scrap. They know what they did." },
+    { "id": "fish_press", "tags": ["fish"], "bin": "press", "en": "Fish are to be pressed. The canteen has a plan." },
+    { "id": "lemon_press", "tags": ["lemon"], "bin": "press", "en": "Lemons are to be pressed. Management wants juice." },
+    { "id": "boot_export", "tags": ["boot"], "bin": "export", "en": "Boots are an export product now. Do not ask which country." },
+    { "id": "glass_press", "tags": ["glass"], "bin": "press", "en": "Glass is not our department. Press it anyway." },
+    { "id": "cabbage_export", "tags": ["cabbage"], "bin": "export", "en": "Cabbage is export. The Director's cousin is buying." }
+  ],
+
+  "items": [
+    { "id": "can_red", "en": "red can", "sprite": "factory_can_red", "tags": ["can", "red"], "weight": 6 },
+    { "id": "can_blue", "en": "blue can", "sprite": "factory_can_blue", "tags": ["can", "blue"], "weight": 6 },
+    { "id": "can_green", "en": "green can", "sprite": "factory_can_green", "tags": ["can", "green"], "weight": 6 },
+    { "id": "can_red_dented", "en": "dented red can", "sprite": "factory_can_red_dented", "tags": ["can", "red", "dented"], "weight": 3 },
+    { "id": "can_blue_dented", "en": "dented blue can", "sprite": "factory_can_blue_dented", "tags": ["can", "blue", "dented"], "weight": 3 },
+    { "id": "can_green_dented", "en": "dented green can", "sprite": "factory_can_green_dented", "tags": ["can", "green", "dented"], "weight": 3 },
+    { "id": "bottle", "en": "bottle", "sprite": "factory_bottle", "tags": ["bottle", "glass"], "weight": 2 },
+    { "id": "boot", "en": "boot", "sprite": "factory_boot", "tags": ["boot"], "weight": 2 },
+    { "id": "lemon", "en": "lemon", "sprite": "factory_lemon", "tags": ["lemon", "fruit"], "weight": 2 },
+    { "id": "rat", "en": "rat", "frames": ["factory_rat", "factory_rat_b"], "tags": ["rat", "moving"], "weight": 2 },
+    { "id": "fish", "en": "fish", "frames": ["factory_fish", "factory_fish_b"], "tags": ["fish", "moving"], "weight": 2 },
+    { "id": "cabbage", "en": "cabbage", "sprite": "factory_cabbage", "tags": ["cabbage"], "weight": 2 }
+  ],
+
+  "memoSubjects": [
+    "Quality",
+    "The incident",
+    "Lemons",
+    "Your attitude",
+    "Export targets",
+    "Last Tuesday",
+    "The rat",
+    "Productivity",
+    "Please read this one",
+    "Changes (again)",
+    "The inspection",
+    "Morale"
+  ],
+
+  "text": {
+    "leave": { "en": "Leave" },
+    "title": { "en": "PRESSWORKS SORTING LINE" },
+    "memo_header": { "en": "MEMO No. {0}" },
+    "memo_to": { "en": "To: Sorting line" },
+    "memo_re": { "en": "Re: {0}" },
+    "memo_priority": { "en": "Rules are checked from the top." },
+    "standing": { "en": "STANDING ORDERS" },
+    "signed": { "en": "— Management" },
+    "bank": { "en": "BANK" },
+    "bin_export": { "en": "EXPORT" },
+    "bin_press": { "en": "PRESS" },
+    "bin_scrap": { "en": "SCRAP" },
+    "time": { "en": "TIME" },
+    "plan": { "en": "PLAN" },
+    "wages": { "en": "WAGES" },
+    "multiplier": { "en": "x{0}" },
+    "reprimands": { "en": "REPRIMANDS" },
+    "intro_title": { "en": "SHIFT {0}" },
+    "intro_body": { "en": "Read the memo. Send every item down the right chute." },
+    "intro_controls": { "en": "W/S or 1·2·3 move the diverter · click a chute" },
+    "intro_pay": { "en": "Pay per item rises with your streak. Mistakes are fined." },
+    "intro_start": { "en": "Space — clock in" },
+    "intro_best": { "en": "Your best: {0}% of plan" },
+    "amend_title": { "en": "AMENDMENT" },
+    "amend_note": { "en": "Takes priority over everything below it." },
+    "amend_continue": { "en": "Space — back to work" },
+    "reprimand": { "en": "Reprimand: the {0} goes to {1}." },
+    "productivity": { "en": "PRODUCTIVITY x{0}" },
+    "ledger_title": { "en": "SHIFT {0} LEDGER" },
+    "ledger_sorted": { "en": "Sorted correctly" },
+    "ledger_mistakes": { "en": "Reprimands" },
+    "ledger_streak": { "en": "Best streak" },
+    "ledger_plan": { "en": "Plan fulfilled" },
+    "ledger_wages": { "en": "Wages" },
+    "ledger_fines": { "en": "Fines" },
+    "ledger_bonus": { "en": "Bonus" },
+    "ledger_total": { "en": "Paid" },
+    "end_timeup": { "en": "The bell rings. Shift over." },
+    "end_senthome": { "en": "Too many reprimands. Go home." },
+    "end_walkedoff": { "en": "You walked off the line." },
+    "no_medal": { "en": "No bonus for an unfinished shift." },
+    "record": { "en": "NEW RECORD" },
+    "ledger_again": { "en": "Space — another shift" },
+    "ledger_leave": { "en": "Esc — leave" },
+    "walk_off": { "en": "Esc — walk off the job" }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "factory_bottle",
+  "width": 14,
+  "height": 14,
+  "chars": { ".": "", "o": "ink", "c": "toast", "h": "white", "f": "ice", "g": "mist", "w": "canvas", "k": "umber" },
+  "pixels": [
+    "......oo......",
+    ".....occo.....",
+    ".....occo.....",
+    ".....ohfo.....",
+    ".....ohfo.....",
+    "....ohffgo....",
+    "...ohfffggo...",
+    "...ohfffggo...",
+    "...ohwwwwgo...",
+    "...ohwkkwgo...",
+    "...ohwwwwgo...",
+    "...ohfffggo...",
+    "...oggggggo...",
+    "....oooooo...."
+  ]
+}

@@ -52,7 +52,7 @@ public sealed partial class WorldScene
 
         if (_blackjack is not null)
         {
-            OpenCasino(blackjack: true);
+            OpenCasino(CasinoTableKind.Blackjack);
             return true;
         }
 

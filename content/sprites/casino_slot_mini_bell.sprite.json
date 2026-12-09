@@ -1,0 +1,27 @@
+{
+  "id": "casino_slot_mini_bell",
+  "width": 13,
+  "height": 12,
+  "chars": {
+    ".": "",
+    "a": "umber",
+    "b": "honey",
+    "c": "bronze",
+    "d": "golddark",
+    "e": "gold"
+  },
+  "pixels": [
+    "....abbca....",
+    "....abdca....",
+    "....accca....",
+    "...abbedca...",
+    "..abbbedcca..",
+    "..aeeeedcca..",
+    ".aeeeeedccca.",
+    ".aeeeeeddcca.",
+    "aeeeeeeddccca",
+    "aedddddddddca",
+    ".aaaaecaaaaa.",
+    ".....aa......"
+  ]
+}

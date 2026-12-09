@@ -1,0 +1,22 @@
+{
+  "id": "factory_rat",
+  "width": 14,
+  "height": 14,
+  "chars": { ".": "", "o": "ink", "g": "hairgrey", "h": "putty", "s": "ash", "p": "pinklight", "e": "coal" },
+  "pixels": [
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "........oo....",
+    ".....oooopo...",
+    "....ohhgggoo..",
+    "...ohggggggeo.",
+    "...oggggggggpo",
+    "...ogggggggoo.",
+    "ppppossssso...",
+    "....o.o..o.o..",
+    ".............."
+  ]
+}

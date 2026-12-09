@@ -27,6 +27,9 @@ public sealed class CasinoConfig
     /// <summary>Chip denominations on the roulette rack.</summary>
     public IReadOnlyList<int> RouletteChips { get; init; } = new[] { 5, 10, 25, 50 };
 
+    /// <summary>Coin sizes on the slot machine rack (bet = coin × lines).</summary>
+    public IReadOnlyList<int> SlotsChips { get; init; } = new[] { 5, 10, 25, 50 };
+
     /// <summary>Table labels (casino.json "text").</summary>
     public CasinoText Text { get; init; } = new(new Dictionary<string, string>());
 
@@ -109,6 +112,7 @@ public sealed class CasinoConfig
         {
             BlackjackChips = bj.Chips is { Count: > 0 } ? bj.Chips : steps,
             RouletteChips = rou?.Chips is { Count: > 0 } ? rou.Chips : rouSteps,
+            SlotsChips = slots?.Chips is { Count: > 0 } ? slots.Chips : slotSteps,
             Text = CasinoText.Parse(json, Path.GetFileName(path))
         };
     }

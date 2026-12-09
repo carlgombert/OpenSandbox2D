@@ -10,6 +10,8 @@ public enum HudMode
     Blackjack,
     Roulette,
     Slots,
+    /// <summary>Pressworks sorting line (draws its own full-screen chrome).</summary>
+    Factory,
     Ticket,
     Read,
     Vendor,
@@ -29,7 +31,9 @@ public enum HudPrompt
     Sleep,
     Buy,
     /// <summary>Standing on a fishing spot.</summary>
-    Fish
+    Fish,
+    /// <summary>Next to a work station (factory sorting line).</summary>
+    Work
 }
 
 /// <summary>A key and what it does, shown as a keycap hint.</summary>
@@ -91,11 +95,6 @@ public sealed record HudState
     public string? ShopTitleEn { get; init; }
     public IReadOnlyList<HudShopLine> ShopLines { get; init; } = Array.Empty<HudShopLine>();
 
-    public IReadOnlyList<string> SlotsReels { get; init; } = Array.Empty<string>();
-    public string? SlotsStatus { get; init; }
-    public SlotPhase SlotsPhase { get; init; }
-    public int SlotsBet { get; init; }
-    public IReadOnlyList<int> SlotsBetSteps { get; init; } = Array.Empty<int>();
 
     public string? TicketFromEn { get; init; }
     public int TicketPrice { get; init; }

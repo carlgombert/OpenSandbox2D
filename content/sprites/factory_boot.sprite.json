@@ -1,0 +1,22 @@
+{
+  "id": "factory_boot",
+  "width": 14,
+  "height": 14,
+  "chars": { ".": "", "o": "ink", "b": "umber", "h": "caramel", "l": "bone", "d": "bark", "s": "tire" },
+  "pixels": [
+    "..............",
+    "..oooooo......",
+    "..obhbbbo.....",
+    "..obllbbo.....",
+    "..obhbbbo.....",
+    "..obllbbo.....",
+    "..obhbbbbo....",
+    "..obbbbbbboo..",
+    "..obbbbbbbbbbo",
+    "..obhbbbbbbbbo",
+    "..obbbbbbbbbdo",
+    "..osssssssssso",
+    "..oooooooooooo",
+    ".............."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "casino_coin_edge",
+  "width": 9,
+  "height": 9,
+  "chars": {
+    ".": "",
+    "a": "gold",
+    "b": "honey",
+    "c": "golddark"
+  },
+  "pixels": [
+    "....a....",
+    "...bac...",
+    "...bac...",
+    "...bac...",
+    "...bac...",
+    "...bac...",
+    "...bac...",
+    "...bac...",
+    "....a...."
+  ]
+}
