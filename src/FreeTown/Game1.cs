@@ -222,13 +222,14 @@ public class Game1 : Game
             _log.Info(_sfx is null ? "Audio: off" : $"Audio: {_sfx.Count} synthesized sounds");
         }
         _furniture = FurnitureCatalog.LoadFromFile(Path.Combine(_dataDir, "furniture.json"));
+        _items.AddFurniture(_furniture);
         _shops = ShopCatalog.LoadFromFile(Path.Combine(_dataDir, "shops.json"));
         _vendors = VendorCatalog.LoadFromFile(Path.Combine(_dataDir, "vendors.json"));
         _vendors.Validate(_items);
         _casino = CasinoConfig.LoadFromFile(Path.Combine(_dataDir, "casino.json"));
         _stations = StationCatalog.LoadFromFile(Path.Combine(_dataDir, "stations.json"));
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
-        _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations);
+        _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations, _props);
         if (!_weapons.ContainsKey("pistol") || !_weapons.ContainsKey("shotgun") || !_weapons.ContainsKey("rifle"))
             throw new InvalidDataException("weapons.json must define pistol, shotgun, and rifle.");
 
@@ -316,6 +317,12 @@ public class Game1 : Game
         _inventory.Give("wrench", 1, notify: false);
         _inventory.Give("crate", 3, notify: false);
         _inventory.Give("coin", 14, notify: false);
+        if (ui.StartsWith("decorate", StringComparison.Ordinal))
+        {
+            foreach (var id in new[] { "armchair", "bookshelf", "rug_round", "picture_landscape", "aquarium", "lamp_floor", "plant_pot", "sofa" })
+                _inventory.Give(id, 1, notify: false);
+        }
+
         if (ui == "bag")
         {
             foreach (var id in new[] { "table", "counter", "planter", "sealed_parcel", "bed" })
@@ -448,9 +455,25 @@ public class Game1 : Game
                 intent = PlayerIntent.None(intent.PlayerId);
             }
 
+            var overHud = false;
+            if (!_console.IsOpen && !_gameHud.IsBagOpen && _hudState is { } menuState &&
+                _scenes.Current is WorldScene menuWorld)
+            {
+                var menu = _gameHud.UpdateMenu(intent, menuState);
+                if (menu.Action is { Verb: MenuVerb.OpenBag })
+                    _gameHud.OpenBag();
+                else if (menu.Action is { } action)
+                    menuWorld.ApplyMenu(action);
+                if (menu.Consumed)
+                {
+                    overHud = true;
+                    intent = intent.WithoutClicks();
+                }
+            }
+
             if (_scenes.Current is WorldScene aimWorld)
             {
-                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen;
+                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || overHud;
                 IsMouseVisible = !aimWorld.ShowCrosshair;
             }
             else

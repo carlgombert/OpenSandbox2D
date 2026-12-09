@@ -1,0 +1,35 @@
+{
+  "id": "icon_fridge",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "stone",
+    "b": "steel",
+    "c": "warmgrey",
+    "d": "grout",
+    "e": "fog",
+    "f": "putty",
+    "g": "bone",
+    "h": "ivory",
+    "i": "white"
+  },
+  "pixels": [
+    "....ccccccc.....",
+    "...cfffffffc....",
+    "...cfiiiiiia....",
+    "...cfhbhhhhe....",
+    "...cfhhhhbhe....",
+    "...cfhhhhhhe....",
+    "...cfhhhhhgd....",
+    "...cfhhhhhhe....",
+    "...cfhhhhhhe....",
+    "...cfhhhhhhe....",
+    "...cfhgghhgd....",
+    "...cfghhgggd....",
+    "...cfghhgggd....",
+    "...cfhgghhgd....",
+    "...cfghhggfc....",
+    "....cdeeddc....."
+  ]
+}

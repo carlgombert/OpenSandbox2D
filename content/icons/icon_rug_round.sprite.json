@@ -1,0 +1,34 @@
+{
+  "id": "icon_rug_round",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "abyss",
+    "b": "navy",
+    "c": "indigo",
+    "d": "denimmid",
+    "e": "skymid",
+    "f": "cream",
+    "g": "bone",
+    "h": "ivory"
+  },
+  "pixels": [
+    "......aaaaa.....",
+    "....aabbbcba....",
+    "...abbdddbbba...",
+    "..abbdfffdddba..",
+    ".abbdfeeeeffdba.",
+    ".abdfebbbbefdbba",
+    "abbdfbbfffbefdba",
+    "abdfebfdhdfefdba",
+    "abdfebfhhdfeffba",
+    "abdfebfddfbefdba",
+    "abbdfebffbbefdba",
+    ".abdfegbbeefdba.",
+    "..abddfffffdbba.",
+    "...abddddddbba..",
+    "....abbbbbbaa...",
+    ".....aaaaaa....."
+  ]
+}

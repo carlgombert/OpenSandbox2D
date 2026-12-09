@@ -1,5 +1,13 @@
 namespace FreeTown.Decor;
 
+/// <summary>Where a piece goes: on the floor (furniture), on the back wall, or flat under everything (rugs).</summary>
+public enum FurniturePlacement
+{
+    Floor,
+    Wall,
+    Rug
+}
+
 /// <summary>Catalog entry for placeable apartment furniture (grid footprint in tiles).</summary>
 public sealed class FurnitureDef
 {
@@ -13,6 +21,15 @@ public sealed class FurnitureDef
     public int Price { get; }
     /// <summary>What the player can do with it once placed ("sleep"); null for pure decor.</summary>
     public string? Use { get; }
+    /// <summary>Shop/tray grouping ("bed", "seating", "table", "storage", "kitchen", "light", "plant", "decor", "wall", "rug").</summary>
+    public string Category { get; }
+    public string DescriptionEn { get; }
+    public FurniturePlacement Placement { get; }
+    /// <summary>Sprite per turn: [front] or [front, side] or [front, side, back, other side]. ":flip" mirrors a sprite.</summary>
+    public IReadOnlyList<string> Rotations { get; }
+
+    public int RotationCount => Rotations.Count;
+    public bool CanRotate => Rotations.Count > 1;
 
     public FurnitureDef(
         string id,
@@ -23,7 +40,11 @@ public sealed class FurnitureDef
         int heightTiles,
         bool solid,
         int price,
-        string? use = null)
+        string? use = null,
+        string? category = null,
+        string? descriptionEn = null,
+        FurniturePlacement placement = FurniturePlacement.Floor,
+        IReadOnlyList<string>? rotations = null)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Furniture id required.", nameof(id));
@@ -43,12 +64,30 @@ public sealed class FurnitureDef
         Solid = solid;
         Price = price;
         Use = string.IsNullOrWhiteSpace(use) ? null : use.Trim().ToLowerInvariant();
+        Placement = placement;
+        Category = string.IsNullOrWhiteSpace(category)
+            ? placement switch { FurniturePlacement.Wall => "wall", FurniturePlacement.Rug => "rug", _ => "decor" }
+            : category.Trim().ToLowerInvariant();
+        DescriptionEn = descriptionEn ?? "";
+        Rotations = rotations is { Count: > 0 } ? rotations : new[] { propId };
+    }
+
+    /// <summary>Next turn for this piece (stays 0 when it has a single view).</summary>
+    public int NextRotation(int rotation) => (NormalizeRotation(rotation) + 1) % Rotations.Count;
+
+    /// <summary>Prop id and mirroring for a turn.</summary>
+    public (string PropId, bool Flip) ViewFor(int rotation)
+    {
+        var entry = Rotations[NormalizeRotation(rotation) % Rotations.Count];
+        return entry.EndsWith(":flip", StringComparison.Ordinal)
+            ? (entry[..^5], true)
+            : (entry, false);
     }
 
     public void Footprint(int rotation, out int width, out int height)
     {
         var r = NormalizeRotation(rotation);
-        if ((r & 1) == 1)
+        if ((r & 1) == 1 && Placement != FurniturePlacement.Wall)
         {
             width = HeightTiles;
             height = WidthTiles;

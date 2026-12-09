@@ -15,6 +15,9 @@ public readonly struct KeyHint
     public float Size { get; }
     public int CapW { get; }
     public int Width { get; }
+    /// <summary>What clicking the hint does (null: only a reminder of the key).</summary>
+    public FreeTown.Core.MenuVerb? Action { get; init; }
+    public bool Clickable => Action is not null;
 
     public KeyHint(UiText measure, string key, string label, float size = HudLayout.Small)
     {

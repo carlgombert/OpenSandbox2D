@@ -1,0 +1,40 @@
+{
+  "id": "icon_nightstand",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "ink",
+    "b": "trunkshadow",
+    "c": "oxblood",
+    "d": "bark",
+    "e": "burgundy",
+    "f": "umber",
+    "g": "sienna",
+    "h": "cinnamon",
+    "i": "signalred",
+    "j": "iron",
+    "k": "toast",
+    "l": "brass",
+    "m": "chrome",
+    "n": "white"
+  },
+  "pixels": [
+    ".....jee.j......",
+    "....jmiiemj.....",
+    "....einnie......",
+    "..bbbinanibbb...",
+    ".bbbbinnakbbbb..",
+    ".bbkkkiikkkkkf..",
+    ".bbkkkkkkkkkkf..",
+    ".bbkkkkkkkkkbb..",
+    ".bbhhhhhhhhhgc..",
+    ".bbhhhhhhhhhgc..",
+    ".bbhhhhhlhhhgc..",
+    ".bbhddddddddgc..",
+    ".bbhhhhhhhhhgc..",
+    ".bbhhhhhhhhhgc..",
+    ".bbhhhhhhhhhbb..",
+    "..bcccccccccb..."
+  ]
+}

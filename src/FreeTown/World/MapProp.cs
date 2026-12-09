@@ -12,6 +12,10 @@ public sealed class MapProp
     public bool Readable { get; }
     public string TextRu { get; }
     public string TextEn { get; }
+    /// <summary>Draw mirrored left-right (furniture turned to face west).</summary>
+    public bool FlipX { get; init; }
+    /// <summary>Lies flat on the floor (rugs): drawn under shadows and actors, not Y-sorted.</summary>
+    public bool Flat { get; init; }
 
     public MapProp(
         string propId,

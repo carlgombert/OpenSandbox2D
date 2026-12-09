@@ -17,7 +17,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace FreeTown.Scenes;
 
-public sealed class WorldScene : IScene
+public sealed partial class WorldScene : IScene
 {
     private readonly SpriteFactory _sprites;
     private readonly TileAtlas _tiles;
@@ -87,8 +87,6 @@ public sealed class WorldScene : IScene
     private bool _readMode;
     private MapProp? _readProp;
     private CasinoTableKind? _nearbyCasinoTable;
-    private int _catalogIndex;
-    private int _ghostRotation;
     private int _betStepIndex;
     private int _ticketDestIndex;
     private StationDef? _nearbyStation;
@@ -202,6 +200,7 @@ public sealed class WorldScene : IScene
         if (decorateHere)
         {
             _decor = new DecorLayout(map.Id, furniture!);
+            _decorEditor = new DecorEditor(_decor, furniture!, _inventory);
             _decorSavePath = string.IsNullOrWhiteSpace(savesDir)
                 ? null
                 : DecorStore.PathFor(savesDir, map.Id);
@@ -323,32 +322,8 @@ public sealed class WorldScene : IScene
             return;
         }
 
-        if (input.LocalPlayer.DecorToggle)
-        {
-            if (_decor is not null)
-            {
-                _decorateMode = !_decorateMode;
-                _shopMode = false;
-                _vendorMode = false;
-                _blackjackMode = false;
-                _rouletteMode = false;
-                _slotsMode = false;
-            }
-            else if (_shop is not null && _furniture is not null)
-            {
-                TryToggleShop();
-                _decorateMode = false;
-                _vendorMode = false;
-                _blackjackMode = false;
-                _rouletteMode = false;
-                _slotsMode = false;
-            }
-            else if (_blackjack is not null)
-            {
-                OpenCasino(blackjack: true);
-                return;
-            }
-        }
+        if (input.LocalPlayer.DecorToggle && RoomToggle())
+            return;
 
         if (input.LocalPlayer.RouletteToggle && _roulette is not null)
         {
@@ -405,7 +380,8 @@ public sealed class WorldScene : IScene
 
         if (_shopMode && _shop is not null && _furniture is not null)
         {
-            UpdateShop(input.LocalPlayer);
+            if (input.LocalPlayer.Cancel)
+                _shopMode = false;
             _player.Update(_map, input.LocalPlayer, dt);
             FollowCamera();
             _onDoor = false;
@@ -576,7 +552,8 @@ public sealed class WorldScene : IScene
         (_rouletteMode && _rouletteScreen is not null);
 
     /// <summary>True while a modal (casino table or street stall) should consume Esc instead of quitting.</summary>
-    public bool HasEscapeModal => IsCasinoOpen || _vendorMode;
+    public bool HasEscapeModal =>
+        IsCasinoOpen || _vendorMode || _shopMode || _decorateMode || _ticketMode || _slotsMode || _readMode;
 
     private CasinoTableKind? FindNearbyCasinoTable()
     {
@@ -685,7 +662,12 @@ public sealed class WorldScene : IScene
 
                 return false;
             case "decorate" when _decor is not null && _furniture is not null:
-                _decorateMode = true;
+                SetDecorate(true);
+                return true;
+            case var dec when dec.StartsWith("decorate:", StringComparison.Ordinal) && _decor is not null && _furniture is not null:
+                SetDecorate(true);
+                _decorEditor?.PickFromBag(dec[9..]);
+                UpdateDecorate(PlayerIntent.None(0));
                 return true;
             case "slots" when _slots is not null:
                 _slotsMode = true;
@@ -855,6 +837,9 @@ public sealed class WorldScene : IScene
 
         DrawStationMarkers(spriteBatch, pixel, ts);
 
+        // Rugs lie on the floor under every shadow and actor.
+        DrawRugs(spriteBatch);
+
         // Shadow pass — under Y-sorted actors/props.
         if (_fx.Shadows)
             DrawShadows(spriteBatch);
@@ -895,6 +880,8 @@ public sealed class WorldScene : IScene
 
         foreach (var prop in EnumerateProps())
         {
+            if (prop.Flat)
+                continue;
             var captured = prop;
             Action draw = () => DrawProp(spriteBatch, captured);
             drawables.Add((captured.Y, draw));
@@ -965,7 +952,7 @@ public sealed class WorldScene : IScene
             draw();
 
         if (_decorateMode)
-            DrawDecorGhost(spriteBatch);
+            DrawDecorOverlay(spriteBatch);
 
         // Droplets, chips, smoke and brass in the air.
         _combat.DrawAir(spriteBatch);
@@ -1020,7 +1007,7 @@ public sealed class WorldScene : IScene
         {
             HudMode.None => CaptureFreeRoam(state),
             HudMode.Read => state with { ReadTextEn = _readProp!.TextEn },
-            HudMode.Decorate => state with { DecorLines = DecorLines() },
+            HudMode.Decorate => CaptureDecor(state),
             HudMode.Shop => CaptureShop(state),
             HudMode.Vendor => CaptureVendor(state),
             HudMode.Slots => CaptureSlots(state),
@@ -1034,10 +1021,10 @@ public sealed class WorldScene : IScene
         var hints = new List<HudHint>();
         string? notice = null;
         if (_decor is not null)
-            hints.Add(new HudHint("F", "Decorate"));
+            hints.Add(new HudHint("F", "Decorate", MenuVerb.ToggleDecorate));
         else if (_shop is not null)
         {
-            hints.Add(new HudHint("F", "Shop"));
+            hints.Add(new HudHint("F", "Shop", MenuVerb.ToggleDecorate));
             if (_shopClosedTimer > 0f || !IsShopOpenNow())
                 notice = $"Closed · open {_shop.OpenHour:0}:00–{_shop.CloseHour:0}:00";
         }
@@ -1076,50 +1063,6 @@ public sealed class WorldScene : IScene
         return state with { Prompt = prompt, PromptTarget = target, Hints = hints, Notice = notice };
     }
 
-    private IReadOnlyList<HudShopLine> DecorLines()
-    {
-        var lines = new List<HudShopLine>();
-        if (_furniture is null)
-            return lines;
-        var selected = Math.Clamp(_catalogIndex, 0, Math.Max(0, _furniture.Items.Count - 1));
-        for (var i = 0; i < _furniture.Items.Count; i++)
-        {
-            var def = _furniture.Items[i];
-            lines.Add(new HudShopLine
-            {
-                Index = i + 1,
-                ItemId = def.Id,
-                NameEn = def.NameEn,
-                Owned = _inventory.GetCount(def.Id),
-                Selected = i == selected
-            });
-        }
-
-        return lines;
-    }
-
-    private HudState CaptureShop(HudState state)
-    {
-        var lines = new List<HudShopLine>();
-        var selected = Math.Clamp(_catalogIndex, 0, Math.Max(0, _shop!.Stock.Count - 1));
-        for (var i = 0; i < _shop.Stock.Count; i++)
-        {
-            if (!_furniture!.TryGet(_shop.Stock[i], out var def))
-                continue;
-            lines.Add(new HudShopLine
-            {
-                Index = i + 1,
-                ItemId = def.Id,
-                NameEn = def.NameEn,
-                Price = def.Price,
-                Owned = _inventory.GetCount(def.Id),
-                Selected = i == selected
-            });
-        }
-
-        return state with { ShopTitleEn = _shop.NameEn, ShopLines = lines };
-    }
-
     private HudState CaptureVendor(HudState state)
     {
         var vendor = _activeVendor!;
@@ -1133,6 +1076,7 @@ public sealed class WorldScene : IScene
             {
                 Index = i + 1,
                 ItemId = offer.ItemId,
+                Key = offer.ItemId,
                 NameEn = def.NameEn,
                 Price = offer.Price,
                 Owned = _inventory.GetCount(offer.ItemId),
@@ -1154,7 +1098,7 @@ public sealed class WorldScene : IScene
         var status = settled
             ? _slots.LastPayout > 0 ? $"Win ×{_slots.LastMultiplier}  +${_slots.LastPayout}" : "No win"
             : $"Bet ${bet}";
-        return state with { SlotsReels = reels, SlotsStatus = status, SlotsPhase = _slots.Phase, SlotsBet = bet };
+        return state with { SlotsReels = reels, SlotsStatus = status, SlotsPhase = _slots.Phase, SlotsBet = bet, SlotsBetSteps = steps };
     }
 
     private HudState CaptureTicket(HudState state)
@@ -1167,6 +1111,7 @@ public sealed class WorldScene : IScene
             lines.Add(new HudShopLine
             {
                 Index = i + 1,
+                Key = dests[i].Id,
                 NameEn = dests[i].NameEn,
                 Price = _stations.TicketPrice,
                 Selected = i == selected
@@ -1605,10 +1550,25 @@ public sealed class WorldScene : IScene
         var color = tint ?? Color.White;
         if (tint is null && def.FadeBehind && ActorBehind(prop, def))
             color = Color.White * 0.55f;
-        var rotation = prop.Rotation * MathHelper.PiOver2;
-        var origin = new Vector2(def.AnchorX, def.AnchorY);
         var screenX = PixelSnap.ToScreen(prop.X, _camera.X);
         var screenY = PixelSnap.ToScreen(prop.Y, _camera.Y);
+        if (prop.FlipX)
+        {
+            // Mirror around the anchor: the anchor column stays put.
+            spriteBatch.Draw(
+                tex,
+                new Rectangle(screenX - (def.Width - def.AnchorX), screenY - def.AnchorY, def.Width, def.Height),
+                null,
+                color,
+                0f,
+                Vector2.Zero,
+                SpriteEffects.FlipHorizontally,
+                0f);
+            return;
+        }
+
+        var rotation = prop.Rotation * MathHelper.PiOver2;
+        var origin = new Vector2(def.AnchorX, def.AnchorY);
         spriteBatch.Draw(
             tex,
             new Vector2(screenX, screenY),
@@ -1648,7 +1608,12 @@ public sealed class WorldScene : IScene
             if (!_furniture.TryGet(placed.FurnitureId, out var def))
                 continue;
             DecorLayout.WorldFeet(placed, def, _map.TileSize, out var x, out var y);
-            yield return new MapProp(def.PropId, x, y, def.Solid, placed.Rotation);
+            var (view, flip) = def.ViewFor(placed.Rotation);
+            yield return new MapProp(view, x, y, def.Solid)
+            {
+                FlipX = flip,
+                Flat = def.Placement == FurniturePlacement.Rug
+            };
         }
     }
 
@@ -1661,24 +1626,6 @@ public sealed class WorldScene : IScene
             Game1.VirtualHeight,
             _map.PixelWidth,
             _map.PixelHeight);
-    }
-
-    private void UpdateShop(in PlayerIntent intent)
-    {
-        if (_shop is null || _furniture is null || _shop.Stock.Count == 0)
-            return;
-
-        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= _shop.Stock.Count)
-            _catalogIndex = intent.WeaponSlot - 1;
-
-        if (!intent.Confirm)
-            return;
-
-        var item = SelectedShopFurniture();
-        if (item is null)
-            return;
-
-        ShopPurchase.TryBuy(_shop, _furniture, _wallet, _inventory, item.Id);
     }
 
     private void TryOpenVendor(MapProp prop, VendorDef vendor)
@@ -1763,21 +1710,14 @@ public sealed class WorldScene : IScene
         }
 
         if (intent.Cancel || intent.DecorRemove || intent.DecorToggle)
-        {
             CloseVendor();
+    }
+
+    /// <summary>Buy from the open stall (clicked in the HUD).</summary>
+    private void BuyFromVendor(string itemId)
+    {
+        if (_activeVendor is null || !_activeVendor.TryGetOffer(itemId, out var offer))
             return;
-        }
-
-        var count = _activeVendor.Stock.Count;
-        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= count)
-            _vendorIndex = intent.WeaponSlot - 1;
-        else if (intent.NavY != 0)
-            _vendorIndex = (_vendorIndex + intent.NavY + count) % count;
-
-        if (!intent.Confirm)
-            return;
-
-        var offer = _activeVendor.Stock[Math.Clamp(_vendorIndex, 0, count - 1)];
         var result = VendorPurchase.TryBuy(_activeVendor, IsVendorOpenNow(_activeVendor), _wallet, _inventory, offer.ItemId);
         switch (result)
         {
@@ -1828,24 +1768,21 @@ public sealed class WorldScene : IScene
         if (_stations is null || _ticketFrom is null)
             return;
 
-        if (intent.DecorRemove)
+        if (intent.DecorRemove || intent.Cancel)
         {
             _ticketMode = false;
             _ticketFrom = null;
-            return;
         }
+    }
 
-        var dests = _stations.DestinationsFrom(_ticketFrom.Id);
-        if (dests.Count == 0)
+    /// <summary>Buy a ticket to <paramref name="destId"/> and board (clicked in the HUD).</summary>
+    private void BoardTo(string destId)
+    {
+        if (_stations is null || _ticketFrom is null)
             return;
-
-        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= dests.Count)
-            _ticketDestIndex = intent.WeaponSlot - 1;
-
-        if (!intent.Confirm)
+        var dest = _stations.DestinationsFrom(_ticketFrom.Id).FirstOrDefault(d => d.Id == destId);
+        if (dest is null)
             return;
-
-        var dest = dests[Math.Clamp(_ticketDestIndex, 0, dests.Count - 1)];
         if (!TicketPurchase.TryBuy(_stations, _wallet, _ticketFrom.Id, dest.Id, out _))
             return;
 
@@ -1870,94 +1807,21 @@ public sealed class WorldScene : IScene
         if (_slots is null || _casino is null)
             return;
 
-        var steps = _casino.SlotsBetSteps;
-        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= steps.Count)
-            _betStepIndex = intent.WeaponSlot - 1;
-
-        switch (_slots.Phase)
-        {
-            case SlotPhase.Betting:
-            case SlotPhase.Settled:
-                if (_slots.Phase == SlotPhase.Settled && intent.Confirm)
-                {
-                    _slots.Acknowledge();
-                    return;
-                }
-
-                if (intent.Confirm)
-                {
-                    var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
-                    _slots.TrySpin(_wallet, bet);
-                }
-
-                break;
-        }
+        if (intent.Cancel)
+            _slotsMode = false;
     }
 
-    private void UpdateDecorate(in PlayerIntent intent)
+    /// <summary>Spin (or clear the last result and spin again) at the chosen bet.</summary>
+    private void SpinSlots()
     {
-        if (_decor is null || _furniture is null || _furniture.Items.Count == 0)
+        if (_slots is null || _casino is null)
             return;
-
-        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= _furniture.Items.Count)
-            _catalogIndex = intent.WeaponSlot - 1;
-
-        CursorTile(out var cx, out var cy);
-
-        if (intent.DecorRotate)
-        {
-            if (_decor.TryRotateAt(cx, cy, _map.Width, _map.Height, BaseBlocked))
-                PersistDecor();
-            else
-                _ghostRotation = FurnitureDef.NormalizeRotation(_ghostRotation + 1);
-        }
-
-        if (intent.DecorRemove)
-        {
-            if (_decor.TryGetAt(cx, cy, out var removed, out _))
-            {
-                if (_decor.TryRemoveAt(cx, cy))
-                {
-                    _inventory.Give(removed.FurnitureId);
-                    PersistDecor();
-                }
-            }
-
-            return;
-        }
-
-        if (intent.Confirm)
-        {
-            var item = SelectedFurniture();
-            if (item is null || !_inventory.Has(item.Id))
-                return;
-            if (!_decor.CanPlace(
-                    item.Id,
-                    cx,
-                    cy,
-                    _ghostRotation,
-                    _map.Width,
-                    _map.Height,
-                    BaseBlocked))
-                return;
-            if (!_inventory.TryTake(item.Id))
-                return;
-            if (_decor.TryPlace(
-                    item.Id,
-                    cx,
-                    cy,
-                    _ghostRotation,
-                    _map.Width,
-                    _map.Height,
-                    BaseBlocked))
-            {
-                PersistDecor();
-            }
-            else
-            {
-                _inventory.Give(item.Id);
-            }
-        }
+        if (_slots.Phase == SlotPhase.Settled)
+            _slots.Acknowledge();
+        var steps = _casino.SlotsBetSteps;
+        var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
+        if (!_slots.TrySpin(_wallet, bet))
+            _events.Publish(new HudToast($"Need ${bet}", "ui_coin"));
     }
 
     private void PersistDecor()
@@ -1983,89 +1847,6 @@ public sealed class WorldScene : IScene
         if (_baseCollision is not null)
             return _baseCollision[ty * _map.Width + tx];
         return _map.IsBlocked(tx, ty);
-    }
-
-    private FurnitureDef? SelectedFurniture()
-    {
-        if (_furniture is null || _furniture.Items.Count == 0)
-            return null;
-        var i = Math.Clamp(_catalogIndex, 0, _furniture.Items.Count - 1);
-        return _furniture.Items[i];
-    }
-
-    private FurnitureDef? SelectedShopFurniture()
-    {
-        if (_shop is null || _furniture is null || _shop.Stock.Count == 0)
-            return null;
-        var i = Math.Clamp(_catalogIndex, 0, _shop.Stock.Count - 1);
-        return _furniture.TryGet(_shop.Stock[i], out var def) ? def : null;
-    }
-
-    private void CursorTile(out int tx, out int ty)
-    {
-        var tile = PlayerTile;
-        tx = tile.X;
-        ty = tile.Y;
-        switch (_player.Facing)
-        {
-            case Facing.North:
-                ty -= 1;
-                break;
-            case Facing.South:
-                ty += 1;
-                break;
-            case Facing.West:
-                tx -= 1;
-                break;
-            case Facing.East:
-                tx += 1;
-                break;
-        }
-    }
-
-    private void DrawDecorGhost(SpriteBatch spriteBatch)
-    {
-        if (_furniture is null || _decor is null)
-            return;
-        var item = SelectedFurniture();
-        if (item is null || !_props.TryGet(item.PropId, out _, out _))
-            return;
-
-        CursorTile(out var cx, out var cy);
-        var ok = _inventory.Has(item.Id) &&
-                 _decor.CanPlace(
-                     item.Id,
-                     cx,
-                     cy,
-                     _ghostRotation,
-                     _map.Width,
-                     _map.Height,
-                     BaseBlocked);
-        item.Footprint(_ghostRotation, out var w, out var h);
-        var ts = _map.TileSize;
-        var tint = ok
-            ? new Color(180, 255, 180, 140)
-            : new Color(255, 120, 120, 140);
-
-        for (var ty = cy; ty < cy + h; ty++)
-        {
-            for (var tx = cx; tx < cx + w; tx++)
-            {
-                if (!_map.InBounds(tx, ty))
-                    continue;
-                var dx = PixelSnap.ToScreen(tx * ts, _camera.X);
-                var dy = PixelSnap.ToScreen(ty * ts, _camera.Y);
-                spriteBatch.Draw(
-                    _sprites.WhitePixel,
-                    new Rectangle(dx, dy, ts, ts),
-                    tint);
-            }
-        }
-
-        var placed = new PlacedFurniture(item.Id, cx, cy, _ghostRotation);
-        DecorLayout.WorldFeet(placed, item, ts, out var feetX, out var feetY);
-        var ghost = new MapProp(item.PropId, feetX, feetY, false, _ghostRotation);
-        DrawProp(spriteBatch, ghost, ok ? new Color(255, 255, 255, 160) : new Color(255, 160, 160, 160));
     }
 
     /// <summary>

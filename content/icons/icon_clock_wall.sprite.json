@@ -1,0 +1,29 @@
+{
+  "id": "icon_clock_wall",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "ink",
+    "b": "graphite",
+    "c": "ivory"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".....bbbbbb.....",
+    "....bbbbbbbb....",
+    "...bbccccccbb...",
+    "..bbccccacccbb..",
+    "..bbccccacccbb..",
+    "..bbccccacccbb..",
+    "..bbccccaaacbb..",
+    "..bbccccccccbb..",
+    "..bbccccccccbb..",
+    "...bbccccccbb...",
+    "....bbbbbbbb....",
+    ".....bbbbbb.....",
+    "................",
+    "................"
+  ]
+}

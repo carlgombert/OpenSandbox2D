@@ -1,0 +1,31 @@
+{
+  "id": "icon_poster_work",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "burgundy",
+    "c": "crimson",
+    "d": "signalred",
+    "e": "ivory"
+  },
+  "pixels": [
+    "..bbbbbbbbbbbb..",
+    ".bddddddddddddb.",
+    ".acccccccccccca.",
+    ".acceecccececca.",
+    ".acceeccceeecca.",
+    ".acccecccccecca.",
+    ".acccecececeeca.",
+    ".acccccecececca.",
+    ".accecccceceeca.",
+    ".accccceeecccca.",
+    ".accccecceeccca.",
+    ".acccceccceccca.",
+    ".acccceececccca.",
+    ".accccceeccccca.",
+    ".acccccccccccca.",
+    "..aaaaaaaaaaaa.."
+  ]
+}

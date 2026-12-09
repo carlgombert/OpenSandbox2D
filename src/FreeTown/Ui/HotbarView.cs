@@ -38,6 +38,15 @@ public sealed class HotbarView
         _nameTimer = Math.Max(0f, _nameTimer - dt);
     }
 
+    public static Rectangle LeftHintRect(int i, KeyHint h) =>
+        new(HudLayout.HotbarX - 10 - h.Width, HudLayout.HotbarY + 1 + i * (KeyHint.CapH + 2), h.Width, KeyHint.CapH);
+
+    public static Rectangle RightHintRect(int i, KeyHint h) =>
+        new(HudLayout.HotbarX + HudLayout.HotbarWidth + 10, HudLayout.HotbarY + 1 + i * (KeyHint.CapH + 2), h.Width, KeyHint.CapH);
+
+    /// <summary>Hints that do something when clicked get a soft plate while hovered.</summary>
+    public UiInput Pointer { get; set; }
+
     private float NameAlpha => Math.Clamp(_nameTimer / NameFade, 0f, 1f);
 
     public void DrawPixels(SpriteBatch sb, HudState s, IReadOnlyList<KeyHint> leftHints, IReadOnlyList<KeyHint> rightHints)
@@ -51,20 +60,17 @@ public sealed class HotbarView
                 _paint.Icon(sb, _items.GetOrFallback(stack.Id).Icon, r);
         }
 
-        var lx = HudLayout.HotbarX - 10;
-        var y = HudLayout.HotbarY + 1;
-        foreach (var h in leftHints)
-        {
-            h.DrawPixels(sb, _paint, lx - h.Width, y);
-            y += KeyHint.CapH + 2;
-        }
+        for (var i = 0; i < leftHints.Count; i++)
+            DrawHint(sb, leftHints[i], LeftHintRect(i, leftHints[i]));
+        for (var i = 0; i < rightHints.Count; i++)
+            DrawHint(sb, rightHints[i], RightHintRect(i, rightHints[i]));
+    }
 
-        y = HudLayout.HotbarY + 1;
-        foreach (var h in rightHints)
-        {
-            h.DrawPixels(sb, _paint, HudLayout.HotbarX + HudLayout.HotbarWidth + 10, y);
-            y += KeyHint.CapH + 2;
-        }
+    private void DrawHint(SpriteBatch sb, KeyHint h, Rectangle r)
+    {
+        if (h.Clickable && Pointer.Over(r))
+            _paint.Panel(sb, new Rectangle(r.X - 3, r.Y - 2, r.Width + 6, r.Height + 4), PanelStyle.Plaque);
+        h.DrawPixels(sb, _paint, r.X, r.Y);
     }
 
     public void DrawText(in UiText t, HudState s, IReadOnlyList<KeyHint> leftHints, IReadOnlyList<KeyHint> rightHints)

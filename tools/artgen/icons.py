@@ -13,6 +13,7 @@ import math
 
 from pix import CONTENT, Canvas, RAMPS, _dump, darker, lighter
 from shapes import box
+from icons_furniture import furniture_icons
 
 S = 16
 OUT = CONTENT / "icons"
@@ -156,6 +157,31 @@ def bread() -> Canvas:
     key = {"h": "caramel", "T": "cinnamon", "c": "sienna", "t": "sepia", "f": "umber", "F": "sepia",
            "s": "peat"}
     return finish(grid(rows, key))
+
+
+def kvass() -> Canvas:
+    """Glass mug of dark bread kvass with a foam head; handle on the right."""
+    rows = [
+        "................",
+        "...ooOOoOo......",
+        "..oOOOOOOOOo....",
+        "..gOOoOOOoOg....",
+        "..gwkkkkkkkgmm..",
+        "..gwKKkkkkkg..m.",
+        "..gwKkkkkkdg..m.",
+        "..gwKkkkkkdg..m.",
+        "..gwkkkkkkdg..m.",
+        "..gwkkkkkddgmm..",
+        "..gwdkkkkddg....",
+        "..gwddddddDg....",
+        "..GggggggggG....",
+        "...GGGGGGGG.....",
+        "................",
+        "................",
+    ]
+    key = {"o": "cream", "O": "ivory", "g": "mist", "w": "frost", "k": "sienna", "K": "caramel",
+           "d": "umber", "D": "peat", "m": "mist", "G": "fog"}
+    return finish(grid(rows, key, oy=1))
 
 
 def coin(size: int = S, r: float = 6.3, digit: bool = True) -> Canvas:
@@ -408,10 +434,12 @@ def bag_glyph() -> Canvas:
 
 
 ICONS = {
+    **furniture_icons(),
     "icon_pistol": pistol,
     "icon_shotgun": shotgun,
     "icon_rifle": rifle,
     "icon_bread": bread,
+    "icon_kvass": kvass,
     "icon_coin": coin,
     "icon_sealed_parcel": parcel,
     "icon_wrench": wrench,

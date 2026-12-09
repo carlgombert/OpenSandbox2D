@@ -1,0 +1,36 @@
+{
+  "id": "icon_sofa",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "raven",
+    "b": "hairdark",
+    "c": "trunkshadow",
+    "d": "oxblood",
+    "e": "aubergine",
+    "f": "bark",
+    "g": "gunmetal",
+    "h": "velvet",
+    "i": "wine",
+    "j": "mauve"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "..gggggggggggg..",
+    ".gjjjjjjjjjjjja.",
+    ".ahhhhhhhhhhhhea",
+    "aehhhhhhhhhhhhea",
+    "aejehhihhhihhejg",
+    "bhhjjjjjjjjjjhhb",
+    "bhhejjjjjjjjjhhb",
+    "bhihhhhhhhhhhhid",
+    "aefeeeeeeeeeefid",
+    ".acaaaaaaaaaacd.",
+    "................",
+    "................",
+    "................"
+  ]
+}

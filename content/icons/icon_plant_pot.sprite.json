@@ -1,0 +1,39 @@
+{
+  "id": "icon_plant_pot",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "oxblood",
+    "c": "canopydark",
+    "d": "brickdeep",
+    "e": "canopy",
+    "f": "sienna",
+    "g": "canopymid",
+    "h": "cinnamon",
+    "i": "leafmid",
+    "j": "caramel",
+    "k": "leaf",
+    "l": "toast",
+    "m": "leaflight"
+  },
+  "pixels": [
+    "......ccc.......",
+    ".....ccccc......",
+    "....acccecc.....",
+    "...aacceggcc....",
+    "...aacegkmcc....",
+    "...cccgkmmecc...",
+    "..cceegcmkicc...",
+    "..ccegecgkkcc...",
+    "..aacicgkmcc....",
+    "...aaceikcc.....",
+    "....aaccmaa.....",
+    "....aajljaa.....",
+    "....aajljdd.....",
+    "....aajhfaa.....",
+    ".....ajhaa......",
+    "......dba......."
+  ]
+}

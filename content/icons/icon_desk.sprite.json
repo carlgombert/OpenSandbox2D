@@ -1,0 +1,40 @@
+{
+  "id": "icon_desk",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "oxblood",
+    "c": "bark",
+    "d": "thicket",
+    "e": "umber",
+    "f": "emerald",
+    "g": "cinnamon",
+    "h": "jade",
+    "i": "brassdark",
+    "j": "toast",
+    "k": "khaki",
+    "l": "fog",
+    "m": "biscuit",
+    "n": "ivory"
+  },
+  "pixels": [
+    "................",
+    "...dd...........",
+    "..dhhd..........",
+    ".aeffeeeeeeeeea.",
+    "aajiajjjjjjjjjaa",
+    "aajjjjjnnnjjjjje",
+    "aajjjjjllnjjjjje",
+    "aammmmmmmmmmmmmk",
+    "aagccccagggggcgb",
+    "aagaaaaagcccccgb",
+    "aagaaaaagggggcgb",
+    "aagaaaaagcccccgb",
+    "aaaaaaaagggcgcaa",
+    ".aaaaaaabbbabaa.",
+    "................",
+    "................"
+  ]
+}

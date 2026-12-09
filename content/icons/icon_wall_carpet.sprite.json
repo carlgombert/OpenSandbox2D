@@ -1,0 +1,37 @@
+{
+  "id": "icon_wall_carpet",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "abyss",
+    "b": "roofdeep",
+    "c": "oxblood",
+    "d": "navy",
+    "e": "wine",
+    "f": "maroon",
+    "g": "crimson",
+    "h": "golddark",
+    "i": "honey",
+    "j": "gold",
+    "k": "ivory"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".hbhbhbhhbhbhbh.",
+    "hjcjcjcjjcjcjcjh",
+    "bcdeeeeeeeeeeeda",
+    "hjeeeeeejeeeeeda",
+    "bceeeeefgfeeeeda",
+    "hjeeejfjigfjeeda",
+    "bceeegkjjifgeeda",
+    "hjeeeegfkfgeeeda",
+    "bceeeeejfeeeeeda",
+    "hjdeeeeeeeeeeeda",
+    "hjddddddddddddjh",
+    ".haaaaaaaaaaaah.",
+    "................",
+    "................"
+  ]
+}

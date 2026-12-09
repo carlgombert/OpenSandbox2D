@@ -1,0 +1,38 @@
+{
+  "id": "icon_tv",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "graphite",
+    "c": "oxblood",
+    "d": "irondark",
+    "e": "umber",
+    "f": "slateblue",
+    "g": "sienna",
+    "h": "cinnamon",
+    "i": "steel",
+    "j": "toast",
+    "k": "khaki",
+    "l": "biscuit"
+  },
+  "pixels": [
+    "...aaaaadaaaaa..",
+    "..aaaaaaiaaaaaa.",
+    ".aajjjjjjjjjjje.",
+    ".aalllllllllllk.",
+    ".aahhhhhhhhhhgc.",
+    ".aahbbbbbbbhhgc.",
+    ".aahbfffffbhhgc.",
+    ".aahbfffffbhhgc.",
+    ".aahbfffffbhhgc.",
+    ".aahbfffffbhggc.",
+    ".aagbbbbbbhghgc.",
+    ".aaggghhhggghgc.",
+    "..aaaaaaaaaaaaa.",
+    "...abbaaaaabba..",
+    "...bbb....bbb...",
+    "....b......b...."
+  ]
+}

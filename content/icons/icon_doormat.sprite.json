@@ -1,0 +1,31 @@
+{
+  "id": "icon_doormat",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soildark",
+    "b": "beard",
+    "c": "sepia",
+    "d": "felt",
+    "e": "burlap"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    ".aaaaaaaaaaaaaa.",
+    "acccccccccccccca",
+    "acdededeedededeb",
+    "acedededdedededb",
+    "acdededeedededeb",
+    "acedededdedededb",
+    "acdededeedededeb",
+    "acededecdededeca",
+    ".abbbbbabbbbbba.",
+    "................",
+    "................",
+    "................",
+    "................"
+  ]
+}

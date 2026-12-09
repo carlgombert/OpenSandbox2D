@@ -1,0 +1,37 @@
+{
+  "id": "icon_radiogram",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "trunkshadow",
+    "c": "bark",
+    "d": "barkmid",
+    "e": "wood",
+    "f": "woodmid",
+    "g": "signalgreen",
+    "h": "burlap",
+    "i": "plank",
+    "j": "canvas",
+    "k": "sawdust"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".bbbbbbbbbbbbbb.",
+    "bbbbbbbbbbbbbbbb",
+    "bbiiiiiiiiiiiiie",
+    "bbiiiiiiiiiiiiie",
+    "bbkkkkkkkfffffbb",
+    "bbdjhhjjdfaaaafc",
+    "bbdjhhjjdffafffc",
+    "bbdhjjhhdffgfffc",
+    "bbdhjjhhdffffffc",
+    "bbdddddddfffffbb",
+    ".bcbbbbbbcccccb.",
+    "..b.............",
+    "................",
+    "................"
+  ]
+}

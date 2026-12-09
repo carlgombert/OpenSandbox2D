@@ -1,0 +1,38 @@
+{
+  "id": "icon_kvass",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "peat",
+    "b": "umber",
+    "c": "sienna",
+    "d": "stone",
+    "e": "concrete",
+    "f": "caramel",
+    "g": "fog",
+    "h": "biscuit",
+    "i": "mist",
+    "j": "cream",
+    "k": "frost",
+    "l": "ivory"
+  },
+  "pixels": [
+    "................",
+    "...hhgghgh......",
+    "..hjjlljljgh....",
+    ".hjlllllllljh...",
+    ".dilljllljlidd..",
+    ".dikccccccciiid.",
+    ".dikffccccciddid",
+    ".dikfcccccbiddid",
+    ".dikfcccccbiddid",
+    ".dikccccccbiddid",
+    ".dikcccccbbiiid.",
+    ".dikbccccbbidd..",
+    ".dikbbbbbbaid...",
+    ".egiiiiiiiige...",
+    "..egggggggge....",
+    "...eeeeeeee....."
+  ]
+}

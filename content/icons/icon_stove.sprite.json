@@ -1,0 +1,38 @@
+{
+  "id": "icon_stove",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "abyss",
+    "c": "graphite",
+    "d": "navy",
+    "e": "stone",
+    "f": "warmgrey",
+    "g": "grout",
+    "h": "fog",
+    "i": "putty",
+    "j": "bone",
+    "k": "ivory",
+    "l": "white"
+  },
+  "pixels": [
+    "...ffffffbbff...",
+    "..fiiiiiiddiif..",
+    ".filllllddddle..",
+    ".filcccllddlle..",
+    ".filllllllllle..",
+    ".filclllllclle..",
+    ".fikkkkkkkkkjg..",
+    ".fikkkkkkkkkjg..",
+    ".fikccccccccjg..",
+    ".fikcaaaaaacjg..",
+    ".fikcaaaaaacjg..",
+    ".fikccccccccjg..",
+    ".fijccccccccjg..",
+    ".fikkjjjkkkjjg..",
+    ".fiikiijiikiif..",
+    "..ffhffgffhff..."
+  ]
+}

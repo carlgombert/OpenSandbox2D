@@ -250,6 +250,45 @@ public sealed class UiPainter
             Sprite(sb, i < current ? "ui_heart_full" : "ui_heart_empty", x + i * spacing, y);
     }
 
+    /// <summary>Square close button with a pixel X, for window headers.</summary>
+    public void CloseButton(SpriteBatch sb, Rectangle r, bool hovered)
+    {
+        Rounded(sb, r, hovered ? Palette.Named("lamplight") : _oxblood);
+        var b = Inset(r, 1);
+        Rect(sb, b, hovered ? _crimson : _wine);
+        Rect(sb, b.X, b.Y, b.Width, 1, hovered ? Palette.Named("signalred") : _crimson);
+        var c = hovered ? _white : _cream;
+        for (var i = 0; i < b.Width - 4; i++)
+        {
+            Rect(sb, b.X + 2 + i, b.Y + 2 + i, 1, 1, c);
+            Rect(sb, b.Right - 3 - i, b.Y + 2 + i, 1, 1, c);
+        }
+    }
+
+    /// <summary>Vertical scrollbar: trough plus a brass thumb covering <paramref name="size"/> of it from <paramref name="start"/> (0..1).</summary>
+    public void Scrollbar(SpriteBatch sb, Rectangle track, float start, float size)
+    {
+        Rect(sb, track, _soot);
+        Outline(sb, track, _coal);
+        var h = Math.Max(6, (int)MathF.Round(track.Height * Math.Clamp(size, 0f, 1f)));
+        var y = track.Y + (int)MathF.Round((track.Height - h) * Math.Clamp(start, 0f, 1f));
+        var thumb = new Rectangle(track.X, y, track.Width, h);
+        Rect(sb, thumb, _brassDark);
+        Rect(sb, thumb.X, thumb.Y, thumb.Width, 1, _gold);
+        Rect(sb, thumb.X, thumb.Y, 1, thumb.Height, _brass);
+    }
+
+    /// <summary>Small left/right arrow button for paging a strip.</summary>
+    public void ArrowButton(SpriteBatch sb, Rectangle r, bool left, bool enabled, bool hovered)
+    {
+        Button(sb, r, enabled, hovered);
+        var c = enabled ? _cream : _slate;
+        var cx = r.Center.X;
+        var cy = r.Center.Y;
+        for (var i = 0; i < 3; i++)
+            Rect(sb, left ? cx - 1 + i : cx + 1 - i, cy - i, 1, i * 2 + 1, c);
+    }
+
     public static Rectangle Inset(Rectangle r, int n) =>
         new(r.X + n, r.Y + n, r.Width - n * 2, r.Height - n * 2);
 

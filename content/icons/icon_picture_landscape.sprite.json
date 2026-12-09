@@ -1,0 +1,31 @@
+{
+  "id": "icon_picture_landscape",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "mossdark",
+    "b": "brassdark",
+    "c": "lawn",
+    "d": "golddark",
+    "e": "skymid"
+  },
+  "pixels": [
+    "................",
+    ".dddddddddddddd.",
+    "dbbbbbbbbbbbbbbd",
+    "dbdddddddddddddd",
+    "dbdeeeeeeeeeeedd",
+    "dbdeeeeeeeeeeedd",
+    "dbdeeeeeeeeeeedd",
+    "dbdeeeeeeeeeeedd",
+    "dbdcccccccccccdd",
+    "dbdcccccccccccdd",
+    "dbdaaaaaaaaaaadd",
+    "dbdaaaaaaaaaaadd",
+    "dbdddddddddddddd",
+    "dbbbbbbbbbbbbbbd",
+    ".dddddddddddddd.",
+    "................"
+  ]
+}

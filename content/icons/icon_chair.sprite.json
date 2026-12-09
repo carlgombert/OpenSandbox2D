@@ -1,0 +1,38 @@
+{
+  "id": "icon_chair",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "roofdeep",
+    "c": "oxblood",
+    "d": "bark",
+    "e": "soildark",
+    "f": "maroon",
+    "g": "crimson",
+    "h": "sepia",
+    "i": "sienna",
+    "j": "cinnamon",
+    "k": "caramel",
+    "l": "coral"
+  },
+  "pixels": [
+    "....aaaaaaa.....",
+    "...aaaaaaaaa....",
+    "...aakkkkkkaa...",
+    "...aaiiiiiiaa...",
+    "...aajjjjjjaa...",
+    "...aaiiiiiiaa...",
+    "...aajjjjjjaa...",
+    "...eajiijjiaa...",
+    "..ehhhhhhhhhe...",
+    "..ehllllllllf...",
+    "..ehlllllllhe...",
+    "..ehgggggggfb...",
+    "..ehggggggghe...",
+    "...eddacccda....",
+    "...adda..ada....",
+    "....aa....a....."
+  ]
+}

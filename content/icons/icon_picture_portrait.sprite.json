@@ -1,0 +1,31 @@
+{
+  "id": "icon_picture_portrait",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "navy",
+    "b": "sepia",
+    "c": "brassdark",
+    "d": "golddark",
+    "e": "skinmid"
+  },
+  "pixels": [
+    "................",
+    ".dddddddddddddd.",
+    "dccccccccccccccd",
+    "dcdddddddddddddd",
+    "dcdbbbbbbbbbbbdd",
+    "dcdbbbbbeebbbbdd",
+    "dcdbbbbeeeebbbdd",
+    "dcdbbbbeeeebbbdd",
+    "dcdbbbbbeebbbbdd",
+    "dcdbbbbbbbbbbbdd",
+    "dcdaaaaaaaaaaadd",
+    "dcdaaaaaaaaaaadd",
+    "dcdddddddddddddd",
+    "dccccccccccccccd",
+    ".dddddddddddddd.",
+    "................"
+  ]
+}

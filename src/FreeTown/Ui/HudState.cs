@@ -29,7 +29,7 @@ public enum HudPrompt
 }
 
 /// <summary>A key and what it does, shown as a keycap hint.</summary>
-public readonly record struct HudHint(string Key, string LabelEn);
+public readonly record struct HudHint(string Key, string LabelEn, FreeTown.Core.MenuVerb? Action = null);
 
 /// <summary>One row of a shop, ticket or decorate list.</summary>
 public sealed record HudShopLine
@@ -37,10 +37,20 @@ public sealed record HudShopLine
     public int Index { get; init; }
     /// <summary>Item id for the icon; empty for rows without one (stations).</summary>
     public string ItemId { get; init; } = "";
+    /// <summary>What a click acts on: item id for shops and stalls, station id for tickets.</summary>
+    public string Key { get; init; } = "";
     public string NameEn { get; init; } = "";
     public int Price { get; init; }
     public int Owned { get; init; }
     public bool Selected { get; init; }
+    /// <summary>Shop extras: grouping, blurb, front-view prop, "2×1 tiles · floor", pieces already placed.</summary>
+    public string Category { get; init; } = "";
+    public string DescriptionEn { get; init; } = "";
+    public string PropId { get; init; } = "";
+    public string SizeEn { get; init; } = "";
+    public int Placed { get; init; }
+    /// <summary>The bag has no room for another one.</summary>
+    public bool NoRoom { get; init; }
 }
 
 /// <summary>Snapshot of the world for the screen HUD. Inventory and wallet are read live by the HUD.</summary>
@@ -62,7 +72,17 @@ public sealed record HudState
     /// <summary>Short status line ("Shop is closed").</summary>
     public string? Notice { get; init; }
 
+    /// <summary>Furniture in the bag, for the decorate tray.</summary>
     public IReadOnlyList<HudShopLine> DecorLines { get; init; } = Array.Empty<HudShopLine>();
+    /// <summary>Piece on the cursor, if any.</summary>
+    public string? DecorHeldId { get; init; }
+    public bool DecorHeldCanTurn { get; init; }
+    /// <summary>True when the held piece was lifted off the floor (storing puts it in the bag).</summary>
+    public bool DecorHeldLifted { get; init; }
+    /// <summary>Placed piece under the pointer.</summary>
+    public string? DecorHoverEn { get; init; }
+    /// <summary>Why the held piece cannot go here ("Needs a wall"); null when it can.</summary>
+    public string? DecorProblemEn { get; init; }
 
     public string? ShopTitleEn { get; init; }
     public IReadOnlyList<HudShopLine> ShopLines { get; init; } = Array.Empty<HudShopLine>();
@@ -71,6 +91,7 @@ public sealed record HudState
     public string? SlotsStatus { get; init; }
     public SlotPhase SlotsPhase { get; init; }
     public int SlotsBet { get; init; }
+    public IReadOnlyList<int> SlotsBetSteps { get; init; } = Array.Empty<int>();
 
     public string? TicketFromEn { get; init; }
     public int TicketPrice { get; init; }

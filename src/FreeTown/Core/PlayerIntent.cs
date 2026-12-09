@@ -110,4 +110,10 @@ public readonly struct PlayerIntent
     }
 
     public static PlayerIntent None(int playerId) => new(playerId, 0, 0, false);
+
+    /// <summary>The same intent with mouse buttons and confirm removed: the HUD already used them.</summary>
+    public PlayerIntent WithoutClicks() => new(
+        PlayerId, MoveX, MoveY, false, AimX, AimY, false, WeaponSlot, DecorToggle, DecorRotate, DecorRemove,
+        Hit, InventoryToggle, InventoryScroll, RouletteToggle, SlotsToggle, NavX, NavY, PointerX, PointerY,
+        PointerActive, false, false, Double, Cancel, HotbarScroll, QuickMove, Drop, Reload);
 }

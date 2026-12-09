@@ -10,6 +10,8 @@ namespace FreeTown.Ui;
 /// <summary>
 /// Player HUD and menus. Pixel chrome is drawn into the virtual render target
 /// (<see cref="DrawPixels"/>), text on top in screen space (<see cref="DrawText"/>).
+/// Menus are mouse first: <see cref="UpdateMenu"/> hit-tests the open panel and returns
+/// what the world should do; keys (arrows, Space, Esc) remain as shortcuts.
 /// </summary>
 public sealed class GameHud
 {
@@ -23,14 +25,13 @@ public sealed class GameHud
     private readonly PromptView _prompt;
     private readonly InventoryScreen _bag;
     private readonly ListPanel _list;
+    private readonly ShopScreen _shop;
+    private readonly DecorTray _tray;
     private readonly ReadPanel _read;
     private readonly SlotsPanel _slots;
-    private readonly KeyHint[] _shopKeys;
-    private readonly KeyHint[] _vendorKeys;
-    private readonly KeyHint[] _ticketKeys;
-    private readonly KeyHint[] _decorKeys;
+    private HudMode _lastMode = HudMode.None;
 
-    public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations)
+    public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations, PropAtlas props)
     {
         _paint = paint;
         _inv = inv;
@@ -42,12 +43,10 @@ public sealed class GameHud
         _prompt = new PromptView(paint, locations, _measure);
         _bag = new InventoryScreen(paint, inv, items, _measure);
         _list = new ListPanel(paint, items);
+        _shop = new ShopScreen(paint, items, props, _measure);
+        _tray = new DecorTray(paint, items, _measure);
         _read = new ReadPanel(paint, _measure);
         _slots = new SlotsPanel(paint, _measure);
-        _shopKeys = Keys(("1-9", "Select"), ("Space", "Buy"), ("F", "Leave"));
-        _vendorKeys = Keys(("1-9", "Select"), ("Space", "Buy"), ("X", "Close"));
-        _ticketKeys = Keys(("1-9", "Select"), ("Space", "Buy and board"), ("X", "Close"));
-        _decorKeys = Keys(("1-9", "Pick"), ("Space", "Place"), ("R", "Rotate"), ("X", "Pick up"), ("F", "Done"));
 
         inv.ItemAdded += (id, amount) =>
         {
@@ -55,9 +54,6 @@ public sealed class GameHud
             _toasts.PushGain(id, def.NameEn, def.Icon, amount);
         };
     }
-
-    private KeyHint[] Keys(params (string Key, string Label)[] keys) =>
-        keys.Select(k => new KeyHint(_measure, k.Key, k.Label)).ToArray();
 
     public bool IsBagOpen => _bag.IsOpen;
 
@@ -74,21 +70,98 @@ public sealed class GameHud
     {
         _hotbar.Update(dt);
         _toasts.Update(dt);
+        _list.Tick(dt);
+        _shop.Tick(dt);
     }
 
     private static bool Hidden(HudState s) =>
         !s.Visible || s.Mode is HudMode.Blackjack or HudMode.Roulette;
 
+    /// <summary>Shop is a full window; the rest of the HUD steps aside like it does for the bag.</summary>
+    private static bool Modal(HudState s) => s.Mode == HudMode.Shop;
+
     private List<KeyHint> LeftHints()
     {
-        var list = new List<KeyHint> { new(_measure, "I", "Bag") };
+        var list = new List<KeyHint> { new(_measure, "I", "Bag") { Action = MenuVerb.OpenBag } };
         if (_inv.SelectedStack is not null)
             list.Add(new KeyHint(_measure, "Q", "Drop"));
         return list;
     }
 
     private List<KeyHint> RightHints(HudState s) =>
-        s.Mode == HudMode.None ? s.Hints.Select(h => new KeyHint(_measure, h.Key, h.LabelEn)).ToList() : new List<KeyHint>();
+        s.Mode == HudMode.None
+            ? s.Hints.Select(h => new KeyHint(_measure, h.Key, h.LabelEn) { Action = h.Action }).ToList()
+            : new List<KeyHint>();
+
+    // ------------------------------------------------------------------ input
+
+    /// <summary>
+    /// Route one frame of input through whatever menu is open. <see cref="MenuResult.Consumed"/>
+    /// means the pointer was on the HUD, so the click must not also shoot or place things.
+    /// </summary>
+    public MenuResult UpdateMenu(in PlayerIntent intent, HudState s)
+    {
+        var ui = UiInput.From(intent);
+        _hotbar.Pointer = ui;
+        if (s.Mode != _lastMode)
+        {
+            _list.Reset();
+            _shop.Reset();
+            _tray.Reset();
+            _lastMode = s.Mode;
+        }
+
+        if (Hidden(s) || _bag.IsOpen)
+            return MenuResult.None;
+
+        return s.Mode switch
+        {
+            HudMode.Shop => _shop.Update(ui, s),
+            HudMode.Vendor => _list.Update(ui, VendorSpec(s), s.Wallet),
+            HudMode.Ticket => _list.Update(ui, TicketSpec(s), s.Wallet),
+            HudMode.Read => _read.Update(ui, s),
+            HudMode.Slots => _slots.Update(ui, s),
+            HudMode.Decorate => _tray.Update(ui, s),
+            _ => UpdateFreeRoam(ui, s)
+        };
+    }
+
+    private MenuResult UpdateFreeRoam(UiInput ui, HudState s)
+    {
+        if (!ui.Active)
+            return MenuResult.None;
+
+        var left = LeftHints();
+        for (var i = 0; i < left.Count; i++)
+            if (left[i].Action is { } verb && ui.Over(HotbarView.LeftHintRect(i, left[i])))
+                return ui.Click ? MenuResult.Do(new MenuAction(verb)) : MenuResult.Eat;
+
+        var right = RightHints(s);
+        for (var i = 0; i < right.Count; i++)
+            if (right[i].Action is { } verb && ui.Over(HotbarView.RightHintRect(i, right[i])))
+                return ui.Click ? MenuResult.Do(new MenuAction(verb)) : MenuResult.Eat;
+
+        for (var i = 0; i < Inventory.HotbarSize; i++)
+        {
+            if (!ui.Over(HudLayout.HotbarSlot(i)))
+                continue;
+            if (ui.Click)
+                _inv.SelectHotbar(i);
+            return MenuResult.Eat;
+        }
+
+        return ui.Over(HudLayout.HotbarPlate) ? MenuResult.Eat : MenuResult.None;
+    }
+
+    private static ListSpec VendorSpec(HudState s) => new(
+        s.VendorTitleEn ?? "Stall", s.VendorNoteEn ?? "", s.VendorLines,
+        Icons: true, Prices: true, Owned: true, X: 130, Y: 46, Width: 220, ShowWallet: true,
+        ActionLabel: "Buy", ActionVerb: MenuVerb.Buy);
+
+    private static ListSpec TicketSpec(HudState s) => new(
+        "Train Tickets", $"From {s.TicketFromEn} · one way ${s.TicketPrice}", s.TicketLines,
+        Icons: false, Prices: true, Owned: false, X: 130, Y: 46, Width: 220, ShowWallet: true,
+        ActionLabel: "Buy ticket", ActionVerb: MenuVerb.Board);
 
     // ------------------------------------------------------------------ pixel pass
 
@@ -104,11 +177,18 @@ public sealed class GameHud
             return;
         }
 
+        if (Modal(s) && !dialogueOpen)
+        {
+            _shop.DrawPixels(sb, s);
+            _toasts.DrawPixels(sb);
+            return;
+        }
+
         if (!dialogueOpen)
         {
             _status.DrawPixels(sb, s);
             if (s.Mode == HudMode.Decorate)
-                DrawDecorPixels(sb, s);
+                _tray.DrawPixels(sb, s);
             else
                 _hotbar.DrawPixels(sb, s, LeftHints(), RightHints(s));
             if (s.Mode == HudMode.None)
@@ -123,14 +203,11 @@ public sealed class GameHud
     {
         switch (s.Mode)
         {
-            case HudMode.Shop:
-                _list.DrawPixels(sb, ShopSpec(s));
-                break;
             case HudMode.Vendor:
-                _list.DrawPixels(sb, VendorSpec(s));
+                _list.DrawPixels(sb, VendorSpec(s), s.Wallet);
                 break;
             case HudMode.Ticket:
-                _list.DrawPixels(sb, TicketSpec(s));
+                _list.DrawPixels(sb, TicketSpec(s), s.Wallet);
                 break;
             case HudMode.Read:
                 _read.DrawPixels(sb, s);
@@ -138,85 +215,6 @@ public sealed class GameHud
             case HudMode.Slots:
                 _slots.DrawPixels(sb, s);
                 break;
-        }
-    }
-
-    private ListSpec ShopSpec(HudState s) => new(
-        $"{s.ShopTitleEn} Shop", "Bought furniture goes to your bag.", s.ShopLines, _shopKeys,
-        Icons: true, Prices: true, Owned: true, X: 130, Y: 34, Width: 220, ShowWallet: true);
-
-    private ListSpec VendorSpec(HudState s) => new(
-        s.VendorTitleEn ?? "Stall", s.VendorNoteEn ?? "", s.VendorLines, _vendorKeys,
-        Icons: true, Prices: true, Owned: true, X: 130, Y: 46, Width: 220, ShowWallet: true);
-
-    private ListSpec TicketSpec(HudState s) => new(
-        "Train Tickets", $"From {s.TicketFromEn} · one way ${s.TicketPrice}", s.TicketLines, _ticketKeys,
-        Icons: false, Prices: true, Owned: false, X: 130, Y: 46, Width: 220, ShowWallet: true);
-
-    // ------------------------------------------------------------------ decorate strip
-
-    private static Rectangle DecorSlot(int i, int count)
-    {
-        var w = count * UiPainter.SlotPitch - 2;
-        return new Rectangle((HudLayout.W - w) / 2 + i * UiPainter.SlotPitch, HudLayout.HotbarY, UiPainter.Slot, UiPainter.Slot);
-    }
-
-    private static Rectangle DecorPlate(int count)
-    {
-        var w = count * UiPainter.SlotPitch - 2;
-        return new Rectangle((HudLayout.W - w) / 2 - 5, HudLayout.HotbarY - 22, w + 10, UiPainter.Slot + 27);
-    }
-
-    private int DecorKeysWidth() => _decorKeys.Sum(k => k.Width + 8) - 8;
-
-    private void DrawDecorPixels(SpriteBatch sb, HudState s)
-    {
-        var lines = s.DecorLines;
-        _paint.Panel(sb, DecorPlate(lines.Count), PanelStyle.Plaque);
-        for (var i = 0; i < lines.Count; i++)
-        {
-            var r = DecorSlot(i, lines.Count);
-            _paint.SlotBox(sb, r, lines[i].Selected ? SlotLook.Selected : SlotLook.Normal);
-            _paint.Icon(sb, _items.GetOrFallback(lines[i].ItemId).Icon, r, lines[i].Owned > 0 ? 1f : 0.4f);
-        }
-
-        var kx = (HudLayout.W - DecorKeysWidth()) / 2;
-        var ky = DecorPlate(lines.Count).Y - KeyHint.CapH - 6;
-        var bar = new Rectangle(kx - 6, ky - 3, DecorKeysWidth() + 12, KeyHint.CapH + 6);
-        _paint.Panel(sb, bar, PanelStyle.Plaque);
-        foreach (var k in _decorKeys)
-        {
-            k.DrawPixels(sb, _paint, kx, ky);
-            kx += k.Width + 8;
-        }
-    }
-
-    private void DrawDecorText(in UiText t, HudState s)
-    {
-        var lines = s.DecorLines;
-        var plate = DecorPlate(lines.Count);
-        var sel = lines.FirstOrDefault(l => l.Selected);
-        if (sel is not null)
-        {
-            var owned = sel.Owned > 0 ? $"{sel.Owned} in bag" : "none in bag · buy at the shop";
-            t.Draw($"{sel.NameEn}", plate.Center.X, plate.Y + 4f, HudLayout.Body, Palette.Gold, TextAlign.Center);
-            t.Draw(owned, plate.Center.X, plate.Y + 12f, HudLayout.Tiny, sel.Owned > 0 ? Palette.Named("sage") : Palette.Named("salmon"), TextAlign.Center);
-        }
-
-        for (var i = 0; i < lines.Count; i++)
-        {
-            var r = DecorSlot(i, lines.Count);
-            t.Draw(lines[i].Index.ToString(), r.X + 1.5f, r.Y + 0.5f, 4.5f, lines[i].Selected ? Palette.Gold : Palette.Named("tan") * 0.8f);
-            if (lines[i].Owned > 0)
-                t.Draw(lines[i].Owned.ToString(), r.Right - 1f, r.Bottom - 7.5f, HudLayout.Small, Palette.Paper, TextAlign.Right);
-        }
-
-        var kx = (HudLayout.W - DecorKeysWidth()) / 2;
-        var ky = plate.Y - KeyHint.CapH - 6;
-        foreach (var k in _decorKeys)
-        {
-            k.DrawText(t, kx, ky, Palette.Named("fog"));
-            kx += k.Width + 8;
         }
     }
 
@@ -234,11 +232,18 @@ public sealed class GameHud
             return;
         }
 
+        if (Modal(s) && !dialogueOpen)
+        {
+            _shop.DrawText(t, s);
+            _toasts.DrawText(t);
+            return;
+        }
+
         if (!dialogueOpen)
         {
             _status.DrawText(t, s);
             if (s.Mode == HudMode.Decorate)
-                DrawDecorText(t, s);
+                _tray.DrawText(t, s);
             else
                 _hotbar.DrawText(t, s, LeftHints(), RightHints(s));
             if (s.Mode == HudMode.None)
@@ -246,9 +251,6 @@ public sealed class GameHud
 
             switch (s.Mode)
             {
-                case HudMode.Shop:
-                    _list.DrawText(t, ShopSpec(s), s.Wallet);
-                    break;
                 case HudMode.Vendor:
                     _list.DrawText(t, VendorSpec(s), s.Wallet);
                     break;

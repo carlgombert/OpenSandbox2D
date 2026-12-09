@@ -27,6 +27,8 @@ public class ItemCatalogTests
         Assert.Equal("Хлеб", bread.NameRu);
         Assert.Equal("Bread", bread.NameEn);
         Assert.Equal(ItemCategory.Consumable, bread.Category);
+        // Furniture items come from furniture.json.
+        catalog.AddFurniture(FreeTown.Decor.FurnitureCatalog.LoadFromFile(Path.Combine(repo, "content", "data", "furniture.json")));
         Assert.True(catalog.TryGet("bed", out var bed));
         Assert.Equal(ItemCategory.Furniture, bed.Category);
     }

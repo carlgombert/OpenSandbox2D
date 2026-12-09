@@ -1,0 +1,30 @@
+{
+  "id": "icon_poster_sport",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "abyss",
+    "b": "navy",
+    "c": "indigo",
+    "d": "signalyellow"
+  },
+  "pixels": [
+    ".aaaaaaaaaaaaaa.",
+    "acccccccccccccca",
+    "abbbbbbbbbbbbbba",
+    "abbbbbbbdbddbbba",
+    "abbbbbbbdbddbbba",
+    "abbbbbdbdbbbbbba",
+    "abbbdbdbdbdbbdba",
+    "abbbbbbbbddbbdba",
+    "abbdbbbbdbddbdba",
+    "abbbbbbdddbbbbba",
+    "abbbbbdbbddbbbba",
+    "abbbbbdbbbdbbbba",
+    "abbbbbddbdbbbbba",
+    "abbbbbbddbbbbbba",
+    "abbbbbbbbbbbbbba",
+    ".aaaaaaaaaaaaaa."
+  ]
+}

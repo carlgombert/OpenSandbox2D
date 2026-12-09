@@ -64,7 +64,11 @@ public sealed class FurnitureCatalog
                 d.Height <= 0 ? 1 : d.Height,
                 d.Solid,
                 d.Price,
-                d.Use));
+                d.Use,
+                d.Category,
+                d.Description?.En,
+                ParsePlacement(d.Placement),
+                d.Rotations));
         }
 
         var defaults = new Dictionary<string, IReadOnlyList<PlacedFurniture>>(StringComparer.OrdinalIgnoreCase);
@@ -86,6 +90,14 @@ public sealed class FurnitureCatalog
         return new FurnitureCatalog(items, defaults);
     }
 
+    private static FurniturePlacement ParsePlacement(string? raw) =>
+        raw?.Trim().ToLowerInvariant() switch
+        {
+            "wall" => FurniturePlacement.Wall,
+            "rug" => FurniturePlacement.Rug,
+            _ => FurniturePlacement.Floor
+        };
+
     private sealed class CatalogDto
     {
         public List<ItemDto>? Items { get; set; }
@@ -102,6 +114,10 @@ public sealed class FurnitureCatalog
         public bool Solid { get; set; } = true;
         public int Price { get; set; }
         public string? Use { get; set; }
+        public string? Category { get; set; }
+        public NameDto? Description { get; set; }
+        public string? Placement { get; set; }
+        public List<string>? Rotations { get; set; }
     }
 
     private sealed class NameDto

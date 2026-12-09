@@ -1,0 +1,49 @@
+{
+  "id": "nightstand",
+  "width": 16,
+  "height": 22,
+  "anchorX": 8,
+  "anchorY": 21,
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "ink",
+    "b": "trunkshadow",
+    "c": "bark",
+    "d": "sienna",
+    "e": "cinnamon",
+    "f": "signalred",
+    "g": "toast",
+    "h": "brass",
+    "i": "biscuit",
+    "j": "chrome",
+    "k": "white"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    ".....jff.j......",
+    ".....fkkf.......",
+    "....fkkakf......",
+    "..bbfkkkafbbbb..",
+    ".bgggfkkfgggggb.",
+    ".bggggffggggggb.",
+    ".bggggggggggggb.",
+    ".bggggggggggggb.",
+    ".biiiiiiiiiiiib.",
+    ".beeeeeeeeeeedb.",
+    ".beeeeeeeeeeedb.",
+    ".beeeeeeheeeedb.",
+    ".beccccccccccdb.",
+    ".beeeeeeeeeeedb.",
+    ".beeeeeeeeeeedb.",
+    ".beeeeeeeeeeedb.",
+    ".beeeeeeeeeeedb.",
+    "..bbbbbbbbbbbb..",
+    "................"
+  ]
+}

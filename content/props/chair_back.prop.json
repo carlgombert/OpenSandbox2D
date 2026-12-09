@@ -1,0 +1,45 @@
+{
+  "id": "chair_back",
+  "width": 14,
+  "height": 22,
+  "anchorX": 7,
+  "anchorY": 21,
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "bark",
+    "c": "sepia",
+    "d": "sienna",
+    "e": "cinnamon",
+    "f": "caramel",
+    "g": "toast"
+  },
+  "pixels": [
+    "..............",
+    "..aaaaaaaaaa..",
+    ".affffffffffa.",
+    ".agggggggggga.",
+    ".aeeeeeeeeeda.",
+    ".aeeeeeeeeeda.",
+    ".aebbbbbbbbda.",
+    ".aeeeeeeeeeda.",
+    ".aeeeeeeeeeda.",
+    "caeeeeeeeeedac",
+    "caebbbbbbbbdac",
+    "caeeeeeeeeedac",
+    "cadededededdac",
+    "caedededededac",
+    ".adededededda.",
+    ".aedededededa.",
+    ".adededededda.",
+    "..aaaaaaaaaa..",
+    "..bb......bb..",
+    "..bb......bb..",
+    "..bb......bb..",
+    ".............."
+  ]
+}

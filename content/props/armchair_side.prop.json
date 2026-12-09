@@ -1,0 +1,51 @@
+{
+  "id": "armchair_side",
+  "width": 18,
+  "height": 24,
+  "anchorX": 9,
+  "anchorY": 23,
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.7
+  },
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "bark",
+    "c": "umber",
+    "d": "sienna",
+    "e": "cinnamon",
+    "f": "brassdark",
+    "g": "toast",
+    "h": "mustard",
+    "i": "honey",
+    "j": "biscuit",
+    "k": "gold"
+  },
+  "pixels": [
+    "..................",
+    "..cccc............",
+    ".ckkkkc...........",
+    ".ckkkkc...........",
+    ".ckffkc...........",
+    ".ckkkkc...........",
+    ".ckkkkcaaaaaaaaa..",
+    ".ckffkcggggggggga.",
+    ".ckkkkcjjjjjjjjja.",
+    ".ckkkkcccccccccca.",
+    ".ckffckkkkkkkkkkc.",
+    ".ciiickkkkkkkkkkc.",
+    ".chhhckkkkkkkkkkc.",
+    ".chhhckkkkkkkkkkc.",
+    ".chhhaaaaaaaaaaac.",
+    ".chhaggggggggggga.",
+    ".chhajjjjjjjjjjja.",
+    ".chhaeeeeeeeeeeda.",
+    ".chhaeeeeeeeeeeda.",
+    ".chfadedededededa.",
+    ".cfhfabaaaaaaaab..",
+    ".chfhfc...........",
+    "..cccc............",
+    ".................."
+  ]
+}

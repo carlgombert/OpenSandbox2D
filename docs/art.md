@@ -127,7 +127,14 @@ The UI uses the casino's approach: pixel chrome (panels, slots, icons, keycaps) 
 - `UiPainter` holds the shared parts: `Panel` (Window = brass bevel, Plaque = small dark HUD plate, Paper = notes), `Header` (red strip), `SlotBox`, `Button`, `KeyCap`, `Tab`, `Icon` (with drop shadow, falls back to `icon_unknown`). Use it rather than drawing new frames.
 - Layout: hearts and money at top left; clock and location at top right; 9-slot hotbar bottom centre (`HudLayout`); prompts above the hotbar; toasts bottom left.
 - Every item needs an icon. Add the item to `items.json`, then add a drawing to `icons.py` (or reuse one via `icon`) and regenerate.
-- Screenshot a screen with the harness: `--shot <map> cx,cy out.png --scale 3 --ui <hud|bag|shop|ticket|read|slots|decorate|dialogue[:npc]>`.
+- Menus are mouse first. Each panel's `Update(UiInput, HudState)` hit-tests its own rects and returns a `MenuResult` (`MenuAction` for the host, `Consumed` so the click does not also shoot). Every window gets a close × (`UiPainter.CloseButton`), clickable rows and a labelled action button; arrows, Enter/Space and Esc stay as shortcuts. Do not add numbered "press 1–9" choices.
+- Screenshot a screen with the harness: `--shot <map> cx,cy out.png --scale 3 --ui <hud|bag|shop|ticket|read|slots|vendor|decorate|decorate:<furniture id>|dialogue[:npc]>`.
+
+## Furniture
+
+- Furniture lives in `content/data/furniture.json` (category, size, price, `description.en`, `placement`: floor/`wall`/`rug`, `rotations`). Furniture is registered as an item automatically; it needs no `items.json` entry.
+- Turning a piece swaps sprites, it never rotates them: `rotations` lists one prop per view, and `"<prop>:flip"` mirrors one. Pieces with one view (lamps, plants) do not turn.
+- Extra views and new pieces are drawn by `tools/artgen/props_furniture.py`. Shop and bag icons are shrunk from the front view by `tools/artgen/icons_furniture.py`; a hand-drawn icon in `icons.py` wins.
 
 ## Skills
 

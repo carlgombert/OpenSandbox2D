@@ -53,41 +53,5 @@
     "category": "misc",
     "maxStack": 1,
     "description": { "en": "A heavy adjustable wrench. Someone at the garage needs one." }
-  },
-  {
-    "id": "bed",
-    "name": { "ru": "Кровать", "en": "Bed" },
-    "category": "furniture",
-    "description": { "en": "Iron-frame bed with a wool blanket. Place it at home with F." }
-  },
-  {
-    "id": "table",
-    "name": { "ru": "Стол", "en": "Table" },
-    "category": "furniture",
-    "description": { "en": "Kitchen table with an oilcloth top. Place it at home with F." }
-  },
-  {
-    "id": "crate",
-    "name": { "ru": "Ящик", "en": "Crate" },
-    "category": "furniture",
-    "description": { "en": "Wooden crate. Storage, seat or side table. Place it with F." }
-  },
-  {
-    "id": "counter",
-    "name": { "ru": "Стойка", "en": "Counter" },
-    "category": "furniture",
-    "description": { "en": "Shop counter with a cash drawer. Place it with F." }
-  },
-  {
-    "id": "bar",
-    "name": { "ru": "Бар", "en": "Bar" },
-    "category": "furniture",
-    "description": { "en": "A home bar. Every apartment needs one. Place it with F." }
-  },
-  {
-    "id": "planter",
-    "name": { "ru": "Кашпо", "en": "Planter" },
-    "category": "furniture",
-    "description": { "en": "Concrete planter with something green in it. Place it with F." }
   }
 ]

@@ -1,0 +1,36 @@
+{
+  "id": "icon_coat_rack",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "abyss",
+    "c": "graphite",
+    "d": "bark",
+    "e": "navy",
+    "f": "barkmid",
+    "g": "cinder",
+    "h": "gunsmoke",
+    "i": "ashtray",
+    "j": "wool"
+  },
+  "pixels": [
+    "......abbb......",
+    ".....aaeeeb.....",
+    ".....aaeeaa.....",
+    ".....aahda......",
+    ".....cjhfa......",
+    ".....ajhda......",
+    "....aajhhc......",
+    "....aajhhc......",
+    "....aajhhc......",
+    "....aaihhc......",
+    ".....agafa......",
+    "......aafa......",
+    "......aafa......",
+    "......aada......",
+    ".....aadaaa.....",
+    "......aaaa......"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "icon_rug",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "abyss",
+    "b": "burgundy",
+    "c": "navy",
+    "d": "wine",
+    "e": "crimson",
+    "f": "golddark",
+    "g": "gold",
+    "h": "ivory"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".ffffffffffffff.",
+    "ffgffggffgffggff",
+    "fgcbbbbbbdbbbdca",
+    "fgbbbbbbdbbbbbca",
+    "ffcbbbbeebbbbbca",
+    "ffbbbbeeeehbbbca",
+    "fgbbbbbeedbbbbca",
+    "fgbbdbbbdbbbbbca",
+    "ffbdbbbdbbbbbbca",
+    "ffccccccccccccff",
+    ".faaaaaaaaaaaaf.",
+    "................",
+    "................",
+    "................"
+  ]
+}

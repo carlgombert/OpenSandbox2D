@@ -1,0 +1,38 @@
+{
+  "id": "icon_stenka",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "oxblood",
+    "c": "bark",
+    "d": "brickdeep",
+    "e": "windowdark",
+    "f": "umber",
+    "g": "crimson",
+    "h": "slateblue",
+    "i": "cinnamon",
+    "j": "jade",
+    "k": "caramel",
+    "l": "toast"
+  },
+  "pixels": [
+    "................",
+    ".ffffffffffffff.",
+    "fllllllllllllllf",
+    "dkkkkkkkkkkkkkkd",
+    "dkeeeekkkkcccckd",
+    "dkeeeecgcjchhakd",
+    "dkeeeekkkkchhakd",
+    "dkeeeekkkkcaacib",
+    "dkkkkkkkkkkkkkkd",
+    "dkkkkkkkkckkkkib",
+    "dkkkkkkkkkkkkkib",
+    "dkkkkkkkkkkkkkkd",
+    "dkkkkkkkkkkkkkkd",
+    ".dddddddddddddd.",
+    "................",
+    "................"
+  ]
+}

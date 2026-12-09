@@ -1,0 +1,40 @@
+{
+  "id": "icon_table_round",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "graphite",
+    "c": "oxblood",
+    "d": "bark",
+    "e": "brickdeep",
+    "f": "umber",
+    "g": "sienna",
+    "h": "cinnamon",
+    "i": "caramel",
+    "j": "toast",
+    "k": "khaki",
+    "l": "honey",
+    "m": "biscuit",
+    "n": "frost"
+  },
+  "pixels": [
+    ".....kkfffff....",
+    "..fkfmmjjjjjff..",
+    ".fjmjjjjjjjjjje.",
+    ".fjjjjljjjjjjiie",
+    "fjjjjjnjjiiiiiie",
+    "bbjjiiiiiiiiiiie",
+    ".biiiiiiiiiiiiie",
+    "..ebbiiiiihhbbb.",
+    "...bbbbgdbbbbb..",
+    ".....bbgdab.....",
+    "......cgda......",
+    "......cgda......",
+    ".....aagdaaa....",
+    "....addddddda...",
+    ".....aaaaaaa....",
+    "................"
+  ]
+}

@@ -1,22 +1,40 @@
 using System.Text.Json;
+using FreeTown.Decor;
 
 namespace FreeTown.Economy;
 
 public sealed class ItemCatalog
 {
     private readonly Dictionary<string, ItemDef> _items;
+    private readonly List<ItemDef> _list;
 
-    public IReadOnlyList<ItemDef> Items { get; }
+    public IReadOnlyList<ItemDef> Items => _list;
 
     public ItemCatalog(IReadOnlyList<ItemDef> items)
     {
-        Items = items;
+        _list = items.ToList();
         _items = new Dictionary<string, ItemDef>(StringComparer.OrdinalIgnoreCase);
         foreach (var item in items)
             _items[item.Id] = item;
     }
 
     public bool TryGet(string id, out ItemDef def) => _items.TryGetValue(id, out def!);
+
+    /// <summary>
+    /// Every furniture piece is also a bag item (icon <c>icon_&lt;id&gt;</c>). furniture.json is the
+    /// source for name and description; an items.json entry with the same id wins.
+    /// </summary>
+    public void AddFurniture(FurnitureCatalog furniture)
+    {
+        foreach (var f in furniture.Items)
+        {
+            if (_items.ContainsKey(f.Id))
+                continue;
+            var item = new ItemDef(f.Id, f.NameRu, f.NameEn, ItemCategory.Furniture, descriptionEn: f.DescriptionEn);
+            _items[f.Id] = item;
+            _list.Add(item);
+        }
+    }
 
     public ItemDef GetOrFallback(string id)
     {

@@ -1,0 +1,38 @@
+{
+  "id": "icon_armchair",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "oxblood",
+    "c": "bark",
+    "d": "umber",
+    "e": "sienna",
+    "f": "cinnamon",
+    "g": "brassdark",
+    "h": "golddark",
+    "i": "toast",
+    "j": "mustard",
+    "k": "biscuit",
+    "l": "gold"
+  },
+  "pixels": [
+    "....dddddddd....",
+    "...dddddddddd...",
+    "..ddllllllldd...",
+    "..ddjjjjjjjgh...",
+    "..ddjjjgjgjgh...",
+    "..ddjjjgjgjga...",
+    "..aaajjgjgjaaa..",
+    ".aaiiajgggaiid..",
+    ".aaiiaddddaiid..",
+    ".aaiiallllaiid..",
+    ".aakkallllakaa..",
+    ".aafeajjjjafeb..",
+    ".aafeajjjjafeb..",
+    ".aaeeadgddaeeb..",
+    "..acaadhddaca...",
+    "...aa......a...."
+  ]
+}

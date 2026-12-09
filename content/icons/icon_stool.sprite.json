@@ -1,0 +1,34 @@
+{
+  "id": "icon_stool",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "roofdeep",
+    "b": "oxblood",
+    "c": "irondark",
+    "d": "maroon",
+    "e": "crimson",
+    "f": "iron",
+    "g": "steel",
+    "h": "chrome"
+  },
+  "pixels": [
+    ".....bbbbbb.....",
+    "....beeeeeeb....",
+    "...beeeeeeeeb...",
+    "...beeeeeeeeb...",
+    "....bdddddda....",
+    ".....aaghfa.....",
+    "......cghf......",
+    "......cghf......",
+    "......cghf......",
+    "......cghf......",
+    "......cghf......",
+    "......cghf......",
+    ".....ccghcc.....",
+    "....cggggggc....",
+    "....cggggggc....",
+    ".....cccccc....."
+  ]
+}

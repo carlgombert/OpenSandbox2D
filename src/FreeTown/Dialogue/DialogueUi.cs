@@ -135,7 +135,12 @@ public sealed class DialogueUi
                 _paint.Rect(sb, r.X, r.Y, 2, r.Height, Palette.Gold);
             }
 
-            _paint.KeyCap(sb, new Rectangle(r.X + 4, r.Y + 1, 9, 9));
+            // Small diamond bullet: choices are picked by clicking, not by number.
+            var bullet = i == _selected ? Palette.Gold : Palette.Named("brass");
+            var bx = r.X + 8;
+            var by = r.Y + 5;
+            _paint.Rect(sb, bx, by - 1, 1, 3, bullet);
+            _paint.Rect(sb, bx - 1, by, 3, 1, bullet);
         }
 
         if (layout.Choices.Count == 0)
@@ -171,7 +176,6 @@ public sealed class DialogueUi
         for (var i = 0; i < layout.Choices.Count; i++)
         {
             var (r, lines) = layout.Choices[i];
-            t.Draw((i + 1).ToString(), r.X + 8.5f, r.Y + 2.2f, 5.5f, Palette.Named("ink"), TextAlign.Center, shadow: false);
             var color = i == _selected ? Palette.Gold : choices[i].Requires is null ? Palette.Named("fog") : Palette.Named("sage");
             var ly = r.Y + 1.5f;
             foreach (var line in lines)

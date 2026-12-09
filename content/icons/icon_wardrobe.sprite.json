@@ -1,0 +1,35 @@
+{
+  "id": "icon_wardrobe",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "oxblood",
+    "c": "bark",
+    "d": "brickdeep",
+    "e": "umber",
+    "f": "sienna",
+    "g": "cinnamon",
+    "h": "caramel",
+    "i": "toast"
+  },
+  "pixels": [
+    "...aebbbbbee....",
+    "..aaifffffiie...",
+    "..aaiiiiiiiie...",
+    "..dhhhghghggb...",
+    "..dhhhgchhhhd...",
+    "..dhhhgcghhhd...",
+    "..dhchhchhghd...",
+    "..dhhhgcghhhd...",
+    "..aahhgchhghd...",
+    "..dhhhgcghghd...",
+    "..dhhhgchhghd...",
+    "..dhhhhcghghd...",
+    "..dhchgcchgca...",
+    "..aahhghghggb...",
+    "..aacccccccca...",
+    "...aaaaaaaaa...."
+  ]
+}
