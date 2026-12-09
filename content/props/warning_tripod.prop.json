@@ -5,34 +5,35 @@
   "anchorX": 7,
   "anchorY": 17,
   "shadow": {
-    "mode": "silhouette",
-    "scale": 0.7
+    "mode": "blob",
+    "scale": 0.6
   },
   "chars": {
     ".": "",
-    "i": "ink",
-    "y": "signalyellow",
-    "c": "charcoal",
-    "r": "signalred"
+    "a": "irondark",
+    "b": "signalred",
+    "c": "iron",
+    "d": "steel",
+    "e": "ivory"
   },
   "pixels": [
     "..............",
     "..............",
-    ".....iiii.....",
-    "....iyyyyi....",
-    "...iyrrrryi...",
-    "...iyrrrryi...",
-    "...iyyyyyyi...",
-    "....iiccii....",
-    ".....icci.....",
-    ".....icci.....",
-    ".....icci.....",
-    "....iiccii....",
-    "....ii..ii....",
-    "...ii....ii...",
-    "...ii....ii...",
-    "..............",
-    "..............",
-    ".............."
+    ".......d......",
+    ".......d......",
+    "....bbbbbbb...",
+    "....eeeeeee...",
+    "....bbbbbbb...",
+    "....eeeeeee...",
+    "....bbbbbbb...",
+    "....c..d..a...",
+    "....c..d..a...",
+    "....c..d..a...",
+    "...c...d...a..",
+    "...c...d...a..",
+    "...c...d...a..",
+    "..c....d....a.",
+    "..c....d....a.",
+    ".......d......"
   ]
 }

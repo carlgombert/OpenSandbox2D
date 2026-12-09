@@ -1,0 +1,54 @@
+{
+  "id": "haystack",
+  "width": 30,
+  "height": 26,
+  "anchorX": 15,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 3,
+    "y": 16,
+    "w": 24,
+    "h": 9
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.8
+  },
+  "chars": {
+    ".": "",
+    "a": "umber",
+    "b": "olive",
+    "c": "drygrass",
+    "d": "reed",
+    "e": "khaki",
+    "f": "hay"
+  },
+  "pixels": [
+    "..............................",
+    ".........aaaaaaaaaaaaa........",
+    "........afffffefefcccca.......",
+    ".......afffffefeffceecca......",
+    "......afffffeffeeececedea.....",
+    ".....afffffefffffceeeccdda....",
+    ".....afffffffefefeeeececea....",
+    "....afffffffffffeeeeceeedca...",
+    "...afffffffefffeefeeecccccca..",
+    "...afffffffefeeffefeeececcda..",
+    "..afffffffffffefeeeeeccccccea.",
+    "..afffffffefeeffeefceeeccecca.",
+    "..afffffffffffffeececccceceda.",
+    "..affffffffffffeeffeeecceccda.",
+    "..affffffffffffffefceeeececda.",
+    "..afffffffffefefeeeeeeeceeeda.",
+    "..affffffffffeeeeecfcecccecca.",
+    "..affffffffffffefeeceeeeeecea.",
+    "..affffffffffffeeeffeccecccca.",
+    "...affffffffffffefeeeceeecca..",
+    "...afffffffeefefeefeeeecccda..",
+    "....afffffeceeeccecddcddbda...",
+    "....affffffeeeececdcddcdcba...",
+    "....afefffeeceeecccccdccdda...",
+    "....affeefffeecccccccccddda...",
+    ".....aaaaaaaaaaaaaaaaaaaaa...."
+  ]
+}

@@ -1,0 +1,39 @@
+using FreeTown.World;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace FreeTown.Rendering;
+
+/// <summary>
+/// Owns the <see cref="GroundPainter"/> and turns a map into one baked ground texture.
+/// Material textures come from tile defs (mat_*) and wall faces from sprite defs (wallface_*).
+/// </summary>
+public sealed class GroundRenderer
+{
+    private readonly GraphicsDevice _device;
+    private readonly GroundPainter _painter;
+
+    public GroundRenderer(GraphicsDevice device, GroundConfig config, TileCatalog tiles, SpriteFactory sprites)
+    {
+        _device = device;
+        _painter = new GroundPainter(config, name =>
+        {
+            if (tiles.Defs.TryGetValue(name, out var t))
+                return new GroundTexture(t.Size, t.Size, t.Pixels);
+            if (sprites.Defs.TryGetValue(name, out var s))
+                return new GroundTexture(s.Width, s.Height, s.Pixels);
+            return null;
+        });
+    }
+
+    public GroundPainter Painter => _painter;
+
+    public Texture2D Bake(TileMap map)
+    {
+        var seed = (int)StableHash.Of(map.Id);
+        var px = _painter.Paint(map.Width, map.Height, map.TileSize, map.TileAt, TileColors.ForId, seed & 0xFFFF);
+        var tex = new Texture2D(_device, map.PixelWidth, map.PixelHeight);
+        tex.SetData(px);
+        return tex;
+    }
+}

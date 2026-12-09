@@ -4,50 +4,39 @@
   "stations": [
     {
       "id": "central",
-      "name": {
-        "ru": "\u0426\u0435\u043d\u0442\u0440\u0430\u043b\u044c\u043d\u0430\u044f",
-        "en": "Central"
-      },
+      "name": {"ru": "Центральная", "en": "Central"},
       "map": "interior_station",
-      "tileX": 8,
+      "tileX": 14,
       "tileY": 4,
-      "spawnX": 8,
+      "spawnX": 12,
       "spawnY": 5
     },
     {
       "id": "beach",
-      "name": {
-        "ru": "\u041f\u043b\u044f\u0436",
-        "en": "Beach"
-      },
+      "name": {"ru": "Пляж", "en": "Beach"},
       "map": "beach",
-      "tileX": 23,
-      "tileY": 11,
-      "spawnX": 23,
-      "spawnY": 11
+      "tileX": 24,
+      "tileY": 7,
+      "spawnX": 24,
+      "spawnY": 9
     },
     {
       "id": "farm",
-      "name": {
-        "ru": "\u0424\u0435\u0440\u043c\u0430",
-        "en": "Farm"
-      },
+      "name": {"ru": "Ферма", "en": "Farm"},
       "map": "farm",
-      "tileX": 23,
-      "tileY": 11,
-      "spawnX": 23,
-      "spawnY": 11
+      "tileX": 24,
+      "tileY": 7,
+      "spawnX": 24,
+      "spawnY": 9
     },
     {
       "id": "pressworks",
-      "name": {
-        "en": "Pressworks"
-      },
+      "name": {"en": "Pressworks"},
       "map": "pressworks",
       "tileX": 13,
-      "tileY": 10,
+      "tileY": 7,
       "spawnX": 13,
-      "spawnY": 10
+      "spawnY": 9
     }
   ]
 }

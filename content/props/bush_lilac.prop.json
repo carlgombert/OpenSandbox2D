@@ -1,0 +1,51 @@
+{
+  "id": "bush_lilac",
+  "width": 24,
+  "height": 20,
+  "anchorX": 12,
+  "anchorY": 19,
+  "hitbox": {
+    "x": 6,
+    "y": 15,
+    "w": 12,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "a": "canopydark",
+    "b": "canopy",
+    "c": "canopymid",
+    "d": "violet",
+    "e": "leafmid",
+    "f": "mauve",
+    "g": "leaf",
+    "h": "leaflight",
+    "i": "lavender"
+  },
+  "pixels": [
+    "........................",
+    ".............aa.........",
+    ".........aaaaaaaaaa.....",
+    ".......aacbaababaaaaa...",
+    ".....aacccbbbaaaaaaaaa..",
+    "....abbcbcbbbbaaaaaaca..",
+    "...abcbbaaaaabbabbcceca.",
+    "...abbbbaaaabccbbceeeiea",
+    "..ababbbaabcbccedcceeeea",
+    ".aaaaabbbabcceeefccceeea",
+    ".aaibabbfbceeeeegeeeieea",
+    ".aibbbbcicggeeeegegeeega",
+    "..aabbdcceggieeggeeegga.",
+    "..aaabbcedgggeeggggggga.",
+    "..aaaaceeggggeggggggaa..",
+    "..aaabccceegggghiggga...",
+    "...aabccceegggegggga....",
+    "....aaceeeghgggggaa.....",
+    "......aaeegggeeaa.......",
+    "........aeaaaaa........."
+  ]
+}

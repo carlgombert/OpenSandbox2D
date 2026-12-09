@@ -1,0 +1,54 @@
+{
+  "id": "sofa",
+  "width": 44,
+  "height": 26,
+  "anchorX": 22,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 1,
+    "y": 12,
+    "w": 42,
+    "h": 13
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.2
+  },
+  "chars": {
+    ".": "",
+    "a": "aubergine",
+    "b": "bark",
+    "c": "velvet",
+    "d": "wine",
+    "e": "mauve",
+    "f": "lavender"
+  },
+  "pixels": [
+    "...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...",
+    "..aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea..",
+    "..aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea..",
+    "..affffffffffffffffffffffffffffffffffffffa..",
+    "..acccccccccccccccccccccccccccccccccccccda..",
+    "..acccccccccccccdcccccccccccdcccccccccccda..",
+    "..acccccccccccccdcccccccccccdcccccccccccda..",
+    ".aaaaaccccccccccdcccccccccccdcccccccccaaaaa.",
+    "aeeeeeacccccccccdcccccccccccdccccccccaeeeeea",
+    "aeeeeeacccccccccdcccccccccccdccccccccaeeeeea",
+    "afffffadcdcdcdcdddcdcdcdcdcdddcdcdcdcafffffa",
+    "accccdaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccda",
+    "accccdaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccda",
+    "accccdaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccda",
+    "accccdaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccda",
+    "accccdaeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaccccda",
+    "accccdaffffffffffffffffffffffffffffffaccccda",
+    "accccdaccccccccccccccccccccccccccccccaccccda",
+    "accccdaccccccccccccccccccccccccccccccaccccda",
+    "adcdcdaccccccccccccccccccccccccccccccadcdcda",
+    "acdcddaccccccccccccccccccccccccccccccacdcdda",
+    "adcdcdadcdcdcdcdcdcdcdcdcdcdcdcdcdcdcadcdcda",
+    "acdcbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbcdda",
+    "adcdbba..............................abbdcda",
+    ".aaabb................................bbaaa.",
+    "............................................"
+  ]
+}

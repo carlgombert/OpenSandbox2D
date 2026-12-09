@@ -40,6 +40,10 @@
     "cobble": { "density": 0.08, "ids": ["crack", "stain", "puddle", "pebble"] },
     "dirt": { "density": 0.12, "ids": ["pebble", "leaf", "litter", "stain"] },
     "plaza": { "density": 0.06, "ids": ["crack", "stain", "puddle"] },
-    "sand": { "density": 0.07, "ids": ["pebble", "litter", "stain"] }
+    "sand": { "density": 0.07, "ids": ["pebble", "litter", "stain"] },
+    "asphalt": { "density": 0.07, "ids": ["crack", "stain", "puddle"] },
+    "sidewalk": { "density": 0.05, "ids": ["crack", "stain", "litter"] },
+    "gravel": { "density": 0.08, "ids": ["pebble", "tuft", "litter"] },
+    "factory": { "density": 0.05, "ids": ["stain", "crack"] }
   }
 }

@@ -1,0 +1,35 @@
+{
+  "id": "picture_portrait",
+  "width": 16,
+  "height": 14,
+  "anchorX": 8,
+  "anchorY": 30,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "navy",
+    "c": "sepia",
+    "d": "brassdark",
+    "e": "golddark",
+    "f": "skinmid"
+  },
+  "pixels": [
+    "dddddddddddddddd",
+    "deeeeeeeeeeeeeed",
+    "decccccccccccced",
+    "decccccfffcccced",
+    "deccccfffffccced",
+    "deccccfffffccced",
+    "deccccfffffccced",
+    "decccccfffcccced",
+    "decccccccccccced",
+    "debbbbbbbbbbbbed",
+    "debbbbbbbbbbbbed",
+    "deeeeeeeeeeeeeed",
+    "dddddddddddddddd",
+    ".aaaaaaaaaaaaaa."
+  ]
+}

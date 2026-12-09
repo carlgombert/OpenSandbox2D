@@ -35,7 +35,7 @@ public sealed class PropAtlas : IDisposable
         var defs = new List<PropDef>();
         if (Directory.Exists(propsDir))
         {
-            foreach (var path in Directory.EnumerateFiles(propsDir, "*.prop.json", SearchOption.TopDirectoryOnly)
+            foreach (var path in Directory.EnumerateFiles(propsDir, "*.prop.json", SearchOption.AllDirectories)
                          .OrderBy(p => p, StringComparer.Ordinal))
                 defs.Add(PropDef.LoadFromFile(path));
         }

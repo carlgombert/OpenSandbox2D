@@ -1,0 +1,61 @@
+{
+  "id": "fence_concrete",
+  "width": 32,
+  "height": 30,
+  "anchorX": 16,
+  "anchorY": 29,
+  "hitbox": {
+    "x": 0,
+    "y": 24,
+    "w": 32,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "cinder",
+    "b": "pavement",
+    "c": "mortardark",
+    "d": "concrete",
+    "e": "sidewalk",
+    "f": "cement",
+    "g": "grout",
+    "h": "fog",
+    "i": "silver"
+  },
+  "pixels": [
+    "................................",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hiiiiiiiiiiiiiiiiiiiiiiiiiiiiiib",
+    "hfffefffffffefffffffefffffffeffb",
+    "hffegefffffegefffffegefffffegefb",
+    "hfegfgdfffegfgdfffegfgdfffegfgdb",
+    "hegfgfgdfegfgfgdfegfgfgdfegfgfgb",
+    "hfegfgdfffegfgdfffegfgdfffegfgdb",
+    "hffdgdfffffdgdfffffdgdfffffdgdfb",
+    "hfffdfffffffdfffffffdfffffffdffb",
+    "hffffffffffffffffffffffffffffffb",
+    "hfffefffffffefffffffefffffffeffb",
+    "hffegefffffegefffffegefffffegefb",
+    "hfegfgdfffegfgdfffegfgdfffegfgdb",
+    "hegfgfgdfegfgfgdfegfgfgdfegfgfgb",
+    "hfegfgdfffegfgdfffegfgdfffegfgdb",
+    "hffdgdfffffdgdfffffdgdfffffdgdfb",
+    "hfffdfffffffdfffffffdfffffffdffb",
+    "hffffffffffffffffffffffffffffffb",
+    "hfffefffffffefffffffefffffffeffb",
+    "effeceffdffeceffdffeceffdffecefb",
+    "hfegfgdfffegfgdfffegfgdfffegfgdb",
+    "eecfcfcddecfcfcddecfcfcddecfcfcb",
+    "hfecfgddffecfgddffecfgddffecfgda",
+    "efddcddfdfddcddfdfddcddfdfddcddb",
+    "hdfdddfdfdfdddfdfdfdddfdfdfdddfa",
+    "hddddddddddddddddddddddddddddddb",
+    "hddddddddddddddddddddddddddddddb",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "................................"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "crop_sunflower",
+  "width": 16,
+  "height": 14,
+  "anchorX": 8,
+  "anchorY": 13,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "hedge",
+    "b": "mossdark",
+    "c": "sepia",
+    "d": "mossmid",
+    "e": "lawn",
+    "f": "mustard",
+    "g": "signalyellow"
+  },
+  "pixels": [
+    ".fggggf.fggggf..",
+    "fggggggfggggggf.",
+    "fggccggfggccggf.",
+    "fggccggfggccggf.",
+    "fggggggfggggggf.",
+    ".fggggf.fggggf..",
+    "..ffda...ffda...",
+    "...adb....adb...",
+    "...adeb...adeb..",
+    "...bda....bda...",
+    "..beda...beda...",
+    "...bda....bda...",
+    "...ada....ada...",
+    "...ada....ada..."
+  ]
+}

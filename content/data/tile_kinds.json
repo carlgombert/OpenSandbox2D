@@ -319,5 +319,82 @@
       "Ru": "Interior Wall",
       "En": "Interior Wall"
     }
+  },
+  {
+    "Id": 36,
+    "Key": "parquet",
+    "Palette": "wood",
+    "Name": {
+      "En": "Parquet"
+    }
+  },
+  {
+    "Id": 37,
+    "Key": "linoleum",
+    "Palette": "cinnamon",
+    "Name": {
+      "En": "Linoleum"
+    }
+  },
+  {
+    "Id": 38,
+    "Key": "factory",
+    "Palette": "iron",
+    "Name": {
+      "En": "Factory floor"
+    }
+  },
+  {
+    "Id": 39,
+    "Key": "hazard",
+    "Palette": "mustard",
+    "Name": {
+      "En": "Hazard paint"
+    }
+  },
+  {
+    "Id": 40,
+    "Key": "wall_tile",
+    "Palette": "bone",
+    "Solid": true,
+    "Name": {
+      "En": "Tiled wall"
+    }
+  },
+  {
+    "Id": 41,
+    "Key": "wall_brick",
+    "Palette": "brick",
+    "Solid": true,
+    "Name": {
+      "En": "Brick wall"
+    }
+  },
+  {
+    "Id": 42,
+    "Key": "wall_wood",
+    "Palette": "bark",
+    "Solid": true,
+    "Name": {
+      "En": "Wood panel wall"
+    }
+  },
+  {
+    "Id": 43,
+    "Key": "wall_panel",
+    "Palette": "lead",
+    "Solid": true,
+    "Name": {
+      "En": "Painted wall"
+    }
+  },
+  {
+    "Id": 44,
+    "Key": "wall_wallpaper",
+    "Palette": "caramel",
+    "Solid": true,
+    "Name": {
+      "En": "Wallpaper wall"
+    }
   }
 ]

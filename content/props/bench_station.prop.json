@@ -1,0 +1,49 @@
+{
+  "id": "bench_station",
+  "width": 50,
+  "height": 20,
+  "anchorX": 25,
+  "anchorY": 19,
+  "hitbox": {
+    "x": 1,
+    "y": 10,
+    "w": 48,
+    "h": 9
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.2
+  },
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "sienna",
+    "c": "cinnamon",
+    "d": "iron",
+    "e": "caramel",
+    "f": "toast",
+    "g": "biscuit"
+  },
+  "pixels": [
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    "affffffffffffffffffffffffffffffffffffffffffffffffa",
+    "agggggggggggggggggggggggggggggggggggggggggggggggga",
+    "aebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeba",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeba",
+    "aebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeba",
+    "aecececececececececececececececececececececececeba",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "affffffffffffffffffffffffffffffffffffffffffffffffa",
+    "affffffffffffffffffffffffffffffffffffffffffffffffa",
+    "affffffffffffffffffffffffffffffffffffffffffffffffa",
+    "agggggggggggggggggggggggggggggggggggggggggggggggga",
+    "acccccccccccccccccccccccccccccccccccccccccccccccba",
+    "acccccccccccccccccccccccccccccccccccccccccccccccba",
+    ".adddaaaaaaaaaaaaaaaaaadddaaaaaaaaaaaaaaaaaaaddda.",
+    "..ddd..................ddd...................ddd..",
+    "..ddd..................ddd...................ddd..",
+    "..ddd..................ddd...................ddd.."
+  ]
+}

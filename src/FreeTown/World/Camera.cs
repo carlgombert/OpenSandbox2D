@@ -17,11 +17,13 @@ public sealed class Camera
         var x = targetCenterX - viewWidth / 2f;
         var y = targetCenterY - viewHeight / 2f;
 
-        var maxX = Math.Max(0, worldWidth - viewWidth);
-        var maxY = Math.Max(0, worldHeight - viewHeight);
-        X = Math.Clamp(x, 0, maxX);
-        Y = Math.Clamp(y, 0, maxY);
+        X = Axis(x, viewWidth, worldWidth);
+        Y = Axis(y, viewHeight, worldHeight);
     }
+
+    /// <summary>Clamp to the map; a map smaller than the view is centred in it.</summary>
+    private static float Axis(float pos, int view, int world) =>
+        world <= view ? (world - view) / 2f : Math.Clamp(pos, 0, world - view);
 
     /// <summary>Harness / tests: set top-left without clamping to map bounds.</summary>
     public void SetTopLeft(float x, float y)

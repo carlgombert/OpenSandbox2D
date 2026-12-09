@@ -52,6 +52,7 @@ public class Game1 : Game
     private TileAtlas _tiles = null!;
     private OverlayAtlas _overlays = null!;
     private PropAtlas _props = null!;
+    private GroundRenderer? _ground;
     private DecalAtlas _decals = null!;
     private ShadowResources _shadows = null!;
     private LightTextureCache _lightTextures = null!;
@@ -181,6 +182,9 @@ public class Game1 : Game
             Path.Combine(_repoRoot, "content", "tiles", "overlays"));
         _props = PropAtlas.LoadFromDirectory(GraphicsDevice, Path.Combine(_repoRoot, "content", "props"));
         _decals = DecalAtlas.LoadFromDirectory(GraphicsDevice, Path.Combine(_repoRoot, "content", "decals"));
+        var groundPath = Path.Combine(_dataDir, "ground.json");
+        if (File.Exists(groundPath))
+            _ground = new GroundRenderer(GraphicsDevice, GroundConfig.LoadFromFile(groundPath), tileCatalog, _sprites);
         _shadows = new ShadowResources(GraphicsDevice);
         _shadows.BakePropSilhouettes(_props.Defs.Values, _renderFx.SunDirX, _renderFx.SunDirY, _renderFx.Flatten);
         _lightTextures = new LightTextureCache(GraphicsDevice);
@@ -799,7 +803,8 @@ public class Game1 : Game
             _stations,
             _savesDir,
             spawnX,
-            spawnY);
+            spawnY,
+            _ground);
     }
 
     private TileMap? LookupMap(string mapId)

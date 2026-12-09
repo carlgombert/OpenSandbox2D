@@ -1,0 +1,46 @@
+{
+  "id": "trash_urn",
+  "width": 10,
+  "height": 14,
+  "anchorX": 5,
+  "anchorY": 13,
+  "hitbox": {
+    "x": 2,
+    "y": 10,
+    "w": 6,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "cinder",
+    "d": "pavement",
+    "e": "concrete",
+    "f": "sidewalk",
+    "g": "cement",
+    "h": "fog",
+    "i": "silver",
+    "j": "paper"
+  },
+  "pixels": [
+    "..........",
+    "..bbbbbb..",
+    ".bhhhhhhb.",
+    "bhaajaaahb",
+    "bhaaaaaahb",
+    "bhhhhhhhcb",
+    "bhhhffedcb",
+    "bhihhgeccb",
+    "bhhhfgedcb",
+    "bhihhgedcb",
+    "bhhhffedcb",
+    "bhihhgeccb",
+    "bhhhfgedcb",
+    "bhhhfgedcb"
+  ]
+}

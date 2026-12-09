@@ -55,6 +55,11 @@ public sealed class WorldScene : IScene
     private RenderFxConfig _fx;
     private GroundFxBake _groundFx;
     private Texture2D? _mapShadow;
+    private readonly GroundRenderer? _groundRenderer;
+    private Texture2D? _ground;
+    /// <summary>Tile indices covered by building-prop footprints (not drawn as tiles).</summary>
+    private readonly HashSet<int> _buildingTiles = new();
+    private readonly List<(MapProp Prop, PropDef Def)> _buildingProps = new();
     private Weapon _weapon;
     private float _fireCooldown;
     private bool _onDoor;
@@ -111,8 +116,10 @@ public sealed class WorldScene : IScene
         StationCatalog? stations = null,
         string? savesDir = null,
         int? spawnTileX = null,
-        int? spawnTileY = null)
+        int? spawnTileY = null,
+        GroundRenderer? ground = null)
     {
+        _groundRenderer = ground;
         _sprites = sprites;
         _tiles = tiles;
         _overlays = overlays;
@@ -186,6 +193,8 @@ public sealed class WorldScene : IScene
         }
 
         _groundFx = GroundFxBake.Build(map, fx, TileColors.KeyForId);
+        IndexBuildings();
+        _ground = _groundRenderer?.Bake(map);
         BakeMapShadow();
         BakeLights();
 
@@ -212,7 +221,37 @@ public sealed class WorldScene : IScene
     {
         _mapShadow?.Dispose();
         _mapShadow = null;
+        _ground?.Dispose();
+        _ground = null;
     }
+
+    private void IndexBuildings()
+    {
+        _buildingTiles.Clear();
+        _buildingProps.Clear();
+        var ts = _map.TileSize;
+        foreach (var obj in _map.Objects)
+        {
+            if (!_props.TryGet(obj.PropId, out var def, out _) || !def.Building)
+                continue;
+            _buildingProps.Add((obj, def));
+            var hb = def.EffectiveHitbox;
+            hb.ToWorld(obj.X, obj.Y, def.AnchorX, def.AnchorY, out var bx, out var by);
+            var tx0 = (int)MathF.Floor(bx / ts);
+            var ty0 = (int)MathF.Floor(by / ts);
+            var tx1 = (int)MathF.Ceiling((bx + hb.W) / ts) - 1;
+            var ty1 = (int)MathF.Ceiling((by + hb.H) / ts) - 1;
+            for (var ty = ty0; ty <= ty1; ty++)
+            for (var tx = tx0; tx <= tx1; tx++)
+            {
+                if (_map.InBounds(tx, ty))
+                    _buildingTiles.Add(ty * _map.Width + tx);
+            }
+        }
+    }
+
+    private bool CoveredByBuilding(int tx, int ty) =>
+        _map.InBounds(tx, ty) && _buildingTiles.Contains(ty * _map.Width + tx);
 
     public bool TryVirtualToWorld(float virtualX, float virtualY, out float worldX, out float worldY)
     {
@@ -605,18 +644,40 @@ public sealed class WorldScene : IScene
         var endTx = Math.Min(_map.Width - 1, (int)((camX + Game1.VirtualWidth) / ts));
         var endTy = Math.Min(_map.Height - 1, (int)((camY + Game1.VirtualHeight) / ts));
 
-        // Ground pass — fill + adjacency overlays + decals.
-        for (var ty = startTy; ty <= endTy; ty++)
+        // Ground pass — one baked texture (organic edges, faces, walls), then decals.
+        if (_ground is not null)
         {
+            var icx = (int)camX;
+            var icy = (int)camY;
+            var src = new Rectangle(icx, icy, Game1.VirtualWidth, Game1.VirtualHeight);
+            src = Rectangle.Intersect(src, new Rectangle(0, 0, _ground.Width, _ground.Height));
+            spriteBatch.Draw(
+                _ground,
+                new Rectangle(src.X - icx, src.Y - icy, src.Width, src.Height),
+                src,
+                Color.White);
+            for (var ty = startTy; ty <= endTy; ty++)
             for (var tx = startTx; tx <= endTx; tx++)
             {
                 var id = _map.TileAt(tx, ty);
-                if (BuildingPerspective.IsOverhead(id) || IsLegacyPropTile(id))
-                    continue;
-                DrawTile(spriteBatch, pixel, tx, ty, ts);
-                var overlayId = id == RailTerrainId ? InferRailUnderlay(tx, ty) : id;
-                DrawOverlays(spriteBatch, tx, ty, ts, overlayId);
-                DrawDecal(spriteBatch, tx, ty, ts);
+                if (!BuildingPerspective.IsStructure(id) && !(_groundRenderer?.Painter.IsWall(id) ?? false))
+                    DrawDecal(spriteBatch, tx, ty, ts);
+            }
+        }
+        else
+        {
+            for (var ty = startTy; ty <= endTy; ty++)
+            {
+                for (var tx = startTx; tx <= endTx; tx++)
+                {
+                    var id = _map.TileAt(tx, ty);
+                    if (BuildingPerspective.IsOverhead(id) || IsLegacyPropTile(id))
+                        continue;
+                    DrawTile(spriteBatch, pixel, tx, ty, ts);
+                    var overlayId = id == RailTerrainId ? InferRailUnderlay(tx, ty) : id;
+                    DrawOverlays(spriteBatch, tx, ty, ts, overlayId);
+                    DrawDecal(spriteBatch, tx, ty, ts);
+                }
             }
         }
 
@@ -635,6 +696,9 @@ public sealed class WorldScene : IScene
             {
                 var id = _map.TileAt(tx, ty);
                 if (!BuildingPerspective.IsStructure(id))
+                    continue;
+                // Building props draw these; interior doors are painted into the ground.
+                if (CoveredByBuilding(tx, ty) || (_isInterior && _ground is not null))
                     continue;
                 var capturedTx = tx;
                 var capturedTy = ty;
@@ -1109,13 +1173,37 @@ public sealed class WorldScene : IScene
             _map.Height,
             ts,
             _map.TileAt,
-            (x, y) => BuildingPerspective.IsStructure(_map.TileAt(x, y)),
-            (x, y) => _map.TileAt(x, y) == 6,
+            (x, y) => BuildingPerspective.IsStructure(_map.TileAt(x, y)) && !CoveredByBuilding(x, y),
+            (x, y) => _map.TileAt(x, y) == 6 && _ground is null,
             _fx.SunDirX,
             _fx.SunDirY,
             _fx.LengthScale,
             _fx.WallHeightPx,
             castSun: !_isInterior);
+
+        // Building props: sweep each footprint with its own wall height.
+        if (!_isInterior)
+        {
+            var pw = _map.Width * ts;
+            var ph = _map.Height * ts;
+            foreach (var (prop, def) in _buildingProps)
+            {
+                var hb = def.EffectiveHitbox;
+                hb.ToWorld(prop.X, prop.Y, def.AnchorX, def.AnchorY, out var bx, out var by);
+                var height = def.CastHeight > 0 ? def.CastHeight : _fx.WallHeightPx;
+                BuildingShadowRaster.SweepRect(
+                    alpha, pw, ph,
+                    (int)bx, (int)by, (int)(bx + hb.W), (int)(by + hb.H),
+                    _fx.SunDirX, _fx.SunDirY,
+                    height * _fx.LengthScale,
+                    ts, _map.Width, _map.Height,
+                    CoveredByBuilding);
+            }
+
+            BuildingShadowRaster.StampSouthContact(
+                alpha, pw, ph, _map.Width, _map.Height, ts, _map.TileAt,
+                CoveredByBuilding, (_, _) => false);
+        }
 
         _mapShadow = _shadows.CreateMapShadowTexture(
             alpha,
@@ -1304,6 +1392,8 @@ public sealed class WorldScene : IScene
             return;
 
         var color = tint ?? Color.White;
+        if (tint is null && def.FadeBehind && ActorBehind(prop, def))
+            color = Color.White * 0.55f;
         var rotation = prop.Rotation * MathHelper.PiOver2;
         var origin = new Vector2(def.AnchorX, def.AnchorY);
         var screenX = PixelSnap.ToScreen(prop.X, _camera.X);
@@ -1318,6 +1408,20 @@ public sealed class WorldScene : IScene
             1f,
             SpriteEffects.None,
             0f);
+    }
+
+    /// <summary>Player stands behind (north of the feet line) and inside the sprite's rect.</summary>
+    private bool ActorBehind(MapProp prop, PropDef def)
+    {
+        var footY = _player.Y + Player.BodyHeight;
+        if (footY >= prop.Y)
+            return false;
+        var left = prop.X - def.AnchorX;
+        var top = prop.Y - def.AnchorY;
+        var px0 = _player.X;
+        var px1 = _player.X + Player.BodyWidth;
+        var py0 = footY - 22f;
+        return px1 > left + 2 && px0 < left + def.Width - 2 && footY > top + 4 && py0 < prop.Y;
     }
 
     private IEnumerable<MapProp> EnumerateProps()
@@ -1380,11 +1484,13 @@ public sealed class WorldScene : IScene
 
             var dx = PixelSnap.ToScreen(station.TileX * ts, _camera.X);
             var dy = PixelSnap.ToScreen(station.TileY * ts, _camera.Y);
-            var color = ReferenceEquals(station, _nearbyStation) ||
-                        (_ticketFrom is not null &&
-                         string.Equals(station.Id, _ticketFrom.Id, StringComparison.OrdinalIgnoreCase))
-                ? Palette.Gold
-                : Palette.Fog;
+            var active = ReferenceEquals(station, _nearbyStation) ||
+                         (_ticketFrom is not null &&
+                          string.Equals(station.Id, _ticketFrom.Id, StringComparison.OrdinalIgnoreCase));
+            // The ticket machine prop marks the spot; only highlight it when it matters.
+            if (!active)
+                continue;
+            var color = Palette.Gold;
             spriteBatch.Draw(pixel, new Rectangle(dx, dy, ts, 2), color);
             spriteBatch.Draw(pixel, new Rectangle(dx, dy + ts - 2, ts, 2), color);
             spriteBatch.Draw(pixel, new Rectangle(dx, dy, 2, ts), color);

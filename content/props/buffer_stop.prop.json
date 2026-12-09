@@ -1,0 +1,47 @@
+{
+  "id": "buffer_stop",
+  "width": 18,
+  "height": 18,
+  "anchorX": 9,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 2,
+    "y": 9,
+    "w": 14,
+    "h": 8
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.8
+  },
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "irondark",
+    "c": "maroon",
+    "d": "crimson",
+    "e": "signalred",
+    "f": "coral",
+    "g": "ivory"
+  },
+  "pixels": [
+    "..................",
+    "..................",
+    "..................",
+    "..aaaaaaaaaaaaaa..",
+    ".aeeeeeeeeeeeeeea.",
+    ".aeeeeeeeeeeeeeea.",
+    ".affffffffffffffa.",
+    ".adddddddddddddca.",
+    ".aggddggddggddgga.",
+    ".aggddggddggddgga.",
+    ".aggddggddggddgga.",
+    ".aggddggddggddgga.",
+    ".adddddddddddddca.",
+    ".acdbbbbbbbbbbcca.",
+    ".adcbbbbbbbbbbdca.",
+    ".acdbbbbbbbbbbcca.",
+    "..aaaaaaaaaaaaaa..",
+    ".................."
+  ]
+}

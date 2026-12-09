@@ -1,48 +1,46 @@
 {
   "id": "bush_a",
   "width": 24,
-  "height": 20,
+  "height": 18,
   "anchorX": 12,
-  "anchorY": 19,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 6,
+    "y": 13,
+    "w": 12,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.0
+  },
   "chars": {
     ".": "",
-    "p": "pinedark",
-    "h": "hedge",
-    "c": "canopy",
-    "n": "canopymid",
-    "m": "mossmid",
-    "l": "ivy",
-    "g": "leafmid",
-    "a": "mossbright",
-    "b": "leafbright",
-    "o": "olive",
-    "f": "fern",
-    "k": "bark",
-    "r": "barkmid"
+    "a": "canopydark",
+    "b": "canopy",
+    "c": "canopymid",
+    "d": "leafmid",
+    "e": "leaf",
+    "f": "leaflight"
   },
   "pixels": [
     "........................",
     "........................",
-    "........................",
-    "........................",
-    "............p...........",
-    "........hhhhnhhhh.......",
-    "......hhnngggggnnhh.....",
-    ".....hnnngggg.agnnnh....",
-    "....hppnaaaabbbbbncch...",
-    "....pmmgaaaabbbbballc...",
-    "...hpmmmaaaabbbbblllch..",
-    "...pmmmpmmgchlallhlllc..",
-    "....pfffffooooocccccc...",
-    "....pfffffpooohccccch...",
-    ".....fffffoooooccccc....",
-    "......hpoooooooo.hh.....",
-    ".......hhookrooohh......",
-    "...........kr...........",
-    "...........kk...........",
+    "....aaaaaa.aaaa.........",
+    "...abbbbbaabbbaaa.......",
+    "..abbbbbbbbbbbbaaa......",
+    "..aabbbbbbbcbbbabca.....",
+    ".aaababbbbaaabbbbba.....",
+    ".abaabbbaaaabbbcccda....",
+    "abaabbaaaabcccccccda....",
+    "aaaacbaabbcccdcccdda....",
+    ".aabbbabbcdeddddeeea....",
+    ".abbbbcccceeedeefeefa...",
+    "..abaaccddeeeedefeea....",
+    "...aaabceeeeeedeeeea....",
+    ".....aacdeeeeedefaa.....",
+    ".......aaaefaaaaa.......",
+    "..........aa............",
     "........................"
-  ],
-  "shadow": {
-    "mode": "silhouette"
-  }
+  ]
 }

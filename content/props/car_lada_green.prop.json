@@ -1,0 +1,62 @@
+{
+  "id": "car_lada_green",
+  "width": 44,
+  "height": 26,
+  "anchorX": 22,
+  "anchorY": 24,
+  "hitbox": {
+    "x": 3,
+    "y": 12,
+    "w": 38,
+    "h": 12
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "a": "tire",
+    "b": "thicket",
+    "c": "windowdark",
+    "d": "crimson",
+    "e": "oxidized",
+    "f": "signalred",
+    "g": "window",
+    "h": "verdigris",
+    "i": "sage",
+    "j": "steel",
+    "k": "windowlight",
+    "l": "lichen",
+    "m": "signalyellow",
+    "n": "chrome"
+  },
+  "pixels": [
+    "............................................",
+    "............bbbbbbbbbbbbbbbbbbb.............",
+    "...........blllllllllllllllllllb............",
+    "...........blllllllllllllllllllb............",
+    "..........biggggggkgghgggkgggggib...........",
+    "..........bicccccgccchccgccccccib...........",
+    ".........biiccccgcccchcgccccccgiib..........",
+    ".........biicccgccccchgccccccgciib..........",
+    "..bbbbbbbbiiccgcccccchccccccgcciibbbbbbbbb..",
+    ".bllllllllllllllllllllllllllllllllllllllllb.",
+    ".biiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiib.",
+    "bniiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiinb",
+    "bnmiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiifnb",
+    "bnhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhdnb",
+    "bnhhhhhhhhhhhhnhhhhhhhhnhhhhhhhhhhhhhhhhhhnb",
+    "bnheeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeehnb",
+    "bneeeeeeaaaaeeeeeeeeeeeeeeeeeeeaaaaeeeeeeenb",
+    "bneeeeeaaaaaaeeeeeeeeeeeeeeeeeaaaaaaeeeeeenb",
+    ".beeeeaaajjaaaeeeeeeeeeeeeeeeaaajjaaaeeeeeb.",
+    ".beeeeaajnjjaaeeeeeeeeeeeeeeeaajnjjaaeeeeeb.",
+    ".beeeeaajjjjaaeeeeeeeeeeeeeeeaajjjjaaeeeeeb.",
+    "..bbbbaaajjaaabbbbbbbbbbbbbbbaaajjaaabbbbb..",
+    "......baaaaaab...............baaaaaab.......",
+    ".......baaaab.................baaaab........",
+    "........bbbb...................bbbb.........",
+    "............................................"
+  ]
+}

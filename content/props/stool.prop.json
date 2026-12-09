@@ -1,0 +1,42 @@
+{
+  "id": "stool",
+  "width": 10,
+  "height": 16,
+  "anchorX": 5,
+  "anchorY": 15,
+  "hitbox": {
+    "x": 2,
+    "y": 12,
+    "w": 6,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.4
+  },
+  "chars": {
+    ".": "",
+    "a": "maroon",
+    "b": "crimson",
+    "c": "steel",
+    "d": "chrome"
+  },
+  "pixels": [
+    "..........",
+    "..bbbbbb..",
+    ".bbbbbbbb.",
+    ".bbbbbbbb.",
+    "..aaaaaa..",
+    "....cd....",
+    "....cd....",
+    "....cd....",
+    "....cd....",
+    "....cd....",
+    "....cd....",
+    "....cd....",
+    "....cd....",
+    "..cccccc..",
+    "..cccccc..",
+    ".........."
+  ]
+}

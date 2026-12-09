@@ -1,0 +1,30 @@
+{
+  "id": "weed_dry",
+  "width": 14,
+  "height": 10,
+  "anchorX": 7,
+  "anchorY": 9,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "olive",
+    "b": "drygrass",
+    "c": "reed",
+    "d": "khaki",
+    "e": "hay"
+  },
+  "pixels": [
+    "..............",
+    "..............",
+    ".........a....",
+    ".........a....",
+    ".........d....",
+    "..a..a...eea..",
+    "..d.dd.d..ed..",
+    "...ee.e.e.b...",
+    "...bb.b.b.c...",
+    "...cc.c.c.c..."
+  ]
+}

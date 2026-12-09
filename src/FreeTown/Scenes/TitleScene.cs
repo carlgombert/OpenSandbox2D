@@ -32,7 +32,7 @@ public sealed class TitleScene : IScene
             return;
 
         // Default town spawn; map file still defines the authoritative spawn if we pass matching coords.
-        _events.Publish(new MapChangeRequest("town_center", 19, 15));
+        _events.Publish(new MapChangeRequest("town_center", 40, 14));
     }
 
     public void Draw(SpriteBatch spriteBatch)

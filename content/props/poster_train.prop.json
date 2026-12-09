@@ -1,0 +1,43 @@
+{
+  "id": "poster_train",
+  "width": 20,
+  "height": 24,
+  "anchorX": 10,
+  "anchorY": 30,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "jade",
+    "b": "steel",
+    "c": "signalgreen",
+    "d": "ivory"
+  },
+  "pixels": [
+    "cccccccccccccccccccc",
+    "abaaaaaaaaaaaaaaaaba",
+    "aaaddaaadaadddadaaaa",
+    "aaadadadadaadaadaaaa",
+    "aaaddaadddaadaadaaaa",
+    "aaadadadadaadaadaaaa",
+    "aaadadadadadddadddaa",
+    "aaaaaaaaaaaaaaaaaaaa",
+    "aaadadaadaadadaaddaa",
+    "aaadadadadadadadaaaa",
+    "aaadddadddaadaaadaaa",
+    "aaadddadadaadaaaadaa",
+    "aaadadadadaadaaddaaa",
+    "aaaaaaaaddddaaaaaaaa",
+    "aaaaaaaddddddaaaaaaa",
+    "aaaaaadddaadddaaaaaa",
+    "aaaaaaddaaaaddaaaaaa",
+    "aaaaaaddaaaaddaaaaaa",
+    "aaaaaadddaadddaaaaaa",
+    "aaaaaaaddddddaaaaaaa",
+    "aaaaaaaaddddaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaa"
+  ]
+}

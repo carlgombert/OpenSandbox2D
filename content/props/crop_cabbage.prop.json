@@ -1,0 +1,35 @@
+{
+  "id": "crop_cabbage",
+  "width": 16,
+  "height": 14,
+  "anchorX": 8,
+  "anchorY": 13,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "sage",
+    "b": "windowlight",
+    "c": "lichen",
+    "d": "mint",
+    "e": "seafoam",
+    "f": "frost"
+  },
+  "pixels": [
+    "................",
+    "..bbbb....bbbb..",
+    ".bffffa..bffffa.",
+    "bffffeeabffffeea",
+    "bfeeeeeabfeeeeea",
+    "aeeeeedcaeeeeedc",
+    "aeeddddbbeeddddc",
+    ".addddffffddddc.",
+    "..cccffffeeacc..",
+    "....bfeeeeea....",
+    "....aeeeeedc....",
+    "....aeeddddc....",
+    ".....addddc.....",
+    "......cccc......"
+  ]
+}

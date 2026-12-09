@@ -1,0 +1,45 @@
+{
+  "id": "timetable",
+  "width": 42,
+  "height": 26,
+  "anchorX": 21,
+  "anchorY": 32,
+  "emissive": true,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "steel",
+    "c": "amber"
+  },
+  "pixels": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "baccaacccaacaaaccacacaaaaaaaaaacaacccaaaab",
+    "bacacacaaacacacaaacacaaaaaaaaaccaacacaacab",
+    "baccaaccaacccacaaacccaaaaaaaaaacaacacaaaab",
+    "bacacacaaacacacaaacacaaaaaaaaaacaacacaacab",
+    "baccaacccacacaaccacacaaaaaaaaacccacccaaaab",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "bacccaacaaccaacacaaaaaaaaaaaaaacaaacaaaaab",
+    "bacaaacacacacacccaaaaaaaaaaaaaccaaccaaacab",
+    "baccaacccaccaacccaaaaaaaaaaaaaacaaacaaaaab",
+    "bacaaacacacacacacaaaaaaaaaaaaaacaaacaaacab",
+    "bacaaacacacacacacaaaaaaaaaaaaacccacccaaaab",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "baccaaccaacccaaccaaccaaaaaaaaaacaaccaaaaab",
+    "bacacacacacaaacaaacaaaaaaaaaaaccaaaacaacab",
+    "baccaaccaaccaaacaaacaaaaaaaaaaacaaacaaaaab",
+    "bacaaacacacaaaaacaaacaaaaaaaaaacaacaaaacab",
+    "bacaaacacacccaccaaccaaaaaaaaaacccacccaaaab",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "..........................................",
+    ".........................................."
+  ]
+}

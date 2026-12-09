@@ -1,0 +1,35 @@
+{
+  "id": "neon_casino",
+  "width": 56,
+  "height": 16,
+  "anchorX": 28,
+  "anchorY": 30,
+  "emissive": true,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "amber",
+    "c": "lamplight"
+  },
+  "pixels": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "baaaaaaccccaaaaccaaaaaaccccaaccccccaaccccaaaaaaccaaaaaab",
+    "baaaaaaccccbaaaccbaaaaaccccbaccccccbaccccbaaaaaccbaaaaab",
+    "baaaaccabbbbaccabccaaccabbbbaabccbbbaccbbccaaccabccaaaab",
+    "baaaaccbaaaaaccbaccbaccbaaaaaaaccbaaaccbaccbaccbaccbaaab",
+    "baaaaccbaaaaaccccccbaabccaaaaaaccbaaaccbaccbaccbaccbaaab",
+    "baaaaccbaaaaaccccccbaaaccbaaaaaccbaaaccbaccbaccbaccbaaab",
+    "baaaaccbaaaaaccbbccbaaaabccaaaaccbaaaccbaccbaccbaccbaaab",
+    "baaaaccbaaaaaccbaccbaaaaaccbaaaccbaaaccbaccbaccbaccbaaab",
+    "baaaaabccccaaccbaccbaccccabbaccccccaaccbaccbaabccabbaaab",
+    "baaaaaaccccbaccbaccbaccccbaaaccccccbaccbaccbaaaccbaaaaab",
+    "baaaaaaabbbbaabbaabbaabbbbaaaabbbbbbaabbaabbaaaabbaaaaab",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "warp": { "amplitude": 6, "scale": 14 },
+  "materials": {
+    "grass": {
+      "textures": ["mat_grass_a", "mat_grass_b", "mat_grass_c"],
+      "patch": [0.63, 0.35], "patchScale": 72,
+      "soft": true, "height": 5,
+      "face": ["mossdark"],
+      "fringe": { "max": 3, "tip": "meadow", "body": "lawn", "root": "mossmid" }
+    },
+    "tallgrass": {
+      "textures": ["mat_tallgrass_a"],
+      "soft": true, "height": 6,
+      "face": ["hedge"],
+      "fringe": { "max": 5, "tip": "reed", "body": "lawn", "root": "mossmid" }
+    },
+    "path": { "textures": ["mat_path_a", "mat_path_b"], "patch": [0.6, 2.0], "patchScale": 48, "soft": true, "height": 3 },
+    "dirt": { "textures": ["mat_dirt_a", "mat_dirt_b"], "patch": [0.55, 2.0], "patchScale": 40, "soft": true, "height": 2 },
+    "mud": { "textures": ["mat_mud_a"], "soft": true, "height": 1 },
+    "sand": { "textures": ["mat_sand_a", "mat_sand_b"], "patch": [0.55, 2.0], "patchScale": 56, "soft": true, "height": 2 },
+    "gravel": { "textures": ["mat_gravel_a"], "soft": true, "height": 3 },
+    "ballast": { "textures": ["mat_ballast_a"], "height": 3, "edgeDark": "umber" },
+    "cobble": { "textures": ["mat_cobble_a", "mat_cobble_b"], "patch": [0.7, 2.0], "patchScale": 64, "height": 4, "edgeLight": "fog", "edgeDark": "graphite", "face": ["slate"] },
+    "plaza": { "textures": ["mat_plaza_a", "mat_plaza_b"], "patch": [0.6, 2.0], "patchScale": 80, "height": 5, "edgeLight": "plaster", "edgeDark": "mortardark", "face": ["grout", "mortardark"] },
+    "sidewalk": { "textures": ["mat_sidewalk_a", "mat_sidewalk_b"], "patch": [0.62, 2.0], "patchScale": 64, "height": 5, "edgeLight": "silver", "edgeDark": "pavement", "face": ["cement", "pavement"] },
+    "asphalt": { "textures": ["mat_asphalt_a", "mat_asphalt_b"], "patch": [0.62, 2.0], "patchScale": 64, "height": 3 },
+    "platform": {
+      "textures": ["mat_platform_a"], "height": 7,
+      "edgeLight": "silver", "edgeDark": "concrete",
+      "face": ["cement", "pavement", "pavement", "cinder"],
+      "stripe": { "color": "signalyellow", "inset": 3 }
+    },
+    "water": { "textures": ["mat_water_a", "mat_water_b"], "patch": [0.6, 2.0], "patchScale": 40, "soft": true, "height": 0, "water": true },
+    "dock": { "textures": ["mat_dock_a"], "height": 2, "face": ["barkmid", "bark", "trunkshadow"], "edgeLight": "plank" },
+    "woodfloor": { "textures": ["mat_woodfloor_a"], "height": 1 },
+    "parquet": { "textures": ["mat_parquet_a"], "height": 1 },
+    "linoleum": { "textures": ["mat_linoleum_a"], "height": 1 },
+    "tilefloor": { "textures": ["mat_tilefloor_a"], "height": 1 },
+    "carpet": { "textures": ["mat_carpet_a"], "height": 1, "border": ["oxblood", "gold", "burgundy"] },
+    "factory": { "textures": ["mat_factory_a", "mat_factory_b"], "patch": [0.6, 2.0], "patchScale": 64, "height": 1 },
+    "hazard": { "textures": ["mat_hazard_a"], "height": 1, "border": ["soot"] },
+    "foundation": { "textures": ["mat_foundation_a"], "height": 8 }
+  },
+  "tiles": {
+    "1": "grass", "2": "path", "3": "plaza", "4": "foundation", "5": "water",
+    "8": "dirt", "9": "cobble", "10": "gravel", "11": "sidewalk", "12": "asphalt",
+    "13": "sand", "14": "mud", "15": "tallgrass",
+    "16": "grass", "17": "grass", "18": "grass", "19": "grass", "20": "grass",
+    "21": "ballast", "22": "dock", "23": "gravel", "24": "plaza",
+    "25": "woodfloor", "26": "carpet", "27": "tilefloor",
+    "28": "woodfloor", "29": "woodfloor", "30": "woodfloor", "31": "woodfloor", "32": "woodfloor",
+    "33": "platform", "34": "foundation",
+    "36": "parquet", "37": "linoleum", "38": "factory", "39": "hazard"
+  },
+  "walls": {
+    "6": "wallface_plaster", "35": "wallface_plaster",
+    "40": "wallface_tile", "41": "wallface_brick", "42": "wallface_wood",
+    "43": "wallface_panel", "44": "wallface_wallpaper"
+  },
+  "wallFaceRows": 3,
+  "wallCap": { "fill": "soot", "edge": "graphite", "lip": "gunsmoke" },
+  "doorTile": 7,
+  "railTile": 21,
+  "railOverlay": "rail",
+  "waterEdge": { "bank": ["soil", "soildark", "mud", "peat"], "shadow": "harbor", "foam": "foam", "foamSoft": "waterlight" }
+}

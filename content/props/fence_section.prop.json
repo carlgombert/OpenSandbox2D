@@ -1,38 +1,42 @@
 {
   "id": "fence_section",
   "width": 16,
-  "height": 20,
+  "height": 16,
   "anchorX": 8,
-  "anchorY": 20,
+  "anchorY": 15,
+  "hitbox": {
+    "x": 0,
+    "y": 12,
+    "w": 16,
+    "h": 3
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.5
+  },
   "chars": {
     ".": "",
     "a": "bark",
-    "b": "woodlight",
-    "c": "wood"
+    "b": "barkmid",
+    "c": "woodmid",
+    "d": "woodlight"
   },
   "pixels": [
     "................",
-    "................",
-    "................",
-    "................",
-    "..ba...ba...ba..",
-    "..aa...aa...aa..",
-    "..aa...aa...aa..",
-    "..aa...aa...aa..",
-    "..cccccccccccc..",
-    "..cccccccccccc..",
-    "..aa...aa...aa..",
-    "..aa...aa...aa..",
-    "..aa...aa...aa..",
-    "..cccccccccccc..",
-    "..cccccccccccc..",
-    "..aa...aa...aa..",
-    "..aa...aa...aa..",
-    "..aa...aa...aa..",
-    "..aa...aa...aa..",
-    "..aa...aa...aa.."
-  ],
-  "shadow": {
-    "mode": "silhouette"
-  }
+    ".c...c...c...c..",
+    "dcb.dcb.dcb.dcb.",
+    "dcb.dcb.dcb.dcb.",
+    "dcb.dcb.dcb.dcb.",
+    "aaaaaaaaaaaaaaaa",
+    "dcb.dcb.dcb.dcb.",
+    "dcb.dcb.dcb.dcb.",
+    "dcb.dcb.dcb.dcb.",
+    "dcb.dcb.dcb.dcb.",
+    "dcb.dcb.dcb.dcb.",
+    "aaaaaaaaaaaaaaaa",
+    "dcb.dcb.dcb.dcb.",
+    "dcb.dcb.dcb.dcb.",
+    "dcb.dcb.dcb.dcb.",
+    "................"
+  ]
 }

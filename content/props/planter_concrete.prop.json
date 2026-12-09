@@ -1,38 +1,53 @@
 {
   "id": "planter_concrete",
   "width": 18,
-  "height": 14,
+  "height": 18,
   "anchorX": 9,
-  "anchorY": 13,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 2,
+    "y": 10,
+    "w": 14,
+    "h": 7
+  },
   "shadow": {
-    "mode": "silhouette",
-    "scale": 1.0
+    "mode": "blob",
+    "scale": 0.9
   },
   "chars": {
     ".": "",
-    "i": "ink",
-    "c": "concrete",
-    "a": "ash",
-    "s": "slate",
-    "w": "weed",
-    "o": "olive",
-    "d": "dust",
-    "r": "rust"
+    "a": "graphite",
+    "b": "soildark",
+    "c": "mossmid",
+    "d": "pavement",
+    "e": "lawn",
+    "f": "concrete",
+    "g": "leaf",
+    "h": "sidewalk",
+    "i": "coral",
+    "j": "cement",
+    "k": "lavender",
+    "l": "fog",
+    "m": "signalyellow"
   },
   "pixels": [
     "..................",
-    "..................",
-    "......w.o.w.......",
-    ".....owo.wow......",
-    "....w.ddd.d.w.....",
-    "..iiiiiiiiiiiiii..",
-    "..icccccccccccci..",
-    "..icccccccccccci..",
-    "..iaaaaaaaaaaaai..",
-    "..issssssssssssi..",
-    "..icccccccccccci..",
-    "..icrrccccccrrci..",
-    "..iiiiiiiiiiiiii..",
-    ".................."
+    ".......k.m........",
+    "...k........c.....",
+    ".aaaaaaaaaaceaaaa.",
+    "ahhccehhihhmghhhha",
+    "ahhccebbbbbcgbbhha",
+    "ahhbeebbbbbcgbbhha",
+    "ahhbgcbbbbbbgcbhha",
+    "ahhbbgbebebbggbhha",
+    "allllclglellelllla",
+    "ajjjjcjejjjjjjjjda",
+    "ajjjjcjjjjjjjjjjda",
+    "ajjjjgjjjjjjjjjjda",
+    "ajjjjjjjjjjjjjjjda",
+    "ajjjjjjjjjjjjjjjda",
+    "ajfjfjfjfjfjfjfjda",
+    "afjfjfjfjfjfjfjfda",
+    ".aaaaaaaaaaaaaaaa."
   ]
 }

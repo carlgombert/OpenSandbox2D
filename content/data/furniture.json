@@ -2,7 +2,7 @@
   "items": [
     {
       "id": "bed",
-      "name": { "ru": "Кровать", "en": "Bed" },
+      "name": {"ru": "Кровать", "en": "Bed"},
       "prop": "bed",
       "width": 2,
       "height": 2,
@@ -11,7 +11,7 @@
     },
     {
       "id": "table",
-      "name": { "ru": "Стол", "en": "Table" },
+      "name": {"ru": "Стол", "en": "Table"},
       "prop": "table",
       "width": 2,
       "height": 1,
@@ -20,7 +20,7 @@
     },
     {
       "id": "crate",
-      "name": { "ru": "Ящик", "en": "Crate" },
+      "name": {"ru": "Ящик", "en": "Crate"},
       "prop": "crate",
       "width": 1,
       "height": 1,
@@ -29,7 +29,7 @@
     },
     {
       "id": "counter",
-      "name": { "ru": "Стойка", "en": "Counter" },
+      "name": {"ru": "Стойка", "en": "Counter"},
       "prop": "counter",
       "width": 2,
       "height": 1,
@@ -38,7 +38,7 @@
     },
     {
       "id": "bar",
-      "name": { "ru": "Бар", "en": "Bar" },
+      "name": {"ru": "Бар", "en": "Bar"},
       "prop": "bar",
       "width": 2,
       "height": 1,
@@ -47,7 +47,7 @@
     },
     {
       "id": "planter",
-      "name": { "ru": "Кашпо", "en": "Planter" },
+      "name": {"ru": "Кашпо", "en": "Planter"},
       "prop": "planter_concrete",
       "width": 1,
       "height": 1,
@@ -57,10 +57,10 @@
   ],
   "defaults": {
     "interior_home": [
-      { "id": "bed", "x": 2, "y": 1, "r": 0 },
-      { "id": "crate", "x": 9, "y": 1, "r": 0 },
-      { "id": "table", "x": 2, "y": 6, "r": 0 },
-      { "id": "crate", "x": 9, "y": 6, "r": 0 }
+      {"id": "bed", "x": 1, "y": 3, "r": 0},
+      {"id": "table", "x": 6, "y": 6, "r": 0},
+      {"id": "crate", "x": 1, "y": 8, "r": 0},
+      {"id": "crate", "x": 2, "y": 8, "r": 0}
     ]
   }
 }

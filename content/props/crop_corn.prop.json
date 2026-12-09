@@ -1,0 +1,35 @@
+{
+  "id": "crop_corn",
+  "width": 16,
+  "height": 14,
+  "anchorX": 8,
+  "anchorY": 13,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "mossdark",
+    "b": "mossmid",
+    "c": "lawn",
+    "d": "drygrass",
+    "e": "meadow",
+    "f": "hay"
+  },
+  "pixels": [
+    "...d....d....d..",
+    "..dfd..dfd..dfd.",
+    "..dfd..dfd..dfd.",
+    "..dfd..dfd..dfd.",
+    "..acb..acb..acb.",
+    "..aceb.aceb.aceb",
+    "..aceb.aceb.aceb",
+    "..bca..bca..bca.",
+    ".beca.beca.beca.",
+    "..bca..bca..bca.",
+    "..aca..aca..aca.",
+    "..aca..aca..aca.",
+    "..aca..aca..aca.",
+    "..aca..aca..aca."
+  ]
+}

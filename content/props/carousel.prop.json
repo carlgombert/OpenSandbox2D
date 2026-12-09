@@ -1,0 +1,50 @@
+{
+  "id": "carousel",
+  "width": 30,
+  "height": 20,
+  "anchorX": 15,
+  "anchorY": 18,
+  "hitbox": {
+    "x": 3,
+    "y": 6,
+    "w": 24,
+    "h": 12
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "maroon",
+    "c": "crimson",
+    "d": "signalred",
+    "e": "steel",
+    "f": "coral",
+    "g": "salmon",
+    "h": "chrome"
+  },
+  "pixels": [
+    "..............................",
+    "...........h..h...h...........",
+    "........h.........e..h........",
+    "......h...........e....h......",
+    "......e...........e...........",
+    "......h...ggffffffef....h.....",
+    "......hfffffffffffeffffh......",
+    "....ffefhffffffffffffhfefd....",
+    "...fffeffffhffffffhddddeddd...",
+    "..fffffffffeddehdddddddedddd..",
+    "..fffddddddeeeeeeedddddedddd..",
+    "..dddddddddeeeeeeedddddedccc..",
+    "..dddddddddeddeeddcccccccccc..",
+    "..addddddddeccccccccccccccca..",
+    "...adccccccccccccccccccccca...",
+    "....aaccccccccccccccccccaa....",
+    "......aaaaccccccccbbaaaa......",
+    "..........aaaaaaaaaa..........",
+    "..............................",
+    ".............................."
+  ]
+}

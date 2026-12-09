@@ -1,0 +1,47 @@
+{
+  "id": "rowboat",
+  "width": 40,
+  "height": 18,
+  "anchorX": 20,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 4,
+    "y": 4,
+    "w": 32,
+    "h": 12
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.2
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "bark",
+    "c": "barkmid",
+    "d": "skydeep",
+    "e": "woodmid",
+    "f": "woodlight",
+    "g": "ivory"
+  },
+  "pixels": [
+    "........................................",
+    "..............aaaaaaaaaaaaa.............",
+    ".........aaaaagggggggggggggaaaaa........",
+    "......aaagggggggggggggggggggggggaaa.....",
+    "....aagggggggggggggggggggggggggggggaa...",
+    "...abbfeceeeceeeceeeceeeceeeceeecefbba..",
+    "..abbfeeceeeceeeceeeceeeceeeceeeceefbba.",
+    "..abbfeeceeeceeeceeeceeeceeeceeeceefbba.",
+    ".abbfeeeceeeceeeceeeceeeceeeceeeceeefbba",
+    "..abbfeeceeeceeeceeeceeeceeeceeeceefbba.",
+    "..abbfeeceeeceeeceeeceeeceeeceeeceefbba.",
+    "...adddeceeeceeeceeeceeeceeeceeeceddda..",
+    "....aadddddddddddddddddddddddddddddaa...",
+    "......aaadddddddddddddddddddddddaaa.....",
+    ".........aaaaadddddddddddddaaaaa........",
+    "..............aaaaaadaaaaaa.............",
+    "....................a...................",
+    "........................................"
+  ]
+}

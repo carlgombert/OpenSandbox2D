@@ -1,0 +1,41 @@
+{
+  "id": "reeds",
+  "width": 16,
+  "height": 22,
+  "anchorX": 8,
+  "anchorY": 21,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "sienna",
+    "b": "olive",
+    "c": "cinnamon",
+    "d": "reed"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "...........c....",
+    "......b....a....",
+    ".......b...a....",
+    "......bb..b.....",
+    "......bbb.dbc...",
+    "......bdb.dba...",
+    "....b.cdb.dba.b.",
+    "....b.adb.dbb.b.",
+    "....b.add.dbd.b.",
+    "....b.abdddbd.b.",
+    "...d.b.dddbdbd..",
+    "...d.d.ddddddd..",
+    "...d.d.ddddddd..",
+    "...d.d.ddddddd..",
+    "...d.d.ddddddd..",
+    "...d.d.ddddddd..",
+    "...d.d..dddd.d.."
+  ]
+}

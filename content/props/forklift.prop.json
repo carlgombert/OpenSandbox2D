@@ -1,0 +1,60 @@
+{
+  "id": "forklift",
+  "width": 30,
+  "height": 28,
+  "anchorX": 15,
+  "anchorY": 27,
+  "hitbox": {
+    "x": 2,
+    "y": 14,
+    "w": 26,
+    "h": 13
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.8
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "tire",
+    "c": "graphite",
+    "d": "irondark",
+    "e": "iron",
+    "f": "steel",
+    "g": "golddark",
+    "h": "mustard",
+    "i": "honey",
+    "j": "signalyellow"
+  },
+  "pixels": [
+    "..............................",
+    "..........cccccccccccc........",
+    "....e.d...caaaaaaaaaac........",
+    "....e.d...caaaaaaaaaac........",
+    "....e.d...caaaaaaaaaac........",
+    "....e.d...caaaaaaaaaac........",
+    "....e.d...caaaaaaaaaac........",
+    "....e.d.ggcaaaaaaaaaacgg......",
+    "....e.dgjjccccccccccccjjg.....",
+    "....e.dgjjjjjjjjjjjjjjjjg.....",
+    "....e.dgjjjjjjjjjjjjjjjjg.....",
+    "....e.dgjjjjjjjjjjjjjjjjg.....",
+    "....e.dgiiiiiiiiiiiiiiiig.....",
+    "....e.dghhhhhhhhhhhhhhhhg.....",
+    "....e.dghhhhhhhhhhhhhhhhg.....",
+    "....e.dghhhhhhhhhhhhhhhhg.....",
+    "....e.dghhhhhhhhhhhhhhhhg.....",
+    "....e.dghhhhhhhhhhhhhhhhg.....",
+    "....e.dghhhhhhhhhhhhhhhhg.....",
+    "....e.dghhhhhhhhhhhhhhhhg.....",
+    "....e.dghhhhhhhhhhhhhhhhg.....",
+    "....e.dghhbbbbhhhhhhbbbbg.....",
+    "....e.d.gbbbbbbggggbbbbbb.....",
+    "ffffffff.bbbbbb....bbbbbb.....",
+    "dddddddd.bbbfbb....bbbfbb.....",
+    ".........bbbbbb....bbbbbb.....",
+    "..........bbbb......bbbb......",
+    ".............................."
+  ]
+}

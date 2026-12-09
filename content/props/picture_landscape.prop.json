@@ -1,0 +1,36 @@
+{
+  "id": "picture_landscape",
+  "width": 16,
+  "height": 14,
+  "anchorX": 8,
+  "anchorY": 30,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "pine",
+    "c": "mossdark",
+    "d": "brassdark",
+    "e": "lawn",
+    "f": "golddark",
+    "g": "skymid"
+  },
+  "pixels": [
+    "dddddddddddddddd",
+    "dffffffffffffffd",
+    "dfggggggggggggfd",
+    "dfggggggggggggfd",
+    "dfggggggggggggfd",
+    "dfggggggggggggfd",
+    "dfebeebeebeebefd",
+    "dfeeeeeeeeeeeefd",
+    "dfeeeeeeeeeeeefd",
+    "dfccccccccccccfd",
+    "dfccccccccccccfd",
+    "dffffffffffffffd",
+    "dddddddddddddddd",
+    ".aaaaaaaaaaaaaa."
+  ]
+}

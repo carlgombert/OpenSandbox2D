@@ -1,0 +1,30 @@
+{
+  "id": "clock_wall",
+  "width": 12,
+  "height": 12,
+  "anchorX": 6,
+  "anchorY": 34,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "ink",
+    "b": "graphite",
+    "c": "ivory"
+  },
+  "pixels": [
+    "............",
+    "...bbbbbb...",
+    "..bccccccb..",
+    ".bccccacccb.",
+    ".bccccacccb.",
+    ".bccccacccb.",
+    ".bccccaaacb.",
+    ".bccccccccb.",
+    ".bccccccccb.",
+    "..bccccccb..",
+    "...bbbbbb...",
+    "............"
+  ]
+}

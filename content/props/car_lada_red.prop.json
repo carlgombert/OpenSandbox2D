@@ -1,0 +1,60 @@
+{
+  "id": "car_lada_red",
+  "width": 44,
+  "height": 26,
+  "anchorX": 22,
+  "anchorY": 24,
+  "hitbox": {
+    "x": 3,
+    "y": 12,
+    "w": 38,
+    "h": 12
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "a": "tire",
+    "b": "oxblood",
+    "c": "maroon",
+    "d": "windowdark",
+    "e": "crimson",
+    "f": "signalred",
+    "g": "window",
+    "h": "steel",
+    "i": "coral",
+    "j": "windowlight",
+    "k": "signalyellow",
+    "l": "chrome"
+  },
+  "pixels": [
+    "............................................",
+    "............bbbbbbbbbbbbbbbbbbb.............",
+    "...........biiiiiiiiiiiiiiiiiiib............",
+    "...........biiiiiiiiiiiiiiiiiiib............",
+    "..........bfggggggjggegggjgggggfb...........",
+    "..........bfdddddgdddeddgddddddfb...........",
+    ".........bffddddgddddedgddddddgffb..........",
+    ".........bffdddgdddddegddddddgdffb..........",
+    "..bbbbbbbbffddgddddddeddddddgddffbbbbbbbbb..",
+    ".biiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiib.",
+    ".bffffffffffffffffffffffffffffffffffffffffb.",
+    "blfffffffffffffffffffffffffffffffffffffffflb",
+    "blkffffffffffffffffffffffffffffffffffffffflb",
+    "bleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeelb",
+    "bleeeeeeeeeeeeleeeeeeeeleeeeeeeeeeeeeeeeeelb",
+    "bleccccccccccccccccccccccccccccccccccccccelb",
+    "blccccccaaaacccccccccccccccccccaaaaccccccclb",
+    "blcccccaaaaaacccccccccccccccccaaaaaacccccclb",
+    ".bccccaaahhaaacccccccccccccccaaahhaaacccccb.",
+    ".bccccaahlhhaacccccccccccccccaahlhhaacccccb.",
+    ".bccccaahhhhaacccccccccccccccaahhhhaacccccb.",
+    "..bbbbaaahhaaabbbbbbbbbbbbbbbaaahhaaabbbbb..",
+    "......baaaaaab...............baaaaaab.......",
+    ".......baaaab.................baaaab........",
+    "........bbbb...................bbbb.........",
+    "............................................"
+  ]
+}

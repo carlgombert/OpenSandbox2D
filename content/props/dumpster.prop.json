@@ -1,0 +1,52 @@
+{
+  "id": "dumpster",
+  "width": 24,
+  "height": 20,
+  "anchorX": 12,
+  "anchorY": 19,
+  "hitbox": {
+    "x": 1,
+    "y": 8,
+    "w": 22,
+    "h": 11
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.8
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "tire",
+    "c": "trashbag",
+    "d": "thicket",
+    "e": "slategreen",
+    "f": "oxidized",
+    "g": "verdigris",
+    "h": "poster",
+    "i": "sage",
+    "j": "paper"
+  },
+  "pixels": [
+    "........................",
+    "........................",
+    ".dddddddddddddddddddddd.",
+    "dggggggggggggggggggggggd",
+    "dgaaajaaaaaaaaahaaaaaagd",
+    "dgaaaaaaacaaaaaaaaaaaagd",
+    "dgaaaaaaaaaaaaaaaaaaaagd",
+    "diiiiiiiiiiiiiiiiiiiiiid",
+    "dfffffffffffffffffffffed",
+    "dfffffffffffffffffffffed",
+    "dfffffffffffffffffffffed",
+    "dfffffffffffffffffffffed",
+    "dfffffffffffffffffffffed",
+    "dfffffffffffffffffffffed",
+    "dfffffffffffffffffffffed",
+    "dfffffffffffffffffffffed",
+    "defefefefefefefefefefeed",
+    "dfebbbbfefefefefebbbbfed",
+    "defbbbbefefefefefbbbbeed",
+    "dfefefefefefefefefefefed"
+  ]
+}

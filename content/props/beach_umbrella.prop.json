@@ -1,0 +1,62 @@
+{
+  "id": "beach_umbrella",
+  "width": 30,
+  "height": 34,
+  "anchorX": 15,
+  "anchorY": 33,
+  "hitbox": {
+    "x": 13,
+    "y": 30,
+    "w": 4,
+    "h": 3
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.8
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "crimson",
+    "c": "signalred",
+    "d": "steel",
+    "e": "bone",
+    "f": "ivory"
+  },
+  "pixels": [
+    "..........aacffcffcaa.........",
+    "........aafccffcffcffaa.......",
+    ".......accffcffcfccffcca......",
+    ".....aaffccfccfcfcffccffaa....",
+    "...aaccfffcffcfcfcfccffcccaa..",
+    ".aafffcccffcfcfcfcfcffcccfffaa",
+    "accfffffccffcffccfcffccffffccc",
+    "acccccffffcfffccccfccfffcccccc",
+    "abbbbbbbbeeebeebeebeebbbbbbeee",
+    "aeeeeeeebbbbeeebeebbbeeeeeeeee",
+    ".aaaaaaaaaaaaaadaaaaaaaaaaaaaa",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "..............ada.............",
+    "...............a.............."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "radiator",
+  "width": 22,
+  "height": 14,
+  "anchorX": 11,
+  "anchorY": 13,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "ashtray",
+    "b": "putty",
+    "c": "stucco",
+    "d": "bone",
+    "e": "white"
+  },
+  "pixels": [
+    ".aaaaaaaaaaaaaaaaaaaa.",
+    "aeeeeeeeeeeeeeeeeeeeea",
+    "adbedbedbedbedbedbedba",
+    "adbedbedbedbedbedbedba",
+    "adbedbedbedbedbedbedba",
+    "adbedbedbedbedbedbedba",
+    "adbedbedbedbedbedbedba",
+    "adbedbedbedbedbedbedba",
+    "adbedbedbedbedbedbedba",
+    "adbedbedbedbedbedbedba",
+    "adbedbedbedbedbedbedba",
+    "adbedbedbedbedbedbedba",
+    "acccccccccccccccccccca",
+    ".aaaaaaaaaaaaaaaaaaaa."
+  ]
+}

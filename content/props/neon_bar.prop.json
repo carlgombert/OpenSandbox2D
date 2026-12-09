@@ -1,0 +1,36 @@
+{
+  "id": "neon_bar",
+  "width": 32,
+  "height": 16,
+  "anchorX": 16,
+  "anchorY": 30,
+  "emissive": true,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "roofmid",
+    "c": "magenta",
+    "d": "neonpink"
+  },
+  "pixels": [
+    "cccccccccccccccccccccccccccccccc",
+    "caaaaaaaaaaaaaaaaaaaaaaaaaaaaaac",
+    "caaaaaaaaaaaaaaaaaaaaaaaaaaaaaac",
+    "caaaaddddaaaaaaddaaaaddddaaaaaac",
+    "caaaaddddbaaaaaddbaaaddddbaaaaac",
+    "caaaaddbbddaaddabddaaddbbddaaaac",
+    "caaaaddbaddbaddbaddbaddbaddbaaac",
+    "caaaaddddabbaddddddbaddddabbaaac",
+    "caaaaddddbaaaddddddbaddddbaaaaac",
+    "caaaaddbbddaaddbbddbaddbbddaaaac",
+    "caaaaddbaddbaddbaddbaddbaddbaaac",
+    "caaaaddddabbaddbaddbaddbaddbaaac",
+    "caaaaddddbaaaddbaddbaddbaddbaaac",
+    "caaaaabbbbaaaabbaabbaabbaabbaaac",
+    "caaaaaaaaaaaaaaaaaaaaaaaaaaaaaac",
+    "cccccccccccccccccccccccccccccccc"
+  ]
+}

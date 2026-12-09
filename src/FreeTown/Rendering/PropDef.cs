@@ -21,6 +21,15 @@ public sealed class PropDef
     public float EmissiveHourEnd { get; }
     /// <summary>Authored solid box in sprite pixels; null means use <see cref="EffectiveHitbox"/> default.</summary>
     public PropHitbox? Hitbox { get; }
+    /// <summary>
+    /// Building art: the hitbox is the footprint; structure tiles under it are not drawn
+    /// as tiles, and the ground shadow is swept with <see cref="CastHeight"/>.
+    /// </summary>
+    public bool Building { get; }
+    /// <summary>Wall height in pixels used for the sun shadow sweep (buildings).</summary>
+    public int CastHeight { get; }
+    /// <summary>Fade when an actor stands behind it (tall trees, buildings).</summary>
+    public bool FadeBehind { get; }
 
     public PropDef(
         string id,
@@ -34,7 +43,10 @@ public sealed class PropDef
         bool emissive = false,
         float emissiveHourStart = 0f,
         float emissiveHourEnd = 24f,
-        PropHitbox? hitbox = null)
+        PropHitbox? hitbox = null,
+        bool building = false,
+        int castHeight = 0,
+        bool fadeBehind = false)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Prop id required.", nameof(id));
@@ -55,6 +67,9 @@ public sealed class PropDef
         EmissiveHourStart = emissiveHourStart;
         EmissiveHourEnd = emissiveHourEnd;
         Hitbox = hitbox;
+        Building = building;
+        CastHeight = castHeight;
+        FadeBehind = fadeBehind || building;
     }
 
     public PropHitbox EffectiveHitbox =>
@@ -122,7 +137,10 @@ public sealed class PropDef
             emissive,
             e0,
             e1,
-            hitbox);
+            hitbox,
+            dto.Building ?? false,
+            dto.CastHeight ?? 0,
+            dto.FadeBehind ?? false);
     }
 
     private static PropShadowSettings ParseShadow(ShadowDto? dto, string id, int height)
@@ -208,6 +226,9 @@ public sealed class PropDef
         public bool? Emissive { get; set; }
         public float[]? EmissiveHours { get; set; }
         public HitboxDto? Hitbox { get; set; }
+        public bool? Building { get; set; }
+        public int? CastHeight { get; set; }
+        public bool? FadeBehind { get; set; }
     }
 
     private sealed class HitboxDto

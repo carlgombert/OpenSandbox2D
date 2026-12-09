@@ -1,0 +1,41 @@
+{
+  "id": "wall_fan",
+  "width": 22,
+  "height": 22,
+  "anchorX": 11,
+  "anchorY": 32,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "lead",
+    "d": "steel"
+  },
+  "pixels": [
+    "dddddddddddddddddddddd",
+    "dbbbbbbbbbbbbbbbbbbbbd",
+    "dbbbbbbbaaaaaabbbbbbbd",
+    "dbbbbbaaaaaaaaaabbbbbd",
+    "dbbbbaacaaaaaaaaabbbbd",
+    "dbbbaaaacaaaaaaaaabbbd",
+    "dbbaaaaacaaaaaaaaaabbd",
+    "dbbaaaaaacaaaaaaaaabbd",
+    "dbaaaaaaacaaaaaaaaaabd",
+    "dbaaaaaaaaddaaaaaaaabd",
+    "dbaaaaaaaddddaaaaaaabd",
+    "dbaaaaaaaddddcccccccbd",
+    "dbaaaaaaaaddaaaaaaaabd",
+    "dbaaaaaaacaaaaaaaaaabd",
+    "dbbaaaaacaaaaaaaaaabbd",
+    "dbbaaaaacaaaaaaaaaabbd",
+    "dbbbaaacaaaaaaaaaabbbd",
+    "dbbbbacaaaaaaaaaabbbbd",
+    "dbbbbbaaaaaaaaaabbbbbd",
+    "dbbbbbbbaaaaaabbbbbbbd",
+    "dbbbbbbbbbbbbbbbbbbbbd",
+    "dddddddddddddddddddddd"
+  ]
+}

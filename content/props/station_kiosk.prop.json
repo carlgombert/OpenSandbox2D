@@ -1,63 +1,81 @@
 {
   "id": "station_kiosk",
-  "width": 20,
-  "height": 32,
-  "anchorX": 10,
-  "anchorY": 30,
+  "width": 14,
+  "height": 28,
+  "anchorX": 7,
+  "anchorY": 27,
   "hitbox": {
-    "x": 4,
-    "y": 24,
+    "x": 1,
+    "y": 20,
     "w": 12,
-    "h": 6
+    "h": 7
   },
+  "emissive": true,
+  "emissiveHours": [
+    0,
+    24
+  ],
+  "lights": [
+    {
+      "offset": [
+        0,
+        -16
+      ],
+      "radius": 26,
+      "color": [
+        0.5,
+        0.85,
+        1.0
+      ],
+      "intensity": 0.7,
+      "nightOnly": true
+    }
+  ],
   "shadow": {
     "mode": "silhouette",
-    "scale": 0.85
+    "scale": 0.7
   },
   "chars": {
     ".": "",
-    "i": "ink",
-    "n": "navy",
-    "c": "concrete",
-    "s": "slate",
-    "g": "gunmetal",
-    "o": "ochre",
-    "a": "ash",
-    "r": "crimson",
-    "y": "gold"
+    "a": "soot",
+    "b": "abyss",
+    "c": "navy",
+    "d": "indigo",
+    "e": "windowdark",
+    "f": "slateblue",
+    "g": "periwinkle",
+    "h": "neoncyan",
+    "i": "horizon",
+    "j": "silver"
   },
   "pixels": [
-    "....................",
-    "....................",
-    "..iiiiiiiiiiiiiiii..",
-    "..innnnnnnnnnnnnni..",
-    "..inccccccccccccni..",
-    "..incyyyyyyyyyycni..",
-    "..incyiiiiiiiiycni..",
-    "..incyiiyyrriiycni..",
-    "..incyiiiiiiiiycni..",
-    "..incyyyyyyyyyycni..",
-    "..inccccccccccccni..",
-    "..innnnnnnnnnnnnni..",
-    "..iiiiiiiiiiiiiiii..",
-    "......ggssgg........",
-    "......ggssgg........",
-    "......ggssgg........",
-    "......ggssgg........",
-    "......ggssgg........",
-    "......ggssgg........",
-    "......ggssgg........",
-    "......ggssgg........",
-    "......ggssgg........",
-    "......ggssgg........",
-    ".....sgaaaaags......",
-    "....sgaaaaaaaaags...",
-    "...iaaaaaaaaaaaaai..",
-    "...iccccccccccccci..",
-    "...iccccccccccccci..",
-    "...iiiiiiiiiiiiiii..",
-    "....................",
-    "....................",
-    "...................."
+    "..............",
+    ".cccccccccccc.",
+    "cggggggggggggc",
+    "cggggggggggggc",
+    "ciiiiiiiiiiiic",
+    "cfffffffffffdc",
+    "cfffffffffffdc",
+    "cffeeeeeeeefdc",
+    "cffebbbhbhbfbb",
+    "cffehbhhbhbfdb",
+    "cffehbhhbbefdb",
+    "cffehbhhbhbfdb",
+    "cffeebeebebfdb",
+    "cfffffffffffdc",
+    "cfffffffffffdc",
+    "cffjffjffjffdc",
+    "cfffffffffffdc",
+    "cffjffjffjffdc",
+    "cfffffffffffdc",
+    "cfffffffffffdc",
+    "cfdfaaaaaadfdc",
+    "cdfdaaaaaafddc",
+    "cfdfdfdfdfdfdc",
+    "cdfdfdfdfdfddc",
+    "cfdfdfdfdfdfdc",
+    "cdfdfdfdfdfddc",
+    "cfdfdfdfdfdfdc",
+    "cdfdfdfdfdfddc"
   ]
 }

@@ -1,0 +1,43 @@
+{
+  "id": "poster_work",
+  "width": 20,
+  "height": 24,
+  "anchorX": 10,
+  "anchorY": 30,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "crimson",
+    "b": "signalred",
+    "c": "steel",
+    "d": "ivory"
+  },
+  "pixels": [
+    "bbbbbbbbbbbbbbbbbbbb",
+    "acaaaaaaaaaaaaaaaaca",
+    "aaadadaadaaddaadadaa",
+    "aaadadadadadadadadaa",
+    "aaadddadadaddaaddaaa",
+    "aaadddadadadadadadaa",
+    "aaadadaadaadadadadaa",
+    "aaaaaaaaaaaaaaaaaaaa",
+    "aaaaddaadaadddadddaa",
+    "aaadaaadadadaaadaaaa",
+    "aaaadaadddaddaaddaaa",
+    "aaaaadadadadaaadaaaa",
+    "aaaddaadadadaaadddaa",
+    "aaaaaaaaddddaaaaaaaa",
+    "aaaaaaaddddddaaaaaaa",
+    "aaaaaadddaadddaaaaaa",
+    "aaaaaaddaaaaddaaaaaa",
+    "aaaaaaddaaaaddaaaaaa",
+    "aaaaaadddaadddaaaaaa",
+    "aaaaaaaddddddaaaaaaa",
+    "aaaaaaaaddddaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaa"
+  ]
+}

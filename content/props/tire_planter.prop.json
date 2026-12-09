@@ -1,0 +1,40 @@
+{
+  "id": "tire_planter",
+  "width": 16,
+  "height": 11,
+  "anchorX": 8,
+  "anchorY": 10,
+  "hitbox": {
+    "x": 2,
+    "y": 5,
+    "w": 12,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "tire",
+    "b": "graphite",
+    "c": "soildark",
+    "d": "lawn",
+    "e": "meadow",
+    "f": "mustard",
+    "g": "signalyellow"
+  },
+  "pixels": [
+    ".....bbbbbb.....",
+    "...bbggggggbb...",
+    "..bgggegegeggb..",
+    ".bgggcdcdcdgggb.",
+    "bgggccccccccgggb",
+    "bgggccccccccgggb",
+    "bagggccccccgggab",
+    ".baffffffffffab.",
+    "..baaffffffaab..",
+    "...bbaaaaaabb...",
+    ".....bbbbbb....."
+  ]
+}

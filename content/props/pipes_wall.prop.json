@@ -1,0 +1,37 @@
+{
+  "id": "pipes_wall",
+  "width": 64,
+  "height": 16,
+  "anchorX": 32,
+  "anchorY": 24,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "irondark",
+    "b": "iron",
+    "c": "steel",
+    "d": "mustard",
+    "e": "honey",
+    "f": "signalyellow"
+  },
+  "pixels": [
+    "................................................................",
+    "......a...............a...............a...............a.........",
+    "ffffffafffffffffffffffafffffffffffffffafffffffffffffffafffffffff",
+    "eeeeeeaeeeeeeeeeeeeeeeaeeeeeeeeeeeeeeeaeeeeeeeeeeeeeeeaeeeeeeeee",
+    "ffffffafffffffffffffffafffffffffffffffafffffffffffffffafffffffff",
+    "ddddddadddddddddddddddadddddddddddddddadddddddddddddddaddddddddd",
+    "......a...............a...............a...............a.........",
+    "......a...............a...............a...............a.........",
+    "bbbbbbabbbbbbbbbbbbbbbabbbbbbbbbbbbbbbabbbbbbbbbbbbbbbabbbbbbbbb",
+    "ccccccacccccccccccccccacccccccccccccccacccccccccccccccaccccccccc",
+    "bbbbbbabbbbbbbbbbbbbbbabbbbbbbbbbbbbbbabbbbbbbbbbbbbbbabbbbbbbbb",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "......a...............a...............a...............a.........",
+    "................................................................",
+    "................................................................",
+    "................................................................"
+  ]
+}

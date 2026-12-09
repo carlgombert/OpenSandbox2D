@@ -1,43 +1,49 @@
 {
   "id": "bench_concrete",
-  "width": 28,
-  "height": 16,
-  "anchorX": 14,
-  "anchorY": 15,
+  "width": 26,
+  "height": 18,
+  "anchorX": 13,
+  "anchorY": 17,
   "hitbox": {
-    "x": 3,
-    "y": 11,
+    "x": 2,
+    "y": 10,
     "w": 22,
-    "h": 4
+    "h": 7
   },
   "shadow": {
-    "mode": "silhouette",
-    "scale": 1.15
+    "mode": "blob",
+    "scale": 1.0
   },
   "chars": {
     ".": "",
-    "a": "ash",
-    "c": "concrete",
-    "g": "gunmetal",
-    "i": "ink",
-    "s": "silver"
+    "a": "graphite",
+    "b": "mossdark",
+    "c": "pavement",
+    "d": "woodlight",
+    "e": "concrete",
+    "f": "leaf",
+    "g": "cement",
+    "h": "leaflight",
+    "i": "fog"
   },
   "pixels": [
-    "............................",
-    "............................",
-    "..iiiiiiiiiiiiiiiiiiiiiiii..",
-    "..icssssssssssssssssssssci..",
-    "..icccccccccccccccccccccci..",
-    "..icccccccccccccccccccccci..",
-    "..icccccccccccccccccccccci..",
-    "..iaaaaaaaaaaaaaaaaaaaaaai..",
-    "..iiiiiiiiiiiiiiiiiiiiiiii..",
-    "....ig..............gi......",
-    "....ig..............gi......",
-    "....ig..............gi......",
-    "....ig..............gi......",
-    "....ii..............ii......",
-    "...iaai............iaai.....",
-    "............................"
+    ".aaieaaaaaaaaaaaaaaaaieaa.",
+    "ahhhhhhhhhhhhhhhhhhhhhhhha",
+    "affffffffffffffdfffffffffa",
+    "abbbbbbbbbbbbbbbbbbbbbbbba",
+    "ahhhhhhhhhhhhhhhhhhhhhhhha",
+    "affffffffffdfffffffffffffa",
+    "abbbbbbbbbbbbbbbbbbbbbbbba",
+    ".aiggeaaaaaaaaaaaaaaiggea.",
+    "affffffffffffffffffffffffa",
+    "ahhhhhhdhhhhhhhhhhhhhhhhha",
+    "affffffffffffffffffffffffa",
+    "ahhhhhhhhhhhhhhhhhdhhhhhha",
+    "abbbbbbbbbbbbbbbbbbbbbbbba",
+    ".aiggeaaaaaaaaaaaaaaiggea.",
+    ".aiggeaaaaaaaaaaaaaaiggea.",
+    ".aiggea............aiggea.",
+    ".acccca............acccca.",
+    "..aaaa..............aaaa.."
   ]
 }

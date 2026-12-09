@@ -1,0 +1,43 @@
+{
+  "id": "poster_sport",
+  "width": 24,
+  "height": 24,
+  "anchorX": 12,
+  "anchorY": 30,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "navy",
+    "b": "indigo",
+    "c": "steel",
+    "d": "signalyellow"
+  },
+  "pixels": [
+    "bbbbbbbbbbbbbbbbbbbbbbbb",
+    "acaaaaaaaaaaaaaaaaaaaaca",
+    "aaaaaaaaddadddaadaaaaaaa",
+    "aaaaaaadaaaadaadadaaaaaa",
+    "aaaaaaadadaadaadadaaaaaa",
+    "aaaaaaadadaadaadadaaaaaa",
+    "aaaaaaaaddaadaaadaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaddaddaaadaaddaadddaa",
+    "aaadaaadadadadadadaadaaa",
+    "aaaadaaddaadadaddaaadaaa",
+    "aaaaadadaaadadadadaadaaa",
+    "aaaddaadaaaadaadadaadaaa",
+    "aaaaaaaaaaddddaaaaaaaaaa",
+    "aaaaaaaaaddddddaaaaaaaaa",
+    "aaaaaaaadddaadddaaaaaaaa",
+    "aaaaaaaaddaaaaddaaaaaaaa",
+    "aaaaaaaaddaaaaddaaaaaaaa",
+    "aaaaaaaadddaadddaaaaaaaa",
+    "aaaaaaaaaddddddaaaaaaaaa",
+    "aaaaaaaaaaddddaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

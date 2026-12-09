@@ -1,46 +1,47 @@
 {
   "id": "crate",
-  "width": 20,
-  "height": 20,
-  "anchorX": 10,
-  "anchorY": 20,
+  "width": 18,
+  "height": 18,
+  "anchorX": 9,
+  "anchorY": 17,
   "hitbox": {
-    "x": 2,
-    "y": 17,
+    "x": 1,
+    "y": 6,
     "w": 16,
-    "h": 3
+    "h": 11
   },
   "shadow": {
-    "mode": "silhouette",
-    "scale": 1.1
+    "mode": "blob",
+    "scale": 0.9
   },
   "chars": {
     ".": "",
-    "a": "bark",
-    "b": "woodlight",
+    "a": "trunkshadow",
+    "b": "barkmid",
     "c": "wood",
-    "e": "ink"
+    "d": "woodmid",
+    "e": "woodlight",
+    "f": "plank",
+    "g": "sawdust"
   },
   "pixels": [
-    "....................",
-    "....................",
-    "....................",
-    "....................",
-    "..bbbbbbbbbbbbbbbb..",
-    "..bbbbbbbbbbbbbbbb..",
-    "..bbbbbbbbbbbbbbbb..",
-    "..bbbbbbbbbbbbbbbb..",
-    "..aaaaaaaaaaaaaaaa..",
-    "..aaaeaaaaaaaaeaaa..",
-    "..aaaaeaaaaaaeaaaa..",
-    "..aaaaaeaaaaeaaaaa..",
-    "..aaaaaaeaaeaaaaaa..",
-    "..aaaaaaaeeaaaaaaa..",
-    "..aaaaaaaeeaaaaaaa..",
-    "..aaaaaaaaaaaaaaaa..",
-    "..aaaaaaaaaaaaaaaa..",
-    "..aaaaaaaaaaaaaaaa..",
-    "..aaaaaaaaaaaaaaaa..",
-    "..aaaaaaaaaaaaaaaa.."
+    ".aaaaaaaaaaaaaaaa.",
+    "afffffffffeffffffa",
+    "aefefffffffffffffa",
+    "afffffffffffffffea",
+    "aeedeeeeeeeedeeeea",
+    "agggggggggggggggga",
+    "acccccccccccccccba",
+    "accddddddbdddddcba",
+    "accccdddbddddddcba",
+    "accddccbdddddddcba",
+    "accdddbcdddddddcba",
+    "accddbddccddddbcba",
+    "accdbdddddcddbdcba",
+    "accbdddddddccddcba",
+    "accddddddddbdcccba",
+    "accdddddddbddddcba",
+    "acccccccccccccccba",
+    ".aaaaaaaaaaaaaaaa."
   ]
 }

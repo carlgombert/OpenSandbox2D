@@ -1,0 +1,56 @@
+{
+  "id": "tv",
+  "width": 20,
+  "height": 24,
+  "anchorX": 10,
+  "anchorY": 23,
+  "hitbox": {
+    "x": 2,
+    "y": 14,
+    "w": 16,
+    "h": 9
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.7
+  },
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "graphite",
+    "c": "slateblue",
+    "d": "sienna",
+    "e": "cinnamon",
+    "f": "signalred",
+    "g": "steel",
+    "h": "periwinkle",
+    "i": "toast",
+    "j": "biscuit"
+  },
+  "pixels": [
+    ".aaaaaagaggaaaaaaaa.",
+    "aiiiiiiiiiiiiiiiiiia",
+    "aiiiiiiiiiiiiiiiiiia",
+    "ajjjjjjjjjjjjjjjjjja",
+    "aeeeeeeeeeeeeeeeeeda",
+    "aeeeeeeeeeeeeeeeeeda",
+    "aeebbbbbbbbbbbeeeeda",
+    "aeebcccchccccbeefeda",
+    "aeebccchcccchbeeeeda",
+    "aeebcchcccchcbeeeeda",
+    "aeebchcccchccbeegeda",
+    "aeebhcccchcccbeeeeda",
+    "aeebcccchccccbeegeda",
+    "aedbccchcccchbdededa",
+    "adebbbbbbbbbbbededda",
+    "aedededededededededa",
+    "adededededededededda",
+    "aedededededededededa",
+    ".aaaaaaaaaaaaaaaaaa.",
+    "...b...........b....",
+    "...b...........b....",
+    "...b...........b....",
+    "...b...........b....",
+    "...................."
+  ]
+}

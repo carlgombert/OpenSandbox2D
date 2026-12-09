@@ -1,0 +1,82 @@
+{
+  "id": "signal_light",
+  "width": 10,
+  "height": 36,
+  "anchorX": 5,
+  "anchorY": 35,
+  "hitbox": {
+    "x": 3,
+    "y": 32,
+    "w": 4,
+    "h": 3
+  },
+  "emissive": true,
+  "lights": [
+    {
+      "offset": [
+        0,
+        -31
+      ],
+      "radius": 22,
+      "color": [
+        1.0,
+        0.3,
+        0.25
+      ],
+      "intensity": 0.8,
+      "nightOnly": true
+    }
+  ],
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "thicket",
+    "d": "irondark",
+    "e": "signalred",
+    "f": "steel",
+    "g": "salmon"
+  },
+  "pixels": [
+    "..........",
+    ".bbbbbbbb.",
+    ".baaaaaab.",
+    ".baegeeab.",
+    ".baeeeeab.",
+    ".baeeeeab.",
+    ".baaaaaab.",
+    ".baaaaaab.",
+    ".baaccaab.",
+    ".baccccab.",
+    ".baccccab.",
+    ".baaccaab.",
+    ".baaaaaab.",
+    ".bbbbbbbb.",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    "....fd....",
+    ".........."
+  ]
+}

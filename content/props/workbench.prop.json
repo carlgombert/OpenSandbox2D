@@ -1,0 +1,60 @@
+{
+  "id": "workbench",
+  "width": 40,
+  "height": 26,
+  "anchorX": 20,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 1,
+    "y": 10,
+    "w": 38,
+    "h": 15
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "trunkshadow",
+    "c": "bark",
+    "d": "irondark",
+    "e": "barkmid",
+    "f": "crimson",
+    "g": "lead",
+    "h": "signalred",
+    "i": "iron",
+    "j": "woodmid",
+    "k": "steel",
+    "l": "brass"
+  },
+  "pixels": [
+    "....aaaaaaa.............................",
+    "...aiiiiiiia............................",
+    "...aiiiiiiia............................",
+    ".bbakkkkkkkabbbbbbbbbbbbbbbbbbbbbbbbbbb.",
+    "bjjaiiiiiidajjjjjjjjjjjjjjjjjjjjjjjjjjjb",
+    "bjjaiiiiiidajjjjjjjjjjjjjjjjjjjjjjjjjjjb",
+    "bjjaiiiiiidajjjjjjjjjjjjjjhhhhhhjjjjjjjb",
+    "bjjaigigigdajjjjkkjjjjjjjjhhhhhhjjjjjjjb",
+    "bjjjaaaaaaajjjjjjjkkkjjjjjhhhhhhjjjjjjjb",
+    "bjjjjjjjjjjjjjjjjjjjjkkfjjjjjjjjjjjjjjjb",
+    "bjjjjjjjjjjjjjljjjjjjjjjjjjjjjljjjjjjjjb",
+    "bjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjb",
+    "beeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecb",
+    "beeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecb",
+    "beeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeecb",
+    "becececececececececececececececececececb",
+    ".bdddbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdddb.",
+    "..ddd..............................ddd..",
+    "..ddd..............................ddd..",
+    "..ddd..............................ddd..",
+    "..ddd..............................ddd..",
+    "..diiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiid..",
+    "..ddd..............................ddd..",
+    "..ddd..............................ddd..",
+    "..ddd..............................ddd..",
+    "........................................"
+  ]
+}

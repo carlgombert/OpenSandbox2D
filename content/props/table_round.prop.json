@@ -1,0 +1,53 @@
+{
+  "id": "table_round",
+  "width": 24,
+  "height": 22,
+  "anchorX": 12,
+  "anchorY": 21,
+  "hitbox": {
+    "x": 4,
+    "y": 14,
+    "w": 16,
+    "h": 7
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "bark",
+    "c": "sienna",
+    "d": "cinnamon",
+    "e": "caramel",
+    "f": "toast",
+    "g": "honey",
+    "h": "biscuit",
+    "i": "frost"
+  },
+  "pixels": [
+    "........................",
+    ".......hhhfffffff.......",
+    "....hfffffffffffffff....",
+    "..ffffffffffffffffffff..",
+    "..ffffffgifffffffffeee..",
+    ".fffffffiiffffeeeeeeeee.",
+    ".fffffffiieeeeeeeeeeeee.",
+    ".afffeeeeeeeeeeeeeeeeea.",
+    "..eeeeeeeeeeeeeeeeeeee..",
+    "..aaeeeeeeeeeeeeeeedaa..",
+    "....aaaeeeeeeedddaaa....",
+    ".......aaaacbaaaa.......",
+    "...........cb...........",
+    "...........cb...........",
+    "...........cb...........",
+    "...........cb...........",
+    "...........cb...........",
+    "...........cb...........",
+    "...........cb...........",
+    ".......bbbbbbbbbb.......",
+    ".......bbbbbbbbbb.......",
+    "........................"
+  ]
+}

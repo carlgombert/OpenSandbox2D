@@ -1,0 +1,56 @@
+{
+  "id": "kvass_barrel",
+  "width": 30,
+  "height": 24,
+  "anchorX": 15,
+  "anchorY": 23,
+  "hitbox": {
+    "x": 4,
+    "y": 15,
+    "w": 22,
+    "h": 7
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.8
+  },
+  "chars": {
+    ".": "",
+    "a": "tire",
+    "b": "oxblood",
+    "c": "burgundy",
+    "d": "maroon",
+    "e": "crimson",
+    "f": "honey",
+    "g": "signalyellow",
+    "h": "chrome",
+    "i": "cream",
+    "j": "ivory"
+  },
+  "pixels": [
+    "..............................",
+    "..............................",
+    "..............................",
+    "....bbbbbbbbbbbbbbbbbbbbbb....",
+    "...bgggeggggggeggggggeggggb...",
+    "...bfffgffffffgffffffgffffb...",
+    "...bfffgffffffgffffffgffffb...",
+    "...biiifiiiiiifiiiiiifiiiib...",
+    "...biiijijijijfijiiijjiiiib...",
+    "...bfffjfjfjfjgjfjfjfgffffb...",
+    "...bfffjjffjfjgjjjffjgffffb...",
+    "...bgggjgjgjgjejgjgggjggggb...",
+    "...bgggjgjggjgejgjgjjeggggb...",
+    "...beeedeeeeeedeeeeeedeeeeb...",
+    "...beeedeeeeeedeeeeeedeeeeb...",
+    "...bdddcddddddcddddddcddddb...",
+    "...bdddcddddddcddddddcddddb...",
+    "...baaaabbbbbbbhbbbbbbaaaab...",
+    "..baaaaaab....bhb...baaaaaab..",
+    "..baaaaaab.....b....baaaaaab..",
+    "..baaaaaab..........baaaaaab..",
+    "..baaaaaab..........baaaaaab..",
+    "...baaaab............baaaab...",
+    "....bbbb..............bbbb...."
+  ]
+}

@@ -1,46 +1,42 @@
 {
   "id": "bush_b",
-  "width": 22,
-  "height": 18,
-  "anchorX": 11,
-  "anchorY": 17,
+  "width": 18,
+  "height": 14,
+  "anchorX": 9,
+  "anchorY": 13,
+  "hitbox": {
+    "x": 5,
+    "y": 9,
+    "w": 9,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.0
+  },
   "chars": {
     ".": "",
-    "p": "pinedark",
-    "h": "hedge",
-    "c": "canopy",
-    "n": "pinelight",
-    "m": "moss",
-    "l": "ivy",
-    "g": "leaf",
-    "a": "mossbright",
-    "b": "sage",
-    "o": "olive",
-    "f": "weed",
-    "k": "bark",
-    "r": "trunkshadow"
+    "a": "canopydark",
+    "b": "canopy",
+    "c": "canopymid",
+    "d": "leafmid",
+    "e": "leaf",
+    "f": "leaflight"
   },
   "pixels": [
-    "......................",
-    "......................",
-    "......................",
-    "......................",
-    "...........p..........",
-    ".......hhggggghh......",
-    ".....hhngggggagnhh....",
-    "....hhnnaaagbbbnnhh...",
-    "....hmmgaaaabbballh...",
-    "...hmmpmaaahbbbllllh..",
-    "...pmfffooooooohlllc..",
-    "....pfffpooooooohll...",
-    ".....fffoooooooooh....",
-    "......poooooooooh.....",
-    ".......hoorkoooh......",
-    "..........rk..........",
-    "..........rk..........",
-    "......................"
-  ],
-  "shadow": {
-    "mode": "silhouette"
-  }
+    "......aaaa........",
+    "...aaabbbba.......",
+    "..aaaaabbbcaaaa...",
+    ".aaaaaaabbbbbaba..",
+    ".abbabaaabbbbccca.",
+    "abaabbaababbcddda.",
+    "aaaabbbabcccdeedda",
+    "ababbbbacddddeeeea",
+    "aabbcbbbcddeeefffa",
+    "abbcbbbccdeffffffa",
+    ".abbcbbcdeeeffffa.",
+    "..abcabbdeeefffa..",
+    "...acdcddefeaaa...",
+    "....aacdeeea......"
+  ]
 }
