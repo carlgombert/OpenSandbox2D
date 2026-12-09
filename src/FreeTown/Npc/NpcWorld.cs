@@ -8,7 +8,7 @@ namespace FreeTown.NpcAi;
 public sealed class NpcWorld
 {
     private readonly List<Entities.Npc> _npcs;
-    private readonly List<Projectile> _pendingShots = new();
+    private readonly List<ShotRequest> _pendingShots = new();
     private readonly Random _rng = new(7);
     private readonly Func<string, TileMap?> _mapLookup;
 
@@ -40,10 +40,10 @@ public sealed class NpcWorld
         }
     }
 
-    public IReadOnlyList<Projectile> DrainPendingShots()
+    public IReadOnlyList<ShotRequest> DrainPendingShots()
     {
         if (_pendingShots.Count == 0)
-            return Array.Empty<Projectile>();
+            return Array.Empty<ShotRequest>();
         var copy = _pendingShots.ToList();
         _pendingShots.Clear();
         return copy;

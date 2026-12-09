@@ -24,7 +24,7 @@ public static class NpcBrain
         float? threatY,
         string? threatMapId,
         Random rng,
-        List<Projectile> pendingShots)
+        List<ShotRequest> pendingShots)
     {
         if (npc.IsDead)
         {
@@ -55,7 +55,7 @@ public static class NpcBrain
         float? threatX,
         float? threatY,
         string? threatMapId,
-        List<Projectile> pendingShots)
+        List<ShotRequest> pendingShots)
     {
         var sameMap = threatMapId is not null &&
                       string.Equals(npc.MapId, threatMapId, StringComparison.OrdinalIgnoreCase);
@@ -101,7 +101,7 @@ public static class NpcBrain
         {
             NpcPanic.FaceToward(npc, threatX!.Value, threatY!.Value);
             NpcPanic.TickIdleAnim(npc, dt);
-            if (TryFightShot(npc, map, threatX.Value, threatY.Value, dt, out var shot) && shot is not null)
+            if (TryFightShot(npc, map, threatX.Value, threatY.Value, dt, out var shot))
                 pendingShots.Add(shot);
             return;
         }
@@ -143,9 +143,9 @@ public static class NpcBrain
         float targetX,
         float targetY,
         float dt,
-        out Projectile? shot)
+        out ShotRequest shot)
     {
-        shot = null;
+        shot = default;
         if (!npc.Alerted || npc.Panic != PanicKind.Fight || npc.IsDead)
             return false;
 
@@ -167,15 +167,7 @@ public static class NpcBrain
                 (int)(targetX / ts), (int)(targetY / ts)))
             return false;
 
-        dx /= len;
-        dy /= len;
-        shot = new Projectile(
-            ox,
-            oy,
-            dx * NpcPanic.FightProjectileSpeed,
-            dy * NpcPanic.FightProjectileSpeed,
-            NpcPanic.FightDamage,
-            ownerPlayerId: -1);
+        shot = new ShotRequest(npc.Id, targetX, targetY);
         npc.FightCooldown = NpcPanic.FightInterval;
         return true;
     }

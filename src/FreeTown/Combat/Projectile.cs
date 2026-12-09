@@ -1,20 +1,38 @@
 namespace FreeTown.Combat;
 
+/// <summary>
+/// A bullet. <see cref="X"/>/<see cref="Y"/> are its ground position; it is drawn
+/// <see cref="Height"/> px above that (3/4 view), with a shadow at the ground point.
+/// </summary>
 public sealed class Projectile
 {
     public float X { get; set; }
     public float Y { get; set; }
+    public float PrevX { get; set; }
+    public float PrevY { get; set; }
     public float Vx { get; set; }
     public float Vy { get; set; }
     public int Damage { get; }
+    /// <summary>Player id, or -1 for NPC shots.</summary>
     public int OwnerPlayerId { get; }
+    public string? OwnerNpcId { get; init; }
+    public string WeaponId { get; init; } = "";
+    public float Height { get; init; }
+    public float Range { get; init; } = float.MaxValue;
+    public float Drag { get; init; }
+    public float Knockback { get; init; }
+    public bool Pellet { get; init; }
+    public float Traveled { get; private set; }
+    public float Age { get; private set; }
     public bool Alive { get; set; } = true;
-    public float Radius { get; } = 2f;
+
+    public bool FromPlayer => OwnerPlayerId >= 0;
+    public float Speed => MathF.Sqrt(Vx * Vx + Vy * Vy);
 
     public Projectile(float x, float y, float vx, float vy, int damage, int ownerPlayerId)
     {
-        X = x;
-        Y = y;
+        X = PrevX = x;
+        Y = PrevY = y;
         Vx = vx;
         Vy = vy;
         Damage = damage;
@@ -23,7 +41,20 @@ public sealed class Projectile
 
     public void Step(float dt)
     {
-        X += Vx * dt;
-        Y += Vy * dt;
+        PrevX = X;
+        PrevY = Y;
+        if (Drag > 0f)
+        {
+            var k = MathF.Exp(-Drag * dt);
+            Vx *= k;
+            Vy *= k;
+        }
+
+        var mx = Vx * dt;
+        var my = Vy * dt;
+        X += mx;
+        Y += my;
+        Traveled += MathF.Sqrt(mx * mx + my * my);
+        Age += dt;
     }
 }

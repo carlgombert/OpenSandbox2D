@@ -1,0 +1,268 @@
+using FreeTown.Audio;
+using FreeTown.Combat;
+using FreeTown.Core;
+using FreeTown.Entities;
+using FreeTown.Rendering;
+using FreeTown.Rendering.Fx;
+using FreeTown.World;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace FreeTown.Scenes;
+
+/// <summary>
+/// One map's gunplay, wired for <see cref="WorldScene"/>: simulation (<see cref="CombatSystem"/>),
+/// feedback (<see cref="CombatFx"/>) and drawing (<see cref="CombatPainter"/>). The scene only calls
+/// the per-frame hooks below, in order: PrepareMove → player moves → Simulate → (scene reads
+/// <see cref="Events"/>) → FinishFrame.
+/// </summary>
+public sealed class WorldCombat
+{
+    private readonly CombatConfig _config;
+    private readonly IReadOnlyDictionary<string, Weapon> _weapons;
+    private readonly TileMap _map;
+    private readonly CombatPainter _painter;
+    private readonly List<LightDef> _lights = new();
+    private float _stance;
+    private float _aimX;
+    private float _aimY;
+    private bool _hasAim;
+    private int _pointerX;
+    private int _pointerY;
+
+    public CombatSystem System { get; }
+    public CombatFx Fx { get; }
+    public CombatConfig Config => _config;
+    public IReadOnlyList<CombatEvent> Events => System.Events;
+    public bool Frozen => Fx.Frozen;
+    /// <summary>Gun out: body faces the crosshair, camera leans, full reticle.</summary>
+    public bool GunDrawn => _stance > 0f && System.Gun is not null;
+    public float CameraOffsetX => Fx.Camera.OffsetX;
+    public float CameraOffsetY => Fx.Camera.OffsetY;
+    /// <summary>Scene sets false while a menu, shop or table is open.</summary>
+    public bool CrosshairVisible { get; set; } = true;
+
+    public WorldCombat(
+        CombatConfig config,
+        IReadOnlyDictionary<string, Weapon> weapons,
+        TileMap map,
+        SpriteFactory sprites,
+        ISfxSink? sfx)
+    {
+        _config = config;
+        _weapons = weapons;
+        _map = map;
+        var passThrough = new HashSet<string>(config.PassThroughTiles, StringComparer.OrdinalIgnoreCase);
+        System = new CombatSystem(config, weapons, (tx, ty) =>
+            map.IsBlocked(tx, ty) &&
+            !(map.InBounds(tx, ty) && passThrough.Contains(TileColors.KeyForId(map.TileAt(tx, ty)) ?? "")));
+        Fx = new CombatFx(weapons, config, sfx);
+        _painter = new CombatPainter(sprites);
+    }
+
+    public void SelectSlot(int slot)
+    {
+        if (System.SelectSlot(slot))
+            _stance = _config.HolsterDelay;
+    }
+
+    /// <summary>Equip from an outside source (hotbar). Null = unarmed.</summary>
+    public void Equip(Weapon? weapon)
+    {
+        if (System.Equip(weapon) && weapon is not null)
+            _stance = _config.HolsterDelay;
+    }
+
+    /// <summary>Before the player moves: aim, stance, facing and speed for this frame.</summary>
+    public (Facing? Look, float SpeedScale) PrepareMove(in PlayerIntent intent, Player player)
+    {
+        _hasAim = intent.PointerActive;
+        _aimX = intent.AimX;
+        _aimY = intent.AimY;
+        _pointerX = (int)intent.PointerX;
+        _pointerY = (int)intent.PointerY;
+
+        var gun = System.Gun;
+        if (gun is not null && ((intent.Fire && _hasAim) || intent.Reload))
+            _stance = _config.HolsterDelay;
+        if (!GunDrawn || !_hasAim)
+            return (null, 1f);
+
+        var (sx, sy) = Shoulder(player);
+        var look = WalkAnim.FromDelta(_aimX - sx, _aimY - sy, player.Facing);
+        var speed = intent.Fire ? gun!.Weapon.MoveSlow : 1f;
+        return (look, speed);
+    }
+
+    public void Simulate(in PlayerIntent intent, Player player, IReadOnlyList<Npc> npcs, float dt)
+    {
+        System.UpdatePlayerGun(player, _map, _aimX, _aimY, intent.Fire && _hasAim, intent.Reload, dt);
+        System.Step(dt, _map, npcs, player);
+        _stance = MathF.Max(0f, _stance - dt);
+    }
+
+    /// <summary>NPC sidearm. Ignored while a menu has the world paused.</summary>
+    public void FireNpc(Npc npc, ShotRequest request) =>
+        System.FireNpc(npc, request.TargetX, request.TargetY, _map);
+
+    /// <summary>After the scene has read <see cref="Events"/>: feed effects, advance them and the camera.</summary>
+    public void FinishFrame(float dt, Player player)
+    {
+        Fx.Handle(System.Events);
+        System.ClearEvents();
+        UpdatePresentation(dt, player);
+    }
+
+    /// <summary>Hit-stop frames: only feedback timers and the camera run.</summary>
+    public void UpdatePresentation(float dt, Player player)
+    {
+        var (sx, sy) = Shoulder(player);
+        Fx.SetListener(sx, sy + _config.BulletHeight);
+        Fx.Update(dt);
+
+        float leanX = 0f, leanY = 0f;
+        if (GunDrawn && _hasAim)
+        {
+            leanX = (_aimX - sx) * _config.LookAhead;
+            leanY = (_aimY - sy) * _config.LookAhead;
+            var len = MathF.Sqrt(leanX * leanX + leanY * leanY);
+            if (len > _config.LookAheadMax)
+            {
+                leanX *= _config.LookAheadMax / len;
+                leanY *= _config.LookAheadMax / len;
+            }
+        }
+
+        Fx.Camera.Update(dt, leanX, leanY);
+    }
+
+    public void Reset()
+    {
+        System.Reset();
+        Fx.ResetTransient();
+        _stance = 0f;
+    }
+
+    // ---- drawing ---------------------------------------------------------------------------
+
+    public void DrawGround(SpriteBatch sb, float camX, float camY, IEnumerable<Npc> npcs)
+    {
+        _painter.SetCamera(camX, camY);
+        _painter.DrawGround(sb, Fx, System.Projectiles, npcs.Where(n => n.IsDead));
+    }
+
+    /// <summary>Adds corpses, held guns and bullet holes to the scene's Y-sort list.</summary>
+    public void AddDrawables(List<(float SortY, Action Draw)> into, SpriteBatch sb, Player player, IEnumerable<Npc> npcs)
+    {
+        foreach (var npc in npcs)
+        {
+            if (npc.IsDead)
+            {
+                var corpse = Fx.TryGetCorpse(npc, out var c) ? c : null;
+                into.Add((npc.Y + Npc.BodyHeight - 4f, () => _painter.DrawCorpse(sb, npc, corpse)));
+                continue;
+            }
+
+            if (npc.Panic != PanicKind.Fight || !npc.Alerted || !_weapons.TryGetValue(_config.NpcWeapon, out var npcGun))
+                continue;
+            var footX = npc.X + Npc.BodyWidth / 2f;
+            var footY = npc.Y + Npc.BodyHeight;
+            var targetX = player.X + Player.BodyWidth / 2f;
+            var targetY = player.Y + Player.BodyHeight - _config.BulletHeight;
+            var angle = MathF.Atan2(targetY - (footY - _config.BulletHeight), targetX - footX);
+            var behind = MathF.Sin(angle) < -0.4f;
+            var recoil = Fx.NpcRecoil(npc);
+            var pose = CombatPainter.Pose(npcGun, footX, footY - _config.BulletHeight, angle, recoil,
+                Weapon.DegToRad(npcGun.Climb) * (recoil / MathF.Max(1f, npcGun.Recoil)), 1f);
+            into.Add((footY + (behind ? -0.01f : 0.01f), () => _painter.DrawGun(sb, npcGun, pose)));
+        }
+
+        if (PlayerGunPose(player) is { } playerPose && System.Gun is { } gun)
+        {
+            var behind = MathF.Sin(playerPose.Angle) < -0.4f;
+            var footY = player.Y + Player.BodyHeight;
+            into.Add((footY + (behind ? -0.01f : 0.01f), () => _painter.DrawGun(sb, gun.Weapon, playerPose)));
+        }
+
+        foreach (var hole in Fx.Holes)
+        {
+            var h = hole;
+            into.Add((h.SortY, () => _painter.DrawHole(sb, h)));
+        }
+    }
+
+    /// <summary>Hit flash over a standing body drawn at <paramref name="dest"/>.</summary>
+    public void DrawBodyFlash(SpriteBatch sb, string spriteId, Rectangle dest, Rectangle src, Npc? npc)
+    {
+        if (npc is not null)
+        {
+            var f = Fx.NpcFlash(npc);
+            if (f > 0f)
+                _painter.DrawBodyFlash(sb, spriteId, dest, src, Color.White * Math.Clamp(f / 0.09f, 0f, 1f));
+            return;
+        }
+
+        if (Fx.PlayerFlash > 0f)
+            _painter.DrawBodyFlash(sb, spriteId, dest, src, Palette.Named("signalred") * Math.Clamp(Fx.PlayerFlash / 0.12f, 0f, 1f));
+        else if (System.PlayerInvulnerable > 0f && ((int)(System.PlayerInvulnerable * 14f) & 1) == 0)
+            _painter.DrawBodyFlash(sb, spriteId, dest, src, Palette.White * 0.35f);
+    }
+
+    public void DrawAir(SpriteBatch sb) => _painter.DrawAir(sb, Fx);
+
+    /// <summary>After the lightmap: tracers, flashes, sparks, then crosshair and hurt vignette.</summary>
+    public void DrawGlow(SpriteBatch sb, float camX, float camY, int viewWidth, int viewHeight, Player player)
+    {
+        _painter.SetCamera(camX, camY);
+        _painter.DrawGlow(sb, Fx, System.Projectiles, PlayerGunPose(player));
+        _painter.DrawHurtVignette(sb, Fx.HurtVignette, viewWidth, viewHeight);
+        if (CrosshairVisible && _hasAim)
+            _painter.DrawCrosshair(sb, Crosshair(player));
+    }
+
+    public IReadOnlyList<LightDef> CollectLights()
+    {
+        _lights.Clear();
+        Fx.CollectLights(_lights, System.Projectiles);
+        return _lights;
+    }
+
+    private CrosshairState Crosshair(Player player)
+    {
+        var gun = System.Gun;
+        if (gun is null)
+            return new CrosshairState(_pointerX, _pointerY, false, false, 0, 0, 0, false, 0f, 0f, false);
+
+        var (sx, sy) = Shoulder(player);
+        var dx = _aimX - sx;
+        var dy = _aimY - sy;
+        var dist = MathF.Sqrt(dx * dx + dy * dy);
+        var w = gun.Weapon;
+        var dev = ShotSpread.MaxDeviation(gun.SpreadDegrees, w.PelletSpread, w.PelletCount);
+        var gap = (int)MathF.Round(MathF.Tan(MathF.Min(dev, 1.2f)) * dist) + 1;
+        return new CrosshairState(
+            _pointerX,
+            _pointerY,
+            true,
+            GunDrawn,
+            gap,
+            gun.Ammo,
+            w.MagazineSize,
+            gun.IsReloading,
+            gun.ReloadProgress,
+            Fx.HitMarker,
+            Fx.HitMarkerKill);
+    }
+
+    private CombatPainter.GunPose? PlayerGunPose(Player player)
+    {
+        if (!GunDrawn || !_hasAim || System.Gun is not { } gun)
+            return null;
+        var (sx, sy) = Shoulder(player);
+        var angle = MathF.Atan2(_aimY - sy, _aimX - sx);
+        return CombatPainter.Pose(gun.Weapon, sx, sy, angle, Fx.GunRecoil, Fx.GunClimb, Fx.SwapTime);
+    }
+
+    private (float X, float Y) Shoulder(Player player) =>
+        (player.X + Player.BodyWidth / 2f, player.Y + Player.BodyHeight - _config.BulletHeight);
+}

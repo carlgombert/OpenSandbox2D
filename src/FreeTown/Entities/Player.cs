@@ -38,14 +38,26 @@ public sealed class Player
         Y = y;
     }
 
-    public void Update(TileMap map, in PlayerIntent intent, float dt)
+    /// <summary>Moves by a collision-checked offset (knockback, recoil). Does not animate.</summary>
+    public void Push(TileMap map, float dx, float dy)
+    {
+        var x = X;
+        var y = Y;
+        Collision.Move(map, ref x, ref y, BodyWidth, BodyHeight, dx, dy);
+        X = x;
+        Y = y;
+    }
+
+    /// <param name="lookFacing">While a gun is drawn the body faces the crosshair, not the walk direction.</param>
+    /// <param name="speedScale">Movement multiplier (heavy guns slow you while firing).</param>
+    public void Update(TileMap map, in PlayerIntent intent, float dt, Facing? lookFacing = null, float speedScale = 1f)
     {
         if (intent.PlayerId != PlayerId)
             return;
 
-        var dx = intent.MoveX * Speed * dt;
-        var dy = intent.MoveY * Speed * dt;
-        Facing = WalkAnim.FromIntent(intent.MoveX, intent.MoveY, Facing);
+        var dx = intent.MoveX * Speed * speedScale * dt;
+        var dy = intent.MoveY * Speed * speedScale * dt;
+        Facing = lookFacing ?? WalkAnim.FromIntent(intent.MoveX, intent.MoveY, Facing);
 
         if (dx == 0 && dy == 0)
         {

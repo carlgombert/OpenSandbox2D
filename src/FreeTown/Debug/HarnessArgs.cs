@@ -21,6 +21,8 @@ public sealed class HarnessArgs
     public int Scale { get; init; } = 1;
     /// <summary>Open a casino table before the shot: "blackjack|roulette[:bet|play|spin|result]".</summary>
     public string? Casino { get; init; }
+    /// <summary>Fire a weapon before the shot: "pistol|shotgun|rifle[:seconds]".</summary>
+    public string? Combat { get; init; }
     public IReadOnlyDictionary<string, bool> FxOverrides { get; init; } =
         new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
@@ -54,6 +56,7 @@ public sealed class HarnessArgs
             float? daylight = null;
             var scale = 1;
             string? casino = null;
+            string? combat = null;
             var fx = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
             while (i + 1 < args.Length && args[i + 1].StartsWith("--", StringComparison.Ordinal))
@@ -97,6 +100,16 @@ public sealed class HarnessArgs
 
                     casino = args[++i];
                 }
+                else if (flag == "--combat")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--combat requires pistol|shotgun|rifle[:seconds].";
+                        return false;
+                    }
+
+                    combat = args[++i];
+                }
                 else if (flag == "--fx")
                 {
                     if (i + 1 >= args.Length)
@@ -126,6 +139,7 @@ public sealed class HarnessArgs
                 Daylight = daylight,
                 Scale = scale,
                 Casino = casino,
+                Combat = combat,
                 FxOverrides = fx
             };
             return true;
@@ -177,7 +191,7 @@ public sealed class HarnessArgs
     public const string HelpText =
         """
         Free Town harness:
-          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette[:step]]
+          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette[:step]] [--combat weapon[:seconds]]
           --contact-sheet <outPath.png>
           --check-pixel-snap [outPath.png]
         """;

@@ -108,6 +108,7 @@ public static class PlayerInput
             click,
             undo,
             doubleDown,
-            cancel);
+            cancel,
+            reload: input.WasPressed(Keys.R));
     }
 }

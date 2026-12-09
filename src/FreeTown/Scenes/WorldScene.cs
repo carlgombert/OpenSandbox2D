@@ -1,3 +1,4 @@
+using FreeTown.Audio;
 using FreeTown.Casino;
 using FreeTown.Combat;
 using FreeTown.Core;
@@ -6,6 +7,7 @@ using FreeTown.Economy;
 using FreeTown.Entities;
 using FreeTown.NpcAi;
 using FreeTown.Rendering;
+using FreeTown.Rendering.Fx;
 using FreeTown.Travel;
 using FreeTown.Ui;
 using FreeTown.Ui.Casino;
@@ -17,8 +19,6 @@ namespace FreeTown.Scenes;
 
 public sealed class WorldScene : IScene
 {
-    private static readonly string[] SlotIds = { "pistol", "shotgun", "rifle" };
-
     private readonly SpriteFactory _sprites;
     private readonly TileAtlas _tiles;
     private readonly OverlayAtlas _overlays;
@@ -34,10 +34,9 @@ public sealed class WorldScene : IScene
     private readonly List<Npc> _npcs = new();
     private readonly Player _player;
     private readonly Camera _camera = new();
-    private readonly IReadOnlyDictionary<string, Weapon> _weapons;
-    private readonly List<Projectile> _projectiles = new();
+    private readonly WorldCombat _combat;
     private readonly List<WorldPickup> _pickups = new();
-    private readonly Random _spreadRng = new(7);
+    private readonly Random _dropRng = new(7);
     private readonly bool _isInterior;
     private readonly List<LightDef> _bakedLights = new();
     private readonly FurnitureCatalog? _furniture;
@@ -60,8 +59,6 @@ public sealed class WorldScene : IScene
     /// <summary>Tile indices covered by building-prop footprints (not drawn as tiles).</summary>
     private readonly HashSet<int> _buildingTiles = new();
     private readonly List<(MapProp Prop, PropDef Def)> _buildingProps = new();
-    private Weapon _weapon;
-    private float _fireCooldown;
     private bool _onDoor;
     private Npc? _nearbyNpc;
     private MapProp? _nearbyReadable;
@@ -90,7 +87,8 @@ public sealed class WorldScene : IScene
     public Camera Camera => _camera;
     public TileMap Map => _map;
     public Npc? OverlayNpc => _nearbyNpc ?? _overlayNpc;
-    public string EquippedWeaponId => _weapon.Id;
+    public string EquippedWeaponId => _combat.System.Gun?.Weapon.Id ?? "";
+    public WorldCombat Combat => _combat;
     public Point PlayerTile => new(_player.TileX(_map.TileSize), _player.TileY(_map.TileSize));
     /// <summary>When false, skip prompts/HP bar (screenshot harness).</summary>
     public bool ShowHud { get; set; } = true;
@@ -107,6 +105,7 @@ public sealed class WorldScene : IScene
         NpcWorld npcWorld,
         Func<float> getHour,
         IReadOnlyDictionary<string, Weapon> weapons,
+        CombatConfig combatConfig,
         Inventory inventory,
         Wallet wallet,
         RenderFxConfig fx,
@@ -117,7 +116,8 @@ public sealed class WorldScene : IScene
         string? savesDir = null,
         int? spawnTileX = null,
         int? spawnTileY = null,
-        GroundRenderer? ground = null)
+        GroundRenderer? ground = null,
+        ISfxSink? sfx = null)
     {
         _groundRenderer = ground;
         _sprites = sprites;
@@ -132,13 +132,12 @@ public sealed class WorldScene : IScene
         _getHour = getHour;
         _inventory = inventory;
         _wallet = wallet;
-        _weapons = weapons;
+        _combat = new WorldCombat(combatConfig, weapons, map, sprites, sfx);
         _fx = fx;
         _furniture = furniture;
         _casino = casino;
         _stations = stations;
         _isInterior = map.Id.StartsWith("interior", StringComparison.OrdinalIgnoreCase);
-        _weapon = weapons["pistol"];
 
         _shop = shops is not null && shops.TryGetForMap(map.Id, out var shopOnMap)
             ? shopOnMap
@@ -275,7 +274,6 @@ public sealed class WorldScene : IScene
     public void Update(GameTime gameTime, in FrameInput input)
     {
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
-        _fireCooldown = Math.Max(0f, _fireCooldown - dt);
         _shopClosedTimer = Math.Max(0f, _shopClosedTimer - dt);
         RefreshVisibleNpcs();
         CloseShopIfNeeded();
@@ -379,21 +377,13 @@ public sealed class WorldScene : IScene
             return;
         }
 
-        SelectWeapon(input.LocalPlayer.WeaponSlot);
-        _player.Update(_map, input.LocalPlayer, dt);
+        if (!StepCombat(input.LocalPlayer, dt))
+        {
+            FollowCamera();
+            return;
+        }
+
         FollowCamera();
-
-        var playerCx = _player.X + Player.BodyWidth / 2f;
-        var playerCy = _player.Y + Player.BodyHeight / 2f;
-
-        if (TryFire(input.LocalPlayer))
-            _npcWorld.AlertNearbyOnMap(_map.Id, playerCx, playerCy);
-
-        UpdateProjectiles(dt);
-        CollectPickups();
-
-        if (_player.Health.IsDead)
-            RespawnPlayer();
 
         var tile = PlayerTile;
         _onDoor = _map.TryGetInteractDoor(tile.X, tile.Y, out var door);
@@ -687,6 +677,9 @@ public sealed class WorldScene : IScene
         if (_fx.Shadows)
             DrawShadows(spriteBatch);
 
+        // Blood, pools, resting brass, bullet shadows — under everyone's feet.
+        _combat.DrawGround(spriteBatch, camX, camY, _npcs);
+
         // Y-sort: buildings + props + actors.
         var drawables = new List<(float sortY, Action draw)>();
 
@@ -736,7 +729,8 @@ public sealed class WorldScene : IScene
                 Npc.BodyWidth,
                 Npc.BodyHeight,
                 captured.Facing,
-                captured.AnimFrame)));
+                captured.AnimFrame,
+                captured)));
         }
 
         drawables.Add((_player.Y + Player.BodyHeight, () => DrawBody(
@@ -747,21 +741,18 @@ public sealed class WorldScene : IScene
             Player.BodyWidth,
             Player.BodyHeight,
             _player.Facing,
-            _player.AnimFrame)));
+            _player.AnimFrame,
+            flashPlayer: true)));
 
         foreach (var pickup in _pickups)
         {
             if (!pickup.Alive)
                 continue;
-            var px = pickup.X;
-            var py = pickup.Y;
-            drawables.Add((py + 6f, () =>
-            {
-                var ux = PixelSnap.ToScreen(px, _camera.X);
-                var uy = PixelSnap.ToScreen(py, _camera.Y);
-                spriteBatch.Draw(pixel, new Rectangle(ux, uy, 6, 6), Palette.Gold);
-            }));
+            var captured = pickup;
+            drawables.Add((pickup.Y + 3f, () => DrawPickup(spriteBatch, pixel, captured)));
         }
+
+        _combat.AddDrawables(drawables, spriteBatch, _player, _npcs);
 
         drawables.Sort((a, b) => a.sortY.CompareTo(b.sortY));
         foreach (var d in drawables)
@@ -770,15 +761,8 @@ public sealed class WorldScene : IScene
         if (_decorateMode)
             DrawDecorGhost(spriteBatch);
 
-        foreach (var p in _projectiles)
-        {
-            if (!p.Alive)
-                continue;
-            var bx = PixelSnap.ToScreen(p.X - 1f, _camera.X);
-            var by = PixelSnap.ToScreen(p.Y - 1f, _camera.Y);
-            var color = p.OwnerPlayerId < 0 ? Palette.Danger : Palette.Gold;
-            spriteBatch.Draw(pixel, new Rectangle(bx, by, 3, 3), color);
-        }
+        // Droplets, chips, smoke and brass in the air.
+        _combat.DrawAir(spriteBatch);
     }
 
     /// <summary>Legacy virtual-res HUD — screen-space <see cref="GameHud"/> owns drawing now.</summary>
@@ -849,7 +833,7 @@ public sealed class WorldScene : IScene
             HpCurrent = _player.Health.Current,
             HpMax = _player.Health.Max,
             Wallet = _wallet.Balance,
-            EquippedWeaponId = _weapon.Id,
+            EquippedWeaponId = EquippedWeaponId,
             Prompt = prompt,
             Mode = mode,
             ModeHint = modeHint,
@@ -1241,7 +1225,7 @@ public sealed class WorldScene : IScene
         {
             if (!pickup.Alive)
                 continue;
-            DrawActorBlob(spriteBatch, pickup.X, pickup.Y, 6f, 6f, tint);
+            DrawActorBlob(spriteBatch, pickup.X - 1f, pickup.Y, 6f, 4f, tint);
         }
     }
 
@@ -1444,8 +1428,8 @@ public sealed class WorldScene : IScene
     private void FollowCamera()
     {
         _camera.Follow(
-            _player.X + Player.BodyWidth / 2f,
-            _player.Y + Player.BodyHeight / 2f,
+            _player.X + Player.BodyWidth / 2f + _combat.CameraOffsetX,
+            _player.Y + Player.BodyHeight / 2f + _combat.CameraOffsetY,
             Game1.VirtualWidth,
             Game1.VirtualHeight,
             _map.PixelWidth,
@@ -1758,18 +1742,19 @@ public sealed class WorldScene : IScene
         float bodyW,
         float bodyH,
         Facing facing,
-        int animFrame)
+        int animFrame,
+        Npc? flashNpc = null,
+        bool flashPlayer = false)
     {
         if (_sprites.TryGetCharacter(spriteId, out var sheet, out var tex))
         {
             var src = sheet.SourceRect(facing, animFrame);
             var drawX = PixelSnap.ToScreen(worldX + (bodyW - sheet.FrameWidth) / 2f, _camera.X);
             var drawY = PixelSnap.ToScreen(worldY + bodyH - sheet.FrameHeight, _camera.Y);
-            spriteBatch.Draw(
-                tex,
-                new Rectangle(drawX, drawY, sheet.FrameWidth, sheet.FrameHeight),
-                src,
-                Color.White);
+            var dest = new Rectangle(drawX, drawY, sheet.FrameWidth, sheet.FrameHeight);
+            spriteBatch.Draw(tex, dest, src, Color.White);
+            if (flashNpc is not null || flashPlayer)
+                _combat.DrawBodyFlash(spriteBatch, spriteId, dest, src, flashNpc);
             return;
         }
 
@@ -1778,51 +1763,6 @@ public sealed class WorldScene : IScene
         var fx = PixelSnap.ToScreen(worldX + (bodyW - fallback.Width) / 2f, _camera.X);
         var fy = PixelSnap.ToScreen(worldY + bodyH - fallback.Height, _camera.Y);
         spriteBatch.Draw(fallback, new Rectangle(fx, fy, fallback.Width, fallback.Height), Color.White);
-    }
-
-    private void SelectWeapon(int slot)
-    {
-        if (slot < 1 || slot > SlotIds.Length)
-            return;
-        var id = SlotIds[slot - 1];
-        if (_weapons.TryGetValue(id, out var weapon))
-            _weapon = weapon;
-    }
-
-    private bool TryFire(in PlayerIntent intent)
-    {
-        if (!intent.Fire || _fireCooldown > 0f)
-            return false;
-
-        var originX = _player.X + Player.BodyWidth / 2f;
-        var originY = _player.Y + Player.BodyHeight / 2f;
-        var dx = intent.AimX - originX;
-        var dy = intent.AimY - originY;
-        var len = MathF.Sqrt(dx * dx + dy * dy);
-        if (len < 0.001f)
-            return false;
-
-        dx /= len;
-        dy /= len;
-        var baseAngle = MathF.Atan2(dy, dx);
-
-        for (var i = 0; i < _weapon.PelletCount; i++)
-        {
-            var angle = baseAngle;
-            if (_weapon.Spread > 0f)
-                angle += ((float)_spreadRng.NextDouble() * 2f - 1f) * _weapon.Spread;
-
-            _projectiles.Add(new Projectile(
-                originX,
-                originY,
-                MathF.Cos(angle) * _weapon.ProjectileSpeed,
-                MathF.Sin(angle) * _weapon.ProjectileSpeed,
-                _weapon.Damage,
-                intent.PlayerId));
-        }
-
-        _fireCooldown = _weapon.FireInterval;
-        return true;
     }
 
     private void RefreshVisibleNpcs()
@@ -1836,8 +1776,15 @@ public sealed class WorldScene : IScene
 
     public void AbsorbNpcShots()
     {
-        foreach (var shot in _npcWorld.DrainPendingShots())
-            _projectiles.Add(shot);
+        var shots = _npcWorld.DrainPendingShots();
+        if (IsCasinoOpen || _decorateMode || _shopMode || _slotsMode || _ticketMode || _readMode)
+            return;
+        foreach (var shot in shots)
+        {
+            var npc = _npcs.FirstOrDefault(n => string.Equals(n.Id, shot.NpcId, StringComparison.OrdinalIgnoreCase));
+            if (npc is not null)
+                _combat.FireNpc(npc, shot);
+        }
     }
 
     private void TryToggleShop()
@@ -1871,66 +1818,150 @@ public sealed class WorldScene : IScene
         }
     }
 
-    private void UpdateProjectiles(float dt)
+    /// <summary>
+    /// One frame of gunplay. Returns false during hit-stop, when the rest of the frame should be skipped.
+    /// </summary>
+    private bool StepCombat(in PlayerIntent intent, float dt)
     {
-        for (var i = _projectiles.Count - 1; i >= 0; i--)
+        if (_combat.Frozen)
         {
-            var p = _projectiles[i];
-            if (!p.Alive)
-            {
-                _projectiles.RemoveAt(i);
-                continue;
-            }
+            _combat.UpdatePresentation(dt, _player);
+            return false;
+        }
 
-            p.Step(dt);
+        _combat.SelectSlot(intent.WeaponSlot);
+        var (look, speed) = _combat.PrepareMove(intent, _player);
+        _player.Update(_map, intent, dt, look, speed);
+        _combat.Simulate(intent, _player, _npcs, dt);
+        HandleCombatEvents();
+        _combat.FinishFrame(dt, _player);
+        UpdatePickups(dt);
+        CollectPickups();
 
-            if (p.X < 0 || p.Y < 0 || p.X > _map.PixelWidth || p.Y > _map.PixelHeight ||
-                ProjectileHit.HitsTileSolid(_map, p))
-            {
-                _projectiles.RemoveAt(i);
-                continue;
-            }
+        if (_player.Health.IsDead)
+            RespawnPlayer();
+        return true;
+    }
 
-            if (p.OwnerPlayerId >= 0)
+    /// <summary>World consequences of gunfire: panic and dropped cash. (Effects are WorldCombat's.)</summary>
+    private void HandleCombatEvents()
+    {
+        foreach (var e in _combat.Events)
+        {
+            switch (e.Kind)
             {
-                if (HitNpcs(p))
+                case CombatEventKind.Shot when e.FromPlayer:
+                    _npcWorld.AlertNearbyOnMap(_map.Id, e.X, e.Y, _combat.Config.AlertRadius);
+                    break;
+                case CombatEventKind.NpcHit:
+                case CombatEventKind.NpcKilled:
                 {
-                    _projectiles.RemoveAt(i);
-                    continue;
+                    var npc = e.Npc!;
+                    var cx = npc.X + Npc.BodyWidth / 2f;
+                    var cy = npc.Y + Npc.BodyHeight / 2f;
+                    _npcWorld.AlertNearbyOnMap(_map.Id, cx, cy);
+                    if (e.Kind == CombatEventKind.NpcKilled)
+                        SprayCoins(cx, npc.Y + Npc.BodyHeight - 2f, e.DirX, e.DirY);
+                    break;
                 }
-            }
-            else if (ProjectileHit.HitsAabb(p, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight))
-            {
-                _player.Health.Damage(p.Damage);
-                _projectiles.RemoveAt(i);
             }
         }
     }
 
-    private bool HitNpcs(Projectile p)
+    private void SprayCoins(float x, float y, float dirX, float dirY)
     {
-        foreach (var npc in _npcs)
+        foreach (var amount in _combat.Config.DeathCoins)
         {
-            if (npc.IsDead)
-                continue;
-            if (!ProjectileHit.HitsAabb(p, npc.X, npc.Y, Npc.BodyWidth, Npc.BodyHeight))
-                continue;
-
-            var wasAlive = !npc.IsDead;
-            npc.Health.Damage(p.Damage);
-            _npcWorld.AlertNearbyOnMap(_map.Id, npc.X + Npc.BodyWidth / 2f, npc.Y + Npc.BodyHeight / 2f);
-            if (wasAlive && npc.IsDead)
+            var a = MathF.Atan2(dirY, dirX) + ((float)_dropRng.NextDouble() * 2f - 1f) * 1.4f;
+            var speed = 20f + (float)_dropRng.NextDouble() * 35f;
+            _pickups.Add(new WorldPickup(x - 2f, y - 2f, "coin")
             {
-                _pickups.Add(new WorldPickup(
-                    npc.X + Npc.BodyWidth / 2f - 3f,
-                    npc.Y + Npc.BodyHeight / 2f - 3f,
-                    "coin"));
+                Amount = amount,
+                Vx = MathF.Cos(a) * speed,
+                Vy = MathF.Sin(a) * speed,
+                Z = 8f,
+                Vz = 70f + (float)_dropRng.NextDouble() * 40f
+            });
+        }
+    }
+
+    /// <summary>Coins arc, bounce, settle, then drift toward a nearby player.</summary>
+    private void UpdatePickups(float dt)
+    {
+        const float gravity = 330f;
+        const float magnetRadius = 30f;
+        var pcx = _player.X + Player.BodyWidth / 2f;
+        var pcy = _player.Y + Player.BodyHeight / 2f;
+        foreach (var p in _pickups)
+        {
+            if (!p.Alive)
+                continue;
+            p.Age += dt;
+            if (!p.Landed)
+            {
+                p.Vz -= gravity * dt;
+                p.Z += p.Vz * dt;
+                if (p.Z <= 0f)
+                {
+                    p.Z = 0f;
+                    if (p.Vz < -45f)
+                    {
+                        p.Vz = -p.Vz * 0.42f;
+                        p.Vx *= 0.55f;
+                        p.Vy *= 0.55f;
+                    }
+                    else
+                    {
+                        p.Vz = 0f;
+                    }
+                }
+            }
+            else
+            {
+                var dx = pcx - (p.X + 2f);
+                var dy = pcy - (p.Y + 2f);
+                var d = MathF.Sqrt(dx * dx + dy * dy);
+                if (p.Age > 0.4f && d < magnetRadius && d > 0.1f)
+                {
+                    var pull = 500f * (1f - d / magnetRadius) + 120f;
+                    p.Vx += dx / d * pull * dt;
+                    p.Vy += dy / d * pull * dt;
+                }
+                else
+                {
+                    var friction = MathF.Exp(-9f * dt);
+                    p.Vx *= friction;
+                    p.Vy *= friction;
+                }
             }
 
-            return true;
+            var x = p.X;
+            var y = p.Y;
+            Collision.Move(_map, ref x, ref y, 4f, 4f, p.Vx * dt, p.Vy * dt);
+            p.X = x;
+            p.Y = y;
+        }
+    }
+
+    private void DrawPickup(SpriteBatch spriteBatch, Texture2D pixel, WorldPickup pickup)
+    {
+        var x = PixelSnap.ToScreen(pickup.X, _camera.X);
+        var y = PixelSnap.ToScreen(pickup.Y - pickup.Z - (pickup.Landed ? MathF.Max(0f, MathF.Sin(pickup.Age * 4f)) : 0f), _camera.Y);
+        if (!string.Equals(pickup.ItemId, "coin", StringComparison.OrdinalIgnoreCase))
+        {
+            spriteBatch.Draw(pixel, new Rectangle(x, y, 6, 6), Palette.Gold);
+            return;
         }
 
-        return false;
+        // Spinning coin: 4 → 2 → 1 → 2 px wide.
+        var phase = (int)(pickup.Age * 10f) % 4;
+        var w = phase switch { 0 => 4, 1 => 2, 2 => 1, _ => 2 };
+        var cx = x + (4 - w) / 2;
+        spriteBatch.Draw(pixel, new Rectangle(cx, y, w, 4), Palette.Gold);
+        if (w > 1)
+            spriteBatch.Draw(pixel, new Rectangle(cx + w - 1, y + 1, 1, 3), Palette.Named("golddark"));
+        if (w == 4)
+            spriteBatch.Draw(pixel, new Rectangle(cx + 1, y + 1, 1, 1), Palette.White);
     }
 
     private void CollectPickups()
@@ -1944,11 +1975,11 @@ public sealed class WorldScene : IScene
                 continue;
             }
 
-            if (!OverlapsPlayer(pickup))
+            if (!pickup.Landed || !OverlapsPlayer(pickup))
                 continue;
 
             if (string.Equals(pickup.ItemId, "coin", StringComparison.OrdinalIgnoreCase))
-                _wallet.Add(5);
+                _wallet.Add(pickup.Amount);
             else
                 _inventory.Give(pickup.ItemId);
             pickup.Alive = false;
@@ -1970,5 +2001,70 @@ public sealed class WorldScene : IScene
     {
         _player.SetPosition(_spawnX, _spawnY);
         _player.Health.ReviveFull();
+        _combat.Reset();
+    }
+
+    /// <summary>Tracers, muzzle flashes, sparks and the crosshair: drawn after the lightmap so they glow.</summary>
+    public void DrawGlow(SpriteBatch spriteBatch)
+    {
+        if (IsCasinoOpen)
+            return;
+        _combat.CrosshairVisible = ShowCrosshair;
+        _combat.DrawGlow(
+            spriteBatch,
+            PixelSnap.SnapCamera(_camera.X),
+            PixelSnap.SnapCamera(_camera.Y),
+            Game1.VirtualWidth,
+            Game1.VirtualHeight,
+            _player);
+    }
+
+    /// <summary>The in-world reticle replaces the OS cursor during normal play.</summary>
+    public bool ShowCrosshair =>
+        !IsCasinoOpen && !_decorateMode && !_shopMode && !_slotsMode && !_ticketMode && !_readMode &&
+        !CrosshairSuppressed;
+
+    /// <summary>Set by the host while dialogue, the bag or the console is up.</summary>
+    public bool CrosshairSuppressed { get; set; }
+
+    /// <summary>Muzzle flashes and glowing rounds for the lightmap.</summary>
+    public IReadOnlyList<LightDef> DynamicLights => _combat.CollectLights();
+
+    /// <summary>
+    /// Harness: put the player at a point, hold the trigger with <paramref name="weaponId"/> at the
+    /// nearest NPC (or ahead), and stop on a frame with a fresh muzzle flash.
+    /// </summary>
+    public bool DebugStageCombat(string weaponId, float seconds, float centerX, float centerY, IReadOnlyDictionary<string, Weapon> weapons)
+    {
+        if (!weapons.TryGetValue(weaponId, out var weapon))
+            return false;
+        _player.SetPosition(centerX - Player.BodyWidth / 2f, centerY - Player.BodyHeight / 2f);
+        _combat.Equip(weapon);
+
+        var target = _npcs
+            .Where(n => !n.IsDead)
+            .OrderBy(n => MathF.Abs(n.X - centerX) + MathF.Abs(n.Y - centerY))
+            .FirstOrDefault();
+        var aimX = target is null ? centerX + 90f : target.X + Npc.BodyWidth / 2f;
+        var aimY = target is null ? centerY - 10f : target.Y + Npc.BodyHeight - 10f;
+
+        const float dt = 1f / 60f;
+        var frames = (int)(seconds / dt);
+        for (var i = 0; i < frames + 240; i++)
+        {
+            _camera.CenterOn(centerX + _combat.CameraOffsetX, centerY + _combat.CameraOffsetY,
+                Game1.VirtualWidth, Game1.VirtualHeight, _map.PixelWidth, _map.PixelHeight);
+            var camX = PixelSnap.SnapCamera(_camera.X);
+            var camY = PixelSnap.SnapCamera(_camera.Y);
+            // Tap semi-autos (press 4 frames, release 4); hold automatics.
+            var trigger = weapon.Automatic || i % 8 < 4;
+            var intent = new PlayerIntent(_player.PlayerId, 0, 0, false, aimX, aimY, fire: trigger,
+                pointerX: aimX - camX, pointerY: aimY - camY, pointerActive: true);
+            var fresh = StepCombat(intent, dt) && _combat.Fx.Flashes.Any(f => f.Life > f.MaxLife * 0.6f);
+            if (i >= frames && fresh)
+                break;
+        }
+
+        return true;
     }
 }

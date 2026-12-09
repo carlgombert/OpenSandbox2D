@@ -1,0 +1,477 @@
+using FreeTown.Entities;
+using FreeTown.World;
+
+namespace FreeTown.Combat;
+
+/// <summary>
+/// Host-authoritative gunplay for one map: player guns, NPC shots, bullets, hits and knockback.
+/// Pure (no MonoGame). Everything the player should see or hear comes out as <see cref="Events"/>.
+/// </summary>
+public sealed class CombatSystem
+{
+    private const float MinPelletSpeed = 90f;
+    private const float KnockStopSpeed = 6f;
+
+    private readonly CombatConfig _config;
+    private readonly IReadOnlyDictionary<string, Weapon> _weapons;
+    private readonly Func<int, int, bool> _blocksBullets;
+    private readonly Dictionary<string, GunState> _guns = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<Projectile> _projectiles = new();
+    private readonly List<CombatEvent> _events = new();
+    private readonly List<float> _angles = new();
+    private readonly List<Knock> _knocks = new();
+    private readonly Random _rng;
+    private float _playerInvulnerable;
+
+    public IReadOnlyList<Projectile> Projectiles => _projectiles;
+    public IReadOnlyList<CombatEvent> Events => _events;
+    public CombatConfig Config => _config;
+    /// <summary>The equipped gun, or null when unarmed.</summary>
+    public GunState? Gun { get; private set; }
+    public float PlayerInvulnerable => _playerInvulnerable;
+    public float BulletHeight => _config.BulletHeight;
+
+    public CombatSystem(
+        CombatConfig config,
+        IReadOnlyDictionary<string, Weapon> weapons,
+        Func<int, int, bool> blocksBullets,
+        int seed = 7)
+    {
+        _config = config;
+        _weapons = weapons;
+        _blocksBullets = blocksBullets;
+        _rng = new Random(seed);
+        var first = config.Slots.FirstOrDefault(weapons.ContainsKey);
+        if (first is not null)
+            Gun = GunFor(weapons[first]);
+    }
+
+    /// <summary>Each weapon keeps its own magazine while holstered.</summary>
+    public GunState GunFor(Weapon weapon)
+    {
+        if (!_guns.TryGetValue(weapon.Id, out var g))
+        {
+            g = new GunState(weapon);
+            _guns[weapon.Id] = g;
+        }
+
+        return g;
+    }
+
+    /// <summary>Call after the presentation layer consumed <see cref="Events"/>.</summary>
+    public void ClearEvents() => _events.Clear();
+
+    /// <summary>Number-key weapon select (1-based, from combat.json slots). Returns true when the gun changed.</summary>
+    public bool SelectSlot(int slot)
+    {
+        if (slot < 1 || slot > _config.Slots.Count || !_weapons.TryGetValue(_config.Slots[slot - 1], out var w))
+            return false;
+        return Equip(w);
+    }
+
+    /// <summary>Equip a weapon (null = unarmed). Swapping abandons a reload. Returns true when it changed.</summary>
+    public bool Equip(Weapon? weapon)
+    {
+        var next = weapon is null ? null : GunFor(weapon);
+        if (ReferenceEquals(next, Gun))
+            return false;
+        Gun?.CancelReload();
+        Gun = next;
+        if (next is not null)
+            _events.Add(new CombatEvent { Kind = CombatEventKind.WeaponSwitched, WeaponId = next.Weapon.Id, FromPlayer = true });
+        return true;
+    }
+
+    /// <summary>
+    /// Trigger, reload and firing for the local player. <paramref name="aimX"/>/<paramref name="aimY"/>
+    /// are where the crosshair sits in drawn world space.
+    /// </summary>
+    public GunTick UpdatePlayerGun(
+        Player player,
+        TileMap map,
+        float aimX,
+        float aimY,
+        bool trigger,
+        bool reload,
+        float dt)
+    {
+        var gun = Gun;
+        if (gun is null)
+            return GunTick.None;
+        var spread = gun.SpreadDegrees;
+        var tick = gun.Update(dt, trigger, reload);
+        var footX = player.X + Player.BodyWidth / 2f;
+        var footY = player.Y + Player.BodyHeight;
+
+        if ((tick & GunTick.Fired) != 0 &&
+            TryAimDirection(footX, footY - _config.BulletHeight, aimX, aimY, out var dirX, out var dirY))
+        {
+            Fire(footX, footY, dirX, dirY, gun.Weapon, spread, player.PlayerId, null, map);
+            if (gun.Weapon.SelfPush > 0f)
+                player.Push(map, -dirX * gun.Weapon.SelfPush, -dirY * gun.Weapon.SelfPush);
+        }
+
+        if ((tick & GunTick.DryFire) != 0)
+            _events.Add(PlayerGunEvent(CombatEventKind.DryFire, footX, footY, gun.Weapon.Id));
+        if ((tick & GunTick.ReloadStarted) != 0)
+            _events.Add(PlayerGunEvent(CombatEventKind.ReloadStarted, footX, footY, gun.Weapon.Id));
+        if ((tick & GunTick.ReloadFinished) != 0)
+            _events.Add(PlayerGunEvent(CombatEventKind.ReloadFinished, footX, footY, gun.Weapon.Id));
+        return tick;
+    }
+
+    /// <summary>An NPC fires its sidearm at a ground point.</summary>
+    public void FireNpc(Npc npc, float targetX, float targetY, TileMap map)
+    {
+        if (npc.IsDead || !_weapons.TryGetValue(_config.NpcWeapon, out var weapon))
+            return;
+        var footX = npc.X + Npc.BodyWidth / 2f;
+        var footY = npc.Y + Npc.BodyHeight;
+        var dx = targetX - footX;
+        var dy = targetY - footY;
+        var len = MathF.Sqrt(dx * dx + dy * dy);
+        if (len < 0.001f)
+            return;
+        Fire(footX, footY, dx / len, dy / len, weapon, weapon.SpreadMin, -1, npc, map);
+    }
+
+    public void Step(float dt, TileMap map, IReadOnlyList<Npc> npcs, Player player)
+    {
+        _playerInvulnerable = MathF.Max(0f, _playerInvulnerable - dt);
+        StepKnocks(dt, map, player);
+
+        for (var i = _projectiles.Count - 1; i >= 0; i--)
+        {
+            var p = _projectiles[i];
+            if (p.Alive)
+            {
+                p.Step(dt);
+                Resolve(p, map, npcs, player);
+            }
+
+            if (!p.Alive)
+                _projectiles.RemoveAt(i);
+        }
+    }
+
+    /// <summary>Respawn: clear the air, refill every magazine.</summary>
+    public void Reset()
+    {
+        _projectiles.Clear();
+        _knocks.Clear();
+        _playerInvulnerable = 0f;
+        foreach (var g in _guns.Values)
+            g.Refill();
+        _events.Clear();
+    }
+
+    public static bool TryAimDirection(float fromX, float fromY, float toX, float toY, out float dirX, out float dirY)
+    {
+        var dx = toX - fromX;
+        var dy = toY - fromY;
+        var len = MathF.Sqrt(dx * dx + dy * dy);
+        if (len < 0.5f)
+        {
+            dirX = dirY = 0f;
+            return false;
+        }
+
+        dirX = dx / len;
+        dirY = dy / len;
+        return true;
+    }
+
+    private void Fire(
+        float footX,
+        float footY,
+        float dirX,
+        float dirY,
+        Weapon weapon,
+        float spreadDegrees,
+        int ownerPlayerId,
+        Npc? shooter,
+        TileMap map)
+    {
+        var reach = weapon.HoldDistance + weapon.MuzzleLength;
+        var muzzleX = footX + dirX * reach;
+        var muzzleY = footY + dirY * reach;
+        var fromPlayer = ownerPlayerId >= 0;
+
+        _events.Add(new CombatEvent
+        {
+            Kind = CombatEventKind.Shot,
+            X = muzzleX,
+            Y = muzzleY,
+            Height = _config.BulletHeight,
+            DirX = dirX,
+            DirY = dirY,
+            WeaponId = weapon.Id,
+            FromPlayer = fromPlayer,
+            Npc = shooter
+        });
+
+        // Gun barrel poking through a wall: the shot hits the wall right there.
+        if (FirstWall(map, footX, footY, muzzleX, muzzleY, out var wt, out var wnx, out var wny, out var tileId))
+        {
+            AddWallImpact(footX + (muzzleX - footX) * wt, footY + (muzzleY - footY) * wt, dirX, dirY, wnx, wny, tileId, weapon.Id, fromPlayer);
+            return;
+        }
+
+        _angles.Clear();
+        ShotSpread.Angles(MathF.Atan2(dirY, dirX), spreadDegrees, weapon.PelletCount, weapon.PelletSpread, _rng, _angles);
+        foreach (var angle in _angles)
+        {
+            var speed = weapon.ProjectileSpeed * (1f + ((float)_rng.NextDouble() * 2f - 1f) * weapon.SpeedJitter);
+            _projectiles.Add(new Projectile(
+                muzzleX,
+                muzzleY,
+                MathF.Cos(angle) * speed,
+                MathF.Sin(angle) * speed,
+                weapon.Damage,
+                ownerPlayerId)
+            {
+                OwnerNpcId = shooter?.Id,
+                WeaponId = weapon.Id,
+                Height = _config.BulletHeight,
+                Range = weapon.Range,
+                Drag = weapon.Drag,
+                Knockback = weapon.Knockback,
+                Pellet = weapon.PelletCount > 1
+            });
+        }
+    }
+
+    private void Resolve(Projectile p, TileMap map, IReadOnlyList<Npc> npcs, Player player)
+    {
+        if (p.X < -32 || p.Y < -32 || p.X > map.PixelWidth + 32 || p.Y > map.PixelHeight + 32)
+        {
+            p.Alive = false;
+            return;
+        }
+
+        var bestT = float.MaxValue;
+        var hitKind = 0; // 1 wall, 2 npc, 3 player
+        Npc? hitNpc = null;
+        int nx = 0, ny = 0, tileId = -1;
+
+        if (FirstWall(map, p.PrevX, p.PrevY, p.X, p.Y, out var wt, out var wnx, out var wny, out var wTile))
+        {
+            bestT = wt;
+            hitKind = 1;
+            nx = wnx;
+            ny = wny;
+            tileId = wTile;
+        }
+
+        if (p.FromPlayer)
+        {
+            foreach (var npc in npcs)
+            {
+                if (npc.IsDead)
+                    continue;
+                var box = Hurtbox.ForNpc(npc, p.Height);
+                if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
+                    t < bestT)
+                {
+                    bestT = t;
+                    hitKind = 2;
+                    hitNpc = npc;
+                }
+            }
+        }
+        else if (_playerInvulnerable <= 0f && !player.Health.IsDead)
+        {
+            var box = Hurtbox.ForPlayer(player, p.Height);
+            if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
+                t < bestT)
+            {
+                bestT = t;
+                hitKind = 3;
+            }
+        }
+
+        var speed = p.Speed;
+        var dirX = speed > 0.001f ? p.Vx / speed : 0f;
+        var dirY = speed > 0.001f ? p.Vy / speed : 0f;
+
+        if (hitKind != 0)
+        {
+            var hx = p.PrevX + (p.X - p.PrevX) * bestT;
+            var hy = p.PrevY + (p.Y - p.PrevY) * bestT;
+            p.X = hx;
+            p.Y = hy;
+            p.Alive = false;
+            switch (hitKind)
+            {
+                case 1:
+                    AddWallImpact(hx, hy, dirX, dirY, nx, ny, tileId, p.WeaponId, p.FromPlayer);
+                    break;
+                case 2:
+                    HitNpc(hitNpc!, p, hx, hy, dirX, dirY);
+                    break;
+                case 3:
+                    HitPlayer(player, p, hx, hy, dirX, dirY);
+                    break;
+            }
+
+            return;
+        }
+
+        if (p.Traveled >= p.Range || (p.Drag > 0f && speed < MinPelletSpeed))
+        {
+            p.Alive = false;
+            _events.Add(new CombatEvent
+            {
+                Kind = CombatEventKind.Fizzle,
+                X = p.X,
+                Y = p.Y,
+                Height = p.Height,
+                DirX = dirX,
+                DirY = dirY,
+                WeaponId = p.WeaponId,
+                FromPlayer = p.FromPlayer
+            });
+        }
+    }
+
+    private void HitNpc(Npc npc, Projectile p, float x, float y, float dirX, float dirY)
+    {
+        npc.Health.Damage(p.Damage);
+        var killed = npc.IsDead;
+        var push = p.Knockback * (killed ? _config.DeathKnockbackScale : 1f);
+        AddKnock(npc, dirX * push, dirY * push);
+        _events.Add(new CombatEvent
+        {
+            Kind = killed ? CombatEventKind.NpcKilled : CombatEventKind.NpcHit,
+            X = x,
+            Y = y,
+            Height = p.Height,
+            DirX = dirX,
+            DirY = dirY,
+            WeaponId = p.WeaponId,
+            Npc = npc,
+            FromPlayer = true,
+            Damage = p.Damage
+        });
+    }
+
+    private void HitPlayer(Player player, Projectile p, float x, float y, float dirX, float dirY)
+    {
+        player.Health.Damage(p.Damage);
+        _playerInvulnerable = _config.PlayerInvulnerable;
+        AddKnock(null, dirX * _config.PlayerHitKnockback, dirY * _config.PlayerHitKnockback);
+        _events.Add(new CombatEvent
+        {
+            Kind = player.Health.IsDead ? CombatEventKind.PlayerKilled : CombatEventKind.PlayerHit,
+            X = x,
+            Y = y,
+            Height = p.Height,
+            DirX = dirX,
+            DirY = dirY,
+            WeaponId = p.WeaponId,
+            FromPlayer = false,
+            Damage = p.Damage
+        });
+    }
+
+    private void AddWallImpact(float x, float y, float dirX, float dirY, int nx, int ny, int tileId, string weaponId, bool fromPlayer) =>
+        _events.Add(new CombatEvent
+        {
+            Kind = CombatEventKind.WallImpact,
+            X = x + nx * 0.5f,
+            Y = y + ny * 0.5f,
+            Height = _config.BulletHeight,
+            DirX = dirX,
+            DirY = dirY,
+            NormalX = nx,
+            NormalY = ny,
+            TileId = tileId,
+            WeaponId = weaponId,
+            FromPlayer = fromPlayer
+        });
+
+    private CombatEvent PlayerGunEvent(CombatEventKind kind, float x, float y, string weaponId) => new()
+    {
+        Kind = kind,
+        X = x,
+        Y = y,
+        Height = _config.BulletHeight,
+        WeaponId = weaponId,
+        FromPlayer = true
+    };
+
+    private bool FirstWall(TileMap map, float x0, float y0, float x1, float y1, out float t, out int nx, out int ny, out int tileId)
+    {
+        var hit = false;
+        t = float.MaxValue;
+        nx = ny = 0;
+        tileId = -1;
+        if (BulletSweep.SegmentTiles(map, _blocksBullets, x0, y0, x1, y1, out var tt, out var tnx, out var tny, out var tx, out var ty))
+        {
+            hit = true;
+            t = tt;
+            nx = tnx;
+            ny = tny;
+            tileId = map.TileAt(tx, ty);
+        }
+
+        foreach (var box in map.SolidBoxes)
+        {
+            if (BulletSweep.SegmentAabb(x0, y0, x1, y1, box.X, box.Y, box.W, box.H, out var bt, out var bnx, out var bny) &&
+                bt < t)
+            {
+                hit = true;
+                t = bt;
+                nx = bnx;
+                ny = bny;
+                tileId = -1;
+            }
+        }
+
+        return hit;
+    }
+
+    private void AddKnock(Npc? npc, float vx, float vy)
+    {
+        for (var i = 0; i < _knocks.Count; i++)
+        {
+            if (!ReferenceEquals(_knocks[i].Npc, npc))
+                continue;
+            _knocks[i] = _knocks[i] with { Vx = _knocks[i].Vx + vx, Vy = _knocks[i].Vy + vy };
+            return;
+        }
+
+        _knocks.Add(new Knock(npc, vx, vy));
+    }
+
+    private void StepKnocks(float dt, TileMap map, Player player)
+    {
+        var decay = MathF.Exp(-_config.KnockbackDecay * dt);
+        for (var i = _knocks.Count - 1; i >= 0; i--)
+        {
+            var k = _knocks[i];
+            var dx = k.Vx * dt;
+            var dy = k.Vy * dt;
+            if (k.Npc is { } npc)
+            {
+                var x = npc.X;
+                var y = npc.Y;
+                Collision.Move(map, ref x, ref y, Npc.BodyWidth, Npc.BodyHeight, dx, dy);
+                npc.X = x;
+                npc.Y = y;
+            }
+            else
+            {
+                player.Push(map, dx, dy);
+            }
+
+            k = k with { Vx = k.Vx * decay, Vy = k.Vy * decay };
+            if (k.Vx * k.Vx + k.Vy * k.Vy < KnockStopSpeed * KnockStopSpeed)
+                _knocks.RemoveAt(i);
+            else
+                _knocks[i] = k;
+        }
+    }
+
+    private readonly record struct Knock(Npc? Npc, float Vx, float Vy);
+}

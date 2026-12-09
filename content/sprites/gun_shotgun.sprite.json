@@ -1,0 +1,27 @@
+{
+  "id": "gun_shotgun",
+  "width": 22,
+  "height": 7,
+  "chars": {
+    ".": "",
+    "W": "woodlight",
+    "b": "bark",
+    "c": "graphite",
+    "d": "void",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "s": "steel",
+    "w": "woodmid"
+  },
+  "pixels": [
+    "........kkkkkkkkkkkkk.",
+    "kkkk...kkhllllllllllk.",
+    "kWwwkkkgclssssssssssdk",
+    "kwwwwwwggkkkkkkkkkkkk.",
+    "kbwwwwkggckWwwwwwwk...",
+    ".kkbbbkkgk.kbbbbbbk...",
+    "......kkkk..kkkkkkk..."
+  ]
+}

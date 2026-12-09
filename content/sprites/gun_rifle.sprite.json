@@ -1,0 +1,30 @@
+{
+  "id": "gun_rifle",
+  "width": 24,
+  "height": 9,
+  "chars": {
+    ".": "",
+    "W": "woodlight",
+    "b": "bark",
+    "c": "graphite",
+    "d": "void",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "m": "steeldark",
+    "s": "steel",
+    "w": "woodmid"
+  },
+  "pixels": [
+    "............kk.......k..",
+    "kkk....kkkkkkkkkkkkkkkk.",
+    "kWwk..kghllllllkcssssssk",
+    "kwwwkkkgsssssssscmmmmmdk",
+    "kwwwwwwggmgkkkkkkkkkkkk.",
+    "kbwwwbkgkkgk..kgk.......",
+    ".kkkkk.kg.kmk.kgk.......",
+    "........k..kmk.k........",
+    "............kk.........."
+  ]
+}

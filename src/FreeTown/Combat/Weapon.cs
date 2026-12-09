@@ -1,27 +1,75 @@
 namespace FreeTown.Combat;
 
+/// <summary>
+/// Gun definition loaded from <c>content/data/weapons.json</c>. Pure data: feel, ballistics and art hooks.
+/// Angles are degrees in JSON; distances are world pixels; speeds are px/s.
+/// </summary>
 public sealed class Weapon
 {
-    public string Id { get; }
-    public int Damage { get; }
-    public float FireInterval { get; }
-    public float ProjectileSpeed { get; }
-    public float Spread { get; }
-    public int PelletCount { get; }
+    public string Id { get; init; } = "";
+    public string Name { get; init; } = "";
 
-    public Weapon(
-        string id,
-        int damage,
-        float fireInterval,
-        float projectileSpeed,
-        float spread = 0f,
-        int pelletCount = 1)
-    {
-        Id = id;
-        Damage = damage;
-        FireInterval = fireInterval;
-        ProjectileSpeed = projectileSpeed;
-        Spread = spread;
-        PelletCount = Math.Max(1, pelletCount);
-    }
+    // Trigger and magazine
+    public int Damage { get; init; } = 1;
+    public float FireInterval { get; init; } = 0.25f;
+    public bool Automatic { get; init; }
+    public int MagazineSize { get; init; } = 12;
+    public float ReloadTime { get; init; } = 1f;
+
+    // Ballistics
+    public float ProjectileSpeed { get; init; } = 600f;
+    /// <summary>Per-pellet speed variation as a fraction (0.1 = ±10%).</summary>
+    public float SpeedJitter { get; init; }
+    /// <summary>Exponential speed decay per second (shotgun pellets slow down).</summary>
+    public float Drag { get; init; }
+    public float Range { get; init; } = 260f;
+    public int PelletCount { get; init; } = 1;
+    /// <summary>Total cone the pellets fan across, degrees.</summary>
+    public float PelletSpread { get; init; }
+
+    // Accuracy bloom
+    public float SpreadMin { get; init; }
+    public float SpreadPerShot { get; init; }
+    public float SpreadMax { get; init; }
+    /// <summary>Bloom recovery, degrees per second.</summary>
+    public float SpreadRecovery { get; init; } = 30f;
+
+    // Impact and feel
+    public float Knockback { get; init; } = 60f;
+    /// <summary>Shooter pushback, px.</summary>
+    public float SelfPush { get; init; }
+    /// <summary>Screen-shake trauma added per shot (0..1).</summary>
+    public float Trauma { get; init; } = 0.15f;
+    /// <summary>Camera kick opposite the aim, px.</summary>
+    public float Kick { get; init; } = 2f;
+    /// <summary>Gun sprite slide-back, px.</summary>
+    public float Recoil { get; init; } = 2f;
+    /// <summary>Muzzle climb, degrees (visual only).</summary>
+    public float Climb { get; init; } = 6f;
+    public float HitStop { get; init; } = 0.02f;
+    public float KillHitStop { get; init; } = 0.06f;
+    /// <summary>Movement speed multiplier while the trigger is held.</summary>
+    public float MoveSlow { get; init; } = 1f;
+
+    // Art hooks
+    public string Sprite { get; init; } = "";
+    public int GripX { get; init; }
+    public int GripY { get; init; }
+    public int MuzzleX { get; init; }
+    public int MuzzleY { get; init; }
+    /// <summary>Distance from the shoulder to the grip, px.</summary>
+    public float HoldDistance { get; init; } = 4f;
+    /// <summary>"brass", "shell" or "none".</summary>
+    public string Casing { get; init; } = "brass";
+    /// <summary>Seconds after the shot before the casing ejects (pump action).</summary>
+    public float CasingDelay { get; init; }
+    public float FlashSize { get; init; } = 1f;
+    /// <summary>"player" (warm) or "enemy" (red) tracer palette.</summary>
+    public string Tracer { get; init; } = "player";
+    public string Sound { get; init; } = "";
+
+    /// <summary>Muzzle distance from the grip along the barrel, px.</summary>
+    public float MuzzleLength => MathF.Max(1f, MuzzleX - GripX);
+
+    public static float DegToRad(float degrees) => degrees * (MathF.PI / 180f);
 }

@@ -71,7 +71,7 @@ public class NpcAiTests
             ["work"] = work
         };
         TileMap? Lookup(string id) => maps.TryGetValue(id, out var m) ? m : null;
-        var shots = new List<Projectile>();
+        var shots = new List<ShotRequest>();
         NpcBrain.Tick(npc, 13f, 0.1f, Lookup, null, null, null, new Random(1), shots);
         Assert.Equal("work", npc.MapId);
         Assert.Equal(NpcActivity.Work, npc.Activity);
@@ -90,7 +90,7 @@ public class NpcAiTests
         var schedule = new List<ScheduleBlock> { new(0, 24, "spot", NpcActivity.Idle) };
         var npc = new Npc("b", "Б", "B", "m", 2, 5, 16, "", "fog",
             places: places, schedule: schedule);
-        var shots = new List<Projectile>();
+        var shots = new List<ShotRequest>();
         TileMap? Lookup(string id) => map;
         NpcBrain.Tick(npc, 10f, 0.05f, Lookup, null, null, null, new Random(1), shots);
         Assert.True(npc.Path.Count > 0 || (npc.TileX(16) == 7 && npc.TileY(16) == 5));
@@ -112,7 +112,7 @@ public class NpcAiTests
         var npc = new Npc("c", "В", "C", "m", 6, 6, 16, "", "fog", PanicKind.Flee,
             places: places, schedule: schedule);
         npc.Alerted = true;
-        var shots = new List<Projectile>();
+        var shots = new List<ShotRequest>();
         TileMap? Lookup(string id) => map;
         NpcBrain.Tick(npc, 10f, 0.1f, Lookup, 6f * 16, 6f * 16, "m", new Random(1), shots);
         Assert.Equal(NpcMode.Panic, npc.Mode);
@@ -147,7 +147,7 @@ public class NpcAiTests
         var npc = new Npc("f", "F", "F", "m", 1, 3, 16, "", "fog", PanicKind.Fight);
         npc.Alerted = true;
         npc.Mode = NpcMode.Panic;
-        var shots = new List<Projectile>();
+        var shots = new List<ShotRequest>();
         TileMap? Lookup(string id) => active;
         // Target on other side of wall
         NpcBrain.Tick(npc, 10f, 1f, Lookup, 5 * 16f + 8f, 3 * 16f + 8f, "m", new Random(1), shots);

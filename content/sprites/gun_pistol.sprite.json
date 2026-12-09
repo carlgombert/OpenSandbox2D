@@ -1,0 +1,27 @@
+{
+  "id": "gun_pistol",
+  "width": 12,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "W": "woodlight",
+    "d": "void",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "m": "steeldark",
+    "s": "steel",
+    "w": "woodmid"
+  },
+  "pixels": [
+    "..kkkkkkkkk.",
+    ".khllllllllk",
+    ".kssssssssdk",
+    ".kmmgggkkkk.",
+    ".kgwwk.k....",
+    ".kgwWkkk....",
+    "..kgwk......",
+    "...kk......."
+  ]
+}

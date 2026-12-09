@@ -1,0 +1,20 @@
+{
+  "slots": ["pistol", "shotgun", "rifle"],
+  "npcWeapon": "npc_pistol",
+  "bulletHeight": 9,
+  "alertRadius": 180,
+  "passThroughTiles": ["water"],
+  "playerInvulnerable": 0.6,
+  "playerHitKnockback": 110,
+  "playerHitTrauma": 0.55,
+  "playerHitStop": 0.08,
+  "deathKnockbackScale": 1.8,
+  "knockbackDecay": 14,
+  "killTrauma": 0.3,
+  "holsterDelay": 4,
+  "lookAhead": 0.22,
+  "lookAheadMax": 40,
+  "shakeMaxOffset": 5,
+  "shakeDecay": 1.7,
+  "deathCoins": [2, 2, 1]
+}

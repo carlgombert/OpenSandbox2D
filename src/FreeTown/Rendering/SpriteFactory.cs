@@ -146,6 +146,28 @@ public sealed class SpriteFactory
         return false;
     }
 
+    /// <summary>
+    /// Character sheet with every opaque pixel set to palette white (hit flash). Same layout as the sheet,
+    /// so the walk frame's source rect works on it; tint to recolor.
+    /// </summary>
+    public bool TryGetCharacterSilhouette(string name, out Texture2D texture)
+    {
+        var key = name + "#silhouette";
+        if (_cache.TryGetValue(key, out texture!))
+            return true;
+        if (!_characters.TryGetValue(name, out var def))
+            return false;
+
+        var white = Palette.White;
+        var pixels = new Color[def.Pixels.Length];
+        for (var i = 0; i < pixels.Length; i++)
+            pixels[i] = def.Pixels[i].A > 0 ? white : Color.Transparent;
+        texture = new Texture2D(_device, def.SheetWidth, def.SheetHeight);
+        texture.SetData(pixels);
+        _cache[key] = texture;
+        return true;
+    }
+
     private Texture2D Bake(SpriteDef def)
     {
         var tex = new Texture2D(_device, def.Width, def.Height);

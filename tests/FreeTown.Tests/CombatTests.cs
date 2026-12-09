@@ -49,11 +49,12 @@ public class CombatTests
     }
 
     [Fact]
-    public void ProjectileHit_Aabb_DetectsOverlap()
+    public void BulletSweep_Aabb_DetectsOverlapAndMiss()
     {
-        var p = new Projectile(14, 14, 0, 0, 1, 0);
-        Assert.True(ProjectileHit.HitsAabb(p, 10, 10, 12, 16));
-        Assert.False(ProjectileHit.HitsAabb(p, 40, 40, 12, 16));
+        Assert.True(BulletSweep.SegmentAabb(0, 14, 30, 14, 10, 10, 12, 16, out var t, out var nx, out _));
+        Assert.Equal(10f / 30f, t, 0.01f);
+        Assert.Equal(-1, nx);
+        Assert.False(BulletSweep.SegmentAabb(0, 0, 30, 0, 40, 40, 12, 16, out _, out _, out _));
     }
 
     [Fact]

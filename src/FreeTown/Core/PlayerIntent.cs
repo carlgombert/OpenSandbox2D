@@ -38,6 +38,8 @@ public readonly struct PlayerIntent
     public bool Double { get; }
     /// <summary>Escape pressed: close the open table or menu.</summary>
     public bool Cancel { get; }
+    /// <summary>R pressed: reload the equipped gun.</summary>
+    public bool Reload { get; }
 
     public PlayerIntent(
         int playerId,
@@ -64,7 +66,8 @@ public readonly struct PlayerIntent
         bool click = false,
         bool undo = false,
         bool doubleDown = false,
-        bool cancel = false)
+        bool cancel = false,
+        bool reload = false)
     {
         PlayerId = playerId;
         MoveX = moveX;
@@ -91,6 +94,7 @@ public readonly struct PlayerIntent
         Undo = undo;
         Double = doubleDown;
         Cancel = cancel;
+        Reload = reload;
     }
 
     public static PlayerIntent None(int playerId) => new(playerId, 0, 0, false);

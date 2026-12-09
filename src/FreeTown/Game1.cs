@@ -1,4 +1,5 @@
-﻿using FreeTown.Casino;
+﻿using FreeTown.Audio;
+using FreeTown.Casino;
 using FreeTown.Combat;
 using FreeTown.Core;
 using FreeTown.Debug;
@@ -73,6 +74,8 @@ public class Game1 : Game
     private NpcWorld _npcWorld = null!;
     private readonly Dictionary<string, TileMap> _mapCache = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyDictionary<string, Weapon> _weapons = new Dictionary<string, Weapon>();
+    private CombatConfig _combatConfig = new();
+    private SfxBank? _sfx;
     private FurnitureCatalog _furniture = null!;
     private ShopCatalog _shops = null!;
     private CasinoConfig _casino = null!;
@@ -202,6 +205,12 @@ public class Game1 : Game
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "npcs.json"));
         _npcWorld = new NpcWorld(_npcs, LookupMap);
         _weapons = WeaponCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "weapons.json"));
+        _combatConfig = CombatConfig.LoadFromFile(Path.Combine(_dataDir, "combat.json"));
+        if (_harness.RunMode == HarnessArgs.Mode.Interactive)
+        {
+            _sfx = SfxBank.TryCreate(SfxRecipe.LoadFromFile(Path.Combine(_dataDir, "sfx.json")), _log.Error);
+            _log.Info(_sfx is null ? "Audio: off" : $"Audio: {_sfx.Count} synthesized sounds");
+        }
         _furniture = FurnitureCatalog.LoadFromFile(Path.Combine(_dataDir, "furniture.json"));
         _shops = ShopCatalog.LoadFromFile(Path.Combine(_dataDir, "shops.json"));
         _casino = CasinoConfig.LoadFromFile(Path.Combine(_dataDir, "casino.json"));
@@ -256,6 +265,14 @@ public class Game1 : Game
 
                 world.ShowHud = false;
                 world.CenterCamera(_harness.CenterX, _harness.CenterY);
+                if (_harness.Combat is { } combatArg)
+                {
+                    var parts = combatArg.Split(':');
+                    var seconds = parts.Length > 1 && float.TryParse(parts[1], out var s) ? s : 0.6f;
+                    if (!world.DebugStageCombat(parts[0], seconds, _harness.CenterX, _harness.CenterY, _weapons))
+                        _log.Error($"Harness: unknown weapon '{parts[0]}'");
+                }
+
                 if (_harness.Casino is { } casinoArg)
                 {
                     var parts = casinoArg.Split(':');
@@ -355,7 +372,8 @@ public class Game1 : Game
             _mapCache[threatWorld.Map.Id] = threatWorld.Map;
         }
 
-        _npcWorld.TickAll(_clock.Hour, dt, threatX, threatY, threatMapId);
+        var npcDt = _scenes.Current is WorldScene { Combat.Frozen: true } ? 0f : dt;
+        _npcWorld.TickAll(_clock.Hour, npcDt, threatX, threatY, threatMapId);
         if (_scenes.Current is WorldScene shotWorld)
             shotWorld.AbsorbNpcShots();
         else
@@ -363,6 +381,9 @@ public class Game1 : Game
 
         if (_dialogue.IsActive && !_console.IsOpen)
         {
+            IsMouseVisible = true;
+            if (_scenes.Current is WorldScene talkWorld)
+                talkWorld.CrosshairSuppressed = true;
             UpdateDialogueInput();
         }
         else
@@ -378,6 +399,16 @@ public class Game1 : Game
             {
                 _gameHud.ScrollBag(intent.InventoryScroll, _inventory.Entries.Count);
                 intent = SoftLockForBag(intent);
+            }
+
+            if (_scenes.Current is WorldScene aimWorld)
+            {
+                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen;
+                IsMouseVisible = !aimWorld.ShowCrosshair;
+            }
+            else
+            {
+                IsMouseVisible = true;
             }
 
             var frame = new FrameInput(intent);
@@ -449,6 +480,16 @@ public class Game1 : Game
         if (_renderFx.Lights && _scenes.Current is WorldScene litWorld)
             ApplyLighting(litWorld);
 
+        // 2a) Combat glow: tracers, flashes, sparks and crosshair stay bright at night.
+        if (_scenes.Current is WorldScene glowWorld)
+        {
+            _spriteBatch.Begin(
+                samplerState: SamplerState.PointClamp,
+                blendState: BlendState.AlphaBlend);
+            glowWorld.DrawGlow(_spriteBatch);
+            _spriteBatch.End();
+        }
+
         // 2b) Open casino table covers the world, unlit.
         if (_scenes.Current is WorldScene { IsCasinoOpen: true } casinoWorld)
         {
@@ -493,7 +534,7 @@ public class Game1 : Game
         _spriteBatch.Begin(
             samplerState: SamplerState.PointClamp,
             blendState: BlendState.Additive);
-        foreach (var light in world.BakedLights)
+        foreach (var light in world.BakedLights.Concat(world.DynamicLights))
         {
             if (light.NightOnly && !night)
                 continue;
@@ -717,6 +758,7 @@ public class Game1 : Game
         _events.Unsubscribe<StartDialogueRequest>(OnStartDialogue);
         Window.TextInput -= OnTextInput;
         _gameFont.Dispose();
+        _sfx?.Dispose();
         _tiles.Dispose();
         _overlays.Dispose();
         _props.Dispose();
@@ -794,6 +836,7 @@ public class Game1 : Game
             _npcWorld,
             () => _clock.Hour,
             _weapons,
+            _combatConfig,
             _inventory,
             _wallet,
             _renderFx,
@@ -804,7 +847,8 @@ public class Game1 : Game
             _savesDir,
             spawnX,
             spawnY,
-            _ground);
+            _ground,
+            _sfx);
     }
 
     private TileMap? LookupMap(string mapId)

@@ -9,8 +9,6 @@ public static class NpcPanic
     public const float AlertRadius = 96f;
     public const float FleeSpeed = 55f;
     public const float FightInterval = 0.9f;
-    public const float FightProjectileSpeed = 160f;
-    public const int FightDamage = 1;
 
     public static void AlertNearby(IEnumerable<Npc> npcs, float worldX, float worldY, float radius = AlertRadius)
     {
@@ -95,42 +93,6 @@ public static class NpcPanic
         WalkAnim.Step(false, dt, ref anim, ref frame);
         npc.AnimTime = anim;
         npc.AnimFrame = frame;
-    }
-
-    public static bool TryFightShot(
-        Npc npc,
-        float targetX,
-        float targetY,
-        float dt,
-        out Projectile? shot)
-    {
-        shot = null;
-        if (!npc.Alerted || npc.Panic != PanicKind.Fight || npc.IsDead)
-            return false;
-
-        npc.FightCooldown = Math.Max(0f, npc.FightCooldown - dt);
-        if (npc.FightCooldown > 0f)
-            return false;
-
-        var ox = npc.X + Npc.BodyWidth / 2f;
-        var oy = npc.Y + Npc.BodyHeight / 2f;
-        var dx = targetX - ox;
-        var dy = targetY - oy;
-        var len = MathF.Sqrt(dx * dx + dy * dy);
-        if (len < 0.001f)
-            return false;
-
-        dx /= len;
-        dy /= len;
-        shot = new Projectile(
-            ox,
-            oy,
-            dx * FightProjectileSpeed,
-            dy * FightProjectileSpeed,
-            FightDamage,
-            ownerPlayerId: -1);
-        npc.FightCooldown = FightInterval;
-        return true;
     }
 
     public static bool MovedAwayFromThreat(float beforeX, float beforeY, float afterX, float afterY, float threatX, float threatY)
