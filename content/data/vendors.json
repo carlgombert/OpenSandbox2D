@@ -1,0 +1,23 @@
+[
+  {
+    "id": "bread_kiosk",
+    "prop": "kiosk_bread",
+    "name": { "en": "Bread Kiosk" },
+    "note": { "en": "Dusya's stall. Click with food in hand to eat." },
+    "owner": "baker_dusya",
+    "hours": { "open": 6, "close": 19 },
+    "stock": [
+      { "item": "bread", "price": 4 }
+    ]
+  },
+  {
+    "id": "kvass_barrel",
+    "prop": "kvass_barrel",
+    "name": { "en": "Kvass" },
+    "note": { "en": "Leave the coins in the tin. Click with a mug in hand to drink." },
+    "hours": { "open": 9, "close": 21 },
+    "stock": [
+      { "item": "kvass", "price": 2 }
+    ]
+  }
+]

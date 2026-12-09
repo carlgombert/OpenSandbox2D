@@ -28,6 +28,13 @@
     "description": { "en": "A brick of dark rye from the bakery. Eat to restore 2 health." }
   },
   {
+    "id": "kvass",
+    "name": { "en": "Kvass" },
+    "category": "consumable",
+    "heal": 1,
+    "description": { "en": "A mug of cold bread kvass from the yellow barrel. Drink to restore 1 health." }
+  },
+  {
     "id": "coin",
     "name": { "ru": "Монета", "en": "Coin" },
     "category": "misc",

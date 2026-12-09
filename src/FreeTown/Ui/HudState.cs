@@ -11,7 +11,8 @@ public enum HudMode
     Roulette,
     Slots,
     Ticket,
-    Read
+    Read,
+    Vendor
 }
 
 public enum HudPrompt
@@ -22,7 +23,9 @@ public enum HudPrompt
     Train,
     Read,
     /// <summary>Next to a casino table.</summary>
-    Play
+    Play,
+    Sleep,
+    Buy
 }
 
 /// <summary>A key and what it does, shown as a keycap hint.</summary>
@@ -74,4 +77,8 @@ public sealed record HudState
     public IReadOnlyList<HudShopLine> TicketLines { get; init; } = Array.Empty<HudShopLine>();
 
     public string? ReadTextEn { get; init; }
+
+    public string? VendorTitleEn { get; init; }
+    public string? VendorNoteEn { get; init; }
+    public IReadOnlyList<HudShopLine> VendorLines { get; init; } = Array.Empty<HudShopLine>();
 }

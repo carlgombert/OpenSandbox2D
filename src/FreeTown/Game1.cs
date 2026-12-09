@@ -82,6 +82,7 @@ public class Game1 : Game
     private SfxBank? _sfx;
     private FurnitureCatalog _furniture = null!;
     private ShopCatalog _shops = null!;
+    private VendorCatalog _vendors = null!;
     private CasinoConfig _casino = null!;
     private ItemCatalog _items = null!;
     private StationCatalog _stations = null!;
@@ -222,6 +223,8 @@ public class Game1 : Game
         }
         _furniture = FurnitureCatalog.LoadFromFile(Path.Combine(_dataDir, "furniture.json"));
         _shops = ShopCatalog.LoadFromFile(Path.Combine(_dataDir, "shops.json"));
+        _vendors = VendorCatalog.LoadFromFile(Path.Combine(_dataDir, "vendors.json"));
+        _vendors.Validate(_items);
         _casino = CasinoConfig.LoadFromFile(Path.Combine(_dataDir, "casino.json"));
         _stations = StationCatalog.LoadFromFile(Path.Combine(_dataDir, "stations.json"));
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
@@ -246,6 +249,7 @@ public class Game1 : Game
         _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
         _events.Subscribe<StartDialogueRequest>(OnStartDialogue);
         _events.Subscribe<StartRideRequest>(OnStartRide);
+        _events.Subscribe<SleepRequest>(OnSleep);
         _events.Subscribe<HudToast>(_gameHud.Toast);
 
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
@@ -382,9 +386,9 @@ public class Game1 : Game
                     DropFromBag(_gameHud.CloseBag());
                 else if (_dialogue.IsActive)
                     _dialogue.Stop();
-                else if (_scenes.Current is WorldScene { IsCasinoOpen: true })
+                else if (_scenes.Current is WorldScene { HasEscapeModal: true })
                 {
-                    // The table closes itself from PlayerIntent.Cancel.
+                    // The open table or stall closes itself from PlayerIntent.Cancel.
                 }
                 else
                     Exit();
@@ -531,6 +535,7 @@ public class Game1 : Game
                 samplerState: SamplerState.PointClamp,
                 blendState: BlendState.AlphaBlend);
             glowWorld.DrawGlow(_spriteBatch);
+            glowWorld.DrawSleepFade(_spriteBatch);
             _spriteBatch.End();
         }
 
@@ -931,6 +936,14 @@ public class Game1 : Game
         _log.Info($"Scene -> Ride {request.FromStationId} -> {request.ToStationId}");
     }
 
+    private void OnSleep(SleepRequest request)
+    {
+        _clock.AdvanceTo(request.WakeHour);
+        _npcWorld.SnapToSchedules(_clock.Hour);
+        SyncLightingFromClock();
+        _log.Info($"Player {request.PlayerId} slept until {request.WakeHour:0}:00");
+    }
+
     private WorldScene CreateWorldScene(TileMap map, int? spawnX = null, int? spawnY = null)
     {
         _mapCache[map.Id] = map;
@@ -959,7 +972,8 @@ public class Game1 : Game
             spawnX,
             spawnY,
             _ground,
-            _sfx);
+            _sfx,
+            _vendors);
     }
 
     private TileMap? LookupMap(string mapId)
