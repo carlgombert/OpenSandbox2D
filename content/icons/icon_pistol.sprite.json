@@ -1,0 +1,36 @@
+{
+  "id": "icon_pistol",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "trunkshadow",
+    "c": "graphite",
+    "d": "bark",
+    "e": "irondark",
+    "f": "barkmid",
+    "g": "lead",
+    "h": "iron",
+    "i": "steel",
+    "j": "chrome"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "............h...",
+    "..hhhhhhhhhhjhh.",
+    ".hjjjjjjjjjjjjjc",
+    "hjiiiiiiiiiiiiic",
+    "eihhhhhhhhhhhhhc",
+    "ccgggggggggggggc",
+    ".ccdddcgggccaaac",
+    ".bdffdcccccc....",
+    ".bdfddcccccc....",
+    "bdffdcc..cc.....",
+    "bdfddcc.........",
+    "dffdcc..........",
+    "ccccc...........",
+    "cccc............"
+  ]
+}

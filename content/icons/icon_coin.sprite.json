@@ -1,0 +1,35 @@
+{
+  "id": "icon_coin",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soil",
+    "b": "brassdark",
+    "c": "golddark",
+    "d": "lamport",
+    "e": "brass",
+    "f": "honey",
+    "g": "biscuit",
+    "h": "gold",
+    "i": "cream"
+  },
+  "pixels": [
+    "................",
+    ".....ggggdd.....",
+    "....giiiiffd....",
+    "...giifffhffa...",
+    "..gififfhhhhec..",
+    ".giiffccchheecc.",
+    ".gifffcfffeeecc.",
+    ".giffhccheeeecc.",
+    ".gifhhhfceeeccc.",
+    ".dfhhhccefeccbc.",
+    ".dffhheffeccbbc.",
+    "..dfheeeecccbc..",
+    "...deeeeccbbc...",
+    "....accccbbc....",
+    ".....cccccc.....",
+    "................"
+  ]
+}

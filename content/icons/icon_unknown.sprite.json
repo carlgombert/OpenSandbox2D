@@ -1,0 +1,32 @@
+{
+  "id": "icon_unknown",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "slate",
+    "b": "stone",
+    "c": "concrete",
+    "d": "fog",
+    "e": "paper",
+    "f": "white"
+  },
+  "pixels": [
+    "................",
+    "...bbbbbbbbbb...",
+    "..beeeeeeeeeeb..",
+    "..beffffffffdc..",
+    "..beffaaaaffdc..",
+    "..befaaffaafdc..",
+    "..befffffaafdc..",
+    "..beffffaaffdc..",
+    "..befffaafffdc..",
+    "..befffaafffdc..",
+    "..beffffffffdc..",
+    "..befffaafffdc..",
+    "..beffffffffdc..",
+    "..cddddddddddc..",
+    "...cccccccccc...",
+    "................"
+  ]
+}

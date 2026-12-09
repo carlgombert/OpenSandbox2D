@@ -45,7 +45,7 @@ public class Game1 : Game
     private readonly Input _input = new();
     private readonly TimeScale _timeScale = new();
     private readonly WorldClock _clock = new();
-    private readonly Inventory _inventory = new();
+    private Inventory _inventory = null!;
     private readonly Wallet _wallet = new(250);
     private readonly DialogueRunner _dialogue = new();
 
@@ -62,6 +62,9 @@ public class Game1 : Game
     private GameFont _gameFont = null!;
     private DialogueUi _dialogueUi = null!;
     private GameHud _gameHud = null!;
+    private UiPainter _uiPainter = null!;
+    private HudState? _hudState;
+    private Point _lastMouse;
     private PlayerDialogueContext _dialogueContext = null!;
     private DebugOverlay _overlay = null!;
     private DebugConsole _console = null!;
@@ -177,6 +180,7 @@ public class Game1 : Game
         _sprites.LoadDirectory(Path.Combine(_repoRoot, "content", "sprites"), "*.character.json");
         _sprites.LoadDirectory(Path.Combine(_repoRoot, "content", "sprites"), "*.sprite.json");
         _sprites.LoadDirectory(Path.Combine(_repoRoot, "content", "portraits"), "*.portrait.json");
+        _sprites.LoadDirectory(Path.Combine(_repoRoot, "content", "icons"), "*.sprite.json");
         var tileCatalog = TileCatalog.LoadFromDirectory(Path.Combine(_repoRoot, "content", "tiles"));
         _tiles = new TileAtlas(GraphicsDevice, tileCatalog);
         _overlays = OverlayAtlas.Load(
@@ -197,9 +201,12 @@ public class Game1 : Game
         _pixelFont = new PixelFont(_sprites.WhitePixel);
         var fontPath = Path.Combine(_repoRoot, "content", "fonts", "NotoSans-Regular.ttf");
         _gameFont = new GameFont(GraphicsDevice, fontPath);
-        _dialogueUi = new DialogueUi(_gameFont, _sprites);
+        _uiPainter = new UiPainter(_sprites);
+        _dialogueUi = new DialogueUi(_gameFont, _uiPainter);
+        _items = ItemCatalog.LoadFromFile(Path.Combine(_dataDir, "items.json"));
+        _inventory = new Inventory(id => _items.GetOrFallback(id).MaxStack);
+        StarterKit.GiveTo(_inventory, StarterKit.LoadFromFile(Path.Combine(_dataDir, "starter_kit.json")));
         _dialogueContext = new PlayerDialogueContext(_inventory);
-        _inventory.Give("bread", 1);
         _dialogueContext.SetStat("intimidation", 0);
 
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "npcs.json"));
@@ -214,9 +221,9 @@ public class Game1 : Game
         _furniture = FurnitureCatalog.LoadFromFile(Path.Combine(_dataDir, "furniture.json"));
         _shops = ShopCatalog.LoadFromFile(Path.Combine(_dataDir, "shops.json"));
         _casino = CasinoConfig.LoadFromFile(Path.Combine(_dataDir, "casino.json"));
-        _items = ItemCatalog.LoadFromFile(Path.Combine(_dataDir, "items.json"));
         _stations = StationCatalog.LoadFromFile(Path.Combine(_dataDir, "stations.json"));
-        _gameHud = new GameHud(_gameFont, _sprites.WhitePixel, _items);
+        var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
+        _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations);
         if (!_weapons.ContainsKey("pistol") || !_weapons.ContainsKey("shotgun") || !_weapons.ContainsKey("rifle"))
             throw new InvalidDataException("weapons.json must define pistol, shotgun, and rifle.");
 
@@ -237,6 +244,7 @@ public class Game1 : Game
         _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
         _events.Subscribe<StartDialogueRequest>(OnStartDialogue);
         _events.Subscribe<StartRideRequest>(OnStartRide);
+        _events.Subscribe<HudToast>(_gameHud.Toast);
 
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
         {
@@ -263,7 +271,7 @@ public class Game1 : Game
                     return;
                 }
 
-                world.ShowHud = false;
+                world.ShowHud = _harness.Ui is not null;
                 world.CenterCamera(_harness.CenterX, _harness.CenterY);
                 if (_harness.Combat is { } combatArg)
                 {
@@ -273,6 +281,8 @@ public class Game1 : Game
                         _log.Error($"Harness: unknown weapon '{parts[0]}'");
                 }
 
+                if (_harness.Ui is { } ui)
+                    StageHarnessUi(world, ui);
                 if (_harness.Casino is { } casinoArg)
                 {
                     var parts = casinoArg.Split(':');
@@ -291,6 +301,32 @@ public class Game1 : Game
         }
 
         _harnessCapturePending = true;
+    }
+
+    private void StageHarnessUi(WorldScene world, string ui)
+    {
+        _wallet.Add(240);
+        _inventory.Give("bread", 2, notify: false);
+        _inventory.Give("wrench", 1, notify: false);
+        _inventory.Give("crate", 3, notify: false);
+        _inventory.Give("coin", 14, notify: false);
+        if (ui == "bag")
+        {
+            foreach (var id in new[] { "table", "counter", "planter", "sealed_parcel", "bed" })
+                _inventory.Give(id, 1, notify: false);
+            _gameHud.OpenBag();
+        }
+        else if (ui != "hud" && !world.DebugOpenMode(ui, _harness.CenterX, _harness.CenterY))
+        {
+            _log.Error($"Harness: cannot stage ui '{ui}' on {_harness.MapId}");
+        }
+        else if (ui == "hud")
+        {
+            world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
+            _gameHud.Toast(new HudToast("+3 Crate", "icon_crate"));
+        }
+
+        _gameHud.Update(0.3f);
     }
 
     private bool TryLoadWorld(string mapId, out WorldScene world)
@@ -341,7 +377,7 @@ public class Game1 : Game
             if (_input.WasPressed(Keys.Escape))
             {
                 if (_gameHud.IsBagOpen)
-                    _gameHud.CloseBag();
+                    DropFromBag(_gameHud.CloseBag());
                 else if (_dialogue.IsActive)
                     _dialogue.Stop();
                 else if (_scenes.Current is WorldScene { IsCasinoOpen: true })
@@ -392,13 +428,18 @@ public class Game1 : Game
                 ? PlayerIntent.None(0)
                 : BuildGameplayIntent();
 
-            if (!_console.IsOpen && intent.InventoryToggle)
-                _gameHud.ToggleBag();
-
-            if (_gameHud.IsBagOpen)
+            if (!_console.IsOpen && intent.InventoryToggle && _scenes.Current is WorldScene { IsCasinoOpen: false })
             {
-                _gameHud.ScrollBag(intent.InventoryScroll, _inventory.Entries.Count);
-                intent = SoftLockForBag(intent);
+                if (_gameHud.IsBagOpen)
+                    DropFromBag(_gameHud.CloseBag());
+                else
+                    _gameHud.OpenBag();
+                intent = PlayerIntent.None(intent.PlayerId);
+            }
+            else if (_gameHud.IsBagOpen)
+            {
+                DropFromBag(_gameHud.UpdateBag(intent));
+                intent = PlayerIntent.None(intent.PlayerId);
             }
 
             if (_scenes.Current is WorldScene aimWorld)
@@ -420,7 +461,14 @@ public class Game1 : Game
             _scenes.Update(scaled, in frame);
         }
 
+        _gameHud.Update(dt);
         base.Update(gameTime);
+    }
+
+    private void DropFromBag(ItemStack? stack)
+    {
+        if (stack is { } st && _scenes.Current is WorldScene world)
+            world.DropItem(st);
     }
 
     protected override void Draw(GameTime gameTime)
@@ -432,6 +480,7 @@ public class Game1 : Game
             return;
         }
 
+        CaptureHudState();
         DrawFrameToSceneTarget(includeHud: _harness.RunMode == HarnessArgs.Mode.Interactive);
 
         GraphicsDevice.SetRenderTarget(null);
@@ -448,14 +497,7 @@ public class Game1 : Game
             _spriteBatch.Begin(
                 samplerState: SamplerState.LinearClamp,
                 blendState: BlendState.AlphaBlend);
-            if (_scenes.Current is WorldScene hudWorld && hudWorld.ShowHud)
-            {
-                _gameHud.Draw(_spriteBatch, hudWorld.CaptureHudState(), dest);
-                if (hudWorld.IsCasinoOpen)
-                    hudWorld.DrawCasinoText(_spriteBatch, _gameFont, dest);
-            }
-            if (_dialogue.IsActive)
-                _dialogueUi.Draw(_spriteBatch, _dialogue, dest);
+            DrawUiText(dest);
             _spriteBatch.End();
         }
 
@@ -500,7 +542,10 @@ public class Game1 : Game
             _spriteBatch.End();
         }
 
-        // 3) Debug overlay / console after lighting (player HUD is screen-space).
+        // 2c) HUD and dialogue chrome (pixel art, unlit); their text is drawn in screen space later.
+        DrawUiPixels();
+
+        // 3) Debug overlay / console after lighting.
         if (includeHud)
         {
             _spriteBatch.Begin(
@@ -513,6 +558,35 @@ public class Game1 : Game
         }
 
         GraphicsDevice.SetRenderTarget(null);
+    }
+
+    private void CaptureHudState()
+    {
+        _hudState = _scenes.Current is WorldScene { ShowHud: true } world ? world.CaptureHudState() : null;
+    }
+
+    private void DrawUiPixels()
+    {
+        if (_hudState is null && !_dialogue.IsActive)
+            return;
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
+        if (_hudState is { } state)
+            _gameHud.DrawPixels(_spriteBatch, state, _dialogue.IsActive);
+        if (_dialogue.IsActive)
+            _dialogueUi.DrawPixels(_spriteBatch, _dialogue);
+        _spriteBatch.End();
+    }
+
+    /// <summary>Screen-space TTF over the upscaled frame: casino, HUD and dialogue text.</summary>
+    private void DrawUiText(Rectangle dest)
+    {
+        var text = new UiText(_spriteBatch, _gameFont, dest);
+        if (_scenes.Current is WorldScene { IsCasinoOpen: true } casinoWorld)
+            casinoWorld.DrawCasinoText(_spriteBatch, _gameFont, dest);
+        if (_hudState is { } state)
+            _gameHud.DrawText(text, state, _dialogue.IsActive);
+        if (_dialogue.IsActive)
+            _dialogueUi.DrawText(text, _dialogue);
     }
 
     private void ApplyLighting(WorldScene world)
@@ -659,10 +733,11 @@ public class Game1 : Game
 
     private void CaptureWorldShot(string outPath, int scale)
     {
+        CaptureHudState();
         DrawWorldToSceneTarget();
-        if (_scenes.Current is WorldScene { IsCasinoOpen: true } casinoWorld)
+        if (_scenes.Current is WorldScene { IsCasinoOpen: true } || _hudState is not null || _dialogue.IsActive)
         {
-            // Casino text is screen-space TTF: compose it over the upscaled frame.
+            // UI text is screen-space TTF: compose it over the upscaled frame.
             using var composed = new RenderTarget2D(GraphicsDevice, VirtualWidth * scale, VirtualHeight * scale);
             var dest = new Rectangle(0, 0, composed.Width, composed.Height);
             GraphicsDevice.SetRenderTarget(composed);
@@ -671,7 +746,7 @@ public class Game1 : Game
             _spriteBatch.Draw(_sceneTarget, dest, Color.White);
             _spriteBatch.End();
             _spriteBatch.Begin(samplerState: SamplerState.LinearClamp, blendState: BlendState.AlphaBlend);
-            casinoWorld.DrawCasinoText(_spriteBatch, _gameFont, dest);
+            DrawUiText(dest);
             _spriteBatch.End();
             GraphicsDevice.SetRenderTarget(null);
             Console.WriteLine(_screenshots.SaveRenderTarget(composed, outPath, 1));
@@ -789,8 +864,32 @@ public class Game1 : Game
             }
         }
 
+        if (TryPointerVirtual(out var vx, out var vy))
+        {
+            var hover = _dialogueUi.ChoiceAt(_dialogue, vx, vy);
+            if (hover >= 0 && _input.MouseState.Position != _lastMouse)
+                _dialogueUi.SetSelection(hover, choices.Count);
+            _lastMouse = _input.MouseState.Position;
+            if (hover >= 0 && _input.WasMousePressed(MouseButton.Left))
+            {
+                _dialogueUi.SetSelection(hover, choices.Count);
+                _dialogue.Choose(hover);
+                return;
+            }
+        }
+
         if (_input.WasPressed(Keys.Enter) || _input.WasPressed(Keys.Space))
             _dialogue.Choose(_dialogueUi.SelectedIndex);
+    }
+
+    /// <summary>Mouse position in virtual (480×270) pixels when it is over the game image.</summary>
+    private bool TryPointerVirtual(out float vx, out float vy)
+    {
+        var dest = GetLetterboxDestination();
+        var mouse = _input.MouseState;
+        vx = (mouse.X - dest.X) * (VirtualWidth / (float)dest.Width);
+        vy = (mouse.Y - dest.Y) * (VirtualHeight / (float)dest.Height);
+        return IsActive && dest.Width > 0 && dest.Contains(mouse.X, mouse.Y);
     }
 
     private void OnMapChangeRequest(MapChangeRequest request)
@@ -839,6 +938,7 @@ public class Game1 : Game
             _combatConfig,
             _inventory,
             _wallet,
+            _items,
             _renderFx,
             _furniture,
             _shops,
@@ -947,26 +1047,6 @@ public class Game1 : Game
             pointerY: virtualY,
             pointerActive: pointerActive);
     }
-
-    /// <summary>Bag open: keep movement, strip shoot / talk / mode keys.</summary>
-    private static PlayerIntent SoftLockForBag(in PlayerIntent intent) =>
-        new(
-            intent.PlayerId,
-            intent.MoveX,
-            intent.MoveY,
-            confirm: false,
-            intent.AimX,
-            intent.AimY,
-            fire: false,
-            weaponSlot: 0,
-            decorToggle: false,
-            decorRotate: false,
-            decorRemove: false,
-            hit: false,
-            inventoryToggle: false,
-            inventoryScroll: 0,
-            rouletteToggle: false,
-            slotsToggle: false);
 
     private void OnStartDialogue(StartDialogueRequest request)
     {

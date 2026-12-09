@@ -22,7 +22,7 @@ public sealed class ItemCatalog
     {
         if (_items.TryGetValue(id, out var def))
             return def;
-        return new ItemDef(id, id, id, ItemCategory.Misc);
+        return new ItemDef(id, id, id, ItemCategory.Misc, icon: "icon_unknown");
     }
 
     public static ItemCatalog LoadFromFile(string path)
@@ -46,7 +46,11 @@ public sealed class ItemCatalog
                 d.Name.Ru ?? "",
                 d.Name.En ?? "",
                 ParseCategory(d.Category),
-                d.Icon));
+                d.Icon,
+                d.Description?.En,
+                d.MaxStack,
+                d.Weapon,
+                d.Heal));
         }
 
         return new ItemCatalog(list);
@@ -57,6 +61,7 @@ public sealed class ItemCatalog
         {
             "consumable" => ItemCategory.Consumable,
             "furniture" => ItemCategory.Furniture,
+            "weapon" => ItemCategory.Weapon,
             _ => ItemCategory.Misc
         };
 
@@ -66,6 +71,10 @@ public sealed class ItemCatalog
         public NameDto? Name { get; set; }
         public string? Category { get; set; }
         public string? Icon { get; set; }
+        public NameDto? Description { get; set; }
+        public int MaxStack { get; set; }
+        public string? Weapon { get; set; }
+        public int Heal { get; set; }
     }
 
     private sealed class NameDto

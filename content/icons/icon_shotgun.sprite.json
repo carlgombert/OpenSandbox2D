@@ -1,0 +1,39 @@
+{
+  "id": "icon_shotgun",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "oxblood",
+    "d": "irondark",
+    "e": "sienna",
+    "f": "lead",
+    "g": "cinnamon",
+    "h": "iron",
+    "i": "brassdark",
+    "j": "golddark",
+    "k": "brass",
+    "l": "steelight",
+    "m": "chrome"
+  },
+  "pixels": [
+    "............ha..",
+    "...........fmaa.",
+    "..........flhbaa",
+    ".........flhbba.",
+    "........flhbb...",
+    ".......clhbb....",
+    "......cgebb.....",
+    ".....fgebb......",
+    "....clfda.......",
+    "...cgekij.......",
+    "..cggebij.......",
+    ".cgggebb........",
+    "cgggebb.........",
+    "cggeebb.........",
+    ".cbbbb..........",
+    "..bbb..........."
+  ]
+}

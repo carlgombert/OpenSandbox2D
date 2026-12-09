@@ -109,6 +109,9 @@ public static class PlayerInput
             undo,
             doubleDown,
             cancel,
+            hotbarScroll: -input.WheelNotches,
+            quickMove: input.ShiftDown,
+            drop: input.WasPressed(Keys.Q),
             reload: input.WasPressed(Keys.R));
     }
 }

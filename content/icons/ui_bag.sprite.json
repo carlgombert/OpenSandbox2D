@@ -1,0 +1,22 @@
+{
+  "id": "ui_bag",
+  "width": 10,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "a": "bark",
+    "b": "sienna",
+    "c": "cinnamon",
+    "d": "brass"
+  },
+  "pixels": [
+    "...aaaa...",
+    "..a....a..",
+    ".bbbbbbbb.",
+    "bcccccccbb",
+    "bcccccccbb",
+    "bccddcccbb",
+    "bcccccccbb",
+    "bbbbbbbbbb"
+  ]
+}

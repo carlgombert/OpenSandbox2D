@@ -1,0 +1,33 @@
+{
+  "id": "icon_wrench",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "irondark",
+    "c": "lead",
+    "d": "iron",
+    "e": "steel",
+    "f": "steelight",
+    "g": "chrome"
+  },
+  "pixels": [
+    "..........dd.dd.",
+    ".........dggdgga",
+    "........dgffcfec",
+    "........cfeebeec",
+    ".........ceeeeec",
+    "........cfeeecaa",
+    ".......cfecaba..",
+    "......cfeca.....",
+    ".....cfeca......",
+    "....cfeca.......",
+    "..dcfeca........",
+    ".dgfeca.........",
+    "dgfeeeca........",
+    "cfecbeca........",
+    "cfeeeeca........",
+    ".ccccca........."
+  ]
+}

@@ -59,7 +59,11 @@ public sealed class WorldScene : IScene
     /// <summary>Tile indices covered by building-prop footprints (not drawn as tiles).</summary>
     private readonly HashSet<int> _buildingTiles = new();
     private readonly List<(MapProp Prop, PropDef Def)> _buildingProps = new();
+    private readonly ItemCatalog _items;
+    private readonly IReadOnlyDictionary<string, Weapon> _weapons;
+    private float _bobTime;
     private bool _onDoor;
+    private string? _doorTarget;
     private Npc? _nearbyNpc;
     private MapProp? _nearbyReadable;
     private readonly float _spawnX;
@@ -87,7 +91,7 @@ public sealed class WorldScene : IScene
     public Camera Camera => _camera;
     public TileMap Map => _map;
     public Npc? OverlayNpc => _nearbyNpc ?? _overlayNpc;
-    public string EquippedWeaponId => _combat.System.Gun?.Weapon.Id ?? "";
+    public string? EquippedWeaponId => _combat.System.Gun?.Weapon.Id;
     public WorldCombat Combat => _combat;
     public Point PlayerTile => new(_player.TileX(_map.TileSize), _player.TileY(_map.TileSize));
     /// <summary>When false, skip prompts/HP bar (screenshot harness).</summary>
@@ -108,6 +112,7 @@ public sealed class WorldScene : IScene
         CombatConfig combatConfig,
         Inventory inventory,
         Wallet wallet,
+        ItemCatalog items,
         RenderFxConfig fx,
         FurnitureCatalog? furniture = null,
         ShopCatalog? shops = null,
@@ -138,6 +143,8 @@ public sealed class WorldScene : IScene
         _casino = casino;
         _stations = stations;
         _isInterior = map.Id.StartsWith("interior", StringComparison.OrdinalIgnoreCase);
+        _items = items;
+        _weapons = weapons;
 
         _shop = shops is not null && shops.TryGetForMap(map.Id, out var shopOnMap)
             ? shopOnMap
@@ -377,6 +384,8 @@ public sealed class WorldScene : IScene
             return;
         }
 
+        UpdateHotbar(input.LocalPlayer);
+        _combat.Equip(CurrentWeapon());
         if (!StepCombat(input.LocalPlayer, dt))
         {
             FollowCamera();
@@ -385,8 +394,15 @@ public sealed class WorldScene : IScene
 
         FollowCamera();
 
+        if (input.LocalPlayer.Click && CurrentWeapon() is null)
+            UseSelectedItem();
+
+        if (input.LocalPlayer.Drop)
+            DropSelected();
+
         var tile = PlayerTile;
         _onDoor = _map.TryGetInteractDoor(tile.X, tile.Y, out var door);
+        _doorTarget = _onDoor ? door.Target : null;
         _nearbyNpc = _npcs.FirstOrDefault(n => n.IsAdjacentTo(tile.X, tile.Y, _map.TileSize));
         _nearbyStation = _stations?.FindAdjacent(_map.Id, tile.X, tile.Y);
         _nearbyReadable = FindNearbyReadable();
@@ -521,11 +537,60 @@ public sealed class WorldScene : IScene
     /// <summary>Text layer of the open table, drawn in screen space over the upscaled frame.</summary>
     public void DrawCasinoText(SpriteBatch spriteBatch, GameFont font, Rectangle dest)
     {
-        var painter = new CasinoTextPainter(spriteBatch, font, dest);
+        var painter = new UiText(spriteBatch, font, dest);
         if (_blackjackMode)
             _blackjackScreen?.DrawText(painter);
         else if (_rouletteMode)
             _rouletteScreen?.DrawText(painter);
+    }
+
+    /// <summary>Screenshot harness: stage a HUD mode (hud, shop, ticket, read, slots, decorate).</summary>
+    public bool DebugOpenMode(string mode, float centerX, float centerY)
+    {
+        _player.SetPosition(centerX - Player.BodyWidth / 2f, centerY - Player.BodyHeight / 2f);
+        _inventory.SelectHotbar(0);
+        switch (mode)
+        {
+            case "hud":
+                _nearbyNpc = _npcs.OrderBy(n => MathF.Abs(n.X - centerX) + MathF.Abs(n.Y - centerY)).FirstOrDefault();
+                return true;
+            case "dialogue":
+            case var d when d.StartsWith("dialogue:", StringComparison.Ordinal):
+                var name = mode.Length > 9 ? mode[9..] : null;
+                var npc = name is null
+                    ? _npcs.OrderBy(n => MathF.Abs(n.X - centerX) + MathF.Abs(n.Y - centerY)).FirstOrDefault()
+                    : _npcs.FirstOrDefault(n => string.Equals(n.NameEn, name, StringComparison.OrdinalIgnoreCase) ||
+                                                string.Equals(n.DialogueId, name, StringComparison.OrdinalIgnoreCase));
+                if (npc is null)
+                    return false;
+                _events.Publish(new StartDialogueRequest(npc.DialogueId, npc.NameRu, npc.NameEn, npc.ColorKey, npc.PortraitStem));
+                return true;
+            case "shop" when _shop is not null && _furniture is not null:
+                _shopMode = true;
+                return true;
+            case "decorate" when _decor is not null && _furniture is not null:
+                _decorateMode = true;
+                return true;
+            case "slots" when _slots is not null:
+                _slotsMode = true;
+                return true;
+            case "ticket" when _stations is not null:
+                var station = _stations.Stations.FirstOrDefault(s => s.MapId == _map.Id);
+                if (station is null)
+                    return false;
+                _ticketFrom = station;
+                _ticketDestIndex = 0;
+                _ticketMode = true;
+                return true;
+            case "read":
+                var prop = _map.Objects.FirstOrDefault(p => p.Readable);
+                if (prop is null)
+                    return false;
+                OpenRead(prop);
+                return true;
+            default:
+                return false;
+        }
     }
 
     /// <summary>Screenshot harness: open a table in a scripted state.</summary>
@@ -749,7 +814,24 @@ public sealed class WorldScene : IScene
             if (!pickup.Alive)
                 continue;
             var captured = pickup;
-            drawables.Add((pickup.Y + 3f, () => DrawPickup(spriteBatch, pixel, captured)));
+            if (pickup.IsCash)
+            {
+                drawables.Add((pickup.Y + 3f, () => DrawCoin(spriteBatch, pixel, captured)));
+                continue;
+            }
+
+            var px = pickup.X;
+            var py = pickup.Y;
+            var icon = _items.GetOrFallback(pickup.ItemId).Icon;
+            var bob = MathF.Round(MathF.Sin(_bobTime * 3f + px * 0.1f) * 1.5f);
+            drawables.Add((py + 6f, () =>
+            {
+                if (!_sprites.TryGet(icon, out var tex))
+                    return;
+                var ux = PixelSnap.ToScreen(px + 3f - tex.Width / 2f, _camera.X);
+                var uy = PixelSnap.ToScreen(py + 5f - tex.Height + bob, _camera.Y);
+                spriteBatch.Draw(tex, new Rectangle(ux, uy, tex.Width, tex.Height), Color.White);
+            }));
         }
 
         _combat.AddDrawables(drawables, spriteBatch, _player, _npcs);
@@ -792,192 +874,143 @@ public sealed class WorldScene : IScene
         else if (_decorateMode && _furniture is not null)
             mode = HudMode.Decorate;
 
-        string? modeHint = null;
-        if (mode == HudMode.None)
-        {
-            if (_decor is not null)
-                modeHint = "F decorate";
-            else if (_shopClosedTimer > 0f)
-                modeHint = "closed";
-            else if (_shop is not null)
-                modeHint = IsShopOpenNow() ? "F shop" : "F shop (closed)";
-            else
-            {
-                if (_blackjack is not null)
-                    modeHint = "F blackjack";
-                if (_roulette is not null)
-                    modeHint = AppendHint(modeHint, "G roulette");
-                if (_slots is not null)
-                    modeHint = AppendHint(modeHint, "V slots");
-            }
-        }
-
-        var prompt = HudPrompt.None;
-        if (mode == HudMode.None)
-        {
-            if (_nearbyNpc is not null)
-                prompt = HudPrompt.Talk;
-            else if (_onDoor)
-                prompt = HudPrompt.Enter;
-            else if (_nearbyReadable is not null)
-                prompt = HudPrompt.Read;
-            else if (_nearbyCasinoTable is not null)
-                prompt = HudPrompt.Play;
-            else if (_nearbyStation is not null)
-                prompt = HudPrompt.Train;
-        }
-
         var state = new HudState
         {
             Visible = true,
             HpCurrent = _player.Health.Current,
             HpMax = _player.Health.Max,
             Wallet = _wallet.Balance,
-            EquippedWeaponId = EquippedWeaponId,
-            Prompt = prompt,
-            Mode = mode,
-            ModeHint = modeHint,
-            InventoryEntries = _inventory.Entries
+            MapId = _map.Id,
+            Hour = _getHour(),
+            Mode = mode
         };
 
-        if (mode == HudMode.Read && _readProp is not null)
+        return mode switch
         {
-            return new HudState
-            {
-                Visible = state.Visible,
-                HpCurrent = state.HpCurrent,
-                HpMax = state.HpMax,
-                Wallet = state.Wallet,
-                EquippedWeaponId = state.EquippedWeaponId,
-                Prompt = HudPrompt.None,
-                Mode = HudMode.Read,
-                ReadTextRu = _readProp.TextRu,
-                ReadTextEn = _readProp.TextEn,
-                InventoryEntries = state.InventoryEntries
-            };
-        }
-
-        if (mode == HudMode.Decorate && _furniture is not null)
-        {
-            var item = SelectedFurniture();
-            return new HudState
-            {
-                Visible = state.Visible,
-                HpCurrent = state.HpCurrent,
-                HpMax = state.HpMax,
-                Wallet = state.Wallet,
-                EquippedWeaponId = state.EquippedWeaponId,
-                Prompt = HudPrompt.None,
-                Mode = mode,
-                ModeHint = null,
-                DecorItemRu = item?.NameRu,
-                DecorItemEn = item?.NameEn,
-                DecorOwned = item is null ? 0 : _inventory.GetCount(item.Id),
-                InventoryEntries = state.InventoryEntries
-            };
-        }
-
-        if (mode == HudMode.Shop && _shop is not null && _furniture is not null)
-        {
-            var lines = new List<HudShopLine>();
-            for (var i = 0; i < _shop.Stock.Count; i++)
-            {
-                if (!_furniture.TryGet(_shop.Stock[i], out var def))
-                    continue;
-                lines.Add(new HudShopLine
-                {
-                    Index = i + 1,
-                    NameRu = def.NameRu,
-                    NameEn = def.NameEn,
-                    Price = def.Price,
-                    Owned = _inventory.GetCount(def.Id),
-                    Selected = i == Math.Clamp(_catalogIndex, 0, _shop.Stock.Count - 1)
-                });
-            }
-
-            return new HudState
-            {
-                Visible = true,
-                HpCurrent = state.HpCurrent,
-                HpMax = state.HpMax,
-                Wallet = state.Wallet,
-                EquippedWeaponId = state.EquippedWeaponId,
-                Mode = mode,
-                ShopTitleRu = _shop.NameRu,
-                ShopTitleEn = _shop.NameEn,
-                ShopLines = lines,
-                InventoryEntries = state.InventoryEntries
-            };
-        }
-
-        if (mode == HudMode.Slots && _slots is not null && _casino is not null)
-        {
-            var steps = _casino.SlotsBetSteps;
-            var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
-            var reels = _slots.Phase == SlotPhase.Settled
-                ? _slots.FormatReelsEn()
-                : "— | — | —";
-            var status = _slots.Phase switch
-            {
-                SlotPhase.Betting => $"Bet ${bet} · 1-3 size · Space spin · V exit",
-                SlotPhase.Settled =>
-                    $"{(_slots.LastPayout > 0 ? $"×{_slots.LastMultiplier}  +{_slots.LastPayout}" : "No win")}  · Space continue",
-                _ => "..."
-            };
-
-            return new HudState
-            {
-                Visible = true,
-                HpCurrent = state.HpCurrent,
-                HpMax = state.HpMax,
-                Wallet = state.Wallet,
-                EquippedWeaponId = state.EquippedWeaponId,
-                Mode = mode,
-                SlotsReelsLine = reels,
-                SlotsStatus = status,
-                SlotsPhase = _slots.Phase,
-                InventoryEntries = state.InventoryEntries
-            };
-        }
-
-        if (mode == HudMode.Ticket && _stations is not null && _ticketFrom is not null)
-        {
-            var dests = _stations.DestinationsFrom(_ticketFrom.Id);
-            var lines = new List<HudShopLine>();
-            for (var i = 0; i < dests.Count; i++)
-            {
-                lines.Add(new HudShopLine
-                {
-                    Index = i + 1,
-                    NameRu = dests[i].NameRu,
-                    NameEn = dests[i].NameEn,
-                    Price = _stations.TicketPrice,
-                    Owned = 0,
-                    Selected = i == Math.Clamp(_ticketDestIndex, 0, Math.Max(0, dests.Count - 1))
-                });
-            }
-
-            return new HudState
-            {
-                Visible = true,
-                HpCurrent = state.HpCurrent,
-                HpMax = state.HpMax,
-                Wallet = state.Wallet,
-                EquippedWeaponId = state.EquippedWeaponId,
-                Mode = mode,
-                TicketFromRu = _ticketFrom.NameRu,
-                TicketFromEn = _ticketFrom.NameEn,
-                TicketPrice = _stations.TicketPrice,
-                TicketLines = lines,
-                InventoryEntries = state.InventoryEntries
-            };
-        }
-
-        return state;
+            HudMode.None => CaptureFreeRoam(state),
+            HudMode.Read => state with { ReadTextEn = _readProp!.TextEn },
+            HudMode.Decorate => state with { DecorLines = DecorLines() },
+            HudMode.Shop => CaptureShop(state),
+            HudMode.Slots => CaptureSlots(state),
+            HudMode.Ticket => CaptureTicket(state),
+            _ => state
+        };
     }
 
-    private static string AppendHint(string? current, string next) =>
-        string.IsNullOrEmpty(current) ? next : $"{current}   {next}";
+    private HudState CaptureFreeRoam(HudState state)
+    {
+        var hints = new List<HudHint>();
+        string? notice = null;
+        if (_decor is not null)
+            hints.Add(new HudHint("F", "Decorate"));
+        else if (_shop is not null)
+        {
+            hints.Add(new HudHint("F", "Shop"));
+            if (_shopClosedTimer > 0f || !IsShopOpenNow())
+                notice = $"Closed · open {_shop.OpenHour:0}:00–{_shop.CloseHour:0}:00";
+        }
+        else
+        {
+            if (_blackjack is not null)
+                hints.Add(new HudHint("F", "Blackjack"));
+            if (_roulette is not null)
+                hints.Add(new HudHint("G", "Roulette"));
+            if (_slots is not null)
+                hints.Add(new HudHint("V", "Slots"));
+        }
+
+        var prompt = HudPrompt.None;
+        string? target = null;
+        if (_nearbyNpc is not null)
+            (prompt, target) = (HudPrompt.Talk, _nearbyNpc.NameEn);
+        else if (_onDoor)
+            (prompt, target) = (HudPrompt.Enter, _doorTarget);
+        else if (_nearbyReadable is not null)
+            prompt = HudPrompt.Read;
+        else if (_nearbyCasinoTable is { } table)
+            (prompt, target) = (HudPrompt.Play, table == CasinoTableKind.Blackjack ? "Blackjack" : "Roulette");
+        else if (_nearbyStation is not null)
+            (prompt, target) = (HudPrompt.Train, _nearbyStation.NameEn);
+
+        return state with { Prompt = prompt, PromptTarget = target, Hints = hints, Notice = notice };
+    }
+
+    private IReadOnlyList<HudShopLine> DecorLines()
+    {
+        var lines = new List<HudShopLine>();
+        if (_furniture is null)
+            return lines;
+        var selected = Math.Clamp(_catalogIndex, 0, Math.Max(0, _furniture.Items.Count - 1));
+        for (var i = 0; i < _furniture.Items.Count; i++)
+        {
+            var def = _furniture.Items[i];
+            lines.Add(new HudShopLine
+            {
+                Index = i + 1,
+                ItemId = def.Id,
+                NameEn = def.NameEn,
+                Owned = _inventory.GetCount(def.Id),
+                Selected = i == selected
+            });
+        }
+
+        return lines;
+    }
+
+    private HudState CaptureShop(HudState state)
+    {
+        var lines = new List<HudShopLine>();
+        var selected = Math.Clamp(_catalogIndex, 0, Math.Max(0, _shop!.Stock.Count - 1));
+        for (var i = 0; i < _shop.Stock.Count; i++)
+        {
+            if (!_furniture!.TryGet(_shop.Stock[i], out var def))
+                continue;
+            lines.Add(new HudShopLine
+            {
+                Index = i + 1,
+                ItemId = def.Id,
+                NameEn = def.NameEn,
+                Price = def.Price,
+                Owned = _inventory.GetCount(def.Id),
+                Selected = i == selected
+            });
+        }
+
+        return state with { ShopTitleEn = _shop.NameEn, ShopLines = lines };
+    }
+
+    private HudState CaptureSlots(HudState state)
+    {
+        var steps = _casino!.SlotsBetSteps;
+        var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
+        var settled = _slots!.Phase == SlotPhase.Settled;
+        var reels = settled
+            ? new[] { SlotLabels.En(_slots.Reel0), SlotLabels.En(_slots.Reel1), SlotLabels.En(_slots.Reel2) }
+            : new[] { "?", "?", "?" };
+        var status = settled
+            ? _slots.LastPayout > 0 ? $"Win ×{_slots.LastMultiplier}  +${_slots.LastPayout}" : "No win"
+            : $"Bet ${bet}";
+        return state with { SlotsReels = reels, SlotsStatus = status, SlotsPhase = _slots.Phase, SlotsBet = bet };
+    }
+
+    private HudState CaptureTicket(HudState state)
+    {
+        var dests = _stations!.DestinationsFrom(_ticketFrom!.Id);
+        var selected = Math.Clamp(_ticketDestIndex, 0, Math.Max(0, dests.Count - 1));
+        var lines = new List<HudShopLine>();
+        for (var i = 0; i < dests.Count; i++)
+        {
+            lines.Add(new HudShopLine
+            {
+                Index = i + 1,
+                NameEn = dests[i].NameEn,
+                Price = _stations.TicketPrice,
+                Selected = i == selected
+            });
+        }
+
+        return state with { TicketFromEn = _ticketFrom.NameEn, TicketPrice = _stations.TicketPrice, TicketLines = lines };
+    }
 
     /// <summary>Redraw emissive props after lightmap multiply so they stay bright.</summary>
     public void DrawEmissive(SpriteBatch spriteBatch, float hour)
@@ -1765,6 +1798,57 @@ public sealed class WorldScene : IScene
         spriteBatch.Draw(fallback, new Rectangle(fx, fy, fallback.Width, fallback.Height), Color.White);
     }
 
+    private void UpdateHotbar(in PlayerIntent intent)
+    {
+        if (intent.WeaponSlot is >= 1 and <= Inventory.HotbarSize)
+            _inventory.SelectHotbar(intent.WeaponSlot - 1);
+        _inventory.CycleHotbar(intent.HotbarScroll);
+    }
+
+    /// <summary>The gun in the selected hotbar slot, if any.</summary>
+    private Weapon? CurrentWeapon()
+    {
+        if (_inventory.SelectedStack is not { } stack ||
+            !_items.TryGet(stack.Id, out var def) ||
+            def.WeaponId is null)
+            return null;
+        return _weapons.TryGetValue(def.WeaponId, out var weapon) ? weapon : null;
+    }
+
+    private void UseSelectedItem()
+    {
+        switch (ItemUse.TryUseSelected(_inventory, _items, _player.Health, out var def))
+        {
+            case ItemUseResult.Healed:
+                _events.Publish(new HudToast($"Ate the {def!.NameEn.ToLowerInvariant()}  +{def.Heal} HP", def.Icon));
+                break;
+            case ItemUseResult.AlreadyFull:
+                _events.Publish(new HudToast("Not hungry right now", def!.Icon));
+                break;
+        }
+    }
+
+    private void DropSelected()
+    {
+        if (_inventory.TakeFromSlot(_inventory.SelectedHotbar, 1) is { } one)
+            DropItem(one);
+    }
+
+    /// <summary>Put a stack on the ground in front of the player (also used by the inventory screen).</summary>
+    public void DropItem(ItemStack stack)
+    {
+        var (fx, fy) = _player.Facing switch
+        {
+            Facing.North => (0f, -12f),
+            Facing.South => (0f, 14f),
+            Facing.West => (-14f, 4f),
+            _ => (14f, 4f)
+        };
+        var x = _player.X + Player.BodyWidth / 2f - 3f + fx;
+        var y = _player.Y + Player.BodyHeight - 6f + fy;
+        _pickups.Add(new WorldPickup(x, y, stack.Id, stack.Count, delay: 1.5f));
+    }
+
     private void RefreshVisibleNpcs()
     {
         _npcs.Clear();
@@ -1829,14 +1913,13 @@ public sealed class WorldScene : IScene
             return false;
         }
 
-        _combat.SelectSlot(intent.WeaponSlot);
         var (look, speed) = _combat.PrepareMove(intent, _player);
         _player.Update(_map, intent, dt, look, speed);
         _combat.Simulate(intent, _player, _npcs, dt);
         HandleCombatEvents();
         _combat.FinishFrame(dt, _player);
         UpdatePickups(dt);
-        CollectPickups();
+        CollectPickups(dt);
 
         if (_player.Health.IsDead)
             RespawnPlayer();
@@ -1876,6 +1959,7 @@ public sealed class WorldScene : IScene
             var speed = 20f + (float)_dropRng.NextDouble() * 35f;
             _pickups.Add(new WorldPickup(x - 2f, y - 2f, "coin")
             {
+                IsCash = true,
                 Amount = amount,
                 Vx = MathF.Cos(a) * speed,
                 Vy = MathF.Sin(a) * speed,
@@ -1885,7 +1969,7 @@ public sealed class WorldScene : IScene
         }
     }
 
-    /// <summary>Coins arc, bounce, settle, then drift toward a nearby player.</summary>
+    /// <summary>Pickups arc, bounce and settle; landed cash drifts toward a nearby player.</summary>
     private void UpdatePickups(float dt)
     {
         const float gravity = 330f;
@@ -1921,7 +2005,7 @@ public sealed class WorldScene : IScene
                 var dx = pcx - (p.X + 2f);
                 var dy = pcy - (p.Y + 2f);
                 var d = MathF.Sqrt(dx * dx + dy * dy);
-                if (p.Age > 0.4f && d < magnetRadius && d > 0.1f)
+                if (p.IsCash && p.Age > 0.4f && d < magnetRadius && d > 0.1f)
                 {
                     var pull = 500f * (1f - d / magnetRadius) + 120f;
                     p.Vx += dx / d * pull * dt;
@@ -1943,16 +2027,10 @@ public sealed class WorldScene : IScene
         }
     }
 
-    private void DrawPickup(SpriteBatch spriteBatch, Texture2D pixel, WorldPickup pickup)
+    private void DrawCoin(SpriteBatch spriteBatch, Texture2D pixel, WorldPickup pickup)
     {
         var x = PixelSnap.ToScreen(pickup.X, _camera.X);
         var y = PixelSnap.ToScreen(pickup.Y - pickup.Z - (pickup.Landed ? MathF.Max(0f, MathF.Sin(pickup.Age * 4f)) : 0f), _camera.Y);
-        if (!string.Equals(pickup.ItemId, "coin", StringComparison.OrdinalIgnoreCase))
-        {
-            spriteBatch.Draw(pixel, new Rectangle(x, y, 6, 6), Palette.Gold);
-            return;
-        }
-
         // Spinning coin: 4 → 2 → 1 → 2 px wide.
         var phase = (int)(pickup.Age * 10f) % 4;
         var w = phase switch { 0 => 4, 1 => 2, 2 => 1, _ => 2 };
@@ -1964,24 +2042,36 @@ public sealed class WorldScene : IScene
             spriteBatch.Draw(pixel, new Rectangle(cx + 1, y + 1, 1, 1), Palette.White);
     }
 
-    private void CollectPickups()
+    private void CollectPickups(float dt)
     {
+        _bobTime += dt;
         for (var i = _pickups.Count - 1; i >= 0; i--)
         {
             var pickup = _pickups[i];
+            pickup.Delay = Math.Max(0f, pickup.Delay - dt);
             if (!pickup.Alive)
             {
                 _pickups.RemoveAt(i);
                 continue;
             }
 
-            if (!pickup.Landed || !OverlapsPlayer(pickup))
+            if (pickup.Delay > 0f || !pickup.Landed || !OverlapsPlayer(pickup))
                 continue;
 
-            if (string.Equals(pickup.ItemId, "coin", StringComparison.OrdinalIgnoreCase))
-                _wallet.Add(pickup.Amount);
+            if (pickup.IsCash)
+            {
+                var cash = pickup.Amount * pickup.Count;
+                _wallet.Add(cash);
+                _events.Publish(new HudToast($"+${cash}", "ui_coin"));
+                pickup.Count = 0;
+            }
             else
-                _inventory.Give(pickup.ItemId);
+            {
+                pickup.Count = _inventory.Give(pickup.ItemId, pickup.Count);
+            }
+
+            if (pickup.Count > 0)
+                continue;
             pickup.Alive = false;
             _pickups.RemoveAt(i);
         }

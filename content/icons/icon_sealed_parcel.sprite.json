@@ -1,0 +1,42 @@
+{
+  "id": "icon_sealed_parcel",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "maroon",
+    "b": "umber",
+    "c": "soil",
+    "d": "crimson",
+    "e": "sepia",
+    "f": "signalred",
+    "g": "woodmid",
+    "h": "toast",
+    "i": "coral",
+    "j": "grout",
+    "k": "khaki",
+    "l": "tan",
+    "m": "biscuit",
+    "n": "sawdust",
+    "o": "linen",
+    "p": "bone"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "..kkkkkkjkkkkk..",
+    ".kmmmmmmpmmmmmk.",
+    ".kmmmmmmpmmmmmk.",
+    ".jppppppppppppj.",
+    ".gnnnnnnpnnnnng.",
+    ".cllllllilllllc.",
+    ".cllllldfdllllc.",
+    ".hoooooadaooooh.",
+    ".cllllllalllllc.",
+    ".clllllllllellc.",
+    ".clhehlhlhlhlhb.",
+    ".bhlhlhlhlhlhlc.",
+    ".clhlhlhlhlhlhb."
+  ]
+}

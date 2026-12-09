@@ -28,7 +28,7 @@ There is no authored mood. Instead, the game supplies **tone-neutral ingredients
 
 A **fictionalized** version of Transnistria (Pridnestrovie): Soviet-era apartment blocks, monuments, a river, markets, a railway line, and a thick layer of post-Soviet atmosphere.
 
-- The town and its people are invented. No real politicians or public figures appear.
+- The town is fictionalized. Characters are mostly invented.
 - The setting is texture, not a political statement. Place names, currency, and signage can be playfully altered.
 - Research real architecture, street furniture, shop signs, and everyday objects to give the town authentic visual detail.
 
@@ -427,7 +427,7 @@ Each milestone should be playable and fun on its own before moving on.
 - **Missing engine tooling.** MonoGame has no built-in UI, scene editor, or tilemap system. Mitigation: Tiled, FontStashSharp, and thin hand-rolled systems.
 - **Dialogue volume.** Dozens of characters take a lot of writing. Mitigation: tiered cast and data-driven content.
 - **Art consistency.** Mitigation: fixed palette, shared tile sizes, one SpriteFactory.
-- **Sensitive content.** Real-world setting plus violence. Mitigation: fictionalized town and invented characters.
+- **Sensitive content.** Real-world setting plus violence. Mitigation: fictionalized town.
 - **LAN netcode complexity.** Desync and authority bugs. Mitigation: host-authoritative sim from day one; message round-trip unit tests; dedicated milestone 7 after core toys work.
 
 ## 20. Open questions

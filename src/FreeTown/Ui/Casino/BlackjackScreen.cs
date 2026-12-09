@@ -453,7 +453,7 @@ public sealed class BlackjackScreen
 
     // ---------------- Drawing: text ----------------
 
-    public void DrawText(in CasinoTextPainter t)
+    public void DrawText(in UiText t)
     {
         var printed = Palette.Gold * 0.85f;
         if (!ShowResult)
@@ -510,7 +510,7 @@ public sealed class BlackjackScreen
             t.Draw(_text.En(hint), 240, 226, 5.5f, Palette.Named("mint"), TextAlign.Center);
     }
 
-    private void DrawResult(in CasinoTextPainter t)
+    private void DrawResult(in UiText t)
     {
         var id = _table.Outcome switch
         {

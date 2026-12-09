@@ -1,25 +1,37 @@
 using FreeTown.Rendering;
+using FreeTown.Ui;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace FreeTown.Dialogue;
 
+/// <summary>
+/// Dialogue box along the bottom of the screen: framed portrait, name tab, wrapped line and
+/// numbered choices. Pixel chrome goes into the render target (<see cref="DrawPixels"/>),
+/// text on top in screen space (<see cref="DrawText"/>). English only.
+/// </summary>
 public sealed class DialogueUi
 {
-    private readonly GameFont _font;
-    private readonly SpriteFactory _sprites;
-    private readonly Texture2D _pixel;
+    private const int Margin = 8;
+    private const int PortraitBox = 70;
+    private const float BodySize = 7.5f;
+    private const float BodyLine = 10f;
+    private const float ChoiceSize = 7f;
+    private const float ChoiceLine = 9f;
+    private const int ChoiceGap = 3;
+
+    private readonly UiPainter _paint;
+    private readonly UiText _measure;
     private int _selected;
 
     public string SpeakerEn { get; set; } = "";
     public string ColorKey { get; set; } = "pink";
     public string PortraitStem { get; set; } = "";
 
-    public DialogueUi(GameFont font, SpriteFactory sprites)
+    public DialogueUi(GameFont font, UiPainter paint)
     {
-        _font = font;
-        _sprites = sprites;
-        _pixel = sprites.WhitePixel;
+        _paint = paint;
+        _measure = UiText.Measurer(font);
     }
 
     public void ResetSelection() => _selected = 0;
@@ -28,9 +40,7 @@ public sealed class DialogueUi
     {
         if (choiceCount <= 0)
             return;
-        _selected = (_selected + delta) % choiceCount;
-        if (_selected < 0)
-            _selected += choiceCount;
+        _selected = ((_selected + delta) % choiceCount + choiceCount) % choiceCount;
     }
 
     public void SetSelection(int index, int choiceCount)
@@ -42,166 +52,133 @@ public sealed class DialogueUi
 
     public int SelectedIndex => _selected;
 
-    /// <summary>
-    /// Draws in screen/backbuffer space (after the pixel world is upscaled)
-    /// so TTF text stays sharp. English-only player-facing text.
-    /// </summary>
-    public void Draw(
-        SpriteBatch spriteBatch,
-        DialogueRunner runner,
-        Rectangle screenBounds)
+    private sealed record Layout(Rectangle Box, List<string> Body, List<(Rectangle Rect, List<string> Lines)> Choices);
+
+    private static int TextX => Margin + 8 + PortraitBox + 8;
+    private static int TextRight => Game1.VirtualWidth - Margin - 10;
+
+    private Layout Measure(DialogueRunner runner)
+    {
+        var node = runner.CurrentNode!;
+        var width = TextRight - TextX;
+        var body = _measure.Wrap(node.En, BodySize, width);
+        var choices = new List<(Rectangle, List<string>)>();
+        var y = 0;
+        foreach (var c in runner.VisibleChoices)
+        {
+            var lines = _measure.Wrap(c.En, ChoiceSize, width - 18);
+            var h = (int)MathF.Ceiling(lines.Count * ChoiceLine) + 3;
+            choices.Add((new Rectangle(TextX - 2, y, width + 4, h), lines));
+            y += h + ChoiceGap;
+        }
+
+        var bodyH = (int)MathF.Ceiling(body.Count * BodyLine);
+        var height = Math.Max(PortraitBox + 16, 10 + bodyH + 8 + y + 6);
+        var box = new Rectangle(Margin, Game1.VirtualHeight - Margin - height, Game1.VirtualWidth - Margin * 2, height);
+        var top = box.Y + 10 + bodyH + 8;
+        for (var i = 0; i < choices.Count; i++)
+        {
+            var (r, lines) = choices[i];
+            choices[i] = (new Rectangle(r.X, top + r.Y, r.Width, r.Height), lines);
+        }
+
+        return new Layout(box, body, choices);
+    }
+
+    /// <summary>Choice under a virtual-pixel point, or -1.</summary>
+    public int ChoiceAt(DialogueRunner runner, float x, float y)
+    {
+        if (!runner.IsActive || runner.CurrentNode is null)
+            return -1;
+        var layout = Measure(runner);
+        for (var i = 0; i < layout.Choices.Count; i++)
+        {
+            if (layout.Choices[i].Rect.Contains((int)x, (int)y))
+                return i;
+        }
+
+        return -1;
+    }
+
+    public void DrawPixels(SpriteBatch sb, DialogueRunner runner)
     {
         if (!runner.IsActive || runner.CurrentNode is null)
             return;
+        var layout = Measure(runner);
+        var box = layout.Box;
+        _paint.Panel(sb, box);
 
-        var node = runner.CurrentNode;
-        var choices = runner.VisibleChoices;
-        if (_selected >= choices.Count)
-            _selected = Math.Max(0, choices.Count - 1);
+        // name tab sits on the top edge
+        var nameW = (int)_measure.Measure(SpeakerEn, 7.5f) + 16;
+        var tab = new Rectangle(box.X + 10, box.Y - 9, nameW, 12);
+        _paint.Tab(sb, tab, Palette.Named("maroon"), Palette.Named("crimson"), Palette.Named("oxblood"));
+        _paint.Rect(sb, tab.X, tab.Bottom, tab.Width, 1, Palette.Named("brassdark"));
 
-        var scale = Math.Max(1, screenBounds.Height / Game1.VirtualHeight);
-        var pad = 10 * scale;
-        var portraitSize = 64 * scale;
-        var gap = 8f * Math.Max(1f, scale * 0.5f);
+        // portrait in a brass frame
+        var frame = new Rectangle(box.X + 8, box.Y + 9, PortraitBox, PortraitBox);
+        _paint.Rect(sb, frame, Palette.Named("coal"));
+        _paint.Outline(sb, UiPainter.Inset(frame, 1), Palette.Named("brass"));
+        _paint.Rect(sb, frame.X + 1, frame.Y + 1, frame.Width - 2, 1, Palette.Named("gold"));
+        var pic = UiPainter.Inset(frame, 3);
+        var id = SpriteDef.ResolvePortraitId(PortraitStem, runner.CurrentNode.Portrait, _paint.Sprites.HasDef);
+        if (id is not null && _paint.Sprites.TryGet(id, out var tex))
+            sb.Draw(tex, pic, Color.White);
+        else
+            _paint.Rect(sb, pic, Palette.Named(ColorKey));
 
-        var nameSize = 18f * Math.Max(1f, scale * 0.55f);
-        var bodySize = 16f * Math.Max(1f, scale * 0.55f);
-        var choiceSize = 14f * Math.Max(1f, scale * 0.55f);
-
-        var textX = screenBounds.X + pad + portraitSize + pad;
-        var textMaxW = Math.Max(80f, screenBounds.Right - pad - textX);
-
-        if (choices.Count >= 5)
+        for (var i = 0; i < layout.Choices.Count; i++)
         {
-            bodySize *= 0.92f;
-            choiceSize *= 0.9f;
-        }
-
-        var enLines = Wrap(node.En, bodySize, textMaxW);
-
-        var speakerBlock =
-            nameSize + 6f +
-            enLines.Count * (bodySize + 2f);
-
-        var choiceLine = choiceSize + 5f;
-        var choiceBlock = choices.Count * choiceLine;
-        var contentColumn = Math.Max(portraitSize, speakerBlock);
-        var needed = pad + contentColumn + gap + choiceBlock + pad;
-        var maxPanel = (int)(screenBounds.Height * 0.72f);
-        var minPanel = Math.Max(160, portraitSize + pad * 2 + (int)(choiceLine * 2));
-        var panelHeight = (int)Math.Clamp(needed, minPanel, maxPanel);
-        var panelY = screenBounds.Bottom - panelHeight;
-
-        var innerBottom = panelY + panelHeight - pad;
-        var choiceStartY = panelY + pad + contentColumn + gap;
-        if (choiceStartY + choiceBlock > innerBottom && choices.Count > 0)
-        {
-            var available = Math.Max(choiceLine, innerBottom - (panelY + pad + portraitSize + gap));
-            choiceSize = Math.Max(11f, (available / choices.Count) - 5f);
-            choiceLine = choiceSize + 5f;
-            choiceBlock = choices.Count * choiceLine;
-            needed = pad + Math.Max(portraitSize, speakerBlock) + gap + choiceBlock + pad;
-            panelHeight = (int)Math.Clamp(needed, minPanel, maxPanel);
-            panelY = screenBounds.Bottom - panelHeight;
-        }
-
-        spriteBatch.Draw(
-            _pixel,
-            new Rectangle(screenBounds.X, panelY, screenBounds.Width, panelHeight),
-            Palette.Ink * 0.94f);
-        spriteBatch.Draw(
-            _pixel,
-            new Rectangle(screenBounds.X, panelY, screenBounds.Width, Math.Max(2, scale)),
-            Palette.Gold);
-
-        var px = screenBounds.X + pad;
-        var py = panelY + pad;
-        var portraitRect = new Rectangle(px, py, portraitSize, portraitSize);
-        DrawPortrait(spriteBatch, node.Portrait, portraitRect);
-
-        float textY = py;
-        _font.Draw(spriteBatch, SpeakerEn, new Vector2(textX, textY), Palette.Gold, nameSize);
-        textY += nameSize + 6f;
-        foreach (var line in enLines)
-        {
-            _font.Draw(spriteBatch, line, new Vector2(textX, textY), Palette.Paper, bodySize);
-            textY += bodySize + 2f;
-        }
-
-        var choiceY = Math.Max(py + portraitSize + gap, textY + gap);
-        var choiceX = textX;
-        for (var i = 0; i < choices.Count; i++)
-        {
-            var prefix = i == _selected ? ">" : " ";
-            var label = $"{prefix}{i + 1}. {choices[i].En}";
-            var wrapped = Wrap(label, choiceSize, screenBounds.Right - pad - choiceX);
-            var color = i == _selected ? Palette.Gold : Palette.Paper;
-            foreach (var line in wrapped)
+            var r = layout.Choices[i].Rect;
+            if (i == _selected)
             {
-                if (choiceY + choiceSize > panelY + panelHeight - pad * 0.5f)
-                    break;
-                _font.Draw(spriteBatch, line, new Vector2(choiceX, choiceY), color, choiceSize);
-                choiceY += choiceSize + 2f;
+                _paint.Rect(sb, r, Palette.Named("wine") * 0.6f);
+                _paint.Rect(sb, r.X, r.Y, 2, r.Height, Palette.Gold);
             }
 
-            choiceY += 3f;
+            _paint.KeyCap(sb, new Rectangle(r.X + 4, r.Y + 1, 9, 9));
+        }
+
+        if (layout.Choices.Count == 0)
+        {
+            // "continue" chevron
+            var cx = box.Right - 14;
+            var cy = box.Bottom - 10;
+            _paint.Rect(sb, cx, cy, 5, 1, Palette.Gold);
+            _paint.Rect(sb, cx + 1, cy + 1, 3, 1, Palette.Gold);
+            _paint.Rect(sb, cx + 2, cy + 2, 1, 1, Palette.Gold);
         }
     }
 
-    private List<string> Wrap(string text, float size, float maxWidth)
+    public void DrawText(in UiText t, DialogueRunner runner)
     {
-        var result = new List<string>();
-        if (string.IsNullOrEmpty(text))
-        {
-            result.Add("");
-            return result;
-        }
-
-        if (_font.Measure(text, size).X <= maxWidth)
-        {
-            result.Add(text);
-            return result;
-        }
-
-        var words = text.Split(' ');
-        var line = "";
-        foreach (var word in words)
-        {
-            var candidate = line.Length == 0 ? word : line + " " + word;
-            if (_font.Measure(candidate, size).X <= maxWidth || line.Length == 0)
-            {
-                line = candidate;
-                continue;
-            }
-
-            result.Add(line);
-            line = word;
-        }
-
-        if (line.Length > 0)
-            result.Add(line);
-
-        if (result.Count == 0)
-            result.Add(text);
-        return result;
-    }
-
-    private void DrawPortrait(SpriteBatch spriteBatch, string expression, Rectangle dest)
-    {
-        var id = SpriteDef.ResolvePortraitId(PortraitStem, expression, _sprites.HasDef);
-        if (id is not null && _sprites.TryGet(id, out var tex))
-        {
-            spriteBatch.Draw(tex, dest, Color.White);
+        if (!runner.IsActive || runner.CurrentNode is null)
             return;
+        var layout = Measure(runner);
+        var box = layout.Box;
+        if (_selected >= layout.Choices.Count)
+            _selected = Math.Max(0, layout.Choices.Count - 1);
+
+        t.Draw(SpeakerEn, box.X + 18, box.Y - 7.5f, 7.5f, Palette.Gold);
+
+        var y = box.Y + 10f;
+        foreach (var line in layout.Body)
+        {
+            t.Draw(line, TextX, y, BodySize, Palette.Paper);
+            y += BodyLine;
         }
 
-        spriteBatch.Draw(_pixel, dest, Palette.Named(ColorKey));
-        var eye = Math.Max(4, dest.Width / 10);
-        spriteBatch.Draw(_pixel, new Rectangle(dest.X + dest.Width / 5, dest.Y + dest.Height / 4, eye, eye), Palette.Paper);
-        spriteBatch.Draw(_pixel, new Rectangle(dest.X + dest.Width / 2, dest.Y + dest.Height / 4, eye, eye), Palette.Paper);
-        spriteBatch.Draw(
-            _pixel,
-            new Rectangle(dest.X + dest.Width / 4, dest.Y + dest.Height * 2 / 3, dest.Width / 2, Math.Max(3, eye / 2)),
-            Palette.Ink);
+        var choices = runner.VisibleChoices;
+        for (var i = 0; i < layout.Choices.Count; i++)
+        {
+            var (r, lines) = layout.Choices[i];
+            t.Draw((i + 1).ToString(), r.X + 8.5f, r.Y + 2.2f, 5.5f, Palette.Named("ink"), TextAlign.Center, shadow: false);
+            var color = i == _selected ? Palette.Gold : choices[i].Requires is null ? Palette.Named("fog") : Palette.Named("sage");
+            var ly = r.Y + 1.5f;
+            foreach (var line in lines)
+            {
+                t.Draw(line, r.X + 18, ly, ChoiceSize, i == _selected ? Palette.Gold : color);
+                ly += ChoiceLine;
+            }
+        }
     }
 }

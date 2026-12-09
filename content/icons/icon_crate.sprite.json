@@ -1,0 +1,33 @@
+{
+  "id": "icon_crate",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "bark",
+    "c": "barkmid",
+    "d": "wood",
+    "e": "woodmid",
+    "f": "woodlight",
+    "g": "plank"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "..cccccccccccc..",
+    ".cffffffffffffc.",
+    ".cffffffffffffc.",
+    ".acccccccccccca.",
+    ".dgggggggggggga.",
+    ".cfddddddddddbca",
+    ".cfddddddddecba.",
+    ".cfdddddddecdba.",
+    ".cfccccceccccba.",
+    ".cfddddecddddba.",
+    ".cfddecddddddba.",
+    ".cfdecdddddddba.",
+    ".cfecddddddddba.",
+    "..cbaaaaaaaaaa.."
+  ]
+}

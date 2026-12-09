@@ -1,409 +1,257 @@
-using FreeTown.Casino;
+using FreeTown.Core;
 using FreeTown.Economy;
 using FreeTown.Rendering;
+using FreeTown.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace FreeTown.Ui;
 
-/// <summary>Screen-space player HUD: hotbar, bag panel, mode chrome.</summary>
+/// <summary>
+/// Player HUD and menus. Pixel chrome is drawn into the virtual render target
+/// (<see cref="DrawPixels"/>), text on top in screen space (<see cref="DrawText"/>).
+/// </summary>
 public sealed class GameHud
 {
-    private static readonly string[] WeaponSlots = { "pistol", "shotgun", "rifle" };
-
-    private readonly GameFont _font;
-    private readonly Texture2D _pixel;
+    private readonly UiPainter _paint;
+    private readonly Inventory _inv;
     private readonly ItemCatalog _items;
-    private int _bagScroll;
+    private readonly UiText _measure;
+    private readonly StatusView _status;
+    private readonly HotbarView _hotbar;
+    private readonly ToastFeed _toasts;
+    private readonly PromptView _prompt;
+    private readonly InventoryScreen _bag;
+    private readonly ListPanel _list;
+    private readonly ReadPanel _read;
+    private readonly SlotsPanel _slots;
+    private readonly KeyHint[] _shopKeys;
+    private readonly KeyHint[] _ticketKeys;
+    private readonly KeyHint[] _decorKeys;
 
-    public bool IsBagOpen { get; private set; }
-
-    public GameHud(GameFont font, Texture2D pixel, ItemCatalog items)
+    public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations)
     {
-        _font = font;
-        _pixel = pixel;
+        _paint = paint;
+        _inv = inv;
         _items = items;
-    }
+        _measure = UiText.Measurer(font);
+        _status = new StatusView(paint, locations, _measure);
+        _hotbar = new HotbarView(paint, inv, items);
+        _toasts = new ToastFeed(paint, _measure);
+        _prompt = new PromptView(paint, locations, _measure);
+        _bag = new InventoryScreen(paint, inv, items, _measure);
+        _list = new ListPanel(paint, items);
+        _read = new ReadPanel(paint, _measure);
+        _slots = new SlotsPanel(paint, _measure);
+        _shopKeys = Keys(("1-9", "Select"), ("Space", "Buy"), ("F", "Leave"));
+        _ticketKeys = Keys(("1-9", "Select"), ("Space", "Buy and board"), ("X", "Close"));
+        _decorKeys = Keys(("1-9", "Pick"), ("Space", "Place"), ("R", "Rotate"), ("X", "Pick up"), ("F", "Done"));
 
-    public void ToggleBag()
-    {
-        IsBagOpen = !IsBagOpen;
-        if (!IsBagOpen)
-            _bagScroll = 0;
-    }
-
-    public void CloseBag()
-    {
-        IsBagOpen = false;
-        _bagScroll = 0;
-    }
-
-    public void ScrollBag(int delta, int entryCount)
-    {
-        if (!IsBagOpen || entryCount <= 0)
-            return;
-        var maxScroll = Math.Max(0, entryCount - 8);
-        _bagScroll = Math.Clamp(_bagScroll + delta, 0, maxScroll);
-    }
-
-    public void Draw(SpriteBatch spriteBatch, HudState state, Rectangle screenBounds)
-    {
-        if (!state.Visible)
-            return;
-
-        // Casino tables draw their own full-screen chrome.
-        if (state.Mode is HudMode.Blackjack or HudMode.Roulette)
-            return;
-
-        var scale = Math.Max(1, screenBounds.Height / Game1.VirtualHeight);
-        var pad = 8 * scale;
-        var titleSize = 16f * Math.Max(1f, scale * 0.55f);
-        var bodySize = 14f * Math.Max(1f, scale * 0.55f);
-        var smallSize = 12f * Math.Max(1f, scale * 0.55f);
-
-        DrawPrompt(spriteBatch, state, screenBounds, pad, titleSize);
-        DrawHotbar(spriteBatch, state, screenBounds, pad, scale, titleSize, smallSize);
-
-        if (state.Mode != HudMode.None)
-            DrawModePanel(spriteBatch, state, screenBounds, pad, scale, titleSize, bodySize, smallSize);
-
-        if (IsBagOpen)
-            DrawBag(spriteBatch, state, screenBounds, pad, scale, titleSize, bodySize, smallSize);
-    }
-
-    private void DrawPrompt(
-        SpriteBatch spriteBatch,
-        HudState state,
-        Rectangle screenBounds,
-        int pad,
-        float titleSize)
-    {
-        if (state.Mode != HudMode.None || IsBagOpen)
-            return;
-
-        string? label = state.Prompt switch
+        inv.ItemAdded += (id, amount) =>
         {
-            HudPrompt.Talk => "TALK",
-            HudPrompt.Enter => "ENTER",
-            HudPrompt.Train => "TRAIN",
-            HudPrompt.Read => "READ",
-            HudPrompt.Play => "PLAY",
-            _ => null
+            var def = items.GetOrFallback(id);
+            _toasts.PushGain(id, def.NameEn, def.Icon, amount);
         };
-        if (label is null)
-            return;
-
-        var size = _font.Measure(label, titleSize);
-        var x = screenBounds.X + (screenBounds.Width - size.X) / 2f;
-        var y = screenBounds.Y + pad;
-        _font.Draw(
-            spriteBatch,
-            label,
-            new Vector2(x, y),
-            state.Prompt == HudPrompt.Talk ? Palette.Pink : Palette.Gold,
-            titleSize);
     }
 
-    private void DrawHotbar(
-        SpriteBatch spriteBatch,
-        HudState state,
-        Rectangle screenBounds,
-        int pad,
-        int scale,
-        float titleSize,
-        float smallSize)
+    private KeyHint[] Keys(params (string Key, string Label)[] keys) =>
+        keys.Select(k => new KeyHint(_measure, k.Key, k.Label)).ToArray();
+
+    public bool IsBagOpen => _bag.IsOpen;
+
+    public void OpenBag() => _bag.Open();
+
+    /// <summary>Close the bag; returns a stack that no longer fits (drop it in the world).</summary>
+    public ItemStack? CloseBag() => _bag.IsOpen ? _bag.Close() : null;
+
+    public ItemStack? UpdateBag(in PlayerIntent intent) => _bag.Update(intent);
+
+    public void Toast(HudToast toast) => _toasts.Push(toast.TextEn, toast.IconId);
+
+    public void Update(float dt)
     {
-        var barH = Math.Clamp(36 * scale, 48, 72);
-        var bar = new Rectangle(
-            screenBounds.X + pad,
-            screenBounds.Bottom - barH - pad,
-            screenBounds.Width - pad * 2,
-            barH);
-        UiPanel.Draw(spriteBatch, _pixel, bar, inkAlpha: 0.88f, border: Math.Max(1, scale));
+        _hotbar.Update(dt);
+        _toasts.Update(dt);
+    }
 
-        var inner = pad / 2 + scale;
-        var y = bar.Y + (bar.Height - titleSize) / 2f;
+    private static bool Hidden(HudState s) =>
+        !s.Visible || s.Mode is HudMode.Blackjack or HudMode.Roulette;
 
-        // HP pips
-        var hpLabel = $"HP {state.HpCurrent}/{state.HpMax}";
-        _font.Draw(spriteBatch, hpLabel, new Vector2(bar.X + inner, y), Palette.Pink, titleSize);
-        var pipX = bar.X + inner + _font.Measure(hpLabel, titleSize).X + 8 * scale;
-        var pipSize = Math.Max(6, 5 * scale);
-        for (var i = 0; i < state.HpMax; i++)
+    private List<KeyHint> LeftHints()
+    {
+        var list = new List<KeyHint> { new(_measure, "I", "Bag") };
+        if (_inv.SelectedStack is not null)
+            list.Add(new KeyHint(_measure, "Q", "Drop"));
+        return list;
+    }
+
+    private List<KeyHint> RightHints(HudState s) =>
+        s.Mode == HudMode.None ? s.Hints.Select(h => new KeyHint(_measure, h.Key, h.LabelEn)).ToList() : new List<KeyHint>();
+
+    // ------------------------------------------------------------------ pixel pass
+
+    public void DrawPixels(SpriteBatch sb, HudState s, bool dialogueOpen)
+    {
+        if (Hidden(s))
+            return;
+
+        if (_bag.IsOpen)
         {
-            var filled = i < state.HpCurrent;
-            spriteBatch.Draw(
-                _pixel,
-                new Rectangle((int)pipX + i * (pipSize + 2 * scale), (int)(y + titleSize * 0.15f), pipSize, pipSize),
-                filled ? Palette.Danger : Palette.Fog);
+            _bag.DrawPixels(sb, s);
+            _toasts.DrawPixels(sb);
+            return;
         }
 
-        // Weapon slots centered
-        var slotW = 72 * scale;
-        var slotsTotal = WeaponSlots.Length * slotW;
-        var slotX = bar.X + (bar.Width - slotsTotal) / 2;
-        for (var i = 0; i < WeaponSlots.Length; i++)
+        if (!dialogueOpen)
         {
-            var id = WeaponSlots[i];
-            var selected = string.Equals(id, state.EquippedWeaponId, StringComparison.OrdinalIgnoreCase);
-            var slotRect = new Rectangle(slotX + i * slotW, bar.Y + scale * 2, slotW - 4 * scale, bar.Height - scale * 4);
-            if (selected)
-                spriteBatch.Draw(_pixel, slotRect, Palette.Gold * 0.25f);
-            var label = $"{i + 1} {id.ToUpperInvariant()}";
-            var color = selected ? Palette.Gold : Palette.Paper;
-            var lw = _font.Measure(label, smallSize).X;
-            _font.Draw(
-                spriteBatch,
-                label,
-                new Vector2(slotRect.X + (slotRect.Width - lw) / 2f, y + 2),
-                color,
-                smallSize);
+            _status.DrawPixels(sb, s);
+            if (s.Mode == HudMode.Decorate)
+                DrawDecorPixels(sb, s);
+            else
+                _hotbar.DrawPixels(sb, s, LeftHints(), RightHints(s));
+            if (s.Mode == HudMode.None)
+                _prompt.DrawPixels(sb, s);
+            DrawModePixels(sb, s);
         }
 
-        // Wallet + hints
-        var money = $"$ {state.Wallet}";
-        var moneySize = _font.Measure(money, titleSize);
-        _font.Draw(
-            spriteBatch,
-            money,
-            new Vector2(bar.Right - inner - moneySize.X, y),
-            Palette.Gold,
-            titleSize);
-
-        var hint = IsBagOpen ? "I/Esc close" : "I bag";
-        if (!IsBagOpen && state.ModeHint is not null)
-            hint = $"{state.ModeHint}   {hint}";
-        var hintSize = _font.Measure(hint, smallSize);
-        _font.Draw(
-            spriteBatch,
-            hint,
-            new Vector2(bar.Right - inner - hintSize.X, bar.Y + scale),
-            Palette.Fog,
-            smallSize);
+        _toasts.DrawPixels(sb);
     }
 
-    private void DrawModePanel(
-        SpriteBatch spriteBatch,
-        HudState state,
-        Rectangle screenBounds,
-        int pad,
-        int scale,
-        float titleSize,
-        float bodySize,
-        float smallSize)
+    private void DrawModePixels(SpriteBatch sb, HudState s)
     {
-        var width = Math.Min(screenBounds.Width - pad * 2, 420 * scale);
-        var height = state.Mode switch
+        switch (s.Mode)
         {
-            HudMode.Shop => Math.Clamp(140 * scale, 180, screenBounds.Height / 2),
-            HudMode.Ticket => Math.Clamp(140 * scale, 180, screenBounds.Height / 2),
-            HudMode.Read => Math.Clamp(120 * scale, 160, screenBounds.Height / 2),
-            _ => Math.Clamp(90 * scale, 120, screenBounds.Height / 4)
-        };
-        var panel = new Rectangle(
-            screenBounds.X + (screenBounds.Width - width) / 2,
-            screenBounds.Y + pad * 2,
-            width,
-            height);
-        UiPanel.Draw(spriteBatch, _pixel, panel, border: Math.Max(1, scale));
-
-        float x = panel.X + pad;
-        float y = panel.Y + pad;
-
-        switch (state.Mode)
-        {
-            case HudMode.Decorate:
-                _font.Draw(spriteBatch, "Decorate", new Vector2(x, y), Palette.Gold, titleSize);
-                y += titleSize + 6;
-                var decorName = $"{state.DecorItemEn}  ×{state.DecorOwned}";
-                _font.Draw(spriteBatch, decorName, new Vector2(x, y), Palette.Paper, bodySize);
-                y += bodySize + 8;
-                _font.Draw(
-                    spriteBatch,
-                    "F exit · 1-9 select · Space place · R rotate · X remove",
-                    new Vector2(x, y),
-                    Palette.Fog,
-                    smallSize);
-                break;
-
             case HudMode.Shop:
-                _font.Draw(
-                    spriteBatch,
-                    $"{state.ShopTitleEn}   $ {state.Wallet}",
-                    new Vector2(x, y),
-                    Palette.Gold,
-                    titleSize);
-                y += titleSize + 8;
-                foreach (var line in state.ShopLines)
-                {
-                    var text = $"{line.Index}  {line.NameEn}  ${line.Price}  ×{line.Owned}";
-                    _font.Draw(
-                        spriteBatch,
-                        text,
-                        new Vector2(x, y),
-                        line.Selected ? Palette.Pink : Palette.Paper,
-                        bodySize);
-                    y += bodySize + 4;
-                }
-
-                y = panel.Bottom - pad - smallSize;
-                _font.Draw(
-                    spriteBatch,
-                    "F exit · 1-9 select · Space buy",
-                    new Vector2(x, y),
-                    Palette.Fog,
-                    smallSize);
+                _list.DrawPixels(sb, ShopSpec(s));
                 break;
-
-            case HudMode.Slots:
-                _font.Draw(spriteBatch, $"Slots   $ {state.Wallet}", new Vector2(x, y), Palette.Gold, titleSize);
-                y += titleSize + 8;
-                _font.Draw(spriteBatch, state.SlotsReelsLine ?? "", new Vector2(x, y), Palette.Pink, bodySize);
-                y += bodySize + 8;
-                _font.Draw(spriteBatch, state.SlotsStatus ?? "", new Vector2(x, y), Palette.Fog, smallSize);
-                break;
-
             case HudMode.Ticket:
-                _font.Draw(
-                    spriteBatch,
-                    $"Ticket  {state.TicketFromEn}   $ {state.Wallet}",
-                    new Vector2(x, y),
-                    Palette.Gold,
-                    titleSize);
-                y += titleSize + 8;
-                _font.Draw(spriteBatch, $"Price  ${state.TicketPrice}", new Vector2(x, y), Palette.Paper, bodySize);
-                y += bodySize + 6;
-                foreach (var line in state.TicketLines)
-                {
-                    var text = $"{line.Index}  {line.NameEn}";
-                    _font.Draw(
-                        spriteBatch,
-                        text,
-                        new Vector2(x, y),
-                        line.Selected ? Palette.Pink : Palette.Paper,
-                        bodySize);
-                    y += bodySize + 4;
-                }
-
-                y = panel.Bottom - pad - smallSize;
-                _font.Draw(
-                    spriteBatch,
-                    "1-9 select · Space buy and board · X close",
-                    new Vector2(x, y),
-                    Palette.Fog,
-                    smallSize);
+                _list.DrawPixels(sb, TicketSpec(s));
                 break;
-
             case HudMode.Read:
-                _font.Draw(spriteBatch, "Read", new Vector2(x, y), Palette.Gold, titleSize);
-                y += titleSize + 8;
-                var textMaxW = panel.Width - pad * 2;
-                foreach (var line in Wrap(state.ReadTextEn ?? "", bodySize, textMaxW))
-                {
-                    _font.Draw(spriteBatch, line, new Vector2(x, y), Palette.Paper, bodySize);
-                    y += bodySize + 2;
-                }
-
-                y = panel.Bottom - pad - smallSize;
-                _font.Draw(
-                    spriteBatch,
-                    "Space / Enter close · X close",
-                    new Vector2(x, y),
-                    Palette.Fog,
-                    smallSize);
+                _read.DrawPixels(sb, s);
+                break;
+            case HudMode.Slots:
+                _slots.DrawPixels(sb, s);
                 break;
         }
     }
 
-    private List<string> Wrap(string text, float fontSize, float maxWidth)
+    private ListSpec ShopSpec(HudState s) => new(
+        $"{s.ShopTitleEn} Shop", "Bought furniture goes to your bag.", s.ShopLines, _shopKeys,
+        Icons: true, Prices: true, Owned: true, X: 130, Y: 34, Width: 220, ShowWallet: true);
+
+    private ListSpec TicketSpec(HudState s) => new(
+        "Train Tickets", $"From {s.TicketFromEn} · one way ${s.TicketPrice}", s.TicketLines, _ticketKeys,
+        Icons: false, Prices: true, Owned: false, X: 130, Y: 46, Width: 220, ShowWallet: true);
+
+    // ------------------------------------------------------------------ decorate strip
+
+    private static Rectangle DecorSlot(int i, int count)
     {
-        var result = new List<string>();
-        if (string.IsNullOrWhiteSpace(text))
-            return result;
-
-        foreach (var paragraph in text.Replace("\r\n", "\n").Split('\n'))
-        {
-            if (paragraph.Length == 0)
-            {
-                result.Add("");
-                continue;
-            }
-
-            var words = paragraph.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            var line = "";
-            foreach (var word in words)
-            {
-                var candidate = line.Length == 0 ? word : line + " " + word;
-                if (_font.Measure(candidate, fontSize).X <= maxWidth || line.Length == 0)
-                {
-                    line = candidate;
-                    continue;
-                }
-
-                result.Add(line);
-                line = word;
-            }
-
-            if (line.Length > 0)
-                result.Add(line);
-        }
-
-        return result;
+        var w = count * UiPainter.SlotPitch - 2;
+        return new Rectangle((HudLayout.W - w) / 2 + i * UiPainter.SlotPitch, HudLayout.HotbarY, UiPainter.Slot, UiPainter.Slot);
     }
 
-    private void DrawBag(
-        SpriteBatch spriteBatch,
-        HudState state,
-        Rectangle screenBounds,
-        int pad,
-        int scale,
-        float titleSize,
-        float bodySize,
-        float smallSize)
+    private static Rectangle DecorPlate(int count)
     {
-        var width = Math.Min(screenBounds.Width - pad * 2, 360 * scale);
-        var height = Math.Clamp(200 * scale, 240, (int)(screenBounds.Height * 0.7f));
-        var panel = new Rectangle(
-            screenBounds.X + (screenBounds.Width - width) / 2,
-            screenBounds.Y + (screenBounds.Height - height) / 2 - pad,
-            width,
-            height);
-        UiPanel.Draw(spriteBatch, _pixel, panel, inkAlpha: 0.95f, border: Math.Max(2, scale));
+        var w = count * UiPainter.SlotPitch - 2;
+        return new Rectangle((HudLayout.W - w) / 2 - 5, HudLayout.HotbarY - 22, w + 10, UiPainter.Slot + 27);
+    }
 
-        float x = panel.X + pad;
-        float y = panel.Y + pad;
-        _font.Draw(spriteBatch, "Inventory", new Vector2(x, y), Palette.Gold, titleSize);
-        y += titleSize + 10;
+    private int DecorKeysWidth() => _decorKeys.Sum(k => k.Width + 8) - 8;
 
-        var entries = state.InventoryEntries;
-        if (entries.Count == 0)
+    private void DrawDecorPixels(SpriteBatch sb, HudState s)
+    {
+        var lines = s.DecorLines;
+        _paint.Panel(sb, DecorPlate(lines.Count), PanelStyle.Plaque);
+        for (var i = 0; i < lines.Count; i++)
         {
-            _font.Draw(spriteBatch, "Empty", new Vector2(x, y), Palette.Fog, bodySize);
+            var r = DecorSlot(i, lines.Count);
+            _paint.SlotBox(sb, r, lines[i].Selected ? SlotLook.Selected : SlotLook.Normal);
+            _paint.Icon(sb, _items.GetOrFallback(lines[i].ItemId).Icon, r, lines[i].Owned > 0 ? 1f : 0.4f);
+        }
+
+        var kx = (HudLayout.W - DecorKeysWidth()) / 2;
+        var ky = DecorPlate(lines.Count).Y - KeyHint.CapH - 6;
+        var bar = new Rectangle(kx - 6, ky - 3, DecorKeysWidth() + 12, KeyHint.CapH + 6);
+        _paint.Panel(sb, bar, PanelStyle.Plaque);
+        foreach (var k in _decorKeys)
+        {
+            k.DrawPixels(sb, _paint, kx, ky);
+            kx += k.Width + 8;
+        }
+    }
+
+    private void DrawDecorText(in UiText t, HudState s)
+    {
+        var lines = s.DecorLines;
+        var plate = DecorPlate(lines.Count);
+        var sel = lines.FirstOrDefault(l => l.Selected);
+        if (sel is not null)
+        {
+            var owned = sel.Owned > 0 ? $"{sel.Owned} in bag" : "none in bag · buy at the shop";
+            t.Draw($"{sel.NameEn}", plate.Center.X, plate.Y + 4f, HudLayout.Body, Palette.Gold, TextAlign.Center);
+            t.Draw(owned, plate.Center.X, plate.Y + 12f, HudLayout.Tiny, sel.Owned > 0 ? Palette.Named("sage") : Palette.Named("salmon"), TextAlign.Center);
+        }
+
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var r = DecorSlot(i, lines.Count);
+            t.Draw(lines[i].Index.ToString(), r.X + 1.5f, r.Y + 0.5f, 4.5f, lines[i].Selected ? Palette.Gold : Palette.Named("tan") * 0.8f);
+            if (lines[i].Owned > 0)
+                t.Draw(lines[i].Owned.ToString(), r.Right - 1f, r.Bottom - 7.5f, HudLayout.Small, Palette.Paper, TextAlign.Right);
+        }
+
+        var kx = (HudLayout.W - DecorKeysWidth()) / 2;
+        var ky = plate.Y - KeyHint.CapH - 6;
+        foreach (var k in _decorKeys)
+        {
+            k.DrawText(t, kx, ky, Palette.Named("fog"));
+            kx += k.Width + 8;
+        }
+    }
+
+    // ------------------------------------------------------------------ text pass
+
+    public void DrawText(in UiText t, HudState s, bool dialogueOpen)
+    {
+        if (Hidden(s))
+            return;
+
+        if (_bag.IsOpen)
+        {
+            _bag.DrawText(t, s);
+            _toasts.DrawText(t);
             return;
         }
 
-        if (_bagScroll >= entries.Count)
-            _bagScroll = Math.Max(0, entries.Count - 1);
-
-        var visible = 8;
-        var end = Math.Min(entries.Count, _bagScroll + visible);
-        for (var i = _bagScroll; i < end; i++)
+        if (!dialogueOpen)
         {
-            var (id, count) = entries[i];
-            var def = _items.GetOrFallback(id);
-            var line = $"{def.NameEn}   ×{count}";
-            _font.Draw(spriteBatch, line, new Vector2(x, y), Palette.Paper, bodySize);
-            y += bodySize + 6;
+            _status.DrawText(t, s);
+            if (s.Mode == HudMode.Decorate)
+                DrawDecorText(t, s);
+            else
+                _hotbar.DrawText(t, s, LeftHints(), RightHints(s));
+            if (s.Mode == HudMode.None)
+                _prompt.DrawText(t, s);
+
+            switch (s.Mode)
+            {
+                case HudMode.Shop:
+                    _list.DrawText(t, ShopSpec(s), s.Wallet);
+                    break;
+                case HudMode.Ticket:
+                    _list.DrawText(t, TicketSpec(s), s.Wallet);
+                    break;
+                case HudMode.Read:
+                    _read.DrawText(t, s);
+                    break;
+                case HudMode.Slots:
+                    _slots.DrawText(t, s);
+                    break;
+            }
         }
 
-        if (entries.Count > visible)
-        {
-            _font.Draw(
-                spriteBatch,
-                "[ ] / PgUp PgDn scroll",
-                new Vector2(x, panel.Bottom - pad - smallSize),
-                Palette.Fog,
-                smallSize);
-        }
+        _toasts.DrawText(t);
     }
 }

@@ -1,0 +1,37 @@
+{
+  "id": "icon_rifle",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "abyss",
+    "c": "graphite",
+    "d": "gunmetal",
+    "e": "irondark",
+    "f": "barkmid",
+    "g": "lead",
+    "h": "lagoon",
+    "i": "woodmid",
+    "j": "woodlight",
+    "k": "steel"
+  },
+  "pixels": [
+    "..............ek",
+    ".............ekc",
+    "........bc..ekcc",
+    ".......chccekcc.",
+    "......cdacfkcc..",
+    ".....bdacfjcc...",
+    "....bhacgjcc....",
+    ".....aggjcc.....",
+    "....fgggca......",
+    "...fjjgceaa.....",
+    "..fjjicceaa.....",
+    ".fjjicc.aaa.....",
+    "fjjiicc..a......",
+    "fjiicc..........",
+    ".fccc...........",
+    "..cc............"
+  ]
+}

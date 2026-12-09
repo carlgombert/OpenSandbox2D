@@ -134,7 +134,7 @@ public sealed class CasinoChrome
         }
     }
 
-    public void DrawText(in CasinoTextPainter t, IReadOnlyList<CasinoButton> buttons, int displayBalance, bool chipsEnabled)
+    public void DrawText(in UiText t, IReadOnlyList<CasinoButton> buttons, int displayBalance, bool chipsEnabled)
     {
         t.Draw($"{_text.En("leave")} · Esc", LeaveRect.Center.X, LeaveRect.Y + 4, 7f, Palette.Paper, TextAlign.Center);
 
