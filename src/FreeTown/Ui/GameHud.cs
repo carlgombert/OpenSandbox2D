@@ -77,7 +77,7 @@ public sealed class GameHud
     }
 
     private static bool Hidden(HudState s) =>
-        !s.Visible || s.Mode is HudMode.Blackjack or HudMode.Roulette;
+        !s.Visible || s.Mode is HudMode.Blackjack or HudMode.Roulette or HudMode.Slots or HudMode.Factory;
 
     private List<KeyHint> LeftHints()
     {

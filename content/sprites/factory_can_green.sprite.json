@@ -1,0 +1,35 @@
+{
+  "id": "factory_can_green",
+  "width": 14,
+  "height": 14,
+  "chars": {
+    ".": "",
+    "o": "ink",
+    "t": "silver",
+    "m": "steel",
+    "s": "steeldark",
+    "h": "ivory",
+    "w": "paper",
+    "g": "mist",
+    "k": "ink",
+    "l": "leaflight",
+    "L": "signalgreen",
+    "d": "fern"
+  },
+  "pixels": [
+    "..............",
+    "....oooooo....",
+    "...osttttso...",
+    "..osmmmmmmso..",
+    "..ohlLLLLLdo..",
+    "..ohlLLLLLdo..",
+    "..ohwwwwwgdo..",
+    "..ohwkwkwgdo..",
+    "..ohlLLLLLdo..",
+    "..ohlLLLLLdo..",
+    "..osmmmmmmso..",
+    "..osssssssso..",
+    "...oooooooo...",
+    ".............."
+  ]
+}

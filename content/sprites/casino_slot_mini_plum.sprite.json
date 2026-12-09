@@ -1,0 +1,31 @@
+{
+  "id": "casino_slot_mini_plum",
+  "width": 13,
+  "height": 12,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "bark",
+    "c": "leafmid",
+    "d": "leafbright",
+    "e": "leafdeep",
+    "f": "lavender",
+    "g": "violet",
+    "h": "aubergine",
+    "i": "indigo"
+  },
+  "pixels": [
+    "......aaaa...",
+    ".....abccca..",
+    "....aabcdea..",
+    "...affggha...",
+    "..afffghhha..",
+    ".agfffghhhia.",
+    ".agfggghhiia.",
+    ".agggghhiiia.",
+    ".aggghhhiiia.",
+    ".ahhhhihiiia.",
+    "..aiiiiiiia..",
+    "...aaiiiaa..."
+  ]
+}

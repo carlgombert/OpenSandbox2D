@@ -1,0 +1,41 @@
+{
+  "id": "casino_slot_seven",
+  "width": 26,
+  "height": 24,
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "gold",
+    "c": "coral",
+    "d": "signalred",
+    "e": "white",
+    "f": "peach",
+    "g": "crimson"
+  },
+  "pixels": [
+    ".....aaaaaaaaaaaaaaaaa....",
+    "....abbbbbbbbbbbbbbbbba...",
+    "...abcccccccccccccccccba..",
+    "...abcdeefdddddddddddgba..",
+    "...abcdddddddddddddddgba..",
+    "...abcdddddddddddddddgba..",
+    "...abcdggggggggddddddgba..",
+    "...abcgbbbbbbbbcdddddgba..",
+    "....abbaaaaaabcdddddgba...",
+    ".....aa.....abcdddddgba...",
+    "...........abcdddddgba....",
+    "...........abcdddddgba....",
+    "..........abcdddddgba.....",
+    "..........abcddddgba......",
+    ".........abcdddddgba......",
+    ".........abcddddgba.......",
+    "........abcdddddgba.......",
+    "........abcddddgba........",
+    ".......abcddddgba.........",
+    ".......abcddddgba.........",
+    "......abcddddgba..........",
+    "......abcggggba...........",
+    ".......abbbbba............",
+    "........aaaaa............."
+  ]
+}

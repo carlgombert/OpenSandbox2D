@@ -1,0 +1,30 @@
+{
+  "id": "casino_slot_mini_cherry",
+  "width": 13,
+  "height": 12,
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "leafmid",
+    "c": "leafdeep",
+    "d": "leafbright",
+    "e": "coral",
+    "f": "signalred",
+    "g": "crimson",
+    "h": "wine"
+  },
+  "pixels": [
+    ".....aaabba..",
+    "....accbdba..",
+    "...accabca...",
+    "...acaabba...",
+    "..acca.aba...",
+    ".aecfa.abaa..",
+    "aeeffgaeefga.",
+    "aeefggeeffgha",
+    "affgghfffghha",
+    "aggghhffghhha",
+    ".ahhhhgghhha.",
+    "..aaaaahhha.."
+  ]
+}

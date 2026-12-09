@@ -1,0 +1,43 @@
+{
+  "id": "casino_slot_cherry",
+  "width": 26,
+  "height": 24,
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "leafmid",
+    "c": "leafbright",
+    "d": "leafdeep",
+    "e": "coral",
+    "f": "signalred",
+    "g": "crimson",
+    "h": "white",
+    "i": "wine"
+  },
+  "pixels": [
+    ".................aaa......",
+    "...............aabbba.....",
+    "...........aaaabbccba.....",
+    "..........adddbcccdba.....",
+    ".........addaabcddaa......",
+    "........adda..adaa........",
+    ".......adda...aba.........",
+    ".......ada....abba........",
+    ".......ada.....aba........",
+    "......adda.....aba........",
+    ".....aadaa.....aba........",
+    "....aeedfga....aabaa......",
+    "...aeeefffga..aeebfga.....",
+    "..aeehhfffgiaaeeefffga....",
+    ".aeeeefffggiieehhfffgia...",
+    ".afeffffgggieeeefffggiia..",
+    ".afffffgggiifeffffgggiia..",
+    ".affffgggiiifffffgggiiia..",
+    ".aggggggiiiiffffgggiiiia..",
+    "..agggiiiiiiggggggiiiiia..",
+    "...aiiiiiiiaagggiiiiiia...",
+    "....aiiiiia..aiiiiiiia....",
+    ".....aaaaa....aiiiiia.....",
+    "...............aaaaa......"
+  ]
+}

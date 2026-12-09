@@ -5,12 +5,14 @@ using FreeTown.Core;
 using FreeTown.Decor;
 using FreeTown.Economy;
 using FreeTown.Entities;
+using FreeTown.Factory;
 using FreeTown.NpcAi;
 using FreeTown.Rendering;
 using FreeTown.Rendering.Fx;
 using FreeTown.Travel;
 using FreeTown.Ui;
 using FreeTown.Ui.Casino;
+using FreeTown.Ui.Factory;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -49,6 +51,9 @@ public sealed class WorldScene : IScene
     private readonly SlotMachine? _slots;
     private readonly BlackjackScreen? _blackjackScreen;
     private readonly RouletteScreen? _rouletteScreen;
+    private readonly SlotScreen? _slotScreen;
+    private readonly FactoryScreen? _factoryScreen;
+    private readonly string? _factoryProp;
     private readonly StationCatalog? _stations;
     private readonly DecorLayout? _decor;
     private readonly string? _decorSavePath;
@@ -83,13 +88,14 @@ public sealed class WorldScene : IScene
     private bool _blackjackMode;
     private bool _rouletteMode;
     private bool _slotsMode;
+    private bool _factoryMode;
+    private bool _nearFactoryStation;
     private bool _ticketMode;
     private bool _readMode;
     private MapProp? _readProp;
     private CasinoTableKind? _nearbyCasinoTable;
     private int _catalogIndex;
     private int _ghostRotation;
-    private int _betStepIndex;
     private int _ticketDestIndex;
     private StationDef? _nearbyStation;
     private StationDef? _ticketFrom;
@@ -136,7 +142,8 @@ public sealed class WorldScene : IScene
         int? spawnTileY = null,
         GroundRenderer? ground = null,
         ISfxSink? sfx = null,
-        VendorCatalog? vendors = null)
+        VendorCatalog? vendors = null,
+        FactoryJob? factory = null)
     {
         _groundRenderer = ground;
         _sprites = sprites;
@@ -194,6 +201,18 @@ public sealed class WorldScene : IScene
         if (casino is not null && casino.OffersSlots(map.Id))
         {
             _slots = new SlotMachine(casino.SlotsMinBet, casino.SlotsMaxBet);
+            _slotScreen = new SlotScreen(
+                _slots,
+                wallet,
+                new CasinoPainter(sprites),
+                casino.Text,
+                casino.SlotsChips);
+        }
+
+        if (factory is not null && factory.Config.OffersJob(map.Id))
+        {
+            _factoryScreen = new FactoryScreen(factory, wallet, new CasinoPainter(sprites));
+            _factoryProp = factory.Config.StationProp;
         }
 
         var decorateHere = furniture is not null &&
@@ -345,25 +364,21 @@ public sealed class WorldScene : IScene
             }
             else if (_blackjack is not null)
             {
-                OpenCasino(blackjack: true);
+                OpenCasino(CasinoTableKind.Blackjack);
                 return;
             }
         }
 
         if (input.LocalPlayer.RouletteToggle && _roulette is not null)
         {
-            OpenCasino(blackjack: false);
+            OpenCasino(CasinoTableKind.Roulette);
             return;
         }
 
-        if (input.LocalPlayer.SlotsToggle && _slots is not null)
+        if (input.LocalPlayer.SlotsToggle && _slotScreen is not null)
         {
-            _slotsMode = !_slotsMode;
-            _blackjackMode = false;
-            _rouletteMode = false;
-            _decorateMode = false;
-            _shopMode = false;
-            _vendorMode = false;
+            OpenCasino(CasinoTableKind.Slots);
+            return;
         }
 
         if (_readMode)
@@ -386,16 +401,6 @@ public sealed class WorldScene : IScene
         {
             UpdateTicket(input.LocalPlayer);
             _player.Update(_map, input.LocalPlayer, dt);
-            FollowCamera();
-            _onDoor = false;
-            _nearbyNpc = null;
-            _nearbyReadable = null;
-            return;
-        }
-
-        if (_slotsMode && _slots is not null)
-        {
-            UpdateSlots(input.LocalPlayer);
             FollowCamera();
             _onDoor = false;
             _nearbyNpc = null;
@@ -452,6 +457,7 @@ public sealed class WorldScene : IScene
             : null;
         _nearbyVendor = FindNearbyVendor();
         _nearbyCasinoTable = FindNearbyCasinoTable();
+        _nearFactoryStation = IsNearFactoryStation();
 
         if (!input.LocalPlayer.Confirm)
             return;
@@ -493,7 +499,13 @@ public sealed class WorldScene : IScene
 
         if (_nearbyCasinoTable is { } table)
         {
-            OpenCasino(blackjack: table == CasinoTableKind.Blackjack);
+            OpenCasino(table);
+            return;
+        }
+
+        if (_nearFactoryStation)
+        {
+            OpenFactory();
             return;
         }
 
@@ -564,16 +576,55 @@ public sealed class WorldScene : IScene
     private enum CasinoTableKind
     {
         Blackjack,
-        Roulette
+        Roulette,
+        Slots
     }
 
     private const string BlackjackTableProp = "casino_blackjack_table";
     private const string RouletteTableProp = "casino_roulette_table";
+    private const string SlotMachineProp = "slot_machine";
 
-    /// <summary>True while a full-screen casino table is open (Game1 keeps Esc from quitting).</summary>
+    /// <summary>
+    /// True while a full-screen casino table or the factory sorting line is open (Game1 keeps
+    /// Esc from quitting and draws it over the world).
+    /// </summary>
     public bool IsCasinoOpen =>
         (_blackjackMode && _blackjackScreen is not null) ||
-        (_rouletteMode && _rouletteScreen is not null);
+        (_rouletteMode && _rouletteScreen is not null) ||
+        (_slotsMode && _slotScreen is not null) ||
+        (_factoryMode && _factoryScreen is not null);
+
+    private bool IsNearFactoryStation()
+    {
+        if (_factoryScreen is null)
+            return false;
+        foreach (var prop in _map.Objects)
+        {
+            if (prop.PropId != _factoryProp)
+                continue;
+            var def = _props.TryGet(prop.PropId, out var d, out _) ? d : null;
+            if (ReadablePropProbe.IsNear(prop, def, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, 6f, requireReadable: false))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void OpenFactory()
+    {
+        if (_factoryScreen is null)
+            return;
+        _readMode = false;
+        _ticketMode = false;
+        _shopMode = false;
+        _decorateMode = false;
+        _blackjackMode = false;
+        _rouletteMode = false;
+        _vendorMode = false;
+        _slotsMode = false;
+        _factoryMode = true;
+        _factoryScreen.Open();
+    }
 
     /// <summary>True while a modal (casino table or street stall) should consume Esc instead of quitting.</summary>
     public bool HasEscapeModal => IsCasinoOpen || _vendorMode;
@@ -587,6 +638,8 @@ public sealed class WorldScene : IScene
                 kind = CasinoTableKind.Blackjack;
             else if (prop.PropId == RouletteTableProp && _rouletteScreen is not null)
                 kind = CasinoTableKind.Roulette;
+            else if (prop.PropId == SlotMachineProp && _slotScreen is not null)
+                kind = CasinoTableKind.Slots;
             else
                 continue;
 
@@ -598,20 +651,22 @@ public sealed class WorldScene : IScene
         return null;
     }
 
-    private void OpenCasino(bool blackjack)
+    private void OpenCasino(CasinoTableKind kind)
     {
         _readMode = false;
         _ticketMode = false;
-        _slotsMode = false;
         _shopMode = false;
         _vendorMode = false;
         _decorateMode = false;
-        _blackjackMode = blackjack && _blackjackScreen is not null;
-        _rouletteMode = !blackjack && _rouletteScreen is not null;
+        _blackjackMode = kind == CasinoTableKind.Blackjack && _blackjackScreen is not null;
+        _rouletteMode = kind == CasinoTableKind.Roulette && _rouletteScreen is not null;
+        _slotsMode = kind == CasinoTableKind.Slots && _slotScreen is not null;
         if (_blackjackMode)
             _blackjackScreen!.Open();
         if (_rouletteMode)
             _rouletteScreen!.Open();
+        if (_slotsMode)
+            _slotScreen!.Open();
     }
 
     private void UpdateCasino(in PlayerIntent intent, float dt)
@@ -626,6 +681,16 @@ public sealed class WorldScene : IScene
             if (intent.RouletteToggle || !_rouletteScreen.Update(intent, dt))
                 _rouletteMode = false;
         }
+        else if (_slotsMode && _slotScreen is not null)
+        {
+            if (intent.SlotsToggle || !_slotScreen.Update(intent, dt))
+                _slotsMode = false;
+        }
+        else if (_factoryMode && _factoryScreen is not null)
+        {
+            if (!_factoryScreen.Update(intent, dt))
+                _factoryMode = false;
+        }
     }
 
     /// <summary>Pixel layer of the open table, drawn after lighting into the virtual target.</summary>
@@ -635,6 +700,10 @@ public sealed class WorldScene : IScene
             _blackjackScreen?.DrawPixels(spriteBatch);
         else if (_rouletteMode)
             _rouletteScreen?.DrawPixels(spriteBatch);
+        else if (_slotsMode)
+            _slotScreen?.DrawPixels(spriteBatch);
+        else if (_factoryMode)
+            _factoryScreen?.DrawPixels(spriteBatch);
     }
 
     /// <summary>Text layer of the open table, drawn in screen space over the upscaled frame.</summary>
@@ -645,6 +714,10 @@ public sealed class WorldScene : IScene
             _blackjackScreen?.DrawText(painter);
         else if (_rouletteMode)
             _rouletteScreen?.DrawText(painter);
+        else if (_slotsMode)
+            _slotScreen?.DrawText(painter);
+        else if (_factoryMode)
+            _factoryScreen?.DrawText(painter);
     }
 
     /// <summary>Screenshot harness: stage a HUD mode (hud, shop, ticket, read, slots, decorate).</summary>
@@ -712,9 +785,16 @@ public sealed class WorldScene : IScene
     /// <summary>Screenshot harness: open a table in a scripted state.</summary>
     public bool DebugStageCasino(string game, string step)
     {
+        if (game == "factory" && _factoryScreen is not null)
+        {
+            OpenFactory();
+            _factoryScreen.DebugStage(step);
+            return true;
+        }
+
         if (game == "blackjack" && _blackjackScreen is not null && _blackjack is not null)
         {
-            OpenCasino(blackjack: true);
+            OpenCasino(CasinoTableKind.Blackjack);
             var idle = PlayerIntent.None(0);
             if (step is "play" or "result")
             {
@@ -738,7 +818,7 @@ public sealed class WorldScene : IScene
 
         if (game == "roulette" && _rouletteScreen is not null)
         {
-            OpenCasino(blackjack: false);
+            OpenCasino(CasinoTableKind.Roulette);
             _rouletteScreen.DebugPlace(RouletteBetKind.Straight, 17, 2);
             _rouletteScreen.DebugPlace(RouletteBetKind.Red, -1, 3);
             _rouletteScreen.DebugPlace(RouletteBetKind.Dozen2, -1, 1);
@@ -758,7 +838,65 @@ public sealed class WorldScene : IScene
             return true;
         }
 
+        if (game == "slots" && _slotScreen is not null && _slots is not null)
+        {
+            OpenCasino(CasinoTableKind.Slots);
+            var idle = PlayerIntent.None(0);
+            _slotScreen.DebugSetBet(1, 5);
+            switch (step)
+            {
+                case "spin":
+                    _slots.TrySpin(_wallet, 10, 5);
+                    _slotScreen.Update(idle, 0f);
+                    _slotScreen.DebugMidSpin();
+                    break;
+                case "result":
+                    var (a, b, c) = DebugFindMultiLineWin();
+                    _slots.ForceStops(_wallet, 10, 5, a, b, c);
+                    _slotScreen.Update(idle, 0f);
+                    _slotScreen.DebugLandAndPlay(0.4f);
+                    break;
+                case "jackpot":
+                    // Every strip starts with a seven, so stop 0 lines them up on the middle row.
+                    _slots.ForceStops(_wallet, 10, 5, 0, 0, 0);
+                    _slotScreen.Update(idle, 0f);
+                    _slotScreen.DebugLandAndPlay(0.9f);
+                    break;
+            }
+
+            _slotScreen.Update(idle, 0f);
+            return true;
+        }
+
         return false;
+    }
+
+    /// <summary>Screenshot harness: reel stops where several lines win, including a three-of-a-kind.</summary>
+    private static (int, int, int) DebugFindMultiLineWin()
+    {
+        for (var a = 0; a < SlotReels.StripLength(0); a++)
+        for (var b = 0; b < SlotReels.StripLength(1); b++)
+        for (var c = 0; c < SlotReels.StripLength(2); c++)
+        {
+            var wins = 0;
+            var triple = false;
+            for (var line = 0; line < SlotReels.LineCount; line++)
+            {
+                var (mult, count) = SlotPaytable.Evaluate(
+                    SlotReels.SymbolAt(0, a, SlotReels.RowOf(line, 0)),
+                    SlotReels.SymbolAt(1, b, SlotReels.RowOf(line, 1)),
+                    SlotReels.SymbolAt(2, c, SlotReels.RowOf(line, 2)));
+                if (mult == 0)
+                    continue;
+                wins++;
+                triple |= count == 3 && mult < 50;
+            }
+
+            if (wins >= 2 && triple)
+                return (a, b, c);
+        }
+
+        return (0, 0, 0);
     }
 
     private void OpenRead(MapProp prop)
@@ -985,6 +1123,8 @@ public sealed class WorldScene : IScene
         var mode = HudMode.None;
         if (_sleep.Active)
             mode = HudMode.None;
+        else if (_factoryMode && _factoryScreen is not null)
+            mode = HudMode.Factory;
         else if (_readMode && _readProp is not null)
             mode = HudMode.Read;
         else if (_vendorMode && _activeVendor is not null)
@@ -1023,7 +1163,6 @@ public sealed class WorldScene : IScene
             HudMode.Decorate => state with { DecorLines = DecorLines() },
             HudMode.Shop => CaptureShop(state),
             HudMode.Vendor => CaptureVendor(state),
-            HudMode.Slots => CaptureSlots(state),
             HudMode.Ticket => CaptureTicket(state),
             _ => state
         };
@@ -1064,7 +1203,14 @@ public sealed class WorldScene : IScene
         else if (_nearbyVendor is { } vendorHit)
             (prompt, target) = (HudPrompt.Buy, vendorHit.Vendor.NameEn);
         else if (_nearbyCasinoTable is { } table)
-            (prompt, target) = (HudPrompt.Play, table == CasinoTableKind.Blackjack ? "Blackjack" : "Roulette");
+            (prompt, target) = (HudPrompt.Play, table switch
+            {
+                CasinoTableKind.Blackjack => "Blackjack",
+                CasinoTableKind.Slots => "Slot machine",
+                _ => "Roulette"
+            });
+        else if (_nearFactoryStation)
+            (prompt, target) = (HudPrompt.Work, "Sorting line");
         else if (_nearbyStation is not null)
             (prompt, target) = (HudPrompt.Train, _nearbyStation.NameEn);
 
@@ -1141,20 +1287,6 @@ public sealed class WorldScene : IScene
         }
 
         return state with { VendorTitleEn = vendor.NameEn, VendorNoteEn = vendor.NoteEn, VendorLines = lines };
-    }
-
-    private HudState CaptureSlots(HudState state)
-    {
-        var steps = _casino!.SlotsBetSteps;
-        var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
-        var settled = _slots!.Phase == SlotPhase.Settled;
-        var reels = settled
-            ? new[] { SlotLabels.En(_slots.Reel0), SlotLabels.En(_slots.Reel1), SlotLabels.En(_slots.Reel2) }
-            : new[] { "?", "?", "?" };
-        var status = settled
-            ? _slots.LastPayout > 0 ? $"Win ×{_slots.LastMultiplier}  +${_slots.LastPayout}" : "No win"
-            : $"Bet ${bet}";
-        return state with { SlotsReels = reels, SlotsStatus = status, SlotsPhase = _slots.Phase, SlotsBet = bet };
     }
 
     private HudState CaptureTicket(HudState state)
@@ -1863,35 +1995,6 @@ public sealed class WorldScene : IScene
             dest.NameRu,
             dest.NameEn,
             _stations.RideSeconds));
-    }
-
-    private void UpdateSlots(in PlayerIntent intent)
-    {
-        if (_slots is null || _casino is null)
-            return;
-
-        var steps = _casino.SlotsBetSteps;
-        if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= steps.Count)
-            _betStepIndex = intent.WeaponSlot - 1;
-
-        switch (_slots.Phase)
-        {
-            case SlotPhase.Betting:
-            case SlotPhase.Settled:
-                if (_slots.Phase == SlotPhase.Settled && intent.Confirm)
-                {
-                    _slots.Acknowledge();
-                    return;
-                }
-
-                if (intent.Confirm)
-                {
-                    var bet = steps[Math.Clamp(_betStepIndex, 0, steps.Count - 1)];
-                    _slots.TrySpin(_wallet, bet);
-                }
-
-                break;
-        }
     }
 
     private void UpdateDecorate(in PlayerIntent intent)

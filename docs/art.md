@@ -95,6 +95,7 @@ Most world art is now **generated** by small Python scripts (stdlib + Pillow for
 | `ground.py` | 32×32 seamless ground materials `content/tiles/mat_*.tile.json`, interior wall faces `content/sprites/wallface_*.sprite.json`, `rail.tile.json` |
 | `buildings.py` | Whole-building props `content/props/buildings/bld_*.prop.json` (`building: true`, `castHeight`) |
 | `props_outdoor.py` / `props_interior.py` | Street, industrial, beach, farm and room props |
+| `props_casino.py` | Bar gaming floor: `casino_blackjack_table`, `casino_roulette_table`, `slot_machine` |
 | `characters.py` | All `content/sprites/*.character.json` walk sheets (one `Look` per character) |
 | `portraits.py` | 64×64 dialogue busts `content/portraits/<stem>_<expression>.portrait.json` (neutral, happy, worried), built from the same `Look`s |
 | `decals.py` | Ground decals `content/decals/*.decal.json` (listed per terrain in `render_fx.json`; each uses its terrain's colours, since decals are drawn opaque) |

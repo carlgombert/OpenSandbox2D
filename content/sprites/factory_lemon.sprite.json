@@ -1,0 +1,22 @@
+{
+  "id": "factory_lemon",
+  "width": 14,
+  "height": 14,
+  "chars": { ".": "", "o": "ink", "y": "signalyellow", "h": "ivory", "d": "mustard", "g": "fern", "G": "leaflight" },
+  "pixels": [
+    "..............",
+    "..............",
+    "..............",
+    "..............",
+    "........ggo...",
+    ".......gGo....",
+    "....oooooo....",
+    "..ooyhhyyyoo..",
+    ".oyyhyyyyyydo.",
+    "oyyyyyyyyyyddo",
+    ".oyyyyyyyyddo.",
+    "..ooyyyyddoo..",
+    "....oooooo....",
+    ".............."
+  ]
+}

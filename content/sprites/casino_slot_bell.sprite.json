@@ -1,0 +1,41 @@
+{
+  "id": "casino_slot_bell",
+  "width": 26,
+  "height": 24,
+  "chars": {
+    ".": "",
+    "a": "umber",
+    "b": "honey",
+    "c": "gold",
+    "d": "bronze",
+    "e": "golddark",
+    "f": "white",
+    "g": "cream"
+  },
+  "pixels": [
+    "...........aaaa...........",
+    "..........abbcda..........",
+    "..........abceda..........",
+    "..........aceeda..........",
+    "..........adddda..........",
+    ".........aabbceaa.........",
+    "........abbbcceeda........",
+    ".......abbbbccceeda.......",
+    "......abbbbbccceedda......",
+    "......accfccceeeddda......",
+    ".....acccgccceeedddda.....",
+    ".....accccccceeedddda.....",
+    ".....accgcccceeedddda.....",
+    "....acccccccceeeddddda....",
+    "....acccccccceeeedddda....",
+    "....acccccccceeeedddda....",
+    "...accccccccceeeeddddda...",
+    "..acccccccccceeeeeddddda..",
+    ".aceeeeeeeeeeeeeeeeeeeeda.",
+    ".acddddddddccedddddddddda.",
+    "..aaaaaaaaacedaaaaaaaaaa..",
+    "..........aedda...........",
+    "...........aaaa...........",
+    ".........................."
+  ]
+}

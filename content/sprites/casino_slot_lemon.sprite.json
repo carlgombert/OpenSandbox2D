@@ -1,0 +1,43 @@
+{
+  "id": "casino_slot_lemon",
+  "width": 26,
+  "height": 24,
+  "chars": {
+    ".": "",
+    "a": "umber",
+    "b": "leafmid",
+    "c": "leafbright",
+    "d": "leafdeep",
+    "e": "cream",
+    "f": "signalyellow",
+    "g": "mustard",
+    "h": "ochre",
+    "i": "white"
+  },
+  "pixels": [
+    "..........................",
+    "..........................",
+    ".............aaa..........",
+    "............abbbaa........",
+    "............abccbba.......",
+    ".........aaaabdcccba......",
+    ".......aaeeefffddcba......",
+    ".....aaeeeeeeffffdgaa.....",
+    "....aeeeeeeefffffgggha....",
+    "...aeeeeiieefffgfggghha...",
+    "...aeeeeeeefffffgggghha...",
+    ".aafeeeeeffffffgggghhhhaa.",
+    "afffffffffffffggggghhhhhha",
+    "affffffffffffggggghhhhhhha",
+    "afgfffffgffgggggghhhhhhhha",
+    ".aaggfffggggggghhhhhhhhaa.",
+    "...aggggggggghhhhhhhhha...",
+    "...ahgggggghhhhhhhhhhha...",
+    "....ahhhhhhhhhhhhhhhha....",
+    ".....aahhhhhhhhhhhhaa.....",
+    ".......aahhhhhhhhaa.......",
+    ".........aaaaaaaa.........",
+    "..........................",
+    ".........................."
+  ]
+}

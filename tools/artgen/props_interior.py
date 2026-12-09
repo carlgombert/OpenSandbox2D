@@ -416,21 +416,6 @@ def table_round():
     save(cv, "table_round", (12, 21), (4, 14, 16, 7), BLOB(0.9))
 
 
-def slot_machine():
-    cv = Canvas(18, 34)
-    box(cv, 1, 2, 16, 3, 28, RAMPS["red"], top_i=5, front_i=3)
-    cv.rect(3, 8, 12, 8, "soot")
-    for i, c in enumerate(("signalred", "gold", "neongreen")):
-        cv.rect(4 + i * 4, 9, 3, 6, "ivory")
-        cv.set(5 + i * 4, 11, c); cv.set(5 + i * 4, 12, c)
-    cv.rect(3, 4, 12, 3, "gold")
-    text(cv, 4, 4, "777", "crimson")
-    cv.vline(17, 8, 8, "chrome"); cv.set(17, 7, "signalred")
-    cv.rect(4, 20, 10, 3, "golddark")
-    save(cv, "slot_machine", (9, 33), (1, 22, 16, 11), BLOB(0.8), emissive=True,
-         lights=[{"offset": [0, -22], "radius": 30, "color": [1.0, 0.45, 0.5], "intensity": 0.7}])
-
-
 def neon_wall(pid, word, color, frame):
     w = len(word) * 8 + 8
     cv = Canvas(w, 16)
@@ -602,7 +587,7 @@ def generate():
     radiator(); window_wall(); wall_carpet(); picture("picture_landscape", "landscape"); picture("picture_portrait", "portrait")
     clock_wall(); poster("poster_work", ("WORK", "SAFE"), "crimson", "ivory"); poster("poster_sport", ("GTO", "SPORT"), "navy", "signalyellow")
     poster("poster_train", ("RAIL", "WAYS"), "jade", "ivory")
-    shelf_goods(); counter(); bar_counter(); bottle_shelf(); stool(); table_round(); slot_machine()
+    shelf_goods(); counter(); bar_counter(); bottle_shelf(); stool(); table_round()
     neon_wall("neon_casino", "CASINO", "lamplight", "amber"); neon_wall("neon_bar", "BAR", "neonpink", "magenta")
     bench_station(); ticket_window(); timetable()
     press_machine(); conveyor(); lockers(); workbench(); wall_fan(); pipes_wall(); doormat(); rug()

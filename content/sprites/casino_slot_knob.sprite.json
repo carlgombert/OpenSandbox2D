@@ -1,0 +1,28 @@
+{
+  "id": "casino_slot_knob",
+  "width": 12,
+  "height": 12,
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "coral",
+    "c": "signalred",
+    "d": "crimson",
+    "e": "wine",
+    "f": "white"
+  },
+  "pixels": [
+    "..aabcccaa..",
+    ".abbbbccdda.",
+    "abbbbcccddea",
+    "abbffcccddea",
+    "cbbbcccdddee",
+    "ccccccdddeee",
+    "cccccdddeeee",
+    "dccddddeeeee",
+    "adddddeeeeea",
+    "aeddeeeeeeea",
+    ".aeeeeeeeea.",
+    "..aaeeeeaa.."
+  ]
+}

@@ -10,6 +10,8 @@ public enum HudMode
     Blackjack,
     Roulette,
     Slots,
+    /// <summary>Pressworks sorting line (draws its own full-screen chrome).</summary>
+    Factory,
     Ticket,
     Read,
     Vendor
@@ -25,7 +27,9 @@ public enum HudPrompt
     /// <summary>Next to a casino table.</summary>
     Play,
     Sleep,
-    Buy
+    Buy,
+    /// <summary>Next to a work station (factory sorting line).</summary>
+    Work
 }
 
 /// <summary>A key and what it does, shown as a keycap hint.</summary>
