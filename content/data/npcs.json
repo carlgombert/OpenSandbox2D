@@ -26,13 +26,19 @@
     "x": 23,
     "y": 30,
     "facing": "east"
+   },
+   "home": {
+    "map": "interior_nina",
+    "x": 5,
+    "y": 5,
+    "facing": "west"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 7,
-    "place": "bench",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -49,9 +55,21 @@
    },
    {
     "from": 18,
-    "to": 24,
+    "to": 21,
     "place": "bench",
     "do": "idle"
+   },
+   {
+    "from": 21,
+    "to": 22,
+    "place": "home",
+    "do": "idle"
+   },
+   {
+    "from": 22,
+    "to": 24,
+    "place": "home",
+    "do": "sleep"
    }
   ]
  },
@@ -80,9 +98,9 @@
   "places": {
    "home": {
     "map": "interior_shop",
-    "x": 11,
-    "y": 6,
-    "facing": "west"
+    "x": 15,
+    "y": 5,
+    "facing": "east"
    },
    "work": {
     "map": "interior_shop",
@@ -139,13 +157,19 @@
     "x": 14,
     "y": 9,
     "facing": "west"
+   },
+   "home": {
+    "map": "interior_kommunalka",
+    "x": 3,
+    "y": 5,
+    "facing": "west"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 10,
-    "place": "side",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -157,7 +181,7 @@
    {
     "from": 23,
     "to": 24,
-    "place": "side",
+    "place": "home",
     "do": "idle"
    }
   ]
@@ -189,13 +213,19 @@
     "x": 56,
     "y": 7,
     "facing": "north"
+   },
+   "quarters": {
+    "map": "interior_station",
+    "x": 19,
+    "y": 5,
+    "facing": "east"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 6,
-    "place": "desk",
+    "place": "quarters",
     "do": "sleep"
    },
    {
@@ -218,9 +248,15 @@
    },
    {
     "from": 22,
-    "to": 24,
-    "place": "desk",
+    "to": 23,
+    "place": "quarters",
     "do": "idle"
+   },
+   {
+    "from": 23,
+    "to": 24,
+    "place": "quarters",
+    "do": "sleep"
    }
   ]
  },
@@ -312,13 +348,19 @@
     "x": 13,
     "y": 19,
     "facing": "west"
+   },
+   "home": {
+    "map": "interior_farmhouse",
+    "x": 5,
+    "y": 5,
+    "facing": "west"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 7,
-    "place": "shed",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -341,9 +383,15 @@
    },
    {
     "from": 21,
-    "to": 24,
-    "place": "shed",
+    "to": 23,
+    "place": "home",
     "do": "idle"
+   },
+   {
+    "from": 23,
+    "to": 24,
+    "place": "home",
+    "do": "sleep"
    }
   ]
  },
@@ -365,20 +413,26 @@
   "places": {
    "stoop": {
     "map": "town_center",
-    "x": 67,
+    "x": 68,
     "y": 37
    },
    "walk": {
     "map": "town_center",
     "x": 71,
     "y": 37
+   },
+   "home": {
+    "map": "interior_joffery",
+    "x": 11,
+    "y": 5,
+    "facing": "east"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 8,
-    "place": "stoop",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -396,7 +450,7 @@
    {
     "from": 22,
     "to": 24,
-    "place": "stoop",
+    "place": "home",
     "do": "idle"
    }
   ]
@@ -545,13 +599,19 @@
     "map": "interior_bar",
     "x": 11,
     "y": 10
+   },
+   "bedroom": {
+    "map": "interior_bar",
+    "x": 24,
+    "y": 5,
+    "facing": "east"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 11,
-    "place": "office",
+    "place": "bedroom",
     "do": "sleep"
    },
    {
@@ -592,13 +652,19 @@
     "map": "town_center",
     "x": 101,
     "y": 14
+   },
+   "home": {
+    "map": "interior_gruzin",
+    "x": 10,
+    "y": 5,
+    "facing": "east"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 9,
-    "place": "office",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -615,8 +681,14 @@
    },
    {
     "from": 20,
+    "to": 21,
+    "place": "home",
+    "do": "idle"
+   },
+   {
+    "from": 21,
     "to": 24,
-    "place": "office",
+    "place": "home",
     "do": "sleep"
    }
   ]
@@ -650,13 +722,19 @@
     "map": "interior_bar",
     "x": 10,
     "y": 6
+   },
+   "home": {
+    "map": "interior_kommunalka",
+    "x": 15,
+    "y": 5,
+    "facing": "west"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 8,
-    "place": "bench",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -674,7 +752,7 @@
    {
     "from": 23,
     "to": 24,
-    "place": "bench",
+    "place": "home",
     "do": "sleep"
    }
   ]
@@ -695,9 +773,10 @@
   "tier": "key",
   "places": {
    "office": {
-    "map": "pressworks",
-    "x": 20,
-    "y": 22
+    "map": "interior_factory_office",
+    "x": 6,
+    "y": 6,
+    "facing": "north"
    },
    "floor": {
     "map": "interior_pressworks_factory",
@@ -708,13 +787,19 @@
     "map": "pressworks",
     "x": 38,
     "y": 28
+   },
+   "home": {
+    "map": "interior_factory_office",
+    "x": 10,
+    "y": 5,
+    "facing": "east"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 6,
-    "place": "office",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -731,8 +816,14 @@
    },
    {
     "from": 18,
-    "to": 24,
+    "to": 22,
     "place": "office",
+    "do": "idle"
+   },
+   {
+    "from": 22,
+    "to": 24,
+    "place": "home",
     "do": "sleep"
    }
   ]
@@ -761,13 +852,19 @@
     "map": "beach",
     "x": 8,
     "y": 18
+   },
+   "home": {
+    "map": "interior_pavilion",
+    "x": 11,
+    "y": 5,
+    "facing": "east"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 7,
-    "place": "pavilion",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -778,9 +875,15 @@
    },
    {
     "from": 20,
-    "to": 24,
+    "to": 22,
     "place": "pavilion",
     "do": "idle"
+   },
+   {
+    "from": 22,
+    "to": 24,
+    "place": "home",
+    "do": "sleep"
    }
   ]
  },
@@ -808,13 +911,19 @@
     "map": "town_center",
     "x": 10,
     "y": 44
+   },
+   "home": {
+    "map": "interior_kommunalka",
+    "x": 9,
+    "y": 5,
+    "facing": "west"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 6,
-    "place": "kiosk",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -832,7 +941,7 @@
    {
     "from": 22,
     "to": 24,
-    "place": "kiosk",
+    "place": "home",
     "do": "sleep"
    }
   ]
@@ -861,13 +970,19 @@
     "map": "cemetery",
     "x": 24,
     "y": 26
+   },
+   "home": {
+    "map": "interior_hut",
+    "x": 4,
+    "y": 5,
+    "facing": "west"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 8,
-    "place": "hut",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -885,7 +1000,7 @@
    {
     "from": 22,
     "to": 24,
-    "place": "hut",
+    "place": "home",
     "do": "sleep"
    }
   ]
@@ -918,13 +1033,19 @@
     "x": 34,
     "y": 24,
     "facing": "south"
+   },
+   "home": {
+    "map": "interior_customs",
+    "x": 4,
+    "y": 5,
+    "facing": "west"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 6,
-    "place": "post",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -961,13 +1082,19 @@
     "x": 5,
     "y": 8,
     "facing": "east"
+   },
+   "home": {
+    "map": "interior_kommunalka",
+    "x": 21,
+    "y": 5,
+    "facing": "west"
    }
   },
   "schedule": [
    {
     "from": 0,
     "to": 8,
-    "place": "waiting",
+    "place": "home",
     "do": "sleep"
    },
    {
@@ -978,8 +1105,14 @@
    },
    {
     "from": 19,
-    "to": 24,
+    "to": 22,
     "place": "waiting",
+    "do": "idle"
+   },
+   {
+    "from": 22,
+    "to": 24,
+    "place": "home",
     "do": "idle"
    }
   ]

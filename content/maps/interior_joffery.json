@@ -1,0 +1,177 @@
+{
+ "id": "interior_joffery",
+ "width": 16,
+ "height": 11,
+ "tileSize": 16,
+ "tiles": [
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 26, 26, 26, 26, 26, 26, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 26, 26, 26, 26, 26, 26, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 26, 26, 26, 26, 26, 26, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 7, 44, 44, 44, 44, 44, 44, 44
+ ],
+ "collision": [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+ ],
+ "spawn": {
+  "x": 8,
+  "y": 9
+ },
+ "doors": [
+  {
+   "x": 8,
+   "y": 10,
+   "target": "town_center",
+   "spawnX": 67,
+   "spawnY": 37
+  }
+ ],
+ "objects": [
+  {
+   "prop": "window_wall",
+   "x": 56,
+   "y": 48
+  },
+  {
+   "prop": "picture_landscape",
+   "x": 112,
+   "y": 48
+  },
+  {
+   "prop": "window_wall",
+   "x": 168,
+   "y": 48
+  },
+  {
+   "prop": "clock_wall",
+   "x": 224,
+   "y": 48
+  },
+  {
+   "prop": "bookshelf",
+   "x": 34,
+   "y": 69,
+   "solid": true
+  },
+  {
+   "prop": "palm_pot",
+   "x": 136,
+   "y": 69,
+   "solid": true
+  },
+  {
+   "prop": "radiogram",
+   "x": 178,
+   "y": 69,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "A record on the turntable, still spinning with nothing playing. A sticky note on the lid: 'Massage Thursday. Bring the young one from the kiosk?' The second line is crossed out."
+   }
+  },
+  {
+   "prop": "desk",
+   "x": 96,
+   "y": 82,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "A rolodex the size of a hatbox. The name has been cut off the top of every card with scissors. The phone numbers are still there."
+   }
+  },
+  {
+   "prop": "chair_back",
+   "x": 96,
+   "y": 95
+  },
+  {
+   "prop": "bed",
+   "x": 226,
+   "y": 98,
+   "solid": true
+  },
+  {
+   "prop": "table_round",
+   "x": 72,
+   "y": 121,
+   "solid": true
+  },
+  {
+   "prop": "lamp_floor",
+   "x": 242,
+   "y": 127,
+   "solid": true
+  },
+  {
+   "prop": "armchair",
+   "x": 114,
+   "y": 137
+  },
+  {
+   "prop": "sofa_velvet",
+   "x": 72,
+   "y": 146,
+   "solid": true
+  },
+  {
+   "prop": "doormat",
+   "x": 136,
+   "y": 159
+  },
+  {
+   "prop": "fridge",
+   "x": 34,
+   "y": 165,
+   "solid": true
+  },
+  {
+   "prop": "plant_pot",
+   "x": 242,
+   "y": 165,
+   "solid": true
+  }
+ ],
+ "facadeDecor": [],
+ "lights": [
+  {
+   "x": 104,
+   "y": 104,
+   "radius": 72,
+   "color": [
+    1.0,
+    0.78,
+    0.5
+   ],
+   "intensity": 0.7,
+   "nightOnly": false
+  },
+  {
+   "x": 216,
+   "y": 88,
+   "radius": 56,
+   "color": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "intensity": 0.5,
+   "nightOnly": false
+  }
+ ]
+}

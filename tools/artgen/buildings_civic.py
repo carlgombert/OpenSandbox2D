@@ -13,7 +13,7 @@ import random
 
 from buildings import Door, Sign, Spec, T, build, facade_height
 from pix import Canvas, RAMPS, bayer, darker, hash2, lighter, rstep, vnoise, write_prop
-from shapes import box, cylinder, text, text_center, text_width, window
+from shapes import box, cylinder, door, text, text_center, text_width, window
 
 OUT: list[tuple[str, Canvas]] = []
 
@@ -342,6 +342,22 @@ def admin() -> None:
     for px in (cx - 22, cx + 20):
         cv.rect(px, cy + 4, 3, fy + fh - 4 - cy - 4, "silver")
         cv.vline(px, cy + 4, fy + fh - 4 - cy - 4, "white"); cv.vline(px + 2, cy + 4, fy + fh - 4 - cy - 4, "concrete")
+    # main doors: the travertine cladding above paints over the door build() drew, so redraw it.
+    # Bronze-framed glazed double doors under the canopy, a transom light above.
+    dw, dh = 18, 22
+    ddx, ddy = cx - dw // 2, fy + fh - 4 - dh
+    cv.rect(ddx - 2, ddy - 5, dw + 4, dh + 5, "brassdark")
+    for x in range(ddx, ddx + dw):
+        for y in range(ddy - 4, ddy - 1):
+            cv.set(x, y, rstep(RAMPS["glass"], 4.8 - (y - ddy + 4) * 0.4))
+    cv.hline(ddx, ddy - 1, dw, "brass")
+    door(cv, ddx, ddy, dw, dh, ["brassdark", "golddark", "brass", "gold", "honey"], style="double",
+         glass=True, knob="cream")
+    for y in range(ddy + 4, ddy + dh // 2):              # glass runs the full leaf on the modern doors
+        for side in (0, 1):
+            bx = ddx + 3 + side * (dw // 2)
+            for x in range(bx, bx + dw // 2 - 4):
+                cv.set(x, y + dh // 2 - 4, rstep(RAMPS["glass"], 3.6 - (y - ddy) * 0.1 + ((x + y) % 7 == 2) * 1.5))
     # wide granite steps
     for k in range(4):
         y = fy + fh - 4 + k
