@@ -82,3 +82,25 @@ Background wanderers: `bg_courtyard_a/b` (town), `bg_farm_a`, `bg_beach_a`, `bg_
 | `timetable_stamped` / `timetable_filed` | Boris stamped it / Pavel saw it |
 | `first_departure_done` | First Departure played; trains run |
 | `governor_valve`, `deed_donation`, `deed_signed`, `key_lost_property`, `signal_lantern`, `signal_lantern_full`, `timetable`, `timetable_stamped`, `municipal_stamp` | Fix the 6:40 story items |
+| `moscow_registered` | Paid Sergeant Kovalyov a coin for a "registration" on Red Square |
+
+## Moscow cast
+
+Reached only by the Moscow Express from the Terminus (`stations.json`, line `moscow`). Maps: `moscow`, `interior_moscow_station`, `interior_moscow_casino`, `interior_moscow_bank`, `interior_moscow_registry`, `interior_moscow_hotel`. Layout and gating: [moscow.md](moscow.md).
+
+| Id | Role | Panic | Schedule summary | Personality & backstory | Voice |
+| --- | --- | --- | --- | --- | --- |
+| `cashier_zhanna` | Central Terminal, window 1 (enquiries) | flee | Window 6–22; sleeps on a hall bench | Nineteen years at the window, sure it's temporary; her Ministry transfer file "has a paperclip on it now." Contempt for provincials who ask where the Kremlin is. | Brisk, impatient, imperative, no pleasantries |
+| `teller_kostya` | State Bank, public floor | flee | Floor 8–19; Poet's Square evenings | 24-year-old junior teller pushing the "Patriot Deposit" for his quarter; doesn't understand it; watches Dogecoin under the desk; hero-worships Madame Barbu's signature. Clerk Boris's cousin (mum's side); he checks the vault-form triplicates, which makes him the heist's inside person. | Fast salesy run-ons, "basically", "honestly", apologetic when stuck |
+| `rep_fyodor` | Rîbniţa Representation, a desk in the Registry's east corridor | flee | Desk 9–18; sleeps on the corridor bench | Fyodor Tkach, Clerk Boris's older brother, sent to Moscow "for a stamp" in 1994 and still waiting for it. Knows which of the Registry's windows does what. | Mild, hopeful, careful; calls Boris "Borya" |
+| `host_rustam` | Casino Troika host | fight | Lobby evenings and nights; office by day | Ex-weightlifter, fourth at Seoul '88, keeps the Bulgarian bronze medallist's name in his wallet. Sentimental and openly violent. Madame Barbu dealt at Troika in '94 and left with his regulars and his debt book. | Slow, heavy, short sentences, "brother", flat menace |
+| `sergeant_kovalyov` | City militia, Red Square / GAI booth | fight | Gate mornings, square afternoons, booth nights | Shakes down out-of-towners for "registration" and considers it public service. Tired, worried about his mother's knees. | Procedural opener ("Citizen. Documents."), then plain and weary |
+
+Background: `bg_msk_*` tourists, Muscovites, a dealer, a gambler, a pensioner and travellers; in the bank, four guards (panic `fight`), three tellers, a counting clerk, the branch manager and a loans officer; Registry applicants and a clerk; a hotel receptionist and a guest.
+
+Cross links:
+
+- **Pavel ↔ Zhanna:** Pavel types her a letter every Monday about the Express running late; she keeps them unopened in a drawer.
+- **Barbu ↔ Kostya ↔ Rustam:** Barbu wires money to the State Bank monthly (Kostya idolizes her signature); Rustam still wants her fingers for the red book.
+- **Boris ↔ Fyodor ↔ Kostya:** Fyodor is Boris's brother, Kostya his cousin. Fyodor sends the player to the right window for the will; Kostya knows Galina Petrovna's handwriting on the vault forms.
+- **Valera ↔ Kovalyov:** did their service together at a Dniester checkpoint; Kovalyov envies Valera's quiet post.

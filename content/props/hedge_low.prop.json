@@ -1,0 +1,46 @@
+{
+  "id": "hedge_low",
+  "width": 34,
+  "height": 18,
+  "anchorX": 17,
+  "anchorY": 16,
+  "hitbox": {
+    "x": 1,
+    "y": 11,
+    "w": 32,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.7
+  },
+  "chars": {
+    ".": "",
+    "a": "thicket",
+    "b": "hedge",
+    "c": "mossdark",
+    "d": "mossmid",
+    "e": "lawn",
+    "f": "meadow"
+  },
+  "pixels": [
+    "..................................",
+    "...........aaaaaa.................",
+    "..........aabaabaa................",
+    "...aaaa.aaabbbbbbaaa..aaa.........",
+    "..abbbaaaababbbbbbbbaababa..aaaa..",
+    ".abbbbaaaabbbbccdcdccbbbbcaacccba.",
+    "abbbabaaaabbbcccdbbbbbabbcbbbbcbba",
+    "bbbbbbbbbbbbbbddbaabbabbcbbabbccca",
+    "bbbbbbcbbabbccddbaabbbbcaaabbcdddd",
+    "aabbbcdaaaabbccdababcccdbbaccddeee",
+    "aabbcddbaaabbbcdaabccddebbccdddfff",
+    "aaabcdeebbacccddaabcddeebbccceffff",
+    "aaaacddedaaccdcddaabcddeeabbcdeefa",
+    ".aaacdeeeabcdddddaabdddefabbcdffa.",
+    "..aacddeeabccddcdaabcddeefbccdea..",
+    "..aacddda.aaadccaaaabcddaaaaaaa...",
+    "...aaaaa.....aaa...aaaaa..........",
+    ".................................."
+  ]
+}

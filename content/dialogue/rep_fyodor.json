@@ -1,0 +1,143 @@
+{
+  "id": "rep_fyodor",
+  "character": "rep_fyodor",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "Someone from home! Sit, sit. Rîbniţa Representation, Fyodor Tkach. Tell me, is the bread kiosk still by the station? The yellow one?",
+      "choices": [
+        {
+          "en": "What is this desk?",
+          "next": "desk"
+        },
+        {
+          "en": "How long have you been in Moscow?",
+          "next": "stamp"
+        },
+        {
+          "en": "Are you related to Boris Tkach?",
+          "next": "boris"
+        },
+        {
+          "en": "Where do I go about a will?",
+          "next": "will"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "desk": {
+      "portrait": "neutral",
+      "en": "The Representation. Anybody from Rîbniţa with business at the Registry comes to me first, and I tell them which window. It's an official post. There was a plaque. It's in the drawer now.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "stamp": {
+      "portrait": "worried",
+      "en": "Since ninety-four. I came up for one stamp on my mother's pension papers. Window 31 sent me to 12, 12 sent me to the Ministry, the Ministry sent me back to 31. Then they gave me this desk to wait at.",
+      "choices": [
+        {
+          "en": "You've waited thirty years?",
+          "next": "stamp2"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "stamp2": {
+      "portrait": "neutral",
+      "en": "Thirty-one in March. The papers are all in order now. It's only the stamp. Some days I think about going home without it, and then I think, then what was all that for?",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "boris": {
+      "portrait": "happy",
+      "en": "Borya! My little brother. He writes every New Year. He says they've given him his own stamp at the Administration. Imagine that. Our family, with a stamp.",
+      "choices": [
+        {
+          "en": "About his stamp...",
+          "next": "boris_stamp"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "boris_stamp": {
+      "portrait": "worried",
+      "en": "What about it? No. Don't. Whatever it is, don't tell me. Let me keep it the way he wrote it.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "will": {
+      "portrait": "neutral",
+      "en": "A will? Window 7 does wills, but window 7 only takes papers stamped at window 40, and 40 closes at noon. Come early. Bring the telegram, they like a telegram.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "happy",
+      "en": "What else? Ask me anything. Nobody asks me anything.",
+      "choices": [
+        {
+          "en": "What is this desk?",
+          "next": "desk"
+        },
+        {
+          "en": "How long have you been in Moscow?",
+          "next": "stamp"
+        },
+        {
+          "en": "Are you related to Boris Tkach?",
+          "next": "boris"
+        },
+        {
+          "en": "Where do I go about a will?",
+          "next": "will"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

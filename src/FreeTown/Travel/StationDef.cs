@@ -24,6 +24,8 @@ public sealed class StationDef
     public int ArriveY { get; }
     /// <summary>Order along the west-to-east rail line (determines train travel direction).</summary>
     public int LineOrder { get; }
+    /// <summary>Lines that call here; two stations are connected when they share one.</summary>
+    public IReadOnlyList<string> Lines { get; }
 
     public StationDef(
         string id,
@@ -40,7 +42,8 @@ public sealed class StationDef
         string? arriveMapId = null,
         int? arriveX = null,
         int? arriveY = null,
-        int lineOrder = 0)
+        int lineOrder = 0,
+        IReadOnlyList<string>? lines = null)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Station id required.", nameof(id));
@@ -64,7 +67,10 @@ public sealed class StationDef
         ArriveX = arriveX ?? spawnX;
         ArriveY = arriveY ?? spawnY;
         LineOrder = lineOrder;
+        Lines = lines is { Count: > 0 } ? lines : new[] { TrainLine.DefaultId };
     }
+
+    public bool Serves(string lineId) => Lines.Contains(lineId, StringComparer.OrdinalIgnoreCase);
 
     public bool IsAdjacentTo(int tileX, int tileY) =>
         Math.Abs(tileX - TileX) + Math.Abs(tileY - TileY) <= 1;

@@ -58,6 +58,9 @@ public sealed partial class WorldScene : IScene
     private readonly FactoryScreen? _factoryScreen;
     private readonly string? _factoryProp;
     private readonly StationCatalog? _stations;
+
+    /// <summary>Which train lines sell tickets right now (story gating); null means all of them.</summary>
+    public Func<TrainLine, bool>? LineOpen { get; set; }
     private readonly DecorLayout? _decor;
     private readonly string? _decorSavePath;
     private readonly bool[]? _baseCollision;
@@ -1368,17 +1371,22 @@ public sealed partial class WorldScene : IScene
 
     private HudState CaptureTicket(HudState state)
     {
-        var dests = _stations!.DestinationsFrom(_ticketFrom!.Id);
+        var dests = _stations!.DestinationsFrom(_ticketFrom!.Id, LineOpen);
         var selected = Math.Clamp(_ticketDestIndex, 0, Math.Max(0, dests.Count - 1));
         var lines = new List<HudShopLine>();
         for (var i = 0; i < dests.Count; i++)
         {
+            var line = _stations.LineBetween(_ticketFrom, dests[i], LineOpen);
+            // Name the train only off the local line ("Moscow · Capital Express").
+            var name = line is null || string.Equals(line.Id, TrainLine.DefaultId, StringComparison.OrdinalIgnoreCase)
+                ? dests[i].NameEn
+                : $"{dests[i].NameEn} · {line.NameEn}";
             lines.Add(new HudShopLine
             {
                 Index = i + 1,
                 Key = dests[i].Id,
-                NameEn = dests[i].NameEn,
-                Price = _stations.TicketPrice,
+                NameEn = name,
+                Price = _stations.FareBetween(_ticketFrom, dests[i]),
                 Selected = i == selected
             });
         }
@@ -2060,7 +2068,7 @@ public sealed partial class WorldScene : IScene
     {
         if (_stations is null || _ticketFrom is null)
             return;
-        var dest = _stations.DestinationsFrom(_ticketFrom.Id).FirstOrDefault(d => d.Id == destId);
+        var dest = _stations.DestinationsFrom(_ticketFrom.Id, LineOpen).FirstOrDefault(d => d.Id == destId);
         if (dest is null)
             return;
         if (!TicketPurchase.TryBuy(_stations, _wallet, _ticketFrom.Id, dest.Id, out _))

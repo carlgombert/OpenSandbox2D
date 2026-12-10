@@ -1,0 +1,209 @@
+{
+  "id": "sergeant_kovalyov",
+  "character": "sergeant_kovalyov",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Citizen. Sergeant Kovalyov, city militia. Documents, please.",
+      "choices": [
+        {
+          "en": "I already sorted this out with you.",
+          "requires": {
+            "flag": "moscow_registered"
+          },
+          "next": "known"
+        },
+        {
+          "en": "Here.",
+          "next": "docs"
+        },
+        {
+          "en": "What's the problem?",
+          "next": "problem"
+        },
+        {
+          "en": "Do you know a Valera? Border guard.",
+          "next": "valera"
+        },
+        {
+          "en": "I'll be going.",
+          "next": "bye"
+        }
+      ]
+    },
+    "docs": {
+      "portrait": "neutral",
+      "en": "Rîbniţa. Mm. And your registration? Visitors staying longer than three days register at the district office. I don't see a registration. That's a fine.",
+      "choices": [
+        {
+          "en": "I've been here an hour.",
+          "next": "hour"
+        },
+        {
+          "en": "How much?",
+          "next": "howmuch"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "hour": {
+      "portrait": "neutral",
+      "en": "An hour, three days. I can't tell by looking at you. That's what the registration is for.",
+      "choices": [
+        {
+          "en": "How much?",
+          "next": "howmuch"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "howmuch": {
+      "portrait": "neutral",
+      "en": "Officially, you go to the district office, you take a number, you fill a form, you wait, then you pay the fine. Or I take care of it here. Whatever you have. A coin is fine.",
+      "choices": [
+        {
+          "en": "Here's a coin.",
+          "requires": {
+            "item": "coin"
+          },
+          "effects": [
+            {
+              "takeItem": "coin"
+            },
+            {
+              "setFlag": "moscow_registered"
+            }
+          ],
+          "next": "paid"
+        },
+        {
+          "en": "I don't have anything.",
+          "next": "broke"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "paid": {
+      "portrait": "happy",
+      "en": "Good. Now you're registered. With me. Anybody stops you on the square, you say you already spoke to Kovalyov.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "broke": {
+      "portrait": "worried",
+      "en": "Nothing? Then be careful on the square. My colleague by the cathedral isn't as patient as I am. He has a quota.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "known": {
+      "portrait": "happy",
+      "en": "Yes, yes, I remember. Go on, enjoy the square. Don't feed the pigeons, there's a fine for that too.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "problem": {
+      "portrait": "neutral",
+      "en": "No problem. Routine check. Out-of-towners get checked, it's for your own safety. Lot of pickpockets on the square.",
+      "choices": [
+        {
+          "en": "Here are my documents.",
+          "next": "docs"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "valera": {
+      "portrait": "happy",
+      "en": "Valera? Big moustache, always shouting? We did our service together, checkpoint on the Dniester. He'd get us up at three in the morning for push-ups. Nobody asked him to.",
+      "choices": [
+        {
+          "en": "He's still at a checkpoint.",
+          "next": "valera_post"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "valera_post": {
+      "portrait": "neutral",
+      "en": "Lucky bastard. Nobody checks on you out there. I've got a lieutenant, a captain, four thousand tourists and my mother calling every hour about her knees.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "bye": {
+      "portrait": "neutral",
+      "en": "Move along, then.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "Anything else, citizen?",
+      "choices": [
+        {
+          "en": "Here are my documents.",
+          "next": "docs"
+        },
+        {
+          "en": "Do you know a Valera? Border guard.",
+          "next": "valera"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

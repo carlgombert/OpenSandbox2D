@@ -1,6 +1,6 @@
 {
   "blackjack": {
-    "maps": ["interior_bar"],
+    "maps": ["interior_bar", "interior_moscow_casino"],
     "minBet": 10,
     "maxBet": 200,
     "blackjackPayout": 1.5,
@@ -9,14 +9,14 @@
     "chips": [10, 25, 50, 100]
   },
   "roulette": {
-    "maps": ["interior_bar"],
+    "maps": ["interior_bar", "interior_moscow_casino"],
     "minBet": 5,
     "maxBet": 250,
     "betSteps": [10, 25, 50],
     "chips": [5, 10, 25, 50]
   },
   "slots": {
-    "maps": ["interior_bar"],
+    "maps": ["interior_bar", "interior_moscow_casino"],
     "minBet": 5,
     "maxBet": 250,
     "betSteps": [5, 10, 25],

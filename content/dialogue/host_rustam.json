@@ -1,0 +1,139 @@
+{
+  "id": "host_rustam",
+  "character": "host_rustam",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Welcome, brother. Troika. Tables are open, bar is open, gents' toilet is broken. Go to the ladies', nobody cares after midnight.",
+      "choices": [
+        {
+          "en": "Who runs this place?",
+          "next": "runs"
+        },
+        {
+          "en": "Any advice for the tables?",
+          "next": "advice"
+        },
+        {
+          "en": "You look like you used to lift.",
+          "next": "lift"
+        },
+        {
+          "en": "I'm from Rîbniţa.",
+          "next": "ribnita"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "runs": {
+      "portrait": "neutral",
+      "en": "I run it. Owner lives in Cyprus. Once a month he sends a man, the man counts the money, the man flies home. Very good arrangement. Nobody bothers me.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "advice": {
+      "portrait": "neutral",
+      "en": "Don't drink at the roulette. You win something big, you take it and you go home to bed. People stay. Everybody stays. Then at five in the morning I'm carrying them out to a taxi.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "lift": {
+      "portrait": "worried",
+      "en": "Seoul, eighty-eight. Hundred and ten kilos. Fourth place. The Bulgarian took bronze, and the Bulgarian was full of horse medicine. Everybody knew. Nobody did nothing.",
+      "choices": [
+        {
+          "en": "That's rough.",
+          "next": "lift_more"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "lift_more": {
+      "portrait": "neutral",
+      "en": "I still have his name on a paper in my wallet. Not for anything. Just I have it.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "ribnita": {
+      "portrait": "happy",
+      "en": "Rîbniţa! Then you know Madame Barbu. Ninety-four, she dealt blackjack here, that table there. Best hands I ever saw. Then one night she's gone, with eleven of my regulars and the red book.",
+      "choices": [
+        {
+          "en": "The red book?",
+          "next": "redbook"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "redbook": {
+      "portrait": "neutral",
+      "en": "Who owes, how much, since when. She went home and opened her own place with my book. I respect it. She comes back here, I break her fingers. But I respect it.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "What else, brother?",
+      "choices": [
+        {
+          "en": "Who runs this place?",
+          "next": "runs"
+        },
+        {
+          "en": "Any advice for the tables?",
+          "next": "advice"
+        },
+        {
+          "en": "You look like you used to lift.",
+          "next": "lift"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

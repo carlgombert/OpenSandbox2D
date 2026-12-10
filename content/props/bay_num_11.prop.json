@@ -1,0 +1,23 @@
+{
+  "id": "bay_num_11",
+  "width": 9,
+  "height": 7,
+  "anchorX": 4,
+  "anchorY": 6,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "silver"
+  },
+  "pixels": [
+    ".........",
+    "..a...a..",
+    ".aa..aa..",
+    "..a...a..",
+    "..a...a..",
+    ".aaa.aaa.",
+    "........."
+  ]
+}

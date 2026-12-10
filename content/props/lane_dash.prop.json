@@ -1,0 +1,19 @@
+{
+  "id": "lane_dash",
+  "width": 16,
+  "height": 2,
+  "anchorX": 8,
+  "anchorY": 1,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "fog",
+    "b": "silver"
+  },
+  "pixels": [
+    "..bbbabbbbab....",
+    "..aaaaaaaaaa...."
+  ]
+}

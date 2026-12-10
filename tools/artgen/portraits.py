@@ -1056,6 +1056,37 @@ def _story_backdrop(cv: Canvas, kind: str) -> None:
         for y in range(18, 48, 6):
             cv.rect(52, y, 12, 3, "signalgreen")
         cv.vline(52, 18, 30, "silver")
+    elif kind == "redwall":
+        # sky over a crenellated red brick wall
+        for y in range(S):
+            for x in range(S):
+                if y < 34:
+                    c = q(["horizon", "skymid", "sky", "cloud"], clamp(0.25 + y / 50), x, y, 0.6)
+                else:
+                    c = q(["brickdeep", "oxblood", "maroon", "brickmid"], clamp(0.75 - (y - 34) / 60), x, y, 0.3)
+                    if (y - 34) % 5 == 4 or (x + ((y - 34) // 5) * 4) % 9 == 0:
+                        c = "brickdeep"
+                cv.set(x, y, c)
+        for x0 in range(-2, S, 12):                       # swallowtail merlons
+            for y in range(25, 34):
+                for x in range(x0, x0 + 7):
+                    notch = y < 29 and x0 + 2 < x < x0 + 4
+                    if 0 <= x < S and not notch:
+                        cv.set(x, y, "maroon" if x > x0 else "brickmid")
+        cv.hline(0, 34, S, "brickmid")
+    elif kind == "vault":
+        # marble wall and the edge of a round steel vault door
+        for y in range(S):
+            for x in range(S):
+                if (x + 3) % 16 == 0 or y % 16 == 0:
+                    cv.set(x, y, darker(cv.get(x, y)))
+        cv.ellipse(56, 26, 20, 20, "graphite")
+        cv.ellipse(56, 26, 18, 18, "steel")
+        cv.ellipse(56, 26, 13, 13, "lead")
+        for a in range(0, 360, 30):
+            px = int(56 + math.cos(math.radians(a)) * 16)
+            py = int(26 + math.sin(math.radians(a)) * 16)
+            cv.set(px, py, "chrome")
 
 
 def frame(cv: Canvas) -> None:
@@ -1136,6 +1167,27 @@ BUSTS: dict[str, Bust] = {
                                            mouth_w=3.7, eye_gap=5.1),
                   eye="periwinkle", age=0, tache="thin", holds="tea", backdrop="clinic",
                   bg=("oxidized", "sage", "mint")),
+    # ---- Moscow
+    # ticket cashier: sharp nose, pencilled brows, tight mouth
+    "zhanna": Bust(LOOKS["npc_zhanna"], Face(cheek=10.4, jaw=8.8, chin_w=2.8, chin=43, eye_kind="lashes",
+                                             brow_up=1, cheekbones=True, lips="rouge", mouth_w=2.8, teeth=False),
+                   eye="slate", age=1, backdrop="station", bg=("stucco", "linen", "bone")),
+    # bank teller: young narrow face, eager eyes
+    "kostya": Bust(LOOKS["npc_kostya"], Face(skull=10.4, cheek=9.9, jaw=8.8, chin_w=3.0, chin=44, jaw_y=39,
+                                             mouth_w=3.4, eye_gap=5.0),
+                   eye="denimmid", age=0, backdrop="vault", bg=("putty", "stucco", "linen")),
+    # casino host: big round head, heavy jaw, broken nose, walrus moustache
+    "rustam": Bust(LOOKS["npc_rustam"], Face(skull=11.6, cheek=11.4, jaw=11.0, jaw_y=40, chin_w=5.0, chin=44,
+                                             brow_th=2, eye_kind="deep", nose_kind="broad", mouth_w=3.4),
+                   skin=SKIN_TAN, eye="sepia", age=2, backdrop="casino", bg=("thicket", "pinedark", "slategreen")),
+    # Representation: Boris's brother; narrow face, long nose, tired eyes behind glasses
+    "fyodor": Bust(LOOKS["npc_fyodor"], Face(skull=10.4, cheek=9.9, jaw=8.8, chin_w=3.0, chin=44, jaw_y=39,
+                                             eye_kind="hooded", mouth_w=3.0, teeth=False),
+                   eye="umber", age=2, tache="trim", backdrop="office", bg=("slategreen", "oxidized", "sage")),
+    # militia sergeant: pale, puffy, small eyes, trim moustache
+    "kovalyov": Bust(LOOKS["npc_kovalyov"], Face(skull=11.0, cheek=11.0, jaw=10.2, jaw_y=39, chin_w=4.2, chin=43,
+                                                 eye_kind="narrow", nose_kind="bulb", mouth_w=3.0, teeth=False),
+                     eye="slateblue", age=1, tache="trim", backdrop="redwall", bg=("horizon", "skymid", "sky")),
 }
 
 

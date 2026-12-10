@@ -102,9 +102,8 @@ def casino_sign(cv: Canvas, W: int, fy: int, lit: bool) -> None:
         cv.set(x0 + tw + 5, y, "lamplight" if lit else "honey")
 
 
-def casino_blade(cv: Canvas, x: int, y0: int, lit: bool) -> None:
-    """Vertical neon blade sign: B-A-R-B-U stacked."""
-    word = "BARBU"
+def casino_blade(cv: Canvas, x: int, y0: int, lit: bool, word: str = "BARBU") -> None:
+    """Vertical neon blade sign: the house name stacked letter by letter."""
     h = len(word) * 7 + 5
     if not lit:
         cv.rect(x, y0, 9, h, "void")
@@ -123,7 +122,8 @@ def casino_blade(cv: Canvas, x: int, y0: int, lit: bool) -> None:
         cv.frame(x, y0, 9, h, "neonpink")
 
 
-def casino() -> None:
+def casino(blade: str = "BARBU") -> None:
+    """The grand casino; Moscow builds it with its own blade sign (buildings_moscow.py)."""
     s = CASINO
     base, fh = build(s)
     W = base.w
@@ -247,7 +247,7 @@ def casino() -> None:
         cv.set(x, wt + 16, "white")
     cv.hline(cx - 12, wb, 25, "bone"); cv.hline(cx - 12, wb + 1, 25, "putty")
     casino_sign(cv, W, fy, lit=False)
-    casino_blade(cv, W - 26, gy0 - 52, lit=False)
+    casino_blade(cv, W - 26, gy0 - 52, lit=False, word=blade)
     # lights for the night: windows + marquee + sign glow
     H = cv.h
     lights = [
@@ -262,7 +262,7 @@ def casino() -> None:
 
     glow = Canvas(cv.w, cv.h)
     casino_sign(glow, W, fy, lit=True)
-    casino_blade(glow, W - 26, gy0 - 52, lit=True)
+    casino_blade(glow, W - 26, gy0 - 52, lit=True, word=blade)
     bulbs_row(glow, cx - 43, cx + 44, my + 12, lit=True)
     text_center(glow, cx, my + 5, "OPEN ALL NIGHT", "cream")
     save_overlay(glow, "bld_casino_glow")
@@ -867,7 +867,7 @@ def aquarium() -> None:
 
 def generate() -> list[tuple[str, Canvas]]:
     OUT.clear()
-    # casino() is shelved (kept for later): the town's casino lives in the bar, see docs/story.md
+    # casino() is built by buildings_moscow.py (Casino Troika); the town's casino lives in the bar
     admin(); depot(); chapel(); hut(); customs(); khrush_shops(); clinic(); aquarium()
     return list(OUT)
 

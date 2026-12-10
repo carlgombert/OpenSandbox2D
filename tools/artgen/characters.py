@@ -763,6 +763,45 @@ LOOKS: dict[str, Look] = {
                       top=("maroon", "crimson", "signalred"), top_style="shirt", under="maroon",
                       emblem="ivory", necklace="gold", earring="gold", eye="slateblue",
                       legs=("denimdark", "denim", "denimlight"), shoes=("soot", "bone")),
+    # ---- Moscow
+    # ticket cashier: dyed burgundy bob, navy railway blouse, brass badge
+    "npc_zhanna": Look(hair=("oxblood", "burgundy", "wine"), hair_style="perm",
+                       top=("coatdark", "navy", "indigo"), top_style="uniform", under="ivory", accent="gold",
+                       legs=("coatdark", "navy", "indigo"), skirt=True, stockings="skinmid",
+                       shoes=("coal", "soot"), blush=True),
+    # bank teller: slicked hair, grey suit a size too big, teal tie
+    "npc_kostya": Look(hair=("raven", "hairdark", "hair"), hair_style="short",
+                       top=("gunsmoke", "slate", "stone"), top_style="suit", under="white", accent="seagreen",
+                       legs=("gunsmoke", "slate", "stone"), shoes=("coal", "soot")),
+    # casino host: bald, heavy, black suit, gold chain
+    "npc_rustam": Look(hair=("hairdark", "hair", "barkmid"), hair_style="bald", moustache=True,
+                       top=("coal", "raven", "charcoal"), top_style="suit", under="crimson", accent="gold",
+                       necklace="gold", legs=("coal", "raven", "charcoal"), shoes=("coal", "golddark")),
+    # militia sergeant: grey-blue peaked cap and uniform, red band
+    "npc_kovalyov": Look(hair=("toast", "sepia", "khaki"), hair_style="peaked",
+                         hat=("storm", "slateblue", "periwinkle", "signalred"),
+                         top=("storm", "slateblue", "periwinkle"), top_style="uniform", under="bone", accent="gold",
+                         legs=("coatdark", "storm", "slateblue"), shoes=("coal", "soot")),
+    # Registry: the Rîbniţa Representation; Boris's older brother, grey comb-over, worn brown suit
+    "npc_fyodor": Look(hair=("hairgrey", "ash", "fog"), hair_style="short", moustache=True, glasses=True,
+                       top=("trunkshadow", "bark", "barkmid"), top_style="suit", under="bone", accent="maroon",
+                       legs=("trunkshadow", "bark", "barkmid"), shoes=("coal", "soot")),
+    # Moscow crowd
+    "civilian_guard": Look(hair=("hairdark", "hair", "barkmid"), hair_style="peaked",
+                           hat=("coal", "raven", "charcoal", "silver"),
+                           top=("coal", "raven", "charcoal"), top_style="uniform", under="graphite", accent="silver",
+                           legs=("coal", "raven", "charcoal"), shoes=("coal", "soot")),
+    "civilian_teller": Look(hair=("umber", "caramel", "blonde"), hair_style="bun",
+                            top=("coatdark", "navy", "indigo"), top_style="cardigan", under="white", accent="gold",
+                            legs=("coatdark", "navy", "indigo"), skirt=True, stockings="skinmid",
+                            shoes=("coal", "soot"), blush=True),
+    "civilian_tourist": Look(hair=("toast", "blonde", "cream"), hair_style="short",
+                             top=("sienna", "burntorange", "apricot"), top_style="jacket", under="white",
+                             legs=("khaki", "sand", "biscuit"), shoes=("soot", "bone"), glasses=True),
+    "civilian_muscovite": Look(hair=("hairdark", "raven", "hair"), hair_style="long",
+                               top=("coal", "raven", "charcoal"), top_style="coat", under="crimson",
+                               legs=("coal", "raven", "charcoal"), skirt=True, stockings="soot",
+                               shoes=("coal", "soot")),
     # locals
     "civilian_a": Look(hair=("hairgrey", "ash", "fog"), hair_style="cap", hat=("cinder", "warmgrey", "putty", "warmgrey"),
                        top=("ashtray", "khaki", "canvas"), top_style="jacket", under="bone",
