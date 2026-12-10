@@ -1180,6 +1180,10 @@ BUSTS: dict[str, Bust] = {
     "rustam": Bust(LOOKS["npc_rustam"], Face(skull=11.6, cheek=11.4, jaw=11.0, jaw_y=40, chin_w=5.0, chin=44,
                                              brow_th=2, eye_kind="deep", nose_kind="broad", mouth_w=3.4),
                    skin=SKIN_TAN, eye="sepia", age=2, backdrop="casino", bg=("thicket", "pinedark", "slategreen")),
+    # Representation: Boris's brother; narrow face, long nose, tired eyes behind glasses
+    "fyodor": Bust(LOOKS["npc_fyodor"], Face(skull=10.4, cheek=9.9, jaw=8.8, chin_w=3.0, chin=44, jaw_y=39,
+                                             eye_kind="hooded", mouth_w=3.0, teeth=False),
+                   eye="umber", age=2, tache="trim", backdrop="office", bg=("slategreen", "oxidized", "sage")),
     # militia sergeant: pale, puffy, small eyes, trim moustache
     "kovalyov": Bust(LOOKS["npc_kovalyov"], Face(skull=11.0, cheek=11.0, jaw=10.2, jaw_y=39, chin_w=4.2, chin=43,
                                                  eye_kind="narrow", nose_kind="bulb", mouth_w=3.0, teeth=False),

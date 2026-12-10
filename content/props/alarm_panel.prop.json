@@ -1,0 +1,54 @@
+{
+  "id": "alarm_panel",
+  "width": 22,
+  "height": 28,
+  "anchorX": 11,
+  "anchorY": 40,
+  "emissive": true,
+  "emissiveHours": [
+    0,
+    24
+  ],
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "signalred",
+    "c": "stone",
+    "d": "signalgreen",
+    "e": "fog",
+    "f": "bone"
+  },
+  "pixels": [
+    "cccccccccccccccccccccc",
+    "cffffffffffffffffffffc",
+    "cffffffffffffffffffffc",
+    "cffaaaaaaaaaaaaaaaaffc",
+    "cffaabaabbaababaaaaffc",
+    "cffabababababbbaaaaffc",
+    "cffabbbabbaabbbaaaaffc",
+    "cffababababababaaaaffc",
+    "cffababababababaaaaffc",
+    "cffffffffffffffffffffc",
+    "cffffffffffffffffffffc",
+    "cfffeeeffeeeffeeefbffc",
+    "cfffeeeffeeeffeeeffffc",
+    "cffffffffffffffffffffc",
+    "cfffffffffffffffffdffc",
+    "cfffeeeffeeeffeeeffffc",
+    "cfffeeeffeeeffeeeffffc",
+    "cffffffffffffffffffffc",
+    "cffffffffffffffffffffc",
+    "cfffeeeffeeeffeeeffffc",
+    "cfffeeeffeeeffeeeffffc",
+    "cffffffffffffffffffffc",
+    "cffffffffffffffffffffc",
+    "cffffffffffffffffffffc",
+    "cffffffffffffffffffffc",
+    "cccccccccccccccccccccc",
+    "......................",
+    "......................"
+  ]
+}

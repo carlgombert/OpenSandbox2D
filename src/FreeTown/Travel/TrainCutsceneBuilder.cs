@@ -4,7 +4,7 @@ namespace FreeTown.Travel;
 
 /// <summary>
 /// Builds the train departure + arrival cutscene for any pair of stations and any consist
-/// (the 6:40 local, the Capital Express). Pure C#: testable without MonoGame.
+/// (the 6:40 local, the Moscow Express). Pure C#: testable without MonoGame.
 /// </summary>
 public static class TrainCutsceneBuilder
 {

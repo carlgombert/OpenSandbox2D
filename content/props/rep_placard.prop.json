@@ -1,0 +1,46 @@
+{
+  "id": "rep_placard",
+  "width": 64,
+  "height": 24,
+  "anchorX": 32,
+  "anchorY": 23,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "navy",
+    "c": "maroon",
+    "d": "signalred",
+    "e": "jade",
+    "f": "golddark",
+    "g": "ivory"
+  },
+  "pixels": [
+    "..........................................................adddd.",
+    "..........................................................aeeee.",
+    "..........................................................adddd.",
+    "..........................................................a.....",
+    "..........................................................a.....",
+    "..........................................................a.....",
+    "..........................................................a.....",
+    "..........................................................a.....",
+    "..........................................................a.....",
+    ".ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.",
+    ".fgggggggggggggggggccggcccgccggccggcccgcccggcgggggggggggggggggf.",
+    ".fgggggggggggggggggcgcggcggcgcgcgcggcgggcggcgcggggggggggggggggf.",
+    ".fgggggggggggggggggccgggcggccggcgcggcgggcggcccggggggggggggggggf.",
+    ".fgggggggggggggggggcgcggcggcgcgcgcggcgggcggcgcggggggggggggggggf.",
+    ".fgggggggggggggggggcgcgcccgccggcgcgcccggcggcgcggggggggggggggggf.",
+    ".fggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggf.",
+    ".fgggbbggbbbgbbggbbggbbbggbbgbbbgbbggbbbggbggbbbgbbbggbggbbgggf.",
+    ".fgggbgbgbgggbgbgbgbgbgggbgggbgggbgbggbggbgbggbgggbggbgbgbgbggf.",
+    ".fgggbbggbbggbbggbbggbbgggbggbbggbgbggbggbbbggbgggbggbgbgbgbggf.",
+    ".fgggbgbgbgggbgggbgbgbgggggbgbgggbgbggbggbgbggbgggbggbgbgbgbggf.",
+    ".fgggbgbgbbbgbgggbgbgbbbgbbggbbbgbgbggbggbgbggbggbbbggbggbgbggf.",
+    ".fggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggf.",
+    ".ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.",
+    "................................................................"
+  ]
+}

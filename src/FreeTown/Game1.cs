@@ -1352,7 +1352,7 @@ public partial class Game1 : Game
     private WorldScene CreateWorldScene(TileMap map, int? spawnX = null, int? spawnY = null)
     {
         _mapCache[map.Id] = map;
-        return new(
+        var scene = new WorldScene(
             _sprites,
             _tiles,
             _overlays,
@@ -1381,6 +1381,9 @@ public partial class Game1 : Game
             _vendors,
             _fishing,
             _factory);
+        // Story gating for train lines (the Moscow Express waits for the Wake; see stations.json).
+        scene.LineOpen = line => _storyState is null || line.Requires.Evaluate(_storyState);
+        return scene;
     }
 
     private TileMap? LookupMap(string mapId)

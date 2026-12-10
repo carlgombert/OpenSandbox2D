@@ -1,4 +1,4 @@
-"""The Capital Express: the Moscow train's own consist for the ride cutscene.
+"""The Moscow Express: the Moscow train's own consist for the ride cutscene.
 
 Run: python3 train_express.py [preview.png]
 

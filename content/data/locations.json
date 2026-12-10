@@ -16,7 +16,9 @@
   "interior_clinic": "Planned Parenthood",
   "interior_aquarium": "Town Aquarium",
   "moscow": "Moscow",
-  "interior_moscow_station": "Southern Terminal",
+  "interior_moscow_station": "Central Terminal",
   "interior_moscow_casino": "Casino Troika",
-  "interior_moscow_bank": "State Bank"
+  "interior_moscow_bank": "State Bank",
+  "interior_moscow_registry": "The Registry",
+  "interior_moscow_hotel": "The Hotel"
 }

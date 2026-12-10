@@ -1,0 +1,57 @@
+{
+  "id": "gold_trolley",
+  "width": 32,
+  "height": 26,
+  "anchorX": 16,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 2,
+    "y": 14,
+    "w": 28,
+    "h": 10
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.8
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "tire",
+    "c": "irondark",
+    "d": "lead",
+    "e": "honey",
+    "f": "gold",
+    "g": "chrome",
+    "h": "cream",
+    "i": "white"
+  },
+  "pixels": [
+    "................................",
+    "................................",
+    "...........aaaaa.aaaaa..........",
+    "..........aheeeeaheeeea.........",
+    "..........aeffffaeffffa.........",
+    "........aaaeffffaeffffaaa.......",
+    ".......aheeeeaheeeeaheeeea......",
+    ".......aeffffaeffffaeffffa......",
+    "..aaaaaaeffffaeffffaeffffaaaaa..",
+    ".aaaaheeeeaheeeeaheeeeaheeeeaaa.",
+    "aagggeffffgeffffgeffffgeffffggaa",
+    "aagggeffffgeffffgeffffgeffffggaa",
+    "aaggggggggggggggggggggggggggggaa",
+    "aaiiiiiiiiiiiiiiiiiiiiiiiiiiiiaa",
+    "aadddddddddddddddddddddddddddcaa",
+    "aadddddddddddddddddddddddddddcaa",
+    "aadddddddddddddddddddddddddddcaa",
+    "aadddddddddddddddddddddddddddcaa",
+    "aacdcdcdcdcdcdcdcdcdcdcdcdcdccaa",
+    "aadcdcdcdcdcdcdcdcdcdcdcdcdcdcaa",
+    ".aabbbbaaaaaaaaaaaaaaaaabbbbaaa.",
+    "..abbbbaaaaaaaaaaaaaaaaabbbbaa..",
+    "..abbbba...............abbbba...",
+    "..abbbba...............abbbba...",
+    "...aaaa.................aaaa....",
+    "................................"
+  ]
+}

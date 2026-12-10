@@ -1,0 +1,62 @@
+{
+  "id": "money_pallet",
+  "width": 36,
+  "height": 30,
+  "anchorX": 18,
+  "anchorY": 29,
+  "hitbox": {
+    "x": 2,
+    "y": 16,
+    "w": 32,
+    "h": 13
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.8
+  },
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "pinedark",
+    "c": "barkmid",
+    "d": "mossdark",
+    "e": "woodmid",
+    "f": "sage",
+    "g": "woodlight",
+    "h": "lichen",
+    "i": "mint",
+    "j": "ivory"
+  },
+  "pixels": [
+    "....................................",
+    "....................................",
+    "....................................",
+    ".......b............................",
+    "......bib...........................",
+    ".......bib..........................",
+    "...b....bib.........................",
+    "..bibbbbbbbbbbbbbbbbbbbbbbbbbbbbb...",
+    "..bhihjhhhhhjhhhhhjhhhhhjhhhhhjhhb..",
+    "..bhfijffhffjffhffjffhffjffhffjffb..",
+    "..bfddiddfddjddfddjddfddjddfddjddb..",
+    "..bdddjiddddjdddddjdddddjdddddjddb..",
+    "..bhhhjhihhhjhhhhhjhhhhhjhhhhhjhhb..",
+    "..bhffjffiffjffhffjffhffjffhffjffb..",
+    "..biddjddfddjddfddjddfddjddfddjddb..",
+    "..bdidjdddddjdddddjdddddjdddddjddb..",
+    "..bhhijhhhhhjhhhhhjhhhhhjhhhhhjhhb..",
+    "..bhffiffhffjffhffjffhffjffhffjffb..",
+    "..bfddjidfddjddfddjddfddjddfddjddb..",
+    "..bdddjdidddjdddddjdddddjdddddjddb..",
+    "..bhhhjhhihhjhhhhhjhhhhhjhhhhhjhhb..",
+    "..biffjffhffjffhffjffhffjffhffjffb..",
+    "..bfidjddfddjddfddjddfddjddfddjddb..",
+    ".baddijdddddjdddddjdddddjdddddjddab.",
+    "baeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeab",
+    "baggggggggggggggggggggggggggggggggab",
+    "baccccccccccccccccccccccccccccccccab",
+    "baccccccccccccccccccccccccccccccccab",
+    "baccccccccccccccccccccccccccccccccab",
+    "baccccccccccccccccccccccccccccccccab"
+  ]
+}

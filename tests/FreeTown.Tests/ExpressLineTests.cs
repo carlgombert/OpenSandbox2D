@@ -1,5 +1,6 @@
 using FreeTown.Cutscene;
 using FreeTown.Economy;
+using FreeTown.Story;
 using FreeTown.Travel;
 
 namespace FreeTown.Tests;
@@ -68,28 +69,59 @@ public class ExpressLineTests
         Assert.Equal(40, wallet.Balance);
     }
 
+    private sealed class Flags : IStoryState
+    {
+        private readonly HashSet<string> _flags;
+        public Flags(params string[] flags) => _flags = new(flags, StringComparer.OrdinalIgnoreCase);
+        public bool HasFlag(string flag) => _flags.Contains(flag);
+        public void SetFlag(string flag) => _flags.Add(flag);
+        public void ClearFlag(string flag) => _flags.Remove(flag);
+        public bool HasItem(string itemId, int minCount = 1) => false;
+        public string MapId => "terminus";
+        public int Day => 1;
+        public float Hour => 8f;
+        public bool IsNpcDead(string npcId) => false;
+    }
+
+    private static Func<TrainLine, bool> Open(IStoryState s) => line => line.Requires.Evaluate(s);
+
     [Fact]
-    public void RealData_MoscowOnlyConnectsToCentral()
+    public void RealData_MoscowOnlyConnectsToTheTerminus()
     {
         var c = LoadStations();
-        Assert.Equal(new[] { "central" }, c.DestinationsFrom("moscow").Select(s => s.Id));
-        Assert.Contains(c.DestinationsFrom("central"), s => s.Id == "moscow");
+        Assert.Equal(new[] { "terminus" }, c.DestinationsFrom("moscow").Select(s => s.Id));
+        Assert.Contains(c.DestinationsFrom("terminus"), s => s.Id == "moscow");
+        Assert.DoesNotContain(c.DestinationsFrom("central"), s => s.Id == "moscow");
         Assert.DoesNotContain(c.DestinationsFrom("beach"), s => s.Id == "moscow");
-        Assert.Equal("express", c.TrainBetween(S(c, "central"), S(c, "moscow")).Id);
-        Assert.Equal(TrainDef.Local.Id, c.TrainBetween(S(c, "central"), S(c, "beach")).Id);
-        Assert.True(c.FareBetween(S(c, "central"), S(c, "moscow")) > c.FareBetween(S(c, "central"), S(c, "beach")));
+        Assert.Equal("express", c.TrainBetween(S(c, "terminus"), S(c, "moscow")).Id);
+        Assert.Equal(TrainDef.Local.Id, c.TrainBetween(S(c, "terminus"), S(c, "central")).Id);
+        Assert.True(c.FareBetween(S(c, "terminus"), S(c, "moscow")) > c.FareBetween(S(c, "central"), S(c, "beach")));
+    }
+
+    [Fact]
+    public void RealData_StoryGatesTheExpress()
+    {
+        var c = LoadStations();
+        bool Reaches(IStoryState s) => c.DestinationsFrom("terminus", Open(s)).Any(d => d.Id == "moscow");
+
+        Assert.True(Reaches(new Flags()), "A game with no story progress (free play) has the Express.");
+        Assert.False(Reaches(new Flags("prologue_done")), "Story: no Express before the Wake.");
+        Assert.True(Reaches(new Flags("prologue_done", "wake_done")), "Story: the Wake's telegram is the ticket.");
+        Assert.False(Reaches(new Flags("prologue_done", "wake_done", "moscow_blockade")), "Blockade: no way home.");
+        Assert.Empty(c.DestinationsFrom("moscow", Open(new Flags("prologue_done", "wake_done", "moscow_blockade"))));
+        Assert.Contains(c.DestinationsFrom("terminus", Open(new Flags("prologue_done"))), d => d.Id == "central");
     }
 
     [Fact]
     public void ExpressCutscene_RunsTheExpressConsistAndArrivesOnTheMoscowPlatform()
     {
         var c = LoadStations();
-        Assert.True(c.TryGet("central", out var central));
+        Assert.True(c.TryGet("terminus", out var terminus));
         Assert.True(c.TryGet("moscow", out var moscow));
-        var train = c.TrainBetween(central, moscow);
+        var train = c.TrainBetween(terminus, moscow);
 
         var runner = new CutsceneRunner();
-        runner.Start(TrainCutsceneBuilder.Build(central, moscow, train));
+        runner.Start(TrainCutsceneBuilder.Build(terminus, moscow, train));
         var maps = new List<CutsceneMapEvent>();
         var sprites = new HashSet<string>();
         var maxProps = 0;
@@ -108,7 +140,7 @@ public class ExpressLineTests
         Assert.Equal(5, maxProps);
         Assert.Contains("train_express_coach", sprites);
         Assert.DoesNotContain(TrainCutsceneBuilder.LocoEastSprite, sprites);
-        Assert.Equal(new[] { "town_center", "moscow" }, maps.Select(m => m.MapId));
+        Assert.Equal(new[] { "terminus", "moscow" }, maps.Select(m => m.MapId));
         Assert.Equal(moscow.ArriveX, maps[1].SpawnX);
         Assert.Equal(moscow.ArriveY, maps[1].SpawnY);
     }

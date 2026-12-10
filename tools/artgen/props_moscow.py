@@ -823,7 +823,7 @@ def generate() -> list[tuple[str, Canvas]]:
     tree_spruce_blue(); statue_poet(); eternal_flame(); bench_park(); parapet_granite(); river_boat()
     ferris_wheel(); billboard(); hedge_low(); pigeons()
     crosswalk(); lane_dash(); center_line(); manhole()
-    for n in (1, 2, 3, 4):
+    for n in range(1, 9):
         bank_counter(n)
     vault_door(); departures_board(); mosaic_panel(); exchange_board(); statue_bust()
     return list(OUT)

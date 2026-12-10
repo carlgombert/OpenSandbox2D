@@ -1,4 +1,5 @@
 using System.Text.Json;
+using FreeTown.Story;
 
 namespace FreeTown.Travel;
 
@@ -60,23 +61,30 @@ public sealed class StationCatalog
         return null;
     }
 
-    /// <summary>Every other station that shares a line with <paramref name="fromId"/>, in catalog order.</summary>
-    public IReadOnlyList<StationDef> DestinationsFrom(string fromId)
+    /// <summary>
+    /// Every other station that shares a line with <paramref name="fromId"/>, in catalog order.
+    /// With <paramref name="lineOpen"/>, only lines it accepts count (story gating).
+    /// </summary>
+    public IReadOnlyList<StationDef> DestinationsFrom(string fromId, Func<TrainLine, bool>? lineOpen = null)
     {
         if (!TryGet(fromId, out var from))
             return Array.Empty<StationDef>();
         return Stations
-            .Where(s => !string.Equals(s.Id, from.Id, StringComparison.OrdinalIgnoreCase) && LineBetween(from, s) is not null)
+            .Where(s => !string.Equals(s.Id, from.Id, StringComparison.OrdinalIgnoreCase) &&
+                        LineBetween(from, s, lineOpen) is not null)
             .ToList();
     }
 
-    /// <summary>The first line (in the origin's order) that calls at both stations, or null.</summary>
-    public TrainLine? LineBetween(StationDef from, StationDef to)
+    /// <summary>The first line (in the origin's order) that calls at both stations and is open, or null.</summary>
+    public TrainLine? LineBetween(StationDef from, StationDef to, Func<TrainLine, bool>? lineOpen = null)
     {
         foreach (var id in from.Lines)
         {
-            if (to.Serves(id))
-                return _lines.TryGetValue(id, out var line) ? line : new TrainLine(id, id, TrainDef.Local.Id);
+            if (!to.Serves(id))
+                continue;
+            var line = _lines.TryGetValue(id, out var known) ? known : new TrainLine(id, id, TrainDef.Local.Id);
+            if (lineOpen is null || lineOpen(line))
+                return line;
         }
 
         return null;
@@ -146,7 +154,8 @@ public sealed class StationCatalog
             t.HornPitch ?? 0f)).ToList();
 
         var lines = (dto.Lines ?? new List<LineDto>())
-            .Select(l => new TrainLine(l.Id, l.Name ?? l.Id, l.Train ?? TrainDef.Local.Id, l.Fare))
+            .Select(l => new TrainLine(l.Id, l.Name ?? l.Id, l.Train ?? TrainDef.Local.Id, l.Fare,
+                l.Requires is { } req ? StoryCondition.Parse(req, $"line '{l.Id}'") : null))
             .ToList();
 
         foreach (var line in lines)
@@ -194,6 +203,7 @@ public sealed class StationCatalog
         public string? Name { get; set; }
         public string? Train { get; set; }
         public int? Fare { get; set; }
+        public JsonElement? Requires { get; set; }
     }
 
     private sealed class StationDto

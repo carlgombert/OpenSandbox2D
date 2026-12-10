@@ -24,6 +24,42 @@
           "next": "charts"
         },
         {
+          "en": "Do you know Boris? A clerk in Rîbniţa.",
+          "next": "boris"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "boris": {
+      "portrait": "happy",
+      "en": "Borya? Borya's my cousin! Mum's side. Is he still sweating through his shirts? He sent me a card at New Year. Well, it was a form. But he signed it.",
+      "choices": [
+        {
+          "en": "Do you work near the vault?",
+          "next": "vault"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "vault": {
+      "portrait": "worried",
+      "en": "Me? No. Well, I do the vault forms. Anything over a hundred thousand needs a form in triplicate, and I check the triplicates, because nobody else can read Galina Petrovna's handwriting. Why?",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
           "en": "Goodbye.",
           "next": null
         }
@@ -132,6 +168,10 @@
         {
           "en": "What were you looking at under the desk?",
           "next": "charts"
+        },
+        {
+          "en": "Do you know Boris? A clerk in Rîbniţa.",
+          "next": "boris"
         },
         {
           "en": "Goodbye.",

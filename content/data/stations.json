@@ -4,7 +4,7 @@
   "trains": [
     {
       "id": "express",
-      "name": "The Capital Express",
+      "name": "The Moscow Express",
       "locoEast": "train_express_loco_east",
       "locoWest": "train_express_loco_west",
       "coach": "train_express_coach",
@@ -18,7 +18,16 @@
   ],
   "lines": [
     {"id": "local", "name": "Local", "train": "local"},
-    {"id": "moscow", "name": "Capital Express", "train": "express", "fare": 60}
+    {
+      "id": "moscow",
+      "name": "Moscow Express",
+      "train": "express",
+      "fare": 60,
+      "requires": {
+        "any": [{"flag": "wake_done"}, {"notFlag": ["prologue_pending", "prologue_done"]}],
+        "notFlag": "moscow_blockade"
+      }
+    }
   ],
   "stations": [
     {
@@ -34,8 +43,7 @@
       "arriveMap": "town_center",
       "arriveX": 54,
       "arriveY": 8,
-      "lineOrder": 0,
-      "lines": ["local", "moscow"]
+      "lineOrder": 0
     },
     {
       "id": "pressworks",
@@ -90,7 +98,8 @@
       "spawnX": 25,
       "spawnY": 9,
       "platformX": 25.5,
-      "lineOrder": 5
+      "lineOrder": 5,
+      "lines": ["local", "moscow"]
     },
     {
       "id": "moscow",
