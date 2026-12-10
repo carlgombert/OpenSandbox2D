@@ -16,6 +16,7 @@ public sealed class DebugConsole
     private readonly Action? _onFxChanged;
     private readonly Func<string, string, string>? _onNpcGoto;
     private readonly Func<string[], string>? _onCutscene;
+    private readonly Func<string[], string>? _onStory;
     private readonly List<string> _history = new();
     private string _buffer = string.Empty;
     private RenderFxConfig _fx;
@@ -31,8 +32,10 @@ public sealed class DebugConsole
         WorldClock clock,
         Action? onFxChanged = null,
         Func<string, string, string>? onNpcGoto = null,
-        Func<string[], string>? onCutscene = null)
+        Func<string[], string>? onCutscene = null,
+        Func<string[], string>? onStory = null)
     {
+        _onStory = onStory;
         _font = font;
         _pixel = pixel;
         _log = log;
@@ -133,7 +136,10 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx npc_goto cutscene");
+                _history.Add("help echo set_time fx npc_goto cutscene story");
+                break;
+            case "story":
+                _history.Add(_onStory is null ? "story: unavailable" : _onStory(parts[1..]));
                 break;
             case "cutscene":
                 if (parts.Length < 2 || _onCutscene is null)

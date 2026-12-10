@@ -17,9 +17,11 @@ namespace FreeTown;
 /// </summary>
 public partial class Game1 : IFrontEndHost
 {
-    private const string NewGameMap = "town_center";
-    private const int NewGameX = 40, NewGameY = 14;
-    private const float NewGameHour = 8f;
+    // A new game starts where the prologue ends (the Administration hall). The first save lands here,
+    // before the prologue beat fires, so quitting mid-prologue replays it on Continue.
+    private const string NewGameMap = "interior_admin";
+    private const int NewGameX = 11, NewGameY = 10;
+    private const float NewGameHour = 6.6f;
     private const int StartingCash = 250;
 
     private SaveStore _saveStore = null!;
@@ -77,8 +79,10 @@ public partial class Game1 : IFrontEndHost
             return;
         _activeSlot = slot;
         _playSeconds = 0;
+        _dialogueContext.SetFlag("prologue_pending");   // only new games get the prologue, never old saves
         SaveGame(slot);                     // so Continue works from the first minute
         _log.Info($"New game in slot {slot}");
+        RunStory(seamless: false);          // the prologue beat: the train breaks down
     }
 
     public void LoadGame(int slot)
@@ -165,7 +169,7 @@ public partial class Game1 : IFrontEndHost
         _scenes.ChangeScene(new TitleScene(_sprites, _lightTextures, _titleData));
         _scenes.ApplyPending();
         _frontEnd.Open(new MainMenuScreen(_frontEnd));
-        IsMouseVisible = true;
+        SyncCursorVisibility(forceSdl: true);
     }
 
     private void OpenPause()
@@ -190,7 +194,7 @@ public partial class Game1 : IFrontEndHost
             return false;
         }
 
-        IsMouseVisible = true;
+        SyncCursorVisibility();
         var pointer = TryPointerVirtual(out var vx, out var vy);
         if (_scenes.Current is WorldScene world)
             world.CrosshairSuppressed = true;
@@ -234,6 +238,7 @@ public partial class Game1 : IFrontEndHost
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_dataDir, "npcs.json"));
         _npcWorld = new NpcWorld(_npcs, LookupMap);
         _mapCache.Clear();
+        _story.ResetFocus();
         _playSecondsAtSave = -1;
         _pendingThumb = null;
     }
@@ -315,6 +320,8 @@ public partial class Game1 : IFrontEndHost
         var s = _settings.Clamped();
         if (_sfx is not null)
             _sfx.MasterVolume = 0.875f * s.VolumeLevel;
+        if (_ambient is not null)
+            _ambient.MasterVolume = 0.875f * s.VolumeLevel;
         if (s.Fullscreen)
         {
             var mode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
@@ -331,6 +338,10 @@ public partial class Game1 : IFrontEndHost
         }
 
         _graphics.ApplyChanges();
+        var client = Window.ClientBounds;
+        var pp = GraphicsDevice.PresentationParameters;
+        _log.Info($"Display: fullscreen={s.Fullscreen} client={client.Width}x{client.Height} backbuffer={pp.BackBufferWidth}x{pp.BackBufferHeight}");
+        SyncCursorVisibility(forceSdl: true);
     }
 
     // ------------------------------------------------------------------ drawing

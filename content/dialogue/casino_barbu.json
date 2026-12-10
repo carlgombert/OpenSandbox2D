@@ -5,180 +5,112 @@
   "nodes": {
     "greet": {
       "portrait": "happy",
-      "en": "Welcome. You have your great-uncle's chin. He also stood exactly there, and he also looked at the ledger like that.",
+      "en": "Shut the door behind you, I don't pay to heat the hallway. Ah—Grisha's heir. Same cheap coat, same lost look on your face. Stand there, don't lean on my desk. What do you want?",
       "choices": [
-        {
-          "en": "What ledger?",
-          "next": "ledger"
-        },
-        {
-          "en": "You knew Grisha?",
-          "next": "grisha"
-        },
-        {
-          "en": "Anything I can do for you?",
-          "next": "rules"
-        },
-        {
-          "en": "About the bet. I'd like to pay.",
-          "requires": {
-            "flag": "heard_bet"
-          },
-          "next": "pay"
-        },
-        {
-          "en": "I'll be going.",
-          "next": null
-        }
+        { "en": "What ledger?", "next": "ledger" },
+        { "en": "You knew Grisha?", "next": "grisha" },
+        { "en": "Anything I can do for you?", "next": "rules" },
+        { "en": "About the bet. I'd like to pay.", "requires": { "flag": "heard_bet" }, "next": "pay" },
+        { "en": "I'll be going.", "next": null }
       ]
     },
     "ledger": {
       "portrait": "neutral",
-      "en": "This one. Valkov, G. The 6:40 will arrive on time once in his lifetime. Stake: Apartment 14. He signed it, then he died. The train was late for both.",
+      "en": "Read it yourself. 'Valkov, G. Wager: the 6:40 arrives on time once in his lifetime. Collateral: Apartment 14.' Witnessed, stamped, signed in ink. Then the old fool died before the train ever made it. Now the flat belongs to my balance sheet.",
       "choices": [
-        {
-          "en": "That's absurd.",
-          "effects": [
-            {
-              "setFlag": "heard_bet"
-            }
-          ],
-          "next": "absurd"
-        },
-        {
-          "en": "So the flat is yours?",
-          "effects": [
-            {
-              "setFlag": "heard_bet"
-            }
-          ],
-          "next": "flat"
-        }
+        { "en": "That's absurd.", "effects": [{ "setFlag": "heard_bet" }], "next": "absurd" },
+        { "en": "So the flat is yours?", "effects": [{ "setFlag": "heard_bet" }], "next": "flat" }
       ]
     },
     "absurd": {
       "portrait": "neutral",
-      "en": "It is a bet. All bets are absurd until somebody wins. Then they are investments.",
+      "en": "Spare me. Broke people always start whining about fairness the second it's time to pay up. Nobody put a gun to his head to sign my book. Pay what's owed or get out of my office.",
       "choices": [
-        {
-          "en": "So the flat is yours?",
-          "next": "flat"
-        },
-        {
-          "en": "Something else.",
-          "next": "hub"
-        }
+        { "en": "So the flat is yours?", "next": "flat" },
+        { "en": "Something else.", "next": "hub" }
       ]
     },
     "flat": {
       "portrait": "neutral",
-      "en": "The flat is a claim. A claim is a polite word for patience. You may pay, you may win it back at my tables, or you may make the 6:40 arrive on time. All three are acceptable to the house.",
+      "en": "I hold the lien. You want the deed clear, you've got three options: bring me the cash, win it off my tables—good luck with that—or somehow get that rusted-out train to the terminus on schedule. Until then, you're just keeping my wallpaper warm.",
       "choices": [
-        {
-          "en": "The train doesn't even run.",
-          "next": "no_train"
-        },
-        {
-          "en": "Something else.",
-          "next": "hub"
-        }
+        { "en": "The train doesn't even run.", "next": "no_train" },
+        { "en": "Something else.", "next": "hub" }
       ]
     },
     "no_train": {
       "portrait": "happy",
-      "en": "Then the odds are excellent. For me.",
+      "en": "Sounds like a you problem. Go work a shift at the cannery if you're desperate—there's money out there for anyone who isn't lazy. Half this town just wants to sit on their ass and complain they've got nothing.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "pay": {
       "portrait": "neutral",
-      "en": "Cash is welcome at any hour. Bring it to my office, behind the roulette. Knock once. I will not be offended if it takes you a while. I am very rarely offended.",
+      "en": "Cash only, clean bills, counted before you step in here. I'm not sitting around watching you fish crumpled coins out of your pockets like a beggar.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "grisha": {
       "portrait": "neutral",
-      "en": "He was a fair opponent. That is the highest compliment I own. He never once cheated, and he never once won.",
+      "en": "Grisha? Paid his losses without crying, I'll give him that. Completely zero ambition though. Lived forty years in a concrete box and didn't even try to own the building. Pathetic way to waste a life.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "rules": {
       "portrait": "neutral",
-      "en": "Perhaps. A gentleman insists the ball landed on a colour that does not exist. My staff are very loyal and very confused. An outsider's ruling would settle it.",
+      "en": "Maybe. Some idiot at roulette is screaming that the ball dropped on a color that doesn't exist. Normally I'd have him thrown in the alley, except he loses four hundred lei a week here. Go smooth it over so I don't lose a whale.",
       "choices": [
-        {
-          "en": "I'll look into it.",
-          "effects": [
-            {
-              "setFlag": "house_rules_active"
-            }
-          ],
-          "next": "rules_yes"
-        },
-        {
-          "en": "Not today.",
-          "next": "hub"
-        }
+        { "en": "I'll look into it.", "effects": [{ "setFlag": "house_rules_active" }], "next": "rules_yes" },
+        { "en": "Not today.", "next": "hub" }
       ]
     },
     "rules_yes": {
       "portrait": "happy",
-      "en": "Speak to my dealer, to Olga at the bar, and to the rulebook. The rulebook is at the Administration Building. Clerk Boris will want a form.",
+      "en": "Talk to the dealer, talk to Olga, and pull the house rulebook from Administration. That sweaty little rat Boris has it, he'll probably beg you for a form. And don't buy Olga a drink—she steals enough of my vodka already.",
       "choices": [
-        {
-          "en": "Of course he will.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Of course.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "hub": {
       "portrait": "neutral",
-      "en": "Yes?",
+      "en": "Make it quick. Unless you're putting money on my desk, you're wasting my afternoon.",
       "choices": [
-        {
-          "en": "Tell me about the ledger.",
-          "next": "ledger"
-        },
-        {
-          "en": "Tell me about Grisha.",
-          "next": "grisha"
-        },
-        {
-          "en": "Any work?",
-          "next": "rules"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Tell me about the ledger.", "next": "ledger" },
+        { "en": "Tell me about Grisha.", "next": "grisha" },
+        { "en": "Any work?", "next": "rules" },
+        { "en": "What's going on with Olga?", "next": "olga" },
+        { "en": "How did you end up owning this place?", "next": "bootstraps" },
+        { "en": "Goodbye.", "next": null }
+      ]
+    },
+    "olga": {
+      "portrait": "neutral",
+      "en": "Olga? She pissed away eleven thousand lei on my slots because she has the self-control of a stray dog. Now she works it off behind my bar for pennies. People act like I'm a monster—excuse me, did I force her to pull the lever?",
+      "choices": [
+        { "en": "That's pretty cold.", "next": "hub" },
+        { "en": "Something else.", "next": "hub" }
+      ]
+    },
+    "bootstraps": {
+      "portrait": "happy",
+      "en": "One folding table and a rigged deck in a damp basement in '96. No husband, no rich daddy, no handouts. Everybody in town stood in the exact same mud—difference is I worked while they got drunk crying about the USSR.",
+      "choices": [
+        { "en": "Not everybody gets the same breaks.", "next": "bootstraps_poor" },
+        { "en": "Impressive.", "next": "hub" }
+      ]
+    },
+    "bootstraps_poor": {
+      "portrait": "neutral",
+      "en": "Oh, god, save the socialist bullshit for Lena. People are poor because they're weak, lazy, and stupid with their money. Look out the window if you don't believe me. Now get out unless you brought cash.",
+      "choices": [
+        { "en": "Something else.", "next": "hub" }
       ]
     }
   }

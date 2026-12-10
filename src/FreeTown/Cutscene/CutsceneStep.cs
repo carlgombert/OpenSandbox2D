@@ -118,6 +118,45 @@ public sealed record PlaySfxStep(
 
 public sealed record SetFlagStep(string Flag, bool Value = true) : CutsceneStep;
 
+/// <summary>Jumps the world clock (and the light) so each shot can have its own time of day.</summary>
+public sealed record SetTimeStep(float Hour, int? Day = null) : CutsceneStep;
+
+/// <summary>Turns the player in place.</summary>
+public sealed record FacePlayerStep(string Facing) : CutsceneStep;
+
+/// <summary>Changes a live prop: smoke on/off, headlight direction.</summary>
+public sealed record SetPropStep(string ActorId, bool? EmitSmoke = null, int? HeadlightDir = null) : CutsceneStep;
+
+/// <summary>
+/// Spawns a cutscene-only walking character from a character sheet (e.g. "npc_barbu"). Actors let a
+/// scene stage people who are not on this map right now; they vanish when the cutscene ends.
+/// </summary>
+public sealed record SpawnActorStep(
+    string ActorId,
+    string SpriteId,
+    float TileX,
+    float TileY,
+    string Facing = "south") : CutsceneStep;
+
+public sealed record MoveActorStep(
+    string ActorId,
+    float ToTileX,
+    float ToTileY,
+    float DurationSeconds,
+    string? Facing = null,
+    bool DespawnAtEnd = false) : CutsceneStep;
+
+public sealed record FaceActorStep(string ActorId, string Facing) : CutsceneStep;
+
+public sealed record DespawnActorStep(string ActorId) : CutsceneStep;
+
+/// <summary>
+/// Opens a branching dialogue graph (content/dialogue/{DialogueId}.json) with the given NPC's name and
+/// portrait, and waits until the player closes it. Choices inside should only set flavour flags:
+/// anything the story depends on belongs in cutscene steps, which a skip still applies.
+/// </summary>
+public sealed record DialogueStep(string DialogueId, string NpcId) : CutsceneStep;
+
 public sealed record GiveItemStep(string ItemId, int Count = 1) : CutsceneStep;
 
 public sealed record SequenceStep(IReadOnlyList<CutsceneStep> Steps) : CutsceneStep;

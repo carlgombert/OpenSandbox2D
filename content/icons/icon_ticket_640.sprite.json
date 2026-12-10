@@ -1,0 +1,32 @@
+{
+  "id": "icon_ticket_640",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "sepia",
+    "b": "paper",
+    "c": "cream",
+    "d": "signalred",
+    "e": "ink",
+    "f": "biscuit"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    ".aaaaaaaaaaaaaa.",
+    ".abbbbbbbbfbbba.",
+    ".abeeeebbbfbbba.",
+    ".abdddbdbdbddda.",
+    ".abdbbbdbdbdbda.",
+    ".abdddbdddbdbda.",
+    ".abdbdbbbdbdbda.",
+    ".abdddbbbdbddda.",
+    ".abbbbbbbbfbbba.",
+    ".accccccccfccca.",
+    ".aaaaaaaaaaaaaa.",
+    "................",
+    "................"
+  ]
+}

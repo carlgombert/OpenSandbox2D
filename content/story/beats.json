@@ -1,0 +1,24 @@
+{
+  "beats": [
+    {
+      "id": "prologue",
+      "when": { "flag": "prologue_pending" },
+      "cutscene": "prologue"
+    },
+    {
+      "id": "the_reading",
+      "when": { "flag": "prologue_done", "notFlag": "reading_done", "map": "interior_admin" },
+      "cutscene": "the_reading"
+    },
+    {
+      "id": "apartment_14",
+      "when": { "flag": "reading_done", "notFlag": "apartment_14_seen", "map": "interior_home", "npcAlive": "babushka_nina" },
+      "cutscene": "apartment_14"
+    },
+    {
+      "id": "apartment_14_lena",
+      "when": { "flag": "reading_done", "notFlag": "apartment_14_seen", "map": "interior_home", "npcDead": "babushka_nina" },
+      "cutscene": "apartment_14_lena"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "reading_gruzin",
+  "character": "notary_gruzin",
+  "start": "ask",
+  "nodes": {
+    "ask": {
+      "portrait": "neutral",
+      "en": "Alright, before I hand over the keys—any questions? Spit it out, usually the relatives start yelling about money right about now.",
+      "choices": [
+        { "en": "What debt?", "next": "debt" },
+        { "en": "Can I sell the flat?", "next": "sell", "effects": [{ "setFlag": "heard_stamp_lost" }] },
+        { "en": "What was Grisha to you?", "next": "grisha" },
+        { "en": "No questions. Go on.", "next": null }
+      ]
+    },
+    "more": {
+      "portrait": "neutral",
+      "en": "Anything else? My knees are stiffening up standing here.",
+      "choices": [
+        { "en": "What debt?", "next": "debt" },
+        { "en": "Can I sell the flat?", "next": "sell", "effects": [{ "setFlag": "heard_stamp_lost" }] },
+        { "en": "What was Grisha to you?", "next": "grisha" },
+        { "en": "That's all. Go on.", "next": null }
+      ]
+    },
+    "debt": {
+      "portrait": "worried",
+      "en": "Let that shark Barbu tell you herself, she's practically salivating over there. Go see her in the back of the casino bar, she'll slap the ledger in your face soon enough.",
+      "choices": [
+        { "en": "Something else.", "next": "more" },
+        { "en": "Go on with the will.", "next": null }
+      ]
+    },
+    "sell": {
+      "portrait": "neutral",
+      "en": "Hah! Sure, once you clear Barbu's lien, find some lunatic willing to buy property in Rîbniţa, and get the deed stamped by Boris over there—assuming the idiot ever gets his municipal stamp back from the bar.",
+      "choices": [
+        { "en": "Something else.", "next": "more" },
+        { "en": "Go on with the will.", "next": null }
+      ]
+    },
+    "grisha": {
+      "portrait": "happy",
+      "en": "Client of mine for forty years. Came in every April threatening to cut everybody out of his will, drank my tea, changed nothing, and stole a fountain pen off my desk in '87. Still annoyed about that pen.",
+      "choices": [
+        { "en": "Something else.", "next": "more" },
+        { "en": "Go on with the will.", "next": null }
+      ]
+    }
+  }
+}

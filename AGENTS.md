@@ -7,6 +7,8 @@ Sandbox: no story, no reputation system. Supports LAN co-op (listen-server, 2–
 
 - Design: [docs/concept.md](docs/concept.md)
 - Milestones and git policy: [docs/milestones.md](docs/milestones.md)
+- Story, missions and cutscenes: [docs/story.md](docs/story.md), [docs/missions.md](docs/missions.md)
+- Character & dialogue writing guide: [docs/writing-guide.md](docs/writing-guide.md), [docs/characters.md](docs/characters.md)
 
 ## Commands
 
@@ -60,7 +62,7 @@ Prefer these project skills when relevant:
 
 - `milestone-slice` — one feature toward the current milestone
 - `bug-report` — fix from playtest evidence
-- `add-dialogue` — English dialogue JSON conversations
+- `add-dialogue` — English dialogue JSON conversations (see [docs/writing-guide.md](docs/writing-guide.md))
 - `create-tile` — palette-index tile JSON and autotile sets (see [docs/art.md](docs/art.md))
 - `create-sprite` — 3/4 body sprites and dialogue portraits
 - `graphics-lab` — recursive look improvement vs craft references (see [docs/graphics-lab/README.md](docs/graphics-lab/README.md))

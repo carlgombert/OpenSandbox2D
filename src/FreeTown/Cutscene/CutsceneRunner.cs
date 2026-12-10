@@ -12,8 +12,16 @@ public sealed class CutsceneRunner
     private readonly List<CutsceneEvent> _events = new();
     private readonly Dictionary<string, CutscenePropState> _props = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<CutscenePropState> _propOrder = new();
+    private readonly Dictionary<string, CutsceneActorState> _actors = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<CutsceneActorState> _actorOrder = new();
 
     private SequenceRuntime? _root;
+
+    // Where this cutscene last put the player / each NPC. Events reach the world only after Advance
+    // returns, so a move that starts in the same tick as a load_map or another move must not ask the
+    // world (it would still see the old map or the old spot).
+    private (float X, float Y)? _playerHint;
+    private readonly Dictionary<string, (float X, float Y)> _npcHints = new(StringComparer.OrdinalIgnoreCase);
     private float _elapsed;
 
     public CutsceneScript? Script { get; private set; }
@@ -32,22 +40,34 @@ public sealed class CutsceneRunner
     public string? BannerSubtitle { get; private set; }
     public CutsceneLineState? ActiveLine { get; private set; }
     public IReadOnlyList<CutscenePropState> Props => _propOrder;
+    public IReadOnlyList<CutsceneActorState> Actors => _actorOrder;
 
     public Func<string, bool>? IsNpcDead { get; set; }
     public Func<(float X, float Y)>? GetPlayerTile { get; set; }
     public Func<string, (float X, float Y)?>? GetNpcTile { get; set; }
 
-    public void Start(CutsceneScript script)
+    /// <summary>True while the host shows a dialogue opened by a <see cref="DialogueStep"/>.</summary>
+    public Func<bool>? IsDialogueOpen { get; set; }
+
+    /// <summary>
+    /// Starts a script. <paramref name="seamless"/> keeps the letterbox fully in, for a cutscene that
+    /// follows straight on from another one (the bars would otherwise pop out and back in).
+    /// </summary>
+    public void Start(CutsceneScript script, bool seamless = false)
     {
         Script = script ?? throw new ArgumentNullException(nameof(script));
         _events.Clear();
         _props.Clear();
         _propOrder.Clear();
+        _actors.Clear();
+        _actorOrder.Clear();
+        _playerHint = null;
+        _npcHints.Clear();
         _elapsed = 0f;
         Finished = false;
         Skipped = false;
         FadeAlpha = 0f;
-        LetterboxProgress = 0f;
+        LetterboxProgress = seamless && script.ShowLetterbox ? 1f : 0f;
         HasCameraOverride = false;
         CameraTileX = 0f;
         CameraTileY = 0f;
@@ -101,6 +121,10 @@ public sealed class CutsceneRunner
             _propOrder[i].VelocityY = 0f;
         }
 
+        // Actors stand still unless a MoveActor step walks them this tick.
+        for (var i = 0; i < _actorOrder.Count; i++)
+            _actorOrder[i].Moving = false;
+
         var done = _root.Tick(safeDt, confirmPressed);
         if (done)
             FinishClean();
@@ -129,6 +153,7 @@ public sealed class CutsceneRunner
         // Apply all state-mutating steps so skipping never breaks quest flags, items, or map travel.
         LoadMapStep? lastMap = null;
         MovePlayerStep? lastPlayerMove = null;
+        SetTimeStep? lastTime = null;
         foreach (var step in FlattenSteps(remaining))
         {
             switch (step)
@@ -145,9 +170,14 @@ public sealed class CutsceneRunner
                 case MovePlayerStep move:
                     lastPlayerMove = move;
                     break;
+                case SetTimeStep time:
+                    lastTime = time;
+                    break;
             }
         }
 
+        if (lastTime is not null)
+            _events.Add(new CutsceneTimeEvent(lastTime.Hour, lastTime.Day));
         if (lastMap is not null)
             _events.Add(new CutsceneMapEvent(lastMap.MapId, lastMap.SpawnX, lastMap.SpawnY));
         if (lastPlayerMove is not null)
@@ -170,6 +200,8 @@ public sealed class CutsceneRunner
         ActiveLine = null;
         _props.Clear();
         _propOrder.Clear();
+        _actors.Clear();
+        _actorOrder.Clear();
     }
 
     private static IEnumerable<CutsceneStep> FlattenSteps(IEnumerable<CutsceneStep> steps)
@@ -207,6 +239,10 @@ public sealed class CutsceneRunner
                 PlayerHidden = map.HidePlayer.Value;
             _props.Clear();
             _propOrder.Clear();
+            _actors.Clear();
+            _actorOrder.Clear();
+            _npcHints.Clear();
+            _playerHint = map.SpawnX is { } sx && map.SpawnY is { } sy ? (sx, sy) : null;
             _events.Add(new CutsceneMapEvent(map.MapId, map.SpawnX, map.SpawnY));
         }),
         BannerStep banner => new BannerRuntime(this, banner),
@@ -220,8 +256,68 @@ public sealed class CutsceneRunner
         PlaySfxStep sfx => new InstantRuntime(() => _events.Add(new CutsceneSfxEvent(sfx.SfxId, sfx.Volume, sfx.Pitch))),
         SetFlagStep flag => new InstantRuntime(() => _events.Add(new CutsceneFlagEvent(flag.Flag, flag.Value))),
         GiveItemStep item => new InstantRuntime(() => _events.Add(new CutsceneItemEvent(item.ItemId, item.Count))),
+        SetTimeStep time => new InstantRuntime(() => _events.Add(new CutsceneTimeEvent(time.Hour, time.Day))),
+        FacePlayerStep face => new InstantRuntime(() => FacePlayer(face.Facing)),
+        SetPropStep set => new InstantRuntime(() => SetProp(set)),
+        SpawnActorStep spawn => new InstantRuntime(() => SpawnActor(spawn)),
+        MoveActorStep move => new MoveActorRuntime(this, move),
+        FaceActorStep face => new InstantRuntime(() =>
+        {
+            if (_actors.TryGetValue(face.ActorId, out var a))
+                a.Facing = face.Facing;
+        }),
+        DespawnActorStep despawn => new InstantRuntime(() => DespawnActor(despawn.ActorId)),
+        DialogueStep talk => new DialogueRuntime(this, talk),
         _ => new InstantRuntime(() => { })
     };
+
+    private (float X, float Y)? PlayerTile() => _playerHint ?? GetPlayerTile?.Invoke();
+
+    private (float X, float Y)? NpcTile(string npcId) =>
+        _npcHints.TryGetValue(npcId, out var hint) ? hint : GetNpcTile?.Invoke(npcId);
+
+    private void EmitPlayerMove(float x, float y, string? facing, bool moving)
+    {
+        _playerHint = (x, y);
+        _events.Add(new CutscenePlayerMoveEvent(x, y, facing, moving));
+    }
+
+    private void EmitNpcMove(string npcId, float x, float y, string? facing, bool moving)
+    {
+        _npcHints[npcId] = (x, y);
+        _events.Add(new CutsceneNpcMoveEvent(npcId, x, y, facing, moving));
+    }
+
+    private void FacePlayer(string facing)
+    {
+        if (PlayerTile() is not { } p)
+            return;
+        EmitPlayerMove(p.X, p.Y, facing, moving: false);
+    }
+
+    private void SetProp(SetPropStep step)
+    {
+        if (!_props.TryGetValue(step.ActorId, out var prop))
+            return;
+        if (step.EmitSmoke is { } smoke)
+            prop.EmitSmoke = smoke;
+        if (step.HeadlightDir is { } dir)
+            prop.HeadlightDir = dir;
+    }
+
+    private void SpawnActor(SpawnActorStep step)
+    {
+        DespawnActor(step.ActorId);
+        var actor = new CutsceneActorState(step.ActorId, step.SpriteId, step.TileX, step.TileY, step.Facing);
+        _actors[step.ActorId] = actor;
+        _actorOrder.Add(actor);
+    }
+
+    private void DespawnActor(string actorId)
+    {
+        if (_actors.Remove(actorId, out var existing))
+            _actorOrder.Remove(existing);
+    }
 
     private void SpawnProp(SpawnPropStep step)
     {
@@ -354,9 +450,8 @@ public sealed class CutsceneRunner
                     _startX = _owner.CameraTileX;
                     _startY = _owner.CameraTileY;
                 }
-                else if (_owner.GetPlayerTile is not null)
+                else if (_owner.PlayerTile() is { } p)
                 {
-                    var p = _owner.GetPlayerTile();
                     _startX = p.X;
                     _startY = p.Y;
                 }
@@ -578,9 +673,8 @@ public sealed class CutsceneRunner
                     _startX = _step.FromTileX.Value;
                     _startY = _step.FromTileY.Value;
                 }
-                else if (_owner.GetPlayerTile is not null)
+                else if (_owner.PlayerTile() is { } p)
                 {
-                    var p = _owner.GetPlayerTile();
                     _startX = p.X;
                     _startY = p.Y;
                 }
@@ -593,7 +687,7 @@ public sealed class CutsceneRunner
 
             if (_step.DurationSeconds <= 0.0001f)
             {
-                _owner._events.Add(new CutscenePlayerMoveEvent(_step.ToTileX, _step.ToTileY, _step.Facing, Moving: false));
+                _owner.EmitPlayerMove(_step.ToTileX, _step.ToTileY, _step.Facing, moving: false);
                 return true;
             }
 
@@ -602,7 +696,7 @@ public sealed class CutsceneRunner
             var x = _startX + (_step.ToTileX - _startX) * u;
             var y = _startY + (_step.ToTileY - _startY) * u;
             var done = _t >= _step.DurationSeconds;
-            _owner._events.Add(new CutscenePlayerMoveEvent(x, y, _step.Facing ?? InferFacing(_step.ToTileX - _startX, _step.ToTileY - _startY), Moving: !done));
+            _owner.EmitPlayerMove(x, y, _step.Facing ?? InferFacing(_step.ToTileX - _startX, _step.ToTileY - _startY), moving: !done);
             return done;
         }
 
@@ -636,7 +730,7 @@ public sealed class CutsceneRunner
                     return true;
                 }
 
-                var pos = _owner.GetNpcTile?.Invoke(_step.NpcId);
+                var pos = _owner.NpcTile(_step.NpcId);
                 if (pos is null)
                 {
                     _missing = true;
@@ -652,7 +746,7 @@ public sealed class CutsceneRunner
 
             if (_step.DurationSeconds <= 0.0001f)
             {
-                _owner._events.Add(new CutsceneNpcMoveEvent(_step.NpcId, _step.ToTileX, _step.ToTileY, _step.Facing, Moving: false));
+                _owner.EmitNpcMove(_step.NpcId, _step.ToTileX, _step.ToTileY, _step.Facing, moving: false);
                 return true;
             }
 
@@ -661,7 +755,7 @@ public sealed class CutsceneRunner
             var x = _startX + (_step.ToTileX - _startX) * u;
             var y = _startY + (_step.ToTileY - _startY) * u;
             var done = _t >= _step.DurationSeconds;
-            _owner._events.Add(new CutsceneNpcMoveEvent(_step.NpcId, x, y, _step.Facing ?? InferFacing(_step.ToTileX - _startX, _step.ToTileY - _startY), Moving: !done));
+            _owner.EmitNpcMove(_step.NpcId, x, y, _step.Facing ?? InferFacing(_step.ToTileX - _startX, _step.ToTileY - _startY), moving: !done);
             return done;
         }
 
@@ -746,6 +840,76 @@ public sealed class CutsceneRunner
                     runtime.CollectRemainingSteps(output);
             }
         }
+    }
+
+    private sealed class MoveActorRuntime : IStepRuntime
+    {
+        private readonly CutsceneRunner _owner;
+        private readonly MoveActorStep _step;
+        private float _startX;
+        private float _startY;
+        private float _t;
+        private bool _started;
+
+        public MoveActorRuntime(CutsceneRunner owner, MoveActorStep step)
+        {
+            _owner = owner;
+            _step = step;
+        }
+
+        public bool Tick(float dt, bool confirmPressed)
+        {
+            if (!_owner._actors.TryGetValue(_step.ActorId, out var actor))
+                return true;
+
+            if (!_started)
+            {
+                _started = true;
+                _startX = actor.TileX;
+                _startY = actor.TileY;
+            }
+
+            _t += dt;
+            var u = _step.DurationSeconds <= 0.0001f ? 1f : Math.Clamp(_t / _step.DurationSeconds, 0f, 1f);
+            actor.TileX = _startX + (_step.ToTileX - _startX) * u;
+            actor.TileY = _startY + (_step.ToTileY - _startY) * u;
+            var done = u >= 1f;
+            actor.Moving = !done;
+            actor.Facing = _step.Facing ?? InferFacing(_step.ToTileX - _startX, _step.ToTileY - _startY);
+            if (done && _step.DespawnAtEnd)
+                _owner.DespawnActor(_step.ActorId);
+            return done;
+        }
+
+        public void CollectRemainingSteps(List<CutsceneStep> output) { }
+    }
+
+    private sealed class DialogueRuntime : IStepRuntime
+    {
+        private readonly CutsceneRunner _owner;
+        private readonly DialogueStep _step;
+        private bool _started;
+
+        public DialogueRuntime(CutsceneRunner owner, DialogueStep step)
+        {
+            _owner = owner;
+            _step = step;
+        }
+
+        public bool Tick(float dt, bool confirmPressed)
+        {
+            if (!_started)
+            {
+                _started = true;
+                _owner._events.Add(new CutsceneDialogueEvent(_step.DialogueId, _step.NpcId));
+                // The host opens the dialogue when it drains events; check from the next tick on.
+                return _owner.IsDialogueOpen is null;
+            }
+
+            return _owner.IsDialogueOpen?.Invoke() != true;
+        }
+
+        public void CollectRemainingSteps(List<CutsceneStep> output) { }
     }
 
     private static string InferFacing(float dx, float dy) =>

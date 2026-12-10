@@ -12,6 +12,7 @@ public sealed partial class WorldScene
     private readonly List<CutsceneSmokePuff> _cutsceneSmoke = new();
     private readonly Random _smokeRng = new(640);
     private float _smokeAccum;
+    private readonly Dictionary<string, (float Time, int Frame)> _actorAnim = new(StringComparer.OrdinalIgnoreCase);
 
     private struct CutsceneSmokePuff
     {
@@ -31,20 +32,24 @@ public sealed partial class WorldScene
     {
         _cutscene = runner;
         _cutsceneSmoke.Clear();
+        _actorAnim.Clear();
         _smokeAccum = 0f;
         if (runner is { Active: true, HasCameraOverride: true })
             SyncCutsceneCamera();
     }
 
+    // Inverse of ApplyCutscenePlayerMove / ApplyCutsceneNpcMove: tile (x, y) means "standing centred in that tile".
     public (float X, float Y) GetPlayerTilePosition() =>
-        ((_player.X + Player.BodyWidth / 2f) / _map.TileSize, (_player.Y + Player.BodyHeight / 2f) / _map.TileSize);
+        ((_player.X - (_map.TileSize - Player.BodyWidth) / 2f) / _map.TileSize,
+            (_player.Y - (_map.TileSize - Player.BodyHeight) / 2f) / _map.TileSize);
 
     public (float X, float Y)? GetNpcTilePosition(string npcId)
     {
         var npc = _npcs.FirstOrDefault(n => string.Equals(n.Id, npcId, StringComparison.OrdinalIgnoreCase));
         if (npc is null)
             return null;
-        return ((npc.X + Npc.BodyWidth / 2f) / _map.TileSize, (npc.Y + Npc.BodyHeight / 2f) / _map.TileSize);
+        return ((npc.X - (_map.TileSize - Npc.BodyWidth) / 2f) / _map.TileSize,
+            (npc.Y - (_map.TileSize - Npc.BodyHeight) / 2f) / _map.TileSize);
     }
 
     public void ApplyCutscenePlayerMove(float tileX, float tileY, string? facing, bool moving, float dt)
@@ -68,6 +73,9 @@ public sealed partial class WorldScene
         npc.Y = tileY * ts + (ts - Npc.BodyHeight) / 2f;
         npc.Facing = ParseCutsceneFacing(facing, npc.Facing);
         npc.IsMoving = moving;
+        // Walk back to the schedule spot once the cutscene lets go (the brain only re-paths on request).
+        NpcAi.NpcMover.ClearPath(npc);
+        npc.NeedsRepath = true;
         var anim = npc.AnimTime;
         var frame = npc.AnimFrame;
         WalkAnim.Step(moving, dt, ref anim, ref frame);
@@ -87,6 +95,57 @@ public sealed partial class WorldScene
             SyncCutsceneCamera();
 
         UpdateCutsceneSmoke(dt);
+        UpdateActorAnim(dt);
+    }
+
+    private void UpdateActorAnim(float dt)
+    {
+        if (_cutscene is null)
+            return;
+        foreach (var actor in _cutscene.Actors)
+        {
+            var (time, frame) = _actorAnim.TryGetValue(actor.ActorId, out var a) ? a : (0f, 0);
+            WalkAnim.Step(actor.Moving, dt, ref time, ref frame);
+            _actorAnim[actor.ActorId] = (time, frame);
+        }
+    }
+
+    private (float X, float Y) ActorWorldPos(CutsceneActorState actor)
+    {
+        var ts = _map.TileSize;
+        return (actor.TileX * ts + (ts - Npc.BodyWidth) / 2f, actor.TileY * ts + (ts - Npc.BodyHeight) / 2f);
+    }
+
+    private void DrawCutsceneActorShadows(SpriteBatch spriteBatch, Color tint)
+    {
+        if (_cutscene is not { Active: true })
+            return;
+        foreach (var actor in _cutscene.Actors)
+        {
+            var (x, y) = ActorWorldPos(actor);
+            DrawActorBlob(spriteBatch, x, y, Npc.BodyWidth, Npc.BodyHeight, tint);
+        }
+    }
+
+    private void AddCutsceneActorDrawables(List<(float sortY, Action draw)> drawables, SpriteBatch spriteBatch)
+    {
+        if (_cutscene is not { Active: true })
+            return;
+        foreach (var actor in _cutscene.Actors)
+        {
+            var captured = actor;
+            var (x, y) = ActorWorldPos(actor);
+            var frame = _actorAnim.TryGetValue(actor.ActorId, out var a) ? a.Frame : 0;
+            drawables.Add((y + Npc.BodyHeight, () => DrawBody(
+                spriteBatch,
+                captured.SpriteId,
+                x,
+                y,
+                Npc.BodyWidth,
+                Npc.BodyHeight,
+                ParseCutsceneFacing(captured.Facing, Facing.South),
+                frame)));
+        }
     }
 
     private void SyncCutsceneCamera()

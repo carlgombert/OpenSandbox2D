@@ -155,8 +155,8 @@ public class PlayerLookTests
         var edge = new[] { Edge, Edge, Edge, Clear, Clear };
         var hair = new[] { Clear, Clear, Clear, Clear, Hair };
         var px = PlayerLookComposer.Compose(body, edge, hair, new Dictionary<Color, Color>(), new Dictionary<Color, Color>());
-        // The edge only shows where the body is see-through; hair always wins.
-        Assert.Equal(new[] { Skin, Coat, Edge, Clear, Hair }, px);
+        // The edge covers the body (the bare head's skin outline turns into hair outline); hair always wins.
+        Assert.Equal(new[] { Edge, Edge, Edge, Clear, Hair }, px);
     }
 
     [Fact]

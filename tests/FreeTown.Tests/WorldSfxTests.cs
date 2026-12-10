@@ -129,4 +129,19 @@ public class WorldSfxTests
         Assert.True(nina != ivan || ivan != olga);
         Assert.Equal(0f, WorldSfx.VoicePitch(null));
     }
+
+    [Fact]
+    public void FoleySynth_FootstepVariants_DifferPerSeed_AndAreDeterministic()
+    {
+        var recipes = SfxRecipe.LoadFromFile(Path.Combine(RepoRoot(), "content", "data", "sfx.json"));
+        var stone = recipes[WorldSfx.StepStone];
+        Assert.Equal("footstep_stone", stone.Foley);
+        Assert.True(stone.Variants >= 3);
+
+        var a1 = SfxSynth.Render(stone);
+        var a2 = SfxSynth.Render(stone);
+        var b = SfxSynth.Render(stone.WithSeed(stone.Seed + 131));
+        Assert.Equal(a1, a2);
+        Assert.NotEqual(a1, b);
+    }
 }

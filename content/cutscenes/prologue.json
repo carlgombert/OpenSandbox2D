@@ -1,0 +1,178 @@
+{
+  "id": "prologue",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "fade", "alpha": 1.0, "duration": 0.0 },
+
+    { "type": "set_time", "hour": 6.6, "day": 1 },
+    { "type": "load_map", "map": "set_breakdown", "spawnX": 22, "spawnY": 15, "hidePlayer": true },
+    { "type": "camera", "tileX": 24, "tileY": 12.6 },
+    { "type": "spawn_prop", "actorId": "loco", "sprite": "train_loco_east", "tileX": 4.5, "tileY": 13.75, "emitSmoke": true, "smokeOffsetX": -12, "smokeOffsetY": -44, "headlightDir": 1 },
+    { "type": "spawn_prop", "actorId": "coach_1", "sprite": "train_coach", "tileX": -2.125, "tileY": 13.75 },
+    { "type": "spawn_prop", "actorId": "coach_2", "sprite": "train_coach", "tileX": -8.5, "tileY": 13.75 },
+    { "type": "banner", "title": "THE 6:40", "subtitle": "SOMEWHERE OUTSIDE RÎBNIŢA" },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "fade", "alpha": 0.0, "duration": 1.2 },
+        { "type": "move_prop", "actorId": "loco", "toTileX": 30.5, "toTileY": 13.75, "duration": 6.4, "ease": "ease_out" },
+        { "type": "move_prop", "actorId": "coach_1", "toTileX": 23.875, "toTileY": 13.75, "duration": 6.4, "ease": "ease_out" },
+        { "type": "move_prop", "actorId": "coach_2", "toTileX": 17.5, "toTileY": 13.75, "duration": 6.4, "ease": "ease_out" },
+        {
+          "type": "sequence",
+          "steps": [
+            { "type": "wait", "duration": 1.6 },
+            { "type": "sfx", "sfx": "train_chug", "volume": 0.6, "pitch": -0.2 },
+            { "type": "wait", "duration": 1.5 },
+            { "type": "sfx", "sfx": "train_chug", "volume": 0.5, "pitch": -0.5 },
+            { "type": "wait", "duration": 1.2 },
+            { "type": "sfx", "sfx": "impact", "volume": 0.5, "pitch": -0.7 },
+            { "type": "set_prop", "actorId": "loco", "emitSmoke": false },
+            { "type": "wait", "duration": 0.5 },
+            { "type": "sfx", "sfx": "train_brake", "volume": 0.6, "pitch": -0.4 }
+          ]
+        }
+      ]
+    },
+    { "type": "banner", "title": "" },
+    { "type": "set_prop", "actorId": "loco", "headlightDir": 0 },
+    { "type": "wait", "duration": 1.2 },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel (over the speaker)",
+      "portrait": "pavel_neutral",
+      "en": "Attention, passengers. This is the 06:40 to Rîbniţa. We have come to a complete stop."
+    },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel (over the speaker)",
+      "portrait": "pavel_worried",
+      "en": "We are four kilometers west of the station. Remain calm. Do not panic. Exit the carriage in single file when the doors open."
+    },
+
+    { "type": "spawn_actor", "actorId": "pavel", "sprite": "npc_pavel", "tileX": 28.4, "tileY": 14.2, "facing": "south" },
+    { "type": "hide_player", "hidden": false },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "move_actor", "actorId": "pavel", "toTileX": 28.4, "toTileY": 15.4, "duration": 0.5 },
+        { "type": "move_player", "fromTileX": 21.4, "fromTileY": 14.2, "toTileX": 21.4, "toTileY": 15.4, "duration": 0.5, "facing": "south" }
+      ]
+    },
+    { "type": "wait", "duration": 0.4 },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "move_actor", "actorId": "pavel", "toTileX": 24.6, "toTileY": 15.4, "duration": 1.1, "facing": "west" },
+        { "type": "sequence", "steps": [ { "type": "wait", "duration": 0.5 }, { "type": "face_player", "facing": "east" } ] }
+      ]
+    },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "Cracked governor valve. Cast iron. It fails every spring due to thermal expansion. The locomotive will not move."
+    },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "Rîbniţa is directly east. Follow the trackbed to the road, then go north. Four kilometers. At five kilometers per hour that is forty-eight minutes. Walking builds leg strength."
+    },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_happy",
+      "en": "Notary Gruzin is expecting you at Administration. Everyone in town already knows you are arriving. News travels quickly here."
+    },
+    { "type": "move_actor", "actorId": "pavel", "toTileX": 26.4, "toTileY": 15.4, "duration": 0.6, "facing": "north" },
+    { "type": "sfx", "sfx": "impact", "volume": 0.35, "pitch": 0.2 },
+    { "type": "wait", "duration": 0.35 },
+    { "type": "sfx", "sfx": "impact", "volume": 0.35, "pitch": 0.1 },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "move_player", "toTileX": 40.0, "toTileY": 15.6, "duration": 4.2, "facing": "east" },
+        { "type": "sequence", "steps": [ { "type": "wait", "duration": 3.0 }, { "type": "fade", "alpha": 1.0, "duration": 1.1 } ] }
+      ]
+    },
+
+    { "type": "set_time", "hour": 7.1 },
+    { "type": "load_map", "map": "set_tracks", "spawnX": 5, "spawnY": 11 },
+    { "type": "camera", "tileX": 20, "tileY": 9.5 },
+    { "type": "move_player", "toTileX": 4.5, "toTileY": 11.0, "duration": 0.0, "facing": "east" },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "fade", "alpha": 0.0, "duration": 0.9 },
+        { "type": "move_player", "toTileX": 36.5, "toTileY": 11.0, "duration": 7.4, "facing": "east" },
+        { "type": "sequence", "steps": [ { "type": "wait", "duration": 6.3 }, { "type": "fade", "alpha": 1.0, "duration": 1.1 } ] }
+      ]
+    },
+
+    { "type": "set_time", "hour": 7.6 },
+    { "type": "load_map", "map": "set_road", "spawnX": 16, "spawnY": 38 },
+    { "type": "camera", "tileX": 16, "tileY": 31.6 },
+    { "type": "move_player", "toTileX": 16.0, "toTileY": 38.6, "duration": 0.0, "facing": "north" },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "fade", "alpha": 0.0, "duration": 0.9 },
+        { "type": "move_player", "toTileX": 16.0, "toTileY": 3.0, "duration": 9.0, "facing": "north" },
+        { "type": "camera", "tileX": 16, "tileY": 8.4, "duration": 9.0, "ease": "linear" },
+        {
+          "type": "sequence",
+          "steps": [
+            { "type": "wait", "duration": 3.4 },
+            { "type": "banner", "title": "RÎBNIŢA 2", "subtitle": "ADMINISTRATION STRAIGHT AHEAD. POP. 43,000 (EST. 1989)", "duration": 3.4 },
+            { "type": "wait", "duration": 1.0 },
+            { "type": "fade", "alpha": 1.0, "duration": 1.1 }
+          ]
+        }
+      ]
+    },
+
+    { "type": "set_time", "hour": 8.0 },
+    { "type": "load_map", "map": "town_center", "spawnX": 102, "spawnY": 50 },
+    { "type": "camera", "tileX": 102, "tileY": 46 },
+    { "type": "move_player", "toTileX": 102.0, "toTileY": 53.0, "duration": 0.0, "facing": "north" },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "fade", "alpha": 0.0, "duration": 0.8 },
+        { "type": "move_player", "toTileX": 102.0, "toTileY": 37.2, "duration": 4.4, "facing": "north" },
+        { "type": "camera", "tileX": 102, "tileY": 34.5, "duration": 4.6, "ease": "smooth" },
+        {
+          "type": "sequence",
+          "steps": [
+            { "type": "wait", "duration": 2.0 },
+            { "type": "banner", "title": "ADMINISTRATION", "subtitle": "PROBATE OFFICE · MUNICIPAL STAMPS · HOURS 09:00-17:00" }
+          ]
+        }
+      ]
+    },
+    { "type": "wait", "duration": 0.6 },
+    { "type": "sfx", "sfx": "door_open", "volume": 0.8 },
+    { "type": "fade", "alpha": 1.0, "duration": 0.5 },
+    { "type": "banner", "title": "" },
+
+    { "type": "load_map", "map": "interior_admin", "spawnX": 11, "spawnY": 10 },
+    { "type": "camera", "tileX": 11, "tileY": 6.2 },
+    { "type": "move_player", "toTileX": 11.0, "toTileY": 10.7, "duration": 0.0, "facing": "north" },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "fade", "alpha": 0.0, "duration": 0.5 },
+        { "type": "move_player", "toTileX": 11.0, "toTileY": 10.0, "duration": 0.5, "facing": "north" }
+      ]
+    },
+    { "type": "set_flag", "flag": "prologue_pending", "value": false },
+    { "type": "set_flag", "flag": "prologue_done" }
+  ]
+}

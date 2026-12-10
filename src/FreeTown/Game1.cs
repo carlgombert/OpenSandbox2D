@@ -88,6 +88,7 @@ public partial class Game1 : Game
     private IReadOnlyDictionary<string, Weapon> _weapons = new Dictionary<string, Weapon>();
     private CombatConfig _combatConfig = new();
     private SfxBank? _sfx;
+    private AmbientMixer? _ambient;
     private FurnitureCatalog _furniture = null!;
     private ShopCatalog _shops = null!;
     private VendorCatalog _vendors = null!;
@@ -136,6 +137,7 @@ public partial class Game1 : Game
     {
         base.Initialize();
         Window.TextInput += OnTextInput;
+        Activated += (_, _) => SyncCursorVisibility(forceSdl: true);
     }
 
     protected override void LoadContent()
@@ -232,6 +234,9 @@ public partial class Game1 : Game
         {
             _sfx = SfxBank.TryCreate(SfxRecipe.LoadFromFile(Path.Combine(_dataDir, "sfx.json")), _log.Error);
             _log.Info(_sfx is null ? "Audio: off" : $"Audio: {_sfx.Count} synthesized sounds");
+            _ambient = AmbientMixer.TryCreate(AmbientRecipe.LoadFromFile(Path.Combine(_dataDir, "ambient.json")), _log.Error);
+            if (_ambient is not null)
+                _log.Info($"Ambient: {_ambient.Count} synthesized loops");
         }
         _furniture = FurnitureCatalog.LoadFromFile(Path.Combine(_dataDir, "furniture.json"));
         _items.AddFurniture(_furniture);
@@ -247,6 +252,7 @@ public partial class Game1 : Game
         _cutscene.GetPlayerTile = () => _scenes.Current is WorldScene w ? w.GetPlayerTilePosition() : (0f, 0f);
         _cutscene.GetNpcTile = id => _scenes.Current is WorldScene w ? w.GetNpcTilePosition(id) : null;
         _log.Info($"Cutscenes: {_cutscenes.Count}");
+        LoadStory();
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
         var looks = LookCatalog.LoadFromFile(Path.Combine(_dataDir, "player_looks.json"));
         _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations, _props, looks, _sfx);
@@ -267,7 +273,8 @@ public partial class Game1 : Game
             _clock,
             OnRenderFxChanged,
             OnNpcGoto,
-            OnConsoleCutscene);
+            OnConsoleCutscene,
+            OnConsoleStory);
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
         _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
@@ -416,6 +423,8 @@ public partial class Game1 : Game
         // Title screen and pause menu: the world stands still while they are open.
         if (!_console.IsOpen && UpdateFrontEnd(gameTime))
         {
+            SyncCursorVisibility();
+            UpdateAmbient((float)gameTime.ElapsedGameTime.TotalSeconds, paused: _scenes.Current is WorldScene);
             base.Update(gameTime);
             return;
         }
@@ -483,17 +492,21 @@ public partial class Game1 : Game
 
         if (_cutscene.Active && !_console.IsOpen)
         {
-            IsMouseVisible = true;
             if (_scenes.Current is WorldScene cutWorld)
                 cutWorld.CrosshairSuppressed = true;
-            UpdateCutscene(dt);
+            // A cutscene can hand the player a dialogue (DialogueStep) and wait for it to close.
+            var talking = _dialogue.IsActive;
+            if (talking)
+                UpdateDialogueInput();
+            UpdateCutscene(dt, inputToDialogue: talking);
+            SyncCursorVisibility();
         }
         else if (_dialogue.IsActive && !_console.IsOpen)
         {
-            IsMouseVisible = true;
             if (_scenes.Current is WorldScene talkWorld)
                 talkWorld.CrosshairSuppressed = true;
             UpdateDialogueInput();
+            SyncCursorVisibility();
         }
         else
         {
@@ -535,7 +548,6 @@ public partial class Game1 : Game
                 intent = PlayerIntent.None(intent.PlayerId);
             }
 
-            var overHud = false;
             if (!_console.IsOpen && !_gameHud.IsBagOpen && !_wardrobe.IsOpen && _hudState is { } menuState &&
                 _scenes.Current is WorldScene menuWorld)
             {
@@ -547,21 +559,11 @@ public partial class Game1 : Game
                 else if (menu.Action is { } action)
                     menuWorld.ApplyMenu(action);
                 if (menu.Consumed)
-                {
-                    overHud = true;
                     intent = intent.WithoutClicks();
-                }
             }
 
             if (_scenes.Current is WorldScene aimWorld)
-            {
-                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || _wardrobe.IsOpen || overHud;
-                IsMouseVisible = !aimWorld.ShowCrosshair;
-            }
-            else
-            {
-                IsMouseVisible = true;
-            }
+                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || _wardrobe.IsOpen;
 
             var frame = new FrameInput(intent);
 
@@ -570,10 +572,42 @@ public partial class Game1 : Game
                 TimeSpan.FromSeconds(dt));
 
             _scenes.Update(scaled, in frame);
+            RunStoryIfFree();
+            SyncCursorVisibility();
         }
 
         _gameHud.Update(dt);
+        UpdateAmbient((float)gameTime.ElapsedGameTime.TotalSeconds, paused: false);
         base.Update(gameTime);
+    }
+
+    private void UpdateAmbient(float dt, bool paused)
+    {
+        if (_ambient is null)
+            return;
+
+        if (_scenes.Current is WorldScene world)
+        {
+            var ctx = new AmbientContext(
+                world.Map.Id,
+                _clock.Hour,
+                world.ComputeWaterProximity(),
+                InTitle: false,
+                Paused: paused,
+                FactoryBeltRunning: world.IsFactoryBeltRunning);
+            _ambient.Update(in ctx, dt);
+        }
+        else
+        {
+            var ctx = new AmbientContext(
+                null,
+                _clock.Hour,
+                0f,
+                InTitle: _scenes.Current is TitleScene,
+                Paused: false,
+                FactoryBeltRunning: false);
+            _ambient.Update(in ctx, dt);
+        }
     }
 
     private void DropFromBag(ItemStack? stack)
@@ -659,7 +693,15 @@ public partial class Game1 : Game
         if (!_thumbPass)
         {
             DrawUiPixels();
-            // 2d) Fades and the title / pause menus over everything else.
+            // 2d) Crosshair sits above the HUD in free-roam so it functions as the pointer.
+            if (!_frontEnd.IsOpen && _scenes.Current is WorldScene reticleWorld)
+            {
+                _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
+                reticleWorld.DrawCrosshair(_spriteBatch);
+                _spriteBatch.End();
+            }
+
+            // 2e) Fades and the title / pause menus over everything else.
             DrawFrontEndPixels();
         }
 
@@ -680,7 +722,7 @@ public partial class Game1 : Game
 
     private void CaptureHudState()
     {
-        _hudState = _scenes.Current is WorldScene { ShowHud: true } world ? world.CaptureHudState() : null;
+        _hudState = _scenes.Current is WorldScene { ShowHud: true } world ? WithMissionTracker(world.CaptureHudState()) : null;
     }
 
     private void DrawUiPixels()
@@ -690,10 +732,11 @@ public partial class Game1 : Game
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
         if (_hudState is { } state && !_cutscene.Active)
             _gameHud.DrawPixels(_spriteBatch, state, _dialogue.IsActive);
-        if (_dialogue.IsActive)
-            _dialogueUi.DrawPixels(_spriteBatch, _dialogue);
+        // Cutscene chrome first: a cutscene can open a dialogue, which must sit above the letterbox.
         if (_cutscene.Active)
             _cutsceneOverlay.DrawPixels(_spriteBatch, _cutscene);
+        if (_dialogue.IsActive)
+            _dialogueUi.DrawPixels(_spriteBatch, _dialogue);
         _spriteBatch.End();
     }
 
@@ -705,10 +748,10 @@ public partial class Game1 : Game
             casinoWorld.DrawCasinoText(_spriteBatch, _gameFont, dest);
         if (_hudState is { } state && !_cutscene.Active)
             _gameHud.DrawText(text, state, _dialogue.IsActive);
-        if (_dialogue.IsActive)
-            _dialogueUi.DrawText(text, _dialogue);
         if (_cutscene.Active)
             _cutsceneOverlay.DrawText(text, _cutscene);
+        if (_dialogue.IsActive)
+            _dialogueUi.DrawText(text, _dialogue);
         DrawFrontEndText(text);
     }
 
@@ -967,6 +1010,7 @@ public partial class Game1 : Game
         Window.TextInput -= OnTextInput;
         _gameFont.Dispose();
         _sfx?.Dispose();
+        _ambient?.Dispose();
         _tiles.Dispose();
         _overlays.Dispose();
         _props.Dispose();
@@ -1032,11 +1076,53 @@ public partial class Game1 : Game
     /// <summary>Mouse position in virtual (480×270) pixels when it is over the game image.</summary>
     private bool TryPointerVirtual(out float vx, out float vy)
     {
-        var dest = GetLetterboxDestination();
+        return TryPointerVirtual(out vx, out vy, out _);
+    }
+
+    private bool TryPointerVirtual(out float vx, out float vy, out bool insideDest)
+    {
+        if (!IsActive)
+        {
+            vx = 0f;
+            vy = 0f;
+            insideDest = false;
+            return false;
+        }
+
         var mouse = _input.MouseState;
-        vx = (mouse.X - dest.X) * (VirtualWidth / (float)dest.Width);
-        vy = (mouse.Y - dest.Y) * (VirtualHeight / (float)dest.Height);
-        return IsActive && dest.Width > 0 && dest.Contains(mouse.X, mouse.Y);
+        var client = Window.ClientBounds;
+        var backW = GraphicsDevice.PresentationParameters.BackBufferWidth;
+        var backH = GraphicsDevice.PresentationParameters.BackBufferHeight;
+        return PointerMap.TryClientToVirtual(
+            mouse.X,
+            mouse.Y,
+            client.Width,
+            client.Height,
+            backW,
+            backH,
+            VirtualWidth,
+            VirtualHeight,
+            out vx,
+            out vy,
+            out insideDest);
+    }
+
+    private void SyncCursorVisibility(bool forceSdl = false)
+    {
+        if (_harness.RunMode != HarnessArgs.Mode.Interactive)
+            return;
+
+        var world = _scenes.Current as WorldScene;
+        var show = PointerMap.ShouldShowOsCursor(
+            windowActive: IsActive,
+            frontEndOpen: _frontEnd.IsOpen,
+            consoleOpen: _console.IsOpen,
+            dialogueActive: _dialogue.IsActive,
+            bagOpen: _gameHud.IsBagOpen,
+            wardrobeOpen: _wardrobe.IsOpen,
+            inWorld: world is not null,
+            worldClickableUiOpen: world is { HasClickableUi: true });
+        OsCursor.Apply(this, show, forceSdl);
     }
 
     private void OnMapChangeRequest(MapChangeRequest request)
@@ -1095,22 +1181,27 @@ public partial class Game1 : Game
         }
     }
 
-    private void StartCutscene(CutsceneScript script)
+    private void StartCutscene(CutsceneScript script, bool seamless = false)
     {
-        _cutscene.Start(script);
+        _cutscene.Start(script, seamless);
         if (_scenes.Current is WorldScene world)
             world.BindCutscene(_cutscene);
+        // Run the opening instant steps (fade, map, camera, actors) now, so no frame shows the old scene.
+        _cutscene.Advance(0f);
         ApplyCutsceneEvents(0f);
         _log.Info($"Cutscene -> {script.Id}");
     }
 
-    private void UpdateCutscene(float dt)
+    private void UpdateCutscene(float dt, bool inputToDialogue = false)
     {
-        var confirm = _input.WasPressed(Keys.Space) ||
-                      _input.WasPressed(Keys.Enter) ||
-                      _input.WasPressed(Keys.E) ||
-                      _input.WasMousePressed(MouseButton.Left);
+        var confirm = !inputToDialogue &&
+                      (_input.WasPressed(Keys.Space) ||
+                       _input.WasPressed(Keys.Enter) ||
+                       _input.WasPressed(Keys.E) ||
+                       _input.WasMousePressed(MouseButton.Left));
         var skip = _input.WasPressed(Keys.Escape);
+        if (skip && _cutscene.Script is { Skippable: true } && _dialogue.IsActive)
+            _dialogue.Stop();
 
         _cutscene.Advance(dt, confirmPressed: confirm, skipPressed: skip);
         ApplyCutsceneEvents(dt);
@@ -1122,6 +1213,10 @@ public partial class Game1 : Game
             else
                 world.BindCutscene(null);
         }
+
+        // Straight on to the next story beat, if one is waiting, without dropping the letterbox.
+        if (!_cutscene.Active)
+            RunStory(seamless: true);
     }
 
     private void ApplyCutsceneEvents(float dt)
@@ -1150,6 +1245,9 @@ public partial class Game1 : Game
                     break;
                 case CutsceneNpcMoveEvent npcMove when _scenes.Current is WorldScene nw:
                     nw.ApplyCutsceneNpcMove(npcMove.NpcId, npcMove.TileX, npcMove.TileY, npcMove.Facing, npcMove.Moving, dt);
+                    break;
+                case CutsceneTimeEvent or CutsceneDialogueEvent:
+                    ApplyStoryCutsceneEvent(ev);
                     break;
             }
         }
@@ -1226,10 +1324,15 @@ public partial class Game1 : Game
         StartCutscene(script);
         const float step = 1f / 60f;
         var remaining = Math.Max(0f, seconds);
+        var lineHeld = 0f;
         while (remaining > 0f && _cutscene.Active)
         {
             var dt = Math.Min(step, remaining);
-            _cutscene.Advance(dt);
+            // Headless: read each line for 0.4s, then move on; close cutscene dialogues straight away.
+            if (_dialogue.IsActive)
+                _dialogue.Stop();
+            lineHeld = _cutscene.ActiveLine is null ? 0f : lineHeld + dt;
+            _cutscene.Advance(dt, confirmPressed: lineHeld > 0.4f);
             ApplyCutsceneEvents(dt);
             if (_scenes.Current is WorldScene world)
                 world.UpdateCutsceneVisuals(dt);
@@ -1345,8 +1448,6 @@ public partial class Game1 : Game
 
     private PlayerIntent BuildGameplayIntent()
     {
-        var dest = GetLetterboxDestination();
-        var mouse = _input.MouseState;
         float aimX = 0f;
         float aimY = 0f;
         var allowFire = false;
@@ -1354,16 +1455,26 @@ public partial class Game1 : Game
         var virtualY = 0f;
         var pointerActive = false;
 
-        if (_scenes.Current is WorldScene world &&
-            IsActive &&
-            dest.Width > 0 &&
-            dest.Contains(mouse.X, mouse.Y))
+        if (_scenes.Current is WorldScene world && IsActive)
         {
-            virtualX = (mouse.X - dest.X) * (VirtualWidth / (float)dest.Width);
-            virtualY = (mouse.Y - dest.Y) * (VirtualHeight / (float)dest.Height);
-            world.TryVirtualToWorld(virtualX, virtualY, out aimX, out aimY);
-            allowFire = true;
-            pointerActive = true;
+            var inside = TryPointerVirtual(out var vx, out var vy, out _);
+            if (inside)
+            {
+                virtualX = vx;
+                virtualY = vy;
+                world.TryVirtualToWorld(virtualX, virtualY, out aimX, out aimY);
+                allowFire = true;
+                pointerActive = true;
+            }
+            else if (world.ShowCrosshair)
+            {
+                // In letterbox bars during free-roam, clamp the crosshair to the game edge
+                // instead of snapping it to (0,0) or hiding the only visible pointer.
+                virtualX = Math.Clamp(vx, 0f, VirtualWidth - 1f);
+                virtualY = Math.Clamp(vy, 0f, VirtualHeight - 1f);
+                world.TryVirtualToWorld(virtualX, virtualY, out aimX, out aimY);
+                pointerActive = true;
+            }
         }
 
         return PlayerInput.FromDevices(
@@ -1418,14 +1529,12 @@ public partial class Game1 : Game
 
     private Rectangle GetLetterboxDestination()
     {
-        var backW = GraphicsDevice.PresentationParameters.BackBufferWidth;
-        var backH = GraphicsDevice.PresentationParameters.BackBufferHeight;
-        var scale = Math.Max(1, Math.Min(backW / VirtualWidth, backH / VirtualHeight));
-        var w = VirtualWidth * scale;
-        var h = VirtualHeight * scale;
-        var x = (backW - w) / 2;
-        var y = (backH - h) / 2;
-        return new Rectangle(x, y, w, h);
+        var r = PointerMap.Letterbox(
+            GraphicsDevice.PresentationParameters.BackBufferWidth,
+            GraphicsDevice.PresentationParameters.BackBufferHeight,
+            VirtualWidth,
+            VirtualHeight);
+        return new Rectangle(r.X, r.Y, r.Width, r.Height);
     }
 
     private static string FindRepoRoot()

@@ -1,0 +1,45 @@
+{
+  "id": "apartment_14",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "spawn_actor", "actorId": "nina", "sprite": "npc_nina", "tileX": 8.9, "tileY": 5.4, "facing": "south" },
+    { "type": "move_player", "toTileX": 7.0, "toTileY": 6.7, "duration": 0.8, "facing": "north" },
+    { "type": "wait", "duration": 0.4 },
+    {
+      "type": "say",
+      "speakerId": "babushka_nina",
+      "speakerName": "Babushka Nina",
+      "portrait": "nina_neutral",
+      "en": "Shut the damn door! Were you raised in a barn? Letting all the draft right into the kitchen!"
+    },
+    { "type": "face_actor", "actorId": "nina", "facing": "west" },
+    { "type": "face_player", "facing": "east" },
+    {
+      "type": "say",
+      "speakerId": "babushka_nina",
+      "speakerName": "Babushka Nina",
+      "portrait": "nina_neutral",
+      "en": "You're late. I've been watching the courtyard since eight. God, look how skinny you are—don't they feed people where you came from?"
+    },
+    {
+      "type": "say",
+      "speakerId": "babushka_nina",
+      "speakerName": "Babushka Nina",
+      "portrait": "nina_happy",
+      "en": "Sit down and eat some soup before it gets cold. I cooked for your uncle in this kitchen for forty years, I wasn't gonna let the stove sit dead."
+    },
+    {
+      "type": "say",
+      "speakerId": "babushka_nina",
+      "speakerName": "Babushka Nina",
+      "portrait": "nina_neutral",
+      "en": "I'm Nina. Downstairs, or out on the courtyard bench when my knees let me. If you stop by the bread kiosk, bring me a dark rye—don't let that hussy Dusya palm off yesterday's loaf on you."
+    },
+    { "type": "move_actor", "actorId": "nina", "toTileX": 8.9, "toTileY": 8.8, "duration": 1.1 },
+    { "type": "move_actor", "actorId": "nina", "toTileX": 7.6, "toTileY": 9.4, "duration": 0.5 },
+    { "type": "sfx", "sfx": "door_open", "volume": 0.6 },
+    { "type": "move_actor", "actorId": "nina", "toTileX": 7.4, "toTileY": 10.6, "duration": 0.6, "despawnAtEnd": true },
+    { "type": "set_flag", "flag": "apartment_14_seen" }
+  ]
+}

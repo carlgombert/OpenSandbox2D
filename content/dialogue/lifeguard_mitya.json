@@ -5,107 +5,58 @@
   "nodes": {
     "greet": {
       "portrait": "worried",
-      "en": "Stop! Don't move! ...Sorry. Reflex. You looked like you were about to drown. On land. It happens more than you'd think.",
+      "en": "HEY! Back away from the bank! Oh—okay, sorry, sorry, thought your ankle rolled. You'd be amazed how fast someone goes headfirst into cold shallow water and blacks out. Did you eat within the last thirty minutes?",
       "choices": [
-        {
-          "en": "You look worried.",
-          "next": "lantern"
-        },
-        {
-          "en": "Did you know Grisha Valkov?",
-          "next": "grisha"
-        },
-        {
-          "en": "How's the water?",
-          "next": "water"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "You look stressed out.", "next": "lantern" },
+        { "en": "Did you know Grisha Valkov?", "next": "grisha" },
+        { "en": "How's the water today?", "next": "water" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "lantern": {
-      "portrait": "neutral",
-      "en": "My whistle. A bird took it to the pier. A big bird. A professional, I think. Without a whistle I am just a man shouting at a river.",
+      "portrait": "worried",
+      "en": "I'm losing my shit here! A massive goddamn seagull swooped right off the railing, yanked my regulation whistle off my lanyard, and flew to the pier! How do I keep beach discipline without a whistle?! My voice cracks when I yell!",
       "choices": [
         {
-          "en": "I'll get it back.",
-          "effects": [
-            {
-              "setFlag": "mitya_whistle_lost"
-            }
-          ],
+          "en": "I'll get it back for you.",
+          "effects": [{ "setFlag": "mitya_whistle_lost" }],
           "next": "lantern_yes"
         },
-        {
-          "en": "Something else.",
-          "next": "hub"
-        }
+        { "en": "Something else.", "next": "hub" }
       ]
     },
     "lantern_yes": {
       "portrait": "happy",
-      "en": "You're a hero. I'd blow the whistle for you, if I had it. That's how lifeguards cry.",
+      "en": "Oh thank god, seriously, watch your footing on the wet planks, don't run! If you pull that whistle off that feathery bastard I swear I will write you a personal commendation for the municipal safety log!",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "water": {
       "portrait": "neutral",
-      "en": "Wet. Cold in the morning, warm by two, dangerous always. The river doesn't care about you. I care about you. That is the arrangement.",
+      "en": "Fourteen degrees, mean current off the sandbar, zero visibility. Everybody treats the Dniester like a kiddie pool till they cramp up and go under. Only lunatic swimming now is Pavel on Sundays, and he won't wear a float.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "grisha": {
-      "portrait": "neutral",
-      "en": "He swam out to the buoy every morning at 6:40 sharp. Then he'd wave, like he'd won something. I never saw him swim back. He was just there again the next day.",
+      "portrait": "worried",
+      "en": "Don't get me started on Grisha, gave me gray hairs! Showed up at 6:40 every morning, swam straight past the safety buoy, waved at me like a maniac, and vanished before I could untie the rowboat. Drove me insane!",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "hub": {
       "portrait": "neutral",
-      "en": "I'm listening. And watching the water. I can do both.",
+      "en": "Yeah, talk to me, just don't block my sightline to the pier! Eyes on the water, always!",
       "choices": [
-        {
-          "en": "The whistle.",
-          "next": "lantern"
-        },
-        {
-          "en": "The water.",
-          "next": "water"
-        },
-        {
-          "en": "Grisha.",
-          "next": "grisha"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "The whistle.", "next": "lantern" },
+        { "en": "The water.", "next": "water" },
+        { "en": "Grisha.", "next": "grisha" },
+        { "en": "Goodbye.", "next": null }
       ]
     }
   }

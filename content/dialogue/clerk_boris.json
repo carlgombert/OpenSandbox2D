@@ -5,117 +5,65 @@
   "nodes": {
     "greet": {
       "portrait": "worried",
-      "en": "Window Stamps. Take a number. You have taken a number? Good. Your number is not being served. Nobody's number is being served.",
+      "en": "Oh—god, please tell me you took a ticket. Did you take a number? Okay, good, great, please hold onto it—not that I can stamp anything right now, I'm so sorry, please don't file a complaint with the ministry, I'm trying to fix it.",
       "choices": [
-        {
-          "en": "Why not?",
-          "next": "why"
-        },
-        {
-          "en": "I need a timetable stamped.",
-          "next": "stamp"
-        },
-        {
-          "en": "Did you know Grisha Valkov?",
-          "next": "grisha"
-        },
-        {
-          "en": "I'll wait.",
-          "next": null
-        }
+        { "en": "Why can't you stamp anything?", "next": "why" },
+        { "en": "I need a timetable stamped.", "next": "stamp" },
+        { "en": "Did you know Grisha Valkov?", "next": "grisha" },
+        { "en": "I'll leave you to it.", "next": null }
       ]
     },
     "why": {
       "portrait": "worried",
-      "en": "Because the stamp is not here. The stamp is at the bar. Olga has it. As collateral. For tea.",
+      "en": "Keep your voice down, please, if Gruzin hears me I'm dead. I don't have the municipal stamp. Olga at the casino bar took it off me last Thursday as collateral for my... my tea tab.",
       "choices": [
-        {
-          "en": "For tea?",
-          "next": "tea"
-        },
-        {
-          "en": "Something else.",
-          "next": "hub"
-        }
+        { "en": "A tea tab?", "next": "tea" },
+        { "en": "Something else.", "next": "hub" }
       ]
     },
     "tea": {
-      "portrait": "neutral",
-      "en": "Forty cups. Over several years. I am not a monster, I am a regular. She keeps a ledger in cups, and the ledger says the stamp is hers until the cups come home.",
+      "portrait": "worried",
+      "en": "Yes! Forty cups of 'tea,' on paper, because if HR sees a bar tab on my record I lose my pension! Look, Madame Barbu yells at me, Pavel yells at me, I go in there after five to calm my nerves and Olga took my stamp till I pay!",
       "choices": [
         {
           "en": "I'll sort it out with Olga.",
-          "effects": [
-            {
-              "setFlag": "tea_debt_active"
-            }
-          ],
+          "effects": [{ "setFlag": "tea_debt_active" }],
           "next": "tea_yes"
         },
-        {
-          "en": "That's your problem.",
-          "next": "hub"
-        }
+        { "en": "That's your problem.", "next": "hub" }
       ]
     },
     "tea_yes": {
       "portrait": "happy",
-      "en": "You would do that? I will need a form to thank you properly. I will make an exception and thank you informally. Thank you.",
+      "en": "Wait, seriously?! Oh, thank god—thank you so much! Please don't tell Madame Barbu it was missing, she'll have my ass in a sling. Just bring it back in a paper bag, okay? Nobody needs to know!",
       "choices": [
-        {
-          "en": "You're welcome.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "You're welcome.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "stamp": {
-      "portrait": "neutral",
-      "en": "Everyone needs something stamped. A timetable is not valid until it is stamped. A train without a valid timetable is just a very large room.",
+      "portrait": "worried",
+      "en": "Oh Jesus, another timetable? Pavel already came in here screaming about Form 9-A! Look, I literally cannot validate anything without the official blue ink stamp—if I just sign it in pen they'll audit me and dock three months' pay!",
       "choices": [
-        {
-          "en": "Where is the stamp?",
-          "next": "why"
-        },
-        {
-          "en": "Something else.",
-          "next": "hub"
-        }
+        { "en": "Where is the stamp?", "next": "why" },
+        { "en": "Something else.", "next": "hub" }
       ]
     },
     "grisha": {
       "portrait": "neutral",
-      "en": "He filled in every form correctly, which was very suspicious. Nobody fills in form 12-B correctly. I still have his on file. I take it out sometimes, to look at.",
+      "en": "Grisha Valkov? Honestly, best citizen in this whole town. Never yelled, always had exact change, filled out Form 12-B in neat block letters without missing a single box. I kept a photocopy in my desk drawer just to remind myself normal people exist.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "hub": {
-      "portrait": "neutral",
-      "en": "Next. That is, you again.",
+      "portrait": "worried",
+      "en": "Yeah? What else? Please make it quick, my stomach is killing me.",
       "choices": [
-        {
-          "en": "About the stamp.",
-          "next": "why"
-        },
-        {
-          "en": "About Grisha.",
-          "next": "grisha"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "About the stamp.", "next": "why" },
+        { "en": "About Grisha.", "next": "grisha" },
+        { "en": "Goodbye.", "next": null }
       ]
     }
   }

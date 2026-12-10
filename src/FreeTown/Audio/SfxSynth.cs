@@ -7,6 +7,9 @@ public static class SfxSynth
 
     public static short[] Render(SfxRecipe r, int sampleRate = SampleRate)
     {
+        if (!string.IsNullOrWhiteSpace(r.Foley) && FoleySynth.TryRender(r, sampleRate, out var foleyMix))
+            return Finish(foleyMix, r, sampleRate);
+
         var hits = 1 + Math.Max(0, r.Repeats);
         var total = r.Delay + r.Duration + (hits - 1) * r.RepeatDelay;
         var n = Math.Max(1, (int)(total * sampleRate));

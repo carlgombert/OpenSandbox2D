@@ -682,8 +682,8 @@ LOOKS: dict[str, Look] = {
                      top=("aubergine", "mauve", "lavender"), top_style="cardigan", under="bone",
                      legs=("soot", "charcoal", "slate"), skirt=True, stockings="claydull",
                      shoes=("soot", "rubber"), blush=True, accent="bone"),
-    # shopkeeper: balding, moustache, blue shop coat (khalat)
-    "npc_ivan": Look(hair=("soildark", "hairgrey", "fog"), hair_style="bald", moustache=True,
+    # shopkeeper: short brown hair, clean-shaven, blue shop coat (khalat)
+    "npc_ivan": Look(hair=("bark", "barkmid", "barklight"), hair_style="short",
                      top=("denimdark", "denimmid", "periwinkle"), top_style="coat", under="bone",
                      legs=("graphite", "gunsmoke", "stone"), shoes=("soot", "bark"), accent="fog"),
     # bartender: auburn bun, white blouse, burgundy dress, apron

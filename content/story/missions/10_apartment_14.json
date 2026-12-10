@@ -1,0 +1,20 @@
+{
+  "id": "apartment_14",
+  "title": "Apartment 14",
+  "group": "intro",
+  "giver": "notary_gruzin",
+  "summary": "Grisha left you a flat in Block 7. Go and see it before you sell it.",
+  "start": { "flag": "reading_done" },
+  "objectives": [
+    {
+      "id": "find_flat",
+      "en": "Find Apartment 14, Block 7, in the courtyard south-west of the station.",
+      "done": { "map": "interior_home" }
+    },
+    {
+      "id": "meet_kitchen",
+      "en": "Meet whoever is in your kitchen.",
+      "done": { "flag": "apartment_14_seen" }
+    }
+  ]
+}

@@ -4,7 +4,7 @@ and colour maps for skin tones and hair colours.
 The game builds the player's walk sheet at runtime (Rendering/PlayerLookComposer.cs):
 
     sheet = body[outfit]
-    where body is transparent:  sheet = hair_edge[haircut]
+    where hair_edge is opaque:  sheet = hair_edge[haircut]
     where hair is opaque:       sheet = hair[haircut]
     then every pixel colour c becomes skin_map[c], else hair_map[c], else c
 
@@ -15,7 +15,8 @@ is a distinct colour no outfit uses. Real ramps collapse shades onto each other
 That is also why the layer sheets look oddly coloured on their own. The maps are
 derived by rendering every option for real and comparing; then every combination
 of haircut x hair colour x outfit x skin is checked pixel for pixel against a
-real render, so the runtime result is exactly what this script would draw.
+true render of that look (characters.frame), so the runtime result is exactly what
+an NPC with the same look would be drawn as.
 
 Writes:
   content/sprites/player_body_<outfit>.character.json
@@ -103,7 +104,8 @@ def body_layer(outfit: dict, skin: tuple) -> Canvas:
 
 def hair_layers(haircut: str, skin: tuple, hair: tuple) -> tuple[Canvas, Canvas]:
     """Hair fill = what the haircut adds to a bare head (before outlining), for any outfit.
-    Edge = the fill's own selective outline, used only where the body is transparent."""
+    Edge = every other pixel where the true render differs from body + fill: the hair's own
+    outline, including where it replaces the bare head's skin-coloured outline."""
     fill = Canvas(FW * 4, FH * len(DIRS))
     for _, _, kw in OUTFITS:
         full = sheet(look(kw, skin, haircut, hair), outline=False)
@@ -116,14 +118,27 @@ def hair_layers(haircut: str, skin: tuple, hair: tuple) -> tuple[Canvas, Canvas]
                 have = fill.px[y][x]
                 assert have is None or have == c, f"{haircut}: hair pixel ({x},{y}) differs between outfits"
                 fill.px[y][x] = c
-    outlined = fill.copy()
-    outlined.outline(None, darken=2)
     edge = Canvas(fill.w, fill.h)
-    for y in range(fill.h):
-        for x in range(fill.w):
-            if fill.px[y][x] is None and outlined.px[y][x] is not None:
-                edge.px[y][x] = outlined.px[y][x]
+    for _, _, kw in OUTFITS:
+        true = true_render(kw, skin, haircut, hair)
+        body = body_layer(kw, skin)
+        for y in range(fill.h):
+            for x in range(fill.w):
+                if fill.px[y][x] is not None:
+                    continue
+                c, b = true.px[y][x], body.px[y][x]
+                if c == b:
+                    continue
+                assert c is not None, f"{haircut}: hair would have to erase body pixel ({x},{y})"
+                have = edge.px[y][x]
+                assert have is None or have == c, f"{haircut}: edge pixel ({x},{y}) differs between outfits"
+                edge.px[y][x] = c
     return fill, edge
+
+
+def true_render(outfit: dict, skin: tuple, haircut: str, hair: tuple) -> Canvas:
+    """The look drawn in one go, exactly as an NPC would be: what the layers must reproduce."""
+    return sheet(look(outfit, skin, haircut, hair), outline=True)
 
 
 def compose(body: Canvas, edge: Canvas, fill: Canvas) -> Canvas:
@@ -133,7 +148,7 @@ def compose(body: Canvas, edge: Canvas, fill: Canvas) -> Canvas:
         for x in range(out.w):
             if fill.px[y][x] is not None:
                 out.px[y][x] = fill.px[y][x]
-            elif edge.px[y][x] is not None and body.px[y][x] is None:
+            elif edge.px[y][x] is not None:
                 out.px[y][x] = edge.px[y][x]
     return out
 
@@ -183,7 +198,7 @@ def generate() -> dict:
 
     def real(h: str, c: str, o: str, s: str) -> Canvas:
         kw = next(k for oid, _, k in OUTFITS if oid == o)
-        return render(h, hair_of[c], o, kw, skin_of[s])
+        return true_render(kw, skin_of[s], h, hair_of[c])
 
     skin_maps: dict[str, dict[str, str]] = {}
     for s, _, ramp in SKINS:

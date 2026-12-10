@@ -3,299 +3,178 @@
   "character": "conductor_pavel",
   "start": "greet",
   "nodes": {
+    "breakdown": {
+      "portrait": "worried",
+      "en": "It did not break down. The governor valve cracked at kilometer four. That cast-iron valve cracks every spring between April fourth and April nineteenth due to thermal fatigue. The replacement has been backordered since 1981. Therefore the 6:40 cannot move.",
+      "choices": [
+        { "en": "Can it be fixed?", "next": "breakdown_fix" },
+        { "en": "Never mind.", "next": "greet" }
+      ]
+    },
+    "breakdown_fix": {
+      "portrait": "neutral",
+      "en": "Yes. I am a conductor, not a mechanic, although I can operate a torque wrench if necessary. I will write a list of the three required parts. Return when you are prepared to work.",
+      "choices": [
+        { "en": "Fair enough.", "next": "greet" }
+      ]
+    },
     "greet": {
       "portrait": "neutral",
-      "ru": "\u0421\u0442\u0430\u043d\u0446\u0438\u044f. \u0415\u0441\u043b\u0438 \u043f\u043e \u0434\u0435\u043b\u0443 \u2014 \u0441\u043b\u0443\u0448\u0430\u044e. \u0415\u0441\u043b\u0438 \u043f\u0440\u043e\u0441\u0442\u043e \u0441\u0442\u043e\u0438\u0442\u0435, \u043e\u0442\u043e\u0439\u0434\u0438\u0442\u0435 \u043e\u0442 \u043f\u0443\u0442\u0435\u0439.",
-      "en": "This is a station. If you have business, I'm listening. If you're just standing around, step away from the tracks.",
+      "en": "This is the station. State your business. If you are not purchasing transit or reporting an obstruction, stand behind the yellow line.",
       "choices": [
-        {
-          "ru": "\u041a\u0430\u043a \u043f\u0440\u043e\u0435\u0445\u0430\u0442\u044c?",
-          "en": "How do I ride?",
-          "next": "how_ride"
-        },
-        {
-          "ru": "\u041a\u0443\u0434\u0430 \u0438\u0434\u0451\u0442 \u043f\u043e\u0435\u0437\u0434?",
-          "en": "Where does the train go?",
-          "next": "destinations"
-        },
-        {
-          "ru": "\u041c\u043e\u0436\u043d\u043e \u043f\u043e\u0433\u043e\u0432\u043e\u0440\u0438\u0442\u044c?",
-          "en": "Can we talk?",
-          "next": "hub"
-        },
-        {
-          "ru": "\u0412\u0430\u043c \u043f\u0440\u0438\u0432\u0435\u0442 \u043e\u0442 \u041b\u0435\u043d\u044b.",
-          "en": "Lena says hello.",
-          "requires": {
-            "flag": "lena_quiet"
-          },
-          "next": "lena_hello"
-        },
-        {
-          "ru": "\u0418\u0437\u0432\u0438\u043d\u0438\u0442\u0435, \u0443\u0445\u043e\u0436\u0443.",
-          "en": "Sorry, I'm leaving.",
-          "next": null
-        }
+        { "en": "Your train broke down this morning.", "requires": { "flag": "prologue_done" }, "effects": [{ "setFlag": "asked_pavel_train" }], "next": "breakdown" },
+        { "en": "How do I ride?", "next": "how_ride" },
+        { "en": "Where does the train go?", "next": "destinations" },
+        { "en": "Can we talk?", "next": "hub" },
+        { "en": "Lena says hello.", "requires": { "flag": "lena_quiet" }, "next": "lena_hello" },
+        { "en": "Sorry, I'm leaving.", "next": null }
       ]
     },
     "how_ride": {
       "portrait": "neutral",
-      "ru": "\u0411\u0438\u043b\u0435\u0442 \u0431\u0435\u0440\u0451\u0442\u0435 \u0432 \u043a\u0438\u043e\u0441\u043a\u0435 \u043d\u0430 \u0443\u043b\u0438\u0446\u0435, \u043f\u043e\u0442\u043e\u043c \u043d\u0430 \u043f\u043e\u0441\u0430\u0434\u043a\u0443. \u041d\u0430 \u0440\u0435\u043b\u044c\u0441\u0430\u0445 \u043d\u0435 \u0441\u0442\u043e\u044f\u0442\u044c.",
-      "en": "You buy a ticket at the kiosk outside, then you board. Don't stand on the rails.",
+      "en": "Purchase a ticket at the exterior kiosk. Board only when the locomotive has reached zero kilometers per hour. Do not stand on the rails. A passenger stood on the rails in October 2023. I pulled him off by his collar. He was crying.",
       "choices": [
-        {
-          "ru": "\u041f\u043e\u043d\u044f\u0442\u043d\u043e.",
-          "en": "Got it.",
-          "effects": [
-            {
-              "setFlag": "pavel_rules"
-            }
-          ],
-          "next": "hub"
-        },
-        {
-          "ru": "\u0421\u043a\u043e\u043b\u044c\u043a\u043e \u0441\u0442\u043e\u0438\u0442?",
-          "en": "How much?",
-          "next": "price"
-        }
+        { "en": "Got it.", "effects": [{ "setFlag": "pavel_rules" }], "next": "hub" },
+        { "en": "How much?", "next": "price" }
       ]
     },
     "price": {
       "portrait": "neutral",
-      "ru": "\u041f\u044f\u0442\u043d\u0430\u0434\u0446\u0430\u0442\u044c. \u0421\u043a\u0438\u0434\u043e\u043a \u043d\u0435\u0442.",
-      "en": "Fifteen. No discounts.",
+      "en": "Fifteen lei. No discounts for students, pensioners, or relatives of railway employees. People make jokes about bargaining. I do not understand why they do that. The fare is printed on the sign.",
       "choices": [
-        {
-          "ru": "\u042f\u0441\u043d\u043e.",
-          "en": "Okay.",
-          "effects": [
-            {
-              "setFlag": "pavel_rules"
-            }
-          ],
-          "next": "hub"
-        }
+        { "en": "Okay.", "effects": [{ "setFlag": "pavel_rules" }], "next": "hub" }
       ]
     },
     "destinations": {
       "portrait": "neutral",
-      "ru": "\u0413\u043e\u0440\u043e\u0434, \u043f\u043b\u044f\u0436, \u0444\u0435\u0440\u043c\u0430. \u0411\u043e\u043b\u044c\u0448\u0435 \u043d\u0438\u043a\u0443\u0434\u0430. \u041c\u0435\u0436\u0434\u0443 \u0441\u0442\u0430\u043d\u0446\u0438\u044f\u043c\u0438 \u043d\u0438\u0447\u0435\u0433\u043e \u0438\u043d\u0442\u0435\u0440\u0435\u0441\u043d\u043e\u0433\u043e \u043d\u0435\u0442.",
-      "en": "Town, beach, farm, and Pressworks. That's the whole line. If you want smoke, steel, and crushed cans, get off at the last one.",
+      "en": "Six stops. Central, Pressworks, Beach, Farm, Hillside Cemetery, Terminus. Forty-one minutes end to end at standard operating speed. Currently the speed is zero.",
       "choices": [
-        {
-          "ru": "\u0410 \u043d\u0430 \u0444\u0435\u0440\u043c\u0435 \u0447\u0442\u043e?",
-          "en": "What's at the farm?",
-          "next": "why_farm"
-        },
-        {
-          "ru": "\u041f\u043b\u044f\u0436 \u0437\u0438\u043c\u043e\u0439?",
-          "en": "The beach in winter?",
-          "next": "beach"
-        },
-        {
-          "en": "What's at Pressworks?",
-          "next": "pressworks"
-        },
-        {
-          "ru": "\u042f\u0441\u043d\u043e.",
-          "en": "Clear.",
-          "next": "hub"
-        }
+        { "en": "What's at the farm?", "next": "why_farm" },
+        { "en": "The beach, this time of year?", "next": "beach" },
+        { "en": "What's at Pressworks?", "next": "pressworks" },
+        { "en": "Clear.", "next": "hub" }
       ]
     },
     "why_farm": {
-      "portrait": "neutral",
-      "ru": "\u0422\u0430\u043c \u0421\u0435\u0440\u0433\u0435\u0439, \u043c\u0435\u0445\u0430\u043d\u0438\u043a. \u0427\u0442\u043e \u0432 \u0433\u043e\u0440\u043e\u0434\u0435 \u043b\u043e\u043c\u0430\u0435\u0442\u0441\u044f, \u0432\u0435\u0437\u0443\u0442 \u043a \u043d\u0435\u043c\u0443. \u0413\u0440\u044f\u0437\u0438 \u0442\u0430\u043c \u043c\u043d\u043e\u0433\u043e, \u043d\u043e \u043f\u043e\u0435\u0437\u0434 \u0438\u0437-\u0437\u0430 \u043d\u0435\u0451 \u043e\u043f\u0430\u0437\u0434\u044b\u0432\u0430\u0442\u044c \u043d\u0435 \u0434\u043e\u043b\u0436\u0435\u043d.",
-      "en": "Sergei the mechanic is out there. Whatever breaks in town gets taken to him. It's muddy, but that's no reason for the train to run late.",
+      "portrait": "happy",
+      "en": "The collective farm. Sergei works there. He is a very impressive mechanic. He can lift a tractor alternator with one hand and he never wears gloves. I bought the same steel-toe boots he wears. They give me blisters, which I do not mention to anyone.",
       "choices": [
-        {
-          "ru": "\u041f\u043e\u043d\u044f\u043b.",
-          "en": "Understood.",
-          "next": "hub"
-        }
+        { "en": "You really look up to him.", "next": "sergei_fan" },
+        { "en": "Understood.", "next": "hub" }
+      ]
+    },
+    "sergei_fan": {
+      "portrait": "neutral",
+      "en": "He has strong posture and high confidence. Last Tuesday he walked up to a woman at the bread kiosk and spoke to her with zero hesitation. I observed from twelve meters away to study his shoulder alignment. He is a very cool man.",
+      "choices": [
+        { "en": "Okay, Pavel.", "next": "hub" }
       ]
     },
     "beach": {
       "portrait": "neutral",
-      "ru": "\u041f\u043b\u044f\u0436 \u043d\u0438\u043a\u0443\u0434\u0430 \u043d\u0435 \u0434\u0435\u043b\u0441\u044f. \u041a\u0443\u043f\u0430\u0442\u044c\u0441\u044f \u0438\u043b\u0438 \u043d\u0435\u0442 \u2014 \u0432\u0430\u0448\u0435 \u0434\u0435\u043b\u043e. \u041f\u043e\u0435\u0437\u0434 \u0445\u043e\u0434\u0438\u0442 \u043f\u043e \u0440\u0430\u0441\u043f\u0438\u0441\u0430\u043d\u0438\u044e.",
-      "en": "The beach hasn't gone anywhere. Swim or don't, that's up to you. The train runs on schedule.",
+      "en": "The Dniester riverfront. In winter the water temperature is four degrees Celsius. I enter the water every Sunday at 07:00 for six minutes. Cold exposure increases masculine resilience. My lips turn blue, which is normal.",
       "choices": [
-        {
-          "ru": "\u042f\u0441\u043d\u043e.",
-          "en": "Okay.",
-          "next": "hub"
-        }
-      ]
-    },
-    "hub": {
-      "portrait": "neutral",
-      "ru": "\u0427\u0442\u043e-\u0442\u043e \u0435\u0449\u0451? \u0412\u0440\u0435\u043c\u044f \u0438\u0434\u0451\u0442.",
-      "en": "Anything else? Time's passing.",
-      "choices": [
-        {
-          "ru": "\u041f\u043e\u0447\u0435\u043c\u0443 \u0432\u044b \u0442\u0430\u043a\u043e\u0439 \u0441\u0442\u0440\u043e\u0433\u0438\u0439?",
-          "en": "Why are you so strict?",
-          "next": "strict"
-        },
-        {
-          "ru": "\u0427\u0442\u043e \u0441\u043a\u0430\u0436\u0435\u0442\u0435 \u043f\u0440\u043e \u041b\u0435\u043d\u0443?",
-          "en": "What about Lena?",
-          "next": "about_lena"
-        },
-        {
-          "ru": "\u0410 \u043f\u0440\u043e \u041e\u043b\u044c\u0433\u0443?",
-          "en": "And Olga?",
-          "next": "about_olga"
-        },
-        {
-          "ru": "\u0421\u0435\u0440\u0433\u0435\u0439 \u043f\u0440\u043e\u0441\u0438\u043b \u043a\u043b\u044e\u0447.",
-          "en": "Sergei asked for a wrench.",
-          "requires": {
-            "flag": "sergei_needs_wrench"
-          },
-          "next": "about_sergei"
-        },
-        {
-          "ru": "\u041f\u0440\u0430\u0432\u0438\u043b\u0430 \u044f \u0443\u0436\u0435 \u0437\u043d\u0430\u044e.",
-          "en": "I already know the rules.",
-          "requires": {
-            "flag": "pavel_rules"
-          },
-          "next": "knows_rules"
-        },
-        {
-          "ru": "\u041c\u043d\u0435 \u043f\u043e\u0440\u0430.",
-          "en": "I should go.",
-          "next": "bye"
-        }
-      ]
-    },
-    "strict": {
-      "portrait": "neutral",
-      "ru": "\u0420\u0430\u0431\u043e\u0442\u0430 \u0442\u0430\u043a\u0430\u044f. \u041f\u043e\u0435\u0437\u0434 \u043e\u043f\u043e\u0437\u0434\u0430\u043d\u0438\u0439 \u043d\u0435 \u043f\u0440\u043e\u0449\u0430\u0435\u0442, \u0437\u043d\u0430\u0447\u0438\u0442, \u0438 \u044f \u043d\u0435 \u0434\u043e\u043b\u0436\u0435\u043d.",
-      "en": "It's the job. A train doesn't forgive delays, so I can't either.",
-      "choices": [
-        {
-          "ru": "\u041f\u043e\u043d\u0438\u043c\u0430\u044e.",
-          "en": "That makes sense.",
-          "next": "hub"
-        },
-        {
-          "ru": "\u042d\u0442\u043e \u0447\u0435\u0440\u0435\u0441\u0447\u0443\u0440.",
-          "en": "That's a bit much.",
-          "next": "strict_hard"
-        }
-      ]
-    },
-    "strict_hard": {
-      "portrait": "neutral",
-      "ru": "\u041b\u0443\u0447\u0448\u0435 \u0441\u0442\u0440\u043e\u0433\u043e, \u0447\u0435\u043c \u043e\u043f\u043e\u0437\u0434\u0430\u0442\u044c. \u041e\u043f\u043e\u0437\u0434\u0430\u043d\u0438\u0435 \u0431\u044c\u0451\u0442 \u043f\u043e \u0432\u0441\u0435\u043c.",
-      "en": "Better strict than late. A delay costs everybody.",
-      "choices": [
-        {
-          "ru": "\u041b\u0430\u0434\u043d\u043e.",
-          "en": "Alright.",
-          "next": "hub"
-        }
-      ]
-    },
-    "about_lena": {
-      "portrait": "neutral",
-      "ru": "\u041b\u0435\u043d\u0430 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u0430\u043a\u043a\u0443\u0440\u0430\u0442\u043d\u043e. \u0420\u0430\u0437 \u0432 \u043c\u0435\u0441\u044f\u0446 \u043e\u043f\u0430\u0437\u0434\u044b\u0432\u0430\u0435\u0442 \u043d\u0430 \u043c\u0438\u043d\u0443\u0442\u0443 \u0438 \u043a\u0430\u0436\u0434\u044b\u0439 \u0440\u0430\u0437 \u0434\u0435\u043b\u0430\u0435\u0442 \u0442\u0430\u043a\u043e\u0435 \u043b\u0438\u0446\u043e, \u0431\u0443\u0434\u0442\u043e \u044d\u0442\u043e \u043d\u0435 \u0435\u0451 \u0432\u0438\u043d\u0430.",
-      "en": "Lena's a careful worker. Once a month she's a minute late, and every time she makes a face like it isn't her fault.",
-      "choices": [
-        {
-          "ru": "\u042f \u0435\u0439 \u043d\u0435 \u0441\u043a\u0430\u0436\u0443.",
-          "en": "I won't tell her.",
-          "next": "hub"
-        }
-      ]
-    },
-    "lena_hello": {
-      "portrait": "neutral",
-      "ru": "\u041f\u0435\u0440\u0435\u0434\u0430\u0439\u0442\u0435, \u0447\u0442\u043e \u043f\u0440\u0438\u0432\u0435\u0442 \u043f\u0440\u0438\u043d\u044f\u0442. \u0418 \u0447\u0442\u043e \u043d\u0430 \u0440\u0430\u0431\u043e\u0442\u0443 \u043b\u0443\u0447\u0448\u0435 \u043f\u0440\u0438\u0445\u043e\u0434\u0438\u0442\u044c \u0432\u043e\u0432\u0440\u0435\u043c\u044f, \u0447\u0435\u043c \u043f\u0440\u0438\u0441\u044b\u043b\u0430\u0442\u044c \u043f\u0440\u0438\u0432\u0435\u0442\u044b.",
-      "en": "Tell her the greeting is received. And that she'd do better arriving on time than sending hellos.",
-      "choices": [
-        {
-          "ru": "\u041f\u0435\u0440\u0435\u0434\u0430\u043c.",
-          "en": "I'll tell her.",
-          "next": "hub"
-        },
-        {
-          "ru": "\u041c\u043e\u0433\u043b\u0438 \u0431\u044b \u0438 \u043f\u043e\u043c\u044f\u0433\u0447\u0435.",
-          "en": "You could be nicer.",
-          "next": "lena_cruel"
-        }
-      ]
-    },
-    "lena_cruel": {
-      "portrait": "neutral",
-      "ru": "\u0420\u0430\u0441\u043f\u0438\u0441\u0430\u043d\u0438\u0435 \u043d\u0435 \u044f \u0441\u043e\u0441\u0442\u0430\u0432\u043b\u044f\u043b. \u042f \u0435\u0433\u043e \u043f\u0440\u043e\u0441\u0442\u043e \u0447\u0438\u0442\u0430\u044e.",
-      "en": "I didn't write the timetable. I just read it.",
-      "choices": [
-        {
-          "ru": "\u041f\u043e\u043d\u044f\u043b.",
-          "en": "Understood.",
-          "next": "hub"
-        }
-      ]
-    },
-    "about_olga": {
-      "portrait": "neutral",
-      "ru": "\u0412 \u0431\u0430\u0440 \u043d\u0435 \u0445\u043e\u0436\u0443. \u041c\u043d\u0435 \u0432\u0441\u0442\u0430\u0432\u0430\u0442\u044c \u0432 \u043f\u044f\u0442\u044c.",
-      "en": "I don't go to the bar. I get up at five.",
-      "choices": [
-        {
-          "ru": "\u041b\u043e\u0433\u0438\u0447\u043d\u043e.",
-          "en": "Fair.",
-          "next": "hub"
-        }
-      ]
-    },
-    "about_sergei": {
-      "portrait": "neutral",
-      "ru": "\u041f\u0443\u0441\u0442\u044c \u0447\u0438\u043d\u0438\u0442. \u0422\u043e\u043b\u044c\u043a\u043e \u043a\u043b\u044e\u0447\u0438 \u043d\u0430 \u043f\u0443\u0442\u044f\u0445 \u043f\u0443\u0441\u0442\u044c \u043d\u0435 \u043e\u0441\u0442\u0430\u0432\u043b\u044f\u0435\u0442. \u042f \u043e\u0434\u0438\u043d \u0440\u0430\u0437 \u0443\u0436\u0435 \u0432\u044b\u0442\u0430\u0441\u043a\u0438\u0432\u0430\u043b \u043e\u0442\u0442\u0443\u0434\u0430 \u0447\u0443\u0436\u043e\u0439 \u0438\u043d\u0441\u0442\u0440\u0443\u043c\u0435\u043d\u0442.",
-      "en": "Let him fix things. Just tell him not to leave tools on the tracks. I've already pulled someone else's tool out of there once.",
-      "choices": [
-        {
-          "ru": "\u041f\u0440\u0435\u0434\u0443\u043f\u0440\u0435\u0436\u0443.",
-          "en": "I'll warn him.",
-          "next": "hub"
-        }
-      ]
-    },
-    "knows_rules": {
-      "portrait": "happy",
-      "ru": "\u0425\u043e\u0440\u043e\u0448\u043e. \u0417\u043d\u0430\u0447\u0438\u0442, \u043e\u0431\u044a\u044f\u0432\u043b\u0435\u043d\u0438\u044f \u043a\u0442\u043e-\u0442\u043e \u0447\u0438\u0442\u0430\u0435\u0442. \u0420\u0435\u0434\u043a\u043e\u0441\u0442\u044c.",
-      "en": "Good. So someone actually reads the notices. That's rare.",
-      "choices": [
-        {
-          "ru": "\u0421\u0442\u0430\u0440\u0430\u044e\u0441\u044c.",
-          "en": "I try.",
-          "next": "hub"
-        }
-      ]
-    },
-    "bye": {
-      "portrait": "neutral",
-      "ru": "\u0412 \u0434\u0432\u0435\u0440\u044f\u0445 \u043d\u0435 \u0441\u0442\u043e\u0439\u0442\u0435. \u041f\u0440\u043e\u0445\u043e\u0434\u0438\u0442\u0435.",
-      "en": "Don't stand in the doorway. Move along.",
-      "choices": [
-        {
-          "ru": "\u0423\u0445\u043e\u0436\u0443.",
-          "en": "Leaving.",
-          "next": null
-        }
+        { "en": "Okay.", "next": "hub" }
       ]
     },
     "pressworks": {
       "portrait": "neutral",
-      "en": "A can pressing factory, loading cranes, and men who think noise counts as a personality. Stand clear of the machinery and you will probably keep all your fingers.",
+      "en": "Can-pressing plant. Two hydraulic presses and three cranes. Eleven worker fingers have been amputated there since 1990. The foreman Tamara stares at her phone during operation. That is a safety violation. I have logged it.",
       "choices": [
-        {
-          "en": "Good to know.",
-          "next": "hub"
-        }
+        { "en": "Good to know.", "next": "hub" }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "Do you have another question? I need to inspect the switches at the top of the hour.",
+      "choices": [
+        { "en": "Why are you so strict?", "next": "strict" },
+        { "en": "What about Lena?", "next": "about_lena" },
+        { "en": "And Olga, at the bar?", "next": "about_olga" },
+        { "en": "Sergei asked for a wrench.", "requires": { "flag": "sergei_needs_wrench" }, "next": "about_sergei" },
+        { "en": "I already know the rules.", "requires": { "flag": "pavel_rules" }, "next": "knows_rules" },
+        { "en": "Do you ever take a day off?", "next": "day_off" },
+        { "en": "I should go.", "next": "bye" }
+      ]
+    },
+    "strict": {
+      "portrait": "neutral",
+      "en": "I am not strict. If departure is 06:40 and the train departs at 06:41, that is an error of sixty seconds. Calling it 'strict' is inaccurate. It is arithmetic.",
+      "choices": [
+        { "en": "That makes sense.", "next": "hub" },
+        { "en": "That's a bit much.", "next": "strict_hard" }
+      ]
+    },
+    "strict_hard": {
+      "portrait": "neutral",
+      "en": "Sixty seconds across six stations equals six minutes. Multiplied by three hundred sixty-five days, that is thirty-six point five hours of wasted time per year. A serious man does not tolerate thirty-six point five hours of sloppiness.",
+      "choices": [
+        { "en": "Alright.", "next": "hub" }
+      ]
+    },
+    "about_lena": {
+      "portrait": "neutral",
+      "en": "Lena Moraru. Ticket clerk. Her handwriting is legible and her cash drawer always balances. However, she was late four times this year: one minute, one minute, two minutes, and one minute. I documented all four instances.",
+      "choices": [
+        { "en": "I won't tell her.", "next": "hub" }
+      ]
+    },
+    "lena_hello": {
+      "portrait": "neutral",
+      "en": "Acknowledged. That is inefficient. She was in this building at 05:00 this morning and sat four meters from my desk. Why did she route a greeting through a third party?",
+      "choices": [
+        { "en": "I'll tell her you got it.", "next": "hub" },
+        { "en": "It's just a friendly gesture, Pavel.", "next": "lena_cruel" }
+      ]
+    },
+    "lena_cruel": {
+      "portrait": "worried",
+      "en": "I am not being unfriendly. I said 'acknowledged.' People keep telling me I missed a joke or a tone. There was no joke. She said hello and I confirmed receipt.",
+      "choices": [
+        { "en": "Understood.", "next": "hub" }
+      ]
+    },
+    "about_olga": {
+      "portrait": "neutral",
+      "en": "I went in once to log their closing hour for noise complaints. She told me to sit and have a drink. I stated that alcohol lowers testosterone and slows reflexes, then left. She laughed. I did not tell a joke.",
+      "choices": [
+        { "en": "Fair.", "next": "hub" }
+      ]
+    },
+    "about_sergei": {
+      "portrait": "happy",
+      "en": "Tell Sergei hello from me. Also remind him not to leave tools on the trackbed. In 2019 the 6:40 flattened his wrench. I kept it in lost property. Even crushed flat, you can tell he chooses heavy, manly tools. Unlike Ivan.",
+      "choices": [
+        { "en": "I'll warn him.", "next": "hub" }
+      ]
+    },
+    "knows_rules": {
+      "portrait": "happy",
+      "en": "Good. Ninety-four percent of passengers do not read the posted regulations. You are in the remaining six percent. I respect discipline.",
+      "choices": [
+        { "en": "I try.", "next": "hub" }
+      ]
+    },
+    "day_off": {
+      "portrait": "neutral",
+      "en": "No. I have not taken a sick day in eleven years. My father ran this depot for thirty-two years and only stayed home when he broke his collarbone. Real men do not complain about exhaustion. I drink black tea and stand straight.",
+      "choices": [
+        { "en": "Doesn't that get lonely?", "next": "day_off_lonely" },
+        { "en": "Respect.", "next": "hub" }
+      ]
+    },
+    "day_off_lonely": {
+      "portrait": "worried",
+      "en": "No. Sometimes Sergei nods at me when he comes in from the farm. That is sufficient social contact for a man.",
+      "choices": [
+        { "en": "Okay, Pavel.", "next": "hub" }
+      ]
+    },
+    "bye": {
+      "portrait": "neutral",
+      "en": "Do not obstruct the threshold. Move along.",
+      "choices": [
+        { "en": "Leaving.", "next": null }
       ]
     }
   }
