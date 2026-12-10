@@ -51,7 +51,7 @@ public sealed class AquariumDefense
     private const float AggroPeelSeconds = 3.2f;
     private const float PeterSpeed = 48f;
 
-    private static readonly float[] WaveStaggers = [0.75f, 0.70f, 0.65f, 0.60f, 0.52f];
+    private static readonly float[] WaveStaggers = [0.75f, 0.65f, 0.55f];
 
     private static readonly (int X, int Y)[] PeterCoverSpots =
     [
@@ -91,33 +91,13 @@ public sealed class AquariumDefense
             new("npc_fishman_b", "npc_pistol", 5, 52f, 1.10f, false),
             new("npc_fishman", "militia_shotgun", 5, 50f, 1.50f, true)
         ],
-        // Wave 3 (6): sustained crossfire on Peter and the player
+        // Wave 3 (5): final breach squad — carbines & shotguns
         [
-            new("npc_fishman_b", "militia_rifle", 5, 52f, 1.05f, true),
-            new("npc_fishman", "militia_shotgun", 5, 52f, 1.40f, false),
-            new("npc_fishman_b", "npc_pistol", 5, 54f, 1.05f, true),
-            new("npc_fishman", "militia_rifle", 5, 50f, 1.10f, false),
-            new("npc_fishman_b", "militia_shotgun", 6, 52f, 1.40f, true),
-            new("npc_fishman", "npc_pistol", 5, 54f, 1.05f, false)
-        ],
-        // Wave 4 (6): fast breach squad with carbines and shotguns
-        [
-            new("npc_fishman", "militia_rifle", 6, 54f, 1.00f, true),
-            new("npc_fishman_b", "militia_shotgun", 6, 54f, 1.30f, false),
-            new("npc_fishman", "militia_rifle", 5, 54f, 0.95f, true),
-            new("npc_fishman_b", "militia_rifle", 6, 52f, 1.00f, false),
+            new("npc_fishman_b", "militia_rifle", 6, 54f, 0.98f, true),
+            new("npc_fishman", "militia_shotgun", 6, 54f, 1.28f, false),
+            new("npc_fishman_b", "militia_rifle", 6, 54f, 0.98f, true),
             new("npc_fishman", "militia_shotgun", 6, 56f, 1.25f, true),
-            new("npc_fishman_b", "npc_pistol", 5, 58f, 0.95f, true)
-        ],
-        // Wave 5 (7): final swarm — toughest carp & catfish bruisers
-        [
-            new("npc_fishman_b", "militia_rifle", 6, 56f, 0.92f, true),
-            new("npc_fishman", "militia_shotgun", 7, 56f, 1.22f, false),
-            new("npc_fishman_b", "militia_rifle", 6, 56f, 0.95f, true),
-            new("npc_fishman", "militia_shotgun", 7, 58f, 1.20f, true),
-            new("npc_fishman_b", "militia_rifle", 6, 54f, 0.92f, false),
-            new("npc_fishman", "militia_rifle", 7, 58f, 0.90f, true),
-            new("npc_fishman_b", "militia_shotgun", 7, 58f, 1.18f, false)
+            new("npc_fishman_b", "militia_rifle", 6, 56f, 0.95f, false)
         ]
     ];
 

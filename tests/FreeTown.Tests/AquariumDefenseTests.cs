@@ -59,8 +59,8 @@ public class AquariumDefenseTests
         Assert.Equal(AquariumDefense.PeterMaxHp, defense.PeterHp);
         Assert.Equal(AquariumDefense.PeterMaxHp, defense.PeterHpMax);
         Assert.Equal(1, defense.WaveNumber);
-        Assert.Equal(5, defense.WaveCount);
-        Assert.Equal(28, defense.TotalEnemies);
+        Assert.Equal(3, defense.WaveCount);
+        Assert.Equal(14, defense.TotalEnemies);
         Assert.Equal(0f, defense.Progress01);
         Assert.True(Math.Abs(AquariumDefense.TankBreachTileX - AquariumDefense.RespawnTileX) >= 20,
             "Player respawn point should be far across the aquarium from Exhibit 7.");
