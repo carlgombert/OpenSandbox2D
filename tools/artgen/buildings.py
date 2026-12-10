@@ -549,6 +549,10 @@ def specs() -> list[Spec]:
     out.append(Spec("bld_khrush_c", w=14, d=4, floors=5, wall="panel", wall_ramp=RAMPS["warmconcrete"],
                     balconies=0.55, glazed=0.5, doors=[Door(3, "metal", label="1"), Door(10, "metal", label="2")],
                     seed=24, trim="ivory", lit_share=0.0))
+    # 4-storey brick block at the east end of the south lane: Block 11 (Vika, Peter + Morrie, Arkady)
+    out.append(Spec("bld_brick_b", w=14, d=4, floors=4, wall="brick", balconies=0.6, glazed=0.35,
+                    doors=[Door(2, "metal", label="1"), Door(7, "metal", label="2"), Door(11, "metal", label="3")],
+                    seed=25, trim="linen"))
     # cooler-grey variant, 4 storeys, used for home (one entrance)
     out.append(Spec("bld_khrush_b", w=10, d=4, floors=4, wall="panel", wall_ramp=RAMPS["coolconcrete"],
                     balconies=0.5, glazed=0.4, doors=[Door(5, "metal", label="3")], seed=12, trim="linen"))

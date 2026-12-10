@@ -31,5 +31,8 @@
   "interior_hut": "Caretaker's Hut",
   "interior_customs": "Customs Barracks",
   "interior_pavilion": "Kvas Pavilion",
-  "interior_factory_office": "Pressworks Office"
+  "interior_factory_office": "Pressworks Office",
+  "interior_vika": "Vika's Flat",
+  "interior_flat_peter_morrie": "Peter and Morrie's Flat",
+  "interior_arkady": "Arkady's Flat"
 }

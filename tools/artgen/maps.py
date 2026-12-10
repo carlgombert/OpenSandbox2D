@@ -222,8 +222,13 @@ def south_lane(mb: MapBuilder) -> None:
     for x in (23, 27, 31, 35, 45, 49, 53, 57):
         mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_birch"]), x + rng.uniform(-0.3, 0.3),
                 55.5 + rng.uniform(-0.4, 0.4))
+    # Block 11 at the east end: Vika (1), Peter and Morrie (2), Arkady (3)
+    mb.building("bld_brick_b", 126, 60, {2: ("interior_vika", 7, 8), 7: ("interior_flat_peter_morrie", 12, 9),
+                                        11: ("interior_arkady", 7, 8)})
+    mb.prop("bench_concrete", 141.5, 63.4)
+    mb.prop("trash_urn", 124.6, 63.2)
     for (x, y) in ((26, 60), (33, 61), (48, 60.5), (54, 62), (84, 58), (92, 61), (112, 59), (120, 62),
-                   (130, 58), (138, 61), (44, 58.5)):
+                   (143, 59), (44, 58.5)):
         mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_poplar", "tree_birch_b"]), x, y)
     for (x, y) in ((30, 63.4), (96, 63.4), (116, 63.4)):
         mb.prop("bench_concrete", x, y)

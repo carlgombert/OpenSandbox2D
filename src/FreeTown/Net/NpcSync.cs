@@ -54,7 +54,8 @@ public sealed class NpcSync
             n.IsDynamic
                 ? new NpcSpawn(n.NameEn, n.SpriteId, n.ColorKey, n.Health.Max, n.IsPolice, n.CombatConfig?.WeaponId ?? "")
                 : null,
-            sirenOn?.Invoke(n) ?? false)).ToList());
+            sirenOn?.Invoke(n) ?? false,
+            n.InBed)).ToList());
 
     /// <summary>Guest: remember the targets; positions jump when the NPC changed map or is far off.</summary>
     public void Apply(NpcSnapshotMessage snapshot, INpcRoster roster)
@@ -73,7 +74,8 @@ public sealed class NpcSync
             if (npc is null)
                 continue;
             var jump = !string.Equals(npc.MapId, s.MapId, StringComparison.OrdinalIgnoreCase) ||
-                       MathF.Abs(npc.X - s.X) > SnapDistance || MathF.Abs(npc.Y - s.Y) > SnapDistance;
+                       MathF.Abs(npc.X - s.X) > SnapDistance || MathF.Abs(npc.Y - s.Y) > SnapDistance ||
+                       npc.InBed != s.InBed;   // climbing in or out of bed is a jump, not a glide
             npc.MapId = s.MapId;
             if (jump)
             {
@@ -84,6 +86,7 @@ public sealed class NpcSync
             npc.Facing = Enum.IsDefined(typeof(Facing), (int)s.Facing) ? (Facing)s.Facing : npc.Facing;
             npc.AnimFrame = s.AnimFrame;
             npc.IsMoving = s.Moving;
+            npc.InBed = s.InBed;
             npc.Alerted = s.Alerted;
             npc.Health.Set(s.Health);
             _targets[s.Id] = s;

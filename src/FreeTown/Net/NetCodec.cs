@@ -150,6 +150,7 @@ public static class NetCodec
                     w.Write(n.Alerted);
                     w.Write(n.Health);
                     w.Write(n.Siren);
+                    w.Write(n.InBed);
                     w.Write(n.Spawn is not null);
                     if (n.Spawn is { } sp)
                     {
@@ -271,7 +272,7 @@ public static class NetCodec
                 {
                     var state = new NpcState(
                         r.ReadString(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadByte(), r.ReadByte(),
-                        r.ReadBoolean(), r.ReadBoolean(), r.ReadInt32()) { Siren = r.ReadBoolean() };
+                        r.ReadBoolean(), r.ReadBoolean(), r.ReadInt32()) { Siren = r.ReadBoolean(), InBed = r.ReadBoolean() };
                     if (r.ReadBoolean())
                     {
                         state = state with

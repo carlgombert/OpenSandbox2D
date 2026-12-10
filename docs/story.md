@@ -344,8 +344,9 @@ Rules:
 | **Lena's flat** | Apartment 15, Block 7, next door to yours. Tidy, a timetable on the wall, three alarm clocks. | Lena lives here (not in Apartment 14). |
 | **Nina's flat** | Apartment 12, Block 7 (entrance 1A). Wall carpet, Kolya's photo on the radiogram, bundles of pigeon letters for the Terminus. | Nina sleeps here. |
 | **Block 3** | The grey four-storey block east of the park. Joffery Hopstein's ground-floor flat: velvet sofa, a rolodex with the names cut off. | Hopstein sleeps here and sits on the stoop by day. |
-| **Block 9 and the south lane** | A five-storey block on a quiet street along the south edge of town, past the allotments. Entrance 1 is a communal flat (Olga, Dusya, Boris, Peter; one kitchen, one rota). Entrance 2 is Notary Gruzin's flat. | Homes for the town's workers. |
-| **Back rooms** | Ivan's room behind the furniture shop, Madame Barbu's room behind her office, Pavel's stationmaster's room off the station hall. | They live where they work. |
+| **Block 9 and the south lane** | A five-storey block on a quiet street along the south edge of town, past the allotments. Entrance 1 is a communal flat (Olga, Dusya, Boris; one kitchen, one rota). Entrance 2 is Notary Gruzin's flat. | Homes for the town's workers. |
+| **Block 11** | Four-storey brick block at the east end of the south lane. Entrance 1: Vika's flat (the balcony). Entrance 2: Peter and Morrie's two-room flat. Entrance 3: Arkady's flat, which looks like a dressing room. | Peter and Morrie moved out of the communal flat; their old room is empty. |
+| **Back rooms** | Ivan's room behind the furniture shop, Madame Barbu's room behind her office, Pavel's stationmaster's room off the station hall. | They live where they work. Sleepers lie in their beds; they get up on the bedside tile. |
 | **Out of town** | Sergei's farmhouse, Gleb's hut, Valera's customs barracks (door 4), Mitya's room behind the kvas pavilion, Tamara's bed in the Pressworks office. | Everyone sleeps indoors. |
 | **Bread Kiosk** | Courtyard stall run by Dusya. Sells bread, feeds Nina's errands. | Bread Run; a daily reason to cross the courtyard. |
 | **Station depot and lost property office** | East end of the line, in the civic quarter. Never staffed; Lena has the key. Contains Grisha's old luggage tag and about 4,000 umbrellas. | Fix the 6:40; the Wrench Loop. |

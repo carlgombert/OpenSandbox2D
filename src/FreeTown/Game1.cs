@@ -332,6 +332,15 @@ public partial class Game1 : Game
             case HarnessArgs.Mode.CheckPixelSnap:
                 if (StageHarnessTitle())
                     break;
+                if (_harness.Settle is { } settle)
+                {
+                    // Let schedules play out (commutes, getting into bed) before the frame is taken.
+                    const float step = 0.1f;
+                    var settleFrame = WorldPerceptionFrame.Create(_clock.Hour);
+                    for (var t = 0f; t < settle; t += step)
+                        _npcWorld.TickAll(in settleFrame, step);
+                }
+
                 if (!TryLoadWorld(_harness.MapId, out var world))
                 {
                     HarnessExitCode = 1;

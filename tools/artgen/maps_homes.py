@@ -93,7 +93,8 @@ def joffery(apron: Apron) -> MapBuilder:
 def kommunalka(apron: Apron) -> MapBuilder:
     """Block 9 communal flat: four rooms off one corridor and a shared kitchen.
 
-    Olga sleeps at (3, 5), Dusya at (9, 5), Boris at (15, 5), Peter at (21, 5).
+    Olga sleeps at (3, 5), Dusya at (9, 5), Boris at (15, 5). The fourth room is empty since Peter
+    and Morrie moved to Block 11.
     """
     W, H = 30, 13
     mb = _room("interior_kommunalka", W, H, PARQUET, WALL_PAPER, 14, apron)
@@ -130,12 +131,12 @@ def kommunalka(apron: Apron) -> MapBuilder:
                 "rewritten so many times the paper has gone soft there.")
     mb.prop("filing_cabinet", 17.2, 7.0)
 
-    # Peter: a poster, climbing gear, the phone
+    # Peter's old room, empty since he and Morrie moved to Block 11
     mb.wall_prop("poster_sport", 21)
     mb.prop("bed", 19.6, 5.2)
     mb.readable("crate_stack", 22.4, 4.0,
-                "Climbing shoes, a chalk bag, a rec-league basketball schedule, and a phone on charge. "
-                "Hinge: no new likes.")
+                "Peter's old room. He left the poster. Somebody has already put a sack of potatoes on the bed "
+                "and a note on the sack: 'DUSYA'S. DO NOT.'")
 
     # shared kitchen (right)
     mb.wall_prop("clock_wall", 26.5)
@@ -143,7 +144,7 @@ def kommunalka(apron: Apron) -> MapBuilder:
     mb.prop("fridge", 27.4, 3.6)
     mb.readable("table", 26.5, 6.0,
                 "Kitchen rota, in four handwritings. OLGA: crossed out. DUSYA: Mon, Wed, Fri. "
-                "BORIS: Tue (sorry in advance). PETER: Thu, or Fri if Thu goes late.")
+                "BORIS: Tue (sorry in advance). PETER: crossed out, with an arrow to 'Block 11!!'")
 
     # corridor: coats, shoes, the one lamp
     mb.prop("coat_rack_full", 2.0, 10.6)
@@ -289,6 +290,91 @@ def factory_office(apron: Apron) -> MapBuilder:
     return mb
 
 
+# ====================================================================== Block 11 (south lane, east end)
+def vika(apron: Apron) -> MapBuilder:
+    """Entrance 1: Vika's flat, with the balcony. Vika sleeps at (4, 5)."""
+    mb = _room("interior_vika", 14, 10, PARQUET, WALL_PAPER, 7, apron)
+    mb.rect(1, 3, 6, 4, CARPET)
+    mb.wall_prop("window_wall", 3.5)
+    mb.wall_prop("poster_sport", 7)
+    mb.wall_prop("window_wall", 10.5)
+    mb.prop("bed", 1.6, 5.2)
+    mb.prop("coat_rack_full", 6.0, 4.0)
+    mb.prop("wardrobe", 8.2, 3.6)
+    mb.readable("desk", 11.0, 4.0,
+                "Cardigans from the shop over the chair, tags still on. A phone face down on the desk. The balcony "
+                "door is propped open with one boot, and there is a dent in the railing.")
+    mb.prop("chair_back", 11.0, 4.8, solid=False)
+    mb.prop("armchair", 5.4, 7.4, solid=False)
+    mb.prop("plant_pot", 12.6, 8.4)
+    mb.prop("fridge", 1.6, 8.6)
+    mb.light(3, 5, radius=56, color=(1.0, 0.75, 0.85), intensity=0.6)
+    mb.light(10, 5, radius=64, color=WARM, intensity=0.5)
+    return mb
+
+
+def peter_morrie(apron: Apron) -> MapBuilder:
+    """Entrance 2: Peter and Morrie's two-room flat with a kitchen between.
+
+    Peter sleeps at (3, 5), Morrie at (21, 5). Morrie hangs around the kitchen table at (12, 6).
+    """
+    W, H = 24, 11
+    mb = _room("interior_flat_peter_morrie", W, H, PARQUET, WALL_PAPER, 12, apron)
+    partition(mb, 7, 3, 7, 7, WALL_PAPER, gaps={(7, 6)})
+    partition(mb, 16, 3, 16, 7, WALL_PAPER, gaps={(16, 6)})
+    mb.rect(8, 3, 8, 5, LINOLEUM)
+    # Peter (west room): climbing gear, the fez
+    mb.wall_prop("poster_sport", 4)
+    mb.prop("bed", 1.6, 5.2)
+    mb.readable("crate_stack", 5.4, 4.0,
+                "Climbing shoes, a chalk bag, a rec-league basketball schedule, and his grandpa's fez on top of "
+                "the pile. The phone is on charge. Hinge: no new likes.")
+    # kitchen (middle)
+    mb.wall_prop("clock_wall", 11.5)
+    mb.prop("stove", 9.0, 3.4)
+    mb.readable("fridge", 14.6, 3.6,
+                "In the fridge door, between the ketchup and the milk, a row of little vials with handwritten "
+                "labels. A note taped above them: 'DONT MIX W THE BLUE ONES'.")
+    mb.readable("table", 11.5, 5.2,
+                "Two shaker bottles, a pizza box, and a bus timetable with one stop circled in red pen. "
+                "Someone has written 'HER STOP' next to it.")
+    mb.prop("chair", 10.4, 5.6, solid=False)
+    # Morrie (east room): the costume, the vials
+    mb.wall_prop("window_wall", 19)
+    mb.prop("bed", 22.4, 5.2)
+    mb.readable("coat_rack_full", 17.4, 4.0,
+                "A full-body hotdog costume on a hanger, washed and still damp. A second one, dry, behind it.")
+    mb.readable("crate", 18.0, 7.2,
+                "Three tubs of protein powder, a lifting belt, and a shaker that has not been washed.")
+    # front hall
+    mb.prop("coat_rack_full", 2.0, 9.4)
+    mb.prop("plant_pot", 21.6, 9.4)
+    for x in (3, 12, 20):
+        mb.light(x, 5, radius=56, color=WARM, intensity=0.5)
+    return mb
+
+
+def arkady(apron: Apron) -> MapBuilder:
+    """Entrance 3: Arkady's flat, which looks like a dressing room. Arkady sleeps at (10, 5)."""
+    mb = _room("interior_arkady", 14, 10, PARQUET, WALL_PAPER, 7, apron)
+    mb.rect(1, 5, 7, 3, CARPET)
+    mb.wall_prop("picture_portrait", 3)
+    mb.wall_prop("window_wall", 6)
+    mb.wall_prop("picture_landscape", 9)
+    mb.readable("table", 3.6, 4.2,
+                "A dressing table crowded with combs, a tin of pomade the size of a cake, and three empty wig "
+                "stands. Tucked in the mirror frame, a programme: Carmen, Tiraspol Regional Theatre. 'Wigs: Arkady.'")
+    mb.prop("sofa_velvet", 4.0, 7.4)
+    mb.prop("lamp_floor", 7.0, 3.4)
+    mb.prop("bed", 12.4, 5.2)
+    mb.prop("wardrobe", 12.2, 8.4)
+    mb.prop("radiogram", 9.0, 8.6)
+    mb.prop("palm_pot", 1.6, 8.6)
+    mb.light(4, 5, radius=64, color=(1.0, 0.85, 0.65), intensity=0.7)
+    mb.light(11, 5, radius=48, color=WARM, intensity=0.5)
+    return mb
+
+
 def generate(outdoor: list[MapBuilder]) -> list[MapBuilder]:
     """Build every home whose door exists on one of `outdoor`'s maps."""
     aprons: dict[str, Apron] = {}
@@ -299,6 +385,7 @@ def generate(outdoor: list[MapBuilder]) -> list[MapBuilder]:
         "interior_nina": nina, "interior_joffery": joffery, "interior_kommunalka": kommunalka,
         "interior_gruzin": gruzin, "interior_farmhouse": farmhouse, "interior_hut": hut,
         "interior_customs": customs, "interior_pavilion": pavilion, "interior_factory_office": factory_office,
+        "interior_vika": vika, "interior_flat_peter_morrie": peter_morrie, "interior_arkady": arkady,
     }
     missing = [k for k in builders if k not in aprons]
     assert not missing, f"no outdoor door leads to {missing}"

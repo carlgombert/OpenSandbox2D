@@ -91,7 +91,8 @@ public readonly record struct NpcState(
     bool Alerted,
     int Health,
     NpcSpawn? Spawn = null,
-    bool Siren = false);
+    bool Siren = false,
+    bool InBed = false);
 
 /// <summary>Host → guests: every NPC, several times a second.</summary>
 public sealed record NpcSnapshotMessage(IReadOnlyList<NpcState> Npcs) : NetMessage;

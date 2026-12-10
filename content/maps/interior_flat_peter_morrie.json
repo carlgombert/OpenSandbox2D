@@ -1,0 +1,191 @@
+{
+ "id": "interior_flat_peter_morrie",
+ "width": 24,
+ "height": 11,
+ "tileSize": 16,
+ "tiles": [
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 36, 36, 36, 36, 36, 36, 44, 37, 37, 37, 37, 37, 37, 37, 37, 44, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 44, 37, 37, 37, 37, 37, 37, 37, 37, 44, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 44, 37, 37, 37, 37, 37, 37, 37, 37, 44, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 37, 37, 37, 37, 37, 37, 37, 37, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 44, 37, 37, 37, 37, 37, 37, 37, 37, 44, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 7, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44
+ ],
+ "collision": [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+ ],
+ "spawn": {
+  "x": 12,
+  "y": 9
+ },
+ "doors": [
+  {
+   "x": 12,
+   "y": 10,
+   "target": "town_center",
+   "spawnX": 133,
+   "spawnY": 64
+  }
+ ],
+ "objects": [
+  {
+   "prop": "poster_sport",
+   "x": 72,
+   "y": 48
+  },
+  {
+   "prop": "clock_wall",
+   "x": 192,
+   "y": 48
+  },
+  {
+   "prop": "window_wall",
+   "x": 312,
+   "y": 48
+  },
+  {
+   "prop": "stove",
+   "x": 152,
+   "y": 69,
+   "solid": true
+  },
+  {
+   "prop": "fridge",
+   "x": 242,
+   "y": 73,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "In the fridge door, between the ketchup and the milk, a row of little vials with handwritten labels. A note taped above them: 'DONT MIX W THE BLUE ONES'."
+   }
+  },
+  {
+   "prop": "crate_stack",
+   "x": 94,
+   "y": 79,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "Climbing shoes, a chalk bag, a rec-league basketball schedule, and his grandpa's fez on top of the pile. The phone is on charge. Hinge: no new likes."
+   }
+  },
+  {
+   "prop": "coat_rack_full",
+   "x": 286,
+   "y": 79,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "A full-body hotdog costume on a hanger, washed and still damp. A second one, dry, behind it."
+   }
+  },
+  {
+   "prop": "bed",
+   "x": 34,
+   "y": 98,
+   "solid": true
+  },
+  {
+   "prop": "table",
+   "x": 192,
+   "y": 98,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "Two shaker bottles, a pizza box, and a bus timetable with one stop circled in red pen. Someone has written 'HER STOP' next to it."
+   }
+  },
+  {
+   "prop": "bed",
+   "x": 366,
+   "y": 98,
+   "solid": true
+  },
+  {
+   "prop": "chair",
+   "x": 174,
+   "y": 105
+  },
+  {
+   "prop": "crate",
+   "x": 296,
+   "y": 130,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "Three tubs of protein powder, a lifting belt, and a shaker that has not been washed."
+   }
+  },
+  {
+   "prop": "doormat",
+   "x": 200,
+   "y": 159
+  },
+  {
+   "prop": "coat_rack_full",
+   "x": 40,
+   "y": 165,
+   "solid": true
+  },
+  {
+   "prop": "plant_pot",
+   "x": 354,
+   "y": 165,
+   "solid": true
+  }
+ ],
+ "facadeDecor": [],
+ "lights": [
+  {
+   "x": 56,
+   "y": 88,
+   "radius": 56,
+   "color": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "intensity": 0.5,
+   "nightOnly": false
+  },
+  {
+   "x": 200,
+   "y": 88,
+   "radius": 56,
+   "color": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "intensity": 0.5,
+   "nightOnly": false
+  },
+  {
+   "x": 328,
+   "y": 88,
+   "radius": 56,
+   "color": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "intensity": 0.5,
+   "nightOnly": false
+  }
+ ]
+}

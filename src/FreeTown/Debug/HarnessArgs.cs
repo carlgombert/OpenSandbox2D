@@ -31,6 +31,8 @@ public sealed class HarnessArgs
     public string? Fishing { get; init; }
     /// <summary>Run a cutscene to a timestamp before the shot: "train:from:to[:seconds]" or "id[:seconds]".</summary>
     public string? Cutscene { get; init; }
+    /// <summary>Run the NPC AI for this many game seconds at <see cref="Hour"/> before the shot (to see schedules play out).</summary>
+    public float? Settle { get; init; }
     public IReadOnlyDictionary<string, bool> FxOverrides { get; init; } =
         new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
@@ -69,6 +71,7 @@ public sealed class HarnessArgs
             string? combat = null;
             string? fishing = null;
             string? cutscene = null;
+            float? settle = null;
             var fx = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
             while (i + 1 < args.Length && args[i + 1].StartsWith("--", StringComparison.Ordinal))
@@ -162,6 +165,18 @@ public sealed class HarnessArgs
 
                     cutscene = args[++i];
                 }
+                else if (flag == "--settle")
+                {
+                    if (i + 1 >= args.Length ||
+                        !float.TryParse(args[++i], System.Globalization.NumberStyles.Float,
+                            System.Globalization.CultureInfo.InvariantCulture, out var s) || s < 0f)
+                    {
+                        error = "--settle requires a number of seconds >= 0.";
+                        return false;
+                    }
+
+                    settle = s;
+                }
                 else if (flag == "--fx")
                 {
                     if (i + 1 >= args.Length)
@@ -196,6 +211,7 @@ public sealed class HarnessArgs
                 Combat = combat,
                 Fishing = fishing,
                 Cutscene = cutscene,
+                Settle = settle,
                 FxOverrides = fx
             };
             return true;
@@ -247,7 +263,7 @@ public sealed class HarnessArgs
     public const string HelpText =
         """
         Free Town harness:
-          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|dialogue[:npc]] [--combat weapon[:seconds]]
+          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|dialogue[:npc]] [--combat weapon[:seconds]] [--settle seconds]
           --contact-sheet <outPath.png>
           --check-pixel-snap [outPath.png]
         """;

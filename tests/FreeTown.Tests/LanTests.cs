@@ -61,7 +61,8 @@ public class LanTests
             new NpcState("a", "town_center", 1f, 2f, 1, 2, true, false, 3),
             new NpcState("b", "interior_bar", 5f, 6f, 0, 0, false, true, 0),
             new NpcState("police_x_1", "town_center", 7f, 8f, 2, 1, true, true, 4,
-                new NpcSpawn("Militsioner", "npc_police", "navy", 4, true, "npc_pistol"), Siren: true)
+                new NpcSpawn("Militsioner", "npc_police", "navy", 4, true, "npc_pistol"), Siren: true),
+            new NpcState("c", "interior_nina", 30f, 61f, 0, 0, false, false, 2, InBed: true)
         });
 
         var back = Assert.IsType<NpcSnapshotMessage>(NetCodec.Decode(NetCodec.Encode(snap)));
@@ -158,6 +159,29 @@ public class LanTests
         Assert.Equal("interior_bar", npc.MapId);   // a new map snaps
         Assert.Equal(3f, npc.X);
         Assert.True(npc.IsDead);
+    }
+
+    [Fact]
+    public void NpcSync_SnapsIntoAndOutOfBed_InsteadOfGliding()
+    {
+        var npc = new Npc("a", "A", "A", "interior_nina", 5, 5, 16, "", "fog", maxHealth: 3);
+        var sync = new NpcSync();
+        var bedX = npc.X - 20f;
+        var bedY = npc.Y - 4f;
+
+        sync.Apply(new NpcSnapshotMessage(new[]
+        {
+            new NpcState("a", "interior_nina", bedX, bedY, 0, 0, false, false, 3, InBed: true)
+        }), new FakeRoster(npc));
+        Assert.True(npc.InBed);
+        Assert.Equal(bedX, npc.X);          // short distance, but getting into bed jumps
+
+        sync.Apply(new NpcSnapshotMessage(new[]
+        {
+            new NpcState("a", "interior_nina", bedX + 20f, bedY + 4f, 0, 0, false, false, 3)
+        }), new FakeRoster(npc));
+        Assert.False(npc.InBed);
+        Assert.Equal(bedX + 20f, npc.X);
     }
 
     [Fact]

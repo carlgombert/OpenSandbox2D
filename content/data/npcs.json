@@ -441,7 +441,7 @@
       },
       "home": {
         "map": "interior_joffery",
-        "x": 11,
+        "x": 12,
         "y": 5,
         "facing": "east"
       }
@@ -909,7 +909,7 @@
       },
       "home": {
         "map": "interior_pavilion",
-        "x": 11,
+        "x": 12,
         "y": 5,
         "facing": "east"
       }
@@ -1138,8 +1138,8 @@
         "facing": "east"
       },
       "home": {
-        "map": "interior_kommunalka",
-        "x": 21,
+        "map": "interior_flat_peter_morrie",
+        "x": 3,
         "y": 5,
         "facing": "west"
       },
@@ -1247,10 +1247,10 @@
         "facing": "west"
       },
       "home": {
-        "map": "interior_barber",
+        "map": "interior_arkady",
         "x": 10,
-        "y": 7,
-        "facing": "west"
+        "y": 5,
+        "facing": "east"
       },
       "square": {
         "map": "town_center",
@@ -1313,15 +1313,15 @@
         "facing": "south"
       },
       "home": {
-        "map": "interior_clothes",
-        "x": 11,
-        "y": 7,
-        "facing": "north"
+        "map": "interior_vika",
+        "x": 4,
+        "y": 5,
+        "facing": "west"
       },
       "square": {
         "map": "town_center",
         "x": 104,
-        "y": 17
+        "y": 18
       }
     },
     "schedule": [
@@ -1367,14 +1367,14 @@
     "tier": "key",
     "places": {
       "home": {
-        "map": "interior_kommunalka",
-        "x": 22,
-        "y": 6,
-        "facing": "west"
+        "map": "interior_flat_peter_morrie",
+        "x": 21,
+        "y": 5,
+        "facing": "east"
       },
       "kitchen": {
-        "map": "interior_kommunalka",
-        "x": 26,
+        "map": "interior_flat_peter_morrie",
+        "x": 12,
         "y": 7,
         "facing": "north"
       },

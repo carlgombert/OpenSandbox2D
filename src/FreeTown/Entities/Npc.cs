@@ -43,6 +43,16 @@ public sealed class Npc
     public bool IsMoving { get; set; }
     public float AnimTime { get; set; }
 
+    /// <summary>Lying in a bed asleep. X/Y are then on the mattress (see NpcAi.BedRest).</summary>
+    public bool InBed { get; set; }
+    /// <summary>Where the NPC stood before climbing into bed; they get out here.</summary>
+    public float BedsideX { get; set; }
+    public float BedsideY { get; set; }
+
+    /// <summary>The tile the NPC counts as standing on for its schedule: the bedside while in bed.</summary>
+    public int RestTileX(int tileSize) => InBed ? (int)((BedsideX + BodyWidth / 2f) / tileSize) : TileX(tileSize);
+    public int RestTileY(int tileSize) => InBed ? (int)((BedsideY + BodyHeight / 2f) / tileSize) : TileY(tileSize);
+
     public NpcMode Mode { get; set; } = NpcMode.Schedule;
     public NpcActivity Activity { get; set; } = NpcActivity.Idle;
     public string SchedulePlaceId { get; set; } = "";

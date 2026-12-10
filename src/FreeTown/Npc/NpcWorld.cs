@@ -330,7 +330,7 @@ public sealed class NpcWorld
             {
                 var (gx, gy) = nav.ResolveWalkable(scheduledPlace.X, scheduledPlace.Y);
                 var ts = map.TileSize;
-                var distTiles = Math.Abs(npc.TileX(ts) - gx) + Math.Abs(npc.TileY(ts) - gy);
+                var distTiles = Math.Abs(npc.RestTileX(ts) - gx) + Math.Abs(npc.RestTileY(ts) - gy);
                 if (!manualWalk && block.Activity == NpcActivity.Patrol && block.PatrolPlaces.Count >= 2)
                 {
                     // Multi-stop patrols can span an entire city (e.g. Moscow avenues/plazas)
@@ -513,7 +513,11 @@ public sealed class NpcWorld
 
             case NpcGoalKind.Sleep:
                 NpcMover.ClearPath(npc);
-                if (brain.DesiredIdleFacing is { } sf)
+                if (!npc.InBed && map is not null)
+                    TryGetIntoBed(npc, map);
+                if (npc.InBed)
+                    npc.Facing = Facing.South;
+                else if (brain.DesiredIdleFacing is { } sf)
                     npc.Facing = sf;
                 brain.StatusIcon = NpcStatusIcon.Sleep;
                 NpcLocomotion.StepAnim(npc, false, stepDt);
@@ -685,8 +689,51 @@ public sealed class NpcWorld
         }
     }
 
+    /// <summary>Lies a sleeping NPC down in the nearest free bed beside them, if there is one.</summary>
+    private void TryGetIntoBed(Entities.Npc npc, TileMap map)
+    {
+        var cx = npc.X + Entities.Npc.BodyWidth / 2f;
+        var cy = npc.Y + Entities.Npc.BodyHeight / 2f;
+        var props = map.Objects.Select(o => (o.PropId, o.X, o.Y));
+        if (!BedRest.TryFindBed(props, cx, cy, bed => IsBedTaken(npc, map.Id, bed), out var spot))
+            return;
+        npc.BedsideX = npc.X;
+        npc.BedsideY = npc.Y;
+        (npc.X, npc.Y) = BedRest.BodyPosition(spot);
+        npc.InBed = true;
+        npc.IsMoving = false;
+    }
+
+    private bool IsBedTaken(Entities.Npc self, string mapId, BedSpot bed)
+    {
+        foreach (var other in _npcs)
+        {
+            if (ReferenceEquals(other, self) || !other.InBed ||
+                !string.Equals(other.MapId, mapId, StringComparison.OrdinalIgnoreCase))
+                continue;
+            var taken = BedRest.BedFromBody(other.X, other.Y);
+            if (MathF.Abs(taken.PropX - bed.PropX) < 1f && MathF.Abs(taken.PropY - bed.PropY) < 1f)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Puts a sleeper back on their bedside tile.</summary>
+    private static void GetOutOfBed(Entities.Npc npc)
+    {
+        if (!npc.InBed)
+            return;
+        npc.X = npc.BedsideX;
+        npc.Y = npc.BedsideY;
+        npc.InBed = false;
+        npc.NeedsRepath = true;
+    }
+
     private void OnGoalExit(NpcAgent agent, NpcGoalKind oldGoal, NpcGoalKind newGoal)
     {
+        if (oldGoal == NpcGoalKind.Sleep && newGoal != NpcGoalKind.Sleep)
+            GetOutOfBed(agent.Entity);
         if (oldGoal == NpcGoalKind.UsePoi && newGoal != NpcGoalKind.UsePoi)
             ReleasePoi(agent);
         if (oldGoal == NpcGoalKind.Combat && newGoal != NpcGoalKind.Combat)

@@ -1264,6 +1264,13 @@ public sealed partial class WorldScene : IScene
             if (npc.IsDead || OverviewPass || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
                 continue;
             var captured = npc;
+            if (npc.InBed)
+            {
+                var bed = BedRest.BedFromBody(npc.X, npc.Y);
+                drawables.Add((bed.PropY + 0.5f, () => DrawSleeper(spriteBatch, captured, bed)));
+                continue;
+            }
+
             var footY = npc.Y + Npc.BodyHeight;
             drawables.Add((footY, () => DrawBody(
                 spriteBatch,
@@ -1800,7 +1807,7 @@ public sealed partial class WorldScene : IScene
 
         foreach (var npc in _npcs)
         {
-            if (npc.IsDead || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
+            if (npc.IsDead || npc.InBed || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
                 continue;
             DrawActorBlob(spriteBatch, npc.X, npc.Y, Npc.BodyWidth, Npc.BodyHeight, tint);
         }
@@ -2289,6 +2296,32 @@ public sealed partial class WorldScene : IScene
     /// </summary>
     private static bool IsLegacyPropTile(int id) =>
         id is (>= 16 and <= 20) or 23 or 24 or (>= 28 and <= 32);
+
+    /// <summary>Character frame rows drawn for a sleeper: hair to collar.</summary>
+    private const int SleeperHeadRows = 11;
+    /// <summary>Bed row where the sleeper's head starts; the blanket (BedRest.BlanketTop) tucks in at the chin.</summary>
+    private const int SleeperHeadTop = 8;
+
+    /// <summary>An NPC asleep in a bed: head on the west pillow, the bed's blanket drawn back over the body.</summary>
+    private void DrawSleeper(SpriteBatch spriteBatch, Npc npc, BedSpot bed)
+    {
+        var (bx, by) = BedRest.SpriteTopLeft(bed);
+        if (_sprites.TryGetCharacter(npc.SpriteId, out var sheet, out var tex))
+        {
+            var src = sheet.SourceRect(Facing.South, 0);
+            var head = new Rectangle(src.X, src.Y, src.Width, Math.Min(src.Height, SleeperHeadRows));
+            var hx = PixelSnap.ToScreen(bx + BedRest.PillowX - src.Width / 2f, _camera.X);
+            var hy = PixelSnap.ToScreen(by + SleeperHeadTop, _camera.Y);
+            spriteBatch.Draw(tex, new Rectangle(hx, hy, head.Width, head.Height), head, Color.White);
+        }
+
+        if (!_props.TryGet(EffectivePropId(BedRest.BedPropId), out var def, out var bedTex))
+            return;
+        var blanket = new Rectangle(0, BedRest.BlanketTop, def.Width, BedRest.BlanketBottom - BedRest.BlanketTop);
+        var dx = PixelSnap.ToScreen(bx, _camera.X);
+        var dy = PixelSnap.ToScreen(by + BedRest.BlanketTop, _camera.Y);
+        spriteBatch.Draw(bedTex, new Rectangle(dx, dy, blanket.Width, blanket.Height), blanket, Color.White);
+    }
 
     private void DrawBody(
         SpriteBatch spriteBatch,

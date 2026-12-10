@@ -1,0 +1,138 @@
+{
+ "id": "interior_arkady",
+ "width": 14,
+ "height": 10,
+ "tileSize": 16,
+ "tiles": [
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 26, 26, 26, 26, 26, 26, 26, 36, 36, 36, 36, 36, 44,
+  44, 26, 26, 26, 26, 26, 26, 26, 36, 36, 36, 36, 36, 44,
+  44, 26, 26, 26, 26, 26, 26, 26, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 44, 44, 44, 44, 44, 44, 7, 44, 44, 44, 44, 44, 44
+ ],
+ "collision": [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+ ],
+ "spawn": {
+  "x": 7,
+  "y": 8
+ },
+ "doors": [
+  {
+   "x": 7,
+   "y": 9,
+   "target": "town_center",
+   "spawnX": 137,
+   "spawnY": 64
+  }
+ ],
+ "objects": [
+  {
+   "prop": "picture_portrait",
+   "x": 56,
+   "y": 48
+  },
+  {
+   "prop": "window_wall",
+   "x": 104,
+   "y": 48
+  },
+  {
+   "prop": "picture_landscape",
+   "x": 152,
+   "y": 48
+  },
+  {
+   "prop": "lamp_floor",
+   "x": 120,
+   "y": 69,
+   "solid": true
+  },
+  {
+   "prop": "table",
+   "x": 66,
+   "y": 82,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "A dressing table crowded with combs, a tin of pomade the size of a cake, and three empty wig stands. Tucked in the mirror frame, a programme: Carmen, Tiraspol Regional Theatre. 'Wigs: Arkady.'"
+   }
+  },
+  {
+   "prop": "bed",
+   "x": 206,
+   "y": 98,
+   "solid": true
+  },
+  {
+   "prop": "sofa_velvet",
+   "x": 72,
+   "y": 133,
+   "solid": true
+  },
+  {
+   "prop": "doormat",
+   "x": 120,
+   "y": 143
+  },
+  {
+   "prop": "wardrobe",
+   "x": 203,
+   "y": 149,
+   "solid": true
+  },
+  {
+   "prop": "radiogram",
+   "x": 152,
+   "y": 153,
+   "solid": true
+  },
+  {
+   "prop": "palm_pot",
+   "x": 34,
+   "y": 153,
+   "solid": true
+  }
+ ],
+ "facadeDecor": [],
+ "lights": [
+  {
+   "x": 72,
+   "y": 88,
+   "radius": 64,
+   "color": [
+    1.0,
+    0.85,
+    0.65
+   ],
+   "intensity": 0.7,
+   "nightOnly": false
+  },
+  {
+   "x": 184,
+   "y": 88,
+   "radius": 48,
+   "color": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "intensity": 0.5,
+   "nightOnly": false
+  }
+ ]
+}
