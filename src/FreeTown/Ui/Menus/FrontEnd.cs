@@ -26,6 +26,23 @@ public interface IFrontEndHost
     void QuitToTitle();
     void QuitGame();
     void SettingsChanged();
+
+    // ---- LAN (docs/lan.md)
+    /// <summary>False for a LAN guest: the world is the host's, so there is nothing of yours to save.</summary>
+    bool CanSave { get; }
+    /// <summary>A free-play game is running and no LAN session is open.</summary>
+    bool CanHostLan { get; }
+    bool HostingLan { get; }
+    void HostLan();
+    void StopHostingLan();
+    /// <summary>Join screen open: listen for games on the LAN.</summary>
+    void StartLanBrowse();
+    void StopLanBrowse();
+    void JoinLan(string address, int port = Net.NetProtocol.GamePort);
+    IReadOnlyList<Net.LanSessionInfo> LanSessions { get; }
+    /// <summary>"Connecting...", or why the last join failed.</summary>
+    string? LanStatus { get; }
+    string? LanBrowseError { get; }
 }
 
 public interface IMenuScreen

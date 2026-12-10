@@ -13,7 +13,7 @@ public sealed class Projectile
     public float Vx { get; set; }
     public float Vy { get; set; }
     public int Damage { get; }
-    /// <summary>Player id, or -1 for NPC shots.</summary>
+    /// <summary>Player simulation id (0 local, 100+ remote), or -1 for NPC shots.</summary>
     public int OwnerPlayerId { get; }
     public string? OwnerNpcId { get; init; }
     public string WeaponId { get; init; } = "";
@@ -26,7 +26,12 @@ public sealed class Projectile
     public float Age { get; private set; }
     public bool Alive { get; set; } = true;
 
+    /// <summary>Fired by any player (local or remote): it can hit NPCs.</summary>
     public bool FromPlayer => OwnerPlayerId >= 0;
+    /// <summary>Fired by another machine's player and replayed here.</summary>
+    public bool IsRemote => Net.NetProtocol.IsRemoteSimId(OwnerPlayerId);
+    /// <summary>Fired by the player at this keyboard.</summary>
+    public bool FromLocalPlayer => FromPlayer && !IsRemote;
     public float Speed => MathF.Sqrt(Vx * Vx + Vy * Vy);
 
     public Projectile(float x, float y, float vx, float vy, int damage, int ownerPlayerId)

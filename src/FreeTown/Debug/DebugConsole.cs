@@ -20,6 +20,9 @@ public sealed class DebugConsole
     private readonly Func<string[], string>? _onCutscene;
     private readonly Func<string[], string>? _onStory;
     private readonly List<string> _history = new();
+
+    /// <summary><c>lan host | lan join &lt;address&gt; | lan leave | lan status</c>; set by the game.</summary>
+    public Func<string[], string>? OnLan { get; set; }
     private string _buffer = string.Empty;
     private RenderFxConfig _fx;
 
@@ -142,13 +145,16 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx npc wanted npc_goto cutscene story");
+                _history.Add("help echo set_time fx npc wanted npc_goto cutscene story lan");
                 break;
             case "wanted":
                 _history.Add(_onWanted is null ? "wanted: unavailable" : _onWanted(parts[1..]));
                 break;
             case "npc":
                 _history.Add(_onNpc is null ? "npc: unavailable" : _onNpc(parts[1..]));
+                break;
+            case "lan":
+                _history.Add(OnLan is null ? "lan: unavailable" : OnLan(parts[1..]));
                 break;
             case "story":
                 _history.Add(_onStory is null ? "story: unavailable" : _onStory(parts[1..]));

@@ -1,0 +1,183 @@
+using FreeTown.Combat;
+using FreeTown.Entities;
+using FreeTown.Net;
+using FreeTown.NpcAi;
+using FreeTown.Rendering;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace FreeTown.Scenes;
+
+/// <summary>
+/// LAN hooks: other players' avatars and bullets in this map, and the outbox of things this player did that
+/// the rest of the session must hear about. Sockets stay in Net/ and Game1.Lan; the scene only sees messages.
+/// </summary>
+public sealed partial class WorldScene
+{
+    private bool _netGuest;
+
+    /// <summary>True while a LAN session is running (host or guest): shots go to <see cref="NetOutbox"/>.</summary>
+    public bool NetActive { get; set; }
+
+    /// <summary>This machine's net id in the session (0 = host).</summary>
+    public int NetId { get; set; }
+
+    /// <summary>A guest does not own NPC health: its hits are reported to the host instead of dealt.</summary>
+    public bool NetGuest
+    {
+        get => _netGuest;
+        set
+        {
+            _netGuest = value;
+            _combat.System.AppliesNpcDamage = !value;
+        }
+    }
+
+    /// <summary>Everyone else in the session (all maps; only those on this map are drawn and hittable).</summary>
+    public IReadOnlyCollection<RemotePlayer> RemotePlayers { get; set; } = Array.Empty<RemotePlayer>();
+
+    /// <summary>Guest: officers whose siren lights are on, with their light phase (the host's police units aren't here).</summary>
+    public IReadOnlyDictionary<string, float>? NetSirens { get; set; }
+
+    /// <summary>Red/blue light phase for an officer with sirens on: the host's own unit, or a guest's replicated copy.</summary>
+    private bool TrySirenPhase(Npc npc, out float phase)
+    {
+        if (_police?.GetUnit(npc.Id) is { StandingDown: false, SirenLights: true } unit)
+        {
+            phase = unit.LightPhase;
+            return true;
+        }
+
+        phase = 0f;
+        return NetSirens is not null && NetSirens.TryGetValue(npc.Id, out phase);
+    }
+
+    /// <summary>Drained by the game every frame and sent to the host (or broadcast by the host).</summary>
+    public List<NetMessage> NetOutbox { get; } = new();
+
+    /// <summary>Another player fired on this map: replay their bullets here.</summary>
+    public void ReplayRemoteShot(ShotMessage shot)
+    {
+        if (!string.Equals(shot.MapId, _map.Id, StringComparison.OrdinalIgnoreCase))
+            return;
+        _combat.System.FireRemote(NetProtocol.SimIdFor(shot.NetId), shot.FootX, shot.FootY, shot.DirX, shot.DirY, shot.WeaponId, _map);
+        if (_netGuest)
+            return;
+        // Host: the town hears the guest's gun exactly as it hears the host's.
+        var loudness = shot.WeaponId switch
+        {
+            "rifle" => _combat.Config.AlertRadius * 1.45f,
+            "shotgun" => _combat.Config.AlertRadius * 1.3f,
+            _ => _combat.Config.AlertRadius
+        };
+        _npcWorld.PushStimulus(new WorldStimulus(
+            WorldStimulusKind.Gunshot,
+            _map.Id,
+            shot.FootX,
+            shot.FootY - Player.BodyHeight / 2f,
+            loudness,
+            SourcePlayerId: NetProtocol.SimIdFor(shot.NetId),
+            DirX: shot.DirX,
+            DirY: shot.DirY));
+    }
+
+    /// <summary>Centre of the remote player with simulation id <paramref name="simId"/>, or the fallback.</summary>
+    private (float X, float Y) RemoteCenter(int simId, float fallbackX, float fallbackY)
+    {
+        foreach (var rp in RemotePlayers)
+        {
+            if (rp.SimId == simId && rp.HasState)
+                return (rp.X + Player.BodyWidth / 2f, rp.Y + Player.BodyHeight / 2f);
+        }
+
+        return (fallbackX, fallbackY);
+    }
+
+    /// <summary>Host: a guest's bullet struck <paramref name="npc"/>, which stands on this map.</summary>
+    public void ApplyRemoteNpcHit(Npc npc, NpcHitMessage hit) =>
+        _combat.System.ApplyNpcHit(npc, hit.Damage, hit.Knockback, hit.DirX, hit.DirY, hit.WeaponId,
+            NetProtocol.SimIdFor(hit.NetId));
+
+    /// <summary>Remote avatars on this map become bullet targets for this frame.</summary>
+    private void SyncRemoteBodies()
+    {
+        var bodies = _combat.System.RemoteBodies;
+        bodies.Clear();
+        foreach (var rp in RemotePlayers)
+        {
+            if (!OnThisMap(rp) || rp.State!.Health <= 0)
+                continue;
+            bodies.Add(new RemoteBody(rp.SimId, rp.X + Player.BodyWidth / 2f, rp.Y + Player.BodyHeight));
+        }
+    }
+
+    /// <summary>Called from <see cref="HandleCombatEvents"/> for each event this player caused.</summary>
+    private void QueueNetEvent(in CombatEvent e)
+    {
+        if (!NetActive || !e.FromPlayer)
+            return;
+        switch (e.Kind)
+        {
+            case CombatEventKind.Shot:
+                NetOutbox.Add(new ShotMessage(
+                    NetId, _map.Id,
+                    _player.X + Player.BodyWidth / 2f, _player.Y + Player.BodyHeight,
+                    e.DirX, e.DirY, e.WeaponId));
+                break;
+            case CombatEventKind.NpcHit when _netGuest && e.Npc is { } npc:
+                var knock = _weapons.TryGetValue(e.WeaponId, out var w) ? w.Knockback : 0f;
+                NetOutbox.Add(new NpcHitMessage(NetId, npc.Id, e.Damage, knock, e.DirX, e.DirY, e.WeaponId));
+                break;
+        }
+    }
+
+    /// <summary>Guest: the host's militia decides; the request goes out and the Surrendered event comes back.</summary>
+    private bool RequestGuestSurrender()
+    {
+        if (_police is null || !_police.GetState(_player.PlayerId).CanSurrender)
+            return false;
+        NetOutbox.Add(new PoliceRequestMessage(NetId, PoliceRequestKind.Surrender));
+        return true;
+    }
+
+    private void ReportGuestDoor(World.Door door) =>
+        NetOutbox.Add(new DoorUsedMessage(NetId, _map.Id, door.X, door.Y, door.Target, door.SpawnX, door.SpawnY));
+
+    /// <summary>Guest died while wanted: drop the local copy now and tell the host to clear the real warrant.</summary>
+    private void ReportGuestDied(Police.WantedState local)
+    {
+        local.Clear();
+        NetOutbox.Add(new PoliceRequestMessage(NetId, PoliceRequestKind.Died));
+    }
+
+    private bool OnThisMap(RemotePlayer rp) =>
+        rp.HasState && string.Equals(rp.MapId, _map.Id, StringComparison.OrdinalIgnoreCase);
+
+    private void AddRemoteDrawables(List<(float SortY, Action Draw)> drawables, SpriteBatch spriteBatch)
+    {
+        foreach (var rp in RemotePlayers)
+        {
+            if (!OnThisMap(rp) || rp.State is not { } s || s.Health <= 0)
+                continue;
+            var spriteId = PlayerLookComposer.SpriteIdFor(rp.SimId);
+            if (!_sprites.TryGetCharacter(spriteId, out _, out _))
+                spriteId = "player";
+            var x = rp.X;
+            var y = rp.Y;
+            var facing = Enum.IsDefined(typeof(Facing), (int)s.Facing) ? (Facing)s.Facing : Facing.South;
+            drawables.Add((y + Player.BodyHeight, () => DrawBody(
+                spriteBatch, spriteId, x, y, Player.BodyWidth, Player.BodyHeight, facing, s.AnimFrame)));
+            if (s.GunDrawn && !string.IsNullOrEmpty(s.WeaponId))
+                _combat.AddRemoteGun(drawables, spriteBatch, s.WeaponId,
+                    x + Player.BodyWidth / 2f, y + Player.BodyHeight, s.AimX, s.AimY);
+        }
+    }
+
+    private void DrawRemoteShadows(SpriteBatch spriteBatch, Microsoft.Xna.Framework.Color tint)
+    {
+        foreach (var rp in RemotePlayers)
+        {
+            if (OnThisMap(rp) && rp.State!.Health > 0)
+                DrawActorBlob(spriteBatch, rp.X, rp.Y, Player.BodyWidth, Player.BodyHeight, tint);
+        }
+    }
+}

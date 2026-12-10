@@ -42,9 +42,26 @@ public partial class Game1
     private void OnCharacterCreated()
     {
         _log.Info($"Character created: {_wardrobe.Look}");
+        RememberLook();
         if (_activeSlot is { } slot)
             SaveGame(slot);                 // so Continue works from the first minute, with this look
         RunStory(seamless: false);          // story: the prologue beat, the train breaks down
+    }
+
+    /// <summary>
+    /// Keep saves/appearance.json on the latest character, so joining a LAN game from the title
+    /// screen shows you as the character you last played. Each save slot keeps its own look too.
+    /// </summary>
+    private void RememberLook()
+    {
+        try
+        {
+            AppearanceStore.Save(AppearanceStore.PathFor(_savesDir), 0, _wardrobe.Look);
+        }
+        catch (IOException e)
+        {
+            _log.Error($"Appearance: cannot save ({e.Message})");
+        }
     }
 
     private static SavedAppearance ToSaved(PlayerAppearance look) => new()

@@ -274,9 +274,12 @@ public partial class Game1 : Game
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
         var looks = LookCatalog.LoadFromFile(Path.Combine(_dataDir, "player_looks.json"));
         _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations, _props, looks, _sfx);
-        _wardrobe = new WardrobeFlow(_gameHud, new PlayerLookComposer(_sprites, looks), looks, _wallet, 0, _log.Error);
+        var lookComposer = new PlayerLookComposer(_sprites, looks);
+        _wardrobe = new WardrobeFlow(_gameHud, lookComposer, looks, _wallet, 0, _log.Error);
         _wardrobe.LookChanged += OnWardrobeLookChanged;
+        _wardrobe.LookChanged += _ => RememberLook();
         _wardrobe.Created += OnCharacterCreated;
+        _wardrobe.SetLook(LegacyLook());     // the last character played, until a save is loaded
         _lookShops = LookShopCatalog.LoadFromFile(Path.Combine(_dataDir, "look_shops.json"));
         if (!_weapons.ContainsKey("pistol") || !_weapons.ContainsKey("shotgun") || !_weapons.ContainsKey("rifle"))
             throw new InvalidDataException("weapons.json must define pistol, shotgun, and rifle.");
@@ -308,6 +311,7 @@ public partial class Game1 : Game
         _events.Subscribe<HudToast>(_gameHud.Toast);
 
         InitFrontEnd();
+        InitLan(lookComposer);
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
         {
             ShowTitle();
@@ -504,8 +508,12 @@ public partial class Game1 : Game
         if (_input.WasPressed(Keys.OemTilde) || _input.WasPressed(Keys.Oem8))
             _console.Toggle();
 
-        // Title screen and pause menu: the world stands still while they are open.
-        if (!_console.IsOpen && UpdateFrontEnd(gameTime))
+        UpdateLan((float)gameTime.ElapsedGameTime.TotalSeconds);
+
+        // Title screen and pause menu: the world stands still while they are open, except in a LAN game,
+        // where pausing would freeze everyone else's town too. Then the menu just takes the input.
+        var menuWasOpen = _frontEnd.IsOpen;
+        if (!_console.IsOpen && UpdateFrontEnd(gameTime) && !(LanActive && InGame))
         {
             SyncCursorVisibility();
             UpdateAmbient((float)gameTime.ElapsedGameTime.TotalSeconds, paused: _scenes.Current is WorldScene);
@@ -513,7 +521,7 @@ public partial class Game1 : Game
             return;
         }
 
-        if (!_console.IsOpen)
+        if (!_console.IsOpen && !menuWasOpen)
         {
             if (_input.WasPressed(Keys.F1))
                 _overlay.Visible = !_overlay.Visible;
@@ -588,12 +596,18 @@ public partial class Game1 : Game
                 AimY: threatWorld.Combat.AimY,
                 TalkingToNpcId: _dialogue.IsActive ? _talkingNpcId : null,
                 WeaponEquipped: threatWorld.EquippedWeaponId is not null);
-            playerObs = _playerObsBuf;
+            // LAN host away (train ride, detention): the town keeps running for the guests, but nobody can see,
+            // chase or arrest a host who isn't there.
+            var hostAway = IsLanHost && (_cutscene.Active || threatWorld.IsDetained);
+            playerObs = WithRemoteObservations(hostAway ? Array.Empty<PlayerObservation>() : _playerObsBuf);
             trainsRunning = threatWorld.TrainsRunning();
             _mapCache[threatWorld.Map.Id] = threatWorld.Map;
         }
 
-        var npcDt = _cutscene.Active || _scenes.Current is WorldScene { Combat.Frozen: true } or WorldScene { IsDetained: true } ? 0f : dt;
+        // Solo: cutscenes, hit-stop and detention freeze the town. In a LAN game that would freeze every guest too.
+        var npcDt = !LanActive && (_cutscene.Active || _scenes.Current is WorldScene { Combat.Frozen: true } or WorldScene { IsDetained: true })
+            ? 0f
+            : dt;
         var perceptionFrame = WorldPerceptionFrame.Create(
             hour: _clock.Hour,
             players: playerObs,
@@ -601,16 +615,20 @@ public partial class Game1 : Game
             daylight: _renderFx.Daylight,
             trainsRunning: trainsRunning,
             story: _storyState);
-        if (!_cutscene.Active)
+        // A LAN guest's NPCs (police included) are the host's: they move by snapshot (Game1.Lan), not by local AI.
+        // Cutscenes steer NPCs themselves, so solo the AI waits; a LAN host (free play: train rides only) keeps
+        // the town running for its guests.
+        if (!IsLanGuest && (!_cutscene.Active || IsLanHost))
         {
             TickPolice(in perceptionFrame, npcDt);
             _npcWorld.TickAll(in perceptionFrame, npcDt);
         }
+
+        var npcShots = TakeNpcShots();
         if (_scenes.Current is WorldScene shotWorld)
-            shotWorld.AbsorbNpcShots();
+            shotWorld.AbsorbNpcShots(npcShots);
         else
         {
-            _ = _npcWorld.DrainPendingShots();
             _ = _npcWorld.DrainDoorEvents();
         }
 
@@ -634,7 +652,7 @@ public partial class Game1 : Game
         }
         else
         {
-            var intent = _console.IsOpen
+            var intent = _console.IsOpen || menuWasOpen
                 ? PlayerIntent.None(0)
                 : BuildGameplayIntent();
 
@@ -674,7 +692,7 @@ public partial class Game1 : Game
             }
 
             if (_scenes.Current is WorldScene aimWorld)
-                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || _wardrobe.IsOpen;
+                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || _wardrobe.IsOpen || _frontEnd.IsOpen;
 
             var frame = new FrameInput(intent);
 
@@ -1156,6 +1174,8 @@ public partial class Game1 : Game
 
     protected override void UnloadContent()
     {
+        LeaveLan();
+        StopLanBrowse();
         _events.Unsubscribe<MapChangeRequest>(OnMapChangeRequest);
         _events.Unsubscribe<StartRideRequest>(OnStartRide);
         _events.Unsubscribe<StartCutsceneRequest>(OnStartCutscene);
@@ -1522,7 +1542,14 @@ public partial class Game1 : Game
 
     private void OnSleep(SleepRequest request)
     {
-        _police.ResetAll(_npcWorld);
+        if (IsLanGuest)
+        {
+            // World time is the host's: a guest's nap would be undone by the next clock sync.
+            _gameHud.Toast(new HudToast("Only the host can sleep through the night"));
+            return;
+        }
+
+        ResetLocalWarrant(request.PlayerId);
         _clock.AdvanceTo(request.WakeHour);
         _npcWorld.SnapToSchedules(_clock.Hour, _storyState);
         SyncLightingFromClock();
@@ -1570,6 +1597,7 @@ public partial class Game1 : Game
         };
         WireStoryWorld(world);
         WireLookShops(world);
+        WireLanWorld(world);
         world.BindPolice(_police, LookupMap);
         return world;
     }

@@ -1299,6 +1299,8 @@ public sealed partial class WorldScene : IScene
                 flashPlayer: true)));
         }
 
+        AddRemoteDrawables(drawables, spriteBatch);
+
         AddCutsceneDrawables(drawables, spriteBatch);
         AddCutsceneActorDrawables(drawables, spriteBatch);
 
@@ -1807,6 +1809,7 @@ public sealed partial class WorldScene : IScene
                                (IsAquariumDefenseActive && _defense.IsPlayerRespawning);
         if (!hidePlayerShadow)
             DrawActorBlob(spriteBatch, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, tint);
+        DrawRemoteShadows(spriteBatch, tint);
 
         DrawCutsceneShadows(spriteBatch, tint);
         DrawCutsceneActorShadows(spriteBatch, tint);
@@ -2386,9 +2389,12 @@ public sealed partial class WorldScene : IScene
         _overlayNpc = _npcs.FirstOrDefault(n => !n.IsDead && !n.IsBackground);
     }
 
-    public void AbsorbNpcShots()
+    /// <summary>
+    /// NPC gunfire for this frame (the host's own NPC AI, or replayed from the host on a LAN guest),
+    /// plus door sounds from NPCs walking through doors here.
+    /// </summary>
+    public void AbsorbNpcShots(IReadOnlyList<ShotRequest> shots)
     {
-        var shots = _npcWorld.DrainPendingShots();
         if (!IsCasinoOpen && !_decorateMode && !_shopMode && !_vendorMode && !_fishBuyerMode && !_slotsMode && !_ticketMode && !_readMode && !_sleep.Active && !_detention.Active)
         {
             foreach (var shot in shots)
@@ -2459,6 +2465,7 @@ public sealed partial class WorldScene : IScene
     /// </summary>
     private bool StepCombat(in PlayerIntent intent, float dt, Facing? lookOverride = null)
     {
+        SyncRemoteBodies();
         if (_combat.Frozen)
         {
             _combat.UpdatePointer(intent);
@@ -2497,6 +2504,9 @@ public sealed partial class WorldScene : IScene
         var py = _player.Y + Player.BodyHeight * 0.5f;
         foreach (var e in _combat.Events)
         {
+            QueueNetEvent(e);
+            if (_netGuest)
+                continue;   // a LAN guest's NPCs and police belong to the host: no local stimuli, crime or loot
             ReportCombatCrime(in e, px, py);
             switch (e.Kind)
             {
@@ -2535,6 +2545,8 @@ public sealed partial class WorldScene : IScene
                 case CombatEventKind.NpcHit:
                 case CombatEventKind.NpcKilled:
                 {
+                    if (e.Remote && e.Damage <= 0)
+                        break;   // a replayed LAN bullet; the real hit arrives from its owner
                     var npc = e.Npc!;
                     var cx = npc.X + Npc.BodyWidth / 2f;
                     var cy = npc.Y + Npc.BodyHeight / 2f;
@@ -2542,14 +2554,16 @@ public sealed partial class WorldScene : IScene
                         _defense.NotifyEnemyHitByPlayer(npc.Id);
                     if (!npc.IsMissionEnemy && !npc.IsMissionAlly)
                     {
-                        _npcWorld.NotifyDirectHit(npc.Id, _player.PlayerId, px, py, _map.Id);
+                        var attacker = e.Remote ? e.OwnerPlayerId : _player.PlayerId;
+                        var (ax, ay) = e.Remote ? RemoteCenter(e.OwnerPlayerId, px, py) : (px, py);
+                        _npcWorld.NotifyDirectHit(npc.Id, attacker, ax, ay, _map.Id);
                         _npcWorld.PushStimulus(new WorldStimulus(
                             e.Kind == CombatEventKind.NpcKilled ? WorldStimulusKind.NpcKilled : WorldStimulusKind.NpcDamaged,
                             _map.Id,
                             cx,
                             cy,
                             Radius: 135f,
-                            SourcePlayerId: _player.PlayerId,
+                            SourcePlayerId: attacker,
                             SourceNpcId: npc.Id));
                     }
                     if (e.Kind == CombatEventKind.NpcKilled && !npc.IsMissionEnemy && !npc.IsMissionAlly)

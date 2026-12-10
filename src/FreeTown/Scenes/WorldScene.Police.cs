@@ -86,6 +86,8 @@ public sealed partial class WorldScene
     {
         if (_police is null)
             return false;
+        if (_netGuest)
+            return RequestGuestSurrender();
         return _police.TrySurrender(_player.PlayerId, _npcWorld, out _);
     }
 
@@ -136,6 +138,12 @@ public sealed partial class WorldScene
     {
         if (_police is null)
             return;
+        if (_netGuest)
+        {
+            ReportGuestDoor(door);
+            return;
+        }
+
         _police.NotifyPlayerUsedDoor(
             _player.PlayerId,
             _map.Id,
@@ -194,8 +202,16 @@ public sealed partial class WorldScene
         if (fee > 0)
             _wallet.TrySpend(fee);
 
-        _police.ClearPlayer(_player.PlayerId, _npcWorld, removeUnitsImmediately: true);
-        _npcWorld.CalmAll();
+        if (_netGuest)
+        {
+            ReportGuestDied(st);   // the host clears the real warrant; the town's NPCs are the host's to calm
+        }
+        else
+        {
+            _police.ClearPlayer(_player.PlayerId, _npcWorld, removeUnitsImmediately: true);
+            _npcWorld.CalmAll();
+        }
+
         var msg = fee > 0
             ? $"Patched up · Paid ${fee} · Wanted cleared"
             : "Patched up · Wanted cleared";
@@ -238,11 +254,10 @@ public sealed partial class WorldScene
         {
             if (npc.IsDead || !npc.IsPolice)
                 continue;
-            var unit = _police.GetUnit(npc.Id);
-            if (unit is null || unit.StandingDown || !unit.SirenLights)
+            if (!TrySirenPhase(npc, out var phase))
                 continue;
 
-            var red = MathF.Sin(unit.LightPhase) >= 0f;
+            var red = MathF.Sin(phase) >= 0f;
             var cx = npc.X + Npc.BodyWidth * 0.5f;
             var cy = npc.Y + 2f;
             into.Add(red
@@ -264,10 +279,9 @@ public sealed partial class WorldScene
         {
             if (npc.IsDead || !npc.IsPolice)
                 continue;
-            var unit = _police.GetUnit(npc.Id);
-            if (unit is null || unit.StandingDown || !unit.SirenLights)
+            if (!TrySirenPhase(npc, out var phase))
                 continue;
-            var red = MathF.Sin(unit.LightPhase) >= 0f;
+            var red = MathF.Sin(phase) >= 0f;
             var sx = PixelSnap.ToScreen(npc.X + Npc.BodyWidth * 0.5f, _camera.X);
             var sy = PixelSnap.ToScreen(npc.Y - 4f, _camera.Y);
             var col = red ? Palette.Named("signalred") : Palette.Named("neonblue");

@@ -8,7 +8,7 @@ namespace FreeTown.Ui.Menus;
 /// <summary>Esc in the world: a column of actions and a card about the game in progress.</summary>
 public sealed class PauseScreen : IMenuScreen
 {
-    private const int W = 300, H = 176;
+    private const int W = 300, H = 199;
     private readonly ButtonSet _buttons = new();
     private readonly Rectangle _win = MenuArt.Centered(W, H);
     private readonly FrontEnd _fe;
@@ -19,9 +19,12 @@ public sealed class PauseScreen : IMenuScreen
         var items = new[]
         {
             new MenuButton("resume", "Resume"),
-            new MenuButton("save", "Save Game"),
+            new MenuButton("save", "Save Game", fe.Host.CanSave),
             new MenuButton("load", "Load Game", fe.Host.Saves.List().Any(s => s.Data is not null)),
             new MenuButton("settings", "Settings"),
+            fe.Host.HostingLan
+                ? new MenuButton("lan", "Close LAN Game")
+                : new MenuButton("lan", "Open to LAN", fe.Host.CanHostLan),
             new MenuButton("title", "Quit to Title"),
             new MenuButton("quit", "Quit Game")
         };
@@ -55,6 +58,12 @@ public sealed class PauseScreen : IMenuScreen
                 break;
             case "settings":
                 fe.Push(new SettingsScreen(fe));
+                break;
+            case "lan" when fe.Host.HostingLan:
+                fe.Host.StopHostingLan();
+                break;
+            case "lan":
+                fe.Host.HostLan();
                 break;
             case "title":
                 Leave(fe, "Quit to the title screen?", fe.Host.QuitToTitle);
@@ -110,8 +119,9 @@ public sealed class PauseScreen : IMenuScreen
 
         var slot = _fe.Host.ActiveSlot;
         var saved = slot is { } s ? _fe.Host.Saves.TryRead(s) : null;
-        var line1 = slot is { } n ? $"Slot {n}" : "Not saved yet";
-        var line2 = saved is not null
+        var line1 = !_fe.Host.CanSave ? "LAN guest" : slot is { } n ? $"Slot {n}" : "Not saved yet";
+        var line2 = !_fe.Host.CanSave ? "The host's town: nothing to save"
+            : saved is not null
             ? (_fe.Host.HasUnsavedProgress ? "Unsaved changes" : "All progress saved")
             : "Save from this menu or sleep";
         t.Draw(line1, c.X + 10, c.Bottom - 28f, HudLayout.Small, ink, shadow: false);
