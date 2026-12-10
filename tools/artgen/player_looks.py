@@ -1,0 +1,249 @@
+"""Player look layers: one body sheet per outfit, one hair sheet (+ edge) per haircut,
+and colour maps for skin tones and hair colours.
+
+The game builds the player's walk sheet at runtime (Rendering/PlayerLookComposer.cs):
+
+    sheet = body[outfit]
+    where body is transparent:  sheet = hair_edge[haircut]
+    where hair is opaque:       sheet = hair[haircut]
+    then every pixel colour c becomes skin_map[c], else hair_map[c], else c
+
+Layers are drawn in reference ("key") colours, REF_SKIN and REF_HAIR, picked so
+that every shade the drawing code derives from them (brows, selective outlines)
+is a distinct colour no outfit uses. Real ramps collapse shades onto each other
+(the outline of "hair" is "hairdark"), which would make a colour swap ambiguous.
+That is also why the layer sheets look oddly coloured on their own. The maps are
+derived by rendering every option for real and comparing; then every combination
+of haircut x hair colour x outfit x skin is checked pixel for pixel against a
+real render, so the runtime result is exactly what this script would draw.
+
+Writes:
+  content/sprites/player_body_<outfit>.character.json
+  content/sprites/player_hair_<haircut>.character.json and ..._edge.character.json
+  content/data/player_looks.json
+
+Run:  python3 player_looks.py [preview.png]
+"""
+from __future__ import annotations
+
+import json
+from itertools import product
+
+from characters import DIRS, FH, FW, Look, frame
+from pix import CONTENT, Canvas, write_character
+
+BASE_SKIN = ("skinmid", "skin", "skinpale")
+BASE_HAIR = ("hairdark", "hair", "barkmid")
+# key colours for the stored layers (see the module docstring)
+REF_SKIN = ("skinmid", "skin", "moon")
+REF_HAIR = ("soil", "roofmid", "brick")
+
+HAIRCUTS = [
+    ("short", "Short"),
+    ("long", "Long"),
+    ("bun", "Bun"),
+    ("perm", "Curly"),
+    ("wild", "Wild"),
+    ("bald", "Bald"),
+]
+
+HAIR_COLORS = [
+    ("brown", "Brown", BASE_HAIR),
+    ("black", "Black", ("coal", "raven", "charcoal")),
+    ("blonde", "Blonde", ("toast", "blonde", "cream")),
+    ("ginger", "Ginger", ("sienna", "auburn", "ginger")),
+    ("grey", "Grey", ("ash", "hairgrey", "fog")),
+]
+
+SKINS = [
+    ("light", "Light", BASE_SKIN),
+    ("pale", "Pale", ("skin", "skinpale", "skinfair")),
+    ("olive", "Olive", ("skinshadow", "skinolive", "skintan")),
+    ("tan", "Tan", ("skinbrown", "skintan", "skinwarm")),
+    ("brown", "Brown", ("skindark", "skinbrown", "skinshadow")),
+    ("deep", "Deep", ("bark", "skindark", "skinbrown")),
+]
+
+# Look fields for each outfit (everything except hair and skin).
+OUTFITS = [
+    ("jacket", "Work jacket", dict(top=("golddark", "mustard", "honey"), top_style="jacket", under="cream",
+                                   legs=("denimdark", "denimmid", "denimlight"), shoes=("soot", "rubber"))),
+    ("tracksuit", "Tracksuit", dict(top=("oxblood", "maroon", "brickmid"), top_style="tracksuit", stripe="bone",
+                                    legs=("oxblood", "maroon", "brickmid"), shoes=("soot", "bone"))),
+    ("overalls", "Overalls", dict(top=("denimdark", "denimmid", "denimlight"), top_style="overalls",
+                                  under="bone", under_b="navy", legs=("navy", "denimmid", "denimlight"),
+                                  shoes=("soot", "bark"))),
+    ("sweater", "Sweater", dict(top=("pinedark", "thicket", "slategreen"), top_style="shirt", under="sage",
+                                legs=("graphite", "gunsmoke", "stone"), shoes=("soot", "bark"))),
+    ("suit", "Suit", dict(top=("coal", "raven", "charcoal"), top_style="suit", under="white", accent="crimson",
+                          legs=("coal", "raven", "charcoal"), shoes=("coal", "soot"))),
+    ("dress", "Dress", dict(top=("wine", "rosy", "pinklight"), top_style="shirt", under="pinklight",
+                            legs=("aubergine", "mauve", "lavender"), skirt=True, stockings="soot",
+                            shoes=("soot", "wine"))),
+]
+
+DEFAULT = {"haircut": "short", "hairColor": "brown", "outfit": "jacket", "skin": "light"}
+
+
+def look(outfit: dict, skin: tuple, haircut: str, hair: tuple) -> Look:
+    return Look(hair=hair, hair_style=haircut, skin=skin, **outfit)
+
+
+def sheet(lk: Look, outline: bool) -> Canvas:
+    cv = Canvas(FW * 4, FH * len(DIRS))
+    for di, d in enumerate(DIRS):
+        for f in range(4):
+            cv.blit(frame(lk, d, f, outline), f * FW, di * FH)
+    return cv
+
+
+def body_layer(outfit: dict, skin: tuple) -> Canvas:
+    return sheet(look(outfit, skin, "none", BASE_HAIR), outline=True)
+
+
+def hair_layers(haircut: str, skin: tuple, hair: tuple) -> tuple[Canvas, Canvas]:
+    """Hair fill = what the haircut adds to a bare head (before outlining), for any outfit.
+    Edge = the fill's own selective outline, used only where the body is transparent."""
+    fill = Canvas(FW * 4, FH * len(DIRS))
+    for _, _, kw in OUTFITS:
+        full = sheet(look(kw, skin, haircut, hair), outline=False)
+        bare = sheet(look(kw, skin, "none", hair), outline=False)
+        for y in range(fill.h):
+            for x in range(fill.w):
+                c = full.px[y][x]
+                if c == bare.px[y][x]:
+                    continue
+                have = fill.px[y][x]
+                assert have is None or have == c, f"{haircut}: hair pixel ({x},{y}) differs between outfits"
+                fill.px[y][x] = c
+    outlined = fill.copy()
+    outlined.outline(None, darken=2)
+    edge = Canvas(fill.w, fill.h)
+    for y in range(fill.h):
+        for x in range(fill.w):
+            if fill.px[y][x] is None and outlined.px[y][x] is not None:
+                edge.px[y][x] = outlined.px[y][x]
+    return fill, edge
+
+
+def compose(body: Canvas, edge: Canvas, fill: Canvas) -> Canvas:
+    """Same rule as PlayerLookComposer.Compose in the game."""
+    out = body.copy()
+    for y in range(out.h):
+        for x in range(out.w):
+            if fill.px[y][x] is not None:
+                out.px[y][x] = fill.px[y][x]
+            elif edge.px[y][x] is not None and body.px[y][x] is None:
+                out.px[y][x] = edge.px[y][x]
+    return out
+
+
+def derive(base: Canvas, real: Canvas, into: dict[str, str], what: str) -> None:
+    for y in range(base.h):
+        for x in range(base.w):
+            b, r = base.px[y][x], real.px[y][x]
+            if b == r:
+                continue
+            assert b is not None and r is not None, f"{what}: shape changed at ({x},{y})"
+            assert into.get(b, r) == r, f"{what}: '{b}' maps to both '{into[b]}' and '{r}'"
+            into[b] = r
+
+
+def remap(cv: Canvas, skin_map: dict[str, str], hair_map: dict[str, str]) -> Canvas:
+    out = cv.copy()
+    for row in out.px:
+        for i, c in enumerate(row):
+            if c is not None:
+                row[i] = skin_map.get(c, hair_map.get(c, c))
+    return out
+
+
+def generate() -> dict:
+    cache: dict = {}
+
+    def layers(h: str, hair: tuple, skin: tuple) -> tuple[Canvas, Canvas]:
+        key = ("h", h, hair, skin)
+        if key not in cache:
+            cache[key] = hair_layers(h, skin, hair)
+        return cache[key]
+
+    def body(o: str, kw: dict, skin: tuple) -> Canvas:
+        key = ("b", o, skin)
+        if key not in cache:
+            cache[key] = body_layer(kw, skin)
+        return cache[key]
+
+    def render(h: str, hair: tuple, o: str, kw: dict, skin: tuple) -> Canvas:
+        fill, edge = layers(h, hair, skin)
+        return compose(body(o, kw, skin), edge, fill)
+
+    hair_of = {c: ramp for c, _, ramp in HAIR_COLORS}
+    skin_of = {k: ramp for k, _, ramp in SKINS}
+    base = {(h, o): render(h, REF_HAIR, o, kw, REF_SKIN) for h, _ in HAIRCUTS for o, _, kw in OUTFITS}
+
+    def real(h: str, c: str, o: str, s: str) -> Canvas:
+        kw = next(k for oid, _, k in OUTFITS if oid == o)
+        return render(h, hair_of[c], o, kw, skin_of[s])
+
+    skin_maps: dict[str, dict[str, str]] = {}
+    for s, _, ramp in SKINS:
+        m: dict[str, str] = {}
+        for h, _ in HAIRCUTS:
+            for o, _, kw in OUTFITS:
+                derive(base[(h, o)], render(h, REF_HAIR, o, kw, ramp), m, f"skin {s}")
+        skin_maps[s] = m
+    hair_maps: dict[str, dict[str, str]] = {}
+    for c, _, ramp in HAIR_COLORS:
+        m = {}
+        for h, _ in HAIRCUTS:
+            for o, _, kw in OUTFITS:
+                derive(base[(h, o)], render(h, ramp, o, kw, REF_SKIN), m, f"hair {c}")
+        hair_maps[c] = m
+
+    # every combination must come out exactly as a real render
+    bad = []
+    for (h, _), (c, _, _), (o, _, _), (s, _, _) in product(HAIRCUTS, HAIR_COLORS, OUTFITS, SKINS):
+        got = remap(base[(h, o)], skin_maps[s], hair_maps[c])
+        if got.px != real(h, c, o, s).px:
+            bad.append((h, c, o, s))
+    assert not bad, f"{len(bad)} combinations do not match a real render, e.g. {bad[:4]}"
+    for s, m in skin_maps.items():
+        for c, n in hair_maps.items():
+            clash = set(m) & set(n)
+            assert not clash, f"skin {s} and hair {c} both remap {sorted(clash)}"
+
+    for o, _, kw in OUTFITS:
+        write_character(body(o, kw, REF_SKIN), f"player_body_{o}", FW, FH, 4)
+    for h, _ in HAIRCUTS:
+        fill, edge = layers(h, REF_HAIR, REF_SKIN)
+        write_character(fill, f"player_hair_{h}", FW, FH, 4)
+        write_character(edge, f"player_hair_{h}_edge", FW, FH, 4)
+
+    doc = {
+        "default": DEFAULT,
+        "haircuts": [{"id": h, "name": {"en": n}, "sprite": f"player_hair_{h}", "edge": f"player_hair_{h}_edge"}
+                     for h, n in HAIRCUTS],
+        "hairColors": [{"id": c, "name": {"en": n}, "swatch": ramp[1], "remap": hair_maps[c]}
+                       for c, n, ramp in HAIR_COLORS],
+        "outfits": [{"id": o, "name": {"en": n}, "sprite": f"player_body_{o}"} for o, n, _ in OUTFITS],
+        "skins": [{"id": s, "name": {"en": n}, "swatch": ramp[1], "remap": skin_maps[s]} for s, n, ramp in SKINS],
+    }
+    path = CONTENT / "data" / "player_looks.json"
+    path.write_text(json.dumps(doc, indent=2, sort_keys=False) + "\n")
+    return {"base": base, "real": real}
+
+
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+    from pix import sheet as contact
+    out = generate()
+    items = []
+    for (h, c, o, s) in [("short", "brown", "jacket", "light"), ("long", "blonde", "dress", "pale"),
+                         ("perm", "black", "tracksuit", "brown"), ("bun", "ginger", "sweater", "olive"),
+                         ("wild", "grey", "suit", "tan"), ("bald", "black", "overalls", "deep")]:
+        items.append((f"{h}/{c}/{o}/{s}", out["real"](h, c, o, s)))
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/tmp/player_looks.png")
+    contact(items, path, scale=4, cols=2)
+    total = len(HAIRCUTS) * len(HAIR_COLORS) * len(OUTFITS) * len(SKINS)
+    print(f"verified {total} combinations; wrote {len(OUTFITS)} bodies, {len(HAIRCUTS)} haircuts -> {path}")

@@ -1,5 +1,6 @@
 using FreeTown.Core;
 using FreeTown.Economy;
+using FreeTown.Looks;
 using FreeTown.Rendering;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
@@ -29,9 +30,11 @@ public sealed class GameHud
     private readonly DecorTray _tray;
     private readonly ReadPanel _read;
     private readonly SlotsPanel _slots;
+    private readonly WardrobeScreen _wardrobe;
     private HudMode _lastMode = HudMode.None;
 
-    public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations, PropAtlas props)
+    public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations, PropAtlas props,
+        LookCatalog looks)
     {
         _paint = paint;
         _inv = inv;
@@ -47,6 +50,7 @@ public sealed class GameHud
         _tray = new DecorTray(paint, items, _measure);
         _read = new ReadPanel(paint, _measure);
         _slots = new SlotsPanel(paint, _measure);
+        _wardrobe = new WardrobeScreen(paint, looks);
 
         inv.ItemAdded += (id, amount) =>
         {
@@ -64,6 +68,21 @@ public sealed class GameHud
 
     public ItemStack? UpdateBag(in PlayerIntent intent) => _bag.Update(intent);
 
+    /// <summary>Offer the bag's "Change look" button (off while a menu owns the screen).</summary>
+    public bool BagLookEnabled { set => _bag.LookEnabled = value; }
+
+    public bool TakeBagLookRequest() => _bag.TakeLookRequest();
+
+    public bool IsWardrobeOpen => _wardrobe.IsOpen;
+
+    public PlayerAppearance WardrobeLook => _wardrobe.Look;
+
+    public void OpenWardrobe(PlayerAppearance look, string spriteId) => _wardrobe.Open(look, spriteId);
+
+    public void CloseWardrobe() => _wardrobe.Close();
+
+    public WardrobeEvent UpdateWardrobe(in PlayerIntent intent) => _wardrobe.Update(UiInput.From(intent));
+
     public void Toast(HudToast toast) => _toasts.Push(toast.TextEn, toast.IconId);
 
     public void Update(float dt)
@@ -72,6 +91,8 @@ public sealed class GameHud
         _toasts.Update(dt);
         _list.Tick(dt);
         _shop.Tick(dt);
+        if (_wardrobe.IsOpen)
+            _wardrobe.Tick(dt);
     }
 
     private static bool Hidden(HudState s) =>
@@ -82,7 +103,11 @@ public sealed class GameHud
 
     private List<KeyHint> LeftHints()
     {
-        var list = new List<KeyHint> { new(_measure, "I", "Bag") { Action = MenuVerb.OpenBag } };
+        var list = new List<KeyHint>
+        {
+            new(_measure, "I", "Bag") { Action = MenuVerb.OpenBag },
+            new(_measure, "C", "Look") { Action = MenuVerb.OpenWardrobe }
+        };
         if (_inv.SelectedStack is not null)
             list.Add(new KeyHint(_measure, "Q", "Drop"));
         return list;
@@ -111,7 +136,7 @@ public sealed class GameHud
             _lastMode = s.Mode;
         }
 
-        if (Hidden(s) || _bag.IsOpen)
+        if (Hidden(s) || _bag.IsOpen || _wardrobe.IsOpen)
             return MenuResult.None;
 
         return s.Mode switch
@@ -133,7 +158,7 @@ public sealed class GameHud
 
         var left = LeftHints();
         for (var i = 0; i < left.Count; i++)
-            if (left[i].Action is { } verb && ui.Over(HotbarView.LeftHintRect(i, left[i])))
+            if (left[i].Action is { } verb && ui.Over(HotbarView.LeftHintRect(i, left)))
                 return ui.Click ? MenuResult.Do(new MenuAction(verb)) : MenuResult.Eat;
 
         var right = RightHints(s);
@@ -169,6 +194,13 @@ public sealed class GameHud
     {
         if (Hidden(s))
             return;
+
+        if (_wardrobe.IsOpen)
+        {
+            _wardrobe.DrawPixels(sb);
+            _toasts.DrawPixels(sb);
+            return;
+        }
 
         if (_bag.IsOpen)
         {
@@ -224,6 +256,13 @@ public sealed class GameHud
     {
         if (Hidden(s))
             return;
+
+        if (_wardrobe.IsOpen)
+        {
+            _wardrobe.DrawText(t);
+            _toasts.DrawText(t);
+            return;
+        }
 
         if (_bag.IsOpen)
         {

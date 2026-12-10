@@ -110,7 +110,7 @@ public sealed class HarnessArgs
                 {
                     if (i + 1 >= args.Length)
                     {
-                        error = "--ui requires hud|bag|shop|ticket|read|slots|decorate|dialogue[:npc].";
+                        error = "--ui requires hud|bag|wardrobe|shop|ticket|read|slots|decorate|dialogue[:npc].";
                         return false;
                     }
 

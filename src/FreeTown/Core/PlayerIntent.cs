@@ -48,6 +48,8 @@ public readonly struct PlayerIntent
     public bool Reload { get; }
     /// <summary>Space, Enter or left mouse held: fishing rod (cast, reel).</summary>
     public bool Hold { get; }
+    /// <summary>C pressed: open or close the wardrobe (player look).</summary>
+    public bool WardrobeToggle { get; }
 
     public PlayerIntent(
         int playerId,
@@ -79,7 +81,8 @@ public readonly struct PlayerIntent
         bool quickMove = false,
         bool drop = false,
         bool reload = false,
-        bool hold = false)
+        bool hold = false,
+        bool wardrobeToggle = false)
     {
         PlayerId = playerId;
         MoveX = moveX;
@@ -111,6 +114,7 @@ public readonly struct PlayerIntent
         Drop = drop;
         Reload = reload;
         Hold = hold;
+        WardrobeToggle = wardrobeToggle;
     }
 
     public static PlayerIntent None(int playerId) => new(playerId, 0, 0, false);
@@ -119,5 +123,5 @@ public readonly struct PlayerIntent
     public PlayerIntent WithoutClicks() => new(
         PlayerId, MoveX, MoveY, false, AimX, AimY, false, WeaponSlot, DecorToggle, DecorRotate, DecorRemove,
         Hit, InventoryToggle, InventoryScroll, RouletteToggle, SlotsToggle, NavX, NavY, PointerX, PointerY,
-        PointerActive, false, false, Double, Cancel, HotbarScroll, QuickMove, Drop, Reload, Hold);
+        PointerActive, false, false, Double, Cancel, HotbarScroll, QuickMove, Drop, Reload, Hold, WardrobeToggle);
 }

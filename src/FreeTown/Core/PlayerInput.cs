@@ -113,6 +113,7 @@ public static class PlayerInput
             quickMove: input.ShiftDown,
             drop: input.WasPressed(Keys.Q),
             reload: input.WasPressed(Keys.R),
-            hold: input.IsDown(Keys.Space) || input.IsDown(Keys.Enter) || input.IsMouseDown(MouseButton.Left));
+            hold: input.IsDown(Keys.Space) || input.IsDown(Keys.Enter) || input.IsMouseDown(MouseButton.Left),
+            wardrobeToggle: input.WasPressed(Keys.C));
     }
 }
