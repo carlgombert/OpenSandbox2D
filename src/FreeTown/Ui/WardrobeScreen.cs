@@ -10,14 +10,30 @@ public enum WardrobeEvent
     None,
     /// <summary><see cref="WardrobeScreen.Look"/> changed; recompose the player sprite.</summary>
     Changed,
-    /// <summary>Done: save the look and close.</summary>
-    Close
+    /// <summary>Confirmed: keep the look (and pay <see cref="WardrobeScreen.Total"/> in a shop).</summary>
+    Confirm,
+    /// <summary>Walked away: put the look back the way it was when the screen opened.</summary>
+    Cancel
 }
 
 /// <summary>
-/// Change the player's haircut, hair colour, outfit and skin tone. A turning, walking preview
-/// on the left; one row per slot on the right (arrows, or colour chips for hair and skin).
-/// Mouse first; arrows/WASD pick a row and step it, Enter or Esc finishes.
+/// What the wardrobe screen is for: building a character at the start of a game (every slot, free,
+/// cannot be backed out of), or a visit to the barber / clothes shop (only its slots, priced).
+/// </summary>
+public sealed record WardrobeSession(string Title, IReadOnlyList<LookSlot> Slots, bool Priced)
+{
+    public static readonly LookSlot[] AllSlots = { LookSlot.Haircut, LookSlot.HairColor, LookSlot.Outfit, LookSlot.Skin };
+
+    public static WardrobeSession Creator { get; } = new("Who are you?", AllSlots, Priced: false);
+
+    public static WardrobeSession Shop(LookShopDef shop) => new(shop.NameEn, shop.Slots, Priced: true);
+}
+
+/// <summary>
+/// Pick a haircut, hair colour, outfit and skin tone. A turning, walking preview on the left;
+/// one row per slot on the right (arrows, or colour chips for hair and skin). In a shop each row
+/// shows its price and the confirm button charges the total. Mouse first; arrows/WASD pick a row
+/// and step it, Enter confirms, Esc leaves a shop.
 /// </summary>
 public sealed class WardrobeScreen
 {
@@ -25,8 +41,8 @@ public sealed class WardrobeScreen
     private static readonly Rectangle Stage = new(68, 50, 112, 150);
     private static readonly Rectangle TurnLeft = new(94, 207, 16, 14);
     private static readonly Rectangle TurnRight = new(138, 207, 16, 14);
-    private static readonly Rectangle RandomButton = new(196, 212, 72, 16);
-    private static readonly Rectangle DoneButton = new(340, 212, 72, 16);
+    private static readonly Rectangle SecondButton = new(196, 212, 72, 16);
+    private static readonly Rectangle ConfirmButton = new(330, 212, 82, 16);
     private const int RowX = 196;
     private const int RowY = 52;
     private const int RowPitch = 37;
@@ -34,12 +50,13 @@ public sealed class WardrobeScreen
     private const float TurnEvery = 1.6f;
     private const float FrameTime = 0.15f;
 
-    private static readonly LookSlot[] Rows = { LookSlot.Haircut, LookSlot.HairColor, LookSlot.Outfit, LookSlot.Skin };
     private static readonly Facing[] TurnOrder = { Facing.South, Facing.East, Facing.North, Facing.West };
 
     private readonly UiPainter _paint;
     private readonly LookCatalog _catalog;
     private readonly Random _rng = new();
+    private WardrobeSession _session = WardrobeSession.Creator;
+    private PlayerAppearance _original;
     private string _spriteId = "player";
     private int _focus;
     private bool _keyboard;
@@ -47,21 +64,38 @@ public sealed class WardrobeScreen
     private float _time;
     private int _turn;
     private bool _manualTurn;
+    private float _brokeFlash;
 
     public WardrobeScreen(UiPainter paint, LookCatalog catalog)
     {
         _paint = paint;
         _catalog = catalog;
         Look = catalog.Default;
+        _original = Look;
     }
 
     public bool IsOpen { get; private set; }
 
     public PlayerAppearance Look { get; private set; }
 
-    public void Open(PlayerAppearance look, string spriteId)
+    /// <summary>The look the screen opened with (what Cancel restores).</summary>
+    public PlayerAppearance Original => _original;
+
+    /// <summary>Cash on hand, shown in a shop and checked before paying.</summary>
+    public int Balance { get; set; }
+
+    /// <summary>What the current choices cost (0 outside a shop, or when nothing changed).</summary>
+    public int Total => _session.Priced ? LookBill.Total(_catalog, _original, Look, _session.Slots) : 0;
+
+    private IReadOnlyList<LookSlot> Rows => _session.Slots;
+
+    private bool CanConfirm => !_session.Priced || Total <= Balance;
+
+    public void Open(PlayerAppearance look, string spriteId, WardrobeSession session)
     {
+        _session = session;
         Look = _catalog.Normalize(look);
+        _original = Look;
         _spriteId = spriteId;
         IsOpen = true;
         _focus = 0;
@@ -69,6 +103,7 @@ public sealed class WardrobeScreen
         _time = 0f;
         _turn = 0;
         _manualTurn = false;
+        _brokeFlash = 0f;
     }
 
     public void Close() => IsOpen = false;
@@ -76,6 +111,7 @@ public sealed class WardrobeScreen
     public void Tick(float dt)
     {
         _time += dt;
+        _brokeFlash = Math.Max(0f, _brokeFlash - dt);
         if (!_manualTurn)
             _turn = (int)(_time / TurnEvery) % TurnOrder.Length;
     }
@@ -91,6 +127,9 @@ public sealed class WardrobeScreen
     private static Rectangle Next(int row) => new(RowX + 200, RowTop(row) + 10, 16, 16);
 
     private static Rectangle Field(int row) => new(RowX + 20, RowTop(row) + 10, 176, 16);
+
+    /// <summary>The receipt under the rows in a shop (barber: two rows, clothes: one).</summary>
+    private Rectangle Receipt => new(RowX, RowTop(Rows.Count) + 4, 216, 200 - RowTop(Rows.Count));
 
     private Rectangle Chip(int row, int i)
     {
@@ -112,11 +151,13 @@ public sealed class WardrobeScreen
         else if (ui.Click)
             _keyboard = false;
 
-        if (ui.Cancel || (ui.Confirm && !ui.Click))
-            return WardrobeEvent.Close;
+        if (ui.Cancel)
+            return _session.Priced ? WardrobeEvent.Cancel : WardrobeEvent.None;
+        if (ui.Confirm && !ui.Click)
+            return TryConfirm();
 
         if (ui.NavY != 0)
-            _focus = (_focus + ui.NavY + Rows.Length) % Rows.Length;
+            _focus = (_focus + ui.NavY + Rows.Count) % Rows.Count;
         if (ui.NavX != 0)
             return Set(_catalog.Cycle(Look, Rows[_focus], ui.NavX));
 
@@ -126,10 +167,10 @@ public sealed class WardrobeScreen
 
         switch (_hover)
         {
-            case "done":
-                return WardrobeEvent.Close;
-            case "random":
-                return Set(_catalog.Random(_rng.Next));
+            case "confirm":
+                return TryConfirm();
+            case "second":
+                return _session.Priced ? WardrobeEvent.Cancel : Set(RandomLook());
             case "turn-":
             case "turn+":
                 _manualTurn = true;
@@ -150,6 +191,16 @@ public sealed class WardrobeScreen
         };
     }
 
+    private WardrobeEvent TryConfirm()
+    {
+        if (CanConfirm)
+            return WardrobeEvent.Confirm;
+        _brokeFlash = 1.2f;
+        return WardrobeEvent.None;
+    }
+
+    private PlayerAppearance RandomLook() => LookBill.Restrict(Look, _catalog.Random(_rng.Next), Rows.ToArray());
+
     private WardrobeEvent Set(PlayerAppearance look)
     {
         if (look == Look)
@@ -162,15 +213,15 @@ public sealed class WardrobeScreen
     {
         if (!ui.Active)
             return null;
-        if (ui.Over(DoneButton))
-            return "done";
-        if (ui.Over(RandomButton))
-            return "random";
+        if (ui.Over(ConfirmButton))
+            return "confirm";
+        if (ui.Over(SecondButton))
+            return "second";
         if (ui.Over(TurnLeft))
             return "turn-";
         if (ui.Over(TurnRight))
             return "turn+";
-        for (var row = 0; row < Rows.Length; row++)
+        for (var row = 0; row < Rows.Count; row++)
         {
             if (ui.Over(Prev(row)))
                 return $"prev:{row}";
@@ -202,7 +253,7 @@ public sealed class WardrobeScreen
         _paint.Header(sb, Window);
         DrawStage(sb);
 
-        for (var row = 0; row < Rows.Length; row++)
+        for (var row = 0; row < Rows.Count; row++)
         {
             var slot = Rows[row];
             if (_keyboard && row == _focus)
@@ -231,8 +282,10 @@ public sealed class WardrobeScreen
             }
         }
 
-        _paint.Button(sb, RandomButton, true, _hover == "random");
-        _paint.Button(sb, DoneButton, true, _hover == "done");
+        if (_session.Priced)
+            _paint.SlotBox(sb, Receipt, SlotLook.Normal);
+        _paint.Button(sb, SecondButton, true, _hover == "second");
+        _paint.Button(sb, ConfirmButton, CanConfirm, _hover == "confirm");
     }
 
     private void DrawStage(SpriteBatch sb)
@@ -262,35 +315,110 @@ public sealed class WardrobeScreen
 
     // ------------------------------------------------------------------ text pass
 
+    private static string Label(LookSlot slot) => slot switch
+    {
+        LookSlot.Haircut => "HAIRCUT",
+        LookSlot.HairColor => "HAIR COLOUR",
+        LookSlot.Outfit => "OUTFIT",
+        _ => "SKIN"
+    };
+
+    private static string ReceiptLabel(LookSlot slot) => slot switch
+    {
+        LookSlot.Haircut => "Cut",
+        LookSlot.HairColor => "Colour",
+        LookSlot.Outfit => "Outfit",
+        _ => "Skin"
+    };
+
+    /// <summary>Screenshot harness: show <paramref name="look"/> as if the player had picked it.</summary>
+    public void DebugPreview(PlayerAppearance look) => Look = _catalog.Normalize(LookBill.Restrict(Look, look, Rows.ToArray()));
+
+    private void DrawReceipt(in UiText t, Color tan)
+    {
+        var r = Receipt;
+        var x0 = r.X + 8;
+        var x1 = r.Right - 8;
+        var y = r.Y + 6f;
+        t.Draw("RECEIPT", x0, y, HudLayout.Tiny, tan);
+        y += 12f;
+        var any = false;
+        foreach (var slot in Rows)
+        {
+            var option = _catalog.Selected(Look, slot);
+            if (string.Equals(option.Id, _catalog.Selected(_original, slot).Id, StringComparison.OrdinalIgnoreCase))
+                continue;
+            any = true;
+            t.Draw($"{ReceiptLabel(slot)}: {option.NameEn}", x0, y, HudLayout.Small, Palette.Paper);
+            t.Draw($"${option.Price}", x1, y, HudLayout.Small, Palette.Paper, TextAlign.Right);
+            y += 11f;
+        }
+
+        if (!any)
+        {
+            t.Draw("Nothing changed yet.", x0, y, HudLayout.Small, Palette.Named("fog") * 0.8f);
+            return;
+        }
+
+        y += 3f;
+        t.Draw("Total", x0, y, HudLayout.Body, Palette.Gold);
+        t.Draw($"${Total}", x1, y, HudLayout.Body, CanConfirm ? Palette.Gold : Palette.Named("coral"), TextAlign.Right);
+    }
+
     public void DrawText(in UiText t)
     {
         var header = new Rectangle(Window.X + 3, Window.Y + 3, Window.Width - 6, 13);
-        t.Draw("Wardrobe", header.X + 14, header.Y + 2.5f, 8f, Palette.Gold);
+        t.Draw(_session.Title, header.X + 14, header.Y + 2.5f, 8f, Palette.Gold);
 
         var tan = Palette.Named("tan");
-        var labels = new[] { "HAIRCUT", "HAIR COLOUR", "OUTFIT", "SKIN" };
-        for (var row = 0; row < Rows.Length; row++)
+        for (var row = 0; row < Rows.Count; row++)
         {
             var slot = Rows[row];
             var y = RowTop(row);
-            var name = _catalog.Selected(Look, slot).NameEn;
-            t.Draw(labels[row], RowX, y, HudLayout.Tiny, tan);
+            var option = _catalog.Selected(Look, slot);
+            t.Draw(Label(slot), RowX, y, HudLayout.Tiny, tan);
+            var kept = string.Equals(option.Id, _catalog.Selected(_original, slot).Id, StringComparison.OrdinalIgnoreCase);
+            var price = !_session.Priced ? null : kept ? "yours" : $"${option.Price}";
             if (IsChips(slot))
             {
-                t.Draw(name, RowX + 216, y - 0.5f, HudLayout.Small, Palette.Paper, TextAlign.Right);
+                var right = price is null ? option.NameEn : $"{option.NameEn}  {price}";
+                t.Draw(right, RowX + 216, y - 0.5f, HudLayout.Small, Palette.Paper, TextAlign.Right);
                 continue;
             }
 
             var f = Field(row);
+            t.Draw(option.NameEn, f.Center.X, f.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
+            if (price is not null)
+            {
+                t.Draw(price, RowX + 216, y - 0.5f, HudLayout.Small, kept ? tan * 0.8f : Palette.Gold, TextAlign.Right);
+                continue;
+            }
+
             var i = _catalog.IndexOf(slot, Look.Get(slot)) + 1;
-            t.Draw(name, f.Center.X, f.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
             t.Draw($"{i}/{_catalog.Options(slot).Count}", RowX + 216, y - 0.5f, HudLayout.Tiny, tan * 0.8f, TextAlign.Right);
         }
 
         t.Draw("Turn", Stage.Center.X, TurnLeft.Y + 4f, HudLayout.Small, Palette.Named("fog"), TextAlign.Center);
-        t.Draw("Random", RandomButton.Center.X, RandomButton.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
-        t.Draw("Done", DoneButton.Center.X, DoneButton.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
-        t.Draw("Arrows: change  ·  Enter: done", Window.Center.X + 50, Window.Bottom - 12, HudLayout.Tiny,
-            Palette.Named("fog") * 0.8f, TextAlign.Center);
+        var fog = Palette.Named("fog") * 0.8f;
+        if (_session.Priced)
+            DrawReceipt(t, tan);
+
+        if (_session.Priced)
+        {
+            t.Draw("Leave", SecondButton.Center.X, SecondButton.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
+            var total = Total;
+            t.Draw(total > 0 ? $"Pay ${total}" : "Done", ConfirmButton.Center.X, ConfirmButton.Y + 4.5f, HudLayout.Body,
+                CanConfirm ? Palette.Paper : Palette.Named("ash"), TextAlign.Center);
+            var broke = _brokeFlash > 0f;
+            t.Draw(broke ? $"Not enough money. You have ${Balance}" : $"You have ${Balance}",
+                Window.Center.X + 50, Window.Bottom - 12, HudLayout.Tiny, broke ? Palette.Named("coral") : fog, TextAlign.Center);
+        }
+        else
+        {
+            t.Draw("Random", SecondButton.Center.X, SecondButton.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
+            t.Draw("Start", ConfirmButton.Center.X, ConfirmButton.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
+            t.Draw("Change it later at the barber or the clothes shop", Window.Center.X + 50, Window.Bottom - 12,
+                HudLayout.Tiny, fog, TextAlign.Center);
+        }
     }
 }

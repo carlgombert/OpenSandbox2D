@@ -103,10 +103,12 @@ def cloth_v(x: int, y: int) -> float:
 def draw_body(cv: Canvas, b: Bust) -> None:
     lk = b.look
     top = r4(lk.top)
+    stripe = r4((darker(lk.stripes), lk.stripes, lighter(lk.stripes))) if lk.stripes else None
     for y in range(45, S):
         for x in range(S):
             if torso_mask(x, y):
-                cv.set(x, y, q(top, cloth_v(x, y), x, y, 0.12))
+                ramp = stripe if stripe and (y // 2) % 2 == 0 else top
+                cv.set(x, y, q(ramp, cloth_v(x, y), x, y, 0.12))
     style = lk.top_style
     under = lk.under or "bone"
     ur = [darker(under, 2), darker(under), under, lighter(under)]
@@ -355,6 +357,26 @@ def hair_back(cv: Canvas, b: Bust) -> None:
                 if cranium(f, x, y, 3.0) or (y >= f.brow and abs(d) <= w and y < 55 - (abs(d) > w - 2) * 2):
                     v = hair_v(f, x, y, 26) - 0.25
                     cv.set(x, y, q(hr, v, x, y, 0.4))
+    elif st == "shag":
+        # chin-to-shoulder layers: ends flick out and stop at uneven lengths
+        bottom = int(f.chin) + 6
+        for y in range(10, bottom + 4):
+            for x in range(8, 56):
+                d = x + 0.5 - hx(f)
+                flare = max(0, y - f.mouth) * 0.35
+                w = f.skull + 3.5 + flare
+                end = bottom + int(hash2(x // 2, 0, 31) * 4) - (2 if abs(d) < f.skull - 1 else 0)
+                if cranium(f, x, y, 3.0) or (y >= f.brow and abs(d) <= w and y < end):
+                    v = hair_v(f, x, y, 24) - 0.25 - (0.35 if y > end - 2 else 0)
+                    cv.set(x, y, q(hr, v, x, y, 0.45))
+        for k in range(7):                                         # choppy strand partings
+            x0 = int(hx(f) - f.skull) - 2 + k * 5
+            if k not in (2, 3, 4):
+                y0, y1 = int(f.mouth) - 2, int(bottom) + 1
+                for y in range(y0, y1 + 1):
+                    x = x0 + round((1 if k < 3 else -1) * (y - y0) / max(1, y1 - y0))
+                    if cv.get(x, y) in hr:
+                        cv.set(x, y, hr[0])
     elif st == "bun":
         bx, by = hx(f) - 1.5, f.crown - 0.5
         for y in range(0, int(f.crown) + 7):
@@ -557,6 +579,15 @@ def _earring(cv: Canvas, b: Bust) -> None:
         cv.set(x + dx, f.nose + dy, c)
 
 
+def _nose_ring(cv: Canvas, b: Bust) -> None:
+    """A small hoop through the near nostril."""
+    f = b.face
+    m = pf.mid(f, f.nose)
+    c = b.look.nose_ring
+    for dx, dy, col in ((-2, 0, lighter(c)), (-2, 1, c), (-1, 1, darker(c))):
+        cv.set(m + dx, f.nose + dy, col)
+
+
 def hair_front(cv: Canvas, b: Bust) -> None:
     f = b.face
     st = b.look.hair_style
@@ -734,7 +765,7 @@ def hair_front(cv: Canvas, b: Bust) -> None:
         _curls(cv, hr, 0, f.eye + 2)
         return
     # cap of hair over the cranium (short / long / bun)
-    base = {"short": f.brow - 6.5, "long": f.brow - 5.5, "bun": f.brow - 5.5}.get(st, f.brow - 6)
+    base = {"short": f.brow - 6.5, "long": f.brow - 5.5, "bun": f.brow - 5.5, "shag": f.brow - 1.0}.get(st, f.brow - 6)
     for y in range(2, f.chin + 1):
         for x in range(6, 58):
             d = x + 0.5 - m
@@ -748,6 +779,13 @@ def hair_front(cv: Canvas, b: Bust) -> None:
                 xn, xf = edges(f, y)
                 if f.brow - 2 <= y <= f.chin - 1 and xn - 3 <= x <= xf + 2:
                     on = on or x - xn < (2 if y < f.mouth else 1) or xf - x < 1
+            elif st == "shag":
+                # heavy blunt-ish fringe to the brows, cut choppy; curtains down both cheeks
+                jag = int(hash2(x // 2, 1, 17) * 2.6)
+                on = cranium(f, x, y, 2.8) and y < base + jag
+                xn, xf = edges(f, y)
+                if f.brow - 2 <= y <= f.chin + 1 and xn - 3 <= x <= xf + 2:
+                    on = on or x - xn < (3 if y < f.nose else 2) or xf - x < 1
             else:  # bun: pulled back tight, covers the tops of the ears
                 on = cranium(f, x, y, 1.0) and y < hairline(f, x, base)
             if on:
@@ -760,6 +798,11 @@ def hair_front(cv: Canvas, b: Bust) -> None:
         for k in range(3):
             x0 = int(m) - 6 + k * 4
             cv.line(x0, int(base) - 1, x0 - 2, int(f.crown) + 2, hr[0 if k else 1])
+    if st == "shag":
+        for k in range(-3, 4):                                     # separated fringe pieces
+            x0 = int(m) + k * 3
+            cv.line(x0, int(base) - 5, x0 + (1 if k < 0 else 0), int(base) + 1, hr[0])
+        cv.line(int(m) - 6, int(f.crown) + 4, int(m) - 2, int(base) - 6, hr[3])
     if st == "long":
         cv.line(int(m) - 4, int(f.crown) + 3, int(m) - 3, int(base), hr[0])
         cv.line(int(m) - 1, int(base) + 1, int(m) + 7, int(base) + 4, hr[3])
@@ -1167,6 +1210,15 @@ BUSTS: dict[str, Bust] = {
                                            mouth_w=3.7, eye_gap=5.1),
                   eye="periwinkle", age=0, tache="thin", holds="tea", backdrop="clinic",
                   bg=("oxidized", "sage", "mint")),
+    # ---- Block 4 shops
+    # barber: long face, thin moustache, raised brow of a man judging your fringe
+    "arkady": Bust(LOOKS["npc_arkady"], Face(skull=10.6, cheek=10.0, jaw=9.0, jaw_y=39, chin_w=3.0, chin=44,
+                                             brow_up=1, nose_kind="hook", mouth_w=3.0, teeth=False),
+                   eye="slate", age=2, tache="thin", backdrop="tiles", bg=("wine", "rosy", "pinklight")),
+    # clothes clerk, 21: narrow face, big pale eyes under heavy bangs, crooked half-smile, nose ring
+    "vika": Bust(LOOKS["npc_vika"], Face(skull=10.2, cheek=9.6, jaw=8.4, jaw_y=39, chin_w=2.6, chin=43,
+                                         eye_kind="lashes", lips="natural", mouth_w=2.8, teeth=False),
+                 eye="seagreen", age=0, backdrop="plain", bg=("pinedark", "slategreen", "sage")),
     # ---- Moscow
     # ticket cashier: sharp nose, pencilled brows, tight mouth
     "zhanna": Bust(LOOKS["npc_zhanna"], Face(cheek=10.4, jaw=8.8, chin_w=2.8, chin=43, eye_kind="lashes",
@@ -1232,10 +1284,12 @@ def portrait(b: Bust, expr: str) -> Canvas:
     if b.look.moustache or b.look.beard:
         pf.draw_moustache(fg, f, _facial_hair_ramp(b), b.tache)
     hair_front(fg, b)
-    if b.look.hair_style in ("short", "long", "bun", "perm", "wild", "fez"):
+    if b.look.hair_style in ("short", "long", "shag", "bun", "perm", "wild", "fez"):
         hair_shadow(fg, b)
     if b.look.earring:
         _earring(fg, b)
+    if b.look.nose_ring:
+        _nose_ring(fg, b)
     if b.look.glasses:
         pf.draw_glasses(fg, f)
     if b.holds == "tea":

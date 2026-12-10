@@ -72,6 +72,7 @@ public partial class Game1 : Game
     private DialogueUi _dialogueUi = null!;
     private GameHud _gameHud = null!;
     private WardrobeFlow _wardrobe = null!;
+    private LookShopCatalog _lookShops = null!;
     private UiPainter _uiPainter = null!;
     private HudState? _hudState;
     private Point _lastMouse;
@@ -270,9 +271,10 @@ public partial class Game1 : Game
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
         var looks = LookCatalog.LoadFromFile(Path.Combine(_dataDir, "player_looks.json"));
         _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations, _props, looks, _sfx);
-        _wardrobe = new WardrobeFlow(_gameHud, new PlayerLookComposer(_sprites, looks), looks, _savesDir, 0, _log.Error);
+        _wardrobe = new WardrobeFlow(_gameHud, new PlayerLookComposer(_sprites, looks), looks, _wallet, 0, _log.Error);
         _wardrobe.LookChanged += OnWardrobeLookChanged;
-        _gameHud.BagLookEnabled = true;
+        _wardrobe.Created += OnCharacterCreated;
+        _lookShops = LookShopCatalog.LoadFromFile(Path.Combine(_dataDir, "look_shops.json"));
         if (!_weapons.ContainsKey("pistol") || !_weapons.ContainsKey("shotgun") || !_weapons.ContainsKey("rifle"))
             throw new InvalidDataException("weapons.json must define pistol, shotgun, and rifle.");
 
@@ -299,6 +301,7 @@ public partial class Game1 : Game
         _events.Subscribe<StartRideRequest>(OnStartRide);
         _events.Subscribe<StartCutsceneRequest>(OnStartCutscene);
         _events.Subscribe<SleepRequest>(OnSleep);
+        _events.Subscribe<LookShopRequest>(OnLookShop);
         _events.Subscribe<HudToast>(_gameHud.Toast);
 
         InitFrontEnd();
@@ -402,7 +405,13 @@ public partial class Game1 : Game
         else if (ui == "wardrobe")
         {
             world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
-            _wardrobe.Open();
+            _wardrobe.OpenCreator();
+        }
+        else if (ui is "barber" or "clothes" && _lookShops.TryGet(ui, out var lookShop))
+        {
+            world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
+            _wardrobe.OpenShop(lookShop);
+            _wardrobe.DebugPreview(new PlayerAppearance("shag", "cherry", "leather", "light"));
         }
         else if (ui == "wanted")
         {
@@ -618,16 +627,7 @@ public partial class Game1 : Game
 
             if (_wardrobe.IsOpen)
             {
-                if (intent.WardrobeToggle)
-                    _wardrobe.Close();
-                else
-                    _wardrobe.Update(intent);
-                intent = PlayerIntent.None(intent.PlayerId);
-            }
-            else if (!_console.IsOpen && intent.WardrobeToggle && _scenes.Current is WorldScene { IsCasinoOpen: false, HasEscapeModal: false })
-            {
-                DropFromBag(_gameHud.CloseBag());
-                _wardrobe.Open();
+                _wardrobe.Update(intent);
                 intent = PlayerIntent.None(intent.PlayerId);
             }
             else if (!_console.IsOpen && _scenes.Current is WorldScene { IsCasinoOpen: false } && ToggleMenuFromKeys(intent))
@@ -640,11 +640,6 @@ public partial class Game1 : Game
                 DropFromBag(_gameHud.UpdateBag(intent, dt));
                 if (_gameHud.TakeTrackRequest() is { } track)
                     _story.Focus(track);
-                if (_gameHud.TakeBagLookRequest())
-                {
-                    DropFromBag(_gameHud.CloseBag());
-                    _wardrobe.Open();
-                }
 
                 intent = PlayerIntent.None(intent.PlayerId);
             }
@@ -659,8 +654,6 @@ public partial class Game1 : Game
                     OpenMenuTab(MenuTab.Journal);
                 else if (menu.Action is { Verb: MenuVerb.OpenMap })
                     OpenMenuTab(MenuTab.Map);
-                else if (menu.Action is { Verb: MenuVerb.OpenWardrobe })
-                    _wardrobe.Open();
                 else if (menu.Action is { } action)
                     menuWorld.ApplyMenu(action);
                 if (menu.Consumed)
@@ -1560,6 +1553,7 @@ public partial class Game1 : Game
             LineOpen = line => _mode == GameMode.FreePlay || _storyState is null || line.Requires.Evaluate(_storyState),
         };
         WireStoryWorld(world);
+        WireLookShops(world);
         world.BindPolice(_police, LookupMap);
         return world;
     }

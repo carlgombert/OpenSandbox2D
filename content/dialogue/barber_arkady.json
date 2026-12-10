@@ -1,0 +1,201 @@
+{
+  "id": "barber_arkady",
+  "character": "barber_arkady",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "Darling! Come in, come in, let me look at you. Turn. Other way. Oh, there is so much here to work with. The chair by the window is yours whenever you're ready.",
+      "choices": [
+        {
+          "en": "How much is a haircut?",
+          "next": "prices"
+        },
+        {
+          "en": "What would you do with my hair?",
+          "next": "verdict"
+        },
+        {
+          "en": "Who else comes in?",
+          "next": "regulars"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "Yes, my dear? Ask, ask. I have nobody until Pavel on Thursday.",
+      "choices": [
+        {
+          "en": "How much is a haircut?",
+          "next": "prices"
+        },
+        {
+          "en": "What would you do with my hair?",
+          "next": "verdict"
+        },
+        {
+          "en": "Who else comes in?",
+          "next": "regulars"
+        },
+        {
+          "en": "How long have you done this?",
+          "next": "career"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "prices": {
+      "portrait": "neutral",
+      "en": "Shaved, eight. Short, twelve. A pompadour like mine, twenty-five, and you will thank me every morning. Perm is thirty. Colour from twenty. It's all on the list by the bench.",
+      "choices": [
+        {
+          "en": "And a mohawk?",
+          "next": "mohawk"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "mohawk": {
+      "portrait": "worried",
+      "en": "Forty. The girl next door, Vika, came in wanting one. I talked her into a shag with a heavy fringe. She cried in my chair, then she hugged me, then she didn't speak to me for a week. It suits her.",
+      "choices": [
+        {
+          "en": "Tell me about Vika.",
+          "next": "vika"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "vika": {
+      "portrait": "neutral",
+      "en": "Raisa's niece. Raisa had that shop thirty years, very proper, all cardigans. The girl painted the counter black. Some mornings she brings me a coffee. Some mornings she bangs on the wall about my radio. I just turn it down.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "verdict": {
+      "portrait": "happy",
+      "en": "May I? Mm. Good thick hair at the back. The sides, somebody did these at home, yes? I'd take them shorter and give you some height on top. Or colour. Have you ever been blonde? You should be blonde once in your life.",
+      "choices": [
+        {
+          "en": "Maybe.",
+          "next": "maybe"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "maybe": {
+      "portrait": "happy",
+      "en": "Maybe is how it starts! Sit in the chair, we'll try it in the mirror. If you hate it you can walk out and I'll cry a little, that's all.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "regulars": {
+      "portrait": "neutral",
+      "en": "Pavel, every twenty-eight days, always the same cut. He brings a photograph of it from 2019. Boris, whenever he's nervous, so quite often. Gruzin comes for a shave and stays two hours.",
+      "choices": [
+        {
+          "en": "Does Sergei come here?",
+          "next": "sergei"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "sergei": {
+      "portrait": "worried",
+      "en": "The mechanic. He shows me a video of some American boy and asks for a low taper. I do him a normal short back and sides, he looks in the mirror and says perfect. He smells of diesel. I don't say anything.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "career": {
+      "portrait": "happy",
+      "en": "Since 1979! I did the wigs for the regional theatre in Tiraspol, eleven seasons. Swan Lake, Carmen, everything. Then the theatre closed and I came home and opened this. Forty minutes on my own hair every morning, still.",
+      "choices": [
+        {
+          "en": "Do you miss the theatre?",
+          "next": "theatre"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "theatre": {
+      "portrait": "worried",
+      "en": "Every day, darling. The lights, the hairspray, the screaming backstage. Here it's mostly old men and their ears. But I keep the mirrors very clean.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

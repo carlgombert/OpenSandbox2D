@@ -89,9 +89,9 @@ public partial class Game1 : IFrontEndHost
         _playSeconds = 0;
         if (story)
             _dialogueContext.SetFlag(StoryFlags.ProloguePending);   // only new story games get the prologue
-        SaveGame(slot);                     // so Continue works from the first minute
         _log.Info($"New {GameModes.ToId(mode)} game in slot {slot}");
-        RunStory(seamless: false);          // story: the prologue beat, the train breaks down
+        // Build the character first; OnCharacterCreated saves the slot and starts the story.
+        _wardrobe.OpenCreator();
     }
 
     public void LoadGame(int slot)
@@ -121,6 +121,7 @@ public partial class Game1 : IFrontEndHost
         }
 
         _npcWorld.SnapToSchedules(_clock.Hour);
+        _wardrobe.SetLook(data.Appearance is { } look ? FromSaved(look) : LegacyLook());
         _saveStore.LoadSessionFrom(slot);
         if (!EnterWorld(data.MapId, data.TileX, data.TileY))
             return;
@@ -235,9 +236,12 @@ public partial class Game1 : IFrontEndHost
             _cutscene.Skip();
         if (_gameHud.IsBagOpen)
             _gameHud.CloseBag();
+        if (_wardrobe.IsOpen)
+            _wardrobe.Close();
         _frontEnd.Close();
 
         _wallet.Set(StartingCash);
+        _wardrobe.ResetLook();
         for (var i = 0; i < Inventory.Size; i++)
             _inventory.Set(i, null);
         _inventory.SelectHotbar(0);
@@ -294,7 +298,8 @@ public partial class Game1 : IFrontEndHost
             SelectedHotbar = _inventory.SelectedHotbar,
             Flags = _dialogueContext.Flags.OrderBy(f => f, StringComparer.Ordinal).ToList(),
             Stats = new Dictionary<string, int>(_dialogueContext.Stats),
-            DeadNpcs = _npcs.Where(n => n.IsDead && !n.IsDynamic).Select(n => n.Id).ToList()
+            DeadNpcs = _npcs.Where(n => n.IsDead && !n.IsDynamic).Select(n => n.Id).ToList(),
+            Appearance = ToSaved(_wardrobe.Look)
         };
         for (var i = 0; i < Inventory.Size; i++)
         {
@@ -460,4 +465,8 @@ public partial class Game1 : IFrontEndHost
 
         SyncLightingFromClock();
     }
+
+    /// <summary>Saves from before looks were saved per game: the old shared saves/appearance.json, else the default.</summary>
+    private Looks.PlayerAppearance LegacyLook() =>
+        Looks.AppearanceStore.TryLoad(Looks.AppearanceStore.PathFor(_savesDir), 0, out var old) ? old : _wardrobe.DefaultLook;
 }

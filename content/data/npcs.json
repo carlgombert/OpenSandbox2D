@@ -985,6 +985,132 @@
   ]
  },
  {
+  "id": "barber_arkady",
+  "name": {
+   "en": "Arkady"
+  },
+  "map": "interior_barber",
+  "x": 8,
+  "y": 6,
+  "dialogue": "barber_arkady",
+  "color": "navy",
+  "sprite": "npc_arkady",
+  "portrait": "arkady",
+  "panic": "flee",
+  "tier": "key",
+  "places": {
+   "chair": {
+    "map": "interior_barber",
+    "x": 8,
+    "y": 6,
+    "facing": "west"
+   },
+   "backroom": {
+    "map": "interior_barber",
+    "x": 10,
+    "y": 7,
+    "facing": "west"
+   },
+   "square": {
+    "map": "town_center",
+    "x": 101,
+    "y": 14
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 7,
+    "place": "backroom",
+    "do": "sleep"
+   },
+   {
+    "from": 7,
+    "to": 8,
+    "place": "backroom",
+    "do": "idle"
+   },
+   {
+    "from": 8,
+    "to": 17,
+    "place": "chair",
+    "do": "work"
+   },
+   {
+    "from": 17,
+    "to": 20,
+    "place": "square",
+    "do": "wander"
+   },
+   {
+    "from": 20,
+    "to": 24,
+    "place": "backroom",
+    "do": "sleep"
+   }
+  ]
+ },
+ {
+  "id": "clerk_vika",
+  "name": {
+   "en": "Vika"
+  },
+  "map": "interior_clothes",
+  "x": 5,
+  "y": 8,
+  "dialogue": "clerk_vika",
+  "color": "aubergine",
+  "sprite": "npc_vika",
+  "portrait": "vika",
+  "panic": "flee",
+  "tier": "key",
+  "places": {
+   "counter": {
+    "map": "interior_clothes",
+    "x": 5,
+    "y": 8,
+    "facing": "south"
+   },
+   "booth": {
+    "map": "interior_clothes",
+    "x": 11,
+    "y": 7,
+    "facing": "north"
+   },
+   "square": {
+    "map": "town_center",
+    "x": 104,
+    "y": 17
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 3,
+    "place": "square",
+    "do": "wander"
+   },
+   {
+    "from": 3,
+    "to": 10,
+    "place": "booth",
+    "do": "sleep"
+   },
+   {
+    "from": 10,
+    "to": 19,
+    "place": "counter",
+    "do": "work"
+   },
+   {
+    "from": 19,
+    "to": 24,
+    "place": "square",
+    "do": "wander"
+   }
+  ]
+ },
+ {
   "id": "bg_casino_dealer",
   "name": {
    "en": "Dealer"

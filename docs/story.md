@@ -346,7 +346,7 @@ Rules:
 | --- | --- | --- |
 | **Administration Building** | Stern Soviet block with stamps, forms, and one very full coat rack. Notary Gruzin and Clerk Boris. | Reading of the Will; the stamp. |
 | **Barbu's office** (in the bar) | A panelled room behind the gaming floor: ebony desk, the ledger on a lectern, a safe dated 1997, a portrait of a horse. | The Ledger; debt; House Rules; the Stamped Timetable. |
-| **Block 4** | Five-storey panel block like Block 7, with a **clothes shop** and a **barber** on the ground floor. Both are "opening soon." | Future shops (clothing, haircuts). Doors are drawn, not yet linked. |
+| **Block 4** | Five-storey panel block like Block 7, with a **clothes shop** (Vika) and a **barber** (Arkady) on the ground floor. | The only places to change your look after the character creator: the barber's chair (haircut, colour) and the fitting booth (outfits). Prices in `player_looks.json`, shops in `look_shops.json`. |
 | **Planned Parenthood** | Two-storey mint-green clinic beside the Administration Building. Reception, waiting room, exam room behind a screen. Free and confidential. | Fills out the civic quarter; a quiet, ordinary place in an absurd town. |
 | **Lena's flat** | Apartment 15, Block 7, next door to yours. Tidy, a timetable on the wall, three alarm clocks. | Lena lives here (not in Apartment 14). |
 | **Bread Kiosk** | Courtyard stall run by Dusya. Sells bread, feeds Nina's errands. | Bread Run; a daily reason to cross the courtyard. |

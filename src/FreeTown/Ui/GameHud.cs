@@ -176,18 +176,24 @@ public sealed class GameHud
         return r;
     }
 
-    /// <summary>Offer the bag's "Change look" button (off while a menu owns the screen).</summary>
-    public bool BagLookEnabled { set => _bag.LookEnabled = value; }
-
-    public bool TakeBagLookRequest() => _bag.TakeLookRequest();
-
     public bool IsWardrobeOpen => _wardrobe.IsOpen;
 
     public PlayerAppearance WardrobeLook => _wardrobe.Look;
 
-    public void OpenWardrobe(PlayerAppearance look, string spriteId) => _wardrobe.Open(look, spriteId);
+    public PlayerAppearance WardrobeOriginal => _wardrobe.Original;
+
+    /// <summary>What the open barber / clothes shop visit costs so far.</summary>
+    public int WardrobeTotal => _wardrobe.Total;
+
+    public void OpenWardrobe(PlayerAppearance look, string spriteId, WardrobeSession session, int balance)
+    {
+        _wardrobe.Balance = balance;
+        _wardrobe.Open(look, spriteId, session);
+    }
 
     public void CloseWardrobe() => _wardrobe.Close();
+
+    public void DebugWardrobePreview(PlayerAppearance look) => _wardrobe.DebugPreview(look);
 
     public WardrobeEvent UpdateWardrobe(in PlayerIntent intent) => _wardrobe.Update(UiInput.From(intent));
 
@@ -217,8 +223,7 @@ public sealed class GameHud
         {
             new(_measure, "I", "Bag") { Action = MenuVerb.OpenBag },
             new(_measure, "J", "Journal") { Action = MenuVerb.OpenJournal },
-            new(_measure, "M", "Map") { Action = MenuVerb.OpenMap },
-            new(_measure, "C", "Look") { Action = MenuVerb.OpenWardrobe }
+            new(_measure, "M", "Map") { Action = MenuVerb.OpenMap }
         };
         if (_inv.SelectedStack is not null)
             list.Add(new KeyHint(_measure, "Q", "Drop"));

@@ -1,0 +1,49 @@
+{
+  "id": "barber_pole_wall",
+  "width": 8,
+  "height": 26,
+  "anchorX": 4,
+  "anchorY": 32,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "crimson",
+    "b": "denimmid",
+    "c": "signalred",
+    "d": "neonblue",
+    "e": "chrome",
+    "f": "bone",
+    "g": "frost",
+    "h": "ivory"
+  },
+  "pixels": [
+    "...ee...",
+    ".eeeeee.",
+    ".eeeeee.",
+    ".gdccff.",
+    ".gcchfb.",
+    ".gchhbb.",
+    ".ghhdba.",
+    ".ghddaa.",
+    ".gddcaf.",
+    ".gdccff.",
+    ".gcchfb.",
+    ".gchhbb.",
+    ".ghhdba.",
+    ".ghddaa.",
+    ".gddcaf.",
+    ".gdccff.",
+    ".gcchfb.",
+    ".gchhbb.",
+    ".ghhdba.",
+    ".ghddaa.",
+    ".gddcaf.",
+    ".gdccff.",
+    ".gcchfb.",
+    ".eeeeee.",
+    "...ee...",
+    "........"
+  ]
+}

@@ -490,6 +490,7 @@ public sealed partial class WorldScene : IScene
         _nearbyStation = _stations?.FindAdjacent(_map.Id, tile.X, tile.Y);
         _nearbyReadable = FindNearbyReadable();
         _nearbySpot = FindNearbySpot();
+        _nearbyLookShop = FindNearbyLookShop();
         _nearbyBed = _decor is not null && _furniture is not null
             ? FurnitureUseProbe.FindAdjacent(_decor, _furniture, tile.X, tile.Y, "sleep")
             : null;
@@ -534,6 +535,12 @@ public sealed partial class WorldScene : IScene
         if (_nearbySpot is not null)
         {
             _events.Publish(new StorySpotRequest(_nearbySpot.Id));
+            return;
+        }
+
+        if (_nearbyLookShop is not null)
+        {
+            _events.Publish(new LookShopRequest(_nearbyLookShop.Id, _player.PlayerId));
             return;
         }
 
@@ -626,6 +633,7 @@ public sealed partial class WorldScene : IScene
         _nearbyStation = null;
         _nearbyCasinoTable = null;
         _nearbyExhibit = null;
+        _nearbyLookShop = null;
         _queuedInteract = false;
     }
 
@@ -1370,6 +1378,8 @@ public sealed partial class WorldScene : IScene
             (prompt, target) = (HudPrompt.Enter, _doorTarget);
         else if (_nearbySpot is not null)
             (prompt, target) = (HudPrompt.Use, _nearbySpot.PromptEn);
+        else if (_nearbyLookShop is not null)
+            (prompt, target) = (HudPrompt.Use, _nearbyLookShop.PromptEn);
         else if (_nearbyExhibit is not null)
             (prompt, target) = (HudPrompt.Watch, _nearbyExhibit.NameEn);
         else if (_nearbyReadable is not null)

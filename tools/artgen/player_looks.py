@@ -39,21 +39,30 @@ BASE_HAIR = ("hairdark", "hair", "barkmid")
 REF_SKIN = ("skinmid", "skin", "moon")
 REF_HAIR = ("soil", "roofmid", "brick")
 
+# (id, name, barber price)
 HAIRCUTS = [
-    ("short", "Short"),
-    ("long", "Long"),
-    ("bun", "Bun"),
-    ("perm", "Curly"),
-    ("wild", "Wild"),
-    ("bald", "Bald"),
+    ("short", "Short", 12),
+    ("long", "Long", 15),
+    ("bun", "Bun", 15),
+    ("perm", "Curly perm", 30),
+    ("wild", "Wild", 10),
+    ("bald", "Shaved", 8),
+    ("bob", "Bob", 20),
+    ("shag", "Shag", 25),
+    ("pomp", "Pompadour", 25),
+    ("mohawk", "Mohawk", 40),
 ]
 
+# (id, name, ramp, barber price for the dye)
 HAIR_COLORS = [
-    ("brown", "Brown", BASE_HAIR),
-    ("black", "Black", ("coal", "raven", "charcoal")),
-    ("blonde", "Blonde", ("toast", "blonde", "cream")),
-    ("ginger", "Ginger", ("sienna", "auburn", "ginger")),
-    ("grey", "Grey", ("ash", "hairgrey", "fog")),
+    ("brown", "Brown", BASE_HAIR, 20),
+    ("black", "Black", ("coal", "raven", "charcoal"), 20),
+    ("blonde", "Blonde", ("toast", "blonde", "cream"), 30),
+    ("ginger", "Ginger", ("sienna", "auburn", "ginger"), 25),
+    ("grey", "Grey", ("ash", "hairgrey", "fog"), 20),
+    ("platinum", "Platinum", ("silver", "platinum", "white"), 45),
+    ("cherry", "Cherry dye", ("oxblood", "crimson", "coral"), 40),
+    ("violet", "Violet dye", ("aubergine", "violet", "lavender"), 40),
 ]
 
 SKINS = [
@@ -65,22 +74,56 @@ SKINS = [
     ("deep", "Deep", ("bark", "skindark", "skinbrown")),
 ]
 
-# Look fields for each outfit (everything except hair and skin).
+# Look fields for each outfit (everything except hair and skin), with the clothing store price.
 OUTFITS = [
-    ("jacket", "Work jacket", dict(top=("golddark", "mustard", "honey"), top_style="jacket", under="cream",
-                                   legs=("denimdark", "denimmid", "denimlight"), shoes=("soot", "rubber"))),
-    ("tracksuit", "Tracksuit", dict(top=("oxblood", "maroon", "brickmid"), top_style="tracksuit", stripe="bone",
-                                    legs=("oxblood", "maroon", "brickmid"), shoes=("soot", "bone"))),
-    ("overalls", "Overalls", dict(top=("denimdark", "denimmid", "denimlight"), top_style="overalls",
-                                  under="bone", under_b="navy", legs=("navy", "denimmid", "denimlight"),
-                                  shoes=("soot", "bark"))),
-    ("sweater", "Sweater", dict(top=("pinedark", "thicket", "slategreen"), top_style="shirt", under="sage",
-                                legs=("graphite", "gunsmoke", "stone"), shoes=("soot", "bark"))),
-    ("suit", "Suit", dict(top=("coal", "raven", "charcoal"), top_style="suit", under="white", accent="crimson",
-                          legs=("coal", "raven", "charcoal"), shoes=("coal", "soot"))),
-    ("dress", "Dress", dict(top=("wine", "rosy", "pinklight"), top_style="shirt", under="pinklight",
-                            legs=("aubergine", "mauve", "lavender"), skirt=True, stockings="soot",
-                            shoes=("soot", "wine"))),
+    ("jacket", "Work jacket", 60, dict(top=("golddark", "mustard", "honey"), top_style="jacket", under="cream",
+                                       legs=("denimdark", "denimmid", "denimlight"), shoes=("soot", "rubber"))),
+    ("tracksuit", "Tracksuit", 45, dict(top=("oxblood", "maroon", "brickmid"), top_style="tracksuit", stripe="bone",
+                                        legs=("oxblood", "maroon", "brickmid"), shoes=("soot", "bone"))),
+    ("tracksuit_blue", "Tracksuit, blue", 45, dict(top=("indigo", "slateblue", "periwinkle"), top_style="tracksuit",
+                                                    stripe="white", legs=("indigo", "slateblue", "periwinkle"),
+                                                    shoes=("soot", "white"))),
+    ("overalls", "Overalls", 50, dict(top=("denimdark", "denimmid", "denimlight"), top_style="overalls",
+                                      under="bone", under_b="navy", legs=("navy", "denimmid", "denimlight"),
+                                      shoes=("soot", "bark"))),
+    ("sweater", "Sweater", 40, dict(top=("pinedark", "thicket", "slategreen"), top_style="shirt", under="sage",
+                                    legs=("graphite", "gunsmoke", "stone"), shoes=("soot", "bark"))),
+    ("turtleneck", "Turtleneck", 70, dict(top=("coal", "raven", "charcoal"), top_style="turtleneck",
+                                          legs=("graphite", "gunsmoke", "stone"), shoes=("coal", "soot"))),
+    ("cardigan", "Cardigan", 55, dict(top=("aubergine", "mauve", "lavender"), top_style="cardigan", under="bone",
+                                      legs=("graphite", "gunsmoke", "stone"), shoes=("soot", "bark"))),
+    ("telnyashka", "Vest & slacks", 35, dict(top=("navy", "white", "white"), top_style="vest", under="white",
+                                            under_b="navy", legs=("coal", "raven", "charcoal"),
+                                            shoes=("soot", "rubber"))),
+    ("tank", "Tank top & shorts", 30, dict(top=("silver", "white", "white"), top_style="tank",
+                                           legs=("navy", "denimmid", "denimlight"), shorts=True,
+                                           shoes=("soot", "white"))),
+    ("hoodie", "Hoodie", 65, dict(top=("cinder", "warmgrey", "wool"), top_style="hoodie",
+                                  legs=("denimdark", "denimmid", "denimlight"), shoes=("soot", "white"))),
+    ("leather", "Leather jacket", 160, dict(top=("coal", "raven", "charcoal"), top_style="leather", under="crimson",
+                                            legs=("denimdark", "denimmid", "denimlight"), shoes=("coal", "soot"))),
+    ("parka", "Winter parka", 120, dict(top=("pinedark", "olive", "sage"), top_style="parka",
+                                        legs=("graphite", "gunsmoke", "stone"), shoes=("soot", "bark"))),
+    ("coat", "Wool coat", 140, dict(top=("cinder", "warmgrey", "wool"), top_style="coat", under="maroon",
+                                    accent="soot", legs=("coal", "raven", "charcoal"), shoes=("coal", "soot"))),
+    ("trench", "Trench coat", 180, dict(top=("ochre", "tan", "biscuit"), top_style="trench", under="cream",
+                                        legs=("graphite", "gunsmoke", "stone"), shoes=("coal", "soot"))),
+    ("suit", "Suit", 220, dict(top=("coal", "raven", "charcoal"), top_style="suit", under="white", accent="crimson",
+                               legs=("coal", "raven", "charcoal"), shoes=("coal", "soot"))),
+    ("suit_brown", "Brown three-piece", 200, dict(top=("trunkshadow", "bark", "barkmid"), top_style="suit",
+                                                  under="cream", accent="maroon",
+                                                  legs=("trunkshadow", "bark", "barkmid"), shoes=("coal", "soot"))),
+    ("dress", "Dress", 90, dict(top=("wine", "rosy", "pinklight"), top_style="shirt", under="pinklight",
+                                legs=("aubergine", "mauve", "lavender"), skirt=True, stockings="soot",
+                                shoes=("soot", "wine"))),
+    ("sundress", "Sundress", 80, dict(top=("golddark", "honey", "cream"), top_style="shirt", under="white",
+                                      legs=("golddark", "honey", "cream"), skirt=True, stockings="ivory",
+                                      shoes=("bark", "toast"))),
+    ("gown", "Evening gown", 260, dict(top=("thicket", "emerald", "jade"), top_style="shirt", under="jade", necklace="ivory",
+                                       legs=("thicket", "emerald", "jade"), skirt=True, stockings="coal",
+                                       shoes=("coal", "soot"))),
+    ("furcoat", "Fur coat", 300, dict(top=("coal", "raven", "charcoal"), top_style="furcoat", under="cream",
+                                      legs=("graphite", "gunsmoke", "stone"), shoes=("coal", "soot"))),
 ]
 
 DEFAULT = {"haircut": "short", "hairColor": "brown", "outfit": "jacket", "skin": "light"}
@@ -107,7 +150,7 @@ def hair_layers(haircut: str, skin: tuple, hair: tuple) -> tuple[Canvas, Canvas]
     Edge = every other pixel where the true render differs from body + fill: the hair's own
     outline, including where it replaces the bare head's skin-coloured outline."""
     fill = Canvas(FW * 4, FH * len(DIRS))
-    for _, _, kw in OUTFITS:
+    for _, _, _, kw in OUTFITS:
         full = sheet(look(kw, skin, haircut, hair), outline=False)
         bare = sheet(look(kw, skin, "none", hair), outline=False)
         for y in range(fill.h):
@@ -119,7 +162,7 @@ def hair_layers(haircut: str, skin: tuple, hair: tuple) -> tuple[Canvas, Canvas]
                 assert have is None or have == c, f"{haircut}: hair pixel ({x},{y}) differs between outfits"
                 fill.px[y][x] = c
     edge = Canvas(fill.w, fill.h)
-    for _, _, kw in OUTFITS:
+    for _, _, _, kw in OUTFITS:
         true = true_render(kw, skin, haircut, hair)
         body = body_layer(kw, skin)
         for y in range(fill.h):
@@ -192,32 +235,32 @@ def generate() -> dict:
         fill, edge = layers(h, hair, skin)
         return compose(body(o, kw, skin), edge, fill)
 
-    hair_of = {c: ramp for c, _, ramp in HAIR_COLORS}
+    hair_of = {c: ramp for c, _, ramp, _ in HAIR_COLORS}
     skin_of = {k: ramp for k, _, ramp in SKINS}
-    base = {(h, o): render(h, REF_HAIR, o, kw, REF_SKIN) for h, _ in HAIRCUTS for o, _, kw in OUTFITS}
+    base = {(h, o): render(h, REF_HAIR, o, kw, REF_SKIN) for h, _, _ in HAIRCUTS for o, _, _, kw in OUTFITS}
 
     def real(h: str, c: str, o: str, s: str) -> Canvas:
-        kw = next(k for oid, _, k in OUTFITS if oid == o)
+        kw = next(k for oid, _, _, k in OUTFITS if oid == o)
         return true_render(kw, skin_of[s], h, hair_of[c])
 
     skin_maps: dict[str, dict[str, str]] = {}
     for s, _, ramp in SKINS:
         m: dict[str, str] = {}
-        for h, _ in HAIRCUTS:
-            for o, _, kw in OUTFITS:
+        for h, _, _ in HAIRCUTS:
+            for o, _, _, kw in OUTFITS:
                 derive(base[(h, o)], render(h, REF_HAIR, o, kw, ramp), m, f"skin {s}")
         skin_maps[s] = m
     hair_maps: dict[str, dict[str, str]] = {}
-    for c, _, ramp in HAIR_COLORS:
+    for c, _, ramp, _ in HAIR_COLORS:
         m = {}
-        for h, _ in HAIRCUTS:
-            for o, _, kw in OUTFITS:
+        for h, _, _ in HAIRCUTS:
+            for o, _, _, kw in OUTFITS:
                 derive(base[(h, o)], render(h, ramp, o, kw, REF_SKIN), m, f"hair {c}")
         hair_maps[c] = m
 
     # every combination must come out exactly as a real render
     bad = []
-    for (h, _), (c, _, _), (o, _, _), (s, _, _) in product(HAIRCUTS, HAIR_COLORS, OUTFITS, SKINS):
+    for (h, _, _), (c, _, _, _), (o, _, _, _), (s, _, _) in product(HAIRCUTS, HAIR_COLORS, OUTFITS, SKINS):
         got = remap(base[(h, o)], skin_maps[s], hair_maps[c])
         if got.px != real(h, c, o, s).px:
             bad.append((h, c, o, s))
@@ -227,20 +270,20 @@ def generate() -> dict:
             clash = set(m) & set(n)
             assert not clash, f"skin {s} and hair {c} both remap {sorted(clash)}"
 
-    for o, _, kw in OUTFITS:
+    for o, _, _, kw in OUTFITS:
         write_character(body(o, kw, REF_SKIN), f"player_body_{o}", FW, FH, 4)
-    for h, _ in HAIRCUTS:
+    for h, _, _ in HAIRCUTS:
         fill, edge = layers(h, REF_HAIR, REF_SKIN)
         write_character(fill, f"player_hair_{h}", FW, FH, 4)
         write_character(edge, f"player_hair_{h}_edge", FW, FH, 4)
 
     doc = {
         "default": DEFAULT,
-        "haircuts": [{"id": h, "name": {"en": n}, "sprite": f"player_hair_{h}", "edge": f"player_hair_{h}_edge"}
-                     for h, n in HAIRCUTS],
-        "hairColors": [{"id": c, "name": {"en": n}, "swatch": ramp[1], "remap": hair_maps[c]}
-                       for c, n, ramp in HAIR_COLORS],
-        "outfits": [{"id": o, "name": {"en": n}, "sprite": f"player_body_{o}"} for o, n, _ in OUTFITS],
+        "haircuts": [{"id": h, "name": {"en": n}, "price": p, "sprite": f"player_hair_{h}",
+                      "edge": f"player_hair_{h}_edge"} for h, n, p in HAIRCUTS],
+        "hairColors": [{"id": c, "name": {"en": n}, "price": p, "swatch": ramp[1], "remap": hair_maps[c]}
+                       for c, n, ramp, p in HAIR_COLORS],
+        "outfits": [{"id": o, "name": {"en": n}, "price": p, "sprite": f"player_body_{o}"} for o, n, p, _ in OUTFITS],
         "skins": [{"id": s, "name": {"en": n}, "swatch": ramp[1], "remap": skin_maps[s]} for s, n, ramp in SKINS],
     }
     path = CONTENT / "data" / "player_looks.json"

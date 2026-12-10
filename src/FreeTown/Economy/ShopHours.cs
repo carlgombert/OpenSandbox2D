@@ -1,4 +1,5 @@
 using FreeTown.Entities;
+using FreeTown.Looks;
 using FreeTown.NpcAi;
 
 namespace FreeTown.Economy;
@@ -17,19 +18,26 @@ public static class ShopHours
         return hour >= open || hour < close;
     }
 
-    public static bool IsOpen(ShopDef shop, float hour, Npc? owner)
+    public static bool IsOpen(ShopDef shop, float hour, Npc? owner) =>
+        IsOpen(shop.HasHours ? shop.OpenHour : null, shop.HasHours ? shop.CloseHour : null, shop.OwnerId, shop.MapId, hour, owner);
+
+    /// <summary>The barber or clothes shop: open hours, and its owner alive and at work in the shop.</summary>
+    public static bool IsOpen(LookShopDef shop, float hour, Npc? owner) =>
+        IsOpen(shop.OpenHour, shop.CloseHour, shop.OwnerId, shop.MapId, hour, owner);
+
+    private static bool IsOpen(float? open, float? close, string? ownerId, string mapId, float hour, Npc? owner)
     {
-        if (shop.HasHours && !HourInRange(hour, shop.OpenHour, shop.CloseHour))
+        if (open is { } o && close is { } c && !HourInRange(hour, o, c))
             return false;
 
-        if (string.IsNullOrWhiteSpace(shop.OwnerId))
+        if (string.IsNullOrWhiteSpace(ownerId))
             return true;
 
         if (owner is null || owner.IsDead)
             return false;
         if (owner.Activity != NpcActivity.Work)
             return false;
-        if (!string.Equals(owner.MapId, shop.MapId, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(owner.MapId, mapId, StringComparison.OrdinalIgnoreCase))
             return false;
 
         return true;

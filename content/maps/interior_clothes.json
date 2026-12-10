@@ -1,0 +1,168 @@
+{
+ "id": "interior_clothes",
+ "width": 14,
+ "height": 10,
+ "tileSize": 16,
+ "tiles": [
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 26, 26, 26, 26, 26, 26, 36, 36, 36, 44,
+  44, 36, 36, 36, 26, 26, 26, 26, 26, 26, 36, 36, 36, 44,
+  44, 36, 36, 36, 26, 26, 26, 26, 26, 26, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 44, 44, 44, 44, 44, 44, 7, 44, 44, 44, 44, 44, 44
+ ],
+ "collision": [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+ ],
+ "spawn": {
+  "x": 7,
+  "y": 8
+ },
+ "doors": [
+  {
+   "x": 7,
+   "y": 9,
+   "target": "town_center",
+   "spawnX": 84,
+   "spawnY": 20
+  }
+ ],
+ "objects": [
+  {
+   "prop": "sign_clothes",
+   "x": 56,
+   "y": 48
+  },
+  {
+   "prop": "window_wall",
+   "x": 112,
+   "y": 48
+  },
+  {
+   "prop": "poster_sport",
+   "x": 152,
+   "y": 48
+  },
+  {
+   "prop": "sign_municipal",
+   "x": 82,
+   "y": 82,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "Handwritten in silver marker: NO REFUNDS. NO JUST LOOKING. Fitting booth at the back, pull the curtain hard. - V."
+   }
+  },
+  {
+   "prop": "mirror_tall",
+   "x": 158,
+   "y": 85,
+   "solid": true
+  },
+  {
+   "prop": "shelf_knitwear",
+   "x": 40,
+   "y": 89,
+   "solid": true
+  },
+  {
+   "prop": "fitting_booth",
+   "x": 194,
+   "y": 95,
+   "solid": true
+  },
+  {
+   "prop": "clothes_rail",
+   "x": 91,
+   "y": 121,
+   "solid": true
+  },
+  {
+   "prop": "clothes_rail_b",
+   "x": 142,
+   "y": 121,
+   "solid": true
+  },
+  {
+   "prop": "mannequin_coat",
+   "x": 27,
+   "y": 133,
+   "solid": true
+  },
+  {
+   "prop": "doormat",
+   "x": 120,
+   "y": 143
+  },
+  {
+   "prop": "mannequin_dress",
+   "x": 56,
+   "y": 149,
+   "solid": true
+  },
+  {
+   "prop": "mannequin_suit",
+   "x": 206,
+   "y": 149,
+   "solid": true
+  },
+  {
+   "prop": "counter",
+   "x": 168,
+   "y": 153,
+   "solid": true
+  }
+ ],
+ "facadeDecor": [],
+ "lights": [
+  {
+   "x": 56,
+   "y": 88,
+   "radius": 72,
+   "color": [
+    1.0,
+    0.86,
+    0.92
+   ],
+   "intensity": 0.6,
+   "nightOnly": false
+  },
+  {
+   "x": 120,
+   "y": 104,
+   "radius": 72,
+   "color": [
+    1.0,
+    0.86,
+    0.92
+   ],
+   "intensity": 0.6,
+   "nightOnly": false
+  },
+  {
+   "x": 184,
+   "y": 104,
+   "radius": 72,
+   "color": [
+    1.0,
+    0.86,
+    0.92
+   ],
+   "intensity": 0.6,
+   "nightOnly": false
+  }
+ ]
+}

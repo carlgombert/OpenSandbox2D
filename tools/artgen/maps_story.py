@@ -17,17 +17,16 @@ def civic_quarter(mb: MapBuilder) -> None:
     rng = mb.rng
     x0 = CIVIC_X0
 
-    # --- Block 4: a five-storey panel block with shops on the ground floor (north of the street).
-    # Clothes and barber shopfronts are drawn but not linked yet (future updates).
+    # --- Block 4: a five-storey panel block with the clothes shop and the barber on the ground floor.
     mb.rect(x0, 20, 17, 1, SIDEWALK)
-    mb.building("bld_khrush_shops", x0 + 2, 16, {})
+    mb.building("bld_khrush_shops", x0 + 2, 16, {2: ("interior_clothes", 7, 8), 11: ("interior_barber", 6, 8)})
     mb.prop("lamp_post", x0 + 1, 20.6)
     mb.prop("lamp_post", x0 + 15.6, 20.6)
     mb.prop("trash_urn", x0 + 6.2, 20)
     mb.prop("bench_concrete", x0 + 11.6, 20.2)
     mb.readable("sign_municipal", x0 + 14.4, 20,
-                "Block 4. Ground floor: CLOTHES (opening soon) and BARBER (opening soon). "
-                "Both have been opening soon since the sign was painted.")
+                "Block 4. Ground floor: CLOTHES, open 10:00 to 19:00, and BARBER, open 8:00 to 17:00. "
+                "Residents' entrance in the middle.")
     mb.mark(x0, 20, 17, 2)
 
     # --- monument square
@@ -150,6 +149,54 @@ def clinic_interior() -> MapBuilder:
                 "The nurse asks that you also leave the tractor jokes outside.")
     for (x, y) in ((4, 5), (8, 6), (14, 5)):
         mb.light(x, y, radius=80, color=(0.92, 1.0, 0.96), intensity=0.7)
+    return mb
+
+
+def barber_interior() -> MapBuilder:
+    """Arkady's barber shop, Block 4: two chairs at the mirrors, the basin, a hood dryer, a waiting bench.
+    The left chair is the one you sit in (content/data/look_shops.json)."""
+    ax, ay = STORY_DOORS["interior_barber"]
+    mb = room("interior_barber", 12, 10, TILEFLOOR, WALL_TILE, 6, "town_center", ax, ay)
+    mb.wall_prop("sign_barber", 1.5)
+    mb.wall_prop("barber_mirror", 4)
+    mb.wall_prop("barber_mirror", 7.5)
+    mb.wall_prop("clock_wall", 10)
+    mb.wall_prop("barber_pole_wall", 9.2)
+    mb.prop("barber_chair", 4, 4.6)
+    mb.prop("barber_chair", 7.5, 4.6)
+    mb.prop("barber_basin", 10.2, 4.4)
+    mb.prop("hair_dryer", 1.6, 5.4)
+    mb.prop("bench_station", 2.4, 8.4)
+    mb.prop("plant_pot", 10.6, 8.4)
+    mb.readable("sign_municipal", 9.4, 8.2,
+                "PRICE LIST. Shave 8. Short cut 12. Long, bun 15. Bob 20. Pompadour 25. Perm 30. Mohawk 40. "
+                "Colour from 20. Sit in the chair by the window. - A.")
+    for (x, y) in ((4, 5), (8, 5), (2, 7)):
+        mb.light(x, y, radius=72, color=(0.95, 0.98, 1.0), intensity=0.65)
+    return mb
+
+
+def clothes_interior() -> MapBuilder:
+    """Vika's clothes shop, Block 4: rails, mannequins, shelves of knitwear and the fitting booth."""
+    ax, ay = STORY_DOORS["interior_clothes"]
+    mb = room("interior_clothes", 14, 10, PARQUET, WALL_PAPER, 7, "town_center", ax, ay)
+    mb.rect(4, 5, 6, 3, CARPET)
+    mb.wall_prop("sign_clothes", 3)
+    mb.wall_prop("window_wall", 6.5)
+    mb.wall_prop("poster_sport", 9)
+    mb.prop("fitting_booth", 11.6, 5.0)
+    mb.prop("mirror_tall", 9.4, 4.4)
+    mb.prop("shelf_knitwear", 2.0, 4.6)
+    mb.prop("clothes_rail", 5.2, 6.6)
+    mb.prop("clothes_rail_b", 8.4, 6.6)
+    mb.prop("mannequin_coat", 1.2, 7.4)
+    mb.prop("mannequin_dress", 3.0, 8.4)
+    mb.prop("mannequin_suit", 12.4, 8.4)
+    mb.prop("counter", 10.0, 8.6)
+    mb.readable("sign_municipal", 4.6, 4.2,
+                "Handwritten in silver marker: NO REFUNDS. NO JUST LOOKING. Fitting booth at the back, pull the curtain hard. - V.")
+    for (x, y) in ((3, 5), (7, 6), (11, 6)):
+        mb.light(x, y, radius=72, color=(1.0, 0.86, 0.92), intensity=0.6)
     return mb
 
 
@@ -387,4 +434,4 @@ def terminus() -> MapBuilder:
 def generate(town_doors: dict[str, tuple[int, int]]) -> list[MapBuilder]:
     STORY_DOORS.update(town_doors)
     import maps_aquarium
-    return [clinic_interior(), maps_aquarium.interior(STORY_DOORS), lena_interior(), admin_interior(), lost_property_interior(), cemetery(), terminus()]
+    return [clinic_interior(), barber_interior(), clothes_interior(), maps_aquarium.interior(STORY_DOORS), lena_interior(), admin_interior(), lost_property_interior(), cemetery(), terminus()]

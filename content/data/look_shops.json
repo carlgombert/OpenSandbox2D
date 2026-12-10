@@ -1,0 +1,24 @@
+[
+  {
+    "id": "barber",
+    "map": "interior_barber",
+    "name": { "en": "Arkady's Barber" },
+    "slots": ["haircut", "hairColor"],
+    "spot": { "x": 4, "y": 5, "radius": 1.0 },
+    "prompt": { "en": "Barber's chair" },
+    "owner": "barber_arkady",
+    "hours": { "open": 8, "close": 17 },
+    "closed": { "en": "Nobody to cut your hair. Arkady works 8:00 to 17:00." }
+  },
+  {
+    "id": "clothes",
+    "map": "interior_clothes",
+    "name": { "en": "Block 4 Clothes" },
+    "slots": ["outfit"],
+    "spot": { "x": 11, "y": 6, "radius": 1.0 },
+    "prompt": { "en": "Fitting booth" },
+    "owner": "clerk_vika",
+    "hours": { "open": 10, "close": 19 },
+    "closed": { "en": "Nobody at the till. Vika works 10:00 to 19:00." }
+  }
+]

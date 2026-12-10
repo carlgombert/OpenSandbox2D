@@ -1,0 +1,42 @@
+{
+  "id": "sign_clothes",
+  "width": 36,
+  "height": 22,
+  "anchorX": 18,
+  "anchorY": 32,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "aubergine",
+    "b": "mauve",
+    "c": "pinklight",
+    "d": "silver",
+    "e": "chrome"
+  },
+  "pixels": [
+    "dddddddddddddddddddddddddddddddddddd",
+    "dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaccacaaaacaacccacacacccaaccaaad",
+    "daaaacaaacaaacacaacaacacacaaacaaaaad",
+    "daaaacaaacaaacacaacaacccaccaaacaaaad",
+    "daaaacaaacaaacacaacaacacacaaaaacaaad",
+    "daaaaaccacccaacaaacaacacacccaccaaaad",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaeaaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaaeaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaeaaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaeaaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaeeaeeaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaeeaaaaaeeaaaaaaaaaaaad",
+    "daaaaaaaaaaaeeaaaaaaaaaeeaaaaaaaaaad",
+    "daaaaaaaaaeeeeeeeeeeeeeeeeeaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "dddddddddddddddddddddddddddddddddddd"
+  ]
+}

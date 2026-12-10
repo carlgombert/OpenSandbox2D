@@ -114,7 +114,6 @@ public static class PlayerInput
             drop: input.WasPressed(Keys.Q),
             reload: input.WasPressed(Keys.R),
             hold: input.IsDown(Keys.Space) || input.IsDown(Keys.Enter) || input.IsMouseDown(MouseButton.Left),
-            wardrobeToggle: input.WasPressed(Keys.C),
             journalToggle: input.WasPressed(Keys.J),
             mapToggle: input.WasPressed(Keys.M),
             menuTab: input.WasPressed(Keys.Tab),

@@ -1,0 +1,43 @@
+{
+  "id": "sign_barber",
+  "width": 34,
+  "height": 22,
+  "anchorX": 17,
+  "anchorY": 32,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "navy",
+    "b": "indigo",
+    "c": "coral",
+    "d": "silver",
+    "e": "chrome",
+    "f": "ivory"
+  },
+  "pixels": [
+    "dddddddddddddddddddddddddddddddddd",
+    "dbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbd",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaffaaafaaffaaffaafffaffaaaaad",
+    "daaaaafafafafafafafafafaaafafaaaad",
+    "daaaaaffaafffaffaaffaaffaaffaaaaad",
+    "daaaaafafafafafafafafafaaafafaaaad",
+    "daaaaaffaafafafafaffaafffafafaaaad",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaaeeaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaeeeeaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaeeaeeaaaaaaeaaaaaaaaaaaaaaad",
+    "daaaaaaeeaaeeaaeeaaaacccccccccaaad",
+    "daaaaaaeeaaaaeeaaaaaacacacacacaaad",
+    "daaaaaeeeeaeeaaeeaaaacacacacacaaad",
+    "daaaaaeeaeeaaaaaaeaaacacacacacaaad",
+    "daaaaaaeeaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaad",
+    "dddddddddddddddddddddddddddddddddd"
+  ]
+}

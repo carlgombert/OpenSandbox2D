@@ -1,0 +1,60 @@
+{
+  "id": "barber_basin",
+  "width": 30,
+  "height": 26,
+  "anchorX": 15,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 1,
+    "y": 9,
+    "w": 28,
+    "h": 16
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "a": "navy",
+    "b": "indigo",
+    "c": "coatdark",
+    "d": "slateblue",
+    "e": "steel",
+    "f": "periwinkle",
+    "g": "skymid",
+    "h": "waterlight",
+    "i": "fog",
+    "j": "chrome",
+    "k": "frost",
+    "l": "white"
+  },
+  "pixels": [
+    "..............................",
+    "...........jjjj...............",
+    "............j.e......kkkkkk...",
+    ".cccccccccccjccccccccllllllcc.",
+    "cddddddiiikkkkiiiddddhhhhhhddc",
+    "cddddiikkkkkkkkkkiiddggggggddc",
+    "cddddiikkkkeekkkkiiddkkkkkkddc",
+    "cddddddiiikkkkiiiddddllllllddc",
+    "cddddddddddddddddddddddddddddc",
+    "cffffffffffffffffffffffffffffc",
+    "cbbbbbbbbbbbbbbbbbbbbbbbbbbbac",
+    "cbbbbbbbbbbbbbbbbbbbbbbbbbbbbc",
+    "cbbbbbbbbbbbbbbbbbbbbbbbbbbbac",
+    "cbbbbbbbbbbbbbbbbbbbbbbbbbbbac",
+    "cbbbbbbbbbbbbbbbbbbbbbbbbbbbac",
+    "cbbbbbbbbbbbbbbbbbbbbbbbbbbbbc",
+    "cbbbbbbbbbbbbbbbbbbbbbbbbbbbac",
+    "cbbbbbbbbbbbbbbbbbbbbbbbbbbbac",
+    "cbbbbbbbbbbbbbbbbbbbbbbbbbbbac",
+    "cbbbbbbbbbbbbbbbbbbbbbbbbbbbbc",
+    "cbbababbbababbbababbbababbbaac",
+    "cbabababababababababababababac",
+    "cbbababbbababbbababbbababbbaac",
+    "cbbbbbbbbbbbbbbbbbbbbbbbbbbbbc",
+    ".cccccccccccccccccccccccccccc.",
+    ".............................."
+  ]
+}

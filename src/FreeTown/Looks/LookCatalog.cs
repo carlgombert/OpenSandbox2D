@@ -5,6 +5,7 @@ namespace FreeTown.Looks;
 /// <summary>
 /// One choice in a look slot. Haircuts and outfits name sprite layers; hair colours and skins
 /// carry a colour swap (palette name to palette name) applied to the composed sheet.
+/// <paramref name="Price"/> is what the barber or clothes shop charges for it (0: free).
 /// </summary>
 public sealed record LookOption(
     string Id,
@@ -12,7 +13,8 @@ public sealed record LookOption(
     string? Sprite = null,
     string? EdgeSprite = null,
     string? Swatch = null,
-    IReadOnlyDictionary<string, string>? Remap = null)
+    IReadOnlyDictionary<string, string>? Remap = null,
+    int Price = 0)
 {
     public IReadOnlyDictionary<string, string> Colors => Remap ?? EmptyRemap;
 
@@ -124,7 +126,7 @@ public sealed class LookCatalog
         static List<LookOption> Map(List<OptionDto>? list) =>
             (list ?? new List<OptionDto>())
             .Where(o => !string.IsNullOrWhiteSpace(o.Id))
-            .Select(o => new LookOption(o.Id!, o.Name?.En ?? o.Id!, o.Sprite, o.Edge, o.Swatch, o.Remap))
+            .Select(o => new LookOption(o.Id!, o.Name?.En ?? o.Id!, o.Sprite, o.Edge, o.Swatch, o.Remap, Math.Max(0, o.Price)))
             .ToList();
 
         PlayerAppearance? fallback = dto.Default is { } d
@@ -158,6 +160,7 @@ public sealed class LookCatalog
         public string? Edge { get; set; }
         public string? Swatch { get; set; }
         public Dictionary<string, string>? Remap { get; set; }
+        public int Price { get; set; }
     }
 
     private sealed class TextDto

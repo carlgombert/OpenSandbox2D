@@ -11,6 +11,7 @@
       "name": {
         "en": "Short"
       },
+      "price": 12,
       "sprite": "player_hair_short",
       "edge": "player_hair_short_edge"
     },
@@ -19,6 +20,7 @@
       "name": {
         "en": "Long"
       },
+      "price": 15,
       "sprite": "player_hair_long",
       "edge": "player_hair_long_edge"
     },
@@ -27,14 +29,16 @@
       "name": {
         "en": "Bun"
       },
+      "price": 15,
       "sprite": "player_hair_bun",
       "edge": "player_hair_bun_edge"
     },
     {
       "id": "perm",
       "name": {
-        "en": "Curly"
+        "en": "Curly perm"
       },
+      "price": 30,
       "sprite": "player_hair_perm",
       "edge": "player_hair_perm_edge"
     },
@@ -43,16 +47,54 @@
       "name": {
         "en": "Wild"
       },
+      "price": 10,
       "sprite": "player_hair_wild",
       "edge": "player_hair_wild_edge"
     },
     {
       "id": "bald",
       "name": {
-        "en": "Bald"
+        "en": "Shaved"
       },
+      "price": 8,
       "sprite": "player_hair_bald",
       "edge": "player_hair_bald_edge"
+    },
+    {
+      "id": "bob",
+      "name": {
+        "en": "Bob"
+      },
+      "price": 20,
+      "sprite": "player_hair_bob",
+      "edge": "player_hair_bob_edge"
+    },
+    {
+      "id": "shag",
+      "name": {
+        "en": "Shag"
+      },
+      "price": 25,
+      "sprite": "player_hair_shag",
+      "edge": "player_hair_shag_edge"
+    },
+    {
+      "id": "pomp",
+      "name": {
+        "en": "Pompadour"
+      },
+      "price": 25,
+      "sprite": "player_hair_pomp",
+      "edge": "player_hair_pomp_edge"
+    },
+    {
+      "id": "mohawk",
+      "name": {
+        "en": "Mohawk"
+      },
+      "price": 40,
+      "sprite": "player_hair_mohawk",
+      "edge": "player_hair_mohawk_edge"
     }
   ],
   "hairColors": [
@@ -61,6 +103,7 @@
       "name": {
         "en": "Brown"
       },
+      "price": 20,
       "swatch": "hair",
       "remap": {
         "roofshadow": "hairdark",
@@ -77,6 +120,7 @@
       "name": {
         "en": "Black"
       },
+      "price": 20,
       "swatch": "raven",
       "remap": {
         "roofshadow": "coal",
@@ -93,6 +137,7 @@
       "name": {
         "en": "Blonde"
       },
+      "price": 30,
       "swatch": "blonde",
       "remap": {
         "roofshadow": "claydull",
@@ -109,6 +154,7 @@
       "name": {
         "en": "Ginger"
       },
+      "price": 25,
       "swatch": "auburn",
       "remap": {
         "roofshadow": "bark",
@@ -125,6 +171,7 @@
       "name": {
         "en": "Grey"
       },
+      "price": 20,
       "swatch": "hairgrey",
       "remap": {
         "roofshadow": "pebble",
@@ -135,6 +182,57 @@
         "mud": "slate",
         "brickdark": "cement"
       }
+    },
+    {
+      "id": "platinum",
+      "name": {
+        "en": "Platinum"
+      },
+      "price": 45,
+      "swatch": "platinum",
+      "remap": {
+        "roofshadow": "stonelight",
+        "roofmid": "platinum",
+        "brick": "white",
+        "soil": "silver",
+        "soildark": "sidewalk",
+        "mud": "fog",
+        "brickdark": "smog"
+      }
+    },
+    {
+      "id": "cherry",
+      "name": {
+        "en": "Cherry dye"
+      },
+      "price": 40,
+      "swatch": "crimson",
+      "remap": {
+        "roofshadow": "burgundy",
+        "roofmid": "crimson",
+        "brick": "coral",
+        "soil": "oxblood",
+        "soildark": "roofdeep",
+        "mud": "roofdeep",
+        "brickdark": "crimson"
+      }
+    },
+    {
+      "id": "violet",
+      "name": {
+        "en": "Violet dye"
+      },
+      "price": 40,
+      "swatch": "violet",
+      "remap": {
+        "roofshadow": "coatdark",
+        "roofmid": "violet",
+        "brick": "lavender",
+        "soil": "aubergine",
+        "soildark": "ink",
+        "mud": "roofdeep",
+        "brickdark": "coat"
+      }
     }
   ],
   "outfits": [
@@ -143,6 +241,7 @@
       "name": {
         "en": "Work jacket"
       },
+      "price": 60,
       "sprite": "player_body_jacket"
     },
     {
@@ -150,13 +249,23 @@
       "name": {
         "en": "Tracksuit"
       },
+      "price": 45,
       "sprite": "player_body_tracksuit"
+    },
+    {
+      "id": "tracksuit_blue",
+      "name": {
+        "en": "Tracksuit, blue"
+      },
+      "price": 45,
+      "sprite": "player_body_tracksuit_blue"
     },
     {
       "id": "overalls",
       "name": {
         "en": "Overalls"
       },
+      "price": 50,
       "sprite": "player_body_overalls"
     },
     {
@@ -164,21 +273,128 @@
       "name": {
         "en": "Sweater"
       },
+      "price": 40,
       "sprite": "player_body_sweater"
+    },
+    {
+      "id": "turtleneck",
+      "name": {
+        "en": "Turtleneck"
+      },
+      "price": 70,
+      "sprite": "player_body_turtleneck"
+    },
+    {
+      "id": "cardigan",
+      "name": {
+        "en": "Cardigan"
+      },
+      "price": 55,
+      "sprite": "player_body_cardigan"
+    },
+    {
+      "id": "telnyashka",
+      "name": {
+        "en": "Vest & slacks"
+      },
+      "price": 35,
+      "sprite": "player_body_telnyashka"
+    },
+    {
+      "id": "tank",
+      "name": {
+        "en": "Tank top & shorts"
+      },
+      "price": 30,
+      "sprite": "player_body_tank"
+    },
+    {
+      "id": "hoodie",
+      "name": {
+        "en": "Hoodie"
+      },
+      "price": 65,
+      "sprite": "player_body_hoodie"
+    },
+    {
+      "id": "leather",
+      "name": {
+        "en": "Leather jacket"
+      },
+      "price": 160,
+      "sprite": "player_body_leather"
+    },
+    {
+      "id": "parka",
+      "name": {
+        "en": "Winter parka"
+      },
+      "price": 120,
+      "sprite": "player_body_parka"
+    },
+    {
+      "id": "coat",
+      "name": {
+        "en": "Wool coat"
+      },
+      "price": 140,
+      "sprite": "player_body_coat"
+    },
+    {
+      "id": "trench",
+      "name": {
+        "en": "Trench coat"
+      },
+      "price": 180,
+      "sprite": "player_body_trench"
     },
     {
       "id": "suit",
       "name": {
         "en": "Suit"
       },
+      "price": 220,
       "sprite": "player_body_suit"
+    },
+    {
+      "id": "suit_brown",
+      "name": {
+        "en": "Brown three-piece"
+      },
+      "price": 200,
+      "sprite": "player_body_suit_brown"
     },
     {
       "id": "dress",
       "name": {
         "en": "Dress"
       },
+      "price": 90,
       "sprite": "player_body_dress"
+    },
+    {
+      "id": "sundress",
+      "name": {
+        "en": "Sundress"
+      },
+      "price": 80,
+      "sprite": "player_body_sundress"
+    },
+    {
+      "id": "gown",
+      "name": {
+        "en": "Evening gown"
+      },
+      "price": 260,
+      "sprite": "player_body_gown"
+    },
+    {
+      "id": "furcoat",
+      "name": {
+        "en": "Fur coat"
+      },
+      "price": 300,
+      "sprite": "player_body_furcoat"
     }
   ],
   "skins": [

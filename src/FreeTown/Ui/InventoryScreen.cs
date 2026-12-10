@@ -21,7 +21,6 @@ public sealed class InventoryScreen
     private const int BagY = 60;
     private const int HotbarRowY = 138;
     private static readonly Rectangle SortButton = new(354, 56, 78, 16);
-    private static readonly Rectangle LookButton = new(354, 150, 78, 16);
     private static readonly Rectangle Details = new(48, 170, 384, 64);
 
     private readonly UiPainter _paint;
@@ -35,7 +34,6 @@ public sealed class InventoryScreen
     private bool _keyboard;
     private int _hover = -1;
     private bool _hoverSort;
-    private bool _hoverLook;
     private float _px, _py;
     private bool _pointer;
 
@@ -57,19 +55,6 @@ public sealed class InventoryScreen
     }
 
     public bool IsOpen { get; private set; }
-
-    /// <summary>Whether the wardrobe exists, so the "Change look" button is shown.</summary>
-    public bool LookEnabled { get; set; }
-
-    /// <summary>Set when "Change look" was clicked; the owner closes the bag and opens the wardrobe.</summary>
-    public bool LookRequested { get; private set; }
-
-    public bool TakeLookRequest()
-    {
-        var r = LookRequested;
-        LookRequested = false;
-        return r;
-    }
 
     public void Open()
     {
@@ -140,7 +125,6 @@ public sealed class InventoryScreen
         _py = intent.PointerY;
         _hover = _pointer && !_keyboard ? SlotAt(_px, _py) : -1;
         _hoverSort = _pointer && SortButton.Contains((int)_px, (int)_py);
-        _hoverLook = LookEnabled && _pointer && LookButton.Contains((int)_px, (int)_py);
         if (_hover >= 0)
             _kbdSlot = _hover;
 
@@ -167,10 +151,6 @@ public sealed class InventoryScreen
             {
                 _inv.SortBag(SortRank);
                 _sfx?.Play(WorldSfx.UiOpen, 0.8f);
-            }
-            else if (_hoverLook)
-            {
-                LookRequested = true;
             }
             else if (!Window.Contains((int)_px, (int)_py) && _cursor.IsHolding)
             {
@@ -258,8 +238,6 @@ public sealed class InventoryScreen
 
         _paint.Divider(sb, GridX, HotbarRowY - 12, Inventory.HotbarSize * UiPainter.SlotPitch - 2);
         _paint.Button(sb, SortButton, true, _hoverSort);
-        if (LookEnabled)
-            _paint.Button(sb, LookButton, true, _hoverLook);
 
         var y = SortButton.Bottom + 10;
         foreach (var h in _help)
@@ -363,8 +341,6 @@ public sealed class InventoryScreen
         t.Draw($"{s.HpCurrent} / {s.HpMax}", Card.Center.X, Card.Y + 105.5f, HudLayout.Small, Palette.Paper, TextAlign.Center);
 
         t.Draw("Sort bag", SortButton.Center.X, SortButton.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
-        if (LookEnabled)
-            t.Draw("Change look", LookButton.Center.X, LookButton.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
         var y = SortButton.Bottom + 10;
         foreach (var h in _help)
         {

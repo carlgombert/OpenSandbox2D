@@ -29,6 +29,8 @@ Schedules and panic interrupt: [npc-ai.md](npc-ai.md).
 | `notary_gruzin` | Administration notary | flee | Office work 9–17; square idle 17–20 | Ancient, half-blind, cranky old-school probate notary who has been stuck in Rîbniţa since the 70s. Accidentally notarized Grisha's bar bet while drunk in '99. | Loud, gruff, impatient old-man grumbling, squints at papers, still bitter about his 1987 pen |
 | `caretaker_gleb` | Hillside Cemetery | ignore | Hut sleep; cemetery rows 8–18 | Bleak, dirt-caked gravedigger who drinks homemade plum brandy in his shack and hates chatting with live people. Annoyed at hauling three heavy headstones for Grisha. | Short, rough, unbothered, mildly profane, zero romanticism |
 | `lifeguard_mitya` | Beach lifeguard tower | flee | Pavilion sleep; tower work 7–20 | Jittery, overly intense lifeguard treating an empty freezing river like a Coast Guard disaster zone. Spiraling because a huge seagull stole his regulation whistle. | Fast, panicked, obsesses over cramps, currents, and protocol |
+| `barber_arkady` | Block 4 barber | flee | Back-room sleep; chair 8–17; monument square 17–20 | Flamboyant ex-wig master from the Tiraspol regional theatre (eleven seasons, Swan Lake, Carmen). Forty minutes on his own silver pompadour every morning. Touches your hair without asking, gushes, pushes everyone to go blonde once. Gives Sergei a normal haircut every time Sergei asks for a "low taper". | Theatrical and warm, "darling" / "my dear", exclamations, then plain trade talk about prices and regulars |
+| `clerk_vika` | Block 4 clothes shop | flee | Square 0–3; sleeps in the fitting booth 3–10; counter 10–19; square 19–24 | 21, alt (burgundy shag with bangs, striped tee, nose ring). Runs her aunt Raisa's old cardigan shop and has quit four times. Emotionally volatile: adores you on sight, panics when you go, turns cold on "maybe". Dating Morrie; threw his laptop off a balcony over a four-minute text delay. | Fast, intense, "oh my god", apologises and doubles back mid-line, short cold lines when she feels left |
 
 Background wanderers: `bg_courtyard_a/b` (town), `bg_farm_a`, `bg_beach_a`, `bg_casino_dealer`, `bg_cemetery_mourner`.
 
@@ -40,6 +42,7 @@ Background wanderers: `bg_courtyard_a/b` (town), `bg_farm_a`, `bg_beach_a`, `bg_
 - **Hinge / town dating pool:** Peter ↔ Tamara (Tamara replied "okay diva" to Peter's climbing pic in a fez and unmatched him)
 - **Clinic vs. courtyard:** Nina ↔ Peter ↔ Lena (Nina calls the clinic an abortion house and Peter "the Turk"; Peter shrugs it off; Lena calls Nina out)
 - **Admin / bar debt:** Boris ↔ Olga ↔ Barbu ↔ Gruzin (Olga holds Boris's municipal stamp over his "tea" tab; Barbu bullies Boris and squeezes Olga)
+- **Block 4 shops:** Arkady ↔ Vika ↔ Morrie ↔ Tamara (Arkady talked Vika out of a mohawk and into her shag and turns his radio down when she bangs on the wall; Vika is the bus-stop girl Morrie tells everyone about; Vika blocked Tamara for posting her mannequin); Arkady ↔ Sergei / Pavel / Boris / Gruzin (his regulars)
 - **Pigeon mail & farm tools:** Nina ↔ Valera (Valera reads Nina's pigeon letters aloud and agrees with half of them); Ivan ↔ Sergei ↔ Pavel (wrench loan and flattened wrench on the tracks)
 
 ## Flags / items used

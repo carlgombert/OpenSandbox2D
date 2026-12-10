@@ -1,0 +1,160 @@
+{
+ "id": "interior_barber",
+ "width": 12,
+ "height": 10,
+ "tileSize": 16,
+ "tiles": [
+  40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+  40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+  40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40,
+  40, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 40,
+  40, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 40,
+  40, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 40,
+  40, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 40,
+  40, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 40,
+  40, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 40,
+  40, 40, 40, 40, 40, 40, 7, 40, 40, 40, 40, 40
+ ],
+ "collision": [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+ ],
+ "spawn": {
+  "x": 6,
+  "y": 8
+ },
+ "doors": [
+  {
+   "x": 6,
+   "y": 9,
+   "target": "town_center",
+   "spawnX": 93,
+   "spawnY": 20
+  }
+ ],
+ "objects": [
+  {
+   "prop": "sign_barber",
+   "x": 32,
+   "y": 48
+  },
+  {
+   "prop": "barber_mirror",
+   "x": 72,
+   "y": 48
+  },
+  {
+   "prop": "barber_mirror",
+   "x": 128,
+   "y": 48
+  },
+  {
+   "prop": "clock_wall",
+   "x": 168,
+   "y": 48
+  },
+  {
+   "prop": "barber_pole_wall",
+   "x": 155,
+   "y": 48
+  },
+  {
+   "prop": "barber_basin",
+   "x": 171,
+   "y": 85,
+   "solid": true
+  },
+  {
+   "prop": "barber_chair",
+   "x": 72,
+   "y": 89,
+   "solid": true
+  },
+  {
+   "prop": "barber_chair",
+   "x": 128,
+   "y": 89,
+   "solid": true
+  },
+  {
+   "prop": "hair_dryer",
+   "x": 34,
+   "y": 101,
+   "solid": true
+  },
+  {
+   "prop": "doormat",
+   "x": 104,
+   "y": 143
+  },
+  {
+   "prop": "sign_municipal",
+   "x": 158,
+   "y": 146,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "PRICE LIST. Shave 8. Short cut 12. Long, bun 15. Bob 20. Pompadour 25. Perm 30. Mohawk 40. Colour from 20. Sit in the chair by the window. - A."
+   }
+  },
+  {
+   "prop": "bench_station",
+   "x": 46,
+   "y": 149,
+   "solid": true
+  },
+  {
+   "prop": "plant_pot",
+   "x": 178,
+   "y": 149,
+   "solid": true
+  }
+ ],
+ "facadeDecor": [],
+ "lights": [
+  {
+   "x": 72,
+   "y": 88,
+   "radius": 72,
+   "color": [
+    0.95,
+    0.98,
+    1.0
+   ],
+   "intensity": 0.65,
+   "nightOnly": false
+  },
+  {
+   "x": 136,
+   "y": 88,
+   "radius": 72,
+   "color": [
+    0.95,
+    0.98,
+    1.0
+   ],
+   "intensity": 0.65,
+   "nightOnly": false
+  },
+  {
+   "x": 40,
+   "y": 120,
+   "radius": 72,
+   "color": [
+    0.95,
+    0.98,
+    1.0
+   ],
+   "intensity": 0.65,
+   "nightOnly": false
+  }
+ ]
+}

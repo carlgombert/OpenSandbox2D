@@ -1,0 +1,239 @@
+{
+  "id": "clerk_vika",
+  "character": "clerk_vika",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "Oh my god, hi, hi. Nobody comes in here. Okay, you have such a good face for clothes, I'm serious. Booth's at the back, try anything, I'll be honest with you.",
+      "choices": [
+        {
+          "en": "Just looking.",
+          "next": "just_looking"
+        },
+        {
+          "en": "Is this your shop?",
+          "next": "shop"
+        },
+        {
+          "en": "What should I try?",
+          "next": "styling"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "Sorry. Yeah. What?",
+      "choices": [
+        {
+          "en": "Is this your shop?",
+          "next": "shop"
+        },
+        {
+          "en": "What should I try?",
+          "next": "styling"
+        },
+        {
+          "en": "Are you seeing anyone?",
+          "next": "morrie"
+        },
+        {
+          "en": "Do you know Tamara?",
+          "next": "tamara"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    },
+    "just_looking": {
+      "portrait": "worried",
+      "en": "Okay. There's literally a sign. Whatever, it's fine, everyone just looks. They come in and they touch everything and they leave.",
+      "choices": [
+        {
+          "en": "I'll try something on.",
+          "next": "try_on"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    },
+    "try_on": {
+      "portrait": "happy",
+      "en": "Yes! Okay. Booth at the back by the mirror. The curtain sticks, you have to pull it hard. I won't look.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    },
+    "shop": {
+      "portrait": "neutral",
+      "en": "It's my aunt Raisa's. Her knees are bad now so I run it. I've quit like four times and she just doesn't accept it. I painted the counter black last week. She hasn't come in yet.",
+      "choices": [
+        {
+          "en": "Do you like it here?",
+          "next": "like_it"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    },
+    "like_it": {
+      "portrait": "worried",
+      "en": "Sometimes. Sometimes I sleep in the booth because I don't want to go home. Sometimes I want to burn it down. I don't know. Today's okay. Why are you asking?",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    },
+    "styling": {
+      "portrait": "happy",
+      "en": "Leather jacket. Definitely the leather jacket. Or the fur coat, it's real, my aunt won't tell me what animal. Don't get the trench, everybody's dad has that trench.",
+      "choices": [
+        {
+          "en": "I like your hair.",
+          "next": "hair"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    },
+    "hair": {
+      "portrait": "neutral",
+      "en": "Arkady did it. Next door. I cried the whole time and then I loved it and then I hated it for like a week and now I love it again. You should go to him, he's really good. Don't tell him I said that.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    },
+    "tamara": {
+      "portrait": "neutral",
+      "en": "From the factory. She came in and took pictures of every rail and bought nothing, and then she posted my mannequin like she found it somewhere. I'm not mad. I blocked her.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    },
+    "leaving": {
+      "portrait": "worried",
+      "en": "Oh. Okay. No, go, it's fine. Will you come back though? Like actually come back?",
+      "choices": [
+        {
+          "en": "I'll come back.",
+          "next": null
+        },
+        {
+          "en": "Maybe.",
+          "next": "maybe"
+        }
+      ]
+    },
+    "maybe": {
+      "portrait": "neutral",
+      "en": "Okay. Don't, then.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "morrie": {
+      "portrait": "happy",
+      "en": "Morrie. Yeah, the hotdog suit, I know. We met at the bus stop. He's so warm and he says whatever he thinks, nobody here does that. He told me he loved me on the second day.",
+      "choices": [
+        {
+          "en": "How's it going?",
+          "next": "morrie_laptop"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    },
+    "morrie_laptop": {
+      "portrait": "worried",
+      "en": "Good. Mostly. I threw his laptop off the balcony on Tuesday. He took four minutes to text me back and I could see he was online. He wasn't even mad. That's worse, right? Why wasn't he mad?",
+      "choices": [
+        {
+          "en": "Four minutes isn't long.",
+          "next": "morrie_defend"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    },
+    "morrie_defend": {
+      "portrait": "worried",
+      "en": "Are you friends with him? Did he say something about me? Oh my god. No. Sorry. Sorry, I know he didn't. Please don't go, I'm sorry.",
+      "choices": [
+        {
+          "en": "It's fine.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": "leaving"
+        }
+      ]
+    }
+  }
+}

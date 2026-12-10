@@ -21,8 +21,6 @@ public enum MenuVerb
     OpenJournal,
     /// <summary>Open the player menu on the map tab.</summary>
     OpenMap,
-    /// <summary>Open the wardrobe to change the player's haircut, hair colour, outfit and skin.</summary>
-    OpenWardrobe,
     /// <summary>Click on the "[Space] Watch …" prompt: same as pressing the interact key.</summary>
     Interact,
     /// <summary>Voluntarily surrender to nearby militia while wanted.</summary>
