@@ -270,7 +270,7 @@ def casino() -> None:
 
 # ======================================================================== administration
 ADMIN = Spec("bld_admin", w=16, d=4, floors=3, wall="panel", wall_ramp=RAMPS["warmconcrete"], trim="bone",
-             roof="flat", ground_h=36, floor_h=24, bay=16, win_w=10, win_h=16,
+             roof="flat", ground_h=36, floor_h=30, bay=16, win_w=10, win_h=16,
              doors=[Door(8, "double", canopy=False, lamp=False)], seed=42, balconies=0.0, grime=0.35,
              windows_ground=True)
 
@@ -701,10 +701,174 @@ def clinic() -> None:
     save_building(cv, s.id, s.d, fh)
 
 
+# ======================================================================== aquarium
+AQUARIUM = Spec("bld_aquarium", w=11, d=4, floors=2, wall="plaster", wall_ramp=RAMPS["plaster_blue"], trim="ivory",
+                roof="flat", ground_h=36, floor_h=30, bay=24, win_w=12, win_h=14,
+                doors=[Door(5, "shop", canopy=False, lamp=False)], seed=53, grime=0.2, roof_props=True)
+WATER = ["abyss", "navy", "deepwater", "harbor", "lagoon", "teal", "turquoise", "waterlight", "foam"]
+
+
+def fish(cv: Canvas, x: int, y: int, body: str, fin: str, left: bool) -> None:
+    """A 6x3 pixel fish: body, tail and an eye; faces left or right."""
+    s = -1 if left else 1
+    for dx in range(-2, 3):
+        cv.set(x + dx * s, y, body)
+    for dx in (-1, 0, 1):
+        cv.set(x + dx * s, y - 1, body); cv.set(x + dx * s, y + 1, fin if dx else body)
+    cv.set(x - 3 * s, y - 1, fin); cv.set(x - 3 * s, y + 1, fin); cv.set(x - 3 * s, y, fin)
+    cv.set(x + 2 * s, y - 1, "abyss")
+
+
+def tank(cv: Canvas, x0: int, y0: int, w: int, h: int, seed: int) -> None:
+    """A big glazed display tank seen through the street window: light from above, weed, sand, fish."""
+    rng = random.Random(seed)
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            v = 6.6 - (y - y0) / h * 4.6 + (hash2(x // 3, y // 2, seed) - 0.5) * 0.6
+            if (x * 2 + y) % 17 == 0 and y < y0 + h * 0.6:      # god rays
+                v += 1.0
+            cv.set(x, y, rstep(WATER, v + bayer(x, y) * 0.5))
+    cv.hline(x0, y0, w, "foam")
+    for x in range(x0, x0 + w):                                     # sand bed and pebbles
+        sh = 2 + int(hash2(x // 4, 1, seed) * 2)
+        for k in range(sh):
+            cv.set(x, y0 + h - 1 - k, rstep(RAMPS["sand"], 3.5 + k * 0.5 + hash2(x, k, seed) * 1.2))
+    for _ in range(w // 6):                                         # swaying weed
+        wx = x0 + 2 + rng.randrange(w - 4)
+        wh = rng.randrange(h // 3, h * 2 // 3)
+        for k in range(wh):
+            sx = wx + int(math.sin(k * 0.55 + wx) * 1.2)
+            if x0 <= sx < x0 + w:
+                cv.set(sx, y0 + h - 3 - k, "jade" if k % 3 else "emerald")
+    for _ in range(2):                                              # a coral head
+        cx = x0 + 4 + rng.randrange(w - 8)
+        for dx, dy in ((0, 0), (-1, -1), (1, -1), (0, -2), (-2, -2), (2, -3), (0, -3)):
+            cv.set(cx + dx, y0 + h - 3 + dy, "coral" if dy % 2 else "salmon")
+    palettes = (("signalyellow", "honey"), ("coral", "salmon"), ("white", "ice"), ("turquoise", "seafoam"))
+    for i in range(w // 9):                                         # fish
+        b, f = palettes[i % len(palettes)]
+        fish(cv, x0 + 5 + rng.randrange(w - 10), y0 + 4 + rng.randrange(h - 12), b, f, rng.random() < 0.5)
+    for _ in range(w // 5):                                         # bubbles
+        bx = x0 + 1 + rng.randrange(w - 2)
+        by = y0 + 2 + rng.randrange(h - 6)
+        cv.set(bx, by, "foam"); cv.set(bx + 1, by - 3, "waterlight")
+
+
+def porthole(cv: Canvas, cx: int, cy: int, r: int, seed: int) -> None:
+    cv.ellipse(cx, cy, r + 2, r + 2, "brassdark")
+    cv.ellipse(cx, cy, r + 1, r + 1, "brass")
+    for y in range(cy - r, cy + r + 1):
+        for x in range(cx - r, cx + r + 1):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                v = 6.0 - (y - cy + r) / (2 * r) * 4.0 + (1.2 if x - y == cx - cy - r // 2 else 0)
+                cv.set(x, y, rstep(WATER, v))
+    for a in range(0, 360, 60):                                     # rivets
+        t = math.radians(a + 30)
+        cv.set(int(round(cx + math.cos(t) * (r + 1.5))), int(round(cy + math.sin(t) * (r + 1.5))), "gold")
+    if seed % 2:
+        fish(cv, cx + (1 if seed % 4 == 1 else -1), cy + 1, "signalyellow", "honey", seed % 4 == 1)
+    cv.set(cx - r // 2, cy - r // 2, "white")
+
+
+def aquarium() -> None:
+    s = AQUARIUM
+    cv, fh = build(s)
+    W = cv.w
+    fy = s.d * T
+    gy = fy + fh - s.ground_h
+    cx = s.doors[0].col * T + T // 2
+    bottom = fy + fh - 4
+    # upper floor: smooth sea-blue render with a wave frieze instead of the stock windows
+    for y in range(fy + 6, gy):
+        for x in range(W):
+            v = 4.2 + (hash2(x // 2, y // 2, 53) - 0.5) * 0.5 - (0.6 if y > gy - 3 else 0)
+            cv.set(x, y, rstep(RAMPS["plaster_blue"], v + bayer(x, y) * 0.3))
+    for x in range(W):                                              # running-wave frieze
+        k = x % 12
+        wy = gy - 6 + (0 if k < 4 else 1 if k < 6 else 2 if k < 8 else 1 if k < 10 else 0)
+        for y in range(wy, gy - 2):
+            cv.set(x, y, "teal" if y == wy else "harbor")
+        cv.set(x, wy - 1, "foam" if k in (2, 3) else cv.get(x, wy - 1))
+    cv.hline(0, gy - 2, W, "ivory"); cv.hline(0, gy - 1, W, "ice")
+    for i, dx in enumerate((-68, -46, -24, 24, 46, 68)):
+        porthole(cv, cx + dx, fy + 24, 6, 53 + i)
+    # crest over the door: a big leaping fish in a ring
+    ex, ey = cx, fy + 25
+    cv.ellipse(ex, ey, 11, 11, "brassdark"); cv.ellipse(ex, ey, 10, 10, "gold"); cv.ellipse(ex, ey, 8, 8, "teal")
+    for y in range(ey - 8, ey + 9):
+        for x in range(ex - 8, ex + 9):
+            if (x - ex) ** 2 + (y - ey) ** 2 <= 64 and y > ey + 2:
+                cv.set(x, y, "harbor" if (x + y) % 5 else "lagoon")
+    for k in range(-5, 6):                                          # arched fish body
+        yy = ey - int(round(math.cos(k / 5 * 1.3) * 4)) + 1
+        cv.set(ex + k, yy, "coral"); cv.set(ex + k, yy + 1, "salmon")
+        if abs(k) < 4:
+            cv.set(ex + k, yy - 1, "coral")
+    cv.set(ex + 5, ey + 1, "coral"); cv.set(ex + 6, ey + 3, "coral"); cv.set(ex + 7, ey + 2, "coral")
+    cv.set(ex - 3, ey - 3, "abyss")
+    cv.hline(ex - 7, ey + 4, 3, "foam"); cv.hline(ex + 4, ey + 5, 3, "foam")
+    # parapet sign band
+    cv.rect(cx - 34, fy + 6, 68, 9, "navy"); cv.frame(cx - 35, fy + 5, 70, 11, "brass")
+    text_center(cv, cx, fy + 7, "AQUARIUM", "foam", shadow="harbor")
+    for bx in (cx - 30, cx + 27):
+        fish(cv, bx + 1, fy + 10, "turquoise", "seafoam", bx > cx)
+    # ground floor: pale ceramic tiling, two long display tanks either side of the doors
+    for y in range(gy, bottom):
+        for x in range(W):
+            c = cv.get(x, y)
+            if c in RAMPS["plaster_blue"] or c is None:
+                v = 4.9 - (1.0 if (x % 8 == 0 or (y - gy) % 4 == 0) else 0) + (hash2(x // 8, (y - gy) // 4, 54) - 0.5) * 0.5
+                cv.set(x, y, rstep(["storm", "slateblue", "periwinkle", "horizon", "mist", "ice", "frost"], v))
+    for tx0, tx1 in ((6, cx - 22), (cx + 22, W - 6)):
+        tw = tx1 - tx0
+        cv.rect(tx0 - 2, gy + 6, tw + 4, 24, "steeldark")
+        cv.hline(tx0 - 2, gy + 6, tw + 4, "steel")
+        tank(cv, tx0, gy + 8, tw, 20, 53 + tx0)
+        for mx in range(tx0 + tw // 3, tx1 - 2, tw // 3):           # mullions
+            cv.vline(mx, gy + 8, 20, "steel")
+        cv.hline(tx0 - 2, gy + 29, tw + 4, "silver")
+        cv.hline(tx0 - 1, gy + 30, tw + 2, "steel")
+    # entrance: rounded glass doors framed in teal, a shell canopy
+    for y in range(gy + 8, bottom):
+        for x in range(cx - 12, cx + 12):
+            if y < gy + 13 and (x - cx) ** 2 / 144 + (y - gy - 13) ** 2 / 25 > 1:
+                continue
+            cv.set(x, y, rstep(RAMPS["glass"], 4.5 - (y - gy) * 0.05 + ((x + y) % 9 == 2) * 1.5))
+    cv.vline(cx, gy + 8, bottom - gy - 8, "teal")
+    cv.vline(cx - 13, gy + 11, bottom - gy - 11, "teal"); cv.vline(cx + 12, gy + 11, bottom - gy - 11, "teal")
+    cv.hline(cx - 3, gy + 22, 2, "brass"); cv.hline(cx + 2, gy + 22, 2, "brass")
+    for x in range(cx - 18, cx + 18):                               # scalloped canopy
+        d = abs(x - cx)
+        top = gy + 2 + d * d // 160
+        for y in range(top, gy + 6):
+            cv.set(x, y, "seafoam" if (x // 4) % 2 else "turquoise")
+        cv.set(x, top, "frost")
+        if (x - cx) % 4 == 0:
+            cv.set(x, gy + 6, "teal")
+    for k in range(1, 3):
+        for x in range(cx - 17, cx + 18):
+            c = cv.get(x, gy + 6 + k)
+            if c and bayer(x, k) < 0.7:
+                cv.set(x, gy + 6 + k, darker(c))
+    # steps
+    for k in range(4):
+        cv.hline(cx - 16 + k, bottom + k, 32 - 2 * k, ("stonelight", "stone", "coolgrey", "gunsmoke")[k])
+    # opening-hours plaque and a little ticket window
+    cv.rect(cx + 14, gy + 12, 5, 8, "white"); cv.frame(cx + 14, gy + 12, 5, 8, "teal")
+    for yy in (14, 16, 18):
+        cv.hline(cx + 15, gy + yy, 3, "harbor")
+    lights = [
+        {"offset": [lx, -(cv.h - (gy + 18))], "radius": 60, "color": [0.45, 0.85, 1.0],
+         "intensity": 0.8, "nightOnly": True, "flicker": {"amp": 0.05, "speed": 1.2}}
+        for lx in (36, W - 36)
+    ]
+    save_building(cv, s.id, s.d, fh, lights=lights)
+
+
 def generate() -> list[tuple[str, Canvas]]:
     OUT.clear()
     # casino() is shelved (kept for later): the town's casino lives in the bar, see docs/story.md
-    admin(); depot(); chapel(); hut(); customs(); khrush_shops(); clinic()
+    admin(); depot(); chapel(); hut(); customs(); khrush_shops(); clinic(); aquarium()
     return list(OUT)
 
 
