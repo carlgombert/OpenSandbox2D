@@ -24,7 +24,7 @@
       "train": "express",
       "fare": 60,
       "requires": {
-        "any": [{"flag": "wake_done"}, {"notFlag": ["prologue_pending", "prologue_done"]}],
+        "any": [{"flag": "will_moscow_discovered"}, {"notFlag": ["prologue_pending", "prologue_done"]}],
         "notFlag": "moscow_blockade"
       }
     }
@@ -65,7 +65,8 @@
       "spawnX": 24,
       "spawnY": 9,
       "platformX": 24.5,
-      "lineOrder": 2
+      "lineOrder": 2,
+      "requires": {"any": [{"flag": "train_finalized"}, {"notFlag": ["prologue_pending", "prologue_done"]}]}
     },
     {
       "id": "farm",
@@ -76,7 +77,8 @@
       "spawnX": 24,
       "spawnY": 9,
       "platformX": 24.5,
-      "lineOrder": 3
+      "lineOrder": 3,
+      "requires": {"any": [{"flag": "train_finalized"}, {"notFlag": ["prologue_pending", "prologue_done"]}]}
     },
     {
       "id": "cemetery",
@@ -87,7 +89,8 @@
       "spawnX": 24,
       "spawnY": 9,
       "platformX": 24.5,
-      "lineOrder": 4
+      "lineOrder": 4,
+      "requires": {"any": [{"flag": "train_finalized"}, {"notFlag": ["prologue_pending", "prologue_done"]}]}
     },
     {
       "id": "terminus",
@@ -99,7 +102,8 @@
       "spawnY": 9,
       "platformX": 25.5,
       "lineOrder": 5,
-      "lines": ["local", "moscow"]
+      "lines": ["local", "moscow"],
+      "requires": {"any": [{"flag": "train_finalized"}, {"notFlag": ["prologue_pending", "prologue_done"]}]}
     },
     {
       "id": "moscow",

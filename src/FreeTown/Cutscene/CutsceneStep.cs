@@ -99,17 +99,21 @@ public sealed record HidePlayerStep(bool Hidden) : CutsceneStep;
 public sealed record MovePlayerStep(
     float ToTileX,
     float ToTileY,
-    float DurationSeconds,
+    float DurationSeconds = -1f,
     string? Facing = null,
     float? FromTileX = null,
-    float? FromTileY = null) : CutsceneStep;
+    float? FromTileY = null,
+    string? Pace = null,
+    bool Direct = false) : CutsceneStep;
 
 public sealed record MoveNpcStep(
     string NpcId,
     float ToTileX,
     float ToTileY,
-    float DurationSeconds,
-    string? Facing = null) : CutsceneStep;
+    float DurationSeconds = -1f,
+    string? Facing = null,
+    string? Pace = null,
+    bool Direct = false) : CutsceneStep;
 
 public sealed record PlaySfxStep(
     string SfxId,
@@ -146,9 +150,11 @@ public sealed record MoveActorStep(
     string ActorId,
     float ToTileX,
     float ToTileY,
-    float DurationSeconds,
+    float DurationSeconds = -1f,
     string? Facing = null,
-    bool DespawnAtEnd = false) : CutsceneStep;
+    bool DespawnAtEnd = false,
+    string? Pace = null,
+    bool Direct = false) : CutsceneStep;
 
 public sealed record FaceActorStep(string ActorId, string Facing) : CutsceneStep;
 

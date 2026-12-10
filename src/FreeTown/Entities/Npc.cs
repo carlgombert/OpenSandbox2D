@@ -24,6 +24,13 @@ public sealed class Npc
     public bool IsPolice { get; init; }
     /// <summary>True for dynamically spawned NPCs not originating from npcs.json.</summary>
     public bool IsDynamic { get; init; }
+    /// <summary>True for hostile mission enemies (e.g. armed fish people in #PROTECTPETER); excluded from police crime reporting.</summary>
+    public bool IsMissionEnemy { get; init; }
+    /// <summary>True for friendly mission VIP/escort NPCs (e.g. Peter during #PROTECTPETER): immune to player fire, vulnerable to enemies.</summary>
+    public bool IsMissionAlly { get; init; }
+    /// <summary>Optional explicit world aim point for held gun rendering (overrides aiming at the player).</summary>
+    public float? AimTargetX { get; set; }
+    public float? AimTargetY { get; set; }
     /// <summary>When true, alerted fighting NPCs keep their sidearm holstered (e.g. non-lethal Star-1 arrest).</summary>
     public bool WeaponHolstered { get; set; }
     public Health Health { get; }
@@ -52,8 +59,8 @@ public sealed class Npc
 
     public bool IsDead => Health.IsDead;
     public bool CanTalk => !IsDead && !IsBackground && !IsDynamic && !string.IsNullOrWhiteSpace(DialogueId);
-    /// <summary>Only random non-talkable NPCs and dynamic officers can be killed; named talkable characters can be shot but not killed.</summary>
-    public bool CanBeKilled => IsDynamic || IsBackground || string.IsNullOrWhiteSpace(DialogueId);
+    /// <summary>Only random non-talkable NPCs, dynamic officers, and mission combatants/VIPs can be killed.</summary>
+    public bool CanBeKilled => IsDynamic || IsBackground || IsMissionEnemy || IsMissionAlly || string.IsNullOrWhiteSpace(DialogueId);
 
     public Npc(
         string id,

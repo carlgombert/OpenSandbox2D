@@ -22,6 +22,8 @@
       "portrait": "neutral",
       "en": "This is the station. State your business. If you are not purchasing transit or reporting an obstruction, stand behind the yellow line.",
       "choices": [
+        { "en": "I brought the coal from Tamara.", "requires": { "item": "coal_sack", "notFlag": "coal_handed_pavel" }, "effects": [{ "takeItem": "coal_sack" }, { "setFlag": "coal_handed_pavel" }], "next": null },
+        { "en": "About the coal.", "requires": { "flag": "out_of_coal_seen", "notFlag": "train_finalized", "notItem": "coal_sack" }, "next": "need_coal" },
         { "en": "Your train broke down this morning.", "requires": { "flag": "prologue_done", "notFlag": "asked_pavel_train" }, "effects": [{ "setFlag": "asked_pavel_train" }], "next": "breakdown" },
         { "en": "I'm ready to work.", "requires": { "flag": "asked_pavel_train", "notFlag": "pavel_list" }, "effects": [{ "setFlag": "pavel_list" }], "next": "the_list" },
         { "en": "About the list.", "requires": { "flag": "pavel_list", "notFlag": "first_departure_done" }, "next": "the_list" },
@@ -259,6 +261,13 @@
       "en": "No. It is stamped. Where a stamped document came from is the responsibility of the clerk who stamped it.",
       "choices": [
         { "en": "Fair enough.", "next": "hub" }
+      ]
+    },
+    "need_coal": {
+      "portrait": "worried",
+      "en": "Zero kilograms of coal in the tender. Purchase forty kilograms from Foreman Tamara for forty lei. The railway has zero funds. I will wait here until the boiler can hold pressure.",
+      "choices": [
+        { "en": "I'll get the coal.", "next": null }
       ]
     }
   }

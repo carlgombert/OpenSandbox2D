@@ -26,7 +26,9 @@ public enum MenuVerb
     /// <summary>Click on the "[Space] Watch …" prompt: same as pressing the interact key.</summary>
     Interact,
     /// <summary>Voluntarily surrender to nearby militia while wanted.</summary>
-    Surrender
+    Surrender,
+    /// <summary>Sell fish (item id or "all") at the Town Aquarium desk.</summary>
+    SellFish
 }
 
 public readonly record struct MenuAction(MenuVerb Verb, string? Id = null, int Index = -1);

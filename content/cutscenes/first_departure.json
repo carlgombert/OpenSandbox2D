@@ -208,11 +208,11 @@
       "speakerId": "babushka_nina",
       "speakerName": "Babushka Nina",
       "portrait": "nina_neutral",
-      "en": "There. Now nobody has an excuse. Grisha's wake is when the line is open, and I am not cooking twice.",
+      "en": "Forty years and it still leaves a minute late. Let's see if it even makes it past the cannery.",
       "fallbackSpeakerId": "baker_dusya",
       "fallbackSpeakerName": "Dusya",
       "fallbackPortrait": "dusya_happy",
-      "fallbackEn": "Well! Now we can finally do Grisha's wake, sweetheart. Everybody always said, when the line is open."
+      "fallbackEn": "Well! Off it goes, sweetheart. Let's hope it makes it past the cannery!"
     },
     { "type": "set_flag", "flag": "first_departure_done" },
     { "type": "fade", "alpha": 1.0, "duration": 0.8 },

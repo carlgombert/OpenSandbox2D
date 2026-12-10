@@ -202,5 +202,19 @@
     "category": "misc",
     "maxStack": 1,
     "description": { "en": "The official blue-ink stamp of the Rîbniţa 2 Administration. It smells of vodka, and Olga's lipstick is on the handle." }
+  },
+  {
+    "id": "coal_sack",
+    "name": { "en": "Sack of coal" },
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "Forty kilograms of anthracite from behind Press Two. Enough to get Pavel's 6:40 back on the whole line." }
+  },
+  {
+    "id": "moscow_registry_slip",
+    "name": { "en": "Moscow Registry Claim Slip" },
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "Stamped in blue municipal ink by Clerk Boris. Authorizes travel on the Moscow Express to claim Page 2 of Grisha's will." }
   }
 ]

@@ -103,13 +103,23 @@ public class ExpressLineTests
     {
         var c = LoadStations();
         bool Reaches(IStoryState s) => c.DestinationsFrom("terminus", Open(s)).Any(d => d.Id == "moscow");
+        Func<StationDef, bool> StationOpen(IStoryState s) => st => st.Requires.Evaluate(s);
 
         Assert.True(Reaches(new Flags()), "A game with no story progress (free play) has the Express.");
-        Assert.False(Reaches(new Flags("prologue_done")), "Story: no Express before the Wake.");
-        Assert.True(Reaches(new Flags("prologue_done", "wake_done")), "Story: the Wake's telegram is the ticket.");
-        Assert.False(Reaches(new Flags("prologue_done", "wake_done", "moscow_blockade")), "Blockade: no way home.");
-        Assert.Empty(c.DestinationsFrom("moscow", Open(new Flags("prologue_done", "wake_done", "moscow_blockade"))));
+        Assert.False(Reaches(new Flags("prologue_done")), "Story: no Express before the cut-off will discovery.");
+        Assert.True(Reaches(new Flags("prologue_done", "will_moscow_discovered")), "Story: the cut-off will unlocks the Express.");
+        Assert.False(Reaches(new Flags("prologue_done", "will_moscow_discovered", "moscow_blockade")), "Blockade: no way home.");
+        Assert.Empty(c.DestinationsFrom("moscow", Open(new Flags("prologue_done", "will_moscow_discovered", "moscow_blockade"))));
         Assert.Contains(c.DestinationsFrom("terminus", Open(new Flags("prologue_done"))), d => d.Id == "central");
+
+        // Outer local stops require train_finalized in Story mode, while Free Play keeps them open.
+        var preCoal = c.DestinationsFrom("central", Open(new Flags("prologue_done")), StationOpen(new Flags("prologue_done")));
+        Assert.Equal(new[] { "pressworks" }, preCoal.Select(d => d.Id));
+        var postCoal = c.DestinationsFrom("central", Open(new Flags("prologue_done", "train_finalized")), StationOpen(new Flags("prologue_done", "train_finalized")));
+        Assert.Contains(postCoal, d => d.Id == "beach");
+        Assert.Contains(postCoal, d => d.Id == "terminus");
+        var freePlay = c.DestinationsFrom("central", Open(new Flags()), StationOpen(new Flags()));
+        Assert.Contains(freePlay, d => d.Id == "beach");
     }
 
     [Fact]

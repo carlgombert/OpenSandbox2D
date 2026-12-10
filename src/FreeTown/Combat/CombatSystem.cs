@@ -316,7 +316,7 @@ public sealed class CombatSystem
         {
             foreach (var npc in npcs)
             {
-                if (npc.IsDead)
+                if (npc.IsDead || npc.IsMissionAlly)
                     continue;
                 var box = Hurtbox.ForNpc(npc, p.Height);
                 if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
@@ -330,14 +330,33 @@ public sealed class CombatSystem
         }
 
         // Anyone's bullet but your own can hit you: NPC shots, and other players' replayed shots (LAN).
-        if (p.OwnerPlayerId != player.PlayerId && _playerInvulnerable <= 0f && !player.Health.IsDead)
+        if (p.OwnerPlayerId != player.PlayerId)
         {
-            var box = Hurtbox.ForPlayer(player, p.Height);
-            if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
-                t < bestT)
+            if (_playerInvulnerable <= 0f && !player.Health.IsDead)
             {
-                bestT = t;
-                hitKind = 3;
+                var box = Hurtbox.ForPlayer(player, p.Height);
+                if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
+                    t < bestT)
+                {
+                    bestT = t;
+                    hitKind = 3;
+                }
+            }
+
+            // Enemy gunfire can also hit mission VIP allies (e.g. Peter during #PROTECTPETER).
+            // Players' bullets (a LAN partner's included) never do: the NPC loop above skips allies for them.
+            foreach (var npc in npcs)
+            {
+                if (p.FromPlayer || npc.IsDead || !npc.IsMissionAlly)
+                    continue;
+                var box = Hurtbox.ForNpc(npc, p.Height);
+                if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
+                    t < bestT)
+                {
+                    bestT = t;
+                    hitKind = 2;
+                    hitNpc = npc;
+                }
             }
         }
 

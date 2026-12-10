@@ -22,6 +22,7 @@ public sealed class CutsceneRunner
     // world (it would still see the old map or the old spot).
     private (float X, float Y)? _playerHint;
     private readonly Dictionary<string, (float X, float Y)> _npcHints = new(StringComparer.OrdinalIgnoreCase);
+    private string? _currentMapId;
     private float _elapsed;
 
     public CutsceneScript? Script { get; private set; }
@@ -45,6 +46,12 @@ public sealed class CutsceneRunner
     public Func<string, bool>? IsNpcDead { get; set; }
     public Func<(float X, float Y)>? GetPlayerTile { get; set; }
     public Func<string, (float X, float Y)?>? GetNpcTile { get; set; }
+    public Func<string>? GetCurrentMapId { get; set; }
+
+    /// <summary>
+    /// Optional A* pathfinder: (mapId, fromX, fromY, toX, toY, allowBlockedGoal) -> tile waypoints.
+    /// </summary>
+    public Func<string, float, float, float, float, bool, IReadOnlyList<(float X, float Y)>?>? FindPath { get; set; }
 
     /// <summary>True while the host shows a dialogue opened by a <see cref="DialogueStep"/>.</summary>
     public Func<bool>? IsDialogueOpen { get; set; }
@@ -63,6 +70,7 @@ public sealed class CutsceneRunner
         _actorOrder.Clear();
         _playerHint = null;
         _npcHints.Clear();
+        _currentMapId = GetCurrentMapId?.Invoke();
         _elapsed = 0f;
         Finished = false;
         Skipped = false;
@@ -242,6 +250,7 @@ public sealed class CutsceneRunner
             _actors.Clear();
             _actorOrder.Clear();
             _npcHints.Clear();
+            _currentMapId = map.MapId;
             _playerHint = map.SpawnX is { } sx && map.SpawnY is { } sy ? (sx, sy) : null;
             _events.Add(new CutsceneMapEvent(map.MapId, map.SpawnX, map.SpawnY));
         }),
@@ -276,16 +285,48 @@ public sealed class CutsceneRunner
     private (float X, float Y)? NpcTile(string npcId) =>
         _npcHints.TryGetValue(npcId, out var hint) ? hint : GetNpcTile?.Invoke(npcId);
 
+    private IReadOnlyList<(float X, float Y)>? QueryPath(float fromX, float fromY, float toX, float toY, bool allowBlockedGoal)
+    {
+        if (FindPath is null)
+            return null;
+        var mapId = _currentMapId ?? GetCurrentMapId?.Invoke();
+        return string.IsNullOrWhiteSpace(mapId)
+            ? null
+            : FindPath(mapId, fromX, fromY, toX, toY, allowBlockedGoal);
+    }
+
     private void EmitPlayerMove(float x, float y, string? facing, bool moving)
     {
         _playerHint = (x, y);
-        _events.Add(new CutscenePlayerMoveEvent(x, y, facing, moving));
+        var ev = new CutscenePlayerMoveEvent(x, y, facing, moving);
+        // If two move steps chain in the same tick, keep the latest move state so leg animation does not reset to idle.
+        for (var i = _events.Count - 1; i >= 0; i--)
+        {
+            if (_events[i] is CutscenePlayerMoveEvent)
+            {
+                _events[i] = ev;
+                return;
+            }
+        }
+
+        _events.Add(ev);
     }
 
     private void EmitNpcMove(string npcId, float x, float y, string? facing, bool moving)
     {
         _npcHints[npcId] = (x, y);
-        _events.Add(new CutsceneNpcMoveEvent(npcId, x, y, facing, moving));
+        var ev = new CutsceneNpcMoveEvent(npcId, x, y, facing, moving);
+        for (var i = _events.Count - 1; i >= 0; i--)
+        {
+            if (_events[i] is CutsceneNpcMoveEvent prev &&
+                string.Equals(prev.NpcId, npcId, StringComparison.OrdinalIgnoreCase))
+            {
+                _events[i] = ev;
+                return;
+            }
+        }
+
+        _events.Add(ev);
     }
 
     private void FacePlayer(string facing)
@@ -658,9 +699,7 @@ public sealed class CutsceneRunner
     {
         private readonly CutsceneRunner _owner;
         private readonly MovePlayerStep _step;
-        private float _startX;
-        private float _startY;
-        private float _t;
+        private readonly CutscenePathWalker _walker = new();
         private bool _started;
 
         public MovePlayerRuntime(CutsceneRunner owner, MovePlayerStep step)
@@ -674,35 +713,39 @@ public sealed class CutsceneRunner
             if (!_started)
             {
                 _started = true;
+                float startX;
+                float startY;
                 if (_step.FromTileX.HasValue && _step.FromTileY.HasValue)
                 {
-                    _startX = _step.FromTileX.Value;
-                    _startY = _step.FromTileY.Value;
+                    startX = _step.FromTileX.Value;
+                    startY = _step.FromTileY.Value;
                 }
                 else if (_owner.PlayerTile() is { } p)
                 {
-                    _startX = p.X;
-                    _startY = p.Y;
+                    startX = p.X;
+                    startY = p.Y;
                 }
                 else
                 {
-                    _startX = _step.ToTileX;
-                    _startY = _step.ToTileY;
+                    startX = _step.ToTileX;
+                    startY = _step.ToTileY;
                 }
+
+                _walker.Init(
+                    startX,
+                    startY,
+                    _step.ToTileX,
+                    _step.ToTileY,
+                    _step.DurationSeconds,
+                    _step.Facing,
+                    _step.Pace,
+                    _step.Direct,
+                    allowBlockedGoal: false,
+                    _owner.QueryPath);
             }
 
-            if (_step.DurationSeconds <= 0.0001f)
-            {
-                _owner.EmitPlayerMove(_step.ToTileX, _step.ToTileY, _step.Facing, moving: false);
-                return true;
-            }
-
-            _t += dt;
-            var u = Math.Clamp(_t / _step.DurationSeconds, 0f, 1f);
-            var x = _startX + (_step.ToTileX - _startX) * u;
-            var y = _startY + (_step.ToTileY - _startY) * u;
-            var done = _t >= _step.DurationSeconds;
-            _owner.EmitPlayerMove(x, y, _step.Facing ?? InferFacing(_step.ToTileX - _startX, _step.ToTileY - _startY), moving: !done);
+            var done = _walker.Step(dt);
+            _owner.EmitPlayerMove(_walker.X, _walker.Y, _walker.Facing, moving: !done);
             return done;
         }
 
@@ -713,9 +756,7 @@ public sealed class CutsceneRunner
     {
         private readonly CutsceneRunner _owner;
         private readonly MoveNpcStep _step;
-        private float _startX;
-        private float _startY;
-        private float _t;
+        private readonly CutscenePathWalker _walker = new();
         private bool _started;
         private bool _missing;
 
@@ -743,25 +784,24 @@ public sealed class CutsceneRunner
                     return true;
                 }
 
-                _startX = pos.Value.X;
-                _startY = pos.Value.Y;
+                _walker.Init(
+                    pos.Value.X,
+                    pos.Value.Y,
+                    _step.ToTileX,
+                    _step.ToTileY,
+                    _step.DurationSeconds,
+                    _step.Facing,
+                    _step.Pace,
+                    _step.Direct,
+                    allowBlockedGoal: false,
+                    _owner.QueryPath);
             }
 
             if (_missing)
                 return true;
 
-            if (_step.DurationSeconds <= 0.0001f)
-            {
-                _owner.EmitNpcMove(_step.NpcId, _step.ToTileX, _step.ToTileY, _step.Facing, moving: false);
-                return true;
-            }
-
-            _t += dt;
-            var u = Math.Clamp(_t / _step.DurationSeconds, 0f, 1f);
-            var x = _startX + (_step.ToTileX - _startX) * u;
-            var y = _startY + (_step.ToTileY - _startY) * u;
-            var done = _t >= _step.DurationSeconds;
-            _owner.EmitNpcMove(_step.NpcId, x, y, _step.Facing ?? InferFacing(_step.ToTileX - _startX, _step.ToTileY - _startY), moving: !done);
+            var done = _walker.Step(dt);
+            _owner.EmitNpcMove(_step.NpcId, _walker.X, _walker.Y, _walker.Facing, moving: !done);
             return done;
         }
 
@@ -852,9 +892,7 @@ public sealed class CutsceneRunner
     {
         private readonly CutsceneRunner _owner;
         private readonly MoveActorStep _step;
-        private float _startX;
-        private float _startY;
-        private float _t;
+        private readonly CutscenePathWalker _walker = new();
         private bool _started;
 
         public MoveActorRuntime(CutsceneRunner owner, MoveActorStep step)
@@ -871,17 +909,24 @@ public sealed class CutsceneRunner
             if (!_started)
             {
                 _started = true;
-                _startX = actor.TileX;
-                _startY = actor.TileY;
+                _walker.Init(
+                    actor.TileX,
+                    actor.TileY,
+                    _step.ToTileX,
+                    _step.ToTileY,
+                    _step.DurationSeconds,
+                    _step.Facing,
+                    _step.Pace,
+                    _step.Direct,
+                    allowBlockedGoal: _step.DespawnAtEnd,
+                    _owner.QueryPath);
             }
 
-            _t += dt;
-            var u = _step.DurationSeconds <= 0.0001f ? 1f : Math.Clamp(_t / _step.DurationSeconds, 0f, 1f);
-            actor.TileX = _startX + (_step.ToTileX - _startX) * u;
-            actor.TileY = _startY + (_step.ToTileY - _startY) * u;
-            var done = u >= 1f;
+            var done = _walker.Step(dt);
+            actor.TileX = _walker.X;
+            actor.TileY = _walker.Y;
             actor.Moving = !done;
-            actor.Facing = _step.Facing ?? InferFacing(_step.ToTileX - _startX, _step.ToTileY - _startY);
+            actor.Facing = _walker.Facing;
             if (done && _step.DespawnAtEnd)
                 _owner.DespawnActor(_step.ActorId);
             return done;
@@ -917,9 +962,4 @@ public sealed class CutsceneRunner
 
         public void CollectRemainingSteps(List<CutsceneStep> output) { }
     }
-
-    private static string InferFacing(float dx, float dy) =>
-        MathF.Abs(dx) > MathF.Abs(dy)
-            ? (dx >= 0f ? "east" : "west")
-            : (dy >= 0f ? "south" : "north");
 }

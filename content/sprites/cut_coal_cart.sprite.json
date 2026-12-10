@@ -1,0 +1,43 @@
+{
+  "id": "cut_coal_cart",
+  "width": 30,
+  "height": 22,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "trunkshadow",
+    "d": "graphite",
+    "e": "charcoal",
+    "f": "bark",
+    "g": "barkmid",
+    "h": "steeldark",
+    "i": "lead",
+    "j": "woodmid",
+    "k": "steel"
+  },
+  "pixels": [
+    "..............................",
+    "..............d...............",
+    ".........dbddidddbdb..........",
+    "........debdekbedbebd.........",
+    "......bidbkebdebbedbebd.......",
+    ".....bbkbbdbbebdebkedbeb......",
+    "....bbedbebbdbbkbdebbedbb.....",
+    "....debbedbekbdbbebdebbki.....",
+    "...dibdebkedbebbdbbekdeba.....",
+    "..dikkkkkkkkkkkkkkkkkkkkaa....",
+    "..dihhhhhhhhhhhhhhhhhhhhagggg.",
+    "..dihhhhhhhhhhhhhhhhhhhhajjjjg",
+    "..dihhhhhhhhhhhhhhhhhhhhaffffc",
+    "..dihhhhhhhhhhhhhhhhhhhhaaccc.",
+    "..dihhhhhhhhhhhhhhhhhhhhaa....",
+    "..dihhaaaahhhhhhhaaaahhhaa....",
+    "..diaaaddaaaaaaaaaddaaaaaa....",
+    "...daaddddaaaaaaaddddaaaa.....",
+    "....aaddkdaa...aaddkdaa.......",
+    "....aaaddaaa...aaaddaaa.......",
+    ".....aaaaaa.....aaaaaa........",
+    "......aaaa.......aaaa........."
+  ]
+}

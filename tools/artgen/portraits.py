@@ -102,6 +102,9 @@ def cloth_v(x: int, y: int) -> float:
 
 def draw_body(cv: Canvas, b: Bust) -> None:
     lk = b.look
+    if lk.top_style == "hotdog":
+        _hotdog_body(cv, b)
+        return
     top = r4(lk.top)
     for y in range(45, S):
         for x in range(S):
@@ -307,6 +310,73 @@ def _jersey(cv: Canvas, b: Bust, top: list[str]) -> None:
             cv.set(x, y, c)
 
 
+def _hotdog_back(cv: Canvas, b: Bust) -> None:
+    """Upper half of a full-body foam hotdog costume framing the head: tall sausage dome + toasted buns."""
+    f = b.face
+    saus = ["brickdeep", "brickdark", "brick", "bricklight"]
+    bun = ["sienna", "caramel", "toast", "tan", "biscuit"]
+    cx = hx(f) + 0.5
+    # tall rounded sausage dome rising cleanly above the buns
+    for y in range(2, 48):
+        for x in range(15, 49):
+            if ell(x, y, cx, 22, 14.5, 20.0) <= 1 or (22 <= y < 48 and abs(x + 0.5 - cx) <= 14.0):
+                v = light(x, y, cx - 2, 16, 15, 20)
+                cv.set(x, y, q(saus, clamp(v), x, y, 0.25))
+    # puffy toasted hotdog bun cushions wrapping both flanks (starting below the sausage dome!)
+    for side in (-1, 1):
+        bcx = cx + side * 16.5
+        for y in range(10, S):
+            t = clamp((y - 10) / 36.0)
+            rx = 7.2 + 3.0 * math.sin(t * math.pi * 0.72)
+            for x in range(4, S - 4):
+                in_cap = y < 23 and ell(x, y, bcx - side * 1.2, 23, rx + 0.3, 13.0) <= 1
+                in_col = y >= 23 and abs(x + 0.5 - (bcx + side * (t * 1.6))) <= rx
+                if in_cap or in_col:
+                    u = (x + 0.5 - bcx) / (rx + 1.0)
+                    v = clamp(0.70 - u * 0.44 - (0.14 if side > 0 else 0.0) - max(0.0, (y - 44) / 80.0))
+                    cv.set(x, y, q(bun, v, x, y, 0.25))
+    # inner foam shadow ring right around the face opening
+    for y in range(12, 47):
+        for x in range(14, 50):
+            if ell(x, y, cx, 29, 13.5, 16.0) <= 1 and ell(x, y, cx, 29, 11.2, 13.5) > 1:
+                if cv.get(x, y) in saus:
+                    cv.set(x, y, "brickdeep")
+
+
+def _hotdog_body(cv: Canvas, b: Bust) -> None:
+    """Lower half of the hotdog suit across the shoulders/chest: sausage, mustard squiggle, toasted buns."""
+    saus = ["brickdeep", "brickdark", "brick", "bricklight"]
+    bun = ["sienna", "caramel", "toast", "tan", "biscuit"]
+    cx = CX
+    for y in range(44, S):
+        for x in range(4, S - 4):
+            d = x + 0.5 - cx
+            if abs(d) <= 13.5:
+                v = clamp(0.62 - (d / 15.0) * 0.48 - max(0.0, (47 - y) * 0.08))
+                cv.set(x, y, q(saus, v, x, y, 0.2))
+            elif abs(d) <= 24.5:
+                side = -1 if d < 0 else 1
+                bcx = cx + side * 18.8
+                u = (x + 0.5 - bcx) / 7.2
+                v = clamp(0.68 - u * 0.42 - (0.14 if side > 0 else 0.0))
+                cv.set(x, y, q(bun, v, x, y, 0.25))
+    # dark crease where the bun hugs the sausage on both sides
+    for y in range(44, S):
+        cv.set(int(cx - 13), y, "sienna")
+        cv.set(int(cx - 12), y, "brickdeep")
+        cv.set(int(cx + 13), y, "brickdeep")
+        cv.set(int(cx + 14), y, "sienna")
+    # bold wavy yellow mustard squiggle snaking down the center of the sausage chest
+    for y in range(47, S - 1):
+        mx = cx + 4.2 * math.sin((y - 46) * 0.62)
+        ix = int(round(mx))
+        cv.set(ix - 1, y, "signalyellow")
+        cv.set(ix, y, "signalyellow")
+        cv.set(ix + 1, y, "gold")
+        if y < S - 2:
+            cv.set(ix + 1, y + 1, "mustard")
+
+
 # ---------------------------------------------------------------- hair
 def hair_ramp(b: Bust) -> list[str]:
     return r4(b.look.hair)
@@ -344,6 +414,8 @@ def hat_ramp(b: Bust) -> list[str]:
 
 
 def hair_back(cv: Canvas, b: Bust) -> None:
+    if b.look.top_style == "hotdog":
+        _hotdog_back(cv, b)
     f = b.face
     st = b.look.hair_style
     hr = hair_ramp(b)
@@ -563,6 +635,18 @@ def hair_front(cv: Canvas, b: Bust) -> None:
     hr = hair_ramp(b)
     m = fore(f)
     sk = b.skin
+    if st == "buzzcut":
+        # close-cropped buzzcut: tight stippled crown hugging the skull with crisp hairline
+        base = f.brow - 6.0
+        for y in range(6, f.eye):
+            for x in range(10, 54):
+                if cranium(f, x, y, 0.45) and inside(f, x, y) and y < hairline(f, x, base):
+                    v = hair_v(f, x, y)
+                    # fine buzzed stubble grain
+                    grain = (hash2(x, y, 19) - 0.5) * 0.28
+                    cv.set(x, y, q(hr, clamp(v + grain), x, y, 0.45))
+        _temples(cv, b, hr, f.brow - 4, f.eye, f.eye - 1, 1)
+        return
     if st == "bald":
         # grey tufts above the ears, crown shine
         gr = r4(b.look.hair)
@@ -1167,6 +1251,10 @@ BUSTS: dict[str, Bust] = {
                                            mouth_w=3.7, eye_gap=5.1),
                   eye="periwinkle", age=0, tache="thin", holds="tea", backdrop="clinic",
                   bg=("oxidized", "sage", "mint")),
+    # Peter's roommate: dirty-blonde buzzcut, wide friendly grin, full-body hotdog costume
+    "morrie": Bust(LOOKS["npc_morrie"], Face(skull=11.0, cheek=10.6, jaw=9.8, jaw_y=39, chin_w=4.0, chin=44,
+                                             brow_th=2, mouth_w=4.0, eye_gap=5.0),
+                   eye="skymid", age=0, backdrop="bar", bg=("trunkshadow", "sepia", "umber")),
     # ---- Moscow
     # ticket cashier: sharp nose, pencilled brows, tight mouth
     "zhanna": Bust(LOOKS["npc_zhanna"], Face(cheek=10.4, jaw=8.8, chin_w=2.8, chin=43, eye_kind="lashes",
@@ -1232,7 +1320,7 @@ def portrait(b: Bust, expr: str) -> Canvas:
     if b.look.moustache or b.look.beard:
         pf.draw_moustache(fg, f, _facial_hair_ramp(b), b.tache)
     hair_front(fg, b)
-    if b.look.hair_style in ("short", "long", "bun", "perm", "wild", "fez"):
+    if b.look.hair_style in ("short", "buzzcut", "long", "bun", "perm", "wild", "fez"):
         hair_shadow(fg, b)
     if b.look.earring:
         _earring(fg, b)

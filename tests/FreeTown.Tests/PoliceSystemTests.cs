@@ -481,4 +481,161 @@ public class PoliceSystemTests
         Assert.True(sawFullBlack);
         Assert.False(t.Active);
     }
+
+    [Fact]
+    public void FirstPublicGunshotWitnessCall_RaisesStar1OnFirstCompletion()
+    {
+        var cfg = PoliceConfig.LoadFromFile(Path.Combine(RepoRoot(), "content", "data", "police.json"));
+        var map = MakeOpenMap("town_center", 36, 24);
+        var witness = new Npc("civ_w1", "", "Civilian", "town_center", 12, 10, 16, "", "fog", PanicKind.Flee, isBackground: true);
+        var npcWorld = new NpcWorld([witness], _ => map);
+        var police = new PoliceSystem(cfg);
+
+        var px = 10 * 16f;
+        var py = 10 * 16f;
+        Assert.True(police.ReportCrime(0, CrimeKind.PublicGunshot, "town_center", px, py, npcWorld, _ => map));
+        Assert.False(police.IsWanted(0));
+
+        var players = new[] { new PlayerObservation(0, "town_center", px, py, WeaponEquipped: true) };
+        for (var i = 0; i < 65; i++)
+        {
+            var f = WorldPerceptionFrame.Create(12f, players);
+            police.Tick(in f, npcWorld, _ => map, 0.05f);
+            npcWorld.TickAll(in f, 0.05f);
+        }
+
+        var st = police.GetState(0);
+        Assert.True(st.IsWanted, "First completed witness call for a public gunshot must trigger Star 1.");
+        Assert.Equal(1, st.Stars);
+        Assert.True(police.Units.Count >= 1);
+    }
+
+    [Fact]
+    public void Star1_ArmedPlayer_IsNotDetained_HoldsStandoffUntilUnarmed()
+    {
+        var cfg = PoliceConfig.LoadFromFile(Path.Combine(RepoRoot(), "content", "data", "police.json"));
+        var map = MakeOpenMap("town_center", 32, 24);
+        var cop = new Npc("police_standoff", "", "Militia Patrolman", "town_center", 11, 10, 16, "", "slateblue",
+            PanicKind.Fight, maxHealth: 3, spriteId: "militia_patrol") { IsPolice = true, IsDynamic = true };
+        var npcWorld = new NpcWorld([cop], _ => map);
+        var police = new PoliceSystem(cfg);
+
+        var px = 10 * 16f;
+        var py = 10 * 16f;
+        police.SetWantedStars(0, 1, "town_center", px, py, npcWorld);
+
+        // Armed (weapon selected in hotbar, even after auto-holster stance fades) -> NOT detained, officer holds standoff
+        var armed = new[] { new PlayerObservation(0, "town_center", px, py, GunDrawn: false, WeaponEquipped: true) };
+        var shotsFired = 0;
+        for (var i = 0; i < 50; i++)
+        {
+            var f = WorldPerceptionFrame.Create(12f, armed);
+            police.Tick(in f, npcWorld, _ => map, 0.05f);
+            npcWorld.TickAll(in f, 0.05f);
+            shotsFired += npcWorld.DrainPendingShots().Count;
+        }
+
+        Assert.Equal(0, shotsFired);
+        Assert.Equal(0f, police.GetState(0).ArrestProgress);
+        Assert.False(police.GetState(0).CanSurrender);
+        Assert.True(police.GetState(0).ArmedStandoff);
+        Assert.False(cop.WeaponHolstered);
+        Assert.True(police.IsWanted(0));
+
+        // Now player switches to an unarmed slot -> officer holsters, rushes in, and detains cleanly!
+        var unarmed = new[] { new PlayerObservation(0, "town_center", px, py, GunDrawn: false, WeaponEquipped: false) };
+        var arrested = false;
+        for (var i = 0; i < 100; i++)
+        {
+            var f = WorldPerceptionFrame.Create(12f, unarmed);
+            police.Tick(in f, npcWorld, _ => map, 0.05f);
+            npcWorld.TickAll(in f, 0.05f);
+            shotsFired += npcWorld.DrainPendingShots().Count;
+            if (police.DrainEvents().Any(e => e.Kind == PoliceEventKind.Arrested))
+            {
+                arrested = true;
+                break;
+            }
+        }
+
+        Assert.Equal(0, shotsFired);
+        Assert.True(arrested, "Expected officer to detain once the player put away their weapon.");
+        Assert.False(police.IsWanted(0));
+    }
+
+    [Fact]
+    public void Star2_UnarmedPlayer_IsApproachedAndDetained_InsteadOfShot()
+    {
+        var cfg = PoliceConfig.LoadFromFile(Path.Combine(RepoRoot(), "content", "data", "police.json"));
+        var map = MakeOpenMap("town_center", 32, 24);
+        var cop = new Npc("police_s2_detain", "", "Militia Patrolman", "town_center", 15, 10, 16, "", "slateblue",
+            PanicKind.Fight, maxHealth: 3, spriteId: "militia_patrol") { IsPolice = true, IsDynamic = true };
+        var npcWorld = new NpcWorld([cop], _ => map);
+        var police = new PoliceSystem(cfg);
+
+        var px = 10 * 16f;
+        var py = 10 * 16f;
+        police.SetWantedStars(0, 2, "town_center", px, py, npcWorld);
+        Assert.True(police.GetState(0).LethalAuthorized);
+
+        var unarmed = new[] { new PlayerObservation(0, "town_center", px, py, GunDrawn: false, WeaponEquipped: false) };
+        var shotsFired = 0;
+        var arrested = false;
+        var fine = 0;
+        for (var i = 0; i < 120; i++)
+        {
+            var f = WorldPerceptionFrame.Create(12f, unarmed);
+            police.Tick(in f, npcWorld, _ => map, 0.05f);
+            npcWorld.TickAll(in f, 0.05f);
+            shotsFired += npcWorld.DrainPendingShots().Count;
+            foreach (var ev in police.DrainEvents())
+            {
+                if (ev.Kind == PoliceEventKind.Arrested)
+                {
+                    arrested = true;
+                    fine = ev.Fine;
+                }
+            }
+
+            if (arrested)
+                break;
+        }
+
+        Assert.Equal(0, shotsFired);
+        Assert.True(arrested, "Expected Star 2 officer to close in and detain an unarmed, non-resisting player.");
+        Assert.Equal(65, fine);
+        Assert.False(police.IsWanted(0));
+    }
+
+    [Fact]
+    public void Star2_ArmedPlayer_IsEngagedLethally_AndNotDetained()
+    {
+        var cfg = PoliceConfig.LoadFromFile(Path.Combine(RepoRoot(), "content", "data", "police.json"));
+        var map = MakeOpenMap("town_center", 32, 24);
+        var cop = new Npc("police_s2_armed", "", "Militia Patrolman", "town_center", 11, 10, 16, "", "slateblue",
+            PanicKind.Fight, maxHealth: 3, spriteId: "militia_patrol") { IsPolice = true, IsDynamic = true };
+        var npcWorld = new NpcWorld([cop], _ => map);
+        var police = new PoliceSystem(cfg);
+
+        var px = 10 * 16f;
+        var py = 10 * 16f;
+        police.SetWantedStars(0, 2, "town_center", px, py, npcWorld);
+
+        var armed = new[] { new PlayerObservation(0, "town_center", px, py, GunDrawn: true, WeaponEquipped: true) };
+        var shotsFired = 0;
+        var arrested = false;
+        for (var i = 0; i < 40; i++)
+        {
+            var f = WorldPerceptionFrame.Create(12f, armed);
+            police.Tick(in f, npcWorld, _ => map, 0.05f);
+            npcWorld.TickAll(in f, 0.05f);
+            shotsFired += npcWorld.DrainPendingShots().Count;
+            if (police.DrainEvents().Any(e => e.Kind == PoliceEventKind.Arrested))
+                arrested = true;
+        }
+
+        Assert.False(arrested, "Armed player at Star 2 must not be peacefully detained.");
+        Assert.Equal(0f, police.GetState(0).ArrestProgress);
+        Assert.True(shotsFired > 0, "Expected Star 2 officer to engage armed suspect with gunfire.");
+    }
 }

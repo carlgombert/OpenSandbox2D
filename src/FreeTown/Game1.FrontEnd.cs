@@ -122,7 +122,7 @@ public partial class Game1 : IFrontEndHost
                 npc.Health.Damage(npc.Health.Max);
         }
 
-        _npcWorld.SnapToSchedules(_clock.Hour);
+        _npcWorld.SnapToSchedules(_clock.Hour, _storyState);
         _saveStore.LoadSessionFrom(slot);
         if (!EnterWorld(data.MapId, data.TileX, data.TileY))
             return;

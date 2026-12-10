@@ -7,6 +7,10 @@
       "portrait": "happy",
       "en": "Yo, what's up! Come on in, take a seat wherever. Tea's free, nurse is backed up like twenty minutes, and obviously nobody here's gonna ask why you stopped in. You just move into Block 7?",
       "choices": [
+        { "en": "Ready to fish, Peter.", "requires": { "flag": "aquarium_defense_done", "notFlag": "beach_fishing_intro_done", "map": "beach" }, "effects": [{ "setFlag": "beach_fishing_talked" }], "next": null },
+        { "en": "How do I fish again?", "requires": { "flag": "beach_fishing_intro_done", "notFlag": "beach_fish_caught_3", "map": "beach" }, "next": "fish_tip" },
+        { "en": "Where do we sell the fish?", "requires": { "flag": "beach_three_fish_seen", "notFlag": "fifty_dollars_short_seen" }, "next": "sell_tip" },
+        { "en": "What was I checking at Administration?", "requires": { "flag": "fifty_dollars_short_seen", "notFlag": "will_moscow_discovered" }, "next": "will_tip" },
         { "en": "Some tea, please.", "next": "tea" },
         { "en": "What is this place?", "next": "clinic" },
         { "en": "Did you know Grisha Valkov?", "next": "grisha" },
@@ -19,6 +23,10 @@
       "portrait": "neutral",
       "en": "What else is going on, man? Need a refill or anything?",
       "choices": [
+        { "en": "Ready to fish, Peter.", "requires": { "flag": "aquarium_defense_done", "notFlag": "beach_fishing_intro_done", "map": "beach" }, "effects": [{ "setFlag": "beach_fishing_talked" }], "next": null },
+        { "en": "How do I fish again?", "requires": { "flag": "beach_fishing_intro_done", "notFlag": "beach_fish_caught_3", "map": "beach" }, "next": "fish_tip" },
+        { "en": "Where do we sell the fish?", "requires": { "flag": "beach_three_fish_seen", "notFlag": "fifty_dollars_short_seen" }, "next": "sell_tip" },
+        { "en": "What was I checking at Administration?", "requires": { "flag": "fifty_dollars_short_seen", "notFlag": "will_moscow_discovered" }, "next": "will_tip" },
         { "en": "Some tea, please.", "next": "tea" },
         { "en": "What is this place?", "next": "clinic" },
         { "en": "Did you know Grisha Valkov?", "next": "grisha" },
@@ -26,7 +34,9 @@
         { "en": "You look busy.", "next": "kettle" },
         { "en": "Not everyone in town loves this place.", "next": "nina" },
         { "en": "What do you do outside of work?", "next": "fun" },
-        { "en": "Any luck on Hinge out here?", "next": "hinge" },
+        { "en": "Any luck on Hinge out here?", "requires": { "notFlag": "train_finalized" }, "next": "hinge" },
+        { "en": "How's Hinge going?", "requires": { "flag": "train_finalized" }, "next": "hinge_after" },
+        { "en": "Who's your roommate?", "next": "morrie" },
         { "en": "Goodbye.", "next": null }
       ]
     },
@@ -42,16 +52,52 @@
       "portrait": "neutral",
       "en": "Planned Parenthood. Check-ups, STI tests, birth control, prescriptions, all free and confidential. I just run the front desk between university classes—super chill gig, pays for beer and chalk, and I can swipe on Hinge when it's slow.",
       "choices": [
-        { "en": "Any luck on Hinge out here?", "next": "hinge" },
+        { "en": "Any luck on Hinge out here?", "requires": { "notFlag": "train_finalized" }, "next": "hinge" },
+        { "en": "How's Hinge going?", "requires": { "flag": "train_finalized" }, "next": "hinge_after" },
         { "en": "Something else.", "next": "hub" },
         { "en": "Goodbye.", "next": null }
       ]
     },
     "hinge": {
       "portrait": "happy",
-      "en": "Dude, slim pickings in Rîbniţa, I have to set my radius to like fifty kilometers just to see college girls. Matched with that factory foreman Tamara last week—she replied 'okay diva' to my climbing pic and unmatched me. That is sooo funny.",
+      "en": "Dude, slim pickings in Rîbniţa, I have to set my radius to like fifty kilometers just to see college girls. Actually just matched with that factory foreman Tamara though—think we're gonna hit the aquarium once the train's running. That is sooo funny, right?",
       "choices": [
-        { "en": "Brutal.", "next": "hub" }
+        { "en": "Good luck with that.", "next": "hub" }
+      ]
+    },
+    "hinge_after": {
+      "portrait": "worried",
+      "en": "Four for four, bro. Four for four. Free Hinge is straight-up sabotaging me—once we scrape up that fifty bucks for yearly Hinge Premium, my luck turns around. Guaranteed.",
+      "choices": [
+        { "en": "Sure, Peter.", "next": "hub" }
+      ]
+    },
+    "fish_tip": {
+      "portrait": "neutral",
+      "en": "Stand on the pier and press E to cast. Hold to charge, let go to toss it, wait till it actually pulls under—ignore the nibbles—then hit it to hook 'em and keep the bar over the fish. Let's pull three real fish out of here!",
+      "choices": [
+        { "en": "Got it.", "next": null }
+      ]
+    },
+    "sell_tip": {
+      "portrait": "happy",
+      "en": "Walk right up to the Town Aquarium front desk and sell our catch there! Cash on the spot, then we check how close we are to yearly Hinge Premium.",
+      "choices": [
+        { "en": "On it.", "next": null }
+      ]
+    },
+    "will_tip": {
+      "portrait": "happy",
+      "en": "Go to the Administration Building and ask Notary Gruzin to claim the rest of your great-uncle Grisha's will! Make him actually open the folder and check.",
+      "choices": [
+        { "en": "I'll go check.", "next": null }
+      ]
+    },
+    "morrie": {
+      "portrait": "happy",
+      "en": "Oh, Morrie! Dude's my roommate—currently crashing on my floor till we find our own flat. He's usually posted up at Olga's bar in a giant hotdog costume. Great guy, just don't touch the sketchy unlabeled peptide vials he keeps in the fridge.",
+      "choices": [
+        { "en": "Sounds like a character.", "next": "hub" }
       ]
     },
     "nina": {

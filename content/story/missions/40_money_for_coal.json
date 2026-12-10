@@ -1,0 +1,31 @@
+{
+  "id": "money_for_coal",
+  "title": "Money for Coal",
+  "group": "main",
+  "giver": "conductor_pavel",
+  "summary": "The 6:40 died at Pressworks with an empty tender. Work a sorting shift for Tamara, buy 40 lei of coal, and bring it to Pavel.",
+  "start": { "flag": "out_of_coal_seen" },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work_shift",
+      "en": "Work a sorting shift at the Press Shop console.",
+      "hint": "Head inside the Press Shop and use the sorting console. Your first shift pays 40 lei flat.",
+      "done": { "flag": "first_shift_done" },
+      "target": { "map": "interior_pressworks_factory", "x": 26, "y": 7, "label": "Sorting console" }
+    },
+    {
+      "id": "buy_coal",
+      "en": "Buy coal from Foreman Tamara (40 lei).",
+      "hint": "Find Foreman Tamara outside the Press Shop.",
+      "done": { "flag": "coal_bought" },
+      "target": { "npc": "foreman_tamara" }
+    },
+    {
+      "id": "give_coal",
+      "en": "Bring the coal to Pavel at the Pressworks platform.",
+      "done": { "flag": "train_finalized" },
+      "target": { "npc": "conductor_pavel" }
+    }
+  ]
+}

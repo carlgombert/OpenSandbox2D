@@ -7,6 +7,8 @@
       "portrait": "neutral",
       "en": "Hey, no hard hat, stay behind the yellow line. Sorry, give me one second... okay, yeah, what do you need?",
       "choices": [
+        { "en": "About that coal for the train...", "requires": { "flag": "out_of_coal_seen", "notFlag": "coal_bought" }, "next": "coal_offer" },
+        { "en": "I dropped the coal sack.", "requires": { "flag": "coal_bought", "notFlag": "train_finalized", "notItem": "coal_sack" }, "effects": [{ "giveItem": "coal_sack" }], "next": "coal_replace" },
         { "en": "The 6:40 runs on a tractor valve now.", "next": "valve" },
         { "en": "Did you know Grisha Valkov?", "next": "grisha" },
         { "en": "Any work going?", "next": "work" },
@@ -34,7 +36,8 @@
       "portrait": "happy",
       "en": "Oh, Grisha? Yeah, he wandered onto the floor once, didn't say a word, jammed a teaspoon into the belt gearbox, and somehow fixed it. Weird old guy, honestly kinda respected it. Way more interesting than anybody else around here.",
       "choices": [
-        { "en": "You don't like the crowd in town?", "next": "hinge" },
+        { "en": "You don't like the crowd in town?", "requires": { "notFlag": "train_finalized" }, "next": "hinge" },
+        { "en": "How are things since the Peter thing?", "requires": { "flag": "train_finalized" }, "next": "hinge_after" },
         { "en": "Something else.", "next": "hub" },
         { "en": "Goodbye.", "next": null }
       ]
@@ -43,16 +46,55 @@
       "portrait": "happy",
       "en": "No because literally what else is there to look at in here, gray walls and fish cans? Just trying to find this old archive jacket on Pinterest—actual ballhog stuff, not mall crap. Once a brand hits TikTok it's ruined anyway.",
       "choices": [
-        { "en": "What's the dating scene like out here?", "next": "hinge" },
+        { "en": "What's the dating scene like out here?", "requires": { "notFlag": "train_finalized" }, "next": "hinge" },
+        { "en": "How's Hinge going after the Peter thing?", "requires": { "flag": "train_finalized" }, "next": "hinge_after" },
         { "en": "Something else.", "next": "hub" }
       ]
     },
     "hinge": {
       "portrait": "worried",
-      "en": "Bleak, honestly. Every guy on Hinge out here is holding a fish or flexing in a dirty bathroom mirror, completely botted. That clinic guy Peter popped up in a red fez with a climbing prompt—I sent him 'okay diva' and unmatched. Like, be serious.",
+      "en": "Bleak, honestly. Every guy on Hinge out here is holding a fish or flexing in a dirty bathroom mirror. Matched with that clinic guy Peter in the red fez just to prove I'm still trying—he keeps texting me about the aquarium. I really need to deal with that.",
       "choices": [
         { "en": "Rough scene.", "next": "hub" },
         { "en": "Goodbye.", "next": null }
+      ]
+    },
+    "hinge_after": {
+      "portrait": "happy",
+      "en": "Honestly? Huge weight off. Switched my settings and deleted the fez-guy chat. Still feel bad he walked all the way down the tracks, though. Hopefully you two had a normal time at the aquarium.",
+      "choices": [
+        { "en": "Definitely not normal.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
+      ]
+    },
+    "coal_offer": {
+      "portrait": "neutral",
+      "en": "Forty lei for forty kilos stacked behind Press Two. Clock in at the sorting console inside if you're broke—one shift pays forty flat.",
+      "choices": [
+        { "en": "Here's 40 lei for the coal.", "requires": { "minCash": 40 }, "effects": [{ "takeCash": 40 }, { "giveItem": "coal_sack" }, { "setFlag": "coal_bought" }], "next": "coal_sold" },
+        { "en": "I don't have 40 lei yet.", "requires": { "maxCash": 39 }, "next": "coal_short" },
+        { "en": "Be right back.", "next": null }
+      ]
+    },
+    "coal_sold": {
+      "portrait": "happy",
+      "en": "Clean forty. Take this sack straight up to Pavel on the platform before he writes me another citation.",
+      "choices": [
+        { "en": "On my way.", "next": null }
+      ]
+    },
+    "coal_short": {
+      "portrait": "neutral",
+      "en": "Yeah, figured. Head inside the Press Shop and run one sorting shift at the console. Forty lei flat, then come find me.",
+      "choices": [
+        { "en": "Alright.", "next": null }
+      ]
+    },
+    "coal_replace": {
+      "portrait": "worried",
+      "en": "How do you lose a forty-kilo sack of coal? Fine, here's another scoop from behind Press Two. Bring it straight to Pavel.",
+      "choices": [
+        { "en": "Thanks.", "next": null }
       ]
     },
     "hub": {
@@ -63,7 +105,8 @@
         { "en": "Work.", "next": "work" },
         { "en": "Grisha.", "next": "grisha" },
         { "en": "Slow day?", "next": "phone" },
-        { "en": "Hinge.", "next": "hinge" },
+        { "en": "Hinge.", "requires": { "notFlag": "train_finalized" }, "next": "hinge" },
+        { "en": "Hinge.", "requires": { "flag": "train_finalized" }, "next": "hinge_after" },
         { "en": "Goodbye.", "next": null }
       ]
     }

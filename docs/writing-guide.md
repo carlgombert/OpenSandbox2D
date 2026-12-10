@@ -9,6 +9,7 @@ Practical guide for agents writing or revising NPC dialogue (`content/dialogue/*
 - **Private game for the creator and friends.** Do not sanitize, soften, or write HR-approved/PG dialogue. Characters can swear, hold ugly opinions, be petty, delusional, drunk, creepily obsessive, or selfish if it fits who they are.
 - **Real people, not sitcom mouthpieces.** Humor comes from specific human delusion, social friction, and clashing worldviews—a grease-stained tractor mechanic dead-serious about looksmaxxing, an autistic train conductor who thinks that mechanic is the coolest guy alive, a burnt-out ticket clerk stuck next to an angry Soviet babushka.
 - **No forced redemption arcs.** Do not soften a flawed character with a cute "deep down they're a sweetheart" twist every two lines. Let flawed characters actually be flawed, and let other NPCs react to them naturally (e.g., Lena calling out Nina's bigotry and Ivan's staring).
+- **Connect beats with "but then" or "therefore," seldom "and then."** Story scenes, quests, and cutscene transitions should flow from complications (*but then*) and consequences (*therefore*), never flat chains of unrelated errands (*and then*).
 - **English only.** All player-facing dialogue and cutscene text uses `"en"` only. Never add `"ru"` fields to `content/dialogue/` or `content/cutscenes/`.
 
 ---

@@ -62,11 +62,11 @@
     }
   ],
   "crimes": {
-    "publicGunshot": 10,
-    "brandishing": 16,
-    "assaultCivilian": 26,
-    "murderCivilian": 55,
-    "assaultOfficer": 42,
+    "publicGunshot": 20,
+    "brandishing": 20,
+    "assaultCivilian": 28,
+    "murderCivilian": 60,
+    "assaultOfficer": 45,
     "murderOfficer": 85,
     "resistingArrest": 28,
     "gunshotHeatCooldown": 1.6,
@@ -153,7 +153,7 @@
     "bg_msk_guard_monitors"
   ],
   "exemptMapPrefixes": ["set_"],
-  "arrestRadius": 28,
+  "arrestRadius": 34,
   "surrenderRadius": 108,
   "arrestHoldSeconds": 1.65,
   "arrestDecayRate": 1.2,
@@ -199,6 +199,11 @@
       "Stay still! You are being detained!",
       "Hands up, citizen!",
       "Stop resisting! Papers out!"
+    ],
+    "drop_weapon": [
+      "Drop the weapon, citizen!",
+      "Put that gun away right now!",
+      "Holster your firearm immediately!"
     ],
     "shoot": [
       "Suspect is armed! Opening fire!",

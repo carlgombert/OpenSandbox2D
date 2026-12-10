@@ -198,6 +198,28 @@
         { "sprite": "aq_sword_small", "x": 0.93, "y": 1.0, "layer": "front", "flip": true },
         { "sprite": "aq_leaf_litter", "x": 0.68, "y": 1.0, "layer": "front", "flip": true }
       ]
+    },
+    {
+      "id": "fish_people",
+      "prop": "aq_tank_fishpeople",
+      "scene": "den",
+      "name": { "en": "Exhibit 7: Dniester Fish People" },
+      "title": { "en": "Exhibit 7: Dniester Fish People" },
+      "blurb": { "en": "Found downstream of the power station in 1993 wearing tracksuits. They do not swim, they do not blink, and they do not like visitors. DO NOT TAP ON THE GLASS." },
+      "residents": [
+        { "species": "cardinal_tetra", "count": 8 }
+      ],
+      "decor": [
+        { "sprite": "aq_roots", "x": 0.14, "y": 0.45, "layer": "back" },
+        { "sprite": "aq_roots", "x": 0.86, "y": 0.42, "layer": "back", "flip": true },
+        { "sprite": "aq_fishperson_carp", "x": 0.24, "y": 0.96, "layer": "back" },
+        { "sprite": "aq_fishperson_catfish", "x": 0.50, "y": 0.98, "layer": "back" },
+        { "sprite": "aq_fishperson_carp", "x": 0.76, "y": 0.96, "layer": "back", "flip": true },
+        { "sprite": "aq_river_rock_big", "x": 0.14, "y": 1.0, "layer": "front" },
+        { "sprite": "aq_sword_plant", "x": 0.88, "y": 1.0, "layer": "front" },
+        { "sprite": "aq_river_rock_small", "x": 0.62, "y": 1.0, "layer": "front" },
+        { "sprite": "aq_leaf_litter", "x": 0.36, "y": 1.0, "layer": "front" }
+      ]
     }
   ]
 }

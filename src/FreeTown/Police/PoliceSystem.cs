@@ -365,6 +365,7 @@ public sealed class PoliceSystem
             agent.Brain.WitnessReportTimer = 0f;
             agent.Brain.WitnessedCrimePlayerId = null;
             agent.Brain.PoliceArrestOnly = false;
+            agent.Brain.PoliceTargetArmed = false;
             agent.Brain.PoliceStandingDown = false;
         }
     }
@@ -420,12 +421,14 @@ public sealed class PoliceSystem
         if (!state.IsWanted)
         {
             state.CanSurrender = false;
+            state.ArmedStandoff = false;
             state.ArrestProgress = 0f;
             state.ArrestingOfficerId = null;
             state.ActiveUnitCount = CountLivingUnitsForPlayer(p.PlayerId, null, npcWorld);
             return;
         }
 
+        var isArmed = p.GunDrawn || p.WeaponEquipped;
         var tier = _config.TierFor(state.Stars)!;
         var isOutdoor = !p.MapId.StartsWith("interior", StringComparison.OrdinalIgnoreCase);
         var nightFactor = isOutdoor ? (0.76f + 0.24f * frame.Daylight) : 1.0f;
@@ -480,7 +483,7 @@ public sealed class PoliceSystem
             }
 
             // Sync officer's AI blackboard with shared squad intelligence
-            SyncOfficerBrain(agent, unit, state, in p, px, py, hasLos, dt);
+            SyncOfficerBrain(agent, unit, state, in p, isArmed, px, py, hasLos, dt);
         }
 
         state.ActiveUnitCount = activeOnMap;
@@ -531,18 +534,28 @@ public sealed class PoliceSystem
             }
         }
 
-        // 6. Surrender eligibility & non-lethal arrest progress
-        state.CanSurrender =
+        // 6. Surrender eligibility & non-lethal arrest progress (only when unarmed!)
+        var allowNonLethalDetain =
+            !isArmed &&
             state.Stars <= _config.MaxSurrenderStars &&
+            (!state.LethalAuthorized || state.RecentResistanceTimer <= 0f);
+
+        state.ArmedStandoff =
+            isArmed &&
+            state.Stars == 1 &&
+            !state.LethalAuthorized &&
+            closestOfficer is not null;
+
+        state.CanSurrender =
+            allowNonLethalDetain &&
             state.RecentResistanceTimer <= 0f &&
-            !p.GunDrawn &&
             closestOfficer is not null &&
             closestOfficerDist <= _config.SurrenderRadius;
 
         var canAutoArrest =
+            allowNonLethalDetain &&
             closestOfficer is not null &&
-            closestOfficerDist <= _config.ArrestRadius &&
-            (!state.LethalAuthorized || (state.Stars <= _config.MaxSurrenderStars && !p.GunDrawn && state.RecentResistanceTimer <= 0f));
+            closestOfficerDist <= _config.ArrestRadius;
 
         if (canAutoArrest && closestOfficer is not null)
         {
@@ -604,7 +617,7 @@ public sealed class PoliceSystem
             state.ReinforceTimer <= 0f)
         {
             var shouldSpawnNow = state.Phase == WantedPhase.Active || activeOnMap == 0;
-            if (shouldSpawnNow && TryDispatchOfficer(state, tier, map, nav, px, py, npcWorld))
+            if (shouldSpawnNow && TryDispatchOfficer(state, tier, map, nav, px, py, isArmed, npcWorld))
             {
                 activeOnMap++;
                 state.ActiveUnitCount = activeOnMap;
@@ -710,6 +723,7 @@ public sealed class PoliceSystem
         PoliceUnit? unit,
         WantedState state,
         in PlayerObservation p,
+        bool isArmed,
         float px,
         float py,
         bool hasLos,
@@ -717,9 +731,16 @@ public sealed class PoliceSystem
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
+        var wasTargetArmed = brain.PoliceTargetArmed;
         brain.IsPoliceOfficer = true;
         brain.PoliceStandingDown = false;
-        brain.PoliceArrestOnly = !state.LethalAuthorized && state.Stars == 1;
+
+        var wantsDetain = !isArmed &&
+                          state.Stars <= _config.MaxSurrenderStars &&
+                          (!state.LethalAuthorized || state.RecentResistanceTimer <= 0f);
+        var wantsStandoff = isArmed && state.Stars == 1 && !state.LethalAuthorized;
+        brain.PoliceArrestOnly = wantsDetain || wantsStandoff;
+        brain.PoliceTargetArmed = wantsStandoff;
 
         var rec = brain.GetOrCreateThreat(p.PlayerId);
         rec.LastSeenMapId = state.LastKnownMapId;
@@ -764,9 +785,16 @@ public sealed class PoliceSystem
             unit.WhistleCooldown = MathF.Max(0f, unit.WhistleCooldown - dt);
             unit.LightPhase += dt * 7.5f;
 
-            if (hasLos && unit.BarkCooldown <= 0f)
+            if (hasLos && wantsStandoff && !wasTargetArmed)
             {
-                var tag = brain.PoliceArrestOnly ? "chase" : "shoot";
+                SpeakOfficer(agent, "drop_weapon", BarkKind.Combat, force: true);
+                unit.BarkCooldown = 5.5f;
+            }
+            else if (hasLos && unit.BarkCooldown <= 0f)
+            {
+                var tag = brain.PoliceArrestOnly
+                    ? (brain.PoliceTargetArmed ? "drop_weapon" : "chase")
+                    : "shoot";
                 SpeakOfficer(agent, tag, BarkKind.Combat);
                 unit.BarkCooldown = 7f + (float)_rng.NextDouble() * 6f;
             }
@@ -881,13 +909,22 @@ public sealed class PoliceSystem
         state.Heat += add;
         state.CrimesCommitted++;
 
+        // Any confirmed crime report (witness finished calling or officer witnessed directly) must at least raise Star 1.
+        if (prevStars == 0)
+            state.Heat = MathF.Max(state.Heat, _config.ThresholdForStar(1));
+
         if (kind == CrimeKind.PublicGunshot)
             state.GunshotHeatCooldown = _config.Crimes.GunshotHeatCooldown;
 
         if (kind is CrimeKind.AssaultOfficer or CrimeKind.MurderOfficer or CrimeKind.ResistingArrest)
         {
             state.LethalAuthorized = true;
-            state.RecentResistanceTimer = 8f;
+            state.RecentResistanceTimer = kind switch
+            {
+                CrimeKind.MurderOfficer => 8f,
+                CrimeKind.AssaultOfficer => 3.5f,
+                _ => 2.0f
+            };
             if (kind == CrimeKind.MurderOfficer)
             {
                 state.OfficersDown++;
@@ -979,6 +1016,7 @@ public sealed class PoliceSystem
         NavGrid nav,
         float playerX,
         float playerY,
+        bool playerArmed,
         NpcWorld npcWorld)
     {
         var onMap = npcWorld.OnMap(map.Id).ToList();
@@ -1056,7 +1094,12 @@ public sealed class PoliceSystem
 
         var agent = npcWorld.AddDynamicNpc(npc);
         agent.Brain.IsPoliceOfficer = true;
-        agent.Brain.PoliceArrestOnly = !state.LethalAuthorized && state.Stars == 1;
+        var wantsDetain = !playerArmed &&
+                          state.Stars <= _config.MaxSurrenderStars &&
+                          (!state.LethalAuthorized || state.RecentResistanceTimer <= 0f);
+        var wantsStandoff = playerArmed && state.Stars == 1 && !state.LethalAuthorized;
+        agent.Brain.PoliceArrestOnly = wantsDetain || wantsStandoff;
+        agent.Brain.PoliceTargetArmed = wantsStandoff;
 
         var rec = agent.Brain.GetOrCreateThreat(state.PlayerId);
         var sameLkpMap = string.Equals(state.LastKnownMapId, map.Id, StringComparison.OrdinalIgnoreCase);
@@ -1207,6 +1250,7 @@ public sealed class PoliceSystem
             {
                 PerceptionSystem.CalmDownTo(agent, AlertState.Unaware);
                 agent.Brain.PoliceArrestOnly = false;
+                agent.Brain.PoliceTargetArmed = false;
                 agent.Brain.PoliceStandingDown = true;
                 SpeakOfficer(agent, "lost", BarkKind.Ambient, force: true);
             }
@@ -1252,6 +1296,7 @@ public sealed class PoliceSystem
             if (agent.Brain.PrimaryThreatPlayerId == playerId)
                 agent.Brain.PrimaryThreatPlayerId = null;
             agent.Brain.PoliceArrestOnly = false;
+            agent.Brain.PoliceTargetArmed = false;
             if (agent.Brain.Threats.Count == 0 && !agent.Entity.IsDead)
                 PerceptionSystem.CalmDownTo(agent, AlertState.Unaware);
         }

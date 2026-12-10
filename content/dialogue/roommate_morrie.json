@@ -1,0 +1,104 @@
+{
+  "id": "roommate_morrie",
+  "character": "roommate_morrie",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "Yooo, what's good man! You're the new guy in Block 7, right? I'm Morrie, Peter's roommate. Pull up a stool, first drink's on me—Olga already knows my tab's good for it.",
+      "choices": [
+        { "en": "Are you wearing a hotdog costume?", "next": "costume" },
+        { "en": "You live with Peter from the clinic?", "next": "peter" },
+        { "en": "What are you up to?", "next": "hub" },
+        { "en": "Catch you later.", "next": null }
+      ]
+    },
+    "costume": {
+      "portrait": "happy",
+      "en": "Oh, this? Found it in a thrift bin behind the market for twenty lei. Super warm, honestly way better than a coat. Plus it's a built-in filter—any girl who walks up to a guy in a full hotdog suit at a bar is guaranteed to be a good time.",
+      "choices": [
+        { "en": "Can't argue with that.", "next": "hub" },
+        { "en": "Fair enough, bye.", "next": null }
+      ]
+    },
+    "peter": {
+      "portrait": "happy",
+      "en": "Yeah, crashing in his little kommunalka room till we split a real apartment. Love that guy, best roommate ever, even if he gets mad when I leave peptide vials next to his milk. Feel bad for him on Hinge though, dude's got the worst luck alive.",
+      "choices": [
+        { "en": "What's wrong with his luck?", "next": "peter_hinge" },
+        { "en": "Something else.", "next": "hub" }
+      ]
+    },
+    "peter_hinge": {
+      "portrait": "neutral",
+      "en": "Every girl he likes turns out gay, man, it's insane. I keep telling him his problem is swiping on calm, stable girls who read books. You gotta go for a girl with bangs and a couple red flags, then at least you know she's into dudes.",
+      "choices": [
+        { "en": "Solid advice.", "next": "hub" }
+      ]
+    },
+    "hub": {
+      "portrait": "happy",
+      "en": "Bro, what's the move today? I'm already two beers and a thirty-milligram Adderall deep so I'm locked in for whatever.",
+      "choices": [
+        { "en": "How's the dating life going?", "next": "dating" },
+        { "en": "Wait, Adderall and beer at this hour?", "next": "peptides" },
+        { "en": "About the hotdog suit.", "next": "costume" },
+        { "en": "About Peter.", "next": "peter" },
+        { "en": "What do you think of Olga?", "next": "about_olga" },
+        { "en": "Do you know Babushka Nina?", "next": "about_nina" },
+        { "en": "I gotta head out.", "next": "bye" }
+      ]
+    },
+    "dating": {
+      "portrait": "happy",
+      "en": "Dude, met this girl at the bus stop last week—total smoke show, super intense. She threw my laptop off the balcony Tuesday because I took four minutes to text back. Honestly? I think I'm in love.",
+      "choices": [
+        { "en": "That sounds genuinely insane.", "next": "dating_bpd" },
+        { "en": "Good luck with that.", "next": "hub" }
+      ]
+    },
+    "dating_bpd": {
+      "portrait": "neutral",
+      "en": "Nah man, you don't get it. Normal girls are boring as hell. You ever date a girl with BPD? Highest highs of your life, feels like being hit by lightning every weekend. Just gotta remember to hide your car keys when she drinks tequila.",
+      "choices": [
+        { "en": "Sure, Morrie.", "next": "hub" }
+      ]
+    },
+    "peptides": {
+      "portrait": "happy",
+      "en": "Gotta stay sharp, man. Hit a nasty bench session at midnight, pinned some BPC-157 for my shoulder, popped an Addy this morning, now I'm just coasting. You ever run peptides? Stuff fixes your tendons in like four days.",
+      "choices": [
+        { "en": "Where are you even getting peptides here?", "next": "peptides_source" },
+        { "en": "I'll pass.", "next": "hub" }
+      ]
+    },
+    "peptides_source": {
+      "portrait": "worried",
+      "en": "Guy on Telegram ships little unlabeled vials out of Chişinău wrapped in foil. Peter swears it's gonna give me a third kidney, whatever, my elbow stopped clicking and I hit a PR yesterday. Don't knock it till you try it.",
+      "choices": [
+        { "en": "Noted.", "next": "hub" }
+      ]
+    },
+    "about_olga": {
+      "portrait": "happy",
+      "en": "Love Olga, man! Only bartender in town who doesn't give me weird looks about the hotdog suit and actually pours heavy. She let me keep a backup case of beers behind the cooler last Friday.",
+      "choices": [
+        { "en": "Nice.", "next": "hub" }
+      ]
+    },
+    "about_nina": {
+      "portrait": "happy",
+      "en": "Oh, the little grandma on the bench? She's hilarious! I always yell 'morning Grandma!' when I walk past and she starts crossing herself and screaming at me in Russian. Think she's warming up to me though.",
+      "choices": [
+        { "en": "I really doubt that.", "next": "hub" }
+      ]
+    },
+    "bye": {
+      "portrait": "happy",
+      "en": "Alright bro, catch you tonight! Come grab a drink with me and Peter whenever, door's always open—literally, the lock's busted.",
+      "choices": [
+        { "en": "Later, Morrie.", "next": null }
+      ]
+    }
+  }
+}

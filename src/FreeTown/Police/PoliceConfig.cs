@@ -20,11 +20,11 @@ public sealed class StarTierConfig
 /// <summary>Heat values and witness rules for crimes.</summary>
 public sealed class CrimeHeatConfig
 {
-    public float PublicGunshot { get; init; } = 10f;
-    public float Brandishing { get; init; } = 16f;
-    public float AssaultCivilian { get; init; } = 26f;
-    public float MurderCivilian { get; init; } = 55f;
-    public float AssaultOfficer { get; init; } = 42f;
+    public float PublicGunshot { get; init; } = 20f;
+    public float Brandishing { get; init; } = 20f;
+    public float AssaultCivilian { get; init; } = 28f;
+    public float MurderCivilian { get; init; } = 60f;
+    public float AssaultOfficer { get; init; } = 45f;
     public float MurderOfficer { get; init; } = 85f;
     public float ResistingArrest { get; init; } = 28f;
     /// <summary>Minimum seconds between repeated gunshot heat ticks from rapid-fire weapons.</summary>
@@ -92,7 +92,7 @@ public sealed class PoliceConfig
     /// <summary>Maps where dynamic police cannot dispatch (cutscene sets, etc.).</summary>
     public IReadOnlyList<string> ExemptMapPrefixes { get; init; } = ["set_"];
 
-    public float ArrestRadius { get; init; } = 28f;
+    public float ArrestRadius { get; init; } = 34f;
     public float SurrenderRadius { get; init; } = 108f;
     public float ArrestHoldSeconds { get; init; } = 1.65f;
     public float ArrestDecayRate { get; init; } = 1.2f;
@@ -283,7 +283,7 @@ public sealed class PoliceConfig
             Archetypes = archetypes,
             ExistingOfficers = existing,
             ExemptMapPrefixes = dto.ExemptMapPrefixes is { Count: > 0 } ? dto.ExemptMapPrefixes : ["set_"],
-            ArrestRadius = dto.ArrestRadius ?? 28f,
+            ArrestRadius = dto.ArrestRadius ?? 34f,
             SurrenderRadius = dto.SurrenderRadius ?? 108f,
             ArrestHoldSeconds = dto.ArrestHoldSeconds ?? 1.65f,
             ArrestDecayRate = dto.ArrestDecayRate ?? 1.2f,

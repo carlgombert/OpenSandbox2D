@@ -23,6 +23,7 @@ public sealed class GameHud
     private readonly UiText _measure;
     private readonly StatusView _status;
     private readonly WantedView _wanted;
+    private readonly DefenseBannerView _defense;
     private readonly HotbarView _hotbar;
     private readonly ToastFeed _toasts;
     private readonly ObjectiveView _objective;
@@ -52,6 +53,7 @@ public sealed class GameHud
         _measure = UiText.Measurer(font);
         _status = new StatusView(paint, locations, _measure);
         _wanted = new WantedView(paint);
+        _defense = new DefenseBannerView(paint);
         _hotbar = new HotbarView(paint, inv, items);
         _toasts = new ToastFeed(paint, _measure);
         _objective = new ObjectiveView(paint, _measure);
@@ -196,6 +198,7 @@ public sealed class GameHud
     public void Update(float dt)
     {
         _wanted.Update(dt);
+        _defense.Update(dt);
         _hotbar.Update(dt);
         _toasts.Update(dt);
         _marker.Update(dt);
@@ -255,6 +258,7 @@ public sealed class GameHud
         {
             HudMode.Shop => _shop.Update(ui, s),
             HudMode.Vendor => _list.Update(ui, VendorSpec(s), s.Wallet),
+            HudMode.FishBuyer => _list.Update(ui, FishBuyerSpec(s), s.Wallet),
             HudMode.Ticket => _list.Update(ui, TicketSpec(s), s.Wallet),
             HudMode.Read => _read.Update(ui, s),
             HudMode.Decorate => _tray.Update(ui, s),
@@ -306,6 +310,11 @@ public sealed class GameHud
         Icons: true, Prices: true, Owned: true, X: 130, Y: 46, Width: 220, ShowWallet: true,
         ActionLabel: "Buy", ActionVerb: MenuVerb.Buy);
 
+    private static ListSpec FishBuyerSpec(HudState s) => new(
+        "Aquarium Fish Desk", "Live river fish bought on the spot · restocking Exhibit 7", s.FishBuyerLines,
+        Icons: true, Prices: true, Owned: true, X: 120, Y: 40, Width: 240, ShowWallet: true,
+        ActionLabel: "Sell", ActionVerb: MenuVerb.SellFish, IsSell: true);
+
     private static ListSpec TicketSpec(HudState s) => new(
         "Train Tickets", $"From {s.TicketFromEn} · one way", s.TicketLines,
         Icons: false, Prices: true, Owned: false, X: 130, Y: 46, Width: 220, ShowWallet: true,
@@ -356,6 +365,7 @@ public sealed class GameHud
         {
             _status.DrawPixels(sb, s);
             _wanted.DrawPixels(sb, s);
+            _defense.DrawPixels(sb, s);
             if (s.Mode == HudMode.Decorate)
                 _tray.DrawPixels(sb, s);
             else
@@ -378,6 +388,9 @@ public sealed class GameHud
         {
             case HudMode.Vendor:
                 _list.DrawPixels(sb, VendorSpec(s), s.Wallet);
+                break;
+            case HudMode.FishBuyer:
+                _list.DrawPixels(sb, FishBuyerSpec(s), s.Wallet);
                 break;
             case HudMode.Ticket:
                 _list.DrawPixels(sb, TicketSpec(s), s.Wallet);
@@ -433,6 +446,7 @@ public sealed class GameHud
         {
             _status.DrawText(t, s);
             _wanted.DrawText(t, s);
+            _defense.DrawText(t, s);
             if (s.Mode == HudMode.Decorate)
                 _tray.DrawText(t, s);
             else
@@ -448,6 +462,9 @@ public sealed class GameHud
             {
                 case HudMode.Vendor:
                     _list.DrawText(t, VendorSpec(s), s.Wallet);
+                    break;
+                case HudMode.FishBuyer:
+                    _list.DrawText(t, FishBuyerSpec(s), s.Wallet);
                     break;
                 case HudMode.Ticket:
                     _list.DrawText(t, TicketSpec(s), s.Wallet);

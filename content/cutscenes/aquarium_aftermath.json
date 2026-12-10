@@ -1,0 +1,50 @@
+{
+  "id": "aquarium_aftermath",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "camera", "tileX": 23.0, "tileY": 15.2, "duration": 0.5, "ease": "smooth" },
+    { "type": "spawn_actor", "actorId": "peter", "sprite": "npc_peter", "npc": "receptionist_peter", "tileX": 16.0, "tileY": 13.0, "facing": "east" },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "move_actor", "actorId": "peter", "toTileX": 21.0, "toTileY": 15.5, "pace": "walk", "facing": "east" },
+        { "type": "move_player", "toTileX": 23.2, "toTileY": 15.5, "pace": "walk", "facing": "west" }
+      ]
+    },
+    { "type": "wait", "duration": 0.3 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "Holy shit. Holy shit, I thought I was actually dead. You just saved my life, bro. Like, genuinely."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "They didn't even have a sign saying they were armed! Just \"do not tap the glass\"! First Tamara, then a carp in Adidas pants almost smoked me."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "You know what? Screw fish. I need to go fishing. I need to pull some fish out of the Dniester and look them dead in the eye."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "I've got two old rods in my trunk. Catch the 6:40 down to the Beach and meet me by the water—I'll show you how to cast."
+    },
+    { "type": "set_flag", "flag": "aquarium_battle_pending", "value": false },
+    { "type": "set_flag", "flag": "aquarium_defense_done" },
+    { "type": "set_flag", "flag": "aquarium_fish_buyer_open" },
+    { "type": "move_actor", "actorId": "peter", "toTileX": 19.0, "toTileY": 22.5, "pace": "walk", "despawnAtEnd": true },
+    { "type": "release_camera" }
+  ]
+}

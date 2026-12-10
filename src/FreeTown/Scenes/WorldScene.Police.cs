@@ -55,6 +55,8 @@ public sealed partial class WorldScene
         _blackjackMode = false;
         _shopMode = false;
         _vendorMode = false;
+        _fishBuyerMode = false;
+        _activeFishDesk = null;
         _decorateMode = false;
         _factoryMode = false;
         _aquariumMode = false;
@@ -92,6 +94,8 @@ public sealed partial class WorldScene
     private void ReportCombatCrime(in CombatEvent e, float px, float py)
     {
         if (_police is null || _mapLookup is null)
+            return;
+        if (IsAquariumDefenseActive || e.Npc is { IsMissionEnemy: true } or { IsMissionAlly: true })
             return;
 
         switch (e.Kind)
@@ -235,6 +239,7 @@ public sealed partial class WorldScene
             WitnessProgress = st.WitnessProgress01,
             ArrestProgress = st.ArrestProgress,
             CanSurrender = st.CanSurrender,
+            WantedArmedStandoff = st.ArmedStandoff,
             SurrenderFine = st.CurrentFine
         };
     }

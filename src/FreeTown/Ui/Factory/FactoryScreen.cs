@@ -59,6 +59,8 @@ public sealed class FactoryScreen
     }
 
     public bool BeltRunning => _stage == Stage.Working && _shift.Phase == ShiftPhase.Running;
+    /// <summary>Raised once when a shift settles its ledger.</summary>
+    public Action<ShiftLedger>? OnShiftSettled { get; set; }
 
     public void Open()
     {
@@ -219,6 +221,8 @@ public sealed class FactoryScreen
         _ledger = _job.Settle(_shift, _wallet);
         _stage = Stage.Ledger;
         _sfx?.Play(ActivitySfx.FactoryWhistle);
+        if (_ledger is not null)
+            OnShiftSettled?.Invoke(_ledger);
     }
 
     // ---------------- Drawing ----------------

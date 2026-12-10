@@ -1,0 +1,25 @@
+{
+  "id": "aquarium_date",
+  "title": "Date Night at the Aquarium",
+  "group": "main",
+  "giver": "receptionist_peter",
+  "summary": "Tamara turned Peter down, so he invited you to the Town Aquarium instead. Meet him there and keep him alive.",
+  "start": { "flag": "peter_aquarium_invited" },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "meet_peter",
+      "en": "Meet Peter at the Town Aquarium.",
+      "hint": "The Town Aquarium is on the east side of Town Center, past the Administration plaza.",
+      "done": { "flag": "aquarium_glass_broken" },
+      "target": { "map": "interior_aquarium", "x": 19, "y": 19, "label": "Town Aquarium" }
+    },
+    {
+      "id": "protect_peter",
+      "en": "Defend Peter from the armed fish people (#PROTECTPETER).",
+      "hint": "Keep the fish people off Peter until all waves are cleared. If Peter dies, the fight restarts.",
+      "done": { "flag": "aquarium_defense_done" },
+      "target": { "map": "interior_aquarium", "x": 24, "y": 16, "label": "Aquarium Hall" }
+    }
+  ]
+}

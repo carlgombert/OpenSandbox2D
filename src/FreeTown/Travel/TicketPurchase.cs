@@ -11,7 +11,8 @@ public static class TicketPurchase
         Wallet wallet,
         string fromId,
         string toId,
-        out StationDef destination)
+        out StationDef destination,
+        int? fareOverride = null)
     {
         destination = null!;
         if (!catalog.TryGet(fromId, out var from))
@@ -22,6 +23,7 @@ public static class TicketPurchase
             return false;
         if (catalog.LineBetween(from, destination) is null)
             return false;
-        return wallet.TrySpend(catalog.FareBetween(from, destination));
+        var fare = fareOverride ?? catalog.FareBetween(from, destination);
+        return wallet.TrySpend(fare);
     }
 }

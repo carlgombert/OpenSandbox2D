@@ -1,3982 +1,4157 @@
 [
- {
-  "id": "babushka_nina",
-  "name": {
-   "ru": "\u0411\u0430\u0431\u0443\u0448\u043a\u0430 \u041d\u0438\u043d\u0430",
-   "en": "Babushka Nina"
-  },
-  "map": "town_center",
-  "x": 27,
-  "y": 34,
-  "dialogue": "nina_intro",
-  "color": "pink",
-  "sprite": "npc_nina",
-  "portrait": "nina",
-  "panic": "flee",
-  "tier": "key",
-  "places": {
-   "bench": {
+  {
+    "id": "babushka_nina",
+    "name": {
+      "ru": "Бабушка Нина",
+      "en": "Babushka Nina"
+    },
     "map": "town_center",
     "x": 27,
     "y": 34,
-    "facing": "south"
-   },
-   "corner": {
-    "map": "town_center",
-    "x": 23,
-    "y": 30,
-    "facing": "east"
-   },
-   "home": {
-    "map": "interior_nina",
-    "x": 5,
-    "y": 5,
-    "facing": "west"
-   }
+    "dialogue": "nina_intro",
+    "color": "pink",
+    "sprite": "npc_nina",
+    "portrait": "nina",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "bench": {
+        "map": "town_center",
+        "x": 27,
+        "y": 34,
+        "facing": "south"
+      },
+      "corner": {
+        "map": "town_center",
+        "x": 23,
+        "y": 30,
+        "facing": "east"
+      },
+      "home": {
+        "map": "interior_nina",
+        "x": 5,
+        "y": 5,
+        "facing": "west"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 7,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 7,
+        "to": 12,
+        "place": "bench",
+        "do": "idle"
+      },
+      {
+        "from": 12,
+        "to": 18,
+        "place": "corner",
+        "do": "wander"
+      },
+      {
+        "from": 18,
+        "to": 21,
+        "place": "bench",
+        "do": "idle"
+      },
+      {
+        "from": 21,
+        "to": 22,
+        "place": "home",
+        "do": "idle"
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "home",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 7,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 7,
-    "to": 12,
-    "place": "bench",
-    "do": "idle"
-   },
-   {
-    "from": 12,
-    "to": 18,
-    "place": "corner",
-    "do": "wander"
-   },
-   {
-    "from": 18,
-    "to": 21,
-    "place": "bench",
-    "do": "idle"
-   },
-   {
-    "from": 21,
-    "to": 22,
-    "place": "home",
-    "do": "idle"
-   },
-   {
-    "from": 22,
-    "to": 24,
-    "place": "home",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "shopkeeper_ivan",
-  "name": {
-   "ru": "\u0418\u0432\u0430\u043d",
-   "en": "Ivan"
-  },
-  "map": "interior_shop",
-  "x": 7,
-  "y": 5,
-  "dialogue": "ivan_shop",
-  "color": "rust",
-  "sprite": "npc_ivan",
-  "portrait": "ivan",
-  "panic": "fight",
-  "tier": "key",
-  "combat": {
-   "style": "defensive",
-   "weapon": "npc_pistol",
-   "preferredRangeMin": 68,
-   "preferredRangeMax": 135,
-   "telegraphSeconds": 0.34
-  },
-  "places": {
-   "home": {
-    "map": "interior_shop",
-    "x": 15,
-    "y": 5,
-    "facing": "east"
-   },
-   "work": {
+  {
+    "id": "shopkeeper_ivan",
+    "name": {
+      "ru": "Иван",
+      "en": "Ivan"
+    },
     "map": "interior_shop",
     "x": 7,
     "y": 5,
-    "facing": "south"
-   }
+    "dialogue": "ivan_shop",
+    "color": "rust",
+    "sprite": "npc_ivan",
+    "portrait": "ivan",
+    "panic": "fight",
+    "tier": "key",
+    "combat": {
+      "style": "defensive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 68,
+      "preferredRangeMax": 135,
+      "telegraphSeconds": 0.34
+    },
+    "places": {
+      "home": {
+        "map": "interior_shop",
+        "x": 15,
+        "y": 5,
+        "facing": "east"
+      },
+      "work": {
+        "map": "interior_shop",
+        "x": 7,
+        "y": 5,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 8,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 8,
+        "to": 18,
+        "place": "work",
+        "do": "work"
+      },
+      {
+        "from": 18,
+        "to": 24,
+        "place": "home",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 8,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 8,
-    "to": 18,
-    "place": "work",
-    "do": "work"
-   },
-   {
-    "from": 18,
-    "to": 24,
-    "place": "home",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "bartender_olga",
-  "name": {
-   "ru": "\u041e\u043b\u044c\u0433\u0430",
-   "en": "Olga"
-  },
-  "map": "interior_bar",
-  "x": 7,
-  "y": 4,
-  "dialogue": "olga_bar",
-  "color": "river",
-  "sprite": "npc_olga",
-  "portrait": "olga",
-  "panic": "ignore",
-  "tier": "key",
-  "places": {
-   "bar": {
+  {
+    "id": "bartender_olga",
+    "name": {
+      "ru": "Ольга",
+      "en": "Olga"
+    },
     "map": "interior_bar",
     "x": 7,
     "y": 4,
-    "facing": "south"
-   },
-   "side": {
-    "map": "interior_bar",
-    "x": 14,
-    "y": 9,
-    "facing": "west"
-   },
-   "home": {
-    "map": "interior_kommunalka",
-    "x": 3,
-    "y": 5,
-    "facing": "west"
-   }
+    "dialogue": "olga_bar",
+    "color": "river",
+    "sprite": "npc_olga",
+    "portrait": "olga",
+    "panic": "ignore",
+    "tier": "key",
+    "places": {
+      "bar": {
+        "map": "interior_bar",
+        "x": 7,
+        "y": 4,
+        "facing": "south"
+      },
+      "side": {
+        "map": "interior_bar",
+        "x": 14,
+        "y": 9,
+        "facing": "west"
+      },
+      "home": {
+        "map": "interior_kommunalka",
+        "x": 3,
+        "y": 5,
+        "facing": "west"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 10,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 10,
+        "to": 23,
+        "place": "bar",
+        "do": "work"
+      },
+      {
+        "from": 23,
+        "to": 24,
+        "place": "home",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 10,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 10,
-    "to": 23,
-    "place": "bar",
-    "do": "work"
-   },
-   {
-    "from": 23,
-    "to": 24,
-    "place": "home",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "conductor_pavel",
-  "name": {
-   "ru": "\u041f\u0430\u0432\u0435\u043b",
-   "en": "Pavel"
-  },
-  "map": "interior_station",
-  "x": 9,
-  "y": 4,
-  "dialogue": "conductor_pavel",
-  "color": "slate",
-  "sprite": "npc_pavel",
-  "portrait": "pavel",
-  "panic": "ignore",
-  "tier": "key",
-  "places": {
-   "desk": {
+  {
+    "id": "conductor_pavel",
+    "name": {
+      "ru": "Павел",
+      "en": "Pavel"
+    },
     "map": "interior_station",
     "x": 9,
     "y": 4,
-    "facing": "south"
-   },
-   "platform": {
-    "map": "town_center",
-    "x": 56,
-    "y": 7,
-    "facing": "north"
-   },
-   "quarters": {
-    "map": "interior_station",
-    "x": 19,
-    "y": 5,
-    "facing": "east"
-   }
+    "dialogue": "conductor_pavel",
+    "color": "slate",
+    "sprite": "npc_pavel",
+    "portrait": "pavel",
+    "panic": "ignore",
+    "tier": "key",
+    "places": {
+      "desk": {
+        "map": "interior_station",
+        "x": 9,
+        "y": 4,
+        "facing": "south"
+      },
+      "platform": {
+        "map": "town_center",
+        "x": 56,
+        "y": 7,
+        "facing": "north"
+      },
+      "quarters": {
+        "map": "interior_station",
+        "x": 19,
+        "y": 5,
+        "facing": "east"
+      },
+      "pressworks_platform": {
+        "map": "pressworks",
+        "x": 17,
+        "y": 9,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "pressworks_platform",
+        "do": "work",
+        "facing": "south",
+        "priority": 10,
+        "when": {
+          "flag": "out_of_coal_seen",
+          "notFlag": "train_finalized"
+        }
+      },
+      {
+        "from": 0,
+        "to": 6,
+        "place": "quarters",
+        "do": "sleep"
+      },
+      {
+        "from": 6,
+        "to": 12,
+        "place": "desk",
+        "do": "work"
+      },
+      {
+        "from": 12,
+        "to": 14,
+        "place": "platform",
+        "do": "idle"
+      },
+      {
+        "from": 14,
+        "to": 22,
+        "place": "desk",
+        "do": "work"
+      },
+      {
+        "from": 22,
+        "to": 23,
+        "place": "quarters",
+        "do": "idle"
+      },
+      {
+        "from": 23,
+        "to": 24,
+        "place": "quarters",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 6,
-    "place": "quarters",
-    "do": "sleep"
-   },
-   {
-    "from": 6,
-    "to": 12,
-    "place": "desk",
-    "do": "work"
-   },
-   {
-    "from": 12,
-    "to": 14,
-    "place": "platform",
-    "do": "idle"
-   },
-   {
-    "from": 14,
-    "to": 22,
-    "place": "desk",
-    "do": "work"
-   },
-   {
-    "from": 22,
-    "to": 23,
-    "place": "quarters",
-    "do": "idle"
-   },
-   {
-    "from": 23,
-    "to": 24,
-    "place": "quarters",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "neighbor_lena",
-  "name": {
-   "ru": "\u041b\u0435\u043d\u0430",
-   "en": "Lena"
-  },
-  "map": "interior_lena",
-  "x": 5,
-  "y": 7,
-  "dialogue": "neighbor_lena",
-  "color": "moss",
-  "sprite": "npc_lena",
-  "portrait": "lena",
-  "panic": "flee",
-  "tier": "key",
-  "places": {
-   "home": {
+  {
+    "id": "neighbor_lena",
+    "name": {
+      "ru": "Лена",
+      "en": "Lena"
+    },
     "map": "interior_lena",
     "x": 5,
-    "y": 7
-   },
-   "station": {
-    "map": "interior_station",
-    "x": 3,
-    "y": 5
-   }
+    "y": 7,
+    "dialogue": "neighbor_lena",
+    "color": "moss",
+    "sprite": "npc_lena",
+    "portrait": "lena",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "home": {
+        "map": "interior_lena",
+        "x": 5,
+        "y": 7
+      },
+      "station": {
+        "map": "interior_station",
+        "x": 3,
+        "y": 5
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 5,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 5,
+        "to": 14,
+        "place": "station",
+        "do": "work"
+      },
+      {
+        "from": 14,
+        "to": 22,
+        "place": "home",
+        "do": "idle"
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "home",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 5,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 5,
-    "to": 14,
-    "place": "station",
-    "do": "work"
-   },
-   {
-    "from": 14,
-    "to": 22,
-    "place": "home",
-    "do": "idle"
-   },
-   {
-    "from": 22,
-    "to": 24,
-    "place": "home",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "mechanic_sergei",
-  "name": {
-   "ru": "\u0421\u0435\u0440\u0433\u0435\u0439",
-   "en": "Sergei"
-  },
-  "map": "farm",
-  "x": 17,
-  "y": 16,
-  "dialogue": "mechanic_sergei",
-  "color": "rust",
-  "sprite": "npc_sergei",
-  "portrait": "sergei",
-  "panic": "fight",
-  "tier": "key",
-  "combat": {
-   "style": "aggressive",
-   "weapon": "npc_pistol",
-   "preferredRangeMin": 50,
-   "preferredRangeMax": 145,
-   "telegraphSeconds": 0.28
-  },
-  "places": {
-   "shed": {
+  {
+    "id": "mechanic_sergei",
+    "name": {
+      "ru": "Сергей",
+      "en": "Sergei"
+    },
     "map": "farm",
     "x": 17,
     "y": 16,
-    "facing": "south"
-   },
-   "yard": {
-    "map": "farm",
-    "x": 13,
-    "y": 19,
-    "facing": "west"
-   },
-   "home": {
-    "map": "interior_farmhouse",
-    "x": 5,
-    "y": 5,
-    "facing": "west"
-   }
+    "dialogue": "mechanic_sergei",
+    "color": "rust",
+    "sprite": "npc_sergei",
+    "portrait": "sergei",
+    "panic": "fight",
+    "tier": "key",
+    "combat": {
+      "style": "aggressive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 50,
+      "preferredRangeMax": 145,
+      "telegraphSeconds": 0.28
+    },
+    "places": {
+      "shed": {
+        "map": "farm",
+        "x": 17,
+        "y": 16,
+        "facing": "south"
+      },
+      "yard": {
+        "map": "farm",
+        "x": 13,
+        "y": 19,
+        "facing": "west"
+      },
+      "home": {
+        "map": "interior_farmhouse",
+        "x": 5,
+        "y": 5,
+        "facing": "west"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 7,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 7,
+        "to": 12,
+        "place": "shed",
+        "do": "work"
+      },
+      {
+        "from": 12,
+        "to": 17,
+        "place": "yard",
+        "do": "wander"
+      },
+      {
+        "from": 17,
+        "to": 21,
+        "place": "shed",
+        "do": "work"
+      },
+      {
+        "from": 21,
+        "to": 23,
+        "place": "home",
+        "do": "idle"
+      },
+      {
+        "from": 23,
+        "to": 24,
+        "place": "home",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 7,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 7,
-    "to": 12,
-    "place": "shed",
-    "do": "work"
-   },
-   {
-    "from": 12,
-    "to": 17,
-    "place": "yard",
-    "do": "wander"
-   },
-   {
-    "from": 17,
-    "to": 21,
-    "place": "shed",
-    "do": "work"
-   },
-   {
-    "from": 21,
-    "to": 23,
-    "place": "home",
-    "do": "idle"
-   },
-   {
-    "from": 23,
-    "to": 24,
-    "place": "home",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "joffery_hopstein",
-  "name": {
-   "ru": "\u0414\u0436\u043e\u0444\u0444\u0435\u0440\u0438 \u0425\u043e\u043f\u0441\u0442\u0430\u0439\u043d",
-   "en": "Joffery Hopstein"
-  },
-  "map": "town_center",
-  "x": 67,
-  "y": 37,
-  "dialogue": "epstein_island",
-  "color": "slate",
-  "sprite": "npc_hopstein",
-  "portrait": "hopstein",
-  "panic": "ignore",
-  "tier": "key",
-  "places": {
-   "stoop": {
+  {
+    "id": "joffery_hopstein",
+    "name": {
+      "ru": "Джоффери Хопстайн",
+      "en": "Joffery Hopstein"
+    },
     "map": "town_center",
-    "x": 68,
-    "y": 37
-   },
-   "walk": {
-    "map": "town_center",
-    "x": 71,
-    "y": 37
-   },
-   "home": {
-    "map": "interior_joffery",
-    "x": 11,
-    "y": 5,
-    "facing": "east"
-   }
+    "x": 67,
+    "y": 37,
+    "dialogue": "epstein_island",
+    "color": "slate",
+    "sprite": "npc_hopstein",
+    "portrait": "hopstein",
+    "panic": "ignore",
+    "tier": "key",
+    "places": {
+      "stoop": {
+        "map": "town_center",
+        "x": 68,
+        "y": 37
+      },
+      "walk": {
+        "map": "town_center",
+        "x": 71,
+        "y": 37
+      },
+      "home": {
+        "map": "interior_joffery",
+        "x": 11,
+        "y": 5,
+        "facing": "east"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 8,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 8,
+        "to": 18,
+        "place": "stoop",
+        "do": "idle"
+      },
+      {
+        "from": 18,
+        "to": 22,
+        "place": "walk",
+        "do": "wander"
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "home",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 8,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 8,
-    "to": 18,
-    "place": "stoop",
-    "do": "idle"
-   },
-   {
-    "from": 18,
-    "to": 22,
-    "place": "walk",
-    "do": "wander"
-   },
-   {
-    "from": 22,
-    "to": 24,
-    "place": "home",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "bg_courtyard_a",
-  "name": {
-   "ru": "\u0416\u0438\u0442\u0435\u043b\u044c",
-   "en": "Local"
-  },
-  "map": "town_center",
-  "x": 10,
-  "y": 40,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_a",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "home": {
+  {
+    "id": "bg_courtyard_a",
+    "name": {
+      "ru": "Житель",
+      "en": "Local"
+    },
     "map": "town_center",
     "x": 10,
-    "y": 40
-   }
+    "y": 40,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_a",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "home": {
+        "map": "town_center",
+        "x": 10,
+        "y": 40
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "home",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "home",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_courtyard_b",
-  "name": {
-   "ru": "\u0416\u0438\u0442\u0435\u043b\u044c\u043d\u0438\u0446\u0430",
-   "en": "Local"
-  },
-  "map": "town_center",
-  "x": 14,
-  "y": 47,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_b",
-  "panic": "ignore",
-  "tier": "background",
-  "places": {
-   "home": {
+  {
+    "id": "bg_courtyard_b",
+    "name": {
+      "ru": "Жительница",
+      "en": "Local"
+    },
     "map": "town_center",
     "x": 14,
-    "y": 47
-   }
+    "y": 47,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_b",
+    "panic": "ignore",
+    "tier": "background",
+    "places": {
+      "home": {
+        "map": "town_center",
+        "x": 14,
+        "y": 47
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "home",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "home",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_farm_a",
-  "name": {
-   "ru": "\u0420\u0430\u0431\u043e\u0447\u0438\u0439",
-   "en": "Worker"
-  },
-  "map": "farm",
-  "x": 9,
-  "y": 16,
-  "dialogue": "",
-  "color": "moss",
-  "sprite": "civilian_c",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "home": {
+  {
+    "id": "bg_farm_a",
+    "name": {
+      "ru": "Рабочий",
+      "en": "Worker"
+    },
     "map": "farm",
     "x": 9,
-    "y": 16
-   }
+    "y": 16,
+    "dialogue": "",
+    "color": "moss",
+    "sprite": "civilian_c",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "home": {
+        "map": "farm",
+        "x": 9,
+        "y": 16
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "home",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "home",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_beach_a",
-  "name": {
-   "ru": "\u041f\u0440\u043e\u0445\u043e\u0436\u0438\u0439",
-   "en": "Passerby"
-  },
-  "map": "beach",
-  "x": 16,
-  "y": 20,
-  "dialogue": "",
-  "color": "sky",
-  "sprite": "civilian_a",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "home": {
+  {
+    "id": "bg_beach_a",
+    "name": {
+      "ru": "Прохожий",
+      "en": "Passerby"
+    },
     "map": "beach",
     "x": 16,
-    "y": 20
-   }
+    "y": 20,
+    "dialogue": "",
+    "color": "sky",
+    "sprite": "civilian_a",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "home": {
+        "map": "beach",
+        "x": 16,
+        "y": 20
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "home",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "home",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "casino_barbu",
-  "name": {
-   "en": "Madame Barbu"
-  },
-  "map": "interior_bar",
-  "x": 19,
-  "y": 6,
-  "dialogue": "casino_barbu",
-  "color": "moss",
-  "sprite": "npc_barbu",
-  "portrait": "barbu",
-  "panic": "ignore",
-  "tier": "key",
-  "places": {
-   "office": {
+  {
+    "id": "casino_barbu",
+    "name": {
+      "en": "Madame Barbu"
+    },
     "map": "interior_bar",
     "x": 19,
-    "y": 6
-   },
-   "floor": {
-    "map": "interior_bar",
-    "x": 11,
-    "y": 10
-   },
-   "bedroom": {
-    "map": "interior_bar",
-    "x": 24,
-    "y": 5,
-    "facing": "east"
-   }
+    "y": 6,
+    "dialogue": "casino_barbu",
+    "color": "moss",
+    "sprite": "npc_barbu",
+    "portrait": "barbu",
+    "panic": "ignore",
+    "tier": "key",
+    "places": {
+      "office": {
+        "map": "interior_bar",
+        "x": 19,
+        "y": 6
+      },
+      "floor": {
+        "map": "interior_bar",
+        "x": 11,
+        "y": 10
+      },
+      "bedroom": {
+        "map": "interior_bar",
+        "x": 24,
+        "y": 5,
+        "facing": "east"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 11,
+        "place": "bedroom",
+        "do": "sleep"
+      },
+      {
+        "from": 11,
+        "to": 20,
+        "place": "office",
+        "do": "work"
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "floor",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 11,
-    "place": "bedroom",
-    "do": "sleep"
-   },
-   {
-    "from": 11,
-    "to": 20,
-    "place": "office",
-    "do": "work"
-   },
-   {
-    "from": 20,
-    "to": 24,
-    "place": "floor",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "notary_gruzin",
-  "name": {
-   "en": "Notary Gruzin"
-  },
-  "map": "interior_admin",
-  "x": 18,
-  "y": 6,
-  "dialogue": "notary_gruzin",
-  "color": "rust",
-  "sprite": "npc_gruzin",
-  "portrait": "gruzin",
-  "panic": "flee",
-  "tier": "key",
-  "places": {
-   "office": {
+  {
+    "id": "notary_gruzin",
+    "name": {
+      "en": "Notary Gruzin"
+    },
     "map": "interior_admin",
     "x": 18,
-    "y": 6
-   },
-   "square": {
-    "map": "town_center",
-    "x": 101,
-    "y": 14
-   },
-   "home": {
-    "map": "interior_gruzin",
-    "x": 10,
-    "y": 5,
-    "facing": "east"
-   }
+    "y": 6,
+    "dialogue": "notary_gruzin",
+    "color": "rust",
+    "sprite": "npc_gruzin",
+    "portrait": "gruzin",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "office": {
+        "map": "interior_admin",
+        "x": 18,
+        "y": 6
+      },
+      "square": {
+        "map": "town_center",
+        "x": 101,
+        "y": 14
+      },
+      "home": {
+        "map": "interior_gruzin",
+        "x": 10,
+        "y": 5,
+        "facing": "east"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "office",
+        "do": "work",
+        "facing": "south",
+        "priority": 10,
+        "when": {
+          "flag": "fifty_dollars_short_seen",
+          "notFlag": "will_moscow_discovered"
+        }
+      },
+      {
+        "from": 0,
+        "to": 9,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 9,
+        "to": 17,
+        "place": "office",
+        "do": "work"
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "place": "square",
+        "do": "idle"
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "place": "home",
+        "do": "idle"
+      },
+      {
+        "from": 21,
+        "to": 24,
+        "place": "home",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 9,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 9,
-    "to": 17,
-    "place": "office",
-    "do": "work"
-   },
-   {
-    "from": 17,
-    "to": 20,
-    "place": "square",
-    "do": "idle"
-   },
-   {
-    "from": 20,
-    "to": 21,
-    "place": "home",
-    "do": "idle"
-   },
-   {
-    "from": 21,
-    "to": 24,
-    "place": "home",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "clerk_boris",
-  "name": {
-   "en": "Clerk Boris"
-  },
-  "map": "interior_admin",
-  "x": 5,
-  "y": 6,
-  "dialogue": "clerk_boris",
-  "color": "fog",
-  "sprite": "npc_boris",
-  "portrait": "boris",
-  "panic": "flee",
-  "tier": "key",
-  "places": {
-   "desk": {
+  {
+    "id": "clerk_boris",
+    "name": {
+      "en": "Clerk Boris"
+    },
     "map": "interior_admin",
     "x": 5,
-    "y": 6
-   },
-   "bench": {
-    "map": "interior_admin",
-    "x": 3,
-    "y": 10
-   },
-   "bar": {
-    "map": "interior_bar",
-    "x": 10,
-    "y": 6
-   },
-   "home": {
-    "map": "interior_kommunalka",
-    "x": 15,
-    "y": 5,
-    "facing": "west"
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 8,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 8,
-    "to": 17,
-    "place": "desk",
-    "do": "work"
-   },
-   {
-    "from": 17,
-    "to": 23,
-    "place": "bar",
-    "do": "idle"
-   },
-   {
-    "from": 23,
-    "to": 24,
-    "place": "home",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "foreman_tamara",
-  "name": {
-   "en": "Foreman Tamara"
-  },
-  "map": "pressworks",
-  "x": 38,
-  "y": 28,
-  "dialogue": "foreman_tamara",
-  "color": "rust",
-  "sprite": "npc_tamara",
-  "portrait": "tamara",
-  "panic": "fight",
-  "tier": "key",
-  "places": {
-   "office": {
-    "map": "interior_factory_office",
-    "x": 6,
     "y": 6,
-    "facing": "north"
-   },
-   "floor": {
-    "map": "interior_pressworks_factory",
-    "x": 18,
-    "y": 13
-   },
-   "yard": {
+    "dialogue": "clerk_boris",
+    "color": "fog",
+    "sprite": "npc_boris",
+    "portrait": "boris",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "desk": {
+        "map": "interior_admin",
+        "x": 5,
+        "y": 6
+      },
+      "bench": {
+        "map": "interior_admin",
+        "x": 3,
+        "y": 10
+      },
+      "bar": {
+        "map": "interior_bar",
+        "x": 10,
+        "y": 6
+      },
+      "home": {
+        "map": "interior_kommunalka",
+        "x": 15,
+        "y": 5,
+        "facing": "west"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "desk",
+        "do": "work",
+        "facing": "south",
+        "priority": 10,
+        "when": {
+          "flag": "fifty_dollars_short_seen",
+          "notFlag": "will_moscow_discovered"
+        }
+      },
+      {
+        "from": 0,
+        "to": 8,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 8,
+        "to": 17,
+        "place": "desk",
+        "do": "work"
+      },
+      {
+        "from": 17,
+        "to": 23,
+        "place": "bar",
+        "do": "idle"
+      },
+      {
+        "from": 23,
+        "to": 24,
+        "place": "home",
+        "do": "sleep"
+      }
+    ]
+  },
+  {
+    "id": "foreman_tamara",
+    "name": {
+      "en": "Foreman Tamara"
+    },
     "map": "pressworks",
     "x": 38,
-    "y": 28
-   },
-   "home": {
-    "map": "interior_factory_office",
-    "x": 10,
-    "y": 5,
-    "facing": "east"
-   }
+    "y": 28,
+    "dialogue": "foreman_tamara",
+    "color": "rust",
+    "sprite": "npc_tamara",
+    "portrait": "tamara",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "office": {
+        "map": "interior_factory_office",
+        "x": 6,
+        "y": 6,
+        "facing": "north"
+      },
+      "floor": {
+        "map": "interior_pressworks_factory",
+        "x": 18,
+        "y": 13
+      },
+      "yard": {
+        "map": "pressworks",
+        "x": 38,
+        "y": 28
+      },
+      "home": {
+        "map": "interior_factory_office",
+        "x": 10,
+        "y": 5,
+        "facing": "east"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "yard",
+        "do": "work",
+        "facing": "north",
+        "priority": 10,
+        "when": {
+          "flag": "out_of_coal_seen",
+          "notFlag": "train_finalized"
+        }
+      },
+      {
+        "from": 0,
+        "to": 6,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 6,
+        "to": 12,
+        "place": "floor",
+        "do": "work"
+      },
+      {
+        "from": 12,
+        "to": 18,
+        "place": "yard",
+        "do": "work"
+      },
+      {
+        "from": 18,
+        "to": 22,
+        "place": "office",
+        "do": "idle"
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "home",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 6,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 6,
-    "to": 12,
-    "place": "floor",
-    "do": "work"
-   },
-   {
-    "from": 12,
-    "to": 18,
-    "place": "yard",
-    "do": "work"
-   },
-   {
-    "from": 18,
-    "to": 22,
-    "place": "office",
-    "do": "idle"
-   },
-   {
-    "from": 22,
-    "to": 24,
-    "place": "home",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "lifeguard_mitya",
-  "name": {
-   "en": "Mitya"
-  },
-  "map": "beach",
-  "x": 27,
-  "y": 19,
-  "dialogue": "lifeguard_mitya",
-  "color": "sky",
-  "sprite": "npc_mitya",
-  "portrait": "mitya",
-  "panic": "flee",
-  "tier": "key",
-  "places": {
-   "tower": {
+  {
+    "id": "lifeguard_mitya",
+    "name": {
+      "en": "Mitya"
+    },
     "map": "beach",
     "x": 27,
-    "y": 19
-   },
-   "pavilion": {
-    "map": "beach",
-    "x": 8,
-    "y": 18
-   },
-   "home": {
-    "map": "interior_pavilion",
-    "x": 11,
-    "y": 5,
-    "facing": "east"
-   }
+    "y": 19,
+    "dialogue": "lifeguard_mitya",
+    "color": "sky",
+    "sprite": "npc_mitya",
+    "portrait": "mitya",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "tower": {
+        "map": "beach",
+        "x": 27,
+        "y": 19
+      },
+      "pavilion": {
+        "map": "beach",
+        "x": 8,
+        "y": 18
+      },
+      "home": {
+        "map": "interior_pavilion",
+        "x": 11,
+        "y": 5,
+        "facing": "east"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 7,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 7,
+        "to": 20,
+        "place": "tower",
+        "do": "work"
+      },
+      {
+        "from": 20,
+        "to": 22,
+        "place": "pavilion",
+        "do": "idle"
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "home",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 7,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 7,
-    "to": 20,
-    "place": "tower",
-    "do": "work"
-   },
-   {
-    "from": 20,
-    "to": 22,
-    "place": "pavilion",
-    "do": "idle"
-   },
-   {
-    "from": 22,
-    "to": 24,
-    "place": "home",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "baker_dusya",
-  "name": {
-   "en": "Dusya"
-  },
-  "map": "town_center",
-  "x": 19,
-  "y": 48,
-  "dialogue": "baker_dusya",
-  "color": "pink",
-  "sprite": "npc_dusya",
-  "portrait": "dusya",
-  "panic": "flee",
-  "tier": "key",
-  "places": {
-   "kiosk": {
+  {
+    "id": "baker_dusya",
+    "name": {
+      "en": "Dusya"
+    },
     "map": "town_center",
     "x": 19,
-    "y": 48
-   },
-   "courtyard": {
-    "map": "town_center",
-    "x": 10,
-    "y": 44
-   },
-   "home": {
-    "map": "interior_kommunalka",
-    "x": 9,
-    "y": 5,
-    "facing": "west"
-   }
+    "y": 48,
+    "dialogue": "baker_dusya",
+    "color": "pink",
+    "sprite": "npc_dusya",
+    "portrait": "dusya",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "kiosk": {
+        "map": "town_center",
+        "x": 19,
+        "y": 48
+      },
+      "courtyard": {
+        "map": "town_center",
+        "x": 10,
+        "y": 44
+      },
+      "home": {
+        "map": "interior_kommunalka",
+        "x": 9,
+        "y": 5,
+        "facing": "west"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 6,
+        "to": 19,
+        "place": "kiosk",
+        "do": "work"
+      },
+      {
+        "from": 19,
+        "to": 22,
+        "place": "courtyard",
+        "do": "wander"
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "home",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 6,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 6,
-    "to": 19,
-    "place": "kiosk",
-    "do": "work"
-   },
-   {
-    "from": 19,
-    "to": 22,
-    "place": "courtyard",
-    "do": "wander"
-   },
-   {
-    "from": 22,
-    "to": 24,
-    "place": "home",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "caretaker_gleb",
-  "name": {
-   "en": "Gleb"
-  },
-  "map": "cemetery",
-  "x": 6,
-  "y": 17,
-  "dialogue": "caretaker_gleb",
-  "color": "moss",
-  "sprite": "npc_gleb",
-  "portrait": "gleb",
-  "panic": "ignore",
-  "tier": "key",
-  "places": {
-   "hut": {
+  {
+    "id": "caretaker_gleb",
+    "name": {
+      "en": "Gleb"
+    },
     "map": "cemetery",
     "x": 6,
-    "y": 17
-   },
-   "rows": {
-    "map": "cemetery",
-    "x": 24,
-    "y": 26
-   },
-   "home": {
-    "map": "interior_hut",
-    "x": 4,
-    "y": 5,
-    "facing": "west"
-   }
+    "y": 17,
+    "dialogue": "caretaker_gleb",
+    "color": "moss",
+    "sprite": "npc_gleb",
+    "portrait": "gleb",
+    "panic": "ignore",
+    "tier": "key",
+    "places": {
+      "hut": {
+        "map": "cemetery",
+        "x": 6,
+        "y": 17
+      },
+      "rows": {
+        "map": "cemetery",
+        "x": 24,
+        "y": 26
+      },
+      "home": {
+        "map": "interior_hut",
+        "x": 4,
+        "y": 5,
+        "facing": "west"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 8,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 8,
+        "to": 18,
+        "place": "rows",
+        "do": "wander"
+      },
+      {
+        "from": 18,
+        "to": 22,
+        "place": "hut",
+        "do": "idle"
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "home",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 8,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 8,
-    "to": 18,
-    "place": "rows",
-    "do": "wander"
-   },
-   {
-    "from": 18,
-    "to": 22,
-    "place": "hut",
-    "do": "idle"
-   },
-   {
-    "from": 22,
-    "to": 24,
-    "place": "home",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "guard_valera",
-  "name": {
-   "en": "Valera"
-  },
-  "map": "terminus",
-  "x": 34,
-  "y": 24,
-  "dialogue": "guard_valera",
-  "color": "moss",
-  "sprite": "npc_valera",
-  "portrait": "valera",
-  "panic": "fight",
-  "tier": "key",
-  "combat": {
-   "style": "aggressive",
-   "weapon": "npc_pistol",
-   "preferredRangeMin": 48,
-   "preferredRangeMax": 155,
-   "telegraphSeconds": 0.25,
-   "fireInterval": 0.72
-  },
-  "places": {
-   "post": {
+  {
+    "id": "guard_valera",
+    "name": {
+      "en": "Valera"
+    },
     "map": "terminus",
     "x": 34,
     "y": 24,
-    "facing": "south"
-   },
-   "home": {
-    "map": "interior_customs",
-    "x": 4,
-    "y": 5,
-    "facing": "west"
-   }
+    "dialogue": "guard_valera",
+    "color": "moss",
+    "sprite": "npc_valera",
+    "portrait": "valera",
+    "panic": "fight",
+    "tier": "key",
+    "combat": {
+      "style": "aggressive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 48,
+      "preferredRangeMax": 155,
+      "telegraphSeconds": 0.25,
+      "fireInterval": 0.72
+    },
+    "places": {
+      "post": {
+        "map": "terminus",
+        "x": 34,
+        "y": 24,
+        "facing": "south"
+      },
+      "home": {
+        "map": "interior_customs",
+        "x": 4,
+        "y": 5,
+        "facing": "west"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 6,
+        "to": 24,
+        "place": "post",
+        "do": "patrol"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 6,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 6,
-    "to": 24,
-    "place": "post",
-    "do": "patrol"
-   }
-  ]
- },
- {
-  "id": "receptionist_peter",
-  "name": {
-   "en": "Peter"
-  },
-  "map": "interior_clinic",
-  "x": 8,
-  "y": 3,
-  "dialogue": "receptionist_peter",
-  "color": "crimson",
-  "sprite": "npc_peter",
-  "portrait": "peter",
-  "panic": "flee",
-  "tier": "key",
-  "places": {
-   "desk": {
+  {
+    "id": "receptionist_peter",
+    "name": {
+      "en": "Peter"
+    },
     "map": "interior_clinic",
     "x": 8,
     "y": 3,
-    "facing": "south"
-   },
-   "waiting": {
-    "map": "interior_clinic",
-    "x": 5,
-    "y": 8,
-    "facing": "east"
-   },
-   "home": {
-    "map": "interior_kommunalka",
-    "x": 21,
-    "y": 5,
-    "facing": "west"
-   }
+    "dialogue": "receptionist_peter",
+    "color": "crimson",
+    "sprite": "npc_peter",
+    "portrait": "peter",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "desk": {
+        "map": "interior_clinic",
+        "x": 8,
+        "y": 3,
+        "facing": "south"
+      },
+      "waiting": {
+        "map": "interior_clinic",
+        "x": 5,
+        "y": 8,
+        "facing": "east"
+      },
+      "home": {
+        "map": "interior_kommunalka",
+        "x": 21,
+        "y": 5,
+        "facing": "west"
+      },
+      "aquarium_lobby": {
+        "map": "interior_aquarium",
+        "x": 19,
+        "y": 19,
+        "facing": "south"
+      },
+      "beach_shore": {
+        "map": "beach",
+        "x": 32,
+        "y": 33,
+        "facing": "west"
+      },
+      "aquarium_desk": {
+        "map": "interior_aquarium",
+        "x": 14,
+        "y": 20,
+        "facing": "west"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "aquarium_lobby",
+        "do": "idle",
+        "facing": "south",
+        "priority": 10,
+        "when": {
+          "flag": "peter_aquarium_invited",
+          "notFlag": "aquarium_defense_done"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "beach_shore",
+        "do": "idle",
+        "facing": "west",
+        "priority": 10,
+        "when": {
+          "flag": "aquarium_defense_done",
+          "notFlag": "beach_three_fish_seen"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "aquarium_desk",
+        "do": "idle",
+        "facing": "west",
+        "priority": 10,
+        "when": {
+          "flag": "beach_three_fish_seen",
+          "notFlag": "fifty_dollars_short_seen"
+        }
+      },
+      {
+        "from": 0,
+        "to": 8,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 8,
+        "to": 19,
+        "place": "desk",
+        "do": "work"
+      },
+      {
+        "from": 19,
+        "to": 22,
+        "place": "waiting",
+        "do": "idle"
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "home",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 8,
-    "place": "home",
-    "do": "sleep"
-   },
-   {
-    "from": 8,
-    "to": 19,
-    "place": "desk",
-    "do": "work"
-   },
-   {
-    "from": 19,
-    "to": 22,
-    "place": "waiting",
-    "do": "idle"
-   },
-   {
-    "from": 22,
-    "to": 24,
-    "place": "home",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "bg_casino_dealer",
-  "name": {
-   "en": "Dealer"
-  },
-  "map": "interior_bar",
-  "x": 4,
-  "y": 10,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_dealer",
-  "panic": "ignore",
-  "tier": "background",
-  "places": {
-   "table": {
+  {
+    "id": "roommate_morrie",
+    "name": {
+      "en": "Morrie"
+    },
     "map": "interior_bar",
     "x": 4,
-    "y": 10
-   }
+    "y": 6,
+    "dialogue": "roommate_morrie",
+    "color": "mustard",
+    "sprite": "npc_morrie",
+    "portrait": "morrie",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "home": {
+        "map": "interior_kommunalka",
+        "x": 22,
+        "y": 6,
+        "facing": "west"
+      },
+      "kitchen": {
+        "map": "interior_kommunalka",
+        "x": 26,
+        "y": 7,
+        "facing": "north"
+      },
+      "bar": {
+        "map": "interior_bar",
+        "x": 4,
+        "y": 6,
+        "facing": "north"
+      },
+      "bar_floor": {
+        "map": "interior_bar",
+        "x": 8,
+        "y": 7,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 11,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 11,
+        "to": 13,
+        "place": "kitchen",
+        "do": "idle"
+      },
+      {
+        "from": 13,
+        "to": 18,
+        "place": "bar",
+        "do": "idle"
+      },
+      {
+        "from": 18,
+        "to": 24,
+        "place": "bar_floor",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "table",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "bg_cemetery_mourner",
-  "name": {
-   "en": "Mourner"
+  {
+    "id": "bg_casino_dealer",
+    "name": {
+      "en": "Dealer"
+    },
+    "map": "interior_bar",
+    "x": 4,
+    "y": 10,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_dealer",
+    "panic": "ignore",
+    "tier": "background",
+    "places": {
+      "table": {
+        "map": "interior_bar",
+        "x": 4,
+        "y": 10
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "table",
+        "do": "work"
+      }
+    ]
   },
-  "map": "cemetery",
-  "x": 24,
-  "y": 28,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_mourner",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "rows": {
+  {
+    "id": "bg_cemetery_mourner",
+    "name": {
+      "en": "Mourner"
+    },
     "map": "cemetery",
     "x": 24,
-    "y": 28
-   }
+    "y": 28,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_mourner",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "rows": {
+        "map": "cemetery",
+        "x": 24,
+        "y": 28
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "rows",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "rows",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "cashier_zhanna",
-  "name": {
-   "en": "Zhanna"
-  },
-  "map": "interior_moscow_station",
-  "x": 5,
-  "y": 9,
-  "dialogue": "cashier_zhanna",
-  "color": "crimson",
-  "sprite": "npc_zhanna",
-  "portrait": "zhanna",
-  "panic": "flee",
-  "tier": "key",
-  "places": {
-   "window": {
-    "map": "interior_moscow_station",
-    "x": 4,
-    "y": 3
-   },
-   "bench": {
+  {
+    "id": "cashier_zhanna",
+    "name": {
+      "en": "Zhanna"
+    },
     "map": "interior_moscow_station",
     "x": 5,
-    "y": 9
-   }
+    "y": 9,
+    "dialogue": "cashier_zhanna",
+    "color": "crimson",
+    "sprite": "npc_zhanna",
+    "portrait": "zhanna",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "window": {
+        "map": "interior_moscow_station",
+        "x": 4,
+        "y": 3
+      },
+      "bench": {
+        "map": "interior_moscow_station",
+        "x": 5,
+        "y": 9
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "bench",
+        "do": "sleep"
+      },
+      {
+        "from": 6,
+        "to": 22,
+        "place": "window",
+        "do": "work"
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "bench",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 6,
-    "place": "bench",
-    "do": "sleep"
-   },
-   {
-    "from": 6,
-    "to": 22,
-    "place": "window",
-    "do": "work"
-   },
-   {
-    "from": 22,
-    "to": 24,
-    "place": "bench",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "teller_kostya",
-  "name": {
-   "en": "Kostya"
-  },
-  "map": "interior_moscow_bank",
-  "x": 29,
-  "y": 32,
-  "dialogue": "teller_kostya",
-  "color": "sky",
-  "sprite": "npc_kostya",
-  "portrait": "kostya",
-  "panic": "flee",
-  "tier": "key",
-  "places": {
-   "floor": {
+  {
+    "id": "teller_kostya",
+    "name": {
+      "en": "Kostya"
+    },
     "map": "interior_moscow_bank",
     "x": 29,
-    "y": 32
-   },
-   "counter": {
-    "map": "interior_moscow_bank",
-    "x": 24,
-    "y": 28
-   },
-   "square": {
-    "map": "moscow",
-    "x": 150,
-    "y": 99
-   }
+    "y": 32,
+    "dialogue": "teller_kostya",
+    "color": "sky",
+    "sprite": "npc_kostya",
+    "portrait": "kostya",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "floor": {
+        "map": "interior_moscow_bank",
+        "x": 29,
+        "y": 32
+      },
+      "counter": {
+        "map": "interior_moscow_bank",
+        "x": 24,
+        "y": 28
+      },
+      "square": {
+        "map": "moscow",
+        "x": 150,
+        "y": 99
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 8,
+        "place": "counter",
+        "do": "sleep"
+      },
+      {
+        "from": 8,
+        "to": 19,
+        "place": "floor",
+        "do": "work"
+      },
+      {
+        "from": 19,
+        "to": 22,
+        "place": "square",
+        "do": "wander"
+      },
+      {
+        "from": 22,
+        "to": 24,
+        "place": "counter",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 8,
-    "place": "counter",
-    "do": "sleep"
-   },
-   {
-    "from": 8,
-    "to": 19,
-    "place": "floor",
-    "do": "work"
-   },
-   {
-    "from": 19,
-    "to": 22,
-    "place": "square",
-    "do": "wander"
-   },
-   {
-    "from": 22,
-    "to": 24,
-    "place": "counter",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "host_rustam",
-  "name": {
-   "en": "Rustam"
-  },
-  "map": "interior_moscow_casino",
-  "x": 17,
-  "y": 12,
-  "dialogue": "host_rustam",
-  "color": "rust",
-  "sprite": "npc_rustam",
-  "portrait": "rustam",
-  "panic": "fight",
-  "tier": "key",
-  "places": {
-   "lobby": {
+  {
+    "id": "host_rustam",
+    "name": {
+      "en": "Rustam"
+    },
     "map": "interior_moscow_casino",
     "x": 17,
-    "y": 12
-   },
-   "office": {
-    "map": "interior_moscow_casino",
-    "x": 25,
-    "y": 6
-   },
-   "floor": {
-    "map": "interior_moscow_casino",
-    "x": 10,
-    "y": 10
-   }
+    "y": 12,
+    "dialogue": "host_rustam",
+    "color": "rust",
+    "sprite": "npc_rustam",
+    "portrait": "rustam",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "lobby": {
+        "map": "interior_moscow_casino",
+        "x": 17,
+        "y": 12
+      },
+      "office": {
+        "map": "interior_moscow_casino",
+        "x": 25,
+        "y": 6
+      },
+      "floor": {
+        "map": "interior_moscow_casino",
+        "x": 10,
+        "y": 10
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 6,
+        "place": "lobby",
+        "do": "work"
+      },
+      {
+        "from": 6,
+        "to": 14,
+        "place": "office",
+        "do": "sleep"
+      },
+      {
+        "from": 14,
+        "to": 18,
+        "place": "floor",
+        "do": "wander"
+      },
+      {
+        "from": 18,
+        "to": 24,
+        "place": "lobby",
+        "do": "work"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 6,
-    "place": "lobby",
-    "do": "work"
-   },
-   {
-    "from": 6,
-    "to": 14,
-    "place": "office",
-    "do": "sleep"
-   },
-   {
-    "from": 14,
-    "to": 18,
-    "place": "floor",
-    "do": "wander"
-   },
-   {
-    "from": 18,
-    "to": 24,
-    "place": "lobby",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "sergeant_kovalyov",
-  "name": {
-   "en": "Sgt. Kovalyov"
-  },
-  "map": "moscow",
-  "x": 101,
-  "y": 31,
-  "dialogue": "sergeant_kovalyov",
-  "color": "slate",
-  "sprite": "npc_kovalyov",
-  "portrait": "kovalyov",
-  "panic": "fight",
-  "tier": "key",
-  "places": {
-   "gate": {
-    "map": "moscow",
-    "x": 85,
-    "y": 68
-   },
-   "booth": {
+  {
+    "id": "sergeant_kovalyov",
+    "name": {
+      "en": "Sgt. Kovalyov"
+    },
     "map": "moscow",
     "x": 101,
-    "y": 31
-   },
-   "square": {
-    "map": "moscow",
-    "x": 85,
-    "y": 74
-   }
+    "y": 31,
+    "dialogue": "sergeant_kovalyov",
+    "color": "slate",
+    "sprite": "npc_kovalyov",
+    "portrait": "kovalyov",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "gate": {
+        "map": "moscow",
+        "x": 85,
+        "y": 68
+      },
+      "booth": {
+        "map": "moscow",
+        "x": 101,
+        "y": 31
+      },
+      "square": {
+        "map": "moscow",
+        "x": 85,
+        "y": 74
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 7,
+        "place": "booth",
+        "do": "sleep"
+      },
+      {
+        "from": 7,
+        "to": 13,
+        "place": "gate",
+        "do": "work"
+      },
+      {
+        "from": 13,
+        "to": 19,
+        "place": "square",
+        "do": "wander"
+      },
+      {
+        "from": 19,
+        "to": 24,
+        "place": "booth",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 7,
-    "place": "booth",
-    "do": "sleep"
-   },
-   {
-    "from": 7,
-    "to": 13,
-    "place": "gate",
-    "do": "work"
-   },
-   {
-    "from": 13,
-    "to": 19,
-    "place": "square",
-    "do": "wander"
-   },
-   {
-    "from": 19,
-    "to": 24,
-    "place": "booth",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "bg_msk_tourist_a",
-  "name": {
-   "en": "Tourist"
-  },
-  "map": "moscow",
-  "x": 60,
-  "y": 74,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_tourist",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "square": {
+  {
+    "id": "bg_msk_tourist_a",
+    "name": {
+      "en": "Tourist"
+    },
     "map": "moscow",
     "x": 60,
-    "y": 74
-   }
+    "y": 74,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_tourist",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "square": {
+        "map": "moscow",
+        "x": 60,
+        "y": 74
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "square",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "square",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_tourist_b",
-  "name": {
-   "en": "Tourist"
-  },
-  "map": "moscow",
-  "x": 120,
-  "y": 72,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_tourist",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "square": {
+  {
+    "id": "bg_msk_tourist_b",
+    "name": {
+      "en": "Tourist"
+    },
     "map": "moscow",
     "x": 120,
-    "y": 72
-   }
+    "y": 72,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_tourist_c",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "square": {
+        "map": "moscow",
+        "x": 120,
+        "y": 72
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "square",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "square",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_tourist_c",
-  "name": {
-   "en": "Tourist"
-  },
-  "map": "moscow",
-  "x": 46,
-  "y": 27,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_a",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "fountain": {
+  {
+    "id": "bg_msk_tourist_c",
+    "name": {
+      "en": "Tourist"
+    },
     "map": "moscow",
     "x": 46,
-    "y": 27
-   }
+    "y": 27,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_tourist_d",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "fountain": {
+        "map": "moscow",
+        "x": 46,
+        "y": 27
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "fountain",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "fountain",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_local_a",
-  "name": {
-   "en": "Muscovite"
-  },
-  "map": "moscow",
-  "x": 80,
-  "y": 46,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_muscovite",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "garden": {
+  {
+    "id": "bg_msk_local_a",
+    "name": {
+      "en": "Muscovite"
+    },
     "map": "moscow",
     "x": 80,
-    "y": 46
-   }
+    "y": 46,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_muscovite",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "garden": {
+        "map": "moscow",
+        "x": 80,
+        "y": 46
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "garden",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "garden",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_local_b",
-  "name": {
-   "en": "Muscovite"
-  },
-  "map": "moscow",
-  "x": 150,
-  "y": 94,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_b",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "poets": {
+  {
+    "id": "bg_msk_local_b",
+    "name": {
+      "en": "Muscovite"
+    },
     "map": "moscow",
     "x": 150,
-    "y": 94
-   }
+    "y": 94,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_braids_blue",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "poets": {
+        "map": "moscow",
+        "x": 150,
+        "y": 94
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "poets",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "poets",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_local_c",
-  "name": {
-   "en": "Muscovite"
-  },
-  "map": "moscow",
-  "x": 60,
-  "y": 115,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_muscovite",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "park": {
+  {
+    "id": "bg_msk_local_c",
+    "name": {
+      "en": "Muscovite"
+    },
     "map": "moscow",
     "x": 60,
-    "y": 115
-   }
+    "y": 115,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_ushanka",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "park": {
+        "map": "moscow",
+        "x": 60,
+        "y": 115
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "park",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "park",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_traveller",
-  "name": {
-   "en": "Traveller"
-  },
-  "map": "moscow",
-  "x": 66,
-  "y": 9,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_c",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "platform": {
+  {
+    "id": "bg_msk_traveller",
+    "name": {
+      "en": "Traveller"
+    },
     "map": "moscow",
     "x": 66,
-    "y": 9
-   }
+    "y": 9,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_parka_blue",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "platform": {
+        "map": "moscow",
+        "x": 66,
+        "y": 9
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "platform",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "platform",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_hall",
-  "name": {
-   "en": "Traveller"
-  },
-  "map": "interior_moscow_station",
-  "x": 23,
-  "y": 9,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_b",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "bench": {
+  {
+    "id": "bg_msk_hall",
+    "name": {
+      "en": "Traveller"
+    },
     "map": "interior_moscow_station",
     "x": 23,
-    "y": 9
-   }
+    "y": 9,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_conductor_off",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "bench": {
+        "map": "interior_moscow_station",
+        "x": 23,
+        "y": 9
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "bench",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "bench",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "bg_msk_dealer",
-  "name": {
-   "en": "Dealer"
-  },
-  "map": "interior_moscow_casino",
-  "x": 5,
-  "y": 10,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_dealer",
-  "panic": "ignore",
-  "tier": "background",
-  "places": {
-   "table": {
+  {
+    "id": "bg_msk_dealer",
+    "name": {
+      "en": "Dealer"
+    },
     "map": "interior_moscow_casino",
     "x": 5,
-    "y": 10
-   }
+    "y": 10,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_dealer",
+    "panic": "ignore",
+    "tier": "background",
+    "places": {
+      "table": {
+        "map": "interior_moscow_casino",
+        "x": 5,
+        "y": 10
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "table",
+        "do": "work"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "table",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "bg_msk_gambler",
-  "name": {
-   "en": "Gambler"
-  },
-  "map": "interior_moscow_casino",
-  "x": 10,
-  "y": 5,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_a",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "slots": {
+  {
+    "id": "bg_msk_gambler",
+    "name": {
+      "en": "Gambler"
+    },
     "map": "interior_moscow_casino",
     "x": 10,
-    "y": 5
-   }
+    "y": 5,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_dandy",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "slots": {
+        "map": "interior_moscow_casino",
+        "x": 10,
+        "y": 5
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "slots",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "slots",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_pensioner",
-  "name": {
-   "en": "Pensioner"
-  },
-  "map": "interior_moscow_bank",
-  "x": 20,
-  "y": 33,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_mourner",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "queue": {
+  {
+    "id": "bg_msk_pensioner",
+    "name": {
+      "en": "Pensioner"
+    },
     "map": "interior_moscow_bank",
     "x": 20,
-    "y": 33
-   }
+    "y": 33,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_mourner",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "queue": {
+        "map": "interior_moscow_bank",
+        "x": 20,
+        "y": 33
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "queue",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "queue",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "rep_fyodor",
-  "name": {
-   "en": "Fyodor Tkach"
-  },
-  "map": "interior_moscow_registry",
-  "x": 33,
-  "y": 6,
-  "dialogue": "rep_fyodor",
-  "color": "maroon",
-  "sprite": "npc_fyodor",
-  "portrait": "fyodor",
-  "panic": "flee",
-  "tier": "key",
-  "places": {
-   "desk": {
+  {
+    "id": "rep_fyodor",
+    "name": {
+      "en": "Fyodor Tkach"
+    },
     "map": "interior_moscow_registry",
     "x": 33,
-    "y": 6
-   },
-   "corridor": {
-    "map": "interior_moscow_registry",
-    "x": 35,
-    "y": 14
-   }
+    "y": 6,
+    "dialogue": "rep_fyodor",
+    "color": "maroon",
+    "sprite": "npc_fyodor",
+    "portrait": "fyodor",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "desk": {
+        "map": "interior_moscow_registry",
+        "x": 33,
+        "y": 6
+      },
+      "corridor": {
+        "map": "interior_moscow_registry",
+        "x": 35,
+        "y": 14
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 9,
+        "place": "corridor",
+        "do": "sleep"
+      },
+      {
+        "from": 9,
+        "to": 18,
+        "place": "desk",
+        "do": "work"
+      },
+      {
+        "from": 18,
+        "to": 24,
+        "place": "corridor",
+        "do": "sleep"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 9,
-    "place": "corridor",
-    "do": "sleep"
-   },
-   {
-    "from": 9,
-    "to": 18,
-    "place": "desk",
-    "do": "work"
-   },
-   {
-    "from": 18,
-    "to": 24,
-    "place": "corridor",
-    "do": "sleep"
-   }
-  ]
- },
- {
-  "id": "bg_msk_guard_door",
-  "name": {
-   "en": "Guard"
-  },
-  "map": "interior_moscow_bank",
-  "x": 27,
-  "y": 42,
-  "dialogue": "",
-  "color": "soot",
-  "sprite": "civilian_guard",
-  "panic": "fight",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_guard_door",
+    "name": {
+      "en": "Guard"
+    },
     "map": "interior_moscow_bank",
     "x": 27,
-    "y": 42
-   }
+    "y": 42,
+    "dialogue": "",
+    "color": "soot",
+    "sprite": "civilian_guard",
+    "panic": "fight",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_bank",
+        "x": 27,
+        "y": 42
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "bg_msk_guard_hall",
-  "name": {
-   "en": "Guard"
-  },
-  "map": "interior_moscow_bank",
-  "x": 46,
-  "y": 37,
-  "dialogue": "",
-  "color": "soot",
-  "sprite": "civilian_guard",
-  "panic": "fight",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_guard_hall",
+    "name": {
+      "en": "Guard"
+    },
     "map": "interior_moscow_bank",
     "x": 46,
-    "y": 37
-   }
+    "y": 37,
+    "dialogue": "",
+    "color": "soot",
+    "sprite": "civilian_guard",
+    "panic": "fight",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_bank",
+        "x": 46,
+        "y": 37
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_guard_vault",
-  "name": {
-   "en": "Guard"
-  },
-  "map": "interior_moscow_bank",
-  "x": 26,
-  "y": 14,
-  "dialogue": "",
-  "color": "soot",
-  "sprite": "civilian_guard",
-  "panic": "fight",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_guard_vault",
+    "name": {
+      "en": "Guard"
+    },
     "map": "interior_moscow_bank",
     "x": 26,
-    "y": 14
-   }
+    "y": 14,
+    "dialogue": "",
+    "color": "soot",
+    "sprite": "civilian_guard",
+    "panic": "fight",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_bank",
+        "x": 26,
+        "y": 14
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_guard_monitors",
-  "name": {
-   "en": "Guard"
-  },
-  "map": "interior_moscow_bank",
-  "x": 7,
-  "y": 25,
-  "dialogue": "",
-  "color": "soot",
-  "sprite": "civilian_guard",
-  "panic": "fight",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_guard_monitors",
+    "name": {
+      "en": "Guard"
+    },
     "map": "interior_moscow_bank",
     "x": 7,
-    "y": 25
-   }
+    "y": 25,
+    "dialogue": "",
+    "color": "soot",
+    "sprite": "civilian_guard",
+    "panic": "fight",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_bank",
+        "x": 7,
+        "y": 25
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "bg_msk_teller_1",
-  "name": {
-   "en": "Teller"
-  },
-  "map": "interior_moscow_bank",
-  "x": 16,
-  "y": 29,
-  "dialogue": "",
-  "color": "navy",
-  "sprite": "civilian_teller",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_teller_1",
+    "name": {
+      "en": "Teller"
+    },
     "map": "interior_moscow_bank",
     "x": 16,
-    "y": 29
-   }
+    "y": 29,
+    "dialogue": "",
+    "color": "navy",
+    "sprite": "civilian_teller",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_bank",
+        "x": 16,
+        "y": 29
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "bg_msk_teller_2",
-  "name": {
-   "en": "Teller"
-  },
-  "map": "interior_moscow_bank",
-  "x": 33,
-  "y": 29,
-  "dialogue": "",
-  "color": "navy",
-  "sprite": "civilian_teller",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_teller_2",
+    "name": {
+      "en": "Teller"
+    },
     "map": "interior_moscow_bank",
     "x": 33,
-    "y": 29
-   }
+    "y": 29,
+    "dialogue": "",
+    "color": "navy",
+    "sprite": "civilian_teller",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_bank",
+        "x": 33,
+        "y": 29
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "bg_msk_teller_3",
-  "name": {
-   "en": "Teller"
-  },
-  "map": "interior_moscow_bank",
-  "x": 40,
-  "y": 29,
-  "dialogue": "",
-  "color": "navy",
-  "sprite": "civilian_teller",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_teller_3",
+    "name": {
+      "en": "Teller"
+    },
     "map": "interior_moscow_bank",
     "x": 40,
-    "y": 29
-   }
+    "y": 29,
+    "dialogue": "",
+    "color": "navy",
+    "sprite": "civilian_teller",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_bank",
+        "x": 40,
+        "y": 29
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "bg_msk_counter_room",
-  "name": {
-   "en": "Counting clerk"
-  },
-  "map": "interior_moscow_bank",
-  "x": 49,
-  "y": 7,
-  "dialogue": "",
-  "color": "navy",
-  "sprite": "civilian_teller",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_counter_room",
+    "name": {
+      "en": "Counting clerk"
+    },
     "map": "interior_moscow_bank",
     "x": 49,
-    "y": 7
-   }
+    "y": 7,
+    "dialogue": "",
+    "color": "navy",
+    "sprite": "civilian_teller",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_bank",
+        "x": 49,
+        "y": 7
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "bg_msk_manager",
-  "name": {
-   "en": "Branch manager"
-  },
-  "map": "interior_moscow_bank",
-  "x": 3,
-  "y": 33,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_muscovite",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_manager",
+    "name": {
+      "en": "Branch manager"
+    },
     "map": "interior_moscow_bank",
     "x": 3,
-    "y": 33
-   }
+    "y": 33,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_msk_banker",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_bank",
+        "x": 3,
+        "y": 33
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "bg_msk_loans",
-  "name": {
-   "en": "Loans officer"
-  },
-  "map": "interior_moscow_bank",
-  "x": 54,
-  "y": 33,
-  "dialogue": "",
-  "color": "navy",
-  "sprite": "civilian_teller",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_loans",
+    "name": {
+      "en": "Loans officer"
+    },
     "map": "interior_moscow_bank",
     "x": 54,
-    "y": 33
-   }
+    "y": 33,
+    "dialogue": "",
+    "color": "navy",
+    "sprite": "civilian_teller",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_bank",
+        "x": 54,
+        "y": 33
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "bg_msk_customer",
-  "name": {
-   "en": "Customer"
-  },
-  "map": "interior_moscow_bank",
-  "x": 37,
-  "y": 33,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_muscovite",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_customer",
+    "name": {
+      "en": "Customer"
+    },
     "map": "interior_moscow_bank",
     "x": 37,
-    "y": 33
-   }
+    "y": 33,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_secretary",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_bank",
+        "x": 37,
+        "y": 33
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "bg_msk_reg_queue_1",
-  "name": {
-   "en": "Applicant"
-  },
-  "map": "interior_moscow_registry",
-  "x": 8,
-  "y": 4,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_mourner",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_reg_queue_1",
+    "name": {
+      "en": "Applicant"
+    },
     "map": "interior_moscow_registry",
     "x": 8,
-    "y": 4
-   }
+    "y": 4,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_mourner",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_registry",
+        "x": 8,
+        "y": 4
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "bg_msk_reg_queue_2",
-  "name": {
-   "en": "Applicant"
-  },
-  "map": "interior_moscow_registry",
-  "x": 14,
-  "y": 4,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_muscovite",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_reg_queue_2",
+    "name": {
+      "en": "Applicant"
+    },
     "map": "interior_moscow_registry",
     "x": 14,
-    "y": 4
-   }
+    "y": 4,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_punk_green",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_registry",
+        "x": 14,
+        "y": 4
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "bg_msk_reg_queue_3",
-  "name": {
-   "en": "Applicant"
-  },
-  "map": "interior_moscow_registry",
-  "x": 22,
-  "y": 13,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_a",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_reg_queue_3",
+    "name": {
+      "en": "Applicant"
+    },
     "map": "interior_moscow_registry",
     "x": 22,
-    "y": 13
-   }
+    "y": 13,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_ushanka",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_registry",
+        "x": 22,
+        "y": 13
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "bg_msk_reg_clerk",
-  "name": {
-   "en": "Clerk"
-  },
-  "map": "interior_moscow_registry",
-  "x": 20,
-  "y": 19,
-  "dialogue": "",
-  "color": "navy",
-  "sprite": "civilian_teller",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_reg_clerk",
+    "name": {
+      "en": "Clerk"
+    },
     "map": "interior_moscow_registry",
     "x": 20,
-    "y": 19
-   }
+    "y": 19,
+    "dialogue": "",
+    "color": "navy",
+    "sprite": "civilian_teller",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_registry",
+        "x": 20,
+        "y": 19
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_reception",
-  "name": {
-   "en": "Receptionist"
-  },
-  "map": "interior_moscow_hotel",
-  "x": 15,
-  "y": 4,
-  "dialogue": "",
-  "color": "navy",
-  "sprite": "civilian_teller",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_reception",
+    "name": {
+      "en": "Receptionist"
+    },
     "map": "interior_moscow_hotel",
     "x": 15,
-    "y": 4
-   }
+    "y": 4,
+    "dialogue": "",
+    "color": "navy",
+    "sprite": "civilian_teller",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_hotel",
+        "x": 15,
+        "y": 4
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "work"
-   }
-  ]
- },
- {
-  "id": "bg_msk_hotel_guest",
-  "name": {
-   "en": "Guest"
-  },
-  "map": "interior_moscow_hotel",
-  "x": 7,
-  "y": 9,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_tourist",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_hotel_guest",
+    "name": {
+      "en": "Guest"
+    },
     "map": "interior_moscow_hotel",
     "x": 7,
-    "y": 9
-   }
+    "y": 9,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_tourist",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_hotel",
+        "x": 7,
+        "y": 9
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "idle"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "idle"
-   }
-  ]
- },
- {
-  "id": "bg_msk_porter_a",
-  "name": {
-   "en": "Porter"
-  },
-  "map": "moscow",
-  "x": 65,
-  "y": 8,
-  "dialogue": "",
-  "color": "moss",
-  "sprite": "civilian_msk_porter",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "plat_w": {
+  {
+    "id": "bg_msk_porter_a",
+    "name": {
+      "en": "Porter"
+    },
     "map": "moscow",
     "x": 65,
-    "y": 8
-   },
-   "plat_e": {
-    "map": "moscow",
-    "x": 92,
-    "y": 8
-   },
-   "concourse": {
-    "map": "moscow",
-    "x": 74,
-    "y": 15
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "plat_w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "plat_w",
-     "plat_e",
-     "concourse"
+    "y": 8,
+    "dialogue": "",
+    "color": "moss",
+    "sprite": "civilian_msk_porter",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "plat_w": {
+        "map": "moscow",
+        "x": 65,
+        "y": 8
+      },
+      "plat_e": {
+        "map": "moscow",
+        "x": 92,
+        "y": 8
+      },
+      "concourse": {
+        "map": "moscow",
+        "x": 74,
+        "y": 15
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "plat_w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "plat_w",
+          "plat_e",
+          "concourse"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_commuter_a",
-  "name": {
-   "en": "Commuter"
   },
-  "map": "moscow",
-  "x": 96,
-  "y": 22,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_msk_suit",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "metro": {
+  {
+    "id": "bg_msk_commuter_a",
+    "name": {
+      "en": "Commuter"
+    },
     "map": "moscow",
     "x": 96,
-    "y": 22
-   },
-   "concourse": {
-    "map": "moscow",
-    "x": 75,
-    "y": 16
-   },
-   "term_door": {
-    "map": "moscow",
-    "x": 39,
-    "y": 23
-   },
-   "hall": {
-    "map": "interior_moscow_station",
-    "x": 14,
-    "y": 10
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "metro",
-    "do": "patrol",
-    "patrolPlaces": [
-     "metro",
-     "concourse",
-     "term_door",
-     "hall"
+    "y": 22,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_msk_suit",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "metro": {
+        "map": "moscow",
+        "x": 96,
+        "y": 22
+      },
+      "concourse": {
+        "map": "moscow",
+        "x": 75,
+        "y": 16
+      },
+      "term_door": {
+        "map": "moscow",
+        "x": 39,
+        "y": 23
+      },
+      "hall": {
+        "map": "interior_moscow_station",
+        "x": 14,
+        "y": 10
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "metro",
+        "do": "patrol",
+        "patrolPlaces": [
+          "metro",
+          "concourse",
+          "term_door",
+          "hall"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_commuter_b",
-  "name": {
-   "en": "Commuter"
   },
-  "map": "moscow",
-  "x": 11,
-  "y": 23,
-  "dialogue": "",
-  "color": "rust",
-  "sprite": "civilian_msk_coat",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "hotel": {
+  {
+    "id": "bg_msk_commuter_b",
+    "name": {
+      "en": "Commuter"
+    },
     "map": "moscow",
     "x": 11,
-    "y": 23
-   },
-   "fountain": {
-    "map": "moscow",
-    "x": 36,
-    "y": 24
-   },
-   "metro": {
-    "map": "moscow",
-    "x": 96,
-    "y": 22
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "hotel",
-    "do": "patrol",
-    "patrolPlaces": [
-     "hotel",
-     "fountain",
-     "metro"
+    "y": 23,
+    "dialogue": "",
+    "color": "rust",
+    "sprite": "civilian_msk_coat",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "hotel": {
+        "map": "moscow",
+        "x": 11,
+        "y": 23
+      },
+      "fountain": {
+        "map": "moscow",
+        "x": 36,
+        "y": 24
+      },
+      "metro": {
+        "map": "moscow",
+        "x": 96,
+        "y": 22
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "hotel",
+        "do": "patrol",
+        "patrolPlaces": [
+          "hotel",
+          "fountain",
+          "metro"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_commuter_c",
-  "name": {
-   "en": "Official"
   },
-  "map": "moscow",
-  "x": 115,
-  "y": 24,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_msk_suit",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "registry_out": {
+  {
+    "id": "bg_msk_commuter_c",
+    "name": {
+      "en": "Official"
+    },
     "map": "moscow",
     "x": 115,
-    "y": 24
-   },
-   "reg_hall": {
-    "map": "interior_moscow_registry",
-    "x": 18,
-    "y": 17
-   },
-   "metro": {
-    "map": "moscow",
-    "x": 96,
-    "y": 23
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "registry_out",
-    "do": "patrol",
-    "patrolPlaces": [
-     "registry_out",
-     "reg_hall",
-     "metro"
+    "y": 24,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_msk_trench_tan",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "registry_out": {
+        "map": "moscow",
+        "x": 115,
+        "y": 24
+      },
+      "reg_hall": {
+        "map": "interior_moscow_registry",
+        "x": 18,
+        "y": 17
+      },
+      "metro": {
+        "map": "moscow",
+        "x": 96,
+        "y": 23
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "registry_out",
+        "do": "patrol",
+        "patrolPlaces": [
+          "registry_out",
+          "reg_hall",
+          "metro"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_fountain_a",
-  "name": {
-   "en": "Tourist"
   },
-  "map": "moscow",
-  "x": 29,
-  "y": 25,
-  "dialogue": "",
-  "color": "teal",
-  "sprite": "civilian_msk_tourist_b",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "nw": {
+  {
+    "id": "bg_msk_fountain_a",
+    "name": {
+      "en": "Tourist"
+    },
     "map": "moscow",
     "x": 29,
-    "y": 25
-   },
-   "ne": {
-    "map": "moscow",
-    "x": 49,
-    "y": 25
-   },
-   "se": {
-    "map": "moscow",
-    "x": 48,
-    "y": 33
-   },
-   "sw": {
-    "map": "moscow",
-    "x": 30,
-    "y": 33
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "nw",
-    "do": "patrol",
-    "patrolPlaces": [
-     "nw",
-     "ne",
-     "se",
-     "sw"
+    "y": 25,
+    "dialogue": "",
+    "color": "teal",
+    "sprite": "civilian_msk_tourist_b",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "nw": {
+        "map": "moscow",
+        "x": 29,
+        "y": 25
+      },
+      "ne": {
+        "map": "moscow",
+        "x": 49,
+        "y": 25
+      },
+      "se": {
+        "map": "moscow",
+        "x": 48,
+        "y": 33
+      },
+      "sw": {
+        "map": "moscow",
+        "x": 30,
+        "y": 33
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "nw",
+        "do": "patrol",
+        "patrolPlaces": [
+          "nw",
+          "ne",
+          "se",
+          "sw"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_fountain_b",
-  "name": {
-   "en": "Student"
   },
-  "map": "moscow",
-  "x": 14,
-  "y": 25,
-  "dialogue": "",
-  "color": "moss",
-  "sprite": "civilian_msk_student",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "west": {
+  {
+    "id": "bg_msk_fountain_b",
+    "name": {
+      "en": "Student"
+    },
     "map": "moscow",
     "x": 14,
-    "y": 25
-   },
-   "north": {
-    "map": "moscow",
-    "x": 34,
-    "y": 23
-   },
-   "east": {
-    "map": "moscow",
-    "x": 56,
-    "y": 26
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "west",
-    "do": "patrol",
-    "patrolPlaces": [
-     "west",
-     "north",
-     "east"
+    "y": 25,
+    "dialogue": "",
+    "color": "moss",
+    "sprite": "civilian_msk_hoodie_olive",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "west": {
+        "map": "moscow",
+        "x": 14,
+        "y": 25
+      },
+      "north": {
+        "map": "moscow",
+        "x": 34,
+        "y": 23
+      },
+      "east": {
+        "map": "moscow",
+        "x": 56,
+        "y": 26
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "west",
+        "do": "patrol",
+        "patrolPlaces": [
+          "west",
+          "north",
+          "east"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_taxi_waiter",
-  "name": {
-   "en": "Passenger"
   },
-  "map": "moscow",
-  "x": 63,
-  "y": 29,
-  "dialogue": "",
-  "color": "rust",
-  "sprite": "civilian_msk_coat",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "rank_w": {
+  {
+    "id": "bg_msk_taxi_waiter",
+    "name": {
+      "en": "Passenger"
+    },
     "map": "moscow",
     "x": 63,
-    "y": 29
-   },
-   "rank_e": {
-    "map": "moscow",
-    "x": 82,
-    "y": 29
-   },
-   "concourse": {
-    "map": "moscow",
-    "x": 74,
-    "y": 18
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "rank_w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "rank_w",
-     "rank_e",
-     "concourse"
+    "y": 29,
+    "dialogue": "",
+    "color": "rust",
+    "sprite": "civilian_msk_trench_navy",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "rank_w": {
+        "map": "moscow",
+        "x": 63,
+        "y": 29
+      },
+      "rank_e": {
+        "map": "moscow",
+        "x": 82,
+        "y": 29
+      },
+      "concourse": {
+        "map": "moscow",
+        "x": 74,
+        "y": 18
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "rank_w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "rank_w",
+          "rank_e",
+          "concourse"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_telegraph_a",
-  "name": {
-   "en": "Muscovite"
   },
-  "map": "moscow",
-  "x": 115,
-  "y": 24,
-  "dialogue": "",
-  "color": "pink",
-  "sprite": "civilian_msk_babushka",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "reg": {
+  {
+    "id": "bg_msk_telegraph_a",
+    "name": {
+      "en": "Muscovite"
+    },
     "map": "moscow",
     "x": 115,
-    "y": 24
-   },
-   "tele": {
+    "y": 24,
+    "dialogue": "",
+    "color": "pink",
+    "sprite": "civilian_msk_babushka",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "reg": {
+        "map": "moscow",
+        "x": 115,
+        "y": 24
+      },
+      "tele": {
+        "map": "moscow",
+        "x": 136,
+        "y": 25
+      },
+      "flowers": {
+        "map": "moscow",
+        "x": 150,
+        "y": 25
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "reg",
+        "do": "patrol",
+        "patrolPlaces": [
+          "reg",
+          "tele",
+          "flowers"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bg_msk_courier_a",
+    "name": {
+      "en": "Courier"
+    },
     "map": "moscow",
     "x": 136,
-    "y": 25
-   },
-   "flowers": {
-    "map": "moscow",
-    "x": 150,
-    "y": 25
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "reg",
-    "do": "patrol",
-    "patrolPlaces": [
-     "reg",
-     "tele",
-     "flowers"
+    "y": 25,
+    "dialogue": "",
+    "color": "sky",
+    "sprite": "civilian_msk_courier",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "tele": {
+        "map": "moscow",
+        "x": 136,
+        "y": 25
+      },
+      "cross_e": {
+        "map": "moscow",
+        "x": 134,
+        "y": 44
+      },
+      "red_e": {
+        "map": "moscow",
+        "x": 134,
+        "y": 70
+      },
+      "poets": {
+        "map": "moscow",
+        "x": 146,
+        "y": 92
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "tele",
+        "do": "patrol",
+        "patrolPlaces": [
+          "tele",
+          "cross_e",
+          "red_e",
+          "poets"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_courier_a",
-  "name": {
-   "en": "Courier"
   },
-  "map": "moscow",
-  "x": 136,
-  "y": 25,
-  "dialogue": "",
-  "color": "sky",
-  "sprite": "civilian_msk_courier",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "tele": {
-    "map": "moscow",
-    "x": 136,
-    "y": 25
-   },
-   "cross_e": {
-    "map": "moscow",
-    "x": 134,
-    "y": 44
-   },
-   "red_e": {
-    "map": "moscow",
-    "x": 134,
-    "y": 70
-   },
-   "poets": {
-    "map": "moscow",
-    "x": 146,
-    "y": 92
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "tele",
-    "do": "patrol",
-    "patrolPlaces": [
-     "tele",
-     "cross_e",
-     "red_e",
-     "poets"
-    ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_courier_b",
-  "name": {
-   "en": "Courier"
-  },
-  "map": "moscow",
-  "x": 12,
-  "y": 24,
-  "dialogue": "",
-  "color": "sky",
-  "sprite": "civilian_msk_courier",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "hotel": {
+  {
+    "id": "bg_msk_courier_b",
+    "name": {
+      "en": "Courier"
+    },
     "map": "moscow",
     "x": 12,
-    "y": 24
-   },
-   "cross_w": {
-    "map": "moscow",
-    "x": 38,
-    "y": 44
-   },
-   "gum": {
-    "map": "moscow",
-    "x": 26,
-    "y": 68
-   },
-   "boulevard": {
-    "map": "moscow",
-    "x": 62,
-    "y": 105
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "hotel",
-    "do": "patrol",
-    "patrolPlaces": [
-     "hotel",
-     "cross_w",
-     "gum",
-     "boulevard"
+    "y": 24,
+    "dialogue": "",
+    "color": "sky",
+    "sprite": "civilian_msk_hoodie_burgundy",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "hotel": {
+        "map": "moscow",
+        "x": 12,
+        "y": 24
+      },
+      "cross_w": {
+        "map": "moscow",
+        "x": 38,
+        "y": 44
+      },
+      "gum": {
+        "map": "moscow",
+        "x": 26,
+        "y": 68
+      },
+      "boulevard": {
+        "map": "moscow",
+        "x": 62,
+        "y": 105
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "hotel",
+        "do": "patrol",
+        "patrolPlaces": [
+          "hotel",
+          "cross_w",
+          "gum",
+          "boulevard"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_avenue_n",
-  "name": {
-   "en": "Commuter"
   },
-  "map": "moscow",
-  "x": 12,
-  "y": 36,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_msk_suit",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_avenue_n",
+    "name": {
+      "en": "Commuter"
+    },
     "map": "moscow",
     "x": 12,
-    "y": 36
-   },
-   "m": {
-    "map": "moscow",
-    "x": 82,
-    "y": 36
-   },
-   "e": {
-    "map": "moscow",
-    "x": 152,
-    "y": 36
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "m",
-     "e"
+    "y": 36,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_msk_diplomat",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "moscow",
+        "x": 12,
+        "y": 36
+      },
+      "m": {
+        "map": "moscow",
+        "x": 82,
+        "y": 36
+      },
+      "e": {
+        "map": "moscow",
+        "x": 152,
+        "y": 36
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "m",
+          "e"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_avenue_s",
-  "name": {
-   "en": "Muscovite"
   },
-  "map": "moscow",
-  "x": 14,
-  "y": 43,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_muscovite",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_avenue_s",
+    "name": {
+      "en": "Muscovite"
+    },
     "map": "moscow",
     "x": 14,
-    "y": 43
-   },
-   "m": {
-    "map": "moscow",
-    "x": 84,
-    "y": 43
-   },
-   "e": {
-    "map": "moscow",
-    "x": 132,
-    "y": 43
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "m",
-     "e"
+    "y": 43,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_shuba",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "moscow",
+        "x": 14,
+        "y": 43
+      },
+      "m": {
+        "map": "moscow",
+        "x": 84,
+        "y": 43
+      },
+      "e": {
+        "map": "moscow",
+        "x": 132,
+        "y": 43
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "m",
+          "e"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_garden_a",
-  "name": {
-   "en": "Pensioner"
   },
-  "map": "moscow",
-  "x": 17,
-  "y": 45,
-  "dialogue": "",
-  "color": "rust",
-  "sprite": "civilian_msk_elder",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_garden_a",
+    "name": {
+      "en": "Pensioner"
+    },
     "map": "moscow",
     "x": 17,
-    "y": 45
-   },
-   "flame": {
-    "map": "moscow",
-    "x": 60,
-    "y": 44
-   },
-   "e": {
-    "map": "moscow",
-    "x": 112,
-    "y": 46
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "flame",
-     "e"
+    "y": 45,
+    "dialogue": "",
+    "color": "rust",
+    "sprite": "civilian_msk_elder",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "moscow",
+        "x": 17,
+        "y": 45
+      },
+      "flame": {
+        "map": "moscow",
+        "x": 60,
+        "y": 44
+      },
+      "e": {
+        "map": "moscow",
+        "x": 112,
+        "y": 46
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "flame",
+          "e"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_garden_b",
-  "name": {
-   "en": "Muscovite"
   },
-  "map": "moscow",
-  "x": 68,
-  "y": 46,
-  "dialogue": "",
-  "color": "pink",
-  "sprite": "civilian_msk_babushka",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_garden_b",
+    "name": {
+      "en": "Muscovite"
+    },
     "map": "moscow",
     "x": 68,
-    "y": 46
-   },
-   "e": {
-    "map": "moscow",
-    "x": 126,
-    "y": 46
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "e"
+    "y": 46,
+    "dialogue": "",
+    "color": "pink",
+    "sprite": "civilian_msk_babushka_b",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "moscow",
+        "x": 68,
+        "y": 46
+      },
+      "e": {
+        "map": "moscow",
+        "x": 126,
+        "y": 46
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "e"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_redsq_a",
-  "name": {
-   "en": "Tourist"
   },
-  "map": "moscow",
-  "x": 16,
-  "y": 68,
-  "dialogue": "",
-  "color": "teal",
-  "sprite": "civilian_msk_tourist_b",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "gum": {
+  {
+    "id": "bg_msk_redsq_a",
+    "name": {
+      "en": "Tourist"
+    },
     "map": "moscow",
     "x": 16,
-    "y": 68
-   },
-   "gate": {
-    "map": "moscow",
-    "x": 84,
-    "y": 72
-   },
-   "cathedral": {
-    "map": "moscow",
-    "x": 146,
-    "y": 70
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "gum",
-    "do": "patrol",
-    "patrolPlaces": [
-     "gum",
-     "gate",
-     "cathedral"
+    "y": 68,
+    "dialogue": "",
+    "color": "teal",
+    "sprite": "civilian_msk_parka_red",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "gum": {
+        "map": "moscow",
+        "x": 16,
+        "y": 68
+      },
+      "gate": {
+        "map": "moscow",
+        "x": 84,
+        "y": 72
+      },
+      "cathedral": {
+        "map": "moscow",
+        "x": 146,
+        "y": 70
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "gum",
+        "do": "patrol",
+        "patrolPlaces": [
+          "gum",
+          "gate",
+          "cathedral"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_redsq_b",
-  "name": {
-   "en": "Tourist"
   },
-  "map": "moscow",
-  "x": 22,
-  "y": 78,
-  "dialogue": "",
-  "color": "fog",
-  "sprite": "civilian_tourist",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_redsq_b",
+    "name": {
+      "en": "Tourist"
+    },
     "map": "moscow",
     "x": 22,
-    "y": 78
-   },
-   "m": {
-    "map": "moscow",
-    "x": 90,
-    "y": 78
-   },
-   "e": {
-    "map": "moscow",
-    "x": 156,
-    "y": 77
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "m",
-     "e"
+    "y": 78,
+    "dialogue": "",
+    "color": "fog",
+    "sprite": "civilian_msk_ushanka_grey",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "moscow",
+        "x": 22,
+        "y": 78
+      },
+      "m": {
+        "map": "moscow",
+        "x": 90,
+        "y": 78
+      },
+      "e": {
+        "map": "moscow",
+        "x": 156,
+        "y": 77
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "m",
+          "e"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_redsq_c",
-  "name": {
-   "en": "Student"
   },
-  "map": "moscow",
-  "x": 12,
-  "y": 72,
-  "dialogue": "",
-  "color": "moss",
-  "sprite": "civilian_msk_student",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "stalls": {
+  {
+    "id": "bg_msk_redsq_c",
+    "name": {
+      "en": "Student"
+    },
     "map": "moscow",
     "x": 12,
-    "y": 72
-   },
-   "pass": {
-    "map": "moscow",
-    "x": 38,
-    "y": 66
-   },
-   "mid": {
-    "map": "moscow",
-    "x": 62,
-    "y": 71
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "stalls",
-    "do": "patrol",
-    "patrolPlaces": [
-     "stalls",
-     "pass",
-     "mid"
+    "y": 72,
+    "dialogue": "",
+    "color": "moss",
+    "sprite": "civilian_msk_student",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "stalls": {
+        "map": "moscow",
+        "x": 12,
+        "y": 72
+      },
+      "pass": {
+        "map": "moscow",
+        "x": 38,
+        "y": 66
+      },
+      "mid": {
+        "map": "moscow",
+        "x": 62,
+        "y": 71
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "stalls",
+        "do": "patrol",
+        "patrolPlaces": [
+          "stalls",
+          "pass",
+          "mid"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_redsq_d",
-  "name": {
-   "en": "Socialite"
   },
-  "map": "moscow",
-  "x": 20,
-  "y": 67,
-  "dialogue": "",
-  "color": "crimson",
-  "sprite": "civilian_msk_socialite",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "gum": {
+  {
+    "id": "bg_msk_redsq_d",
+    "name": {
+      "en": "Socialite"
+    },
     "map": "moscow",
     "x": 20,
-    "y": 67
-   },
-   "center": {
-    "map": "moscow",
-    "x": 56,
-    "y": 68
-   },
-   "street": {
-    "map": "moscow",
-    "x": 62,
-    "y": 83
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "gum",
-    "do": "patrol",
-    "patrolPlaces": [
-     "gum",
-     "center",
-     "street"
+    "y": 67,
+    "dialogue": "",
+    "color": "crimson",
+    "sprite": "civilian_msk_opera",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "gum": {
+        "map": "moscow",
+        "x": 20,
+        "y": 67
+      },
+      "center": {
+        "map": "moscow",
+        "x": 56,
+        "y": 68
+      },
+      "street": {
+        "map": "moscow",
+        "x": 62,
+        "y": 83
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "gum",
+        "do": "patrol",
+        "patrolPlaces": [
+          "gum",
+          "center",
+          "street"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_redsq_e",
-  "name": {
-   "en": "Worker"
   },
-  "map": "moscow",
-  "x": 134,
-  "y": 67,
-  "dialogue": "",
-  "color": "sky",
-  "sprite": "civilian_msk_worker",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "cath_w": {
+  {
+    "id": "bg_msk_redsq_e",
+    "name": {
+      "en": "Worker"
+    },
     "map": "moscow",
     "x": 134,
-    "y": 67
-   },
-   "cath_e": {
-    "map": "moscow",
-    "x": 164,
-    "y": 74
-   },
-   "south": {
-    "map": "moscow",
-    "x": 140,
-    "y": 82
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "cath_w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "cath_w",
-     "cath_e",
-     "south"
+    "y": 67,
+    "dialogue": "",
+    "color": "sky",
+    "sprite": "civilian_msk_worker",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "cath_w": {
+        "map": "moscow",
+        "x": 134,
+        "y": 67
+      },
+      "cath_e": {
+        "map": "moscow",
+        "x": 164,
+        "y": 74
+      },
+      "south": {
+        "map": "moscow",
+        "x": 140,
+        "y": 82
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "cath_w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "cath_w",
+          "cath_e",
+          "south"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_militia_a",
-  "name": {
-   "en": "Militia Officer"
   },
-  "map": "moscow",
-  "x": 48,
-  "y": 67,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_msk_militia",
-  "panic": "fight",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_militia_a",
+    "name": {
+      "en": "Militia Officer"
+    },
     "map": "moscow",
     "x": 48,
-    "y": 67
-   },
-   "gate": {
-    "map": "moscow",
-    "x": 85,
-    "y": 69
-   },
-   "e": {
-    "map": "moscow",
-    "x": 122,
-    "y": 67
-   }
+    "y": 67,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_msk_militia",
+    "panic": "fight",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "moscow",
+        "x": 48,
+        "y": 67
+      },
+      "gate": {
+        "map": "moscow",
+        "x": 85,
+        "y": 69
+      },
+      "e": {
+        "map": "moscow",
+        "x": 122,
+        "y": 67
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "gate",
+          "e"
+        ]
+      }
+    ],
+    "combat": {
+      "style": "aggressive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 48,
+      "preferredRangeMax": 150,
+      "telegraphSeconds": 0.28,
+      "fireInterval": 0.78
+    }
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "gate",
-     "e"
-    ]
-   }
-  ],
-  "combat": {
-   "style": "aggressive",
-   "weapon": "npc_pistol",
-   "preferredRangeMin": 48,
-   "preferredRangeMax": 150,
-   "telegraphSeconds": 0.28,
-   "fireInterval": 0.78
-  }
- },
- {
-  "id": "bg_msk_militia_b",
-  "name": {
-   "en": "Militia Officer"
-  },
-  "map": "moscow",
-  "x": 45,
-  "y": 33,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_msk_militia",
-  "panic": "fight",
-  "tier": "background",
-  "places": {
-   "fountain": {
+  {
+    "id": "bg_msk_militia_b",
+    "name": {
+      "en": "Militia Officer"
+    },
     "map": "moscow",
     "x": 45,
-    "y": 33
-   },
-   "metro": {
-    "map": "moscow",
-    "x": 92,
-    "y": 34
-   },
-   "registry": {
-    "map": "moscow",
-    "x": 120,
-    "y": 34
-   }
+    "y": 33,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_msk_militia",
+    "panic": "fight",
+    "tier": "background",
+    "places": {
+      "fountain": {
+        "map": "moscow",
+        "x": 45,
+        "y": 33
+      },
+      "metro": {
+        "map": "moscow",
+        "x": 92,
+        "y": 34
+      },
+      "registry": {
+        "map": "moscow",
+        "x": 120,
+        "y": 34
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "fountain",
+        "do": "patrol",
+        "patrolPlaces": [
+          "fountain",
+          "metro",
+          "registry"
+        ]
+      }
+    ],
+    "combat": {
+      "style": "aggressive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 48,
+      "preferredRangeMax": 150,
+      "telegraphSeconds": 0.28,
+      "fireInterval": 0.78
+    }
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "fountain",
-    "do": "patrol",
-    "patrolPlaces": [
-     "fountain",
-     "metro",
-     "registry"
-    ]
-   }
-  ],
-  "combat": {
-   "style": "aggressive",
-   "weapon": "npc_pistol",
-   "preferredRangeMin": 48,
-   "preferredRangeMax": 150,
-   "telegraphSeconds": 0.28,
-   "fireInterval": 0.78
-  }
- },
- {
-  "id": "bg_msk_terrace_a",
-  "name": {
-   "en": "Socialite"
-  },
-  "map": "moscow",
-  "x": 76,
-  "y": 105,
-  "dialogue": "",
-  "color": "crimson",
-  "sprite": "civilian_msk_socialite",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "theatre": {
+  {
+    "id": "bg_msk_terrace_a",
+    "name": {
+      "en": "Socialite"
+    },
     "map": "moscow",
     "x": 76,
-    "y": 105
-   },
-   "casino_out": {
-    "map": "moscow",
-    "x": 28,
-    "y": 105
-   },
-   "casino_in": {
-    "map": "interior_moscow_casino",
-    "x": 14,
-    "y": 12
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "theatre",
-    "do": "patrol",
-    "patrolPlaces": [
-     "theatre",
-     "casino_out",
-     "casino_in"
+    "y": 105,
+    "dialogue": "",
+    "color": "crimson",
+    "sprite": "civilian_msk_socialite",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "theatre": {
+        "map": "moscow",
+        "x": 76,
+        "y": 105
+      },
+      "casino_out": {
+        "map": "moscow",
+        "x": 28,
+        "y": 105
+      },
+      "casino_in": {
+        "map": "interior_moscow_casino",
+        "x": 14,
+        "y": 12
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "theatre",
+        "do": "patrol",
+        "patrolPlaces": [
+          "theatre",
+          "casino_out",
+          "casino_in"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_terrace_b",
-  "name": {
-   "en": "Local"
   },
-  "map": "moscow",
-  "x": 10,
-  "y": 105,
-  "dialogue": "",
-  "color": "maroon",
-  "sprite": "civilian_msk_gopnik",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "west": {
+  {
+    "id": "bg_msk_terrace_b",
+    "name": {
+      "en": "Local"
+    },
     "map": "moscow",
     "x": 10,
-    "y": 105
-   },
-   "casino": {
-    "map": "moscow",
-    "x": 30,
-    "y": 105
-   },
-   "passage": {
-    "map": "moscow",
-    "x": 62,
-    "y": 94
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "west",
-    "do": "patrol",
-    "patrolPlaces": [
-     "west",
-     "casino",
-     "passage"
+    "y": 105,
+    "dialogue": "",
+    "color": "maroon",
+    "sprite": "civilian_msk_stilyaga",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "west": {
+        "map": "moscow",
+        "x": 10,
+        "y": 105
+      },
+      "casino": {
+        "map": "moscow",
+        "x": 30,
+        "y": 105
+      },
+      "passage": {
+        "map": "moscow",
+        "x": 62,
+        "y": 94
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "west",
+        "do": "patrol",
+        "patrolPlaces": [
+          "west",
+          "casino",
+          "passage"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_terrace_c",
-  "name": {
-   "en": "Commuter"
   },
-  "map": "moscow",
-  "x": 48,
-  "y": 105,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_msk_suit",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "bank": {
+  {
+    "id": "bg_msk_terrace_c",
+    "name": {
+      "en": "Commuter"
+    },
     "map": "moscow",
     "x": 48,
-    "y": 105
-   },
-   "blvd": {
-    "map": "moscow",
-    "x": 95,
-    "y": 105
-   },
-   "poets": {
-    "map": "moscow",
-    "x": 146,
-    "y": 103
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "bank",
-    "do": "patrol",
-    "patrolPlaces": [
-     "bank",
-     "blvd",
-     "poets"
+    "y": 105,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_msk_jazz",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "bank": {
+        "map": "moscow",
+        "x": 48,
+        "y": 105
+      },
+      "blvd": {
+        "map": "moscow",
+        "x": 95,
+        "y": 105
+      },
+      "poets": {
+        "map": "moscow",
+        "x": 146,
+        "y": 103
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "bank",
+        "do": "patrol",
+        "patrolPlaces": [
+          "bank",
+          "blvd",
+          "poets"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_poet_a",
-  "name": {
-   "en": "Pensioner"
   },
-  "map": "moscow",
-  "x": 138,
-  "y": 92,
-  "dialogue": "",
-  "color": "rust",
-  "sprite": "civilian_msk_elder",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "nw": {
+  {
+    "id": "bg_msk_poet_a",
+    "name": {
+      "en": "Pensioner"
+    },
     "map": "moscow",
     "x": 138,
-    "y": 92
-   },
-   "ne": {
-    "map": "moscow",
-    "x": 162,
-    "y": 92
-   },
-   "s": {
-    "map": "moscow",
-    "x": 150,
-    "y": 102
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "nw",
-    "do": "patrol",
-    "patrolPlaces": [
-     "nw",
-     "ne",
-     "s"
+    "y": 92,
+    "dialogue": "",
+    "color": "rust",
+    "sprite": "civilian_msk_poet",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "nw": {
+        "map": "moscow",
+        "x": 138,
+        "y": 92
+      },
+      "ne": {
+        "map": "moscow",
+        "x": 162,
+        "y": 92
+      },
+      "s": {
+        "map": "moscow",
+        "x": 150,
+        "y": 102
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "nw",
+        "do": "patrol",
+        "patrolPlaces": [
+          "nw",
+          "ne",
+          "s"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_poet_b",
-  "name": {
-   "en": "Student"
   },
-  "map": "moscow",
-  "x": 64,
-  "y": 87,
-  "dialogue": "",
-  "color": "moss",
-  "sprite": "civilian_msk_student",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "street_w": {
+  {
+    "id": "bg_msk_poet_b",
+    "name": {
+      "en": "Student"
+    },
     "map": "moscow",
     "x": 64,
-    "y": 87
-   },
-   "street_e": {
-    "map": "moscow",
-    "x": 138,
-    "y": 87
-   },
-   "poets": {
-    "map": "moscow",
-    "x": 144,
-    "y": 96
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "street_w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "street_w",
-     "street_e",
-     "poets"
+    "y": 87,
+    "dialogue": "",
+    "color": "moss",
+    "sprite": "civilian_msk_artist",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "street_w": {
+        "map": "moscow",
+        "x": 64,
+        "y": 87
+      },
+      "street_e": {
+        "map": "moscow",
+        "x": 138,
+        "y": 87
+      },
+      "poets": {
+        "map": "moscow",
+        "x": 144,
+        "y": 96
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "street_w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "street_w",
+          "street_e",
+          "poets"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_park_a",
-  "name": {
-   "en": "Muscovite"
   },
-  "map": "moscow",
-  "x": 16,
-  "y": 115,
-  "dialogue": "",
-  "color": "pink",
-  "sprite": "civilian_msk_babushka",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_park_a",
+    "name": {
+      "en": "Muscovite"
+    },
     "map": "moscow",
     "x": 16,
-    "y": 115
-   },
-   "m": {
-    "map": "moscow",
-    "x": 75,
-    "y": 116
-   },
-   "e": {
-    "map": "moscow",
-    "x": 135,
-    "y": 116
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "m",
-     "e"
+    "y": 115,
+    "dialogue": "",
+    "color": "pink",
+    "sprite": "civilian_msk_tracksuit_green",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "moscow",
+        "x": 16,
+        "y": 115
+      },
+      "m": {
+        "map": "moscow",
+        "x": 75,
+        "y": 116
+      },
+      "e": {
+        "map": "moscow",
+        "x": 135,
+        "y": 116
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "m",
+          "e"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_park_b",
-  "name": {
-   "en": "Muscovite"
   },
-  "map": "moscow",
-  "x": 14,
-  "y": 119,
-  "dialogue": "",
-  "color": "rust",
-  "sprite": "civilian_msk_coat",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_park_b",
+    "name": {
+      "en": "Muscovite"
+    },
     "map": "moscow",
     "x": 14,
-    "y": 119
-   },
-   "m": {
-    "map": "moscow",
-    "x": 86,
-    "y": 119
-   },
-   "e": {
-    "map": "moscow",
-    "x": 158,
-    "y": 119
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "m",
-     "e"
+    "y": 119,
+    "dialogue": "",
+    "color": "rust",
+    "sprite": "civilian_msk_punk",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "moscow",
+        "x": 14,
+        "y": 119
+      },
+      "m": {
+        "map": "moscow",
+        "x": 86,
+        "y": 119
+      },
+      "e": {
+        "map": "moscow",
+        "x": 158,
+        "y": 119
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "m",
+          "e"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_park_c",
-  "name": {
-   "en": "Tourist"
   },
-  "map": "moscow",
-  "x": 84,
-  "y": 115,
-  "dialogue": "",
-  "color": "teal",
-  "sprite": "civilian_msk_tourist_b",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "carousel": {
+  {
+    "id": "bg_msk_park_c",
+    "name": {
+      "en": "Tourist"
+    },
     "map": "moscow",
     "x": 84,
-    "y": 115
-   },
-   "wheel": {
-    "map": "moscow",
-    "x": 120,
-    "y": 115
-   },
-   "flowers": {
-    "map": "moscow",
-    "x": 144,
-    "y": 119
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "carousel",
-    "do": "patrol",
-    "patrolPlaces": [
-     "carousel",
-     "wheel",
-     "flowers"
+    "y": 115,
+    "dialogue": "",
+    "color": "teal",
+    "sprite": "civilian_msk_bohemian",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "carousel": {
+        "map": "moscow",
+        "x": 84,
+        "y": 115
+      },
+      "wheel": {
+        "map": "moscow",
+        "x": 120,
+        "y": 115
+      },
+      "flowers": {
+        "map": "moscow",
+        "x": 144,
+        "y": 119
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "carousel",
+        "do": "patrol",
+        "patrolPlaces": [
+          "carousel",
+          "wheel",
+          "flowers"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_park_d",
-  "name": {
-   "en": "Local"
   },
-  "map": "moscow",
-  "x": 28,
-  "y": 119,
-  "dialogue": "",
-  "color": "maroon",
-  "sprite": "civilian_msk_gopnik",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_park_d",
+    "name": {
+      "en": "Local"
+    },
     "map": "moscow",
     "x": 28,
-    "y": 119
-   },
-   "path": {
-    "map": "moscow",
-    "x": 62,
-    "y": 115
-   },
-   "e": {
-    "map": "moscow",
-    "x": 50,
-    "y": 119
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "path",
-     "e"
+    "y": 119,
+    "dialogue": "",
+    "color": "maroon",
+    "sprite": "civilian_msk_tracksuit_blue",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "moscow",
+        "x": 28,
+        "y": 119
+      },
+      "path": {
+        "map": "moscow",
+        "x": 62,
+        "y": 115
+      },
+      "e": {
+        "map": "moscow",
+        "x": 50,
+        "y": 119
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "path",
+          "e"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_worker_park",
-  "name": {
-   "en": "Worker"
   },
-  "map": "moscow",
-  "x": 110,
-  "y": 119,
-  "dialogue": "",
-  "color": "sky",
-  "sprite": "civilian_msk_worker",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "mid": {
+  {
+    "id": "bg_msk_worker_park",
+    "name": {
+      "en": "Worker"
+    },
     "map": "moscow",
     "x": 110,
-    "y": 119
-   },
-   "east": {
-    "map": "moscow",
-    "x": 166,
-    "y": 119
-   },
-   "north": {
-    "map": "moscow",
-    "x": 152,
-    "y": 113
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "mid",
-    "do": "patrol",
-    "patrolPlaces": [
-     "mid",
-     "east",
-     "north"
+    "y": 119,
+    "dialogue": "",
+    "color": "sky",
+    "sprite": "civilian_msk_vendor",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "mid": {
+        "map": "moscow",
+        "x": 110,
+        "y": 119
+      },
+      "east": {
+        "map": "moscow",
+        "x": 166,
+        "y": 119
+      },
+      "north": {
+        "map": "moscow",
+        "x": 152,
+        "y": 113
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "mid",
+        "do": "patrol",
+        "patrolPlaces": [
+          "mid",
+          "east",
+          "north"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_station_porter",
-  "name": {
-   "en": "Porter"
   },
-  "map": "interior_moscow_station",
-  "x": 5,
-  "y": 7,
-  "dialogue": "",
-  "color": "moss",
-  "sprite": "civilian_msk_porter",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_station_porter",
+    "name": {
+      "en": "Porter"
+    },
     "map": "interior_moscow_station",
     "x": 5,
-    "y": 7
-   },
-   "e": {
-    "map": "interior_moscow_station",
-    "x": 21,
-    "y": 7
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "e"
+    "y": 7,
+    "dialogue": "",
+    "color": "moss",
+    "sprite": "civilian_msk_porter",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "interior_moscow_station",
+        "x": 5,
+        "y": 7
+      },
+      "e": {
+        "map": "interior_moscow_station",
+        "x": 21,
+        "y": 7
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "e"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_station_commuter_a",
-  "name": {
-   "en": "Commuter"
   },
-  "map": "interior_moscow_station",
-  "x": 16,
-  "y": 7,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_msk_suit",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_station_commuter_a",
+    "name": {
+      "en": "Commuter"
+    },
     "map": "interior_moscow_station",
     "x": 16,
-    "y": 7
-   }
+    "y": 7,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_msk_professor",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_station",
+        "x": 16,
+        "y": 7
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_station_commuter_b",
-  "name": {
-   "en": "Traveller"
-  },
-  "map": "interior_moscow_station",
-  "x": 10,
-  "y": 10,
-  "dialogue": "",
-  "color": "pink",
-  "sprite": "civilian_msk_babushka",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_station_commuter_b",
+    "name": {
+      "en": "Traveller"
+    },
     "map": "interior_moscow_station",
     "x": 10,
-    "y": 10
-   }
+    "y": 10,
+    "dialogue": "",
+    "color": "pink",
+    "sprite": "civilian_msk_cafe",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_station",
+        "x": 10,
+        "y": 10
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_hotel_guest_b",
-  "name": {
-   "en": "Guest"
-  },
-  "map": "interior_moscow_hotel",
-  "x": 21,
-  "y": 9,
-  "dialogue": "",
-  "color": "rust",
-  "sprite": "civilian_msk_coat",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_hotel_guest_b",
+    "name": {
+      "en": "Guest"
+    },
     "map": "interior_moscow_hotel",
     "x": 21,
-    "y": 9
-   }
+    "y": 9,
+    "dialogue": "",
+    "color": "rust",
+    "sprite": "civilian_msk_trench_navy",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_hotel",
+        "x": 21,
+        "y": 9
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_hotel_socialite",
-  "name": {
-   "en": "Guest"
-  },
-  "map": "interior_moscow_hotel",
-  "x": 8,
-  "y": 11,
-  "dialogue": "",
-  "color": "crimson",
-  "sprite": "civilian_msk_socialite",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_hotel_socialite",
+    "name": {
+      "en": "Guest"
+    },
     "map": "interior_moscow_hotel",
     "x": 8,
-    "y": 11
-   },
-   "e": {
-    "map": "interior_moscow_hotel",
-    "x": 22,
-    "y": 11
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "e"
+    "y": 11,
+    "dialogue": "",
+    "color": "crimson",
+    "sprite": "civilian_msk_shuba",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "interior_moscow_hotel",
+        "x": 8,
+        "y": 11
+      },
+      "e": {
+        "map": "interior_moscow_hotel",
+        "x": 22,
+        "y": 11
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "e"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_casino_patron_a",
-  "name": {
-   "en": "Patron"
   },
-  "map": "interior_moscow_casino",
-  "x": 8,
-  "y": 10,
-  "dialogue": "",
-  "color": "crimson",
-  "sprite": "civilian_msk_socialite",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "tables": {
+  {
+    "id": "bg_msk_casino_patron_a",
+    "name": {
+      "en": "Patron"
+    },
     "map": "interior_moscow_casino",
     "x": 8,
-    "y": 10
-   },
-   "slots": {
-    "map": "interior_moscow_casino",
-    "x": 20,
-    "y": 8
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "tables",
-    "do": "patrol",
-    "patrolPlaces": [
-     "tables",
-     "slots"
+    "y": 10,
+    "dialogue": "",
+    "color": "crimson",
+    "sprite": "civilian_msk_diva",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "tables": {
+        "map": "interior_moscow_casino",
+        "x": 8,
+        "y": 10
+      },
+      "slots": {
+        "map": "interior_moscow_casino",
+        "x": 20,
+        "y": 8
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "tables",
+        "do": "patrol",
+        "patrolPlaces": [
+          "tables",
+          "slots"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_casino_patron_b",
-  "name": {
-   "en": "Patron"
   },
-  "map": "interior_moscow_casino",
-  "x": 12,
-  "y": 7,
-  "dialogue": "",
-  "color": "slate",
-  "sprite": "civilian_msk_suit",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_casino_patron_b",
+    "name": {
+      "en": "Patron"
+    },
     "map": "interior_moscow_casino",
     "x": 12,
-    "y": 7
-   }
+    "y": 7,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_msk_suit",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_casino",
+        "x": 12,
+        "y": 7
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_casino_patron_c",
-  "name": {
-   "en": "Patron"
-  },
-  "map": "interior_moscow_casino",
-  "x": 22,
-  "y": 12,
-  "dialogue": "",
-  "color": "maroon",
-  "sprite": "civilian_msk_gopnik",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_casino_patron_c",
+    "name": {
+      "en": "Patron"
+    },
     "map": "interior_moscow_casino",
     "x": 22,
-    "y": 12
-   }
+    "y": 12,
+    "dialogue": "",
+    "color": "maroon",
+    "sprite": "civilian_msk_gopnik",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_casino",
+        "x": 22,
+        "y": 12
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "wander"
+      }
+    ]
   },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "wander"
-   }
-  ]
- },
- {
-  "id": "bg_msk_reg_applicant_4",
-  "name": {
-   "en": "Applicant"
-  },
-  "map": "interior_moscow_registry",
-  "x": 9,
-  "y": 12,
-  "dialogue": "",
-  "color": "pink",
-  "sprite": "civilian_msk_babushka",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "w": {
+  {
+    "id": "bg_msk_reg_applicant_4",
+    "name": {
+      "en": "Applicant"
+    },
     "map": "interior_moscow_registry",
     "x": 9,
-    "y": 12
-   },
-   "e": {
-    "map": "interior_moscow_registry",
-    "x": 26,
-    "y": 11
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "w",
-    "do": "patrol",
-    "patrolPlaces": [
-     "w",
-     "e"
+    "y": 12,
+    "dialogue": "",
+    "color": "pink",
+    "sprite": "civilian_msk_babushka_b",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "w": {
+        "map": "interior_moscow_registry",
+        "x": 9,
+        "y": 12
+      },
+      "e": {
+        "map": "interior_moscow_registry",
+        "x": 26,
+        "y": 11
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "w",
+        "do": "patrol",
+        "patrolPlaces": [
+          "w",
+          "e"
+        ]
+      }
     ]
-   }
-  ]
- },
- {
-  "id": "bg_msk_reg_applicant_5",
-  "name": {
-   "en": "Applicant"
   },
-  "map": "interior_moscow_registry",
-  "x": 15,
-  "y": 16,
-  "dialogue": "",
-  "color": "rust",
-  "sprite": "civilian_msk_elder",
-  "panic": "flee",
-  "tier": "background",
-  "places": {
-   "post": {
+  {
+    "id": "bg_msk_reg_applicant_5",
+    "name": {
+      "en": "Applicant"
+    },
     "map": "interior_moscow_registry",
     "x": 15,
-    "y": 16
-   }
-  },
-  "schedule": [
-   {
-    "from": 0,
-    "to": 24,
-    "place": "post",
-    "do": "wander"
-   }
-  ]
- }
+    "y": 16,
+    "dialogue": "",
+    "color": "rust",
+    "sprite": "civilian_msk_elder",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_moscow_registry",
+        "x": 15,
+        "y": 16
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "wander"
+      }
+    ]
+  }
 ]

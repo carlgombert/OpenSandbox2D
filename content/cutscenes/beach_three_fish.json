@@ -1,0 +1,97 @@
+{
+  "id": "beach_three_fish",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "fade", "alpha": 1.0, "duration": 0.4 },
+    { "type": "load_map", "map": "beach", "spawnX": 30, "spawnY": 34 },
+    { "type": "camera", "tileX": 31.0, "tileY": 35.5 },
+    { "type": "move_player", "toTileX": 29.8, "toTileY": 33.6, "duration": 0.0, "facing": "south" },
+    { "type": "spawn_actor", "actorId": "peter", "sprite": "npc_peter", "npc": "receptionist_peter", "tileX": 32.0, "tileY": 33.6, "facing": "south" },
+    { "type": "spawn_prop", "actorId": "rod_player", "sprite": "cut_fishing_rod_south", "tileX": 30.3, "tileY": 36.0, "sortOffsetY": 24 },
+    { "type": "spawn_prop", "actorId": "rod_peter", "sprite": "cut_fishing_rod_south", "tileX": 32.5, "tileY": 36.0, "sortOffsetY": 24 },
+    { "type": "fade", "alpha": 0.0, "duration": 0.5 },
+    { "type": "wait", "duration": 0.7 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "Dude... can I tell you something kind of insane?"
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "Tamara today? That's the fourth girl I've been into who turned out to be a lesbian."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "Not even exaggerating, bro. First it was Ana from my chem lab—super cool, loved bouldering, dating my buddy's sister now. Then Katya from rec league. Then Daria from the library. Now Tamara."
+    },
+    { "type": "wait", "duration": 0.6 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Like, statistically, what are the odds in a town this size? Four for four. That is sooo funny, honestly."
+    },
+    { "type": "wait", "duration": 0.7 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "Wait. Hold on. No, dude—I know what the problem is."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "It's the free algorithm. Think about it. Free Hinge just dumps whoever's left in a fifty-kilometer radius onto your feed. No advanced filters, no unlimited likes, you can't even see who liked you first."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "I need Hinge Premium, man. The yearly subscription. Otherwise I'm gonna spend all of junior year walking forty minutes down train tracks just to get politely turned down in front of Pavel."
+    },
+    { "type": "wait", "duration": 0.45 },
+    { "type": "despawn_prop", "actorId": "rod_peter" },
+    { "type": "despawn_prop", "actorId": "rod_player" },
+    { "type": "face_actor", "actorId": "peter", "facing": "west" },
+    { "type": "face_player", "facing": "east" },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "Only catch is I'm totally broke till my clinic check hits Friday. And Tamara cleaned you out on that coal, right?"
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Wait—the fish! Dude, the Town Aquarium just lost an entire tank today, remember? They buy live river fish straight at the front desk to restock exhibits. Cash on the spot, no questions asked."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Let's haul these back to town and sell 'em at the aquarium. Boom—yearly Hinge Premium, problem solved. Meet me at the desk!"
+    },
+    { "type": "set_flag", "flag": "beach_three_fish_seen" },
+    { "type": "move_actor", "actorId": "peter", "toTileX": 30.8, "toTileY": 28.5, "pace": "walk", "despawnAtEnd": true },
+    { "type": "move_player", "toTileX": 30.0, "toTileY": 33.4, "duration": 0.0, "facing": "north" },
+    { "type": "release_camera" }
+  ]
+}

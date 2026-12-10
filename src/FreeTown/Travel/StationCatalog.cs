@@ -63,14 +63,18 @@ public sealed class StationCatalog
 
     /// <summary>
     /// Every other station that shares a line with <paramref name="fromId"/>, in catalog order.
-    /// With <paramref name="lineOpen"/>, only lines it accepts count (story gating).
+    /// With <paramref name="lineOpen"/> and <paramref name="stationOpen"/>, only open lines and destinations count (story gating).
     /// </summary>
-    public IReadOnlyList<StationDef> DestinationsFrom(string fromId, Func<TrainLine, bool>? lineOpen = null)
+    public IReadOnlyList<StationDef> DestinationsFrom(
+        string fromId,
+        Func<TrainLine, bool>? lineOpen = null,
+        Func<StationDef, bool>? stationOpen = null)
     {
         if (!TryGet(fromId, out var from))
             return Array.Empty<StationDef>();
         return Stations
             .Where(s => !string.Equals(s.Id, from.Id, StringComparison.OrdinalIgnoreCase) &&
+                        (stationOpen is null || stationOpen(s)) &&
                         LineBetween(from, s, lineOpen) is not null)
             .ToList();
     }
@@ -137,7 +141,8 @@ public sealed class StationCatalog
                 d.ArriveX,
                 d.ArriveY,
                 d.LineOrder ?? i,
-                d.Lines));
+                d.Lines,
+                d.Requires is { } req ? StoryCondition.Parse(req, $"station '{d.Id}'") : null));
         }
 
         var trains = (dto.Trains ?? new List<TrainDto>()).Select(t => new TrainDef(
@@ -223,6 +228,7 @@ public sealed class StationCatalog
         public int? ArriveY { get; set; }
         public int? LineOrder { get; set; }
         public List<string>? Lines { get; set; }
+        public JsonElement? Requires { get; set; }
     }
 
     private sealed class NameDto
