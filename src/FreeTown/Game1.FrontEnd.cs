@@ -247,6 +247,7 @@ public partial class Game1 : IFrontEndHost
 
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_dataDir, "npcs.json"));
         _npcWorld = new NpcWorld(_npcs, LookupMap, _stations, _social);
+        _police.ResetAll(_npcWorld);
         _mapCache.Clear();
         _story.ResetFocus();
         _playSecondsAtSave = -1;
@@ -293,7 +294,7 @@ public partial class Game1 : IFrontEndHost
             SelectedHotbar = _inventory.SelectedHotbar,
             Flags = _dialogueContext.Flags.OrderBy(f => f, StringComparer.Ordinal).ToList(),
             Stats = new Dictionary<string, int>(_dialogueContext.Stats),
-            DeadNpcs = _npcs.Where(n => n.IsDead).Select(n => n.Id).ToList()
+            DeadNpcs = _npcs.Where(n => n.IsDead && !n.IsDynamic).Select(n => n.Id).ToList()
         };
         for (var i = 0; i < Inventory.Size; i++)
         {

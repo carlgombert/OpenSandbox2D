@@ -21,7 +21,7 @@ public static class AStarPathfinder
         int goalY,
         List<(int X, int Y)> output,
         bool useTerrainCosts = true,
-        int maxExpanded = 8192,
+        int maxExpanded = 24576,
         (int X, int Y)? penalizedTile = null)
     {
         output.Clear();

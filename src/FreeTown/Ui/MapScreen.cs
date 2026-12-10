@@ -204,6 +204,8 @@ public sealed class MapScreen
             Try(pin.TileX, pin.TileY, pin.LabelEn);
         foreach (var o in ctx.Objectives)
             Try(o.Marker.TileX, o.Marker.TileY, $"{o.TitleEn}: {o.Marker.LabelEn}");
+        foreach (var cop in ctx.PoliceBlips)
+            Try(cop.TileX, cop.TileY, cop.NameEn);
         Try(ctx.PlayerTileX + 0.5f, ctx.PlayerTileY + 0.5f, "You");
     }
 
@@ -294,6 +296,21 @@ public sealed class MapScreen
             ObjectivePin(sb, (int)cp.X, (int)cp.Y, o.Tracked);
         }
 
+        if (ctx.PoliceSearchZone is { } zone)
+        {
+            var zp = ToScreen(zone.TileX, zone.TileY, ctx.TileSize);
+            var rPx = Math.Max(6, (int)MathF.Round(zone.RadiusTiles * ctx.TileSize * Scale(_level)));
+            DrawSearchRing(sb, (int)zp.X, (int)zp.Y, rPx);
+        }
+
+        foreach (var cop in ctx.PoliceBlips)
+        {
+            var cp = ToScreen(cop.TileX, cop.TileY, ctx.TileSize);
+            if (!Inside(cp, 2))
+                continue;
+            PoliceDot(sb, (int)cp.X, (int)cp.Y, cop.Alerted);
+        }
+
         var me = ToScreen(ctx.PlayerTileX + 0.5f, ctx.PlayerTileY + 0.5f, ctx.TileSize);
         if (Inside(me, 2))
             PlayerDot(sb, (int)me.X, (int)me.Y, _blink % 1f < 0.6f);
@@ -339,6 +356,34 @@ public sealed class MapScreen
         _paint.Rect(sb, x - 3, y - 2, 7, 5, Palette.Named("coal"));
         _paint.Rect(sb, x - 2, y - 1, 5, 3, Palette.Named("river"));
         _paint.Rect(sb, x - 1, y, 3, 1, Palette.Named("cream"));
+    }
+
+    private void PoliceDot(SpriteBatch sb, int x, int y, bool alerted)
+    {
+        var flip = ((int)(_blink * 5f) & 1) == 0;
+        var col = alerted
+            ? (flip ? Palette.Named("signalred") : Palette.Named("neonblue"))
+            : Palette.Named("slateblue");
+        _paint.Rect(sb, x - 2, y - 2, 5, 5, Palette.Named("coal"));
+        _paint.Rect(sb, x - 1, y - 1, 3, 3, col);
+        _paint.Rect(sb, x, y, 1, 1, Palette.White);
+    }
+
+    private void DrawSearchRing(SpriteBatch sb, int cx, int cy, int radius)
+    {
+        var flip = ((int)(_blink * 3.5f) & 1) == 0;
+        var col = (flip ? Palette.Named("signalred") : Palette.Named("neonblue")) * 0.7f;
+        const int steps = 28;
+        for (var i = 0; i < steps; i++)
+        {
+            if ((i & 1) == 1)
+                continue;
+            var a = i * (MathF.Tau / steps);
+            var px = cx + (int)MathF.Round(MathF.Cos(a) * radius);
+            var py = cy + (int)MathF.Round(MathF.Sin(a) * radius);
+            if (px >= View.X + 1 && px < View.Right - 2 && py >= View.Y + 1 && py < View.Bottom - 2)
+                _paint.Rect(sb, px, py, 2, 2, col);
+        }
     }
 
     public void DrawText(in UiText t, MenuContext ctx)

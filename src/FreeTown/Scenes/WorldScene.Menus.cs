@@ -58,6 +58,9 @@ public sealed partial class WorldScene
             case MenuVerb.Interact:
                 _queuedInteract = true;
                 break;
+            case MenuVerb.Surrender:
+                TrySurrenderToPolice();
+                break;
         }
     }
 

@@ -56,6 +56,10 @@ public readonly struct PlayerIntent
     public bool MapToggle { get; }
     /// <summary>Tab pressed: next tab in the player menu.</summary>
     public bool MenuTab { get; }
+    /// <summary>Shift held: moderate sprint while moving in the world.</summary>
+    public bool Sprint { get; }
+    /// <summary>E pressed: surrender to a nearby militia officer while wanted.</summary>
+    public bool Surrender { get; }
 
     public PlayerIntent(
         int playerId,
@@ -91,7 +95,9 @@ public readonly struct PlayerIntent
         bool wardrobeToggle = false,
         bool journalToggle = false,
         bool mapToggle = false,
-        bool menuTab = false)
+        bool menuTab = false,
+        bool sprint = false,
+        bool surrender = false)
     {
         PlayerId = playerId;
         MoveX = moveX;
@@ -127,6 +133,8 @@ public readonly struct PlayerIntent
         JournalToggle = journalToggle;
         MapToggle = mapToggle;
         MenuTab = menuTab;
+        Sprint = sprint;
+        Surrender = surrender;
     }
 
     public static PlayerIntent None(int playerId) => new(playerId, 0, 0, false);
@@ -136,5 +144,5 @@ public readonly struct PlayerIntent
         PlayerId, MoveX, MoveY, false, AimX, AimY, false, WeaponSlot, DecorToggle, DecorRotate, DecorRemove,
         Hit, InventoryToggle, InventoryScroll, RouletteToggle, SlotsToggle, NavX, NavY, PointerX, PointerY,
         PointerActive, false, false, Double, Cancel, HotbarScroll, QuickMove, Drop, Reload, Hold, WardrobeToggle,
-        JournalToggle, MapToggle, MenuTab);
+        JournalToggle, MapToggle, MenuTab, Sprint, Surrender);
 }

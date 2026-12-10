@@ -1,3 +1,4 @@
+using FreeTown.Police;
 using FreeTown.Rendering;
 
 namespace FreeTown.NpcAi;
@@ -30,6 +31,8 @@ public enum NpcGoalKind
     Flee,
     Cower,
     Combat,
+    PoliceArrest,
+    PoliceLeave,
     SearchLkp,
     StoicReact,
     Investigate,
@@ -65,7 +68,9 @@ public enum NpcStatusIcon
     Exclaim,
     Sleep,
     Chat,
-    Cower
+    Cower,
+    Witness,
+    PoliceAlert
 }
 
 public enum BarkKind
@@ -191,6 +196,7 @@ public sealed class NpcBlackboard
     public bool EscapedIndoors { get; set; }
     public float IndoorsHideTimer { get; set; }
     public float StoicFlinchTimer { get; set; }
+    public bool SearchExtrapolated { get; set; }
 
     // --- Dialogue, social & POIs ---
     public int? BusyWithPlayerId { get; set; }
@@ -204,12 +210,28 @@ public sealed class NpcBlackboard
     public string? SocialLinkId { get; set; }
     public int SocialLineIndex { get; set; }
     public float SocialLineTimer { get; set; }
+    public const float AmbientBarkGapSeconds = 6.0f;
+    public const float ReactiveBarkGapSeconds = 4.0f;
+    public const float SocialBarkGapSeconds = 0.35f;
+
     public float SocialCooldown { get; set; }
     public float BarkCooldown { get; set; }
+    public BarkKind LastBarkKind { get; private set; } = BarkKind.Ambient;
 
     // --- Presentation ---
     public NpcBark? ActiveBark { get; set; }
     public NpcStatusIcon StatusIcon { get; set; } = NpcStatusIcon.None;
+
+    // --- Police & Witness state ---
+    public bool IsPoliceOfficer { get; set; }
+    public bool PoliceArrestOnly { get; set; }
+    public bool PoliceStandingDown { get; set; }
+    public float WitnessReportTimer { get; set; }
+    public int? WitnessedCrimePlayerId { get; set; }
+    public CrimeKind WitnessedCrimeKind { get; set; }
+    public string WitnessedCrimeMapId { get; set; } = "";
+    public float WitnessedCrimeX { get; set; }
+    public float WitnessedCrimeY { get; set; }
 
     // --- LOD & Diagnostics ---
     public float LodAccumDt { get; set; }
@@ -261,18 +283,49 @@ public sealed class NpcBlackboard
         StoicFlinchTimer = 0f;
         ClaimedTile = null;
         ActiveBark = null;
+        BarkCooldown = 0f;
+        LastBarkKind = BarkKind.Ambient;
         StatusIcon = NpcStatusIcon.None;
+        PoliceArrestOnly = false;
+        PoliceStandingDown = false;
+        WitnessReportTimer = 0f;
+        WitnessedCrimePlayerId = null;
+        WitnessedCrimeKind = CrimeKind.None;
     }
 
-    public void SetBark(string textEn, BarkKind kind, float duration = 2.6f, bool force = false)
+    public bool CanSpeak(BarkKind kind, bool force = false)
     {
-        if (string.IsNullOrWhiteSpace(textEn))
-            return;
-        if (!force && BarkCooldown > 0f && kind == BarkKind.Ambient)
-            return;
-        if (!force && ActiveBark is not null && ActiveBark.Kind > kind)
-            return;
+        if (force)
+            return true;
+
+        // Allow a sudden urgent threat to interrupt calm Ambient/Social chatter once,
+        // but never overwrite an active reactive bark or speak again before BarkCooldown expires.
+        var calmToUrgent = LastBarkKind is BarkKind.Ambient or BarkKind.Social &&
+                           kind is BarkKind.Alert or BarkKind.Panic or BarkKind.Combat;
+
+        if (ActiveBark is not null && !calmToUrgent)
+            return false;
+
+        if (BarkCooldown > 0f && !calmToUrgent)
+            return false;
+
+        return true;
+    }
+
+    public bool SetBark(string textEn, BarkKind kind, float duration = 2.6f, bool force = false)
+    {
+        if (string.IsNullOrWhiteSpace(textEn) || !CanSpeak(kind, force))
+            return false;
+
         ActiveBark = new NpcBark(textEn, kind, duration);
-        BarkCooldown = kind == BarkKind.Ambient ? 8f : 2.5f;
+        LastBarkKind = kind;
+        var gap = kind switch
+        {
+            BarkKind.Ambient => AmbientBarkGapSeconds,
+            BarkKind.Social => SocialBarkGapSeconds,
+            _ => ReactiveBarkGapSeconds
+        };
+        BarkCooldown = duration + gap;
+        return true;
     }
 }

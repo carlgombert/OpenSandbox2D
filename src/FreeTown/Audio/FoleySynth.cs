@@ -44,6 +44,12 @@ public static class FoleySynth
             case "train_horn":
                 RenderTrainHorn(mix, sr, ref rng);
                 return true;
+            case "police_whistle":
+                RenderPoliceWhistle(mix, sr, ref rng);
+                return true;
+            case "police_siren":
+                RenderPoliceSiren(mix, sr, ref rng);
+                return true;
             default:
                 return false;
         }
@@ -351,6 +357,60 @@ public static class FoleySynth
             var shaped = MathF.Tanh(brass * 1.45f) * 0.72f + bellBp.Process(brass) * 0.45f;
             var breath = airBp.Process(pink.Next(ref rng)) * 0.10f;
             mix[i] += (shaped + breath) * env;
+        }
+    }
+
+    // ---------------- Militia Whistle & Siren ----------------
+
+    private static void RenderPoliceWhistle(float[] mix, int sr, ref uint rng)
+    {
+        var n = mix.Length;
+        var dt = 1f / sr;
+        var dur = n * dt;
+        var breathBp = Biquad.Bandpass(2850f, 1.8f, sr);
+        var pink = new PinkNoise();
+        var ph1 = 0f;
+        var ph2 = 0f;
+
+        for (var i = 0; i < n; i++)
+        {
+            var t = i * dt;
+            var u = t / dur;
+            var env = SmoothWindow(u, 0.06f, 0.22f);
+            // Pea-whistle trill (~28 Hz flutter in both amplitude and frequency)
+            var trill = MathF.Sin(MathF.Tau * 28f * t);
+            var freq = 2780f + 135f * trill;
+            ph1 += MathF.Tau * freq * dt;
+            ph2 += MathF.Tau * (freq * 1.49f) * dt;
+            var ampMod = 0.76f + 0.24f * trill;
+            var tone = (MathF.Sin(ph1) * 0.74f + MathF.Sin(ph2) * 0.22f) * ampMod;
+            var breath = breathBp.Process(pink.Next(ref rng)) * 0.22f;
+            mix[i] += (tone + breath) * env;
+        }
+    }
+
+    private static void RenderPoliceSiren(float[] mix, int sr, ref uint rng)
+    {
+        var n = mix.Length;
+        var dt = 1f / sr;
+        var dur = n * dt;
+        // Distant Soviet/Eastern European two-tone militia hi-lo horn ("wee-oo"), warm & non-piercing.
+        var hornLp = Biquad.Lowpass(1800f, 0.9f, sr);
+        var ph = 0f;
+        var ph2 = 0f;
+        for (var i = 0; i < n; i++)
+        {
+            var t = i * dt;
+            var u = t / dur;
+            var env = SmoothWindow(u, 0.10f, 0.28f);
+            // Smooth glide between 540 Hz and 720 Hz twice
+            var cycle = MathF.Sin(MathF.Tau * 1.65f * t - MathF.PI * 0.5f) * 0.5f + 0.5f;
+            var freq = 520f + 210f * cycle;
+            ph += MathF.Tau * freq * dt;
+            ph2 += MathF.Tau * (freq * 2f) * dt;
+            var raw = MathF.Sin(ph) * 0.72f + MathF.Sin(ph2) * 0.24f + MathF.Sin(ph * 3f) * 0.08f;
+            var dist = hornLp.Process(MathF.Tanh(raw * 1.3f));
+            mix[i] += dist * env * (0.95f + 0.05f * NextSigned(ref rng) * 0.1f);
         }
     }
 

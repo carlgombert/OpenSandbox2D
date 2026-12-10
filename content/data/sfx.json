@@ -240,5 +240,23 @@
   { "id": "factory_whistle", "duration": 0.45, "volume": 0.38, "seed": 431, "drive": 1.15, "attack": 0.03,
     "toneAmp": 0.75, "toneStart": 440, "toneEnd": 412, "toneSweep": 3.5, "toneDecay": 5.5,
     "ringAmp": 0.55, "ringFreq": 880, "ringFreq2": 1108, "ringDecay": 6.0,
-    "noiseAmp": 0.25, "noiseDecay": 6.5, "noiseCutoffStart": 2400, "noiseCutoffEnd": 1200, "noiseHighpass": 600 }
+    "noiseAmp": 0.25, "noiseDecay": 6.5, "noiseCutoffStart": 2400, "noiseCutoffEnd": 1200, "noiseHighpass": 600 },
+
+  { "id": "police_whistle", "foley": "police_whistle", "duration": 0.38, "volume": 0.44, "seed": 503, "drive": 1.1 },
+  { "id": "police_siren", "foley": "police_siren", "duration": 1.25, "volume": 0.36, "seed": 509, "drive": 1.15 },
+  { "id": "police_radio", "duration": 0.22, "volume": 0.34, "seed": 521, "drive": 1.35, "attack": 0.004,
+    "noiseAmp": 0.85, "noiseDecay": 18, "noiseCutoffStart": 3200, "noiseCutoffEnd": 1400, "noiseSweep": 14, "noiseHighpass": 950,
+    "ringAmp": 0.55, "ringFreq": 1480, "ringFreq2": 2220, "ringDecay": 36, "clickAmp": 0.45, "clickTime": 0.002 },
+  { "id": "police_cuffs", "duration": 0.14, "volume": 0.42, "seed": 523, "drive": 1.2, "attack": 0.001,
+    "repeats": 2, "repeatDelay": 0.055, "repeatGain": 0.92, "repeatPitchStep": 1.08,
+    "ringAmp": 0.85, "ringFreq": 3400, "ringFreq2": 5100, "ringDecay": 65,
+    "clickAmp": 0.75, "clickTime": 0.002 },
+  { "id": "wanted_up", "duration": 0.32, "volume": 0.42, "seed": 541, "drive": 1.2, "attack": 0.008,
+    "repeats": 1, "repeatDelay": 0.14, "repeatGain": 0.95, "repeatPitchStep": 1.18,
+    "toneAmp": 0.9, "toneStart": 220, "toneEnd": 208, "toneSweep": 4, "toneDecay": 9,
+    "ringAmp": 0.48, "ringFreq": 440, "ringFreq2": 660, "ringDecay": 10 },
+  { "id": "wanted_clear", "duration": 0.36, "volume": 0.38, "seed": 547, "drive": 1.05, "attack": 0.01,
+    "repeats": 1, "repeatDelay": 0.14, "repeatGain": 0.9, "repeatPitchStep": 1.25,
+    "ringAmp": 0.82, "ringFreq": 523, "ringFreq2": 784, "ringDecay": 9,
+    "toneAmp": 0.45, "toneStart": 392, "toneEnd": 392, "toneDecay": 10 }
 ]

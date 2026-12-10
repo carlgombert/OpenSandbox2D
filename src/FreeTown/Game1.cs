@@ -265,18 +265,20 @@ public partial class Game1 : Game
         _cutscene.GetNpcTile = id => _scenes.Current is WorldScene w ? w.GetNpcTilePosition(id) : null;
         _log.Info($"Cutscenes: {_cutscenes.Count}");
         LoadStory();
+        LoadPolice();
         LoadMenus();
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
         var looks = LookCatalog.LoadFromFile(Path.Combine(_dataDir, "player_looks.json"));
         _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations, _props, looks, _sfx);
         _wardrobe = new WardrobeFlow(_gameHud, new PlayerLookComposer(_sprites, looks), looks, _savesDir, 0, _log.Error);
+        _wardrobe.LookChanged += OnWardrobeLookChanged;
         _gameHud.BagLookEnabled = true;
         if (!_weapons.ContainsKey("pistol") || !_weapons.ContainsKey("shotgun") || !_weapons.ContainsKey("rifle"))
             throw new InvalidDataException("weapons.json must define pistol, shotgun, and rifle.");
 
         _npcWorld.TickAll(_clock.Hour, 0f, null, null, null);
 
-        _overlay = new DebugOverlay(_pixelFont, _scenes, id => _npcWorld.GetAgent(id), () => _npcDebug.InspectedNpcId);
+        _overlay = new DebugOverlay(_pixelFont, _scenes, id => _npcWorld.GetAgent(id), () => _npcDebug.InspectedNpcId, FormatWantedDebugLine);
         _console = new DebugConsole(
             _pixelFont,
             _sprites.WhitePixel,
@@ -288,7 +290,8 @@ public partial class Game1 : Game
             OnNpcGoto,
             OnConsoleCutscene,
             OnConsoleStory,
-            OnConsoleNpc);
+            OnConsoleNpc,
+            OnConsoleWanted);
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
         _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
@@ -400,6 +403,41 @@ public partial class Game1 : Game
         {
             world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
             _wardrobe.Open();
+        }
+        else if (ui == "wanted")
+        {
+            world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
+            _police.SetWantedStars(0, 4, world.Map.Id, _harness.CenterX, _harness.CenterY, _npcWorld);
+            var st = _police.GetState(0);
+            st.CanSurrender = true;
+            st.ArrestProgress = 0.45f;
+            var ts = world.Map.TileSize;
+            var cx = (int)(_harness.CenterX / ts);
+            var cy = (int)(_harness.CenterY / ts);
+            var preview = new (string Id, string ArchId, int Dx, int Dy)[]
+            {
+                ("police_prev_patrol", "patrol", -4, 1),
+                ("police_prev_sgt", "sergeant", -2, 2),
+                ("police_prev_riot", "riot", 3, 1),
+                ("police_prev_cmd", "commander", 5, 2)
+            };
+            foreach (var p in preview)
+            {
+                var arch = _policeConfig.GetArchetype(p.ArchId);
+                var combatProf = new CombatProfile { Style = CombatStyle.Aggressive, WeaponId = arch.WeaponId };
+                var officer = new Npc(p.Id, "", arch.NameEn, world.Map.Id, cx + p.Dx, cy + p.Dy, ts, "", arch.ColorKey,
+                    PanicKind.Fight, maxHealth: arch.MaxHealth, spriteId: arch.SpriteId, combatConfig: combatProf)
+                {
+                    IsPolice = true,
+                    IsDynamic = true
+                };
+                officer.Alerted = true;
+                var ag = _npcWorld.AddDynamicNpc(officer);
+                ag.Brain.IsPoliceOfficer = true;
+                ag.Brain.StatusIcon = NpcStatusIcon.PoliceAlert;
+            }
+            world.RefreshVisibleNpcs();
+            _gameHud.Toast(new HudToast("Wanted (4 stars) · RIOT DETACHMENT", "ui_badge"));
         }
         else if (ui != "hud" && !world.DebugOpenMode(ui, _harness.CenterX, _harness.CenterY))
         {
@@ -536,7 +574,7 @@ public partial class Game1 : Game
             _mapCache[threatWorld.Map.Id] = threatWorld.Map;
         }
 
-        var npcDt = _cutscene.Active || _scenes.Current is WorldScene { Combat.Frozen: true } ? 0f : dt;
+        var npcDt = _cutscene.Active || _scenes.Current is WorldScene { Combat.Frozen: true } or WorldScene { IsDetained: true } ? 0f : dt;
         var perceptionFrame = WorldPerceptionFrame.Create(
             hour: _clock.Hour,
             players: playerObs,
@@ -544,6 +582,7 @@ public partial class Game1 : Game
             daylight: _renderFx.Daylight,
             trainsRunning: trainsRunning,
             story: _storyState);
+        TickPolice(in perceptionFrame, npcDt);
         _npcWorld.TickAll(in perceptionFrame, npcDt);
         if (_scenes.Current is WorldScene shotWorld)
             shotWorld.AbsorbNpcShots();
@@ -762,10 +801,14 @@ public partial class Game1 : Game
                     glowWorld.Map,
                     glowWorld.VisibleNpcs,
                     glowWorld.Camera.X,
-                    glowWorld.Camera.Y);
+                    glowWorld.Camera.Y,
+                    _police);
             }
             if (!_thumbPass)
+            {
                 glowWorld.DrawSleepFade(_spriteBatch);
+                glowWorld.DrawDetentionFade(_spriteBatch);
+            }
             _spriteBatch.End();
         }
 
@@ -853,6 +896,8 @@ public partial class Game1 : Game
             _cutsceneOverlay.DrawText(text, _cutscene);
         if (_dialogue.IsActive)
             _dialogueUi.DrawText(text, _dialogue);
+        if (_scenes.Current is WorldScene { IsDetained: true } detainedWorld)
+            detainedWorld.DrawDetentionText(text);
         DrawFrontEndText(text);
     }
 
@@ -1109,6 +1154,7 @@ public partial class Game1 : Game
         _events.Unsubscribe<StartRideRequest>(OnStartRide);
         _events.Unsubscribe<StartCutsceneRequest>(OnStartCutscene);
         _events.Unsubscribe<StartDialogueRequest>(OnStartDialogue);
+        _events.Unsubscribe<DetentionRequest>(OnDetention);
         Window.TextInput -= OnTextInput;
         _gameFont.Dispose();
         _sfx?.Dispose();
@@ -1250,6 +1296,29 @@ public partial class Game1 : Game
     {
         if (_dialogue.IsActive || _cutscene.Active)
             return;
+
+        // Taking the train out of town clears regional heat cleanly!
+        if (_police.IsWanted(0))
+        {
+            var crossRegion = _policeConfig.IsMoscowRegion(request.ToMapId) !=
+                              _policeConfig.IsMoscowRegion(_scenes.Current is WorldScene rw ? rw.Map.Id : "");
+            if (crossRegion)
+            {
+                _police.ClearPlayer(0, _npcWorld, removeUnitsImmediately: true);
+                _gameHud.Toast(new HudToast("Left jurisdiction · Wanted cleared", "ui_badge"));
+            }
+            else
+            {
+                var st = _police.GetState(0);
+                if (st.Stars > 1)
+                {
+                    st.Stars--;
+                    st.Heat = _policeConfig.ThresholdForStar(st.Stars);
+                }
+                st.Phase = Police.WantedPhase.Evading;
+                st.EvadeRemaining = MathF.Min(st.EvadeRemaining, 10f);
+            }
+        }
 
         if (_stations.TryGet(request.FromStationId, out var from) &&
             _stations.TryGet(request.ToStationId, out var to))
@@ -1444,6 +1513,7 @@ public partial class Game1 : Game
 
     private void OnSleep(SleepRequest request)
     {
+        _police.ResetAll(_npcWorld);
         _clock.AdvanceTo(request.WakeHour);
         _npcWorld.SnapToSchedules(_clock.Hour);
         SyncLightingFromClock();
@@ -1490,6 +1560,7 @@ public partial class Game1 : Game
             LineOpen = line => _mode == GameMode.FreePlay || _storyState is null || line.Requires.Evaluate(_storyState),
         };
         WireStoryWorld(world);
+        world.BindPolice(_police, LookupMap);
         return world;
     }
 

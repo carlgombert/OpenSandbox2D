@@ -22,11 +22,11 @@ Ramp3 = tuple[str, str, str]  # dark, base, light
 @dataclass
 class Look:
     hair: Ramp3 = ("hairdark", "hair", "barkmid")
-    hair_style: str = "short"        # short, bald, long, bun, perm, wild, scarf, cap, peaked, fez (curls + fez); none = bare head, no brows
+    hair_style: str = "short"        # short, bald, long, bun, perm, wild, bob, ponytail, braids, pomp, mohawk, scarf, cap, peaked, ushanka, beanie, beret, fedora, fez, hardhat, riot_helmet, none
     hat: Optional[tuple[str, str, str, str]] = None  # dark, base, light, band/accent
     skin: tuple[str, str, str] = ("skinmid", "skin", "skinpale")
     top: Ramp3 = ("coatdark", "coat", "coatlight")
-    top_style: str = "shirt"         # shirt, jacket, suit, coat, overalls, tracksuit, uniform, cardigan
+    top_style: str = "shirt"         # shirt, jacket, suit, coat, overalls, tracksuit, uniform, cardigan, dress, tank, gown, tactical, turtleneck, vest, trench, hoodie, furcoat, leather, parka
     under: Optional[str] = None      # collar / undershirt colour
     under_b: Optional[str] = None    # second stripe colour (telnyashka)
     legs: Ramp3 = ("denimdark", "denim", "denimlight")
@@ -45,6 +45,8 @@ class Look:
     necklace: Optional[str] = None   # pearls / whistle cord colour (portrait + sprite dot)
     emblem: Optional[str] = None     # chest crest colour (football jersey)
     earring: Optional[str] = None    # small hoop on the ear lobe (portrait)
+    epaulettes: Optional[str] = None # shoulder rank boards (militia / officer uniforms)
+    balaclava: Optional[str] = None  # dark tactical face mask under riot helmet
 
 
 def put(cv: Canvas, x: int, y: int, c: Optional[str]) -> None:
@@ -150,7 +152,8 @@ def legs_side(cv: Canvas, lk: Look, f: int) -> None:
 
 def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
     d, b, l = lk.top
-    bottom = 18 if lk.top_style == "coat" else 15
+    long_coat = lk.top_style in ("coat", "trench", "furcoat")
+    bottom = 18 if long_coat else (16 if lk.top_style == "parka" else 15)
     if lk.skirt:
         bottom = 15
     block(cv, 4, 10, 11, bottom, b)
@@ -172,17 +175,44 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
         hrow(cv, 4, 11, 16, sd if lk.top_style != "dress" else sb)
         if lk.top_style == "dress":
             hrow(cv, 5, 10, 15, d)
-    elif lk.top_style == "coat":
+    elif long_coat:
         # coat skirt splits over the legs
         put(cv, 7, 17, d); put(cv, 7, 18, d); put(cv, 8, 17, d); put(cv, 8, 18, d)
+    elif lk.top_style == "parka":
+        hrow(cv, 4, 11, 16, d)
     else:
         # belt line
         hrow(cv, 5, 10, 15, lk.legs[0])
         if not back:
             put(cv, 7, 15, "brass" if lk.top_style in ("uniform", "overalls") else lk.legs[0])
-    if back:
-        return
     st = lk.top_style
+    if back:
+        if st == "turtleneck":
+            hrow(cv, 5, 10, 10, l); put(cv, 10, 10, d)
+            if lk.stripe:
+                hrow(cv, 5, 10, 12, lk.stripe)
+        elif st == "vest":
+            u = lk.under or "bone"
+            hrow(cv, 6, 9, 10, u)
+            put(cv, 4, 11, u); put(cv, 11, 11, darker(u))
+        elif st == "trench":
+            hrow(cv, 5, 10, 12, d)
+            hrow(cv, 4, 11, 14, d)
+        elif st == "hoodie":
+            block(cv, 5, 10, 10, 12, l)
+            hrow(cv, 5, 10, 12, d)
+            put(cv, 10, 10, d); put(cv, 10, 11, d)
+        elif st == "furcoat":
+            fu = lk.under or "bone"
+            fu_d, fu_l = darker(fu), lighter(fu)
+            hrow(cv, 4, 11, 10, fu_l); hrow(cv, 5, 10, 11, fu); put(cv, 10, 11, fu_d)
+            if not lk.skirt:
+                hrow(cv, 4, 11, bottom, fu_d); hrow(cv, 5, 9, bottom, fu)
+        elif st == "parka":
+            fu = lk.under or "cream"
+            hrow(cv, 5, 10, 10, fu); put(cv, 10, 10, darker(fu))
+            hrow(cv, 5, 10, 12, d); hrow(cv, 5, 10, 14, d)
+        return
     if st in ("shirt", "cardigan", "dress"):
         u = lk.under or lighter(b, 2)
         hrow(cv, 6, 9, 10, u)
@@ -217,6 +247,16 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
             put(cv, 8, y, d)
         for y in (12, 14):
             put(cv, 7, y, lk.accent or "gold")
+    elif st == "tactical":
+        # armored flak vest with Kevlar plate ribs, collar guard, and tactical belt
+        hrow(cv, 5, 10, 10, lk.under or "soot")
+        hrow(cv, 6, 9, 11, d)
+        for y in (12, 14):
+            hrow(cv, 5, 10, y, l if y == 12 else b)
+        hrow(cv, 5, 10, 13, d)  # horizontal plate seam
+        put(cv, 5, 11, l); put(cv, 10, 11, d)
+        hrow(cv, 5, 10, 15, "coal")
+        put(cv, 7, 15, lk.accent or "steel"); put(cv, 8, 15, "steeldark")
     elif st == "overalls":
         ld, lb, ll = lk.legs
         u, u2 = lk.under or "bone", lk.under_b or "navy"
@@ -242,6 +282,71 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
         hrow(cv, 5, 10, 10, lk.skin[1]); hrow(cv, 6, 9, 11, lk.skin[1])
         put(cv, 10, 10, lk.skin[0]); put(cv, 9, 11, lk.skin[0])
         put(cv, 7, 12, lk.skin[0]); put(cv, 8, 12, lk.skin[0])
+    elif st == "turtleneck":
+        # high folded knit roll-neck collar + ribbed hem
+        hrow(cv, 5, 10, 10, l); put(cv, 10, 10, d)
+        hrow(cv, 6, 9, 11, d)
+        if lk.stripe:
+            hrow(cv, 5, 10, 12, lk.stripe)
+        hrow(cv, 5, 10, 15, d)
+    elif st == "vest":
+        # waistcoat / sweater-vest over contrasting long-sleeve shirt
+        u = lk.under or "bone"
+        hrow(cv, 6, 9, 10, u)
+        put(cv, 7, 11, u); put(cv, 8, 11, u)
+        put(cv, 4, 11, u); put(cv, 11, 11, darker(u))
+        for y in range(12, 15):
+            put(cv, 7, y, d)
+        btn = lk.accent or "brass"
+        put(cv, 8, 12, btn); put(cv, 8, 14, btn)
+    elif st == "trench":
+        # double-breasted belted Moscow trench coat
+        u = lk.under or "bone"
+        put(cv, 7, 10, u); put(cv, 8, 10, u); put(cv, 7, 11, u); put(cv, 8, 11, u)
+        put(cv, 5, 10, l); put(cv, 6, 10, l); put(cv, 6, 11, l); put(cv, 5, 11, l)
+        put(cv, 9, 10, d); put(cv, 10, 10, d); put(cv, 9, 11, d)
+        btn = lk.accent or "brass"
+        put(cv, 6, 12, btn); put(cv, 9, 12, btn); put(cv, 6, 13, d); put(cv, 9, 13, d)
+        hrow(cv, 4, 11, 14, d)
+        put(cv, 7, 14, btn); put(cv, 8, 14, btn)
+    elif st == "hoodie":
+        # casual pullover hoodie with draped hood collar, drawstrings & kangaroo pocket
+        hrow(cv, 5, 10, 10, l); put(cv, 10, 10, d)
+        hrow(cv, 6, 9, 11, d)
+        cord = lk.accent or "ivory"
+        put(cv, 6, 12, cord); put(cv, 9, 12, cord)
+        hrow(cv, 5, 10, 14, d); put(cv, 5, 13, d); put(cv, 10, 13, d)
+        hrow(cv, 6, 9, 13, l)
+    elif st == "furcoat":
+        # plush Russian winter shuba with wide fur shawl collar and fur hem
+        fu = lk.under or "bone"
+        fu_d, fu_l = darker(fu), lighter(fu)
+        hrow(cv, 4, 11, 10, fu_l)
+        hrow(cv, 5, 10, 11, fu); put(cv, 10, 11, fu_d)
+        put(cv, 6, 12, fu_d); put(cv, 7, 12, fu); put(cv, 8, 12, fu); put(cv, 9, 12, fu_d)
+        for y in range(13, bottom):
+            put(cv, 7, y, d)
+        if not lk.skirt:
+            hrow(cv, 4, 11, bottom, fu_d); hrow(cv, 5, 9, bottom, fu)
+    elif st == "leather":
+        # asymmetrical biker / Arbat leather jacket with diagonal silver zip
+        u = lk.under or "white"
+        put(cv, 7, 10, u); put(cv, 8, 10, u); put(cv, 7, 11, u)
+        put(cv, 5, 10, l); put(cv, 6, 10, l); put(cv, 5, 11, l)
+        put(cv, 9, 10, d); put(cv, 10, 10, d)
+        z = lk.accent or "silver"
+        put(cv, 9, 11, z); put(cv, 8, 12, z); put(cv, 8, 13, z); put(cv, 7, 14, z)
+        put(cv, 5, 11, z)
+        hrow(cv, 5, 10, 15, d); put(cv, 7, 15, z)
+    elif st == "parka":
+        # quilted winter parka with fur hood trim and snap placket
+        fu = lk.under or "cream"
+        hrow(cv, 5, 10, 10, fu); put(cv, 10, 10, darker(fu))
+        hrow(cv, 5, 10, 12, d); hrow(cv, 5, 10, 14, d)
+        for y in range(11, bottom):
+            put(cv, 7, y, d)
+        snap = lk.accent or "silver"
+        put(cv, 8, 11, snap); put(cv, 8, 13, snap); put(cv, 8, 15, snap)
     if lk.necklace:
         if st == "gown":
             hrow(cv, 6, 9, 11, lk.necklace); put(cv, 9, 11, darker(lk.necklace))
@@ -260,7 +365,10 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
 
 def torso_side(cv: Canvas, lk: Look) -> None:
     d, b, l = lk.top
-    bottom = 18 if lk.top_style == "coat" else 15
+    long_coat = lk.top_style in ("coat", "trench", "furcoat")
+    bottom = 18 if long_coat else (16 if lk.top_style == "parka" else 15)
+    if lk.skirt:
+        bottom = 15
     block(cv, 5, 10, 10, bottom, b)
     put(cv, 5, 10, None)
     for y in range(11, bottom + 1):
@@ -272,7 +380,7 @@ def torso_side(cv: Canvas, lk: Look) -> None:
         hrow(cv, 4, 11, 18, sb)
         put(cv, 4, 18, sd); put(cv, 5, 16, sd); put(cv, 5, 17, sd)
         put(cv, 10, 16, sl)
-    elif lk.top_style != "coat":
+    elif not long_coat and lk.top_style != "parka":
         hrow(cv, 5, 10, 15, lk.legs[0])
     st = lk.top_style
     if st == "overalls":
@@ -293,6 +401,39 @@ def torso_side(cv: Canvas, lk: Look) -> None:
             put(cv, 10, 12, lk.accent); put(cv, 10, 13, lk.accent)
         if st == "uniform":
             put(cv, 10, 12, lk.accent or "gold"); put(cv, 10, 14, lk.accent or "gold")
+    elif st == "tactical":
+        # side view of armored chest & back plate
+        hrow(cv, 6, 10, 10, lk.under or "soot")
+        put(cv, 10, 11, l); put(cv, 10, 12, l); put(cv, 10, 13, d); put(cv, 10, 14, b)
+        hrow(cv, 5, 10, 15, "coal")
+        put(cv, 10, 15, lk.accent or "steel")
+    elif st == "turtleneck":
+        hrow(cv, 6, 10, 10, l); put(cv, 6, 10, d)
+        if lk.stripe:
+            hrow(cv, 5, 10, 12, lk.stripe)
+    elif st == "vest":
+        u = lk.under or "bone"
+        put(cv, 10, 10, u); put(cv, 10, 11, u)
+        put(cv, 10, 12, lk.accent or "brass")
+    elif st == "trench":
+        put(cv, 10, 10, lk.under or "bone"); put(cv, 10, 11, l)
+        hrow(cv, 5, 10, 14, d); put(cv, 10, 14, lk.accent or "brass")
+    elif st == "hoodie":
+        put(cv, 5, 10, l); put(cv, 6, 10, l); put(cv, 5, 11, d); put(cv, 6, 11, d)
+        put(cv, 10, 11, lk.accent or "ivory")
+    elif st == "furcoat":
+        fu = lk.under or "bone"
+        fu_d, fu_l = darker(fu), lighter(fu)
+        hrow(cv, 5, 10, 10, fu_l); put(cv, 9, 11, fu); put(cv, 10, 11, fu)
+        if not lk.skirt:
+            hrow(cv, 5, 10, bottom, fu_d); hrow(cv, 6, 9, bottom, fu)
+    elif st == "leather":
+        z = lk.accent or "silver"
+        put(cv, 10, 10, l); put(cv, 10, 11, lk.under or "white"); put(cv, 10, 13, z)
+    elif st == "parka":
+        fu = lk.under or "cream"
+        hrow(cv, 6, 10, 10, fu)
+        hrow(cv, 5, 10, 12, d); hrow(cv, 5, 10, 14, d); hrow(cv, 5, 10, 16, d)
     if lk.apron:
         ab, ad = lk.apron
         for y in range(12, 19 if not lk.skirt else 18):
@@ -302,8 +443,12 @@ def torso_side(cv: Canvas, lk: Look) -> None:
 
 def arms_front(cv: Canvas, lk: Look, f: int) -> None:
     d, b, l = lk.top
+    if lk.top_style == "vest":
+        sb = lk.under or "bone"
+        d, b, l = darker(sb), sb, lighter(sb)
     sleeve_end = 15
     short = lk.top_style == "overalls"
+    fur_cuff = lk.top_style == "furcoat"
     if lk.top_style == "tank":
         # bare arms: skin all the way, lit on the left
         for side in ("l", "r"):
@@ -334,23 +479,46 @@ def arms_front(cv: Canvas, lk: Look, f: int) -> None:
                 c_o = lk.under or "bone"
                 c_i = lk.under_b or "navy"
                 c_o, c_i = (c_o, c_o) if y % 2 == 0 else (c_i, c_i)
+            elif lk.top_style == "tactical":
+                # tactical fatigues on sleeves (uses legs ramp) with dark elbow/cuff
+                sd, sb, sl = lk.legs
+                c_o = sl if side == "l" else sb
+                c_i = sb if side == "l" else sd
+                if y == end:
+                    c_o, c_i = "soot", "coal"  # tactical gloves/cuffs
+            elif fur_cuff and y == end:
+                fu = lk.under or "bone"
+                c_o, c_i = (lighter(fu), fu) if side == "l" else (fu, darker(fu))
             else:
                 c_o = l if side == "l" else b
                 c_i = b if side == "l" else d
             put(cv, xo, y, c_o)
             put(cv, xi, y, c_i)
-            if lk.stripe and not short:
+            if lk.stripe and not short and lk.top_style not in ("uniform", "coat", "tactical", "turtleneck"):
                 put(cv, xo, y, lk.stripe)
         put(cv, xi, 10, b)
-        # hand
-        put(cv, xo, end + 1, lk.skin[1])
-        put(cv, xi, end + 1, lk.skin[0] if side == "r" else lk.skin[1])
+        if lk.epaulettes:
+            # crisp shoulder rank boards perched strictly on top of shoulders
+            put(cv, xo, 11, lk.epaulettes)
+            put(cv, xi, 10, lk.epaulettes)
+            put(cv, xi, 11, darker(lk.epaulettes))
+        # hand (tactical officers wear dark gloves)
+        if lk.top_style == "tactical":
+            put(cv, xo, end + 1, "charcoal")
+            put(cv, xi, end + 1, "soot")
+        else:
+            put(cv, xo, end + 1, lk.skin[1])
+            put(cv, xi, end + 1, lk.skin[0] if side == "r" else lk.skin[1])
 
 
 def arm_side(cv: Canvas, lk: Look, f: int) -> None:
     d, b, l = lk.top
+    if lk.top_style == "vest":
+        sb = lk.under or "bone"
+        d, b, l = darker(sb), sb, lighter(sb)
     hand_dx = {0: 0, 1: 2, 2: 0, 3: -2}[f]
     short = lk.top_style == "overalls"
+    fur_cuff = lk.top_style == "furcoat"
     if lk.top_style == "tank":
         for y in range(11, 17):
             t = (y - 11) / 4
@@ -368,13 +536,25 @@ def arm_side(cv: Canvas, lk: Look, f: int) -> None:
         elif short:
             c = (lk.under or "bone") if y % 2 == 0 else (lk.under_b or "navy")
             c2 = c
+        elif lk.top_style == "tactical":
+            sd, sb, sl = lk.legs
+            c, c2 = (sb, sd) if y < 15 else ("charcoal", "soot")
+        elif fur_cuff and i == len(pts) - 1:
+            fu = lk.under or "bone"
+            c, c2 = fu, darker(fu)
         else:
             c, c2 = b, d
         put(cv, x, y, c)
-        put(cv, x + 1, y, c2 if not lk.stripe or short else lk.stripe)
+        put(cv, x + 1, y, c2 if not lk.stripe or short or lk.top_style in ("uniform", "coat", "tactical", "turtleneck") else lk.stripe)
+    if lk.epaulettes:
+        put(cv, 7, 10, lk.epaulettes); put(cv, 8, 10, darker(lk.epaulettes))
     hx, hy = pts[-1]
-    put(cv, hx, hy + 1, lk.skin[1])
-    put(cv, hx + 1, hy + 1, lk.skin[0])
+    if lk.top_style == "tactical":
+        put(cv, hx, hy + 1, "charcoal")
+        put(cv, hx + 1, hy + 1, "soot")
+    else:
+        put(cv, hx, hy + 1, lk.skin[1])
+        put(cv, hx + 1, hy + 1, lk.skin[0])
 
 
 # ---------------------------------------------------------------- heads
@@ -419,12 +599,12 @@ def head_front(cv: Canvas, lk: Look, back: bool) -> None:
 
 def hair_front(cv: Canvas, lk: Look, back: bool) -> None:
     hd, hb, hl = lk.hair
-    st = "perm" if lk.hair_style == "fez" else lk.hair_style
-    if st in ("short", "bun", "long", "perm", "wild"):
-        top = 1 if st in ("perm", "wild") else 2
+    st = "perm" if lk.hair_style == "fez" else ("short" if lk.hair_style == "beret" else lk.hair_style)
+    if st in ("short", "bun", "long", "perm", "wild", "bob", "ponytail", "braids", "pomp"):
+        top = 1 if st in ("perm", "wild", "pomp") else 2
         block(cv, 4, top, 11, 3, hb)
         hrow(cv, 5, 10, 1, hb)
-        put(cv, 4, 1, None if st not in ("perm", "wild") else hb)
+        put(cv, 4, 1, None if st not in ("perm", "wild", "pomp") else hb)
         put(cv, 11, 1, None if st not in ("perm", "wild") else hb)
         hrow(cv, 6, 7, 2, hl); put(cv, 5, 3, hl)
         for y in (4, 5):
@@ -451,6 +631,43 @@ def hair_front(cv: Canvas, lk: Look, back: bool) -> None:
                     put(cv, 11, y, hd)
                 put(cv, 6, 10, hl); put(cv, 6, 11, hl)
             put(cv, 3, 6, hb); put(cv, 12, 6, hd)
+        if st == "bob":
+            for y in range(4, 9):
+                put(cv, 3, y, hb); put(cv, 4, y, hb)
+                put(cv, 12, y, hd); put(cv, 11, y, hd)
+            put(cv, 4, 9, hb); put(cv, 11, 9, hd)
+            if not back:
+                hrow(cv, 5, 10, 4, hb); put(cv, 10, 4, hd)
+            else:
+                block(cv, 4, 4, 11, 8, hb)
+                hrow(cv, 4, 11, 9, hd)
+                for y in range(4, 9):
+                    put(cv, 11, y, hd)
+                hrow(cv, 5, 8, 5, hl)
+        if st == "ponytail":
+            if back:
+                tie = lk.accent or hd
+                put(cv, 7, 5, tie); put(cv, 8, 5, tie)
+                block(cv, 7, 6, 8, 12, hb)
+                put(cv, 7, 7, hl); put(cv, 8, 10, hd); put(cv, 8, 11, hd); put(cv, 8, 12, hd)
+            else:
+                put(cv, 7, 1, hl); put(cv, 8, 1, hb)
+        if st == "braids":
+            tie = lk.accent or "crimson"
+            put(cv, 7, 2, hd)
+            for y in range(4, 14):
+                put(cv, 3, y, hl if y % 2 == 0 else hb)
+                put(cv, 12, y, hb if y % 2 == 0 else hd)
+            put(cv, 3, 12, tie); put(cv, 12, 12, tie)
+            if back:
+                for y in range(9, 13):
+                    put(cv, 4, y, hb); put(cv, 11, y, hd)
+                put(cv, 4, 12, tie); put(cv, 11, 12, tie)
+        if st == "pomp":
+            hrow(cv, 6, 10, 0, hb); hrow(cv, 6, 8, 0, hl)
+            hrow(cv, 5, 11, 1, hb); hrow(cv, 5, 7, 1, hl)
+            if not back:
+                hrow(cv, 5, 10, 3, hd); put(cv, 5, 4, None); put(cv, 6, 4, None); put(cv, 8, 4, None)
         if st in ("perm", "wild"):
             for (x, y) in ((3, 2), (12, 2), (3, 3), (12, 3), (3, 4), (12, 4), (3, 5), (12, 5)):
                 put(cv, x, y, hb if x < 8 else hd)
@@ -459,6 +676,11 @@ def hair_front(cv: Canvas, lk: Look, back: bool) -> None:
             if st == "wild":
                 hrow(cv, 5, 10, 0, hb); put(cv, 2, 3, hb); put(cv, 13, 3, hd); put(cv, 13, 5, hd)
                 put(cv, 7, 0, hl); put(cv, 2, 5, hb)
+    elif st == "mohawk":
+        end_y = 8 if back else 4
+        for y in range(0, end_y + 1):
+            put(cv, 7, y, hl if y <= 1 else hb)
+            put(cv, 8, y, hb if y <= 1 else hd)
     elif st == "bald":
         put(cv, 6, 2, lk.skin[2]); put(cv, 7, 2, lk.skin[2])
         for y in (4, 5, 6):
@@ -481,6 +703,38 @@ def hat_front(cv: Canvas, lk: Look, back: bool) -> None:
             put(cv, 7, 1, acc); put(cv, 7, 2, acc); put(cv, 7, 3, acc)
         else:
             put(cv, 8, 0, acc); put(cv, 11, 1, acc); put(cv, 11, 2, acc); put(cv, 11, 3, acc)
+        return
+    if st == "riot_helmet":
+        # Rounded OMON ballistic helmet with ear guards, tinted polycarbonate visor, and balaclava
+        block(cv, 4, 0, 11, 4, b)
+        hrow(cv, 5, 10, 0, b); put(cv, 4, 0, None); put(cv, 11, 0, None)
+        hrow(cv, 5, 7, 1, l); put(cv, 5, 2, l); put(cv, 6, 0, l)
+        for y in range(1, 5):
+            put(cv, 11, y, d)
+        # Side shell wraps down over ears
+        for y in range(3, 8):
+            put(cv, 3, y, b if y < 6 else d)
+            put(cv, 12, y, d)
+        if not back:
+            # Balaclava covering lower face & chin
+            if lk.balaclava:
+                block(cv, 4, 5, 11, 9, lk.balaclava)
+                hrow(cv, 5, 10, 9, darker(lk.balaclava))
+            # Dark visor frame + tinted polycarbonate shield with diagonal upper-left gleam
+            hrow(cv, 4, 11, 4, d)
+            hrow(cv, 4, 11, 5, acc)
+            hrow(cv, 4, 11, 6, darker(acc))
+            put(cv, 5, 5, "ice"); put(cv, 6, 5, "sky"); put(cv, 5, 6, "sky")
+            put(cv, 10, 6, "navy"); put(cv, 11, 5, d); put(cv, 11, 6, d)
+            # Subtle cheek/jaw highlight or mouth slit
+            hrow(cv, 6, 9, 8, "charcoal")
+        else:
+            block(cv, 4, 4, 11, 8, b)
+            for y in range(4, 9):
+                put(cv, 11, y, d)
+            hrow(cv, 5, 10, 8, d)
+            hrow(cv, 5, 10, 4, d)  # rear helmet ridge
+            hrow(cv, 5, 10, 9, lk.balaclava or "soot")
         return
     if st == "hardhat":
         # moulded dome with a centre ridge, then a full brim
@@ -517,6 +771,51 @@ def hat_front(cv: Canvas, lk: Look, back: bool) -> None:
                 put(cv, x, y, acc)
         else:
             put(cv, 7, 10, b); put(cv, 8, 10, d); put(cv, 7, 11, d)
+        return
+    if st == "ushanka":
+        block(cv, 4, 0, 11, 3, b)
+        put(cv, 4, 0, None); put(cv, 11, 0, None)
+        hrow(cv, 5, 8, 0, l); put(cv, 5, 1, l)
+        for y in range(1, 4):
+            put(cv, 11, y, d)
+        for y in range(3, 9):
+            put(cv, 3, y, l if y < 6 else b); put(cv, 4, y, b if y < 8 else d)
+            put(cv, 12, y, b if y < 6 else d); put(cv, 11, y, d)
+        put(cv, 3, 8, d); put(cv, 12, 8, d)
+        if not back:
+            hrow(cv, 5, 10, 2, l); hrow(cv, 5, 10, 3, b); hrow(cv, 5, 10, 4, d)
+            put(cv, 7, 2, acc)
+        else:
+            block(cv, 4, 3, 11, 6, b)
+            for y in range(3, 7):
+                put(cv, 11, y, d)
+            hrow(cv, 4, 11, 6, d)
+            hrow(cv, 5, 10, 7, lk.hair[1]); hrow(cv, 5, 10, 8, lk.hair[0])
+        return
+    if st == "beanie":
+        block(cv, 4, 1, 11, 3, b)
+        hrow(cv, 6, 9, 0, b); put(cv, 6, 0, l); hrow(cv, 5, 7, 1, l)
+        for y in range(1, 4):
+            put(cv, 11, y, d)
+        hrow(cv, 4, 11, 3, acc); hrow(cv, 4, 11, 4, d)
+        if back:
+            block(cv, 4, 5, 11, 7, lk.hair[1]); hrow(cv, 5, 10, 8, lk.hair[0])
+        return
+    if st == "beret":
+        hrow(cv, 4, 10, 1, b); hrow(cv, 3, 11, 2, b); hrow(cv, 4, 11, 3, d)
+        put(cv, 7, 0, d)
+        hrow(cv, 4, 7, 1, l); put(cv, 4, 2, l); put(cv, 11, 2, d)
+        hrow(cv, 5, 10, 3, acc)
+        return
+    if st == "fedora":
+        block(cv, 5, 0, 10, 2, b)
+        put(cv, 7, 0, d); put(cv, 8, 0, d)
+        put(cv, 5, 1, l); put(cv, 6, 1, l); put(cv, 10, 1, d)
+        hrow(cv, 5, 10, 2, acc)
+        hrow(cv, 2, 13, 3, b); put(cv, 2, 3, l); put(cv, 3, 3, l); put(cv, 12, 3, d); put(cv, 13, 3, d)
+        hrow(cv, 3, 12, 4, d)
+        if back:
+            block(cv, 4, 5, 11, 7, lk.hair[1]); hrow(cv, 5, 10, 8, lk.hair[0])
         return
     # caps: flat cap or peaked uniform cap
     peaked = st == "peaked"
@@ -568,8 +867,8 @@ def head_side(cv: Canvas, lk: Look) -> None:
         for (x, y) in ((8, 8), (9, 8), (8, 9), (9, 9), (10, 9), (11, 9), (9, 10), (10, 10), (8, 7)):
             put(cv, x, y, bb if y < 10 else bd)
         put(cv, 10, 8, bb); put(cv, 11, 8, "lips" if lk.blush else bd); put(cv, 12, 8, bb)
-    st = "perm" if lk.hair_style == "fez" else lk.hair_style
-    if st in ("short", "bun", "long", "perm", "wild"):
+    st = "perm" if lk.hair_style == "fez" else ("short" if lk.hair_style == "beret" else lk.hair_style)
+    if st in ("short", "bun", "long", "perm", "wild", "bob", "ponytail", "braids", "pomp"):
         top = 1
         block(cv, 5, 2, 11, 3, hb)
         hrow(cv, 6, 10, top, hb)
@@ -586,12 +885,41 @@ def head_side(cv: Canvas, lk: Look) -> None:
             for y in range(4, 14):
                 put(cv, 4, y, hd); put(cv, 5, y, hb); put(cv, 6, y, hb if y < 12 else hd)
             put(cv, 5, 6, hl)
+        if st == "bob":
+            block(cv, 4, 4, 7, 8, hb)
+            for y in range(4, 9):
+                put(cv, 4, y, hd)
+            hrow(cv, 5, 8, 9, hd)
+            put(cv, 6, 5, hl); put(cv, 10, 4, hb); put(cv, 11, 4, hb)
+        if st == "ponytail":
+            tie = lk.accent or hd
+            put(cv, 4, 4, tie)
+            for (x, y, c) in (
+                (3, 4, hb), (3, 5, hl), (2, 6, hb), (3, 6, hb),
+                (2, 7, hb), (3, 7, hd), (2, 8, hb), (3, 8, hd), (2, 9, hd)
+            ):
+                put(cv, x, y, c)
+        if st == "braids":
+            tie = lk.accent or "crimson"
+            for y in range(4, 14):
+                put(cv, 4, y, hb if y % 2 == 0 else hd)
+                put(cv, 5, y, hl if y % 2 == 0 else hb)
+            put(cv, 4, 12, tie); put(cv, 5, 12, tie)
+        if st == "pomp":
+            hrow(cv, 7, 12, 0, hb); hrow(cv, 8, 11, 0, hl)
+            hrow(cv, 6, 12, 1, hb); hrow(cv, 7, 9, 1, hl); put(cv, 13, 1, hd)
+            put(cv, 11, 4, None)
         if st in ("perm", "wild"):
             hrow(cv, 5, 11, 1, hb); put(cv, 4, 2, hb); put(cv, 4, 3, hb); put(cv, 4, 4, hd); put(cv, 4, 5, hd)
             put(cv, 12, 2, hb); put(cv, 12, 3, hd)
             put(cv, 6, 1, hl); put(cv, 9, 1, hl); put(cv, 5, 4, hl)
             if st == "wild":
                 hrow(cv, 6, 10, 0, hb); put(cv, 3, 3, hb); put(cv, 3, 5, hd); put(cv, 13, 2, hb)
+    elif st == "mohawk":
+        for x in (5, 7, 9, 11):
+            put(cv, x, 0, hl if x in (7, 9) else hb)
+        hrow(cv, 4, 11, 1, hb); hrow(cv, 4, 10, 2, hd)
+        put(cv, 4, 3, hb); put(cv, 4, 4, hb); put(cv, 4, 5, hd)
     elif st == "bald":
         hrow(cv, 7, 9, 2, s2)
         block(cv, 5, 4, 6, 7, hb); put(cv, 5, 7, hd)
@@ -613,11 +941,47 @@ def head_side(cv: Canvas, lk: Look) -> None:
             hrow(cv, 6, 11, 1, b); put(cv, 6, 1, l); put(cv, 11, 1, d)
             hrow(cv, 6, 11, 2, b); put(cv, 11, 2, d)
             put(cv, 8, 0, acc); put(cv, 5, 1, acc); put(cv, 5, 2, acc); put(cv, 5, 3, acc)
+        elif st == "riot_helmet":
+            # Side profile of OMON ballistic helmet + protruding visor shield + rear neck guard
+            block(cv, 5, 0, 11, 4, b); put(cv, 5, 0, None); put(cv, 11, 0, None)
+            hrow(cv, 6, 8, 1, l); put(cv, 6, 0, l)
+            block(cv, 4, 2, 7, 8, b)
+            for y in range(2, 9):
+                put(cv, 4, y, d)
+            hrow(cv, 5, 11, 4, d)
+            if lk.balaclava:
+                block(cv, 8, 5, 11, 9, lk.balaclava)
+                put(cv, 12, 6, lk.balaclava); put(cv, 12, 7, darker(lk.balaclava))
+            # Curved tinted visor over front profile
+            hrow(cv, 9, 12, 5, acc); hrow(cv, 9, 12, 6, darker(acc))
+            put(cv, 10, 5, "ice"); put(cv, 11, 5, "sky")
+            put(cv, 8, 5, d); put(cv, 8, 6, d)
         elif st == "hardhat":
             block(cv, 5, 0, 11, 3, b); put(cv, 5, 0, None); put(cv, 11, 0, None)
             hrow(cv, 6, 8, 1, l); put(cv, 6, 0, l)
             hrow(cv, 3, 13, 3, b); hrow(cv, 3, 13, 4, d); put(cv, 13, 3, l)
             put(cv, 10, 1, d); put(cv, 11, 2, d)
+            block(cv, 5, 5, 6, 7, lk.hair[1])
+        elif st == "ushanka":
+            block(cv, 4, 0, 11, 3, b); put(cv, 4, 0, None); put(cv, 11, 0, None)
+            hrow(cv, 6, 9, 0, l); put(cv, 11, 2, l); put(cv, 11, 3, d)
+            hrow(cv, 8, 11, 4, d)
+            block(cv, 5, 3, 7, 8, b)
+            for y in range(3, 9):
+                put(cv, 5, y, d)
+            put(cv, 6, 4, l); put(cv, 6, 5, l); put(cv, 6, 8, d); put(cv, 7, 8, d)
+            put(cv, 10, 2, acc)
+        elif st == "beanie":
+            block(cv, 5, 1, 11, 3, b); hrow(cv, 6, 10, 0, b); hrow(cv, 6, 8, 1, l)
+            hrow(cv, 4, 11, 3, acc); hrow(cv, 5, 11, 4, d)
+            block(cv, 5, 5, 6, 7, lk.hair[1])
+        elif lk.hair_style == "beret":
+            hrow(cv, 4, 10, 1, b); hrow(cv, 3, 11, 2, b); hrow(cv, 4, 11, 3, d)
+            put(cv, 6, 0, d); hrow(cv, 5, 8, 1, l); hrow(cv, 5, 10, 3, acc)
+        elif st == "fedora":
+            block(cv, 5, 0, 10, 2, b); put(cv, 6, 1, l); hrow(cv, 5, 10, 2, acc)
+            hrow(cv, 3, 13, 3, b); put(cv, 12, 3, l); put(cv, 13, 3, l)
+            hrow(cv, 4, 13, 4, d)
             block(cv, 5, 5, 6, 7, lk.hair[1])
         else:
             peaked = st == "peaked"
@@ -802,6 +1166,55 @@ LOOKS: dict[str, Look] = {
                                top=("coal", "raven", "charcoal"), top_style="coat", under="crimson",
                                legs=("coal", "raven", "charcoal"), skirt=True, stockings="soot",
                                shoes=("coal", "soot")),
+    # Moscow crowd variants (non-talkable pedestrians, commuters, patrons, officers)
+    "civilian_msk_suit": Look(hair=("raven", "hairdark", "hair"), hair_style="short", glasses=True,
+                              top=("graphite", "charcoal", "slate"), top_style="suit", under="white", accent="burgundy",
+                              legs=("graphite", "charcoal", "slate"), shoes=("coal", "soot")),
+    "civilian_msk_coat": Look(hair=("soildark", "soil", "wood"), hair_style="cap", moustache=True,
+                              hat=("graphite", "charcoal", "slate", "slate"),
+                              top=("cinder", "warmgrey", "wool"), top_style="coat", under="maroon", accent="soot",
+                              legs=("coal", "graphite", "slate"), shoes=("coal", "bark")),
+    "civilian_msk_babushka": Look(hair=("hairgrey", "hairwhite", "white"), hair_style="scarf",
+                                  hat=("coatdark", "harbor", "skydeep", "horizon"),
+                                  top=("sienna", "cinnamon", "adobe"), top_style="cardigan", under="cream",
+                                  accent="brassdark",
+                                  legs=("soot", "charcoal", "slate"), skirt=True, stockings="soot",
+                                  shoes=("coal", "soot"), blush=True),
+    "civilian_msk_student": Look(hair=("sienna", "ginger", "apricot"), hair_style="wild",
+                                 top=("pinedark", "olive", "sage"), top_style="jacket", under="cream",
+                                 legs=("denimdark", "denim", "denimlight"), shoes=("soot", "bone")),
+    "civilian_msk_militia": Look(hair=("hairdark", "hair", "barkmid"), hair_style="peaked",
+                                 hat=("coal", "coatdark", "storm", "signalred"),
+                                 top=("coal", "coatdark", "storm"), top_style="coat", under="graphite", accent="silver",
+                                 legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
+    "civilian_msk_gopnik": Look(hair=("hairdark", "hair", "barkmid"), hair_style="cap",
+                                hat=("coal", "charcoal", "slate", "bone"),
+                                top=("oxblood", "maroon", "crimson"), top_style="tracksuit", stripe="cream",
+                                legs=("oxblood", "maroon", "crimson"), shoes=("soot", "bone")),
+    "civilian_msk_socialite": Look(hair=("toast", "blonde", "cream"), hair_style="bun", blush=True,
+                                   top=("oxblood", "wine", "crimson"), top_style="gown", necklace="ivory",
+                                   legs=("oxblood", "wine", "crimson"), skirt=True, stockings="soot",
+                                   shoes=("coal", "golddark")),
+    "civilian_msk_worker": Look(hair=("hairdark", "hair", "barkmid"), hair_style="cap", beard=True,
+                                hat=("pinedark", "olive", "sage", "olive"),
+                                top=("graphite", "charcoal", "slate"), top_style="overalls",
+                                under="steelight", under_b="horizon",
+                                legs=("graphite", "charcoal", "slate"), shoes=("coal", "rubber")),
+    "civilian_msk_tourist_b": Look(hair=("umber", "caramel", "toast"), hair_style="perm", glasses=True, blush=True,
+                                   top=("thicket", "teal", "sky"), top_style="jacket", under="white",
+                                   legs=("sepia", "khaki", "sand"), skirt=True, stockings="skinmid",
+                                   shoes=("soot", "bone")),
+    "civilian_msk_elder": Look(hair=("hairgrey", "hairwhite", "white"), hair_style="short", beard=True, glasses=True,
+                               top=("trunkshadow", "bark", "barkmid"), top_style="cardigan", under="cream", accent="brass",
+                               legs=("soot", "charcoal", "slate"), shoes=("coal", "soot")),
+    "civilian_msk_courier": Look(hair=("hairdark", "hair", "barkmid"), hair_style="cap",
+                                 hat=("coal", "charcoal", "slate", "gold"),
+                                 top=("brickdark", "brick", "terracotta"), top_style="jacket", under="ivory",
+                                 legs=("graphite", "charcoal", "slate"), shoes=("soot", "bone")),
+    "civilian_msk_porter": Look(hair=("hairgrey", "ash", "fog"), hair_style="peaked", moustache=True,
+                                hat=("pinedark", "thicket", "slategreen", "gold"),
+                                top=("pinedark", "thicket", "slategreen"), top_style="uniform", under="bone", accent="gold",
+                                legs=("coal", "charcoal", "slate"), shoes=("coal", "soot")),
     # locals
     "civilian_a": Look(hair=("hairgrey", "ash", "fog"), hair_style="cap", hat=("cinder", "warmgrey", "putty", "warmgrey"),
                        top=("ashtray", "khaki", "canvas"), top_style="jacket", under="bone",
@@ -813,6 +1226,30 @@ LOOKS: dict[str, Look] = {
     "civilian_c": Look(hair=("hairdark", "raven", "hair"), hair_style="short",
                        top=("navy", "indigo", "denimmid"), top_style="tracksuit", stripe="bone",
                        legs=("navy", "indigo", "denimmid"), shoes=("soot", "bone")),
+    # ---- Militsiya / Police response units (content/data/police.json)
+    # 1-2 star patrolman: classic slate-blue Militsiya service tunic, red cap band & shoulder tabs, dark hair
+    "militia_patrol": Look(hair=("hairdark", "hair", "barkmid"), hair_style="peaked",
+                           hat=("denimdark", "denim", "denimlight", "signalred"),
+                           top=("denimdark", "denim", "denimlight"), top_style="uniform", under="bone", accent="gold",
+                           epaulettes="signalred",
+                           legs=("coatdark", "navy", "denim"), shoes=("coal", "soot")),
+    # 2-4 star sergeant: veteran navy uniform, crimson cap band & trouser piping, gold rank epaulettes, thick moustache
+    "militia_sergeant": Look(hair=("ash", "hairgrey", "fog"), hair_style="peaked", moustache=True,
+                             hat=("coatdark", "navy", "indigo", "crimson"),
+                             top=("coatdark", "navy", "indigo"), top_style="uniform", under="paper", accent="gold",
+                             epaulettes="gold", stripe="crimson",
+                             legs=("coal", "coatdark", "navy"), shoes=("coal", "soot")),
+    # 4-5 star OMON riot trooper: rounded ballistic helmet + tinted blue visor, balaclava, heavy armored flak vest
+    "militia_riot": Look(hair=("coal", "soot", "charcoal"), hair_style="riot_helmet",
+                         hat=("coal", "charcoal", "steeldark", "neonblue"), balaclava="soot",
+                         top=("coal", "graphite", "steeldark"), top_style="tactical", under="coal", accent="steelight",
+                         legs=("denimdark", "navy", "denim"), shoes=("coal", "soot")),
+    # 5 star detachment commander: crimson-crowned officer peaked cap with dark band & gold cockade, heavy dark greatcoat, gold rank boards
+    "militia_commander": Look(hair=("ash", "hairgrey", "fog"), hair_style="peaked", moustache=True,
+                              hat=("maroon", "crimson", "coral", "coal"),
+                              top=("coal", "graphite", "slate"), top_style="coat", under="crimson", accent="gold",
+                              epaulettes="gold", stripe="crimson",
+                              legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
 }
 
 

@@ -1,0 +1,24 @@
+{
+  "id": "ui_star_red",
+  "width": 11,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "maroon",
+    "c": "signalred",
+    "d": "coral"
+  },
+  "pixels": [
+    ".....a.....",
+    "....ada....",
+    ".aaadcbaaa.",
+    "addcccccbba",
+    ".addccccba.",
+    "..adcccba..",
+    "..accccca..",
+    ".accbacbba.",
+    ".acba.abba.",
+    "..aa...aa.."
+  ]
+}

@@ -29,8 +29,13 @@ public static class GoalSelector
             return new GoalDecision(NpcGoalKind.DialogueLock, 9000f, $"talking:p{brain.BusyWithPlayerId}");
 
         // --- Band 1: Threat & Safety ---
+        if (brain.PoliceStandingDown && npc.IsDynamic)
+            return new GoalDecision(NpcGoalKind.PoliceLeave, 620f, "police_stand_down");
+
         if (brain.Alert == AlertState.Alerted && npc.Panic != PanicKind.Ignore)
         {
+            if (brain.PoliceArrestOnly && npc.Panic == PanicKind.Fight)
+                return new GoalDecision(NpcGoalKind.PoliceArrest, 710f, "police_arrest");
             if (npc.Panic == PanicKind.Fight)
                 return new GoalDecision(NpcGoalKind.Combat, 700f, $"combat:{brain.CombatPhase}");
             if (brain.CombatPhase == CombatTacticPhase.Cowering)

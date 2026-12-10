@@ -1,4 +1,5 @@
 using FreeTown.Casino;
+using FreeTown.Police;
 
 namespace FreeTown.Ui;
 
@@ -123,4 +124,17 @@ public sealed record HudState
     public string? VendorTitleEn { get; init; }
     public string? VendorNoteEn { get; init; }
     public IReadOnlyList<HudShopLine> VendorLines { get; init; } = Array.Empty<HudShopLine>();
+
+    // Wanted / Militsiya HUD snapshot
+    public int WantedStars { get; init; }
+    public WantedPhase WantedPhase { get; init; }
+    public string WantedTitleEn { get; init; } = "";
+    public float WantedEvadeProgress { get; init; }
+    public float WantedStarFlash { get; init; }
+    public bool WantedLethal { get; init; }
+    public bool WitnessReporting { get; init; }
+    public float WitnessProgress { get; init; }
+    public float ArrestProgress { get; init; }
+    public bool CanSurrender { get; init; }
+    public int SurrenderFine { get; init; }
 }

@@ -1,0 +1,29 @@
+{
+  "id": "ui_badge",
+  "width": 11,
+  "height": 11,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "navy",
+    "c": "coatdark",
+    "d": "signalred",
+    "e": "brassdark",
+    "f": "gold",
+    "g": "signalyellow",
+    "h": "lamplight"
+  },
+  "pixels": [
+    "..aaaaaaa..",
+    ".ahfffffea.",
+    "ahdddddddea",
+    "afbbbgbbbea",
+    "afbbgggbbea",
+    "afbgggggbea",
+    ".afbgggbea.",
+    ".afbgbgcea.",
+    "..afbbcea..",
+    "...aeeea...",
+    "....aaa...."
+  ]
+}

@@ -88,6 +88,16 @@
     "lifeguard_mitya": {
       "flee": ["Code red! Clear the shoreline!", "No running—except me!"],
       "aimedAt": ["That is NOT regulation beach equipment!"]
+    },
+    "bg_msk_militia_a": {
+      "combat": ["Drop the weapon, citizen!", "Militia! Stop right there!"],
+      "suspicious": ["Papers, please. Wait—what was that?"],
+      "aimedAt": ["Lower that firearm immediately!"]
+    },
+    "bg_msk_militia_b": {
+      "combat": ["Stop! Moscow militia!", "Freeze, citizen!"],
+      "suspicious": ["Everything orderly here?"],
+      "aimedAt": ["Put that down—last warning!"]
     }
   },
   "links": [

@@ -16,6 +16,10 @@ public sealed class WardrobeFlow
     private readonly string _path;
     private readonly int _playerId;
     private readonly Action<string> _log;
+    private PlayerAppearance _lookOnOpen;
+
+    /// <summary>Raised when the player closes the wardrobe with a different appearance (used for disguise heat bonus).</summary>
+    public event Action<int>? LookChanged;
 
     public WardrobeFlow(GameHud hud, PlayerLookComposer composer, LookCatalog catalog, string savesDir, int playerId, Action<string> log)
     {
@@ -26,6 +30,7 @@ public sealed class WardrobeFlow
         _playerId = playerId;
         _log = log;
         Look = AppearanceStore.TryLoad(_path, playerId, out var saved) ? catalog.Normalize(saved) : catalog.Default;
+        _lookOnOpen = Look;
         Apply(Look);
     }
 
@@ -33,7 +38,11 @@ public sealed class WardrobeFlow
 
     public bool IsOpen => _hud.IsWardrobeOpen;
 
-    public void Open() => _hud.OpenWardrobe(Look, PlayerLookComposer.SpriteIdFor(_playerId));
+    public void Open()
+    {
+        _lookOnOpen = Look;
+        _hud.OpenWardrobe(Look, PlayerLookComposer.SpriteIdFor(_playerId));
+    }
 
     /// <summary>Route one frame of input to the open wardrobe.</summary>
     public void Update(in PlayerIntent intent)
@@ -55,6 +64,8 @@ public sealed class WardrobeFlow
             return;
         _hud.CloseWardrobe();
         Look = _hud.WardrobeLook;
+        if (Look != _lookOnOpen)
+            LookChanged?.Invoke(_playerId);
         try
         {
             AppearanceStore.Save(_path, _playerId, Look);

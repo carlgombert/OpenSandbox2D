@@ -10,6 +10,9 @@ public sealed class Player
     public const float BodyWidth = 12f;
     public const float BodyHeight = 12f;
     public const float Speed = 70f;
+    /// <summary>Moderate Shift-sprint speed multiplier (~103.6 px/s).</summary>
+    public const float SprintMultiplier = 1.48f;
+    public const float SprintAnimScale = 1.38f;
 
     public int PlayerId { get; }
     public float X { get; private set; }
@@ -18,6 +21,7 @@ public sealed class Player
     public Facing Facing { get; private set; } = Facing.South;
     public int AnimFrame { get; private set; }
     public bool IsMoving { get; private set; }
+    public bool IsSprinting { get; private set; }
 
     private float _animTime;
 
@@ -68,13 +72,16 @@ public sealed class Player
         if (intent.PlayerId != PlayerId)
             return;
 
-        var dx = intent.MoveX * Speed * speedScale * dt;
-        var dy = intent.MoveY * Speed * speedScale * dt;
+        var wantsSprint = intent.Sprint && !intent.Fire && speedScale >= 0.99f && (intent.MoveX != 0 || intent.MoveY != 0);
+        var sprintScale = wantsSprint ? SprintMultiplier : 1f;
+        var dx = intent.MoveX * Speed * speedScale * sprintScale * dt;
+        var dy = intent.MoveY * Speed * speedScale * sprintScale * dt;
         Facing = lookFacing ?? WalkAnim.FromIntent(intent.MoveX, intent.MoveY, Facing);
 
         if (dx == 0 && dy == 0)
         {
             IsMoving = false;
+            IsSprinting = false;
             var frame = AnimFrame;
             var anim = _animTime;
             WalkAnim.Step(false, dt, ref anim, ref frame);
@@ -92,9 +99,10 @@ public sealed class Player
         Y = y;
 
         IsMoving = MathF.Abs(X - beforeX) > 0.001f || MathF.Abs(Y - beforeY) > 0.001f;
+        IsSprinting = IsMoving && wantsSprint;
         var f = AnimFrame;
         var t = _animTime;
-        WalkAnim.Step(IsMoving, dt, ref t, ref f);
+        WalkAnim.Step(IsMoving, dt * (IsSprinting ? SprintAnimScale : 1f), ref t, ref f);
         _animTime = t;
         AnimFrame = f;
     }

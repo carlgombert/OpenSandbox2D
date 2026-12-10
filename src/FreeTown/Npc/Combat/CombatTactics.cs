@@ -33,7 +33,9 @@ public static class CombatTactics
         WorldNavGraph worldGraph,
         List<NpcDoorEvent> doorEvents,
         SocialCatalog? social,
-        Random rng)
+        Random rng,
+        BarkPacer? barkPacer = null,
+        IReadOnlyList<PlayerObservation>? players = null)
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
@@ -45,7 +47,7 @@ public static class CombatTactics
             (float)npc.Health.Current / npc.Health.Max <= prof.FleeHealthRatio)
         {
             FleeTactics.TickFlee(agent, map, nav, scratch, worldGraph, threat.LastSeenX, threat.LastSeenY, dt,
-                peersOnMap, mapLookup, navCache, doorEvents, social, rng);
+                peersOnMap, mapLookup, navCache, doorEvents, social, rng, barkPacer, players);
             return;
         }
 
@@ -187,7 +189,8 @@ public static class CombatTactics
 
         if (npc.Path.Count > 0)
         {
-            var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Hurry, peersOnMap);
+            var chasePace = prof.Style == CombatStyle.Aggressive ? MovePace.Sprint : MovePace.Hurry;
+            var stuck = NpcLocomotion.StepPath(npc, map, dt, chasePace, peersOnMap);
             if (stuck)
             {
                 npc.NeedsRepath = true;
@@ -201,7 +204,10 @@ public static class CombatTactics
         }
     }
 
-    /// <summary>Cautious LKP sweep after losing LOS; ends cleanly when SearchTimer expires.</summary>
+    /// <summary>
+    /// Active LKP pursuit &amp; sweep after losing LOS. Aggressive NPCs sprint to LKP and push further
+    /// along the target's last-seen escape velocity to flush corners before pursuit eventually dies out.
+    /// </summary>
     public static void TickSearch(
         NpcAgent agent,
         ThreatRecord threat,
@@ -214,7 +220,8 @@ public static class CombatTactics
         var npc = agent.Entity;
         var brain = agent.Brain;
         var ts = map.TileSize;
-        brain.StatusIcon = NpcStatusIcon.Question;
+        var isAggro = agent.Combat.Style == CombatStyle.Aggressive;
+        brain.StatusIcon = isAggro ? NpcStatusIcon.Exclaim : NpcStatusIcon.Question;
         brain.CombatPhase = CombatTacticPhase.AdvancingLkp;
 
         var (gx, gy) = nav.ResolveWalkable((int)(threat.LastSeenX / ts), (int)(threat.LastSeenY / ts));
@@ -222,6 +229,34 @@ public static class CombatTactics
 
         if (atLkp)
         {
+            // Aggressive pursuer reached LKP without spotting target: project along target's escape direction!
+            if (isAggro && !brain.SearchExtrapolated)
+            {
+                brain.SearchExtrapolated = true;
+                var vx = threat.LastSeenVelX;
+                var vy = threat.LastSeenVelY;
+                var vLen = MathF.Sqrt(vx * vx + vy * vy);
+                if (vLen < 1f)
+                {
+                    var (fx, fy) = PerceptionSystem.FacingVector(npc.Facing);
+                    vx = fx;
+                    vy = fy;
+                    vLen = 1f;
+                }
+
+                var projTx = Math.Clamp(gx + (int)MathF.Round((vx / vLen) * 6f), 0, map.Width - 1);
+                var projTy = Math.Clamp(gy + (int)MathF.Round((vy / vLen) * 6f), 0, map.Height - 1);
+                var (px, py) = nav.ResolveWalkable(projTx, projTy, maxRadius: 4);
+                threat.LastSeenX = px * ts + ts * 0.5f;
+                threat.LastSeenY = py * ts + ts * 0.5f;
+                var sweepPath = new List<(int X, int Y)>();
+                if (AStarPathfinder.FindPath(nav, scratch, npc.TileX(ts), npc.TileY(ts), px, py, sweepPath, useTerrainCosts: false))
+                {
+                    NpcMover.SetPath(npc, sweepPath);
+                    return;
+                }
+            }
+
             NpcMover.ClearPath(npc);
             // Glance left/right around the corner while SearchTimer runs out
             var sweep = (int)(brain.SearchTimer * 1.4f) % 4;
@@ -240,7 +275,8 @@ public static class CombatTactics
 
         if (npc.Path.Count > 0)
         {
-            var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Walk, peersOnMap);
+            var searchPace = isAggro ? MovePace.Sprint : MovePace.Hurry;
+            var stuck = NpcLocomotion.StepPath(npc, map, dt, searchPace, peersOnMap);
             if (stuck)
                 NpcMover.ClearPath(npc);
         }

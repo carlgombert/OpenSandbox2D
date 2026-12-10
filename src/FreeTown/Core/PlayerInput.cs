@@ -117,6 +117,8 @@ public static class PlayerInput
             wardrobeToggle: input.WasPressed(Keys.C),
             journalToggle: input.WasPressed(Keys.J),
             mapToggle: input.WasPressed(Keys.M),
-            menuTab: input.WasPressed(Keys.Tab));
+            menuTab: input.WasPressed(Keys.Tab),
+            sprint: input.ShiftDown,
+            surrender: input.WasPressed(Keys.E));
     }
 }

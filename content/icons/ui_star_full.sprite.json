@@ -1,0 +1,24 @@
+{
+  "id": "ui_star_full",
+  "width": 11,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "brassdark",
+    "c": "gold",
+    "d": "lamplight"
+  },
+  "pixels": [
+    ".....a.....",
+    "....ada....",
+    ".aaadcbaaa.",
+    "addcccccbba",
+    ".addccccba.",
+    "..adcccba..",
+    "..accccca..",
+    ".accbacbba.",
+    ".acba.abba.",
+    "..aa...aa.."
+  ]
+}
