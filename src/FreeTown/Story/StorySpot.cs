@@ -190,6 +190,9 @@ public sealed class StoryWorld
                 case ClearFlagEffect clear:
                     s.ClearFlag(clear.Flag);
                     break;
+                case AddStatEffect stat:
+                    s.AddStat(stat.StatId, stat.Delta);
+                    break;
                 default:
                     host.Add(e);
                     break;

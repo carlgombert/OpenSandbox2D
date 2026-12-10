@@ -1,0 +1,33 @@
+{
+  "id": "keepsake_cards",
+  "width": 16,
+  "height": 14,
+  "anchorX": 8,
+  "anchorY": 13,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "ink",
+    "c": "fog",
+    "d": "white"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "...aaaaaaaa.....",
+    "..accccccccaaa..",
+    "..acddccccccccaa",
+    "..acddcddccccccc",
+    "..acddcddcdddddd",
+    "..acddcddcbddddd",
+    "..acddcddbdbdddd",
+    "..acddcddcbddddd",
+    "..acddcddcbbbddd",
+    "..acddcddcddbddd",
+    "..accccddcdbdddd",
+    "...aaaccccdbdddd"
+  ]
+}

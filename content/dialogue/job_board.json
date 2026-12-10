@@ -1,0 +1,83 @@
+{
+  "id": "job_board",
+  "character": "job_board",
+  "start": "board",
+  "nodes": {
+    "board": {
+      "portrait": "neutral",
+      "en": "JOBS. Cash on completion. Pinned under the porters' card: a note in pencil, NO GANGSTERS.",
+      "choices": [
+        {
+          "en": "PORTER: three suitcases from Central Terminal to the hotel desk. 40.",
+          "requires": {
+            "notFlag": "job_porter_active"
+          },
+          "effects": [
+            {
+              "setFlag": "job_porter_active"
+            }
+          ],
+          "next": "porter"
+        },
+        {
+          "en": "COURIER: an envelope from the Telegraph to Window 7 at the Registry. 35.",
+          "requires": {
+            "notFlag": "job_courier_active"
+          },
+          "effects": [
+            {
+              "setFlag": "job_courier_active"
+            }
+          ],
+          "next": "courier"
+        },
+        {
+          "en": "QUEUE-HOLDER: keep a client's place at Window 7 until it's served. 60.",
+          "requires": {
+            "notFlag": "job_queue_active"
+          },
+          "effects": [
+            {
+              "setFlag": "job_queue_active"
+            }
+          ],
+          "next": "queue"
+        },
+        {
+          "en": "Leave it.",
+          "next": null
+        }
+      ]
+    },
+    "porter": {
+      "portrait": "neutral",
+      "en": "The suitcases are stacked by the kiosk in the booking hall, tagged 212. Heavy. Don't run.",
+      "choices": [
+        {
+          "en": "Right.",
+          "next": null
+        }
+      ]
+    },
+    "courier": {
+      "portrait": "neutral",
+      "en": "Collect from the Central Telegraph counter, east side of the square, by the phone booths. By hand only.",
+      "choices": [
+        {
+          "en": "Right.",
+          "next": null
+        }
+      ]
+    },
+    "queue": {
+      "portrait": "neutral",
+      "en": "The Registry hall, the benches by Window 7. Your client's name is on the card: GORBUNOVA, PENSIONS. Window closes 13:00.",
+      "choices": [
+        {
+          "en": "Right.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

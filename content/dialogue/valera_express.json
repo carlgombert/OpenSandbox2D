@@ -1,0 +1,41 @@
+{
+  "id": "valera_express",
+  "character": "guard_valera",
+  "start": "ask",
+  "nodes": {
+    "ask": {
+      "portrait": "neutral",
+      "en": "Well?",
+      "choices": [
+        {
+          "en": "I've got Boris's stamp. I'm going.",
+          "next": "going"
+        },
+        {
+          "en": "I'll earn the fare back up there.",
+          "next": "earn"
+        }
+      ]
+    },
+    "going": {
+      "portrait": "neutral",
+      "en": "Stamp. Right. Like a stamp ever stopped anybody up there. Alright. Your funeral.",
+      "choices": [
+        {
+          "en": "Thanks, Valera.",
+          "next": null
+        }
+      ]
+    },
+    "earn": {
+      "portrait": "happy",
+      "en": "Ha. That's what they all say on the way up. Half of them are still up there. Go on then.",
+      "choices": [
+        {
+          "en": "We'll see.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

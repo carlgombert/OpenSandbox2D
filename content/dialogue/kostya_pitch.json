@@ -1,0 +1,297 @@
+{
+  "id": "kostya_pitch",
+  "character": "teller_kostya",
+  "start": "p1",
+  "nodes": {
+    "p1": {
+      "portrait": "worried",
+      "en": "I'm a licensed junior teller. My cousin Borya got his own stamp back home, Fyodor's at the Registry, I'm supposed to be the one with a real bank job. If my mum finds out I even talked to you she'll lose her mind.",
+      "choices": [
+        {
+          "en": "Galina's looking for a reason to fire you. I watched her do it today.",
+          "next": "p2"
+        },
+        {
+          "en": "Your mum never has to know.",
+          "requires": {
+            "notFlag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "setFlag": "kostya_wobbly"
+            }
+          ],
+          "next": "w_p1"
+        },
+        {
+          "en": "Your mum never has to know.",
+          "requires": {
+            "flag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "clearFlag": "kostya_wobbly"
+            },
+            {
+              "setFlag": "kostya_bolted"
+            }
+          ],
+          "next": "bolt"
+        },
+        {
+          "en": "Ten percent of fifty thousand, Kostya.",
+          "requires": {
+            "notFlag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "setFlag": "kostya_wobbly"
+            }
+          ],
+          "next": "w_p1x"
+        },
+        {
+          "en": "Ten percent of fifty thousand, Kostya.",
+          "requires": {
+            "flag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "clearFlag": "kostya_wobbly"
+            },
+            {
+              "setFlag": "kostya_bolted"
+            }
+          ],
+          "next": "bolt"
+        }
+      ]
+    },
+    "w_p1": {
+      "portrait": "worried",
+      "en": "She always knows. She knew about the hamster. In 2004. From Tula. Okay. Okay. I'm still listening. Barely.",
+      "choices": [
+        {
+          "en": "(Try again.)",
+          "next": "p1"
+        }
+      ]
+    },
+    "w_p1x": {
+      "portrait": "worried",
+      "en": "Money? I don't need money. I have a position. It's a temporary dip, okay? Okay. I'm still listening. Barely.",
+      "choices": [
+        {
+          "en": "(Try again.)",
+          "next": "p1"
+        }
+      ]
+    },
+    "p2": {
+      "portrait": "worried",
+      "en": "...She does hate me. She moved my chair next to the radiator. Okay, but we have real clients. Madame Barbu wires money through us every single month. Have you ever seen her signature? I'm not stealing from somebody like that.",
+      "choices": [
+        {
+          "en": "She'll never notice. She's rich.",
+          "requires": {
+            "notFlag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "setFlag": "kostya_wobbly"
+            }
+          ],
+          "next": "w_p2"
+        },
+        {
+          "en": "She'll never notice. She's rich.",
+          "requires": {
+            "flag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "clearFlag": "kostya_wobbly"
+            },
+            {
+              "setFlag": "kostya_bolted"
+            }
+          ],
+          "next": "bolt"
+        },
+        {
+          "en": "Barbu runs a dive casino in Rîbniţa. Half of Boris's bar friends owe her money.",
+          "next": "p2b"
+        },
+        {
+          "en": "Her signature is forged.",
+          "requires": {
+            "notFlag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "setFlag": "kostya_wobbly"
+            }
+          ],
+          "next": "w_p2x"
+        },
+        {
+          "en": "Her signature is forged.",
+          "requires": {
+            "flag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "clearFlag": "kostya_wobbly"
+            },
+            {
+              "setFlag": "kostya_bolted"
+            }
+          ],
+          "next": "bolt"
+        }
+      ]
+    },
+    "w_p2": {
+      "portrait": "worried",
+      "en": "That's worse! Rich people notice everything! That's how they got rich! Okay. I'm still listening. Barely.",
+      "choices": [
+        {
+          "en": "(Try again.)",
+          "next": "p2"
+        }
+      ]
+    },
+    "w_p2x": {
+      "portrait": "worried",
+      "en": "It is not forged. There's a loop on the B that goes all the way round. You can't fake a loop like that. Okay. I'm still listening. Barely.",
+      "choices": [
+        {
+          "en": "(Try again.)",
+          "next": "p2"
+        }
+      ]
+    },
+    "p2b": {
+      "portrait": "neutral",
+      "en": "Wait... she runs a casino? Not like an investment group? ...Honestly, she didn't even say thanks when I stayed late fixing her April wire. And Galina docked me half a day last week for eating a pickle sandwich behind the desk.",
+      "choices": [
+        {
+          "en": "So.",
+          "next": "p3"
+        }
+      ]
+    },
+    "p3": {
+      "portrait": "worried",
+      "en": "So what would I even have to do? I'm not holding a gun. I've never held a gun. I held a stapler gun once and it went badly.",
+      "choices": [
+        {
+          "en": "Just hold the door for us while it's happening.",
+          "requires": {
+            "notFlag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "setFlag": "kostya_wobbly"
+            }
+          ],
+          "next": "w_p3"
+        },
+        {
+          "en": "Just hold the door for us while it's happening.",
+          "requires": {
+            "flag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "clearFlag": "kostya_wobbly"
+            },
+            {
+              "setFlag": "kostya_bolted"
+            }
+          ],
+          "next": "bolt"
+        },
+        {
+          "en": "Leave the vault open on Friday.",
+          "requires": {
+            "notFlag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "setFlag": "kostya_wobbly"
+            }
+          ],
+          "next": "w_p3x"
+        },
+        {
+          "en": "Leave the vault open on Friday.",
+          "requires": {
+            "flag": "kostya_wobbly"
+          },
+          "effects": [
+            {
+              "clearFlag": "kostya_wobbly"
+            },
+            {
+              "setFlag": "kostya_bolted"
+            }
+          ],
+          "next": "bolt"
+        },
+        {
+          "en": "Friday at five, wedge the west staff door. Write down Galina's day-gate code. Ten percent.",
+          "next": "rules"
+        }
+      ]
+    },
+    "w_p3": {
+      "portrait": "worried",
+      "en": "While it's happening? Like, during? With the shooting? No. Okay. I'm still listening. Barely.",
+      "choices": [
+        {
+          "en": "(Try again.)",
+          "next": "p3"
+        }
+      ]
+    },
+    "w_p3x": {
+      "portrait": "worried",
+      "en": "The vault has a time lock! And two keys! And form V-3 in triplicate! Do you know anything about banks? Okay. I'm still listening. Barely.",
+      "choices": [
+        {
+          "en": "(Try again.)",
+          "next": "p3"
+        }
+      ]
+    },
+    "rules": {
+      "portrait": "worried",
+      "en": "Wait. Okay. Rules. Nobody shoots anywhere near Counter Four. Literally don't even aim in my direction. And you have to make it look like I didn't help. Shove me down behind the counter or something. Gently. Not in the face, I have a dentist appointment Thursday. And if Borya ever asks, tell him I tried to stop you.",
+      "choices": [
+        {
+          "en": "Deal. Gentle shove, ten percent.",
+          "effects": [
+            {
+              "setFlag": "heist_inside_done"
+            },
+            {
+              "clearFlag": "kostya_wobbly"
+            }
+          ],
+          "next": null
+        }
+      ]
+    },
+    "bolt": {
+      "portrait": "worried",
+      "en": "No. No no no. I'm going home. I'm turning my phone off. Don't follow me. Don't text me. You don't have my number. Good.",
+      "choices": [
+        {
+          "en": "(He's gone for tonight. Try again tomorrow evening.)",
+          "next": null
+        }
+      ]
+    }
+  }
+}

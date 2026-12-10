@@ -1,0 +1,62 @@
+{
+  "id": "generator",
+  "width": 32,
+  "height": 26,
+  "anchorX": 16,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 2,
+    "y": 16,
+    "w": 28,
+    "h": 9
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.7
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "oxblood",
+    "d": "irondark",
+    "e": "crimson",
+    "f": "steeldark",
+    "g": "lead",
+    "h": "signalred",
+    "i": "tin",
+    "j": "coral",
+    "k": "salmon",
+    "l": "tinlight",
+    "m": "signalyellow",
+    "n": "chrome"
+  },
+  "pixels": [
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    ".....bbbbbbbbbbbbbbbbbbbbbb.....",
+    "....bccccccccccccccccccccccb....",
+    "...bcjjjjjjjjjjjjjjjjjjjjjjcb...",
+    "..bbcjjjjjjjjjjjjjjjjjjjjjjcbb..",
+    ".bddcjjjjjjjjjjjjjjjjjjjjjjcddb.",
+    ".bdbckkkkkkkkkkkkkkkkkkkkkkcbdb.",
+    ".bdbchhhhhhhhhhhhhhhhhhhhhecbdb.",
+    ".bdbchhhhhhhhhhhhhhhhhhhhhecbdb.",
+    ".bdbchhhhhhhhhhhhhhhhhhhhhecbdb.",
+    ".bdbchhhhhhhhhhhhhhhhhhhhhecbdb.",
+    ".bdbchhhhhhhhhhhhhhhhhhhhhecbdb.",
+    ".bdbchhhhhhhhhhhhhhhhhhhhhecbdb.",
+    ".bdbchhhhhhhhhhhhhhhhhhhhhecbdb.",
+    ".bdbchehllllllehehehehehehecbdb.",
+    ".bdbcellnnnnnnllheheaaaaaaecbdb.",
+    ".bdbchllnnnnnnllehehamaaaaecbdb.",
+    ".bdbbclnllllllffccccaaaaaacbbdb.",
+    ".bdb.bnlnlliigffbbbbaaaaaab.bdb.",
+    ".bdb.blnlliiggffb...........bdb.",
+    ".bdbbbnlnlliigffbbbbbbbbbbbbbdb.",
+    ".bddddlllliiggffddddddddddddddb.",
+    "..bbbbbblliiggbbbbbbbbbbbbbbbb.."
+  ]
+}

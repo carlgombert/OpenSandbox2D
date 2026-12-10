@@ -1,0 +1,35 @@
+{
+  "id": "the_gear",
+  "title": "Planning 3: The Gear",
+  "group": "main",
+  "giver": "heist_zhenya",
+  "summary": "A vault drill, dressings, ammunition. Petya has one kit left in the back of his fishing cellar.",
+  "start": { "flag": "heist_inside_done" },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "cellar",
+      "en": "Go to Petya's Fishing & Tackle cellar on the Terrace.",
+      "done": { "flag": "heist_gear_offered" },
+      "target": { "map": "moscow", "x": 100, "y": 105, "label": "Fishing & Tackle" }
+    },
+    {
+      "id": "crate",
+      "en": "Take Petya's batteries back from the kids on the embankment.",
+      "hint": "His delivery car is by the river wall, east of the wheel. The crate is heavy: you'll be slow carrying it.",
+      "done": {
+        "any": [
+          { "item": "battery_crate" },
+          { "flag": "petya_batteries_back" }
+        ]
+      },
+      "target": { "map": "moscow", "x": 124, "y": 119, "label": "Battery crate" }
+    },
+    {
+      "id": "return",
+      "en": "Carry the crate back to Petya.",
+      "done": { "flag": "heist_gear_done" },
+      "target": { "npc": "surplus_petya" }
+    }
+  ]
+}

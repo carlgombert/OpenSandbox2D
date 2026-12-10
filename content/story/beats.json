@@ -12,7 +12,12 @@
     },
     {
       "id": "apartment_14",
-      "when": { "flag": "reading_done", "notFlag": "apartment_14_seen", "map": "interior_home", "npcAlive": "babushka_nina" },
+      "when": {
+        "flag": "reading_done",
+        "notFlag": "apartment_14_seen",
+        "map": "interior_home",
+        "npcAlive": "babushka_nina"
+      },
       "cutscene": "apartment_14"
     },
     {
@@ -38,7 +43,9 @@
     {
       "id": "kiosk_open",
       "when": { "flag": "train_finalized" },
-      "effects": [ { "toast": "All six stops on the 6:40 are now open" } ]
+      "effects": [
+        { "toast": "All six stops on the 6:40 are now open" }
+      ]
     },
     {
       "id": "aquarium_glass_tap",
@@ -76,9 +83,192 @@
         "flag": [ "took_timetable", "train_finalized" ],
         "map": "interior_bar",
         "npcAlive": "casino_barbu",
-        "hourFrom": 11, "hourTo": 24
+        "hourFrom": 11,
+        "hourTo": 24
       },
       "cutscene": "barbu_notices"
+    },
+    {
+      "id": "terminus_departure",
+      "cutscene": "terminus_departure",
+      "when": {
+        "flag": "will_moscow_discovered",
+        "notFlag": "terminus_departure_seen",
+        "map": "terminus",
+        "near": [ 28, 8, 4 ]
+      }
+    },
+    {
+      "id": "moscow_arrival",
+      "cutscene": "moscow_arrival",
+      "effects": [
+        { "takeItem": "pavel_complaint_letter" }
+      ],
+      "when": {
+        "notFlag": "moscow_arrival_seen",
+        "map": "interior_moscow_station",
+        "near": [ 10, 15, 2.5 ],
+        "npcAlive": "cashier_zhanna",
+        "hourFrom": 6,
+        "hourTo": 22
+      }
+    },
+    {
+      "id": "kovalyov_stop",
+      "cutscene": "kovalyov_stop",
+      "when": {
+        "flag": "moscow_arrival_seen",
+        "notFlag": "kovalyov_stop_seen",
+        "map": "moscow",
+        "near": [ 39, 30, 7 ],
+        "npcAlive": "sergeant_kovalyov"
+      }
+    },
+    {
+      "id": "the_rest_of_the_will",
+      "cutscene": "the_rest_of_the_will",
+      "when": { "flag": "fyodor_will_asked", "notFlag": "page_two_claimed", "map": "interior_moscow_registry" }
+    },
+    {
+      "id": "parking_space_14",
+      "cutscene": "parking_space_14",
+      "when": {
+        "flag": "page_two_claimed",
+        "notFlag": "dolgov_met",
+        "map": "moscow",
+        "near": [ 165, 32, 4.5 ]
+      }
+    },
+    {
+      "id": "the_blockade",
+      "cutscene": "the_blockade",
+      "when": {
+        "flag": "moscow_blockade",
+        "notFlag": "blockade_seen",
+        "map": "interior_moscow_station",
+        "near": [ 19.5, 15, 4 ]
+      }
+    },
+    {
+      "id": "hotel_lobby_zhenya",
+      "cutscene": "hotel_lobby_zhenya",
+      "when": { "flag": "hotel_room_paid", "notFlag": "met_zhenya", "map": "interior_moscow_hotel" }
+    },
+    {
+      "id": "heist_prep_casing",
+      "cutscene": "heist_prep_casing",
+      "when": {
+        "flag": "met_zhenya",
+        "notFlag": "casing_started",
+        "map": "interior_moscow_bank",
+        "hourFrom": 9,
+        "hourTo": 17
+      }
+    },
+    {
+      "id": "heist_prep_casing_done",
+      "cutscene": "heist_prep_casing_done",
+      "when": {
+        "flag": "casing_inside_done",
+        "all": [
+          { "flag": "casing_note_bay" }
+        ],
+        "notFlag": "casing_done",
+        "map": "moscow",
+        "near": [ 39, 114, 5 ]
+      }
+    },
+    {
+      "id": "heist_prep_inside",
+      "cutscene": "heist_prep_inside",
+      "when": {
+        "flag": "casing_done",
+        "notFlag": "kostya_pitch_started",
+        "map": "moscow",
+        "near": [ 150, 99, 6 ],
+        "hourFrom": 19,
+        "hourTo": 22
+      }
+    },
+    {
+      "id": "kostya_back_at_work",
+      "effects": [
+        { "clearFlag": "kostya_bolted" }
+      ],
+      "repeat": true,
+      "when": { "flag": "kostya_bolted", "hourFrom": 8, "hourTo": 18 }
+    },
+    {
+      "id": "heist_prep_inside_done",
+      "cutscene": "heist_prep_inside_done",
+      "when": { "flag": "heist_inside_done", "notFlag": "heist_inside_outro_seen", "map": "moscow" }
+    },
+    {
+      "id": "heist_prep_gear",
+      "cutscene": "heist_prep_gear",
+      "when": { "flag": "heist_inside_done", "notFlag": "heist_gear_offered", "map": "interior_moscow_surplus" }
+    },
+    {
+      "id": "heist_prep_gear_done",
+      "cutscene": "heist_prep_gear_done",
+      "when": { "flag": "petya_batteries_back", "notFlag": "heist_gear_done", "map": "interior_moscow_surplus" }
+    },
+    {
+      "id": "heist_prep_getaway",
+      "cutscene": "heist_prep_getaway",
+      "when": { "flag": "heist_gear_done", "notFlag": "getaway_briefed", "map": "interior_moscow_garage" }
+    },
+    {
+      "id": "heist_start",
+      "cutscene": "heist_start",
+      "when": { "flag": "heist_go", "notFlag": "heist_started", "map": "moscow" }
+    },
+    {
+      "id": "heist_vault_breach",
+      "cutscene": "heist_vault_breach",
+      "when": {
+        "flag": "heist_vault_drilled",
+        "all": [
+          { "flag": "encounter_heist_bank_done" }
+        ],
+        "notFlag": "vault_open",
+        "map": "interior_moscow_bank"
+      }
+    },
+    {
+      "id": "heist_getaway",
+      "cutscene": "heist_getaway",
+      "effects": [
+        { "cashIn": "cash_brick", "each": 1000 },
+        { "giveCash": 20000 },
+        { "setFlag": "heist_done" }
+      ],
+      "when": {
+        "flag": "heist_escape",
+        "notFlag": "heist_done",
+        "map": "moscow",
+        "near": [ 8, 31, 3.2 ]
+      }
+    },
+    {
+      "id": "paying_dolgov",
+      "cutscene": "paying_dolgov",
+      "when": { "flag": "dolgov_paid_cash", "notFlag": "dolgov_paid", "map": "moscow" }
+    },
+    {
+      "id": "dacha_arrival",
+      "cutscene": "dacha_arrival",
+      "when": { "notFlag": "dacha_edik_met", "map": "dacha", "npcAlive": "realtor_edik" }
+    },
+    {
+      "id": "buying_the_dacha",
+      "cutscene": "buying_the_dacha",
+      "when": { "flag": "dacha_cash_paid", "notFlag": "dacha_owned", "map": "dacha" }
+    },
+    {
+      "id": "the_housewarming",
+      "cutscene": "the_housewarming",
+      "when": { "flag": "housewarming_go", "notFlag": "housewarming_done", "map": "dacha" }
     }
   ]
 }

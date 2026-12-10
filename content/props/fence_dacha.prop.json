@@ -1,0 +1,42 @@
+{
+  "id": "fence_dacha",
+  "width": 16,
+  "height": 18,
+  "anchorX": 8,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 0,
+    "y": 14,
+    "w": 16,
+    "h": 3
+  },
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "ash",
+    "b": "fog",
+    "c": "silver"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".c...c...c...c..",
+    ".ba..ca..ba..ca.",
+    ".ba..ca..ba..ca.",
+    ".ba..ca..ba..ca.",
+    ".ba..ca..ba..ca.",
+    "abaaacaaabaaacaa",
+    ".ba..ca..ba..ca.",
+    ".ba..ca..ba..ca.",
+    ".ba..ca..ba..ca.",
+    ".ba..ca..ba..ca.",
+    ".ba..ca..ba..ca.",
+    "abaaacaaabaaacaa",
+    ".ba..ca..ba..ca.",
+    ".ba..ca..ba..ca.",
+    ".ba..ca..ba..ca.",
+    ".ba..ca..ba..ca."
+  ]
+}

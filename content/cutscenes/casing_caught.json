@@ -1,0 +1,27 @@
+{
+  "id": "casing_caught",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 30.0, "tileY": 40.0},
+    {
+      "type": "say",
+      "speakerId": "teller_kostya",
+      "speakerName": "Kostya (whispering)",
+      "portrait": "kostya_worried",
+      "en": "(Psst. That's Viktor. He's walking over. Look at a brochure. Look at a brochure!)",
+      "fallbackSpeakerId": "heist_zhenya",
+      "fallbackSpeakerName": "Zhenya",
+      "fallbackEn": "(over the phone) Viktor's coming. Walk. Walk now.",
+      "fallbackPortrait": "zhenya_worried"
+    },
+    {"type": "fade", "alpha": 1.0, "duration": 0.5},
+    {"type": "sfx", "sfx": "door_open", "volume": 0.7, "pitch": -0.3},
+    {"type": "load_map", "map": "moscow", "spawnX": 48, "spawnY": 106},
+    {"type": "move_player", "toTileX": 48.0, "toTileY": 106.2, "duration": 0.0, "facing": "south"},
+    {"type": "camera", "tileX": 48.0, "tileY": 107.0},
+    {"type": "fade", "alpha": 0.0, "duration": 0.5},
+    {"type": "banner", "title": "WALKED OUT", "subtitle": "Viktor held the door for you. Give it an hour.", "duration": 2.6},
+    {"type": "release_camera"}
+  ]
+}

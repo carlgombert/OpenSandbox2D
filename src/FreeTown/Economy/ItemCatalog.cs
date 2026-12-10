@@ -69,6 +69,7 @@ public sealed class ItemCatalog
                 d.MaxStack,
                 d.Weapon,
                 d.Heal,
+                d.Heavy,
                 d.Droppable));
         }
 
@@ -94,6 +95,7 @@ public sealed class ItemCatalog
         public int MaxStack { get; set; }
         public string? Weapon { get; set; }
         public int Heal { get; set; }
+        public float Heavy { get; set; }
         public bool? Droppable { get; set; }
     }
 

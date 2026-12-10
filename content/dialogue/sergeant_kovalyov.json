@@ -8,6 +8,13 @@
       "en": "Citizen. Sergeant Kovalyov, city militia. Documents, please.",
       "choices": [
         {
+          "en": "Any news about the bank?",
+          "requires": {
+            "flag": "heist_done"
+          },
+          "next": "bank"
+        },
+        {
           "en": "I already sorted this out with you.",
           "requires": {
             "flag": "moscow_registered"
@@ -192,6 +199,13 @@
       "en": "Anything else, citizen?",
       "choices": [
         {
+          "en": "Any news about the bank?",
+          "requires": {
+            "flag": "heist_done"
+          },
+          "next": "bank"
+        },
+        {
           "en": "Here are my documents.",
           "next": "docs"
         },
@@ -199,6 +213,16 @@
           "en": "Do you know a Valera? Border guard.",
           "next": "valera"
         },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "bank": {
+      "portrait": "worried",
+      "en": "Grey Zhiguli. Blue door. Two in masks and one I'd swear came off the Rîbniţa Express. The lieutenant wants a report. I wrote: \"pursued on foot to the limit of my knees.\" ...Why are you smiling? Move along, citizen.",
+      "choices": [
         {
           "en": "Goodbye.",
           "next": null

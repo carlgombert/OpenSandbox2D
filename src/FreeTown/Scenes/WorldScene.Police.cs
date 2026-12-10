@@ -95,7 +95,7 @@ public sealed partial class WorldScene
     {
         if (_police is null || !_police.Enabled || _mapLookup is null)
             return;
-        if (IsAquariumDefenseActive || e.Npc is { IsMissionEnemy: true } or { IsMissionAlly: true })
+        if (IsAquariumDefenseActive || IsEncounterActive || e.Npc is { IsMissionEnemy: true } or { IsMissionAlly: true })
             return;
 
         switch (e.Kind)

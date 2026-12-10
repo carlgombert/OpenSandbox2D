@@ -1,0 +1,33 @@
+{
+  "id": "icon_courier_envelope",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soildark",
+    "b": "umber",
+    "c": "crimson",
+    "d": "sepia",
+    "e": "khaki",
+    "f": "tan",
+    "g": "biscuit"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".eeeeeeeeeeeeea.",
+    "egggggggggggggda",
+    "egfgggggggggfgda",
+    "eggfgggggggfggda",
+    "egggffgggffgggda",
+    "egggggfcfgggggda",
+    "eggggggcggggggda",
+    "eggbbbbgggggggda",
+    "egggggggggggggda",
+    "eggbbbbbbgggggda",
+    "egggggggggggggda",
+    "adddddddddddddda",
+    ".aaaaaaaaaaaaaa.",
+    "................"
+  ]
+}

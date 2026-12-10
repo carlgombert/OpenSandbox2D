@@ -1,39 +1,663 @@
 {
   "items": [
-    {"id": "bed", "name": {"ru": "Кровать", "en": "Bed"}, "category": "bed", "prop": "bed", "width": 2, "height": 2, "solid": true, "price": 120, "rotations": ["bed", "bed_side"], "use": "sleep", "description": {"en": "A sprung double bed with a plaid blanket. Sleep here to wake at seven, rested."}},
-    {"id": "sofa", "name": {"ru": "Диван", "en": "Sofa"}, "category": "seating", "prop": "sofa", "width": 3, "height": 1, "solid": true, "price": 140, "rotations": ["sofa", "sofa_side"], "description": {"en": "A plum velour sofa, firm as a park bench and twice as proud."}},
-    {"id": "armchair", "name": {"ru": "Кресло", "en": "Armchair"}, "category": "seating", "prop": "armchair", "width": 1, "height": 1, "solid": true, "price": 70, "rotations": ["armchair", "armchair_side", "armchair_back", "armchair_side:flip"], "description": {"en": "A low armchair with wooden arms, made for reading the paper."}},
-    {"id": "chair", "name": {"ru": "Стул", "en": "Kitchen Chair"}, "category": "seating", "prop": "chair", "width": 1, "height": 1, "solid": true, "price": 20, "rotations": ["chair", "chair_side", "chair_back", "chair_side:flip"], "description": {"en": "Bentwood back, red seat. Every kitchen in town has four."}},
-    {"id": "stool", "name": {"ru": "Табурет", "en": "Stool"}, "category": "seating", "prop": "stool", "width": 1, "height": 1, "solid": true, "price": 12, "description": {"en": "Three legs, no back, no complaints."}},
-    {"id": "table", "name": {"ru": "Стол", "en": "Kitchen Table"}, "category": "table", "prop": "table", "width": 2, "height": 1, "solid": true, "price": 60, "rotations": ["table", "table_side"], "description": {"en": "Oilcloth top, room for a teapot and two elbows each."}},
-    {"id": "table_round", "name": {"ru": "Столик", "en": "Café Table"}, "category": "table", "prop": "table_round", "width": 1, "height": 1, "solid": true, "price": 45, "description": {"en": "A small round table on one leg, like the ones at the bar."}},
-    {"id": "desk", "name": {"ru": "Письменный стол", "en": "Writing Desk"}, "category": "table", "prop": "desk", "width": 2, "height": 1, "solid": true, "price": 90, "rotations": ["desk", "desk_side"], "description": {"en": "A desk with a green lamp and a drawer that sticks."}},
-    {"id": "nightstand", "name": {"ru": "Тумбочка", "en": "Nightstand"}, "category": "storage", "prop": "nightstand", "width": 1, "height": 1, "solid": true, "price": 30, "description": {"en": "A bedside cupboard with an alarm clock on top."}},
-    {"id": "crate", "name": {"ru": "Ящик", "en": "Crate"}, "category": "storage", "prop": "crate", "width": 1, "height": 1, "solid": true, "price": 25, "description": {"en": "A pine crate. Holds potatoes, records or a cat."}},
-    {"id": "coat_rack", "name": {"ru": "Вешалка", "en": "Coat Rack"}, "category": "storage", "prop": "coat_rack", "width": 1, "height": 1, "solid": true, "price": 35, "description": {"en": "A bentwood stand for coats, hats and umbrellas."}},
-    {"id": "bookshelf", "name": {"ru": "Книжный шкаф", "en": "Bookshelf"}, "category": "storage", "prop": "bookshelf", "width": 2, "height": 1, "solid": true, "price": 110, "description": {"en": "Glass doors and three shelves of collected works nobody reads."}},
-    {"id": "wardrobe", "name": {"ru": "Шкаф", "en": "Wardrobe"}, "category": "storage", "prop": "wardrobe", "width": 2, "height": 1, "solid": true, "price": 150, "description": {"en": "A tall polished wardrobe with a suitcase on top."}},
-    {"id": "stenka", "name": {"ru": "Стенка", "en": "Wall Unit"}, "category": "storage", "prop": "stenka", "width": 4, "height": 1, "solid": true, "price": 260, "description": {"en": "The pride of every flat: cupboards, glass doors and the good crystal."}},
-    {"id": "counter", "name": {"ru": "Прилавок", "en": "Shop Counter"}, "category": "kitchen", "prop": "counter", "width": 2, "height": 1, "solid": true, "price": 80, "description": {"en": "A sturdy counter with a cash drawer."}},
-    {"id": "bar", "name": {"ru": "Бар", "en": "Home Bar"}, "category": "kitchen", "prop": "bar", "width": 2, "height": 1, "solid": true, "price": 100, "description": {"en": "A little bar for the bottles you save for guests."}},
-    {"id": "fridge", "name": {"ru": "Холодильник", "en": "Fridge"}, "category": "kitchen", "prop": "fridge", "width": 1, "height": 1, "solid": true, "price": 180, "description": {"en": "A rounded white fridge that hums all night."}},
-    {"id": "stove", "name": {"ru": "Плита", "en": "Gas Stove"}, "category": "kitchen", "prop": "stove", "width": 1, "height": 1, "solid": true, "price": 120, "description": {"en": "Four burners and an oven that runs hot on the left."}},
-    {"id": "tv", "name": {"ru": "Телевизор", "en": "Television"}, "category": "decor", "prop": "tv", "width": 1, "height": 1, "solid": true, "price": 200, "description": {"en": "A wooden-cased television on legs. Two channels, both news."}},
-    {"id": "radiogram", "name": {"ru": "Радиола", "en": "Radiogram"}, "category": "decor", "prop": "radiogram", "width": 2, "height": 1, "solid": true, "price": 160, "description": {"en": "Radio and record player in one cabinet, with a green tuning eye."}},
-    {"id": "aquarium", "name": {"ru": "Аквариум", "en": "Aquarium"}, "category": "decor", "prop": "aquarium", "width": 2, "height": 1, "solid": true, "price": 130, "description": {"en": "A fish tank on a stand. The fish are named after footballers."}},
-    {"id": "lamp_floor", "name": {"ru": "Торшер", "en": "Floor Lamp"}, "category": "light", "prop": "lamp_floor", "width": 1, "height": 1, "solid": true, "price": 55, "description": {"en": "A standard lamp with a fringed shade. Warm light after dark."}},
-    {"id": "plant_pot", "name": {"ru": "Папоротник", "en": "Potted Fern"}, "category": "plant", "prop": "plant_pot", "width": 1, "height": 1, "solid": true, "price": 30, "description": {"en": "A fern in a clay pot. Water it on Sundays."}},
-    {"id": "planter", "name": {"ru": "Кашпо", "en": "Concrete Planter"}, "category": "plant", "prop": "planter_concrete", "width": 1, "height": 1, "solid": true, "price": 40, "description": {"en": "A heavy concrete planter, liberated from the square."}},
-    {"id": "rug", "name": {"ru": "Ковёр", "en": "Carpet"}, "category": "rug", "prop": "rug", "width": 3, "height": 2, "solid": false, "price": 90, "placement": "rug", "description": {"en": "A red patterned carpet. Furniture can stand on it."}},
-    {"id": "rug_round", "name": {"ru": "Круглый коврик", "en": "Round Rug"}, "category": "rug", "prop": "rug_round", "width": 2, "height": 2, "solid": false, "price": 60, "placement": "rug", "description": {"en": "A braided round rug in blue and cream."}},
-    {"id": "doormat", "name": {"ru": "Коврик", "en": "Doormat"}, "category": "rug", "prop": "doormat", "width": 1, "height": 1, "solid": false, "price": 8, "placement": "rug", "description": {"en": "Wipe your feet."}},
-    {"id": "picture_landscape", "name": {"ru": "Пейзаж", "en": "Landscape Painting"}, "category": "wall", "prop": "picture_landscape", "width": 1, "height": 1, "solid": false, "price": 45, "placement": "wall", "description": {"en": "Birches by a river, in a gilt frame. Hangs on the wall."}},
-    {"id": "picture_portrait", "name": {"ru": "Портрет", "en": "Portrait"}, "category": "wall", "prop": "picture_portrait", "width": 1, "height": 1, "solid": false, "price": 45, "placement": "wall", "description": {"en": "Someone's stern grandfather. Hangs on the wall."}},
-    {"id": "clock_wall", "name": {"ru": "Часы", "en": "Wall Clock"}, "category": "wall", "prop": "clock_wall", "width": 1, "height": 1, "solid": false, "price": 35, "placement": "wall", "description": {"en": "A round wall clock that runs two minutes fast."}},
-    {"id": "wall_carpet", "name": {"ru": "Ковёр на стену", "en": "Wall Carpet"}, "category": "wall", "prop": "wall_carpet", "width": 3, "height": 1, "solid": false, "price": 95, "placement": "wall", "description": {"en": "A carpet for the wall, because the floor one was not enough."}},
-    {"id": "poster_sport", "name": {"ru": "Плакат", "en": "Sport Poster"}, "category": "wall", "prop": "poster_sport", "width": 2, "height": 1, "solid": false, "price": 15, "placement": "wall", "description": {"en": "Go in for sport! Hangs on the wall."}},
-    {"id": "poster_train", "name": {"ru": "Плакат", "en": "Railway Poster"}, "category": "wall", "prop": "poster_train", "width": 2, "height": 1, "solid": false, "price": 15, "placement": "wall", "description": {"en": "A poster of the night express. Hangs on the wall."}},
-    {"id": "poster_work", "name": {"ru": "Плакат", "en": "Labour Poster"}, "category": "wall", "prop": "poster_work", "width": 2, "height": 1, "solid": false, "price": 15, "placement": "wall", "description": {"en": "Glory to labour! Hangs on the wall."}}
+    {
+      "id": "bed",
+      "name": {
+        "ru": "Кровать",
+        "en": "Bed"
+      },
+      "category": "bed",
+      "prop": "bed",
+      "width": 2,
+      "height": 2,
+      "solid": true,
+      "price": 120,
+      "rotations": [
+        "bed",
+        "bed_side"
+      ],
+      "use": "sleep",
+      "description": {
+        "en": "A sprung double bed with a plaid blanket. Sleep here to wake at seven, rested."
+      }
+    },
+    {
+      "id": "sofa",
+      "name": {
+        "ru": "Диван",
+        "en": "Sofa"
+      },
+      "category": "seating",
+      "prop": "sofa",
+      "width": 3,
+      "height": 1,
+      "solid": true,
+      "price": 140,
+      "rotations": [
+        "sofa",
+        "sofa_side"
+      ],
+      "description": {
+        "en": "A plum velour sofa, firm as a park bench and twice as proud."
+      }
+    },
+    {
+      "id": "armchair",
+      "name": {
+        "ru": "Кресло",
+        "en": "Armchair"
+      },
+      "category": "seating",
+      "prop": "armchair",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 70,
+      "rotations": [
+        "armchair",
+        "armchair_side",
+        "armchair_back",
+        "armchair_side:flip"
+      ],
+      "description": {
+        "en": "A low armchair with wooden arms, made for reading the paper."
+      }
+    },
+    {
+      "id": "chair",
+      "name": {
+        "ru": "Стул",
+        "en": "Kitchen Chair"
+      },
+      "category": "seating",
+      "prop": "chair",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 20,
+      "rotations": [
+        "chair",
+        "chair_side",
+        "chair_back",
+        "chair_side:flip"
+      ],
+      "description": {
+        "en": "Bentwood back, red seat. Every kitchen in town has four."
+      }
+    },
+    {
+      "id": "stool",
+      "name": {
+        "ru": "Табурет",
+        "en": "Stool"
+      },
+      "category": "seating",
+      "prop": "stool",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 12,
+      "description": {
+        "en": "Three legs, no back, no complaints."
+      }
+    },
+    {
+      "id": "table",
+      "name": {
+        "ru": "Стол",
+        "en": "Kitchen Table"
+      },
+      "category": "table",
+      "prop": "table",
+      "width": 2,
+      "height": 1,
+      "solid": true,
+      "price": 60,
+      "rotations": [
+        "table",
+        "table_side"
+      ],
+      "description": {
+        "en": "Oilcloth top, room for a teapot and two elbows each."
+      }
+    },
+    {
+      "id": "table_round",
+      "name": {
+        "ru": "Столик",
+        "en": "Café Table"
+      },
+      "category": "table",
+      "prop": "table_round",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 45,
+      "description": {
+        "en": "A small round table on one leg, like the ones at the bar."
+      }
+    },
+    {
+      "id": "desk",
+      "name": {
+        "ru": "Письменный стол",
+        "en": "Writing Desk"
+      },
+      "category": "table",
+      "prop": "desk",
+      "width": 2,
+      "height": 1,
+      "solid": true,
+      "price": 90,
+      "rotations": [
+        "desk",
+        "desk_side"
+      ],
+      "description": {
+        "en": "A desk with a green lamp and a drawer that sticks."
+      }
+    },
+    {
+      "id": "nightstand",
+      "name": {
+        "ru": "Тумбочка",
+        "en": "Nightstand"
+      },
+      "category": "storage",
+      "prop": "nightstand",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 30,
+      "description": {
+        "en": "A bedside cupboard with an alarm clock on top."
+      }
+    },
+    {
+      "id": "crate",
+      "name": {
+        "ru": "Ящик",
+        "en": "Crate"
+      },
+      "category": "storage",
+      "prop": "crate",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 25,
+      "description": {
+        "en": "A pine crate. Holds potatoes, records or a cat."
+      }
+    },
+    {
+      "id": "coat_rack",
+      "name": {
+        "ru": "Вешалка",
+        "en": "Coat Rack"
+      },
+      "category": "storage",
+      "prop": "coat_rack",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 35,
+      "description": {
+        "en": "A bentwood stand for coats, hats and umbrellas."
+      }
+    },
+    {
+      "id": "bookshelf",
+      "name": {
+        "ru": "Книжный шкаф",
+        "en": "Bookshelf"
+      },
+      "category": "storage",
+      "prop": "bookshelf",
+      "width": 2,
+      "height": 1,
+      "solid": true,
+      "price": 110,
+      "description": {
+        "en": "Glass doors and three shelves of collected works nobody reads."
+      }
+    },
+    {
+      "id": "wardrobe",
+      "name": {
+        "ru": "Шкаф",
+        "en": "Wardrobe"
+      },
+      "category": "storage",
+      "prop": "wardrobe",
+      "width": 2,
+      "height": 1,
+      "solid": true,
+      "price": 150,
+      "description": {
+        "en": "A tall polished wardrobe with a suitcase on top."
+      }
+    },
+    {
+      "id": "stenka",
+      "name": {
+        "ru": "Стенка",
+        "en": "Wall Unit"
+      },
+      "category": "storage",
+      "prop": "stenka",
+      "width": 4,
+      "height": 1,
+      "solid": true,
+      "price": 260,
+      "description": {
+        "en": "The pride of every flat: cupboards, glass doors and the good crystal."
+      }
+    },
+    {
+      "id": "counter",
+      "name": {
+        "ru": "Прилавок",
+        "en": "Shop Counter"
+      },
+      "category": "kitchen",
+      "prop": "counter",
+      "width": 2,
+      "height": 1,
+      "solid": true,
+      "price": 80,
+      "description": {
+        "en": "A sturdy counter with a cash drawer."
+      }
+    },
+    {
+      "id": "bar",
+      "name": {
+        "ru": "Бар",
+        "en": "Home Bar"
+      },
+      "category": "kitchen",
+      "prop": "bar",
+      "width": 2,
+      "height": 1,
+      "solid": true,
+      "price": 100,
+      "description": {
+        "en": "A little bar for the bottles you save for guests."
+      }
+    },
+    {
+      "id": "fridge",
+      "name": {
+        "ru": "Холодильник",
+        "en": "Fridge"
+      },
+      "category": "kitchen",
+      "prop": "fridge",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 180,
+      "description": {
+        "en": "A rounded white fridge that hums all night."
+      }
+    },
+    {
+      "id": "stove",
+      "name": {
+        "ru": "Плита",
+        "en": "Gas Stove"
+      },
+      "category": "kitchen",
+      "prop": "stove",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 120,
+      "description": {
+        "en": "Four burners and an oven that runs hot on the left."
+      }
+    },
+    {
+      "id": "tv",
+      "name": {
+        "ru": "Телевизор",
+        "en": "Television"
+      },
+      "category": "decor",
+      "prop": "tv",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 200,
+      "description": {
+        "en": "A wooden-cased television on legs. Two channels, both news."
+      }
+    },
+    {
+      "id": "radiogram",
+      "name": {
+        "ru": "Радиола",
+        "en": "Radiogram"
+      },
+      "category": "decor",
+      "prop": "radiogram",
+      "width": 2,
+      "height": 1,
+      "solid": true,
+      "price": 160,
+      "description": {
+        "en": "Radio and record player in one cabinet, with a green tuning eye."
+      }
+    },
+    {
+      "id": "aquarium",
+      "name": {
+        "ru": "Аквариум",
+        "en": "Aquarium"
+      },
+      "category": "decor",
+      "prop": "aquarium",
+      "width": 2,
+      "height": 1,
+      "solid": true,
+      "price": 130,
+      "description": {
+        "en": "A fish tank on a stand. The fish are named after footballers."
+      }
+    },
+    {
+      "id": "lamp_floor",
+      "name": {
+        "ru": "Торшер",
+        "en": "Floor Lamp"
+      },
+      "category": "light",
+      "prop": "lamp_floor",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 55,
+      "description": {
+        "en": "A standard lamp with a fringed shade. Warm light after dark."
+      }
+    },
+    {
+      "id": "plant_pot",
+      "name": {
+        "ru": "Папоротник",
+        "en": "Potted Fern"
+      },
+      "category": "plant",
+      "prop": "plant_pot",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 30,
+      "description": {
+        "en": "A fern in a clay pot. Water it on Sundays."
+      }
+    },
+    {
+      "id": "planter",
+      "name": {
+        "ru": "Кашпо",
+        "en": "Concrete Planter"
+      },
+      "category": "plant",
+      "prop": "planter_concrete",
+      "width": 1,
+      "height": 1,
+      "solid": true,
+      "price": 40,
+      "description": {
+        "en": "A heavy concrete planter, liberated from the square."
+      }
+    },
+    {
+      "id": "rug",
+      "name": {
+        "ru": "Ковёр",
+        "en": "Carpet"
+      },
+      "category": "rug",
+      "prop": "rug",
+      "width": 3,
+      "height": 2,
+      "solid": false,
+      "price": 90,
+      "placement": "rug",
+      "description": {
+        "en": "A red patterned carpet. Furniture can stand on it."
+      }
+    },
+    {
+      "id": "rug_round",
+      "name": {
+        "ru": "Круглый коврик",
+        "en": "Round Rug"
+      },
+      "category": "rug",
+      "prop": "rug_round",
+      "width": 2,
+      "height": 2,
+      "solid": false,
+      "price": 60,
+      "placement": "rug",
+      "description": {
+        "en": "A braided round rug in blue and cream."
+      }
+    },
+    {
+      "id": "doormat",
+      "name": {
+        "ru": "Коврик",
+        "en": "Doormat"
+      },
+      "category": "rug",
+      "prop": "doormat",
+      "width": 1,
+      "height": 1,
+      "solid": false,
+      "price": 8,
+      "placement": "rug",
+      "description": {
+        "en": "Wipe your feet."
+      }
+    },
+    {
+      "id": "picture_landscape",
+      "name": {
+        "ru": "Пейзаж",
+        "en": "Landscape Painting"
+      },
+      "category": "wall",
+      "prop": "picture_landscape",
+      "width": 1,
+      "height": 1,
+      "solid": false,
+      "price": 45,
+      "placement": "wall",
+      "description": {
+        "en": "Birches by a river, in a gilt frame. Hangs on the wall."
+      }
+    },
+    {
+      "id": "picture_portrait",
+      "name": {
+        "ru": "Портрет",
+        "en": "Portrait"
+      },
+      "category": "wall",
+      "prop": "picture_portrait",
+      "width": 1,
+      "height": 1,
+      "solid": false,
+      "price": 45,
+      "placement": "wall",
+      "description": {
+        "en": "Someone's stern grandfather. Hangs on the wall."
+      }
+    },
+    {
+      "id": "clock_wall",
+      "name": {
+        "ru": "Часы",
+        "en": "Wall Clock"
+      },
+      "category": "wall",
+      "prop": "clock_wall",
+      "width": 1,
+      "height": 1,
+      "solid": false,
+      "price": 35,
+      "placement": "wall",
+      "description": {
+        "en": "A round wall clock that runs two minutes fast."
+      }
+    },
+    {
+      "id": "wall_carpet",
+      "name": {
+        "ru": "Ковёр на стену",
+        "en": "Wall Carpet"
+      },
+      "category": "wall",
+      "prop": "wall_carpet",
+      "width": 3,
+      "height": 1,
+      "solid": false,
+      "price": 95,
+      "placement": "wall",
+      "description": {
+        "en": "A carpet for the wall, because the floor one was not enough."
+      }
+    },
+    {
+      "id": "poster_sport",
+      "name": {
+        "ru": "Плакат",
+        "en": "Sport Poster"
+      },
+      "category": "wall",
+      "prop": "poster_sport",
+      "width": 2,
+      "height": 1,
+      "solid": false,
+      "price": 15,
+      "placement": "wall",
+      "description": {
+        "en": "Go in for sport! Hangs on the wall."
+      }
+    },
+    {
+      "id": "poster_train",
+      "name": {
+        "ru": "Плакат",
+        "en": "Railway Poster"
+      },
+      "category": "wall",
+      "prop": "poster_train",
+      "width": 2,
+      "height": 1,
+      "solid": false,
+      "price": 15,
+      "placement": "wall",
+      "description": {
+        "en": "A poster of the night express. Hangs on the wall."
+      }
+    },
+    {
+      "id": "poster_work",
+      "name": {
+        "ru": "Плакат",
+        "en": "Labour Poster"
+      },
+      "category": "wall",
+      "prop": "poster_work",
+      "width": 2,
+      "height": 1,
+      "solid": false,
+      "price": 15,
+      "placement": "wall",
+      "description": {
+        "en": "Glory to labour! Hangs on the wall."
+      }
+    },
+    {
+      "id": "keepsake_cards",
+      "name": {
+        "en": "Grisha's Cards"
+      },
+      "category": "decor",
+      "prop": "keepsake_cards",
+      "width": 1,
+      "height": 1,
+      "solid": false,
+      "price": 0,
+      "description": {
+        "en": "A deck of playing cards. Every one is the seven of clubs. Pavel says it proves something."
+      }
+    },
+    {
+      "id": "keepsake_clock",
+      "name": {
+        "en": "Grisha's Chess Clock"
+      },
+      "category": "decor",
+      "prop": "keepsake_clock",
+      "width": 1,
+      "height": 1,
+      "solid": false,
+      "price": 0,
+      "description": {
+        "en": "A two-faced chess clock stopped on a winning position. Olga swears it was his."
+      }
+    },
+    {
+      "id": "keepsake_camera",
+      "name": {
+        "en": "Grisha's Camera"
+      },
+      "category": "decor",
+      "prop": "keepsake_camera",
+      "width": 1,
+      "height": 1,
+      "solid": false,
+      "price": 0,
+      "description": {
+        "en": "A tiny silver camera with no film in it, and a lens cap that has never been off."
+      }
+    },
+    {
+      "id": "keepsake_receipt",
+      "name": {
+        "en": "Grisha's Bread Receipt"
+      },
+      "category": "decor",
+      "prop": "keepsake_receipt",
+      "width": 1,
+      "height": 1,
+      "solid": false,
+      "price": 0,
+      "description": {
+        "en": "Two loaves, every morning, forty years. Laminated, framed, signed by Dusya."
+      }
+    },
+    {
+      "id": "keepsake_frame",
+      "name": {
+        "en": "Empty Frame"
+      },
+      "category": "decor",
+      "prop": "keepsake_frame",
+      "width": 1,
+      "height": 1,
+      "solid": false,
+      "price": 0,
+      "description": {
+        "en": "A frame with nothing in it. For whoever he was."
+      }
+    }
   ],
   "defaults": {
     "interior_home": [
@@ -59,6 +683,50 @@
         "id": "crate",
         "x": 2,
         "y": 8,
+        "r": 0
+      }
+    ],
+    "interior_dacha": [
+      {
+        "id": "bed",
+        "x": 20,
+        "y": 3,
+        "r": 0
+      },
+      {
+        "id": "wardrobe",
+        "x": 17,
+        "y": 3,
+        "r": 0
+      },
+      {
+        "id": "table",
+        "x": 11,
+        "y": 7,
+        "r": 0
+      },
+      {
+        "id": "chair",
+        "x": 13,
+        "y": 7,
+        "r": 0
+      },
+      {
+        "id": "armchair",
+        "x": 6,
+        "y": 11,
+        "r": 0
+      },
+      {
+        "id": "lamp_floor",
+        "x": 5,
+        "y": 11,
+        "r": 0
+      },
+      {
+        "id": "plant_pot",
+        "x": 26,
+        "y": 13,
         "r": 0
       }
     ]

@@ -8,6 +8,13 @@
       "en": "Tickets are window two. This is window one, enquiries. Yes? What is it?",
       "choices": [
         {
+          "en": "Dolgov's men are gone.",
+          "requires": {
+            "flag": "dolgov_paid"
+          },
+          "next": "gone"
+        },
+        {
           "en": "When's the next train to Rîbniţa?",
           "next": "times"
         },
@@ -122,6 +129,13 @@
       "en": "What else? I don't have all day.",
       "choices": [
         {
+          "en": "Dolgov's men are gone.",
+          "requires": {
+            "flag": "dolgov_paid"
+          },
+          "next": "gone"
+        },
+        {
           "en": "When's the next train?",
           "next": "times"
         },
@@ -133,6 +147,16 @@
           "en": "How long have you worked here?",
           "next": "years"
         },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "gone": {
+      "portrait": "worried",
+      "en": "They left the shells. Two kilos of sunflower shells on my marble. The floor man came back just to look at it and quit again. The Express runs both ways, if that's what you're asking. Tickets are window two.",
+      "choices": [
         {
           "en": "Goodbye.",
           "next": null

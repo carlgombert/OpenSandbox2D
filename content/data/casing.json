@@ -1,0 +1,100 @@
+{
+  "casing": [
+    {
+      "id": "bank_casing",
+      "map": "interior_moscow_bank",
+      "title": "CASING THE STATE BANK",
+      "when": {
+        "flag": "casing_started",
+        "notFlag": "casing_inside_done",
+        "hourFrom": 9,
+        "hourTo": 17
+      },
+      "sentries": [
+        {
+          "npc": "bg_msk_guard_door",
+          "x": 27,
+          "y": 42,
+          "sweep": [
+            -155,
+            -35
+          ],
+          "period": 5.5,
+          "range": 9,
+          "fov": 56
+        },
+        {
+          "npc": "bg_msk_guard_hall",
+          "x": 46,
+          "y": 37,
+          "sweep": [
+            140,
+            240
+          ],
+          "period": 6.5,
+          "range": 10,
+          "fov": 52
+        },
+        {
+          "x": 17.2,
+          "y": 32.6,
+          "sweep": [
+            150,
+            215
+          ],
+          "period": 3.2,
+          "range": 6.5,
+          "fov": 34
+        }
+      ],
+      "notes": [
+        {
+          "id": "staffdoor",
+          "x": 12.5,
+          "y": 32.8,
+          "radius": 1.3,
+          "seconds": 4.5,
+          "label": "Staff door: lock, hinges, camera",
+          "flag": "casing_note_staffdoor",
+          "done": "Steel door, push-bar lock, a camera on a three-second sweep."
+        },
+        {
+          "id": "guards",
+          "x": 30.5,
+          "y": 38.8,
+          "radius": 1.4,
+          "seconds": 5,
+          "label": "Count the guards",
+          "flag": "casing_note_guards",
+          "done": "Two on the floor, one on the monitors, one in the vault corridor. Pistols."
+        },
+        {
+          "id": "board",
+          "x": 40.0,
+          "y": 34.0,
+          "radius": 1.4,
+          "seconds": 4,
+          "label": "The vault notice by the counters",
+          "flag": "casing_note_board",
+          "done": "Vault time lock 09:00 to 17:00. The truck comes Fridays after five."
+        }
+      ],
+      "linger": 0.16,
+      "stare": 0.42,
+      "decay": 0.2,
+      "onCaught": [
+        {
+          "cutscene": "casing_caught"
+        }
+      ],
+      "onDone": [
+        {
+          "setFlag": "casing_inside_done"
+        },
+        {
+          "toast": "That's the inside. Now the loading bay out back, then find Zhenya across the street."
+        }
+      ]
+    }
+  ]
+}

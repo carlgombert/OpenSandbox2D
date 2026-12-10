@@ -8,6 +8,27 @@
       "en": "Someone from home! Sit, sit. Rîbniţa Representation, Fyodor Tkach. Tell me, is the bread kiosk still by the station? The yellow one?",
       "choices": [
         {
+          "en": "I have a Registry claim slip for Grisha Valkov's will.",
+          "requires": {
+            "item": "moscow_registry_slip",
+            "notFlag": "page_two_claimed"
+          },
+          "effects": [
+            {
+              "setFlag": "fyodor_will_asked"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "What do I do about Dolgov?",
+          "requires": {
+            "flag": "dolgov_met",
+            "notFlag": "dolgov_paid"
+          },
+          "next": "dolgov"
+        },
+        {
           "en": "What is this desk?",
           "next": "desk"
         },
@@ -118,6 +139,27 @@
       "en": "What else? Ask me anything. Nobody asks me anything.",
       "choices": [
         {
+          "en": "I have a Registry claim slip for Grisha Valkov's will.",
+          "requires": {
+            "item": "moscow_registry_slip",
+            "notFlag": "page_two_claimed"
+          },
+          "effects": [
+            {
+              "setFlag": "fyodor_will_asked"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "What do I do about Dolgov?",
+          "requires": {
+            "flag": "dolgov_met",
+            "notFlag": "dolgov_paid"
+          },
+          "next": "dolgov"
+        },
+        {
           "en": "What is this desk?",
           "next": "desk"
         },
@@ -132,6 +174,20 @@
         {
           "en": "Where do I go about a will?",
           "next": "will"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "dolgov": {
+      "portrait": "worried",
+      "en": "Pay him. I know, I know. But a man with that many kiosks has a lot of patience and a lot of nephews. Five thousand, you work for it, you hand it over, you go home. That's how Moscow works. Thirty years I've watched it work.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
         },
         {
           "en": "Goodbye.",

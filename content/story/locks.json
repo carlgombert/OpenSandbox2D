@@ -1,9 +1,37 @@
 {
   "locks": [
     {
-      "map": "town_center", "x": 123, "y": 15,
-      "open": { "any": [ { "item": "key_lost_property" }, { "flag": "lantern_found" } ] },
+      "map": "town_center",
+      "x": 123,
+      "y": 15,
+      "open": {
+        "any": [
+          { "item": "key_lost_property" },
+          { "flag": "lantern_found" }
+        ]
+      },
       "locked": "LOST PROPERTY. Open Tuesdays 10:00 to 10:15. Enquire at the ticket window."
+    },
+    {
+      "map": "interior_moscow_hotel",
+      "x": 10,
+      "y": 2,
+      "open": { "flag": "hotel_room_paid" },
+      "locked": "GUESTS ONLY above the ground floor. Rooms are paid for at the desk."
+    },
+    {
+      "map": "moscow",
+      "x": 48,
+      "y": 104,
+      "open": { "notFlag": "heist_done" },
+      "locked": "Militia tape across the doors and a typed notice: CLOSED FOR INVENTORY. Somebody has drawn a dog on it."
+    },
+    {
+      "map": "dacha",
+      "x": 22,
+      "y": 11,
+      "open": { "flag": "dacha_owned" },
+      "locked": "Locked. Through the window: pine walls, a white stove, a dead wasp on the sill. Edik has the keys."
     }
   ]
 }

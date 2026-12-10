@@ -1,0 +1,156 @@
+{
+  "id": "heist_prep_casing",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 29.0, "tileY": 37.0},
+    {"type": "move_player", "toTileX": 30.2, "toTileY": 42.6, "duration": 0.0, "facing": "north"},
+    {"type": "spawn_actor", "actorId": "zhenya", "sprite": "npc_zhenya", "tileX": 29.0, "tileY": 43.4, "facing": "north", "npc": "heist_zhenya"},
+    {"type": "spawn_actor", "actorId": "kostya", "sprite": "npc_kostya", "tileX": 27.0, "tileY": 29.4, "facing": "south", "npc": "teller_kostya"},
+    {"type": "spawn_actor", "actorId": "galina", "sprite": "npc_galina", "tileX": 5.5, "tileY": 33.6, "facing": "south", "npc": "bank_manager_galina"},
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_player",
+              "toTileX": 31.0,
+              "toTileY": 37.6,
+              "facing": "north",
+              "pace": "walk"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "zhenya",
+              "toTileX": 29.6,
+              "toTileY": 37.0,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "Don't stare at the cameras. West side of the counter, that steel door goes to the security office, where the day-gate switch is. Past that is the vault corridor and the loading bay out back."
+    },
+    {"type": "sfx", "sfx": "door_open", "volume": 0.6},
+    {"type": "move_actor", "actorId": "galina", "toTileX": 12.0, "toTileY": 38.5, "pace": "walk"},
+    {"type": "move_actor", "actorId": "galina", "toTileX": 27.0, "toTileY": 33.0, "pace": "walk", "facing": "north"},
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.7},
+    {
+      "type": "say",
+      "speakerId": "bank_manager_galina",
+      "speakerName": "Galina Petrovna",
+      "portrait": "galina_worried",
+      "en": "Konstantin. Why am I looking at zero Patriot Deposits since Tuesday, and why do you have a phone propped against your stamp pad with a picture of a dog on it?"
+    },
+    {
+      "type": "say",
+      "speakerId": "teller_kostya",
+      "speakerName": "Kostya",
+      "portrait": "kostya_worried",
+      "en": "It's not just a dog, Galina Petrovna. Well, okay, the logo is a Shiba Inu, but it's a currency chart, and I'm on my lunch break."
+    },
+    {
+      "type": "say",
+      "speakerId": "bank_manager_galina",
+      "speakerName": "Galina Petrovna",
+      "portrait": "galina_worried",
+      "en": "You eat lunch in the back room, not behind Counter Four. And button your collar."
+    },
+    {"type": "move_actor", "actorId": "galina", "toTileX": 27.0, "toTileY": 34.4, "duration": 0.5, "facing": "south"},
+    {"type": "wait", "duration": 0.4},
+    {"type": "face_actor", "actorId": "galina", "facing": "east"},
+    {"type": "wait", "duration": 0.8},
+    {
+      "type": "say",
+      "speakerId": "bank_manager_galina",
+      "speakerName": "Galina Petrovna",
+      "portrait": "galina_worried",
+      "en": "Kolesnikov? What are you doing in my lobby? Security told you not to come back in here after the fuel receipts. Viktor!"
+    },
+    {"type": "face_actor", "actorId": "zhenya", "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "Shit. Uh, Galina Petrovna, I'm just walking in with my cousin from Moldova. He wants to open a Patriot Deposit."
+    },
+    {
+      "type": "say",
+      "speakerId": "bank_manager_galina",
+      "speakerName": "Galina Petrovna",
+      "portrait": "galina_neutral",
+      "en": "He can open it without you standing on my floor. Get outside before I have Viktor throw you out."
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "zhenya",
+              "toTileX": 30.0,
+              "toTileY": 44.6,
+              "pace": "walk",
+              "despawnAtEnd": true
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.6
+            },
+            {
+              "type": "move_actor",
+              "actorId": "galina",
+              "toTileX": 12.0,
+              "toTileY": 38.5,
+              "pace": "walk"
+            },
+            {
+              "type": "move_actor",
+              "actorId": "galina",
+              "toTileX": 5.5,
+              "toTileY": 33.6,
+              "pace": "walk",
+              "despawnAtEnd": true
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "sfx", "sfx": "door_open", "volume": 0.8, "pitch": -0.4},
+    {"type": "wait", "duration": 0.4},
+    {"type": "face_player", "facing": "north"},
+    {"type": "camera", "tileX": 28.6, "tileY": 33.0, "duration": 0.7, "ease": "inout"},
+    {
+      "type": "say",
+      "speakerId": "teller_kostya",
+      "speakerName": "Kostya",
+      "portrait": "kostya_happy",
+      "en": "Hey, sorry about that. Wait, did he say Moldova? Are you from Rîbniţa? Do you know Boris Tkach? That's my cousin!"
+    },
+    {"type": "set_flag", "flag": "casing_started"},
+    {"type": "despawn_actor", "actorId": "kostya"},
+    {"type": "release_camera"}
+  ]
+}

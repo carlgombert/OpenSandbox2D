@@ -1,0 +1,62 @@
+{
+  "id": "station_gate_shut",
+  "width": 36,
+  "height": 30,
+  "anchorX": 18,
+  "anchorY": 29,
+  "hitbox": {
+    "x": 0,
+    "y": 22,
+    "w": 36,
+    "h": 8
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.7
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "ink",
+    "c": "irondark",
+    "d": "steeldark",
+    "e": "lead",
+    "f": "brassdark",
+    "g": "steel",
+    "h": "brass",
+    "i": "steelight",
+    "j": "paper"
+  },
+  "pixels": [
+    "....................................",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "cccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccc",
+    "aidagiaidagiaidagiaidagiaidagiaidagd",
+    "agdagdigdagdigdagdigdagdigdagdigdagd",
+    "agdagdagdagdagdagdagdagdagdagdagdagd",
+    "agdagdagdagdagdagdagdagdagdagdagdagd",
+    "agdaiiagdaiiagdaiiagdaiiagdaiiagdagd",
+    "agdagdigdagdigdafffffagdigdagdigdagd",
+    "agdagdagdagdagdafdagfagdagdagdagdagd",
+    "agdagdagdagdagdafdagfagdagdagdagdagd",
+    "agdaiiagdaiiagdafffffaiiagdaiiagdagd",
+    "agdigdagdigdagdihhhhhigdagdigdagdigd",
+    "agdagdagdagdagdahhhhhagjjjjjjjjjjagd",
+    "agdagdagdagdagdahhahhagjjjjjjjjjjagd",
+    "agiaidagiaidagiahhhhhaijbbbbbbbjjagd",
+    "agdigdagdigdagdihhhhhigjjjjjjjjjjigd",
+    "agdagdagdagdagdagdagdagjbbbbbjjjjagd",
+    "agdagdagdagdagdagdagdagjjjjjjjjjjagd",
+    "aiiagdaiiagdaiiagdaiiagdaiiagdaiiagd",
+    "agdigdagdigdagdigdagdigdagdigdagdigd",
+    "agdagdagdagdagdagdagdagdagdagdagdagd",
+    "agdagdagdagdagdagdagdagdagdagdagdagd",
+    "aiiagdaiiagdaiiagdaiiagdaiiagdaiiagd",
+    "agdagdigdagdigdagdigdagdigdagdigdagd",
+    "cccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccc",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

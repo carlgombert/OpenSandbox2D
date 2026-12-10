@@ -1328,6 +1328,63 @@ BUSTS: dict[str, Bust] = {
     "kovalyov": Bust(LOOKS["npc_kovalyov"], Face(skull=11.0, cheek=11.0, jaw=10.2, jaw_y=39, chin_w=4.2, chin=43,
                                                  eye_kind="narrow", nose_kind="bulb", mouth_w=3.0, teeth=False),
                      eye="slateblue", age=1, tache="trim", backdrop="redwall", bg=("horizon", "skymid", "sky")),
+    # ---- Chapters 4-6
+    # Station Square boss: broad heavy face, flat calm eyes, deep lines, crew cut
+    "dolgov": Bust(LOOKS["npc_dolgov"], Face(skull=11.4, cheek=11.2, jaw=10.8, jaw_y=40, chin_w=4.8, chin=44,
+                                             brow_th=2, eye_kind="hooded", nose_kind="broad", mouth_w=3.2, teeth=False),
+                   eye="slate", age=2, backdrop="redwall", bg=("coal", "soot", "graphite")),
+    # Dolgov's young guy: round head, wide grin, buzzcut
+    "vitya": Bust(LOOKS["npc_vitya"], Face(skull=11.0, cheek=10.8, jaw=9.8, jaw_y=39, chin_w=4.0, chin=43,
+                                           nose_kind="button", mouth_w=3.6),
+                  eye="sepia", age=0, stubble=True, backdrop="station", bg=("stucco", "linen", "bone")),
+    # Dolgov's practical guy: long tired face
+    "sanya": Bust(LOOKS["npc_sanya"], Face(skull=10.4, cheek=9.8, jaw=8.8, jaw_y=39, chin_w=3.2, chin=45,
+                                           eye_kind="hooded", nose_kind="hook", mouth_w=3.0, teeth=False),
+                  eye="umber", age=1, stubble=True, backdrop="station", bg=("stucco", "linen", "bone")),
+    # Window 7: sharp, pursed, glasses
+    "inna": Bust(LOOKS["npc_inna"], Face(cheek=10.2, jaw=8.8, chin_w=2.8, chin=43, eye_kind="narrow", brow_up=1,
+                                         lips="natural", mouth_w=2.6, teeth=False),
+                 eye="slate", age=2, backdrop="office", bg=("slategreen", "oxidized", "sage")),
+    # hotel desk: heavy-lidded, done with everyone
+    "lyuda": Bust(LOOKS["npc_lyuda"], Face(cheek=10.6, jaw=9.4, chin_w=3.4, chin=43, eye_kind="hooded",
+                                           lips="rouge", mouth_w=2.8, teeth=False),
+                  eye="sepia", age=1, backdrop="wallpaper", bg=("wine", "maroon", "oxblood")),
+    # ex-dispatcher: lean, quick eyes, a smile that comes too easily
+    "zhenya": Bust(LOOKS["npc_zhenya"], Face(skull=10.6, cheek=10.0, jaw=9.0, jaw_y=39, chin_w=3.0, chin=44,
+                                             eye_kind="narrow", nose_kind="straight", mouth_w=3.4, cheekbones=True),
+                   eye="jade", age=1, stubble=True, backdrop="bar", bg=("wine", "maroon", "oxblood")),
+    # branch manager: schoolteacher, raised brows, thin mouth
+    "galina": Bust(LOOKS["npc_galina"], Face(cheek=10.4, jaw=9.0, chin_w=3.0, chin=43, eye_kind="plain", brow_up=1,
+                                             lips="natural", mouth_w=2.6, teeth=False, mole=(0.5, 35)),
+                   eye="slateblue", age=2, backdrop="vault", bg=("putty", "stucco", "linen")),
+    # surplus dealer: weathered, big moustache, one ear turned to you
+    "petya": Bust(LOOKS["npc_petya"], Face(skull=11.2, cheek=11.0, jaw=10.4, jaw_y=40, chin_w=4.4, chin=44,
+                                           brow_th=2, eye_kind="deep", nose_kind="bulb", mouth_w=3.2),
+                  eye="sepia", age=2, tache="walrus", backdrop="garage", bg=("mossdark", "olive", "khaki")),
+    # lockup mechanic: young, patchy, pleased with himself
+    "tolik": Bust(LOOKS["npc_tolik"], Face(skull=10.6, cheek=10.2, jaw=9.2, chin_w=3.4, chin=44,
+                                           nose_kind="button", mouth_w=3.6, freckles=True),
+                  eye="hair", age=0, stubble=True, backdrop="garage", bg=("denimdark", "storm", "slateblue")),
+    # dacha broker: soft, eager, glasses
+    "edik": Bust(LOOKS["npc_edik"], Face(skull=10.8, cheek=10.8, jaw=9.6, chin_w=3.8, chin=43,
+                                         nose_kind="bulb", mouth_w=3.4),
+                 eye="umber", age=1, backdrop="courtyard", bg=("leafmid", "leaf", "leaflight")),
+    # wholesale boss: bald, heavy brow, gold chain
+    "slava": Bust(LOOKS["npc_slava"], Face(skull=11.6, cheek=11.4, jaw=11.0, jaw_y=40, chin_w=5.0, chin=44,
+                                           brow_th=2, eye_kind="deep", nose_kind="broad", mouth_w=3.4, teeth=False),
+                  eye="sepia", age=2, tache="walrus", backdrop="redwall", bg=("coal", "soot", "graphite")),
+    # Moscow baker: small, round, flour on her
+    "roza": Bust(LOOKS["npc_roza"], Face(cheek=10.8, jaw=9.8, jaw_y=38.5, chin_w=3.8, chin=42, eye_kind="hooded",
+                                         nose_kind="button", mouth_w=2.8, teeth=False),
+                 eye="umber", age=2, backdrop="bakery", bg=("caramel", "biscuit", "linen")),
+    # roulette whale: florid, loud
+    "borislav": Bust(LOOKS["npc_borislav"], Face(skull=11.2, cheek=11.2, jaw=10.6, jaw_y=40, chin_w=4.4, chin=43,
+                                                 nose_kind="bulb", mouth_w=3.6),
+                     skin=SKIN_TAN, eye="sepia", age=1, tache="trim", backdrop="casino", bg=("thicket", "pinedark", "slategreen")),
+    # rec-league forward: calm, level look
+    "katya": Bust(LOOKS["npc_katya"], Face(cheek=10.2, jaw=8.8, chin_w=3.0, chin=44, eye_kind="plain",
+                                           mouth_w=2.8, teeth=False, cheekbones=True),
+                  eye="umber", age=0, backdrop="courtyard", bg=("skymid", "sky", "cloud")),
 }
 
 

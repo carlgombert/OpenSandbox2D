@@ -1,0 +1,31 @@
+{
+  "id": "kovalyov_stop",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 40.0, "tileY": 29.5},
+    {"type": "spawn_actor", "actorId": "kovalyov", "sprite": "npc_kovalyov", "tileX": 45.5, "tileY": 31.5, "facing": "west", "npc": "sergeant_kovalyov"},
+    {"type": "move_actor", "actorId": "kovalyov", "toTileX": 41.6, "toTileY": 29.4, "pace": "walk", "facing": "west"},
+    {"type": "face_player", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "sergeant_kovalyov",
+      "speakerName": "Sgt. Kovalyov",
+      "portrait": "kovalyov_neutral",
+      "en": "Citizen. Sergeant Kovalyov, city militia. Documents."
+    },
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.7},
+    {"type": "wait", "duration": 0.8},
+    {
+      "type": "say",
+      "speakerId": "sergeant_kovalyov",
+      "speakerName": "Sgt. Kovalyov",
+      "portrait": "kovalyov_neutral",
+      "en": "Rîbniţa. Off the Express. Visitors staying over three days have to register at the district office. You don't have a stamp. I can write you a citation and you spend tomorrow in a queue, or you give me a coin and we're done."
+    },
+    {"type": "dialogue", "dialogue": "kovalyov_stop", "npcId": "sergeant_kovalyov"},
+    {"type": "set_flag", "flag": "kovalyov_stop_seen"},
+    {"type": "move_actor", "actorId": "kovalyov", "toTileX": 47.0, "toTileY": 32.0, "pace": "walk", "despawnAtEnd": true},
+    {"type": "release_camera"}
+  ]
+}

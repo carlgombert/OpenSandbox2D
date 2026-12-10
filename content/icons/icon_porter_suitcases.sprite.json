@@ -1,0 +1,33 @@
+{
+  "id": "icon_porter_suitcases",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "brickdeep",
+    "c": "umber",
+    "d": "sienna",
+    "e": "cinnamon",
+    "f": "caramel",
+    "g": "brass"
+  },
+  "pixels": [
+    "................",
+    "......cccc......",
+    ".....cccccc.....",
+    "..bbbcbbbbcbbbb.",
+    ".bfffffffffffffb",
+    ".bfeeeeeeeeeeefb",
+    ".bfeeeeeeeeeeefb",
+    ".bfdddddddddddfb",
+    ".bfeeeeggeeeeecc",
+    ".bfeeeeggeeeeecc",
+    ".bfdddddddddddfb",
+    ".bfeeeeeeeeeeefb",
+    ".bfeeeeeeeeeeecc",
+    ".ccccccccccccccc",
+    "..caaccccccccaa.",
+    "...a.........a.."
+  ]
+}

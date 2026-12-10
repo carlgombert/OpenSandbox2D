@@ -1,0 +1,33 @@
+{
+  "id": "icon_keepsake_cards",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "ink",
+    "d": "stone",
+    "e": "concrete",
+    "f": "fog",
+    "g": "white"
+  },
+  "pixels": [
+    "................",
+    "..bbbbbbbb......",
+    ".bbbbbbbbbbbb...",
+    "bbffffffffbbbbb.",
+    "bbfggffffffffbbb",
+    "bbfggfggfffffffe",
+    "bbfggfggfggggggd",
+    "bbfggfggfcgggggd",
+    "bbfggfggcgcggggd",
+    "bbfggfggfcgggggd",
+    "bbfggfggfcccgggd",
+    "bbfggfggfggcgggd",
+    "bbffffggfgcggggd",
+    ".bbbbffffgcggggd",
+    "..bbbeeeedadddd.",
+    "................"
+  ]
+}

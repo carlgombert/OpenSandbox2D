@@ -1482,8 +1482,8 @@
       "en": "Zhanna"
     },
     "map": "interior_moscow_station",
-    "x": 5,
-    "y": 9,
+    "x": 11,
+    "y": 19,
     "dialogue": "cashier_zhanna",
     "color": "crimson",
     "sprite": "npc_zhanna",
@@ -1493,13 +1493,13 @@
     "places": {
       "window": {
         "map": "interior_moscow_station",
-        "x": 4,
-        "y": 3
+        "x": 10,
+        "y": 13
       },
       "bench": {
         "map": "interior_moscow_station",
-        "x": 5,
-        "y": 9
+        "x": 11,
+        "y": 19
       }
     },
     "schedule": [
@@ -1906,8 +1906,8 @@
       "en": "Traveller"
     },
     "map": "interior_moscow_station",
-    "x": 23,
-    "y": 9,
+    "x": 29,
+    "y": 19,
     "dialogue": "",
     "color": "fog",
     "sprite": "civilian_msk_conductor_off",
@@ -1916,8 +1916,8 @@
     "places": {
       "bench": {
         "map": "interior_moscow_station",
-        "x": 23,
-        "y": 9
+        "x": 29,
+        "y": 19
       }
     },
     "schedule": [
@@ -2631,8 +2631,8 @@
       },
       "hall": {
         "map": "interior_moscow_station",
-        "x": 14,
-        "y": 10
+        "x": 20,
+        "y": 20
       }
     },
     "schedule": [
@@ -3960,8 +3960,8 @@
       "en": "Porter"
     },
     "map": "interior_moscow_station",
-    "x": 5,
-    "y": 7,
+    "x": 11,
+    "y": 17,
     "dialogue": "",
     "color": "moss",
     "sprite": "civilian_msk_porter",
@@ -3970,13 +3970,13 @@
     "places": {
       "w": {
         "map": "interior_moscow_station",
-        "x": 5,
-        "y": 7
+        "x": 11,
+        "y": 17
       },
       "e": {
         "map": "interior_moscow_station",
-        "x": 21,
-        "y": 7
+        "x": 27,
+        "y": 17
       }
     },
     "schedule": [
@@ -3998,8 +3998,8 @@
       "en": "Commuter"
     },
     "map": "interior_moscow_station",
-    "x": 16,
-    "y": 7,
+    "x": 22,
+    "y": 17,
     "dialogue": "",
     "color": "slate",
     "sprite": "civilian_msk_professor",
@@ -4008,8 +4008,8 @@
     "places": {
       "post": {
         "map": "interior_moscow_station",
-        "x": 16,
-        "y": 7
+        "x": 22,
+        "y": 17
       }
     },
     "schedule": [
@@ -4027,8 +4027,8 @@
       "en": "Traveller"
     },
     "map": "interior_moscow_station",
-    "x": 10,
-    "y": 10,
+    "x": 16,
+    "y": 20,
     "dialogue": "",
     "color": "pink",
     "sprite": "civilian_msk_cafe",
@@ -4037,8 +4037,8 @@
     "places": {
       "post": {
         "map": "interior_moscow_station",
-        "x": 10,
-        "y": 10
+        "x": 16,
+        "y": 20
       }
     },
     "schedule": [
@@ -4277,6 +4277,559 @@
         "to": 24,
         "place": "post",
         "do": "wander"
+      }
+    ]
+  },
+  {
+    "id": "boss_dolgov",
+    "name": {
+      "en": "Oleg Dolgov"
+    },
+    "map": "moscow",
+    "x": 165,
+    "y": 31,
+    "dialogue": "boss_dolgov",
+    "color": "graphite",
+    "sprite": "npc_dolgov",
+    "portrait": "dolgov",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "lot": {
+        "map": "moscow",
+        "x": 165,
+        "y": 31,
+        "facing": "east"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "lot",
+        "do": "idle"
+      }
+    ],
+    "combat": {
+      "style": "defensive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 48,
+      "preferredRangeMax": 150,
+      "telegraphSeconds": 0.3,
+      "fireInterval": 0.8
+    }
+  },
+  {
+    "id": "dolgov_vitya",
+    "name": {
+      "en": "Vitya"
+    },
+    "map": "moscow",
+    "x": 160,
+    "y": 30,
+    "dialogue": "dolgov_vitya",
+    "color": "slateblue",
+    "sprite": "npc_vitya",
+    "portrait": "vitya",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "fence": {
+        "map": "moscow",
+        "x": 160,
+        "y": 30,
+        "facing": "east"
+      },
+      "lot": {
+        "map": "moscow",
+        "x": 162,
+        "y": 27,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 12,
+        "place": "fence",
+        "do": "idle"
+      },
+      {
+        "from": 12,
+        "to": 24,
+        "place": "lot",
+        "do": "wander"
+      }
+    ],
+    "combat": {
+      "style": "aggressive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 48,
+      "preferredRangeMax": 150,
+      "telegraphSeconds": 0.3,
+      "fireInterval": 0.8
+    }
+  },
+  {
+    "id": "dolgov_sanya",
+    "name": {
+      "en": "Sanya"
+    },
+    "map": "moscow",
+    "x": 167,
+    "y": 30,
+    "dialogue": "dolgov_sanya",
+    "color": "umber",
+    "sprite": "npc_sanya",
+    "portrait": "sanya",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "lot": {
+        "map": "moscow",
+        "x": 167,
+        "y": 30,
+        "facing": "west"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "lot",
+        "do": "idle"
+      }
+    ],
+    "combat": {
+      "style": "defensive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 48,
+      "preferredRangeMax": 150,
+      "telegraphSeconds": 0.3,
+      "fireInterval": 0.8
+    }
+  },
+  {
+    "id": "blockade_vitya",
+    "name": {
+      "en": "Vitya"
+    },
+    "map": "interior_moscow_station",
+    "x": 18,
+    "y": 14,
+    "dialogue": "blockade_vitya",
+    "color": "slateblue",
+    "sprite": "npc_vitya",
+    "portrait": "vitya",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "gate": {
+        "map": "interior_moscow_station",
+        "x": 18,
+        "y": 14,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "gate",
+        "do": "idle"
+      }
+    ],
+    "combat": {
+      "style": "aggressive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 48,
+      "preferredRangeMax": 150,
+      "telegraphSeconds": 0.3,
+      "fireInterval": 0.8
+    }
+  },
+  {
+    "id": "blockade_sanya",
+    "name": {
+      "en": "Sanya"
+    },
+    "map": "interior_moscow_station",
+    "x": 21,
+    "y": 14,
+    "dialogue": "blockade_sanya",
+    "color": "umber",
+    "sprite": "npc_sanya",
+    "portrait": "sanya",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "gate": {
+        "map": "interior_moscow_station",
+        "x": 21,
+        "y": 14,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "gate",
+        "do": "idle"
+      }
+    ],
+    "combat": {
+      "style": "defensive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 48,
+      "preferredRangeMax": 150,
+      "telegraphSeconds": 0.3,
+      "fireInterval": 0.8
+    }
+  },
+  {
+    "id": "registry_clerk_inna",
+    "name": {
+      "en": "Inna Viktorovna"
+    },
+    "map": "interior_moscow_registry",
+    "x": 5,
+    "y": 3,
+    "dialogue": "registry_clerk_inna",
+    "color": "sage",
+    "sprite": "npc_inna",
+    "portrait": "inna",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "window": {
+        "map": "interior_moscow_registry",
+        "x": 5,
+        "y": 3,
+        "facing": "south"
+      },
+      "hall": {
+        "map": "interior_moscow_registry",
+        "x": 14,
+        "y": 16,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 9,
+        "place": "hall",
+        "do": "sleep"
+      },
+      {
+        "from": 9,
+        "to": 13,
+        "place": "window",
+        "do": "work"
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "place": "hall",
+        "do": "wander"
+      },
+      {
+        "from": 14,
+        "to": 17,
+        "place": "window",
+        "do": "work"
+      },
+      {
+        "from": 17,
+        "to": 24,
+        "place": "hall",
+        "do": "sleep"
+      }
+    ]
+  },
+  {
+    "id": "hotel_clerk_lyuda",
+    "name": {
+      "en": "Lyuda"
+    },
+    "map": "interior_moscow_hotel",
+    "x": 15,
+    "y": 3,
+    "dialogue": "hotel_clerk_lyuda",
+    "color": "wine",
+    "sprite": "npc_lyuda",
+    "portrait": "lyuda",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "desk": {
+        "map": "interior_moscow_hotel",
+        "x": 15,
+        "y": 3,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "desk",
+        "do": "work"
+      }
+    ]
+  },
+  {
+    "id": "heist_zhenya",
+    "name": {
+      "en": "Zhenya"
+    },
+    "map": "interior_moscow_hotel",
+    "x": 24,
+    "y": 6,
+    "dialogue": "heist_zhenya",
+    "color": "silver",
+    "sprite": "npc_zhenya",
+    "portrait": "zhenya",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "bar": {
+        "map": "interior_moscow_hotel",
+        "x": 24,
+        "y": 6,
+        "facing": "north"
+      },
+      "sofa": {
+        "map": "interior_moscow_hotel",
+        "x": 25,
+        "y": 10,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 4,
+        "place": "sofa",
+        "do": "sleep"
+      },
+      {
+        "from": 4,
+        "to": 24,
+        "place": "bar",
+        "do": "idle"
+      }
+    ]
+  },
+  {
+    "id": "heist_zhenya_alley",
+    "name": {
+      "en": "Zhenya"
+    },
+    "map": "moscow",
+    "x": 61,
+    "y": 99,
+    "dialogue": "heist_zhenya_alley",
+    "color": "silver",
+    "sprite": "npc_zhenya",
+    "portrait": "zhenya",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "alley": {
+        "map": "moscow",
+        "x": 61,
+        "y": 99,
+        "facing": "north"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "alley",
+        "do": "idle"
+      }
+    ]
+  },
+  {
+    "id": "bank_manager_galina",
+    "name": {
+      "en": "Galina Petrovna"
+    },
+    "map": "interior_moscow_bank",
+    "x": 5,
+    "y": 33,
+    "dialogue": "bank_manager_galina",
+    "color": "navy",
+    "sprite": "npc_galina",
+    "portrait": "galina",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "desk": {
+        "map": "interior_moscow_bank",
+        "x": 5,
+        "y": 33,
+        "facing": "south"
+      },
+      "sofa": {
+        "map": "interior_moscow_bank",
+        "x": 5,
+        "y": 41,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 7,
+        "place": "sofa",
+        "do": "sleep"
+      },
+      {
+        "from": 7,
+        "to": 20,
+        "place": "desk",
+        "do": "work"
+      },
+      {
+        "from": 20,
+        "to": 24,
+        "place": "sofa",
+        "do": "sleep"
+      }
+    ]
+  },
+  {
+    "id": "surplus_petya",
+    "name": {
+      "en": "Petya"
+    },
+    "map": "interior_moscow_surplus",
+    "x": 8,
+    "y": 6,
+    "dialogue": "surplus_petya",
+    "color": "olive",
+    "sprite": "npc_petya",
+    "portrait": "petya",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "desk": {
+        "map": "interior_moscow_surplus",
+        "x": 8,
+        "y": 6,
+        "facing": "south"
+      },
+      "back": {
+        "map": "interior_moscow_surplus",
+        "x": 20,
+        "y": 8,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 7,
+        "place": "back",
+        "do": "sleep"
+      },
+      {
+        "from": 7,
+        "to": 23,
+        "place": "desk",
+        "do": "work"
+      },
+      {
+        "from": 23,
+        "to": 24,
+        "place": "back",
+        "do": "sleep"
+      }
+    ],
+    "combat": {
+      "style": "defensive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 48,
+      "preferredRangeMax": 150,
+      "telegraphSeconds": 0.3,
+      "fireInterval": 0.8
+    }
+  },
+  {
+    "id": "mechanic_tolik",
+    "name": {
+      "en": "Tolik"
+    },
+    "map": "interior_moscow_garage",
+    "x": 12,
+    "y": 7,
+    "dialogue": "mechanic_tolik",
+    "color": "signalred",
+    "sprite": "npc_tolik",
+    "portrait": "tolik",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "car": {
+        "map": "interior_moscow_garage",
+        "x": 12,
+        "y": 7,
+        "facing": "west"
+      },
+      "bench": {
+        "map": "interior_moscow_garage",
+        "x": 4,
+        "y": 6,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 9,
+        "place": "bench",
+        "do": "sleep"
+      },
+      {
+        "from": 9,
+        "to": 24,
+        "place": "car",
+        "do": "work"
+      }
+    ]
+  },
+  {
+    "id": "realtor_edik",
+    "name": {
+      "en": "Edik"
+    },
+    "map": "dacha",
+    "x": 21,
+    "y": 15,
+    "dialogue": "realtor_edik",
+    "color": "caramel",
+    "sprite": "npc_edik",
+    "portrait": "edik",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "porch": {
+        "map": "dacha",
+        "x": 21,
+        "y": 15,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "porch",
+        "do": "idle"
       }
     ]
   }

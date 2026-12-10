@@ -1,0 +1,16 @@
+{
+  "id": "the_housewarming",
+  "title": "The Housewarming",
+  "group": "main",
+  "giver": "realtor_edik",
+  "summary": "A house needs a party. Everybody you know is one train ride away.",
+  "start": { "flag": "dacha_owned" },
+  "objectives": [
+    {
+      "id": "party",
+      "en": "Furnish the house if you like. When you're ready, start the party on the porch.",
+      "done": { "flag": "housewarming_done" },
+      "target": { "map": "dacha", "x": 22, "y": 13, "label": "Porch" }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "surplus_petya",
+  "character": "surplus_petya",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Rods at the front, flies in the drawers, everything else is none of your business. What?",
+      "choices": [
+        {
+          "en": "Your batteries.",
+          "requires": {
+            "item": "battery_crate"
+          },
+          "effects": [
+            {
+              "takeItem": "battery_crate"
+            },
+            {
+              "setFlag": "petya_batteries_back"
+            }
+          ],
+          "next": "batteries"
+        },
+        {
+          "en": "Who took the batteries?",
+          "requires": {
+            "flag": "heist_gear_offered",
+            "notFlag": "petya_batteries_back"
+          },
+          "next": "who"
+        },
+        {
+          "en": "Did you really sell Valera boots?",
+          "next": "boots"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "batteries": {
+      "portrait": "neutral",
+      "en": "Put it on the desk. Slowly, it's lead. Let me look at them.",
+      "choices": [
+        {
+          "en": "...",
+          "next": null
+        }
+      ]
+    },
+    "who": {
+      "portrait": "neutral",
+      "en": "Embankment kids. The ones who sell tin badges to tourists. Two of them, one with a Spartak hat. Delivery car's parked by the river wall, east of the wheel. Bring the crate, not the kids.",
+      "choices": [
+        {
+          "en": "Right.",
+          "next": null
+        }
+      ]
+    },
+    "boots": {
+      "portrait": "happy",
+      "en": "Four hundred pairs. Czech. He sent one pair back because the left one was a size bigger. I said that's feet, Valera. Everybody's are. He didn't believe me.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

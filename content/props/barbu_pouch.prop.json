@@ -1,0 +1,37 @@
+{
+  "id": "barbu_pouch",
+  "width": 16,
+  "height": 14,
+  "anchorX": 8,
+  "anchorY": 13,
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.5
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "blood",
+    "c": "signalred",
+    "d": "khaki",
+    "e": "canvas",
+    "f": "linen",
+    "g": "paper"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".....aaaaaa.....",
+    "...aaffffffaa...",
+    "..afffddddfffa..",
+    ".affffddddffffa.",
+    "afffffdccdfffffa",
+    "aeeeeecccceeeeea",
+    "aeeeeeccbceeeeea",
+    "aeeeeeecceegggga",
+    ".adddddddddgggga",
+    "..addddddddgggga",
+    "...aaddddddaaaa.",
+    ".....aaaaaa....."
+  ]
+}

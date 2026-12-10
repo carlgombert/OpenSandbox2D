@@ -1,0 +1,55 @@
+{
+  "id": "buying_the_dacha",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 21.8, "tileY": 14.6},
+    {"type": "spawn_actor", "actorId": "edik", "sprite": "npc_edik", "tileX": 21.6, "tileY": 13.6, "facing": "south", "npc": "realtor_edik"},
+    {"type": "move_player", "toTileX": 21.8, "toTileY": 15.4, "duration": 0.0, "facing": "north"},
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.8},
+    {"type": "wait", "duration": 0.7},
+    {"type": "face_actor", "actorId": "edik", "facing": "east"},
+    {"type": "wait", "duration": 0.5},
+    {"type": "face_actor", "actorId": "edik", "facing": "south"},
+    {
+      "type": "if",
+      "flag": "heist_done",
+      "steps": [
+        {
+          "type": "say",
+          "speakerId": "realtor_edik",
+          "speakerName": "Edik",
+          "portrait": "edik_happy",
+          "en": "Cash. Perfect. Look, I don't ask where clients get their money and I don't watch the news, saves everybody a headache."
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "speakerId": "realtor_edik",
+          "speakerName": "Edik",
+          "portrait": "edik_happy",
+          "en": "Cash. Perfect. Fives and tens, very honest. I'll count it on the bus. Don't worry, I trust the face."
+        }
+      ]
+    },
+    {"type": "sfx", "sfx": "item_pickup", "volume": 0.9, "pitch": -0.3},
+    {"type": "give_item", "item": "dacha_keys"},
+    {
+      "type": "say",
+      "speakerId": "realtor_edik",
+      "speakerName": "Edik",
+      "portrait": "edik_neutral",
+      "en": "Deed's signed in blank, write whatever name you want. Water shutoff's behind the birch stump, shed roof leaks a little when it rains from the east. Enjoy the house!"
+    },
+    {"type": "set_flag", "flag": "dacha_owned"},
+    {"type": "move_actor", "actorId": "edik", "toTileX": 21.5, "toTileY": 27.4, "pace": "walk"},
+    {"type": "move_actor", "actorId": "edik", "toTileX": 25.0, "toTileY": 33.0, "pace": "walk", "despawnAtEnd": true},
+    {"type": "camera", "tileX": 21.5, "tileY": 18.0, "duration": 2.0, "ease": "inout"},
+    {"type": "wait", "duration": 1.0},
+    {"type": "sfx", "sfx": "door_open", "volume": 0.3, "pitch": -0.6},
+    {"type": "wait", "duration": 1.2},
+    {"type": "banner", "title": "THE DACHA", "subtitle": "Yours. Furnish it, then start the housewarming on the porch.", "duration": 3.0},
+    {"type": "release_camera"}
+  ]
+}

@@ -98,6 +98,8 @@ public static class CutsceneLoader
                 RequireFloat(el, "alpha", context),
                 GetFloat(el, "duration", 0.35f)),
             "wait" => new WaitStep(RequireFloat(el, "duration", context)),
+            "shake" => new ShakeStep(GetFloat(el, "intensity", 3f), GetFloat(el, "duration", 0.5f)),
+            "flash" => new FlashStep(GetString(el, "color") ?? "white", GetFloat(el, "alpha", 0.8f), GetFloat(el, "duration", 0.35f)),
             "banner" => new BannerStep(
                 GetString(el, "title") ?? "",
                 GetString(el, "subtitle"),
@@ -192,6 +194,8 @@ public static class CutsceneLoader
                 RequireString(el, "dialogue", context),
                 RequireString(el, "npcId", context)),
             "sequence" => new SequenceStep(RequireArray(el, "steps", context)),
+            "if" => new IfFlagStep(RequireString(el, "flag", context), GetBool(el, "value", true), RequireArray(el, "steps", context),
+                el.TryGetProperty("else", out _) ? RequireArray(el, "else", context) : new List<CutsceneStep>()),
             "parallel" => new ParallelStep(RequireArray(el, "branches", context)),
             _ => throw new InvalidDataException($"{context}: unknown cutscene step type '{type}'.")
         };

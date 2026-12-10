@@ -1,0 +1,37 @@
+{
+  "id": "heist_prep_inside_done",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 149.5, "tileY": 100.0},
+    {"type": "spawn_actor", "actorId": "kostya", "sprite": "npc_kostya", "tileX": 149.6, "tileY": 99.0, "facing": "south", "npc": "teller_kostya"},
+    {"type": "spawn_actor", "actorId": "zhenya", "sprite": "npc_zhenya", "tileX": 151.2, "tileY": 99.6, "facing": "west", "npc": "heist_zhenya"},
+    {
+      "type": "say",
+      "speakerId": "teller_kostya",
+      "speakerName": "Kostya",
+      "portrait": "kostya_neutral",
+      "en": "Wait, it went up one percent. No, still down. Okay. Yeah. I'm doing it."
+    },
+    {"type": "move_actor", "actorId": "kostya", "toTileX": 160.0, "toTileY": 104.0, "pace": "walk", "despawnAtEnd": true},
+    {"type": "wait", "duration": 0.8},
+    {"type": "face_actor", "actorId": "zhenya", "facing": "south"},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "Alright, we've got the staff door and the day-gate code. Problem is there's still four armed guards and a thick Soviet vault door inside. We need a real vault drill and decent ammo."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "There's an old army quartermaster called Petya running a fishing cellar on the Terrace, a block past the bank. Real hardware in the back. Fair warning, he hates me, so let me open the door and then you talk."
+    },
+    {"type": "set_flag", "flag": "heist_inside_outro_seen"},
+    {"type": "despawn_actor", "actorId": "zhenya"},
+    {"type": "release_camera"}
+  ]
+}

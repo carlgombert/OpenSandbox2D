@@ -1,0 +1,21 @@
+{
+  "id": "zhenya_offer",
+  "character": "heist_zhenya",
+  "start": "ask",
+  "nodes": {
+    "ask": {
+      "portrait": "neutral",
+      "en": "So?",
+      "choices": [
+        {
+          "en": "Why tell a stranger from Moldova?",
+          "next": null
+        },
+        {
+          "en": "I'm not getting shot over your old job.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

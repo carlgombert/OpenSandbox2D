@@ -1,0 +1,44 @@
+{
+  "id": "page_two",
+  "title": "Page Two",
+  "group": "main",
+  "giver": "notary_gruzin",
+  "summary": "Page two of Grisha's will is archived at the Central Administrative Registry in Moscow. The Moscow Express leaves from the Terminus.",
+  "start": { "flag": "will_moscow_discovered" },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "board",
+      "en": "Ride the Moscow Express from the Terminus. The fare is 60.",
+      "hint": "Take the local line to the Terminus and use the ticket machine on the platform.",
+      "done": {
+        "any": [
+          { "map": "interior_moscow_station" },
+          { "map": "moscow" },
+          { "flag": "moscow_arrival_seen" }
+        ]
+      },
+      "target": { "map": "terminus", "x": 29, "y": 7, "label": "Express platform" }
+    },
+    {
+      "id": "zhanna",
+      "en": "Ask at Window 1 in Central Terminal where the Registry is.",
+      "hint": "Zhanna works the enquiries window from 6:00 to 22:00.",
+      "done": {
+        "any": [
+          { "flag": "moscow_arrival_seen" },
+          { "flag": "page_two_claimed" },
+          { "map": "interior_moscow_registry" }
+        ]
+      },
+      "target": { "npc": "cashier_zhanna" }
+    },
+    {
+      "id": "fyodor",
+      "en": "Find Fyodor Tkach, the Rîbniţa Representation, in the east corridor of the Registry.",
+      "hint": "The Registry is the big grey building on the north side of Station Square, east of the terminal.",
+      "done": { "flag": "page_two_claimed" },
+      "target": { "npc": "rep_fyodor" }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "safes": [
+    {
+      "id": "barbu",
+      "title": "BARBU'S SAFE",
+      "hint": "Stencilled under the handle: TIRASPOL STEELWORKS, 1997. Two wheels. Listen for the click, then set it.",
+      "combination": [19, 97],
+      "window": 9,
+      "jamSeconds": 1.4,
+      "onOpen": [
+        { "giveItem": "timetable" },
+        { "setFlag": "took_timetable" },
+        { "cutscene": "the_safe" }
+      ]
+    }
+  ]
+}

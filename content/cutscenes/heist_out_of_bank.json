@@ -1,0 +1,23 @@
+{
+  "id": "heist_out_of_bank",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 51.5, "tileY": 23.0},
+    {"type": "sfx", "sfx": "switch", "volume": 0.8},
+    {"type": "wait", "duration": 0.3},
+    {"type": "sfx", "sfx": "roller_door", "volume": 1.0},
+    {"type": "shake", "intensity": 1.5, "duration": 1.4},
+    {"type": "wait", "duration": 1.5},
+    {"type": "fade", "alpha": 1.0, "duration": 0.4},
+    {"type": "load_map", "map": "moscow", "spawnX": 61, "spawnY": 101},
+    {"type": "move_player", "toTileX": 61.4, "toTileY": 101.2, "duration": 0.0, "facing": "north"},
+    {"type": "camera", "tileX": 62.0, "tileY": 99.0},
+    {"type": "fade", "alpha": 0.0, "duration": 0.4},
+    {"type": "sfx", "sfx": "police_siren", "volume": 0.9},
+    {"type": "banner", "title": "THE RUN", "subtitle": "North to the west rail underpass. Tolik will not wait forever.", "duration": 2.4},
+    {"type": "set_flag", "flag": "heist_out_of_bank"},
+    {"type": "set_flag", "flag": "heist_escape"},
+    {"type": "release_camera"}
+  ]
+}

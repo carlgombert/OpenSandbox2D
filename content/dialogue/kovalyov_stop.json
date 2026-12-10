@@ -1,0 +1,81 @@
+{
+  "id": "kovalyov_stop",
+  "character": "sergeant_kovalyov",
+  "start": "ask",
+  "nodes": {
+    "ask": {
+      "portrait": "neutral",
+      "en": "Well?",
+      "choices": [
+        {
+          "en": "Valera at the Terminus says he's still alive, and you owe him push-ups.",
+          "next": "valera"
+        },
+        {
+          "en": "I got off the train five minutes ago.",
+          "next": "five"
+        },
+        {
+          "en": "Here's a coin.",
+          "requires": {
+            "item": "coin"
+          },
+          "effects": [
+            {
+              "takeItem": "coin"
+            },
+            {
+              "setFlag": "moscow_registered"
+            }
+          ],
+          "next": "coin"
+        }
+      ]
+    },
+    "valera": {
+      "portrait": "happy",
+      "en": "Valera? Big moustache, always shouting? He's still out at that border post? Jesus. Back in the army he used to wake us up at three in the morning for push-ups in the rain. Nobody even told him to do it.",
+      "choices": [
+        {
+          "en": "That's him.",
+          "next": "valera2"
+        }
+      ]
+    },
+    "valera2": {
+      "portrait": "neutral",
+      "en": "Lucky guy. Nobody checks on him out there. Alright, go on, I'll skip the fine today for Valera's sake. Stay away from the east parking lot, by the way. Oleg Dolgov's guys hang around there, and I don't want paperwork before lunch.",
+      "choices": [
+        {
+          "en": "Thanks.",
+          "effects": [
+            {
+              "setFlag": "moscow_registered"
+            }
+          ],
+          "next": null
+        }
+      ]
+    },
+    "five": {
+      "portrait": "neutral",
+      "en": "Five minutes, three days. I can't tell by looking at you, that's what the stamp is for. Fine. Today I'm in a good mood. Get a stamp. Stay away from the east parking lot, by the way. Oleg Dolgov's guys hang around there, and I don't want paperwork before lunch.",
+      "choices": [
+        {
+          "en": "Right.",
+          "next": null
+        }
+      ]
+    },
+    "coin": {
+      "portrait": "happy",
+      "en": "There. Now you're registered. With me. Anybody stops you on the square, say you already spoke to Kovalyov. Stay away from the east parking lot, by the way. Oleg Dolgov's guys hang around there, and I don't want paperwork before lunch.",
+      "choices": [
+        {
+          "en": "Got it.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

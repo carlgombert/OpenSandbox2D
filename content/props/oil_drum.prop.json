@@ -1,0 +1,51 @@
+{
+  "id": "oil_drum",
+  "width": 16,
+  "height": 22,
+  "anchorX": 8,
+  "anchorY": 21,
+  "hitbox": {
+    "x": 2,
+    "y": 16,
+    "w": 12,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "denimdark",
+    "c": "navy",
+    "d": "denim",
+    "e": "denimmid",
+    "f": "denimlight",
+    "g": "rust"
+  },
+  "pixels": [
+    "....aaaaaaaa....",
+    "..aaeeeeeeeeaa..",
+    ".aeeffffffffeea.",
+    "aeeffffffffffeea",
+    "adeeffffffffeeca",
+    "adfeeeeeeeeeccca",
+    "aeefeeeeddbbccca",
+    "adfefeededdbccca",
+    "adccccccccccccca",
+    "adfefeeeeddbccca",
+    "aeefeeeeddbbccca",
+    "adfefegdeddbccca",
+    "adefeeeeddbbccca",
+    "adfefeeeeddbccca",
+    "aeccccccccccccca",
+    "adfefeededdbccca",
+    "adefeeeeddbbccca",
+    "adfefeeeedgbccca",
+    "aeefeeeeddbbccca",
+    "adfefeededdbccca",
+    ".aaaaaaaaaaaaaa.",
+    ".aeeeeedddbbcca."
+  ]
+}

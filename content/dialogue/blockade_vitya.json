@@ -1,0 +1,45 @@
+{
+  "id": "blockade_vitya",
+  "character": "blockade_vitya",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Five thousand. Then you can ride the train all day for all I care.",
+      "choices": [
+        {
+          "en": "What if I just walk past you?",
+          "next": "past"
+        },
+        {
+          "en": "Where do I get five thousand?",
+          "next": "where"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "past": {
+      "portrait": "happy",
+      "en": "Then I get to do something today. Go on. Please.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "where": {
+      "portrait": "happy",
+      "en": "Job board by the fountain. Or rob a bank, ha. Kidding. Job board.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

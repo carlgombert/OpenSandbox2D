@@ -268,7 +268,7 @@ public class GunplayTests
             var pcm = SfxSynth.Render(r);
             Assert.True(pcm.Length > SfxSynth.SampleRate * 0.04, r.Id);
             var peak = pcm.Max(v => Math.Abs((int)v));
-            Assert.InRange(peak, (int)(short.MaxValue * r.Volume * 0.9f), short.MaxValue);
+            Assert.True(peak >= (int)(short.MaxValue * r.Volume * 0.9f) && peak <= short.MaxValue, $"{r.Id} peak {peak}");
             Assert.True(Math.Abs((int)pcm[^1]) < 200, $"{r.Id} ends with a click");
         }
     }

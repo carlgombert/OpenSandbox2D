@@ -1,0 +1,169 @@
+{
+  "id": "parking_space_14",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 165.0, "tileY": 31.0},
+    {"type": "spawn_actor", "actorId": "dolgov", "sprite": "npc_dolgov", "tileX": 166.0, "tileY": 32.4, "facing": "east", "npc": "boss_dolgov"},
+    {"type": "spawn_actor", "actorId": "sanya", "sprite": "npc_sanya", "tileX": 168.4, "tileY": 30.8, "facing": "west", "npc": "dolgov_sanya"},
+    {"type": "spawn_actor", "actorId": "vitya", "sprite": "npc_vitya", "tileX": 160.8, "tileY": 29.4, "facing": "east", "npc": "dolgov_vitya"},
+    {"type": "move_player", "toTileX": 162.4, "toTileY": 32.6, "duration": 0.0, "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov (on the phone)",
+      "portrait": "dolgov_worried",
+      "en": "Anya, sixty thousand for flowers is stupid, I don't care what your mother's friend charges. Hold on, somebody's in the lot. I'll call you back."
+    },
+    {"type": "face_actor", "actorId": "dolgov", "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_neutral",
+      "en": "Lot's private, kid. Bus stop's back past the fountain."
+    },
+    {"type": "move_player", "toTileX": 164.6, "toTileY": 32.6, "facing": "east", "pace": "walk"},
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.8},
+    {"type": "wait", "duration": 0.4},
+    {
+      "type": "say",
+      "speakerId": "dolgov_vitya",
+      "speakerName": "Vitya",
+      "portrait": "vitya_happy",
+      "en": "Boss, what's he got, a train ticket? Hey, you lost or something?"
+    },
+    {
+      "type": "say",
+      "speakerId": "dolgov_sanya",
+      "speakerName": "Sanya",
+      "portrait": "sanya_neutral",
+      "en": "Hold on, Vitya. That's a Central Registry stamp. Let me see it."
+    },
+    {"type": "move_actor", "actorId": "sanya", "toTileX": 165.8, "toTileY": 31.6, "pace": "walk", "facing": "west"},
+    {"type": "wait", "duration": 1.2},
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.5},
+    {"type": "face_actor", "actorId": "sanya", "facing": "east"},
+    {"type": "wait", "duration": 0.4},
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_worried",
+      "en": "Valkov? Grigory Valkov? You're kidding me."
+    },
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_neutral",
+      "en": "Sanya, you remember my uncle Kolya's card game back in '96? The old guy from Moldova who took this bay off him on a pair of jacks and didn't even own a car? This is his nephew."
+    },
+    {"type": "move_actor", "actorId": "dolgov", "toTileX": 165.4, "toTileY": 32.6, "duration": 0.4, "facing": "west"},
+    {"type": "move_actor", "actorId": "vitya", "toTileX": 162.6, "toTileY": 30.6, "pace": "walk", "facing": "south"},
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_worried",
+      "en": "Wait a minute. Let me get this straight. Nobody touches this spot for twenty-eight years. I pay the city guy, I repave the lot, I keep drunks off the fence. Then you walk off the train from Moldova, shove a 1996 deed in front of my guys, and tell me to move my car?"
+    },
+    {
+      "type": "say",
+      "speakerId": "dolgov_vitya",
+      "speakerName": "Vitya",
+      "portrait": "vitya_happy",
+      "en": "Want me to take the paper off him, boss?"
+    },
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_neutral",
+      "en": "Stay put, Vitya. Look, kid, I'm not going to beat you up in broad daylight over twelve meters of asphalt. But you walked in here wasting my time and trying to make me look stupid in my own lot. And you owe me twenty-eight years of paving and security on your little square of concrete."
+    },
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_neutral",
+      "en": "Five thousand. Cash. Put five thousand on this hood and we're square and you can go home. Until you pay it, you're not getting back on that Express. Understand me?"
+    },
+    {"type": "sfx", "sfx": "paper_close", "volume": 0.6},
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_neutral",
+      "en": "Sanya, take Vitya over to Central Terminal. Tell the platform lead our friend here stays in Moscow until he settles up."
+    },
+    {
+      "type": "say",
+      "speakerId": "dolgov_sanya",
+      "speakerName": "Sanya",
+      "portrait": "sanya_neutral",
+      "en": "On it, Oleg Petrovich. Let's go, Vitya."
+    },
+    {"type": "set_flag", "flag": "moscow_blockade"},
+    {"type": "set_flag", "flag": "dolgov_debt_active"},
+    {"type": "set_flag", "flag": "dolgov_met"},
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "sanya",
+              "toTileX": 150.0,
+              "toTileY": 33.0,
+              "pace": "walk",
+              "despawnAtEnd": true
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.3
+            },
+            {
+              "type": "move_actor",
+              "actorId": "vitya",
+              "toTileX": 150.0,
+              "toTileY": 31.0,
+              "pace": "walk",
+              "despawnAtEnd": true
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "face_actor",
+              "actorId": "dolgov",
+              "facing": "east"
+            },
+            {
+              "type": "wait",
+              "duration": 0.6
+            },
+            {
+              "type": "say",
+              "speakerId": "boss_dolgov",
+              "speakerName": "Oleg Dolgov (on the phone)",
+              "portrait": "dolgov_worried",
+              "en": "Yeah, I'm back. Tell the caterer if there's no fish on the main table I'm not paying the rest..."
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "despawn_actor", "actorId": "dolgov"},
+    {"type": "release_camera"}
+  ]
+}

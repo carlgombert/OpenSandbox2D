@@ -1,0 +1,29 @@
+{
+  "id": "bus_to_dacha",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 156.5, "tileY": 110.0},
+    {"type": "spawn_prop", "actorId": "bus", "sprite": "trolleybus_w", "tileX": 176.0, "tileY": 109.4},
+    {"type": "move_player", "toTileX": 156.6, "toTileY": 112.2, "duration": 0.0, "facing": "north"},
+    {"type": "sfx", "sfx": "engine_cough", "volume": 0.4, "pitch": 0.6},
+    {"type": "move_prop", "actorId": "bus", "toTileX": 157.5, "toTileY": 109.4, "duration": 2.4, "ease": "out"},
+    {"type": "sfx", "sfx": "train_brake", "volume": 0.5, "pitch": 0.6},
+    {"type": "wait", "duration": 0.3},
+    {"type": "sfx", "sfx": "door_open", "volume": 0.6, "pitch": 0.2},
+    {"type": "move_player", "toTileX": 156.6, "toTileY": 110.4, "facing": "north", "pace": "walk"},
+    {"type": "hide_player", "hidden": true},
+    {"type": "wait", "duration": 0.4},
+    {"type": "sfx", "sfx": "engine_cough", "volume": 0.5, "pitch": 0.5},
+    {"type": "move_prop", "actorId": "bus", "toTileX": 138.0, "toTileY": 109.4, "duration": 2.6, "ease": "in"},
+    {"type": "fade", "alpha": 1.0, "duration": 0.6},
+    {"type": "banner", "title": "BUS 459", "subtitle": "Station Square to the outskirts. Forty minutes, standing.", "duration": 2.2},
+    {"type": "load_map", "map": "dacha", "spawnX": 17, "spawnY": 30},
+    {"type": "despawn_prop", "actorId": "bus"},
+    {"type": "hide_player", "hidden": false},
+    {"type": "move_player", "toTileX": 17.0, "toTileY": 29.8, "duration": 0.0, "facing": "north"},
+    {"type": "camera", "tileX": 19.0, "tileY": 25.0},
+    {"type": "fade", "alpha": 0.0, "duration": 0.8},
+    {"type": "release_camera"}
+  ]
+}

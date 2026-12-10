@@ -1,0 +1,83 @@
+{
+  "id": "mechanic_tolik",
+  "character": "mechanic_tolik",
+  "start": "greet",
+  "starts": [
+    {
+      "requires": {
+        "flag": "heist_done"
+      },
+      "node": "done"
+    }
+  ],
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "If it's about a car, I've got a car. If it's about money, I don't.",
+      "choices": [
+        {
+          "en": "Walk me through the route again.",
+          "requires": {
+            "flag": "getaway_briefed"
+          },
+          "next": "route"
+        },
+        {
+          "en": "Who do you owe nine hundred?",
+          "requires": {
+            "flag": "getaway_briefed"
+          },
+          "next": "slava"
+        },
+        {
+          "en": "Will the car actually start?",
+          "next": "car"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "route": {
+      "portrait": "neutral",
+      "en": "Roller door, alley, through Slava's gate, north up the alley onto Red Square. Across the square to the Kremlin passage on the west side, through the garden, over the Avenue, west along the station front to the underpass. I'm under the bridge with the engine running.",
+      "choices": [
+        {
+          "en": "Got it.",
+          "next": null
+        }
+      ]
+    },
+    "slava": {
+      "portrait": "worried",
+      "en": "Slava Wholesale. Vodka, kvass, sunflower oil. I fixed his van and the van caught fire. Not my fault. Partly my fault. Nine hundred.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "car": {
+      "portrait": "happy",
+      "en": "She always starts. Sometimes it takes a while. Sometimes it takes a hammer. She always starts.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "done": {
+      "portrait": "happy",
+      "en": "Third gear's gone completely now. Worth it. You want a Zhiguli? I'll give you a good price. It's a little famous.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

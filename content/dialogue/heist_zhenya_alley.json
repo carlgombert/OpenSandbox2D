@@ -1,0 +1,59 @@
+{
+  "id": "heist_zhenya_alley",
+  "character": "heist_zhenya_alley",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "worried",
+      "en": "Kostya's wedged the door. Tolik's at the underpass. I've got a sock in my pocket with eyeholes in it. Say the word.",
+      "choices": [
+        {
+          "en": "Let's hit the bank.",
+          "effects": [
+            {
+              "setFlag": "heist_go"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "What's the route?",
+          "next": "route"
+        },
+        {
+          "en": "Not yet.",
+          "next": "wait"
+        }
+      ]
+    },
+    "route": {
+      "portrait": "neutral",
+      "en": "Lobby. Staff door at the west end of the counters. Security office, day-gate keypad. Corridor, vault, drill. Then out the loading bay into this alley, up through the gate you cut, across Red Square, through the Kremlin passage, over the Avenue, west to the underpass. Don't stop on the Avenue. Six lanes.",
+      "choices": [
+        {
+          "en": "Let's hit the bank.",
+          "effects": [
+            {
+              "setFlag": "heist_go"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "Not yet.",
+          "next": "wait"
+        }
+      ]
+    },
+    "wait": {
+      "portrait": "worried",
+      "en": "Fine. Fine. The vault's full till Friday after five. It's always Friday after five when we go in, you understand? I'll be here.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

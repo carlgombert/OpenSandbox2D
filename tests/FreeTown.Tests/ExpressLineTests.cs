@@ -150,7 +150,7 @@ public class ExpressLineTests
         Assert.Equal(5, maxProps);
         Assert.Contains("train_express_coach", sprites);
         Assert.DoesNotContain(TrainCutsceneBuilder.LocoEastSprite, sprites);
-        Assert.Equal(new[] { "terminus", "moscow" }, maps.Select(m => m.MapId));
+        Assert.Equal(new[] { "terminus", "interior_moscow_station" }, maps.Select(m => m.MapId));   // the platform is inside Central Terminal
         Assert.Equal(moscow.ArriveX, maps[1].SpawnX);
         Assert.Equal(moscow.ArriveY, maps[1].SpawnY);
     }

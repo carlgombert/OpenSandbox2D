@@ -1,0 +1,82 @@
+{
+  "id": "registry_clerk_inna",
+  "character": "registry_clerk_inna",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Window 7. Wills and estates. Number?",
+      "choices": [
+        {
+          "en": "An envelope from the Telegraph, for this window.",
+          "requires": {
+            "item": "courier_envelope"
+          },
+          "effects": [
+            {
+              "takeItem": "courier_envelope"
+            },
+            {
+              "giveCash": 35
+            },
+            {
+              "clearFlag": "job_courier_active"
+            },
+            {
+              "addStat": "moscow_jobs"
+            }
+          ],
+          "next": "courier"
+        },
+        {
+          "en": "What else is in Grisha's folder?",
+          "requires": {
+            "flag": "page_two_claimed"
+          },
+          "next": "folder"
+        },
+        {
+          "en": "Do you know Dolgov?",
+          "requires": {
+            "flag": "page_two_claimed"
+          },
+          "next": "dolgov"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "courier": {
+      "portrait": "neutral",
+      "en": "Telegraph again. They could walk it over themselves, it's two hundred meters. Here. Sign. No, there. Next.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "folder": {
+      "portrait": "neutral",
+      "en": "A receipt for a stamp duty of four rubles, paid in cash, 1996. And a fingerprint in jam on the inside cover. Your uncle had a sweet tooth. Next.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "dolgov": {
+      "portrait": "worried",
+      "en": "Everybody knows Dolgov. He came to this window in 2011 about his mother's flat and brought me chocolates. Swiss. He's not stupid. Don't be stupid with him.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

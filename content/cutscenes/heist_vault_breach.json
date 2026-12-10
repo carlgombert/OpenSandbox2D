@@ -1,0 +1,83 @@
+{
+  "id": "heist_vault_breach",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 30.0, "tileY": 13.0},
+    {"type": "move_player", "toTileX": 31.2, "toTileY": 15.4, "duration": 0.0, "facing": "north"},
+    {"type": "spawn_actor", "actorId": "zmask", "sprite": "npc_zhenya_mask", "tileX": 28.8, "tileY": 15.6, "facing": "north"},
+    {"type": "sfx", "sfx": "safe_open", "volume": 1.0, "pitch": -0.4},
+    {"type": "shake", "intensity": 2.5, "duration": 0.8},
+    {"type": "wait", "duration": 0.9},
+    {"type": "sfx", "sfx": "roller_door", "volume": 0.7, "pitch": -0.6},
+    {"type": "shake", "intensity": 1.5, "duration": 1.2},
+    {"type": "set_flag", "flag": "vault_open"},
+    {"type": "wait", "duration": 1.2},
+    {"type": "camera", "tileX": 30.0, "tileY": 8.5, "duration": 1.4, "ease": "inout"},
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "zmask",
+              "toTileX": 29.0,
+              "toTileY": 9.6,
+              "pace": "run",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.4
+            },
+            {
+              "type": "move_player",
+              "toTileX": 31.0,
+              "toTileY": 10.2,
+              "facing": "north",
+              "pace": "walk"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_happy",
+      "en": "It's all here. Look at it. Grab that red pouch too, that's your casino lady's monthly wire. Shit. We actually did it."
+    },
+    {"type": "sfx", "sfx": "police_siren", "volume": 0.5},
+    {"type": "wait", "duration": 0.5},
+    {"type": "sfx", "sfx": "megaphone", "volume": 0.9},
+    {
+      "type": "say",
+      "speakerId": "sergeant_kovalyov",
+      "speakerName": "Kovalyov (megaphone, outside)",
+      "portrait": "kovalyov_worried",
+      "en": "Attention inside the State Bank. Sergeant Kovalyov, city militia. Put the guns down and come out the front doors. My knees are killing me, don't make me walk up these steps."
+    },
+    {"type": "sfx", "sfx": "door_open", "volume": 1.0, "pitch": -0.8},
+    {"type": "shake", "intensity": 2.0, "duration": 0.4},
+    {"type": "wait", "duration": 0.3},
+    {"type": "sfx", "sfx": "police_whistle", "volume": 0.7},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "Militia's in the front hall. We can't go back out the lobby. Fill the bags, fast, then east through the back office to the loading-bay roller door. Every brick's a thousand. Every brick's also heavy. Don't get greedy. Get a little greedy."
+    },
+    {"type": "set_flag", "flag": "heist_loot_open"},
+    {"type": "despawn_actor", "actorId": "zmask"},
+    {"type": "release_camera"}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "stuck_in_moscow",
+  "title": "Stuck in Moscow",
+  "group": "main",
+  "giver": "boss_dolgov",
+  "summary": "Dolgov wants five thousand for twenty-eight years of paving, and his men have the Express gate shut until he gets it.",
+  "start": { "flag": "dolgov_met" },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "gate",
+      "en": "Check Central Terminal. Is the Express really closed?",
+      "done": { "flag": "blockade_seen" },
+      "target": { "map": "interior_moscow_station", "x": 19, "y": 14, "label": "Express turnstiles" }
+    },
+    {
+      "id": "room",
+      "en": "Earn the price of a hotel room (120) on the Job Board by the fountain, then pay Lyuda at the hotel desk.",
+      "hint": "Jobs pay cash on completion: carry suitcases, run an envelope, hold a place in the Registry queue.",
+      "done": { "flag": "hotel_room_paid" },
+      "target": { "map": "moscow", "x": 70, "y": 19, "label": "Job Board" }
+    }
+  ]
+}

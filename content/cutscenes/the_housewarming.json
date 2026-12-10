@@ -1,0 +1,724 @@
+{
+  "id": "the_housewarming",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "fade", "alpha": 1.0, "duration": 0.6},
+    {"type": "set_time", "hour": 19.5},
+    {"type": "move_player", "toTileX": 22.0, "toTileY": 14.2, "duration": 0.0, "facing": "south"},
+    {"type": "camera", "tileX": 23.0, "tileY": 14.6},
+    {"type": "spawn_actor", "actorId": "peter", "sprite": "npc_peter", "tileX": 23.9, "tileY": 13.4, "facing": "west", "npc": "receptionist_peter"},
+    {"type": "spawn_actor", "actorId": "morrie", "sprite": "npc_morrie", "tileX": 25.0, "tileY": 13.6, "facing": "west", "npc": "roommate_morrie"},
+    {"type": "spawn_actor", "actorId": "nina", "sprite": "npc_nina", "tileX": 19.6, "tileY": 13.0, "facing": "north", "npc": "babushka_nina"},
+    {"type": "spawn_actor", "actorId": "gleb", "sprite": "npc_gleb", "tileX": 26.4, "tileY": 12.8, "facing": "south", "npc": "caretaker_gleb"},
+    {"type": "spawn_actor", "actorId": "pavel", "sprite": "npc_pavel", "tileX": 23.6, "tileY": 17.8, "facing": "east", "npc": "conductor_pavel"},
+    {"type": "spawn_actor", "actorId": "zhanna", "sprite": "npc_zhanna", "tileX": 25.4, "tileY": 17.8, "facing": "north", "npc": "cashier_zhanna"},
+    {"type": "spawn_actor", "actorId": "olga", "sprite": "npc_olga", "tileX": 28.2, "tileY": 17.0, "facing": "east", "npc": "bartender_olga"},
+    {"type": "spawn_actor", "actorId": "rustam", "sprite": "npc_rustam", "tileX": 29.4, "tileY": 17.4, "facing": "west", "npc": "host_rustam"},
+    {"type": "spawn_actor", "actorId": "sergei", "sprite": "npc_sergei", "tileX": 28.6, "tileY": 18.6, "facing": "north", "npc": "mechanic_sergei"},
+    {"type": "spawn_actor", "actorId": "dusya", "sprite": "npc_dusya", "tileX": 27.4, "tileY": 19.4, "facing": "north", "npc": "baker_dusya"},
+    {"type": "spawn_actor", "actorId": "barbu", "sprite": "npc_barbu", "tileX": 11.6, "tileY": 19.0, "facing": "east", "npc": "casino_barbu"},
+    {"type": "spawn_actor", "actorId": "boris", "sprite": "npc_boris", "tileX": 14.6, "tileY": 17.4, "facing": "east", "npc": "clerk_boris"},
+    {"type": "spawn_actor", "actorId": "fyodor", "sprite": "npc_fyodor", "tileX": 15.8, "tileY": 17.6, "facing": "west", "npc": "rep_fyodor"},
+    {"type": "spawn_actor", "actorId": "kostya", "sprite": "npc_kostya", "tileX": 13.2, "tileY": 21.4, "facing": "north", "npc": "teller_kostya"},
+    {"type": "spawn_actor", "actorId": "valera", "sprite": "npc_valera", "tileX": 20.4, "tileY": 24.6, "facing": "east", "npc": "guard_valera"},
+    {"type": "spawn_actor", "actorId": "kovalyov", "sprite": "npc_kovalyov", "tileX": 21.6, "tileY": 24.8, "facing": "west", "npc": "sergeant_kovalyov"},
+    {"type": "spawn_actor", "actorId": "lena", "sprite": "npc_lena", "tileX": 20.8, "tileY": 13.6, "facing": "south", "npc": "neighbor_lena"},
+    {"type": "spawn_actor", "actorId": "zhenya", "sprite": "npc_zhenya", "tileX": 39.6, "tileY": 17.6, "facing": "west", "npc": "heist_zhenya"},
+    {"type": "sfx", "sfx": "train_horn", "volume": 0.25, "pitch": 0.2},
+    {"type": "fade", "alpha": 0.0, "duration": 1.0},
+    {"type": "banner", "title": "THE HOUSEWARMING", "subtitle": "The afternoon Express emptied straight into your yard.", "duration": 2.6},
+    {
+      "type": "if",
+      "flag": "peter_hinge_paid",
+      "steps": [
+        {
+          "type": "say",
+          "speakerId": "receptionist_peter",
+          "speakerName": "Peter",
+          "portrait": "peter_happy",
+          "en": "Dude, this house is actually crazy. Thanks for floating me that fifty bucks on the train, by the way. Bought yearly Hinge Premium the second we got signal in Moscow."
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "speakerId": "receptionist_peter",
+          "speakerName": "Peter",
+          "portrait": "peter_happy",
+          "en": "Dude, this house is actually crazy. Still waiting on that fifty, by the way. Kidding. Mostly. Bought yearly Hinge Premium with my own money the second we got signal in Moscow."
+        }
+      ]
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Already matched with a girl up here too. Super cool, plays roller derby, drives a Subaru, got a buzzcut. Wait. Hold on."
+    },
+    {"type": "move_actor", "actorId": "morrie", "toTileX": 24.6, "toTileY": 13.5, "duration": 0.4, "facing": "west"},
+    {"type": "wait", "duration": 0.8},
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_happy",
+      "en": "No way! Look at the bottom of her bio! Bro, that says \"looking for women.\" That's five in a row. You literally paid money for the same thing."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "...Okay. Honestly, that is sooo funny. Whatever, I'm getting another beer."
+    },
+    {"type": "move_actor", "actorId": "peter", "toTileX": 24.6, "toTileY": 16.6, "pace": "walk", "facing": "east"},
+    {"type": "face_actor", "actorId": "morrie", "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_happy",
+      "en": "Hey Grandma! Nice yard, right? Want a drink?"
+    },
+    {"type": "face_actor", "actorId": "nina", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "babushka_nina",
+      "speakerName": "Babushka Nina",
+      "portrait": "nina_worried",
+      "en": "Take that stupid hotdog thing off before you come near the food."
+    },
+    {"type": "face_actor", "actorId": "nina", "facing": "south"},
+    {"type": "face_player", "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "babushka_nina",
+      "speakerName": "Babushka Nina",
+      "portrait": "nina_neutral",
+      "en": "So. You've got a whole second house now. Big yard, birch trees. Must be nice. I'm not jealous, I just hope you actually sweep this one."
+    },
+    {"type": "camera", "tileX": 26.0, "tileY": 17.8, "duration": 1.4, "ease": "inout"},
+    {"type": "move_actor", "actorId": "pavel", "toTileX": 24.6, "toTileY": 17.8, "pace": "walk", "facing": "east"},
+    {"type": "face_actor", "actorId": "zhanna", "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "Cashier Zhanna. Window One. I am Conductor Pavel."
+    },
+    {
+      "type": "say",
+      "speakerId": "cashier_zhanna",
+      "speakerName": "Zhanna",
+      "portrait": "zhanna_worried",
+      "en": "Wait... Pavel? From the Monday letters? You actually got on a train and came to Moscow?"
+    },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "Yes. In letter two hundred and thirteen, paragraph three, I wrote that brake pressure was six point two bar. The gauge read six point four. I typed a corrected sheet."
+    },
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.7},
+    {"type": "wait", "duration": 1.2},
+    {
+      "type": "say",
+      "speakerId": "cashier_zhanna",
+      "speakerName": "Zhanna",
+      "portrait": "zhanna_worried",
+      "en": "You came all the way up here over zero point two bar. ...Just stand back a little, please."
+    },
+    {"type": "move_actor", "actorId": "zhanna", "toTileX": 25.8, "toTileY": 18.2, "duration": 0.4, "facing": "west"},
+    {"type": "move_actor", "actorId": "olga", "toTileX": 28.8, "toTileY": 17.2, "duration": 0.4, "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "bartender_olga",
+      "speakerName": "Olga",
+      "portrait": "olga_happy",
+      "en": "Look at the shoulders on this one, baby. Fifteen years I washed tractor grease out of Sergei's pants and nobody told me guys came this size."
+    },
+    {"type": "face_actor", "actorId": "sergei", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "mechanic_sergei",
+      "speakerName": "Sergei",
+      "portrait": "sergei_worried",
+      "en": "Big frame, sure, little heavy in the midsection though. You ever work your jaw or cut water weight? Gotta keep facial definition past fifty, man, I study this stuff."
+    },
+    {"type": "face_actor", "actorId": "rustam", "facing": "south"},
+    {
+      "type": "say",
+      "speakerId": "host_rustam",
+      "speakerName": "Rustam",
+      "portrait": "rustam_neutral",
+      "en": "You're skinny, brother. Eat more meat. Olga, pour another."
+    },
+    {"type": "sfx", "sfx": "glass_clink", "volume": 0.6},
+    {"type": "move_actor", "actorId": "dusya", "toTileX": 28.0, "toTileY": 18.9, "duration": 0.4, "facing": "north"},
+    {
+      "type": "say",
+      "speakerId": "baker_dusya",
+      "speakerName": "Dusya",
+      "portrait": "dusya_worried",
+      "en": "Come on, hon, leave him alone. Come see the kitchen, Nina says the baseboards are crooked."
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "dusya",
+              "toTileX": 22.6,
+              "toTileY": 13.2,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.3
+            },
+            {
+              "type": "move_actor",
+              "actorId": "sergei",
+              "toTileX": 23.4,
+              "toTileY": 13.4,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "camera", "tileX": 15.0, "tileY": 19.6, "duration": 1.6, "ease": "inout"},
+    {"type": "face_actor", "actorId": "rustam", "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "host_rustam",
+      "speakerName": "Rustam",
+      "portrait": "rustam_neutral",
+      "en": "Zoya. Thirty years. Good coat. Bought it with my red book?"
+    },
+    {
+      "type": "say",
+      "speakerId": "casino_barbu",
+      "speakerName": "Madame Barbu",
+      "portrait": "barbu_neutral",
+      "en": "Your regulars were bleeding you dry, Rustam. I just knew how to collect. Don't ruin the kid's porch, it's tacky."
+    },
+    {
+      "type": "say",
+      "speakerId": "host_rustam",
+      "speakerName": "Rustam",
+      "portrait": "rustam_happy",
+      "en": "Still cold. I respect it. Next time you walk into Troika, though, we're still talking about those fingers."
+    },
+    {
+      "type": "say",
+      "speakerId": "rep_fyodor",
+      "speakerName": "Fyodor Tkach",
+      "portrait": "fyodor_happy",
+      "en": "Look at you, Borya. Real jacket and everything. Do they give you your own ink pad too?"
+    },
+    {
+      "type": "say",
+      "speakerId": "clerk_boris",
+      "speakerName": "Clerk Boris",
+      "portrait": "boris_worried",
+      "en": "Yes, Fedyusha, they gave me a whole desk and everything... oh, look, they put fresh bread out by the porch, are you hungry? Let's get you some bread."
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "boris",
+              "toTileX": 24.0,
+              "toTileY": 16.6,
+              "pace": "walk",
+              "facing": "east"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.2
+            },
+            {
+              "type": "move_actor",
+              "actorId": "fyodor",
+              "toTileX": 23.2,
+              "toTileY": 17.0,
+              "pace": "walk",
+              "facing": "east"
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "move_player", "toTileX": 15.0, "toTileY": 21.6, "facing": "west", "pace": "walk"},
+    {"type": "move_actor", "actorId": "kostya", "toTileX": 14.0, "toTileY": 21.6, "pace": "walk", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "teller_kostya",
+      "speakerName": "Kostya (whispering)",
+      "portrait": "kostya_worried",
+      "en": "(Hey. Madame Barbu is right over there. If she says anything about the State Bank, tell her I got tackled by four guys. Also Dogecoin went back up six percent, so I'm basically fine.)"
+    },
+    {"type": "camera", "tileX": 20.0, "tileY": 23.0, "duration": 1.2, "ease": "inout"},
+    {"type": "move_actor", "actorId": "valera", "toTileX": 21.0, "toTileY": 24.6, "duration": 0.25, "facing": "east"},
+    {"type": "sfx", "sfx": "impact", "volume": 0.5, "pitch": 0.4},
+    {
+      "type": "say",
+      "speakerId": "guard_valera",
+      "speakerName": "Valera",
+      "portrait": "valera_happy",
+      "en": "Still shaking down out-of-towners on Red Square? Look at your gut, man. Get down and give me twenty."
+    },
+    {
+      "type": "say",
+      "speakerId": "sergeant_kovalyov",
+      "speakerName": "Sgt. Kovalyov",
+      "portrait": "kovalyov_worried",
+      "en": "Shut up, Valera, my knees are shot and my mother called me four times on the ride over here. Just drink your brandy."
+    },
+    {"type": "move_player", "toTileX": 21.6, "toTileY": 14.0, "facing": "south", "pace": "walk"},
+    {"type": "camera", "tileX": 21.6, "tileY": 15.0, "duration": 1.2, "ease": "inout"},
+    {"type": "face_actor", "actorId": "lena", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "neighbor_lena",
+      "speakerName": "Lena",
+      "portrait": "lena_happy",
+      "en": "Look at this place. Kinda wild after where we started. Hey, I finally hit my savings goal for Lyon, by the way. Leaving next month. Thanks for fixing the train. And for keeping it quiet after ten."
+    },
+    {"type": "camera", "tileX": 33.0, "tileY": 17.0, "duration": 1.6, "ease": "inout"},
+    {"type": "wait", "duration": 0.6},
+    {"type": "face_actor", "actorId": "zhenya", "facing": "west"},
+    {"type": "wait", "duration": 1.2},
+    {"type": "sfx", "sfx": "glass_clink", "volume": 0.3, "pitch": 0.3},
+    {"type": "wait", "duration": 0.6},
+    {"type": "move_actor", "actorId": "zhenya", "toTileX": 40.0, "toTileY": 33.0, "pace": "walk", "despawnAtEnd": true},
+    {"type": "camera", "tileX": 24.0, "tileY": 15.6, "duration": 1.4, "ease": "inout"},
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "pavel",
+              "toTileX": 24.4,
+              "toTileY": 15.0,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "olga",
+              "toTileX": 26.4,
+              "toTileY": 15.2,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "sergei",
+              "toTileX": 27.6,
+              "toTileY": 15.6,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "dusya",
+              "toTileX": 25.2,
+              "toTileY": 16.0,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "nina",
+              "toTileX": 20.4,
+              "toTileY": 15.4,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "barbu",
+              "toTileX": 18.8,
+              "toTileY": 16.0,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "rustam",
+              "toTileX": 29.0,
+              "toTileY": 16.2,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "gleb",
+              "toTileX": 23.2,
+              "toTileY": 12.9,
+              "pace": "walk",
+              "facing": "south"
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "spawn_prop", "actorId": "g_cards", "sprite": "keepsake_cards", "tileX": 24.6, "tileY": 13.9},
+    {"type": "sfx", "sfx": "paper_close", "volume": 0.5},
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "Grisha Valkov. Retired magician. Twice arrived at the wrong station at 06:40 sharp. Poor navigation, good punctuality."
+    },
+    {"type": "spawn_prop", "actorId": "g_clock", "sprite": "keepsake_clock", "tileX": 25.6, "tileY": 13.9},
+    {"type": "sfx", "sfx": "safe_tick", "volume": 0.6},
+    {
+      "type": "say",
+      "speakerId": "bartender_olga",
+      "speakerName": "Olga",
+      "portrait": "olga_happy",
+      "en": "Magician my ass, Pavel. Grandmaster. Let me win every Thursday just so I'd keep playing with him."
+    },
+    {"type": "spawn_prop", "actorId": "g_camera", "sprite": "keepsake_camera", "tileX": 26.6, "tileY": 13.9},
+    {
+      "type": "say",
+      "speakerId": "mechanic_sergei",
+      "speakerName": "Sergei",
+      "portrait": "sergei_neutral",
+      "en": "Obviously intelligence, look at his old photos. Never sat with his back to a door. Terrible spy though, everyone knew."
+    },
+    {"type": "spawn_prop", "actorId": "g_receipt", "sprite": "keepsake_receipt", "tileX": 27.6, "tileY": 13.9},
+    {
+      "type": "say",
+      "speakerId": "baker_dusya",
+      "speakerName": "Dusya",
+      "portrait": "dusya_happy",
+      "en": "Oh, stop it, all of you. Sweetest customer I had, hon. Two loaves every morning for forty years, never once ate a bite in front of me."
+    },
+    {
+      "type": "say",
+      "speakerId": "caretaker_gleb",
+      "speakerName": "Gleb",
+      "portrait": "gleb_neutral",
+      "en": "He was all three. Easier than arguing. Here, brought brandy."
+    },
+    {"type": "sfx", "sfx": "glass_clink", "volume": 0.7, "pitch": -0.3},
+    {
+      "type": "say",
+      "speakerId": "babushka_nina",
+      "speakerName": "Babushka Nina",
+      "portrait": "nina_neutral",
+      "en": "Bunch of idiots making things up. He was a thin boy who came down at seven and ate whatever I cooked. Eat before it gets cold."
+    },
+    {
+      "type": "say",
+      "speakerId": "casino_barbu",
+      "speakerName": "Madame Barbu",
+      "portrait": "barbu_neutral",
+      "en": "A fair opponent. Paid his losses without whining. Rare in Rîbniţa."
+    },
+    {"type": "move_player", "toTileX": 22.0, "toTileY": 13.4, "facing": "south", "pace": "walk"},
+    {"type": "wait", "duration": 1.0},
+    {"type": "dialogue", "dialogue": "housewarming_toast", "npcId": "neighbor_lena"},
+    {
+      "type": "if",
+      "flag": "toast_magician",
+      "steps": [
+        {
+          "type": "say",
+          "speakerId": "conductor_pavel",
+          "speakerName": "Pavel",
+          "portrait": "pavel_happy",
+          "en": "Correct. Thank you."
+        },
+        {
+          "type": "say",
+          "speakerId": "bartender_olga",
+          "speakerName": "Olga",
+          "portrait": "olga_worried",
+          "en": "Oh, come on, Pavel doesn't even get jokes."
+        },
+        {
+          "type": "give_item",
+          "item": "keepsake_cards"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "flag": "toast_grandmaster",
+      "steps": [
+        {
+          "type": "say",
+          "speakerId": "bartender_olga",
+          "speakerName": "Olga",
+          "portrait": "olga_happy",
+          "en": "Ha! Told you, Sergei. Drink up, baby."
+        },
+        {
+          "type": "say",
+          "speakerId": "mechanic_sergei",
+          "speakerName": "Sergei",
+          "portrait": "sergei_worried",
+          "en": "Nobody plays chess, Olga, be real."
+        },
+        {
+          "type": "give_item",
+          "item": "keepsake_clock"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "flag": "toast_spy",
+      "steps": [
+        {
+          "type": "say",
+          "speakerId": "mechanic_sergei",
+          "speakerName": "Sergei",
+          "portrait": "sergei_happy",
+          "en": "Called it."
+        },
+        {
+          "type": "say",
+          "speakerId": "guard_valera",
+          "speakerName": "Valera",
+          "portrait": "valera_happy",
+          "en": "Damn right, told me to my face every Sunday."
+        },
+        {
+          "type": "say",
+          "speakerId": "babushka_nina",
+          "speakerName": "Babushka Nina",
+          "portrait": "nina_worried",
+          "en": "Lord have mercy, listen to them..."
+        },
+        {
+          "type": "give_item",
+          "item": "keepsake_camera"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "flag": "toast_plain",
+      "steps": [
+        {
+          "type": "say",
+          "speakerId": "babushka_nina",
+          "speakerName": "Babushka Nina",
+          "portrait": "nina_happy",
+          "en": "Finally somebody with sense. Sit down and eat."
+        },
+        {
+          "type": "say",
+          "speakerId": "baker_dusya",
+          "speakerName": "Dusya",
+          "portrait": "dusya_happy",
+          "en": "Bless him, hon."
+        },
+        {
+          "type": "give_item",
+          "item": "keepsake_receipt"
+        }
+      ]
+    },
+    {
+      "type": "if",
+      "flag": "toast_honest",
+      "steps": [
+        {
+          "type": "say",
+          "speakerId": "casino_barbu",
+          "speakerName": "Madame Barbu",
+          "portrait": "barbu_happy",
+          "en": "First honest thing said all evening."
+        },
+        {
+          "type": "say",
+          "speakerId": "receptionist_peter",
+          "speakerName": "Peter",
+          "portrait": "peter_happy",
+          "en": "Best inheritance ever, honestly. Cheers."
+        },
+        {
+          "type": "give_item",
+          "item": "keepsake_frame"
+        }
+      ]
+    },
+    {"type": "if", "flag": "toast_chosen", "steps": [{"type": "give_item", "item": "keepsake_frame"}], "value": false},
+    {"type": "sfx", "sfx": "glass_clink", "volume": 0.9},
+    {"type": "wait", "duration": 0.15},
+    {"type": "sfx", "sfx": "glass_clink", "volume": 0.7, "pitch": 0.3},
+    {"type": "wait", "duration": 0.12},
+    {"type": "sfx", "sfx": "glass_clink", "volume": 0.8, "pitch": -0.2},
+    {"type": "wait", "duration": 0.6},
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "olga",
+              "toTileX": 27.0,
+              "toTileY": 16.4,
+              "pace": "walk",
+              "facing": "west"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "sergei",
+              "toTileX": 26.0,
+              "toTileY": 16.6,
+              "pace": "walk",
+              "facing": "east"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "pavel",
+              "toTileX": 25.6,
+              "toTileY": 17.6,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "morrie",
+              "toTileX": 21.0,
+              "toTileY": 17.0,
+              "pace": "walk",
+              "facing": "east"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "camera",
+              "tileX": 22.0,
+              "tileY": 19.0,
+              "duration": 3.4,
+              "ease": "inout"
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "set_flag", "flag": "housewarming_done"},
+    {"type": "fade", "alpha": 1.0, "duration": 1.4},
+    {"type": "despawn_actor", "actorId": "peter"},
+    {"type": "despawn_actor", "actorId": "morrie"},
+    {"type": "despawn_actor", "actorId": "nina"},
+    {"type": "despawn_actor", "actorId": "gleb"},
+    {"type": "despawn_actor", "actorId": "pavel"},
+    {"type": "despawn_actor", "actorId": "zhanna"},
+    {"type": "despawn_actor", "actorId": "olga"},
+    {"type": "despawn_actor", "actorId": "rustam"},
+    {"type": "despawn_actor", "actorId": "sergei"},
+    {"type": "despawn_actor", "actorId": "dusya"},
+    {"type": "despawn_actor", "actorId": "barbu"},
+    {"type": "despawn_actor", "actorId": "boris"},
+    {"type": "despawn_actor", "actorId": "fyodor"},
+    {"type": "despawn_actor", "actorId": "kostya"},
+    {"type": "despawn_actor", "actorId": "valera"},
+    {"type": "despawn_actor", "actorId": "kovalyov"},
+    {"type": "despawn_actor", "actorId": "lena"},
+    {"type": "despawn_prop", "actorId": "g_cards"},
+    {"type": "despawn_prop", "actorId": "g_clock"},
+    {"type": "despawn_prop", "actorId": "g_camera"},
+    {"type": "despawn_prop", "actorId": "g_receipt"},
+    {"type": "set_time", "hour": 23.0},
+    {
+      "type": "banner",
+      "title": "THE DACHA",
+      "subtitle": "Two homes. The Express runs both ways. Dolgov has work, and Rîbniţa still has its problems.",
+      "duration": 4.0
+    },
+    {"type": "fade", "alpha": 0.0, "duration": 1.2},
+    {"type": "release_camera"}
+  ]
+}

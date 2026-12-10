@@ -6,7 +6,9 @@ namespace FreeTown.Story;
 /// One thing the story does to the world. Flags are applied by the mission tracker itself; the rest
 /// (items, cutscenes, toasts) are handed to the host, which owns inventory, scenes and the HUD.
 /// JSON: <c>{"setFlag":"x"}</c>, <c>{"clearFlag":"x"}</c>, <c>{"giveItem":"id","count":1}</c>,
-/// <c>{"takeItem":"id","count":1}</c>, <c>{"cutscene":"id"}</c>, <c>{"toast":"text"}</c>.
+/// <c>{"takeItem":"id","count":1}</c>, <c>{"cutscene":"id"}</c>, <c>{"toast":"text"}</c>,
+/// <c>{"giveCash":n}</c>, <c>{"takeCash":n}</c>, <c>{"addStat":"id","count":n}</c>, <c>{"notice":"text"}</c>, <c>{"sleep":true}</c>,
+/// <c>{"minigame":"id"}</c>, <c>{"dialogue":"id","speaker":"Job Board"}</c>, <c>{"cashIn":"cash_brick","each":1000}</c>.
 /// </summary>
 public abstract record StoryEffect
 {
@@ -30,8 +32,20 @@ public abstract record StoryEffect
         if (Str(el, "takeItem") is { } take) return new TakeItemEffect(take, count);
         if (Str(el, "cutscene") is { } cut) return new CutsceneEffect(cut);
         if (Str(el, "toast") is { } toast) return new ToastEffect(toast);
+        if (Int(el, "giveCash") is { } giveCash) return new GiveCashEffect(giveCash);
+        if (Int(el, "takeCash") is { } takeCash) return new TakeCashEffect(takeCash);
+        if (Str(el, "addStat") is { } stat) return new AddStatEffect(stat, count);
+        if (Str(el, "notice") is { } notice) return new NoticeEffect(notice);
+        if (Str(el, "minigame") is { } game) return new MinigameEffect(game);
+        if (Str(el, "dialogue") is { } talk)
+            return new OpenDialogueEffect(talk, Str(el, "speaker") ?? "", Str(el, "portrait") ?? "", Str(el, "color") ?? "graphite");
+        if (Str(el, "cashIn") is { } loot) return new CashInEffect(loot, Int(el, "each") ?? 0);
+        if (el.TryGetProperty("sleep", out var sleep) && sleep.ValueKind == JsonValueKind.True) return new SleepEffect();
         throw new InvalidDataException($"{context}: unknown effect.");
     }
+
+    private static int? Int(JsonElement el, string name) =>
+        el.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.Number ? p.GetInt32() : null;
 
     private static string? Str(JsonElement el, string name) =>
         el.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null;
@@ -48,3 +62,27 @@ public sealed record TakeItemEffect(string ItemId, int Count = 1) : StoryEffect;
 public sealed record CutsceneEffect(string CutsceneId) : StoryEffect;
 
 public sealed record ToastEffect(string TextEn) : StoryEffect;
+
+/// <summary>Money for the wallet (a job's pay, a reward).</summary>
+public sealed record GiveCashEffect(int Amount) : StoryEffect;
+
+/// <summary>Money out of the wallet (as much as there is).</summary>
+public sealed record TakeCashEffect(int Amount) : StoryEffect;
+
+/// <summary>Adds <c>count</c> to a named counter (see <see cref="StoryCondition.StatMin"/>).</summary>
+public sealed record AddStatEffect(string StatId, int Delta) : StoryEffect;
+
+/// <summary>A short line at the top of the screen, as when a door will not open.</summary>
+public sealed record NoticeEffect(string TextEn) : StoryEffect;
+
+/// <summary>Sleep until morning where the player stands (a bench, a cot, the back seat).</summary>
+public sealed record SleepEffect : StoryEffect;
+
+/// <summary>Opens a minigame by id (a safe dial, a job): the host owns the screen and reports the result as flags.</summary>
+public sealed record MinigameEffect(string GameId) : StoryEffect;
+
+/// <summary>Opens a dialogue with no NPC behind it (a notice board, a radio): the speaker is just a name.</summary>
+public sealed record OpenDialogueEffect(string DialogueId, string SpeakerEn, string PortraitStem, string ColorKey) : StoryEffect;
+
+/// <summary>Takes every <c>ItemId</c> the player carries and pays <c>Each</c> per piece (loot turned into cash).</summary>
+public sealed record CashInEffect(string ItemId, int Each) : StoryEffect;

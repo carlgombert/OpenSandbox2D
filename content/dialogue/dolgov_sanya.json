@@ -1,0 +1,31 @@
+{
+  "id": "dolgov_sanya",
+  "character": "dolgov_sanya",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "If it's about the lot, talk to Oleg Petrovich. If it's about anything else, also Oleg Petrovich.",
+      "choices": [
+        {
+          "en": "What's in the folder?",
+          "next": "folder"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "folder": {
+      "portrait": "neutral",
+      "en": "Seating plan. Two hundred and forty guests, and his ex-wife's sister can't sit near the band. You want to try?",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

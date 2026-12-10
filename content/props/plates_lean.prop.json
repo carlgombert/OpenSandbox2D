@@ -1,0 +1,36 @@
+{
+  "id": "plates_lean",
+  "width": 24,
+  "height": 18,
+  "anchorX": 12,
+  "anchorY": 17,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "ink",
+    "b": "graphite",
+    "c": "white"
+  },
+  "pixels": [
+    "........................",
+    "........................",
+    "........................",
+    "........................",
+    "...........aaaaaaaaaaaa.",
+    "...........acccccccccca.",
+    "......aaaaaacccccccccca.",
+    "......accccacaacaacaaca.",
+    "..aaaaaccccacaacaacaaca.",
+    "..acccacaacacccccccccca.",
+    "..acccacaacaaaaaaaaaaaa.",
+    "..acaaacaacaacaaca......",
+    "..acaaacccccccccca......",
+    ".bbbbbbbbbbbbbbbbbbbbbb.",
+    ".bbbbbbbbbbbbbbbbbbbbbb.",
+    ".bbbbbbbbbbbbbbbbbbbbbb.",
+    ".bbbbbbbbbbbbbbbbbbbbbb.",
+    "........................"
+  ]
+}

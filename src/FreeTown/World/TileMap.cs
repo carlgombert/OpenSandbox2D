@@ -15,13 +15,26 @@ public sealed class TileMap : Entities.TileMapLike
     public int SpawnX { get; }
     public int SpawnY { get; }
     public IReadOnlyList<Door> Doors { get; }
-    public IReadOnlyList<MapProp> Objects { get; }
+    public IReadOnlyList<MapProp> Objects { get; private set; }
     /// <summary>Pixel AABB solids for map props (not tile-stamped).</summary>
-    public IReadOnlyList<WorldSolidBox> SolidBoxes { get; }
+    public IReadOnlyList<WorldSolidBox> SolidBoxes { get; private set; }
+    /// <summary>The props as authored, before any story swap (<see cref="ReplaceObjects"/>).</summary>
+    public IReadOnlyList<MapProp> BaseObjects { get; }
+    public IReadOnlyList<WorldSolidBox> BaseSolidBoxes { get; }
     public IReadOnlyList<FacadeDecor> FacadeDecor { get; }
     public MapLightingSettings Lighting { get; }
     public IReadOnlyList<LightDef> Lights { get; }
     private readonly Dictionary<(int x, int y), List<FacadeDecor>> _facadeByTile;
+
+    /// <summary>
+    /// Story prop swaps (an opened vault door, a gate pulled shut): replace the live props and their solids.
+    /// Nav grids and baked shadows that read them must be refreshed by the caller.
+    /// </summary>
+    public void ReplaceObjects(IReadOnlyList<MapProp> objects, IReadOnlyList<WorldSolidBox> solidBoxes)
+    {
+        Objects = objects;
+        SolidBoxes = solidBoxes;
+    }
 
     public int PixelWidth => Width * TileSize;
     public int PixelHeight => Height * TileSize;
@@ -58,6 +71,8 @@ public sealed class TileMap : Entities.TileMapLike
         Doors = doors ?? Array.Empty<Door>();
         Objects = objects ?? Array.Empty<MapProp>();
         SolidBoxes = solidBoxes ?? Array.Empty<WorldSolidBox>();
+        BaseObjects = Objects;
+        BaseSolidBoxes = SolidBoxes;
         FacadeDecor = facadeDecor ?? Array.Empty<FacadeDecor>();
         Lighting = lighting ?? MapLightingSettings.DefaultForMapId(id);
         Lights = lights ?? Array.Empty<LightDef>();

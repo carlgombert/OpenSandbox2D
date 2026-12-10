@@ -1,0 +1,32 @@
+{
+  "id": "icon_keepsake_receipt",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "ink",
+    "c": "bark",
+    "d": "umber",
+    "e": "toast",
+    "f": "paper"
+  },
+  "pixels": [
+    "....aaaaaaaaa...",
+    "...aaaaaaaaaaa..",
+    "..aacccccccccaa.",
+    "..aacfffffffcaa.",
+    "..aacfbbbbffcaa.",
+    "..aacfffffffcaa.",
+    "..aacfbbbbbfcaa.",
+    "..aacfffffffcaa.",
+    "..aacfbbbbffcaa.",
+    "..aacfffffffcaa.",
+    "..aacfbbbbbfcaa.",
+    "..aacfffffffcaa.",
+    "..aacfffffffcaa.",
+    ".aaeeeeeeccccaa.",
+    ".aaeeeeeeaaaaa..",
+    "..addddddaaaa..."
+  ]
+}

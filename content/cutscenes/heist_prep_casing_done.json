@@ -1,0 +1,40 @@
+{
+  "id": "heist_prep_casing_done",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 38.5, "tileY": 113.0},
+    {"type": "spawn_prop", "actorId": "stand", "sprite": "kiosk_press", "tileX": 38.0, "tileY": 113.4},
+    {"type": "spawn_actor", "actorId": "zhenya", "sprite": "npc_zhenya", "tileX": 37.0, "tileY": 114.6, "facing": "east", "npc": "heist_zhenya"},
+    {"type": "move_player", "toTileX": 41.4, "toTileY": 114.6, "facing": "west", "pace": "walk"},
+    {"type": "sfx", "sfx": "switch", "volume": 0.35, "pitch": 0.8},
+    {"type": "wait", "duration": 0.4},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "God, I can't stand that woman. Six years I worked for them and she talks to me like I stole her purse."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "Wait. What was that nervous teller at Counter Four saying to you after she went inside? He's your clerk's cousin from back home? Hold on. That's Kostya. He's the guy who checks Galina's vault-form triplicates because nobody else can read her handwriting."
+    },
+    {"type": "face_actor", "actorId": "zhenya", "facing": "north"},
+    {"type": "wait", "duration": 0.5},
+    {"type": "face_actor", "actorId": "zhenya", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_happy",
+      "en": "Forget trying to break that steel staff lock under four guards. If he's from your town, let's talk to him. He sits over in Poet's Square every evening after shift staring at his phone. After seven. Come on."
+    },
+    {"type": "set_flag", "flag": "casing_done"},
+    {"type": "despawn_actor", "actorId": "zhenya"},
+    {"type": "release_camera"}
+  ]
+}

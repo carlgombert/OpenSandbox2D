@@ -6,34 +6,74 @@ from mapkit import *  # noqa: F401,F403
 from mapkit import MapBuilder, room
 
 
+STATION_W, STATION_H = 40, 26
+STATION_GATE_X = 19          # the turnstiles: two tiles, x 19-20, row 12; the only way between hall and platform
+STATION_PLATFORM_X = 20      # stations.json platformX / arriveX
+
+
 def station_hall(doors) -> MapBuilder:
-    """Marble booking hall. The second ticket window is the one that sells tickets."""
+    """Central Terminal: the Express platform under the train shed (north), a marble partition with the ticket
+    windows on its hall side and one pair of turnstiles through it, then the booking hall and the street door.
+
+    rows 0-1   shed wall          rows 2-6   tracks (rails at 3 and 5, as on every platform map)
+    rows 7-9   the platform       rows 10-12 partition (turnstiles at x 19-20)
+    rows 13-24 booking hall       row 25     street door
+    """
     ax, ay = doors["interior_moscow_station"]
-    mb = room("interior_moscow_station", 28, 14, MARBLE, WALL_MARBLE, 14, "moscow", ax, ay)
-    mb.rect(1, 3, 26, 2, TILEFLOOR)
-    mb.rect(11, 9, 7, 4, CARPET)
-    mb.wall_prop("ticket_window", 3.5)
-    mb.wall_prop("ticket_window", 7.5)
-    mb.wall_prop("departures_board", 14)
-    mb.wall_prop("clock_wall", 18.5)
-    mb.wall_prop("mosaic_panel", 22.5)
-    mb.wall_prop("poster_train", 26)
-    mb.prop("velvet_rope", 6.5, 5, solid=False)
-    mb.prop("velvet_rope", 9.5, 5, solid=False)
-    mb.prop("queue_machine", 1.6, 4)
-    for x in (5, 23):
-        for y in (8, 10):
+    W, H = STATION_W, STATION_H
+    gx = STATION_GATE_X
+    mb = room("interior_moscow_station", W, H, MARBLE, WALL_MARBLE, gx + 1, "moscow", ax, ay)
+    # --- the shed: tracks run out through both end walls (the train comes in from off the map)
+    mb.rect(0, 0, W, 2, WALL_BRICK, solid=True)
+    mb.rect(0, 2, W, 5, GRAVEL, solid=True)
+    mb.rect(0, 3, W, 1, RAIL, solid=True)
+    mb.rect(0, 5, W, 1, RAIL, solid=True)
+    mb.rect(1, 7, W - 2, 3, PLATFORM)
+    mb.rect(1, 9, W - 2, 1, TILEFLOOR)
+    for x in (6, 33):
+        mb.prop("platform_canopy", x, 7.4, solid=False)
+    for x in (9, 30):
+        mb.prop("bench_station", x, 8)
+    for x in (3, 14, 26, 37):
+        mb.prop("lamp_msk", x, 8.2)
+    mb.prop("suitcase_stack", 35, 9)
+    mb.prop("signal_light", 38, 7)
+    mb.readable("sign_metal", 23, 8.6, "PLATFORM 1. The Moscow Express to the Terminus, Rîbniţa line. "
+                "Stand behind the line until the train has stopped.", solid=False)
+    # --- the partition, with the turnstiles in the middle
+    mb.rect(1, 10, W - 2, 3, WALL_MARBLE, solid=True)
+    mb.rect(gx, 10, 2, 3, TILEFLOOR, solid=False)
+    for x in (gx, gx + 1):
+        mb.prop("turnstile", x, 12, solid=False)
+    mb.readable("sign_municipal", gx - 2, 12.6, "TO THE TRAINS. Have your ticket ready for inspection.", solid=False)
+    # --- the booking hall (the old hall, moved down under the partition)
+    hy = 10                                              # rows the old hall layout moved down by
+    hx = 6                                               # and across
+    mb.rect(1, 3 + hy, W - 2, 2, TILEFLOOR)
+    mb.rect(11 + hx, 9 + hy, 7, 4, CARPET)
+    mb.wall_prop("ticket_window", 3.5 + hx, wall_rows=13)
+    mb.wall_prop("ticket_window", 7.5 + hx, wall_rows=13)
+    mb.wall_prop("departures_board", 27, wall_rows=13)
+    mb.wall_prop("clock_wall", 31.5, wall_rows=13)
+    mb.wall_prop("mosaic_panel", 35.5, wall_rows=13)
+    mb.wall_prop("poster_train", 4, wall_rows=13)
+    mb.prop("velvet_rope", 6.5 + hx, 5 + hy, solid=False)
+    mb.prop("velvet_rope", 9.5 + hx, 5 + hy, solid=False)
+    mb.prop("queue_machine", 1.6 + 6, 4 + hy)
+    for x in (5 + hx - 2, 23 + hx + 2):
+        for y in (8 + hy, 10 + hy):
             mb.prop("bench_station", x, y)
-    for (x, y) in ((10, 6.6), (18, 6.6), (10, 11.6), (18, 11.6)):
+    for (x, y) in ((10 + hx, 7.6 + hy), (18 + hx, 7.6 + hy), (10 + hx, 11.6 + hy), (18 + hx, 11.6 + hy)):
         mb.prop("column_marble", x, y)
-    mb.prop("statue_bust", 14, 6)
-    mb.prop("kiosk_press", 25, 4.2)
-    mb.prop("palm_pot", 1.6, 12)
-    mb.prop("palm_pot", 26.4, 12)
-    mb.prop("trash_urn", 12, 12.4)
-    mb.prop("suitcase_stack", 26.2, 7)
-    mb.readable("sign_municipal", 20, 12, "Moscow Express to the Terminus, Rîbniţa line: tickets at window 2. Window 1: enquiries.")
-    for (x, y) in ((5, 5), (14, 5), (23, 5), (8, 10), (20, 10)):
+    mb.prop("statue_bust", 14 + hx, 6.2 + hy)
+    mb.prop("kiosk_press", 36, 4.6 + hy)
+    mb.prop("palm_pot", 1.6, 12 + hy)
+    mb.prop("palm_pot", W - 1.6, 12 + hy)
+    mb.prop("trash_urn", 12 + hx, 12.4 + hy)
+    mb.prop("suitcase_stack", 37.2, 8 + hy)
+    mb.readable("sign_municipal", 26, 12 + hy, "Moscow Express to the Terminus, Rîbniţa line: tickets at window 2. "
+                "Window 1: enquiries. Trains leave from Platform 1, through the turnstiles.")
+    for (x, y) in ((8, 15), (20, 15), (32, 15), (12, 20), (28, 20), (10, 8), (30, 8)):
         mb.light(x, y, radius=72, color=(1.0, 0.86, 0.62), intensity=0.85)
     return mb
 
@@ -96,6 +136,9 @@ def hotel_lobby(doors) -> MapBuilder:
     mb.wall_prop("lift_doors", 3.5)
     mb.wall_prop("lift_doors", 6.5)
     mb.wall_prop("key_rack", 15)
+    mb.wall_prop("door_stairs", 10)
+    mb.t(10, 2, DOOR, solid=True)
+    mb.doors.append({"x": 10, "y": 2, "target": "interior_moscow_hotel_room", "spawnX": 3, "spawnY": 8})
     mb.wall_prop("clock_wall", 19)
     mb.wall_prop("bottle_shelf", 25)
     mb.prop("hotel_desk", 15, 5.2)

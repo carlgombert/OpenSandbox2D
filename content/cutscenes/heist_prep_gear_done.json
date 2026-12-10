@@ -1,0 +1,53 @@
+{
+  "id": "heist_prep_gear_done",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 7.5, "tileY": 8.0},
+    {"type": "spawn_actor", "actorId": "petya", "sprite": "npc_petya", "tileX": 8.0, "tileY": 6.0, "facing": "south", "npc": "surplus_petya"},
+    {"type": "spawn_actor", "actorId": "zhenya", "sprite": "npc_zhenya", "tileX": 4.0, "tileY": 11.0, "facing": "north", "npc": "heist_zhenya"},
+    {"type": "move_player", "toTileX": 8.0, "toTileY": 8.6, "duration": 0.0, "facing": "north"},
+    {"type": "sfx", "sfx": "switch", "volume": 0.6},
+    {"type": "wait", "duration": 0.5},
+    {"type": "sfx", "sfx": "drill_whine", "volume": 0.35, "pitch": 0.3},
+    {"type": "wait", "duration": 0.6},
+    {
+      "type": "say",
+      "speakerId": "surplus_petya",
+      "speakerName": "Petya",
+      "portrait": "petya_neutral",
+      "en": "Cells are fine. Good."
+    },
+    {"type": "sfx", "sfx": "impact", "volume": 0.7, "pitch": -0.5},
+    {"type": "wait", "duration": 0.4},
+    {"type": "give_item", "item": "heist_drill_kit"},
+    {"type": "give_item", "item": "field_dressing", "count": 4},
+    {"type": "sfx", "sfx": "item_pickup", "volume": 0.8},
+    {
+      "type": "say",
+      "speakerId": "surplus_petya",
+      "speakerName": "Petya",
+      "portrait": "petya_neutral",
+      "en": "Keep the bit wet when you drill or it snaps inside the tumbler. Snaps, you thread a new one, you lose a minute. And don't let Kolesnikov hold a gun."
+    },
+    {"type": "move_actor", "actorId": "zhenya", "toTileX": 6.6, "toTileY": 8.8, "pace": "walk", "facing": "north"},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "Alright, we've got Kostya, we've got the drill, we've got gear. Last thing is the getaway car and our escape route off the Terrace."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "I already paid a deposit to a guy named Tolik. Lockup at the east end of Station Square, behind Dolgov's lot. Supposed to have a clean black sedan ready for Friday. Let's go check it."
+    },
+    {"type": "set_flag", "flag": "heist_gear_done"},
+    {"type": "despawn_actor", "actorId": "petya"},
+    {"type": "despawn_actor", "actorId": "zhenya"},
+    {"type": "release_camera"}
+  ]
+}

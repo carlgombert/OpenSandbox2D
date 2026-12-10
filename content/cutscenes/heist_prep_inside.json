@@ -1,0 +1,42 @@
+{
+  "id": "heist_prep_inside",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 150.0, "tileY": 99.5},
+    {"type": "spawn_actor", "actorId": "kostya", "sprite": "npc_kostya", "tileX": 150.0, "tileY": 99.0, "facing": "south", "npc": "teller_kostya"},
+    {"type": "spawn_actor", "actorId": "zhenya", "sprite": "npc_zhenya", "tileX": 143.5, "tileY": 101.5, "facing": "east", "npc": "heist_zhenya"},
+    {"type": "move_player", "toTileX": 146.0, "toTileY": 101.0, "duration": 0.0, "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "teller_kostya",
+      "speakerName": "Kostya",
+      "portrait": "kostya_worried",
+      "en": "Come on, bounce. Just go back to sixteen cents. Oh god, I put my May rent in at the top. I'm screwed."
+    },
+    {"type": "move_actor", "actorId": "zhenya", "toTileX": 151.0, "toTileY": 99.4, "pace": "walk", "facing": "west"},
+    {"type": "move_player", "toTileX": 148.6, "toTileY": 100.2, "facing": "east", "pace": "walk"},
+    {"type": "move_actor", "actorId": "kostya", "toTileX": 149.4, "toTileY": 99.0, "duration": 0.3, "facing": "east"},
+    {"type": "sfx", "sfx": "impact", "volume": 0.3, "pitch": 0.4},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "Rough day on the dog chart, Konstantin? Look, your cousin's neighbor from Rîbniţa and I have an easy way for you to cover May rent in one evening."
+    },
+    {
+      "type": "say",
+      "speakerId": "teller_kostya",
+      "speakerName": "Kostya",
+      "portrait": "kostya_worried",
+      "en": "Wait, you're the guy Galina yelled at. Hold on, are you robbing the bank? No. Absolutely not."
+    },
+    {"type": "face_actor", "actorId": "kostya", "facing": "west"},
+    {"type": "set_flag", "flag": "kostya_pitch_started"},
+    {"type": "dialogue", "dialogue": "kostya_pitch", "npcId": "teller_kostya"},
+    {"type": "despawn_actor", "actorId": "kostya"},
+    {"type": "despawn_actor", "actorId": "zhenya"},
+    {"type": "release_camera"}
+  ]
+}

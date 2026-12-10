@@ -1,0 +1,118 @@
+{
+  "id": "boss_dolgov",
+  "character": "boss_dolgov",
+  "start": "greet",
+  "starts": [
+    {
+      "requires": {
+        "flag": "dolgov_paid"
+      },
+      "node": "work"
+    }
+  ],
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Lot's private. You want something?",
+      "choices": [
+        {
+          "en": "Bay fourteen is mine. I have the deed.",
+          "requires": {
+            "item": "deed_space_14",
+            "notFlag": "dolgov_met"
+          },
+          "next": "deed"
+        },
+        {
+          "en": "Here's your five thousand.",
+          "requires": {
+            "flag": "dolgov_debt_active",
+            "minCash": 5000
+          },
+          "effects": [
+            {
+              "takeCash": 5000
+            },
+            {
+              "setFlag": "dolgov_paid_cash"
+            }
+          ],
+          "next": "pay"
+        },
+        {
+          "en": "Five thousand is robbery.",
+          "requires": {
+            "flag": "dolgov_debt_active",
+            "notFlag": "dolgov_paid_cash"
+          },
+          "next": "robbery"
+        },
+        {
+          "en": "You said you had work.",
+          "requires": {
+            "flag": "dolgov_paid"
+          },
+          "next": "work"
+        },
+        {
+          "en": "Nice car.",
+          "next": "car"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "deed": {
+      "portrait": "neutral",
+      "en": "Show it to me over by the car, then. Not here, I'm on the phone.",
+      "choices": [
+        {
+          "en": "Fine.",
+          "next": null
+        }
+      ]
+    },
+    "robbery": {
+      "portrait": "neutral",
+      "en": "Robbery's what you'd call it if I took it off you. I'm asking. Five thousand, on the hood. Take as long as you like. The Express can wait. I can wait. Anya's wedding can't, but that's my problem.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "pay": {
+      "portrait": "neutral",
+      "en": "...",
+      "choices": [
+        {
+          "en": "Count it.",
+          "next": null
+        }
+      ]
+    },
+    "work": {
+      "portrait": "neutral",
+      "en": "Later. When you've got somewhere to live that isn't that hotel. My guys can't follow a shopping list, I need somebody who can.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "car": {
+      "portrait": "happy",
+      "en": "1982. GAZ-14. My father drove a minister in one. Don't lean on it.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

@@ -38,6 +38,25 @@ public sealed class CutsceneRunner
     public float CameraTileY { get; private set; }
     public bool PlayerHidden { get; private set; }
     public string? BannerTitle { get; private set; }
+
+    /// <summary>Current camera jitter in pixels (0 when not shaking). See <see cref="ShakeOffset"/>.</summary>
+    public float ShakeIntensity => _shakeLeft > 0f && _shakeDuration > 0f ? _shakePeak * (_shakeLeft / _shakeDuration) : 0f;
+
+    /// <summary>Palette colour name of the current flash, and its opacity (0 when none).</summary>
+    public string FlashColor { get; private set; } = "white";
+    public float FlashAlpha => _flashLeft > 0f && _flashDuration > 0f ? _flashPeak * (_flashLeft / _flashDuration) : 0f;
+
+    private float _shakePeak, _shakeLeft, _shakeDuration;
+    private float _flashPeak, _flashLeft, _flashDuration;
+
+    /// <summary>Deterministic jitter for the camera this frame, in pixels.</summary>
+    public (float X, float Y) ShakeOffset()
+    {
+        var a = ShakeIntensity;
+        if (a <= 0.01f)
+            return (0f, 0f);
+        return (MathF.Sin(_elapsed * 71f) * a, MathF.Cos(_elapsed * 89f + 1.3f) * a * 0.8f);
+    }
     public string? BannerSubtitle { get; private set; }
     public CutsceneLineState? ActiveLine { get; private set; }
     public IReadOnlyList<CutscenePropState> Props => _propOrder;
@@ -52,6 +71,9 @@ public sealed class CutsceneRunner
     /// Optional A* pathfinder: (mapId, fromX, fromY, toX, toY, allowBlockedGoal) -> tile waypoints.
     /// </summary>
     public Func<string, float, float, float, float, bool, IReadOnlyList<(float X, float Y)>?>? FindPath { get; set; }
+
+    /// <summary>Story flags, for <see cref="IfFlagStep"/>. Without it every flag reads false.</summary>
+    public Func<string, bool>? HasFlag { get; set; }
 
     /// <summary>True while the host shows a dialogue opened by a <see cref="DialogueStep"/>.</summary>
     public Func<bool>? IsDialogueOpen { get; set; }
@@ -83,6 +105,7 @@ public sealed class CutsceneRunner
         BannerTitle = null;
         BannerSubtitle = null;
         ActiveLine = null;
+        _shakeLeft = _flashLeft = 0f;
 
         if (script.Steps.Count == 0)
         {
@@ -116,6 +139,8 @@ public sealed class CutsceneRunner
 
         var safeDt = Math.Max(0f, dt);
         _elapsed += safeDt;
+        _shakeLeft = MathF.Max(0f, _shakeLeft - safeDt);
+        _flashLeft = MathF.Max(0f, _flashLeft - safeDt);
 
         if (Script.ShowLetterbox)
             LetterboxProgress = Math.Clamp(LetterboxProgress + safeDt * LetterboxSpeed, 0f, 1f);
@@ -162,8 +187,12 @@ public sealed class CutsceneRunner
         LoadMapStep? lastMap = null;
         MovePlayerStep? lastPlayerMove = null;
         SetTimeStep? lastTime = null;
-        foreach (var step in FlattenSteps(remaining))
+        // flags this skip sets count for the branches after them
+        var setHere = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var step in FlattenSteps(remaining, f => setHere.TryGetValue(f, out var v) ? v : HasFlag?.Invoke(f) ?? false))
         {
+            if (step is SetFlagStep sf)
+                setHere[sf.Flag] = sf.Value;
             switch (step)
             {
                 case LoadMapStep map:
@@ -212,18 +241,22 @@ public sealed class CutsceneRunner
         _actorOrder.Clear();
     }
 
-    private static IEnumerable<CutsceneStep> FlattenSteps(IEnumerable<CutsceneStep> steps)
+    private static IEnumerable<CutsceneStep> FlattenSteps(IEnumerable<CutsceneStep> steps, Func<string, bool> flag)
     {
         foreach (var s in steps)
         {
             switch (s)
             {
                 case SequenceStep seq:
-                    foreach (var inner in FlattenSteps(seq.Steps))
+                    foreach (var inner in FlattenSteps(seq.Steps, flag))
                         yield return inner;
                     break;
                 case ParallelStep par:
-                    foreach (var inner in FlattenSteps(par.Branches))
+                    foreach (var inner in FlattenSteps(par.Branches, flag))
+                        yield return inner;
+                    break;
+                case IfFlagStep cond:
+                    foreach (var inner in FlattenSteps(flag(cond.Flag) == cond.Value ? cond.Steps : cond.Else, flag))
                         yield return inner;
                     break;
                 default:
@@ -236,8 +269,20 @@ public sealed class CutsceneRunner
     private IStepRuntime CreateRuntime(CutsceneStep step) => step switch
     {
         SequenceStep seq => new SequenceRuntime(this, seq.Steps),
+        IfFlagStep cond => new SequenceRuntime(this, (HasFlag?.Invoke(cond.Flag) ?? false) == cond.Value ? cond.Steps : cond.Else),
         ParallelStep par => new ParallelRuntime(this, par.Branches),
         WaitStep wait => new WaitRuntime(wait.DurationSeconds),
+        ShakeStep shake => new InstantRuntime(() =>
+        {
+            _shakePeak = MathF.Max(0f, shake.Intensity);
+            _shakeDuration = _shakeLeft = MathF.Max(0.01f, shake.DurationSeconds);
+        }),
+        FlashStep flash => new InstantRuntime(() =>
+        {
+            FlashColor = flash.Color;
+            _flashPeak = Math.Clamp(flash.Alpha, 0f, 1f);
+            _flashDuration = _flashLeft = MathF.Max(0.01f, flash.DurationSeconds);
+        }),
         FadeStep fade => new FadeRuntime(this, fade),
         CameraStep cam => new CameraRuntime(this, cam),
         ReleaseCameraStep => new InstantRuntime(() => HasCameraOverride = false),

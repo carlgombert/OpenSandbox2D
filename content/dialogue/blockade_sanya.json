@@ -1,0 +1,31 @@
+{
+  "id": "blockade_sanya",
+  "character": "blockade_sanya",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Settle with Oleg Petrovich at the lot. Then we go home and you go home. Everybody wins.",
+      "choices": [
+        {
+          "en": "How long are you going to stand here?",
+          "next": "long"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "long": {
+      "portrait": "neutral",
+      "en": "Till five o'clock. Then the night guys. Then me again. It's a job. I've had worse. I've had a lot worse.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

@@ -123,19 +123,7 @@ public static class MapLoader
                 if (!o.Solid)
                     continue;
 
-                if (props is not null && props.TryGetValue(propId, out var def))
-                {
-                    var hb = def.EffectiveHitbox;
-                    hb.ToWorld(o.X, o.Y, def.AnchorX, def.AnchorY, out var bx, out var by);
-                    solidBoxes.Add(new WorldSolidBox(bx, by, hb.W, hb.H));
-                }
-                else
-                {
-                    // Unknown prop art: small default at feet.
-                    var fallback = PropHitbox.DefaultFor(16, 16, 8, 16);
-                    fallback.ToWorld(o.X, o.Y, 8, 16, out var bx, out var by);
-                    solidBoxes.Add(new WorldSolidBox(bx, by, fallback.W, fallback.H));
-                }
+                solidBoxes.Add(SolidBoxFor(propId, o.X, o.Y, props));
             }
         }
 
@@ -350,5 +338,21 @@ public static class MapLoader
     {
         public float Amp { get; set; }
         public float Speed { get; set; }
+    }
+
+    /// <summary>The world solid box of prop <paramref name="propId"/> standing at (x, y) (feet, world pixels).</summary>
+    public static WorldSolidBox SolidBoxFor(string propId, float x, float y, IReadOnlyDictionary<string, PropDef>? props)
+    {
+        if (props is not null && props.TryGetValue(propId, out var def))
+        {
+            var hb = def.EffectiveHitbox;
+            hb.ToWorld(x, y, def.AnchorX, def.AnchorY, out var bx, out var by);
+            return new WorldSolidBox(bx, by, hb.W, hb.H);
+        }
+
+        // Unknown prop art: small default at feet.
+        var fallback = PropHitbox.DefaultFor(16, 16, 8, 16);
+        fallback.ToWorld(x, y, 8, 16, out var fx, out var fy);
+        return new WorldSolidBox(fx, fy, fallback.W, fallback.H);
     }
 }
