@@ -157,16 +157,16 @@ public class NpcAiAdvancedTests
         Assert.True(escapedThroughDoor, $"Expected civilian to flee through nearby door into interior, stayed on {npc.MapId}.");
         Assert.True(world.GetAgent("civ")!.Brain.EscapedIndoors);
 
-        // After 5s indoors, civilian should still be sheltering in panic (not calming prematurely)
-        for (var i = 0; i < 100; i++)
+        // After 10s indoors, civilian should still be sheltering in panic (not calming prematurely)
+        for (var i = 0; i < 200; i++)
         {
             var frame = WorldPerceptionFrame.Create(12f, players);
             world.TickAll(in frame, 0.05f);
         }
         Assert.Equal(AlertState.Alerted, world.GetAgent("civ")!.Brain.Alert);
 
-        // Keep ticking (~15s more): panic dies out cleanly to Unaware
-        for (var i = 0; i < 300; i++)
+        // Keep ticking (~24s more): panic dies out cleanly to Unaware
+        for (var i = 0; i < 480; i++)
         {
             var frame = WorldPerceptionFrame.Create(12f, players);
             world.TickAll(in frame, 0.05f);
@@ -212,20 +212,55 @@ public class NpcAiAdvancedTests
         }
         Assert.True(fired, "Fighter should sidestep ally, finish telegraph, and fire.");
 
-        // Player ducks behind the wall at (12, 5): fighter loses LOS → Searching → Cautious → Unaware!
+        // Player ducks behind the wall at (12, 5): aggressive guard searches long (16s) + cautious (9s) -> Unaware
         var hiddenPlayers = new[] { new PlayerObservation(0, "arena", 12 * 16f, 5 * 16f) };
         var sawSearching = false;
-        for (var i = 0; i < 320; i++)
+        var stillSearchingAt8s = false;
+        for (var i = 0; i < 620; i++)
         {
             var frame = WorldPerceptionFrame.Create(12f, hiddenPlayers);
             world.TickAll(in frame, 0.05f);
-            if (world.GetAgent("guard")!.Brain.Alert == AlertState.Searching)
+            var alert = world.GetAgent("guard")!.Brain.Alert;
+            if (alert == AlertState.Searching)
                 sawSearching = true;
+            if (i == 160 && alert == AlertState.Searching) // 8s after hiding: aggressive guard still pursuing!
+                stillSearchingAt8s = true;
         }
 
         Assert.True(sawSearching, "Fighter should search LKP after losing line of sight.");
+        Assert.True(stillSearchingAt8s, "Aggressive fighter should still be pursuing 8s after losing sight.");
         Assert.Equal(AlertState.Unaware, world.GetAgent("guard")!.Brain.Alert);
         Assert.False(fighter.Alerted);
+    }
+
+    [Fact]
+    public void PlayerSprint_MovesModeratelyFaster_AndPausesWhileFiring()
+    {
+        var map = MakeOpenMap("sprint_test", 24, 10);
+        var walker = new Player(0, 2 * 16f, 5 * 16f);
+        var sprinter = new Player(0, 2 * 16f, 5 * 16f);
+        var shooter = new Player(0, 2 * 16f, 5 * 16f);
+
+        var walkIntent = new FreeTown.Core.PlayerIntent(0, 1, 0, false, sprint: false);
+        var sprintIntent = new FreeTown.Core.PlayerIntent(0, 1, 0, false, sprint: true);
+        var fireSprintIntent = new FreeTown.Core.PlayerIntent(0, 1, 0, false, fire: true, sprint: true);
+
+        for (var i = 0; i < 30; i++)
+        {
+            walker.Update(map, walkIntent, 1f / 60f);
+            sprinter.Update(map, sprintIntent, 1f / 60f);
+            shooter.Update(map, fireSprintIntent, 1f / 60f);
+        }
+
+        var walkDist = walker.X - 2 * 16f;
+        var sprintDist = sprinter.X - 2 * 16f;
+        var fireDist = shooter.X - 2 * 16f;
+
+        Assert.True(sprinter.IsSprinting);
+        Assert.False(walker.IsSprinting);
+        Assert.False(shooter.IsSprinting);
+        Assert.InRange(sprintDist / walkDist, 1.44f, 1.52f);
+        Assert.Equal(walkDist, fireDist, precision: 2);
     }
 
     [Fact]
@@ -353,6 +388,185 @@ public class NpcAiAdvancedTests
         {
             Assert.False(float.IsNaN(npc.X) || float.IsNaN(npc.Y));
         }
+    }
+
+    [Fact]
+    public void MoscowFootTraffic_AllSpritesExist_DiverseVariants_AndPatrolsMoveCleanly()
+    {
+        var root = FindRepoRoot();
+        var npcs = NpcCatalog.LoadFromFile(Path.Combine(root, "content", "data", "npcs.json"));
+
+        // Every NPC sprite referenced in npcs.json must exist in content/sprites/
+        var spritesDir = Path.Combine(root, "content", "sprites");
+        foreach (var npc in npcs)
+        {
+            var charPath = Path.Combine(spritesDir, $"{npc.SpriteId}.character.json");
+            Assert.True(File.Exists(charPath), $"Missing character sprite sheet for {npc.Id}: {charPath}");
+        }
+
+        var moscowBg = npcs.Where(n =>
+            n.IsBackground &&
+            n.CanBeKilled &&
+            (string.Equals(n.MapId, "moscow", StringComparison.OrdinalIgnoreCase) ||
+             n.MapId.StartsWith("interior_moscow_", StringComparison.OrdinalIgnoreCase))).ToList();
+
+        Assert.True(moscowBg.Count >= 40, $"Expected bustling Moscow background crowd (>=40), got {moscowBg.Count}.");
+        var distinctSprites = moscowBg.Select(n => n.SpriteId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        Assert.True(distinctSprites.Count >= 14, $"Expected diverse Moscow NPC sprites (>=14), got {distinctSprites.Count}.");
+
+        // Load real Moscow outdoor + interior maps and simulate 120 ticks of live city traffic
+        var maps = new Dictionary<string, TileMap>(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in Directory.GetFiles(Path.Combine(root, "content", "maps"), "*moscow*.json"))
+        {
+            var m = MapLoader.LoadFromFile(file);
+            maps[m.Id] = m;
+        }
+
+        var moscowNpcs = npcs.Where(n => maps.ContainsKey(n.MapId)).ToList();
+        var world = new NpcWorld(moscowNpcs, id => maps.TryGetValue(id, out var m) ? m : null);
+        world.SnapToSchedules(13f);
+
+        var startPos = moscowNpcs.ToDictionary(n => n.Id, n => (n.X, n.Y));
+        var players = new[] { new PlayerObservation(0, "moscow", 80 * 16f, 70 * 16f) };
+
+        var sw = Stopwatch.StartNew();
+        for (var i = 0; i < 120; i++)
+        {
+            var frame = WorldPerceptionFrame.Create(13f, players);
+            world.TickAll(in frame, 1f / 30f);
+            _ = world.DrainPendingShots();
+            _ = world.DrainDoorEvents();
+        }
+        sw.Stop();
+
+        var movedCount = moscowNpcs.Count(n =>
+        {
+            var (sx, sy) = startPos[n.Id];
+            return MathF.Abs(n.X - sx) + MathF.Abs(n.Y - sy) > 24f;
+        });
+        Assert.True(movedCount >= 25, $"Expected lively Moscow street traffic (>=25 pedestrians moving >24px), got {movedCount}.");
+
+        var avgMs = sw.Elapsed.TotalMilliseconds / 120.0;
+        Assert.True(avgMs < 12.0, $"Moscow traffic simulation averaged {avgMs:0.00}ms/tick.");
+    }
+
+    [Fact]
+    public void AutomaticWeaponFire_DoesNotSpamStoicNpcBarks_RespectsPerNpcCooldown()
+    {
+        var map = MakeOpenMap("m", 16, 12);
+        var stoic = new Npc("stoic", "", "Stoic", "m", 6, 5, 16, "", "fog", PanicKind.Ignore);
+        var social = new SocialCatalog(
+            new Dictionary<string, Dictionary<string, string[]>>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["default"] = new(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["stoicShot"] = ["Easy with that.", "Not in here.", "Watch the paint."],
+                    ["stoicHit"] = ["Ow! Hey!", "Enough!", "Stop shooting!"]
+                }
+            },
+            []);
+        var world = new NpcWorld([stoic], id => id == "m" ? map : null, social: social);
+        var players = new[] { new PlayerObservation(0, "m", 4 * 16f, 5 * 16f, GunDrawn: true, AimX: stoic.X, AimY: stoic.Y) };
+
+        // Simulate 20 rapid automatic-weapon rounds over 1.6s (shots + near misses + direct hits).
+        NpcBark? firstBark = null;
+        var barkChanges = 0;
+        for (var i = 0; i < 20; i++)
+        {
+            world.PushStimulus(new WorldStimulus(WorldStimulusKind.Gunshot, "m", 4 * 16f, 5 * 16f, 180f, SourcePlayerId: 0));
+            world.PushStimulus(new WorldStimulus(WorldStimulusKind.BulletNearMiss, "m", stoic.X, stoic.Y, 64f, SourcePlayerId: 0));
+            if (i % 3 == 0)
+                world.NotifyDirectHit("stoic", 0, 4 * 16f, 5 * 16f, "m");
+
+            var frame = WorldPerceptionFrame.Create(12f, players);
+            world.TickAll(in frame, 0.08f);
+
+            var current = world.GetAgent("stoic")!.Brain.ActiveBark;
+            if (current is not null && !ReferenceEquals(current, firstBark))
+            {
+                firstBark = current;
+                barkChanges++;
+            }
+        }
+
+        Assert.NotNull(firstBark);
+        Assert.Equal(1, barkChanges);
+
+        // Advance past the 2.6s bubble duration, still inside the quiet gap (total ~3.6s elapsed):
+        // firing again must remain quiet until BarkCooldown finishes.
+        for (var i = 0; i < 25; i++)
+        {
+            var frame = WorldPerceptionFrame.Create(12f, players);
+            world.TickAll(in frame, 0.08f);
+        }
+        Assert.Null(world.GetAgent("stoic")!.Brain.ActiveBark);
+        world.PushStimulus(new WorldStimulus(WorldStimulusKind.Gunshot, "m", 4 * 16f, 5 * 16f, 180f, SourcePlayerId: 0));
+        world.TickAll(WorldPerceptionFrame.Create(12f, players), 0.08f);
+        Assert.Null(world.GetAgent("stoic")!.Brain.ActiveBark);
+
+        // Once the full per-NPC cooldown (~6.6s) has elapsed, another shot can produce a fresh bark.
+        for (var i = 0; i < 45; i++)
+            world.TickAll(WorldPerceptionFrame.Create(12f, players), 0.1f);
+
+        world.PushStimulus(new WorldStimulus(WorldStimulusKind.Gunshot, "m", 4 * 16f, 5 * 16f, 180f, SourcePlayerId: 0));
+        world.TickAll(WorldPerceptionFrame.Create(12f, players), 0.08f);
+        Assert.NotNull(world.GetAgent("stoic")!.Brain.ActiveBark);
+    }
+
+    [Fact]
+    public void AutomaticWeaponFire_InCrowd_PacesNearbyBarksInsteadOfFlooding()
+    {
+        var map = MakeOpenMap("plaza", 20, 14);
+        var npcs = Enumerable.Range(0, 6)
+            .Select(i => new Npc($"civ_{i}", "", $"Civ {i}", "plaza", 6 + i, 6, 16, "", "fog", PanicKind.Flee))
+            .ToArray();
+        var social = new SocialCatalog(
+            new Dictionary<string, Dictionary<string, string[]>>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["default"] = new(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["flee"] = ["Shots fired!", "Run!", "Get down!"],
+                    ["cower"] = ["Don't shoot!"]
+                }
+            },
+            []);
+        var world = new NpcWorld(npcs, id => id == "plaza" ? map : null, social: social);
+        var players = new[] { new PlayerObservation(0, "plaza", 8 * 16f, 9 * 16f) };
+
+        var speakers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // 15 automatic rounds across 1.2s (< BarkPacer.DefaultCooldownSeconds = 1.8s).
+        for (var i = 0; i < 15; i++)
+        {
+            world.PushStimulus(new WorldStimulus(WorldStimulusKind.Gunshot, "plaza", 8 * 16f, 9 * 16f, 220f, SourcePlayerId: 0));
+            world.TickAll(WorldPerceptionFrame.Create(12f, players), 0.08f);
+            foreach (var n in npcs)
+            {
+                if (world.GetAgent(n.Id)!.Brain.ActiveBark is not null)
+                    speakers.Add(n.Id);
+            }
+        }
+
+        // All 6 civilians react/panic, but only 1 talks during the initial 1.2s burst.
+        Assert.All(npcs, n => Assert.Equal(AlertState.Alerted, world.GetAgent(n.Id)!.Brain.Alert));
+        Assert.Single(speakers);
+    }
+
+    [Fact]
+    public void CalmAmbientBark_InterruptedOnceByUrgentThreat_ThenEntersCooldown()
+    {
+        var brain = new NpcBlackboard();
+        Assert.True(brain.SetBark("Nice weather.", BarkKind.Ambient, duration: 2.4f));
+        Assert.Equal("Nice weather.", brain.ActiveBark?.TextEn);
+
+        // Sudden urgent threat can interrupt calm ambient chatter once.
+        Assert.True(brain.SetBark("Shots fired!", BarkKind.Panic, duration: 2.6f));
+        Assert.Equal("Shots fired!", brain.ActiveBark?.TextEn);
+        Assert.True(brain.BarkCooldown >= 2.6f + NpcBlackboard.ReactiveBarkGapSeconds - 0.01f);
+
+        // Subsequent rapid reactive barks are blocked until BarkCooldown expires.
+        Assert.False(brain.SetBark("Take cover!", BarkKind.Panic, duration: 2.6f));
+        Assert.False(brain.SetBark("Get down!", BarkKind.Combat, duration: 2.6f));
+        Assert.Equal("Shots fired!", brain.ActiveBark?.TextEn);
     }
 
     private static TileMap MakeOpenMap(string id, int w, int h, IReadOnlyList<Door>? doors = null)

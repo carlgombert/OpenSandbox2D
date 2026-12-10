@@ -1,0 +1,226 @@
+{
+  "tiers": [
+    {
+      "star": 1,
+      "titleEn": "CITIZEN INQUIRY",
+      "heatThreshold": 20,
+      "maxActiveOfficers": 2,
+      "reinforceIntervalSeconds": 12,
+      "searchDurationSeconds": 18,
+      "fineAmount": 25,
+      "lethalByDefault": false,
+      "followThroughDoors": false,
+      "spawnMix": ["patrol"]
+    },
+    {
+      "star": 2,
+      "titleEn": "PATROL PURSUIT",
+      "heatThreshold": 60,
+      "maxActiveOfficers": 3,
+      "reinforceIntervalSeconds": 10,
+      "searchDurationSeconds": 26,
+      "fineAmount": 65,
+      "lethalByDefault": true,
+      "followThroughDoors": true,
+      "spawnMix": ["patrol", "patrol", "sergeant"]
+    },
+    {
+      "star": 3,
+      "titleEn": "MILITIA ALERT",
+      "heatThreshold": 120,
+      "maxActiveOfficers": 4,
+      "reinforceIntervalSeconds": 9,
+      "searchDurationSeconds": 35,
+      "fineAmount": 130,
+      "lethalByDefault": true,
+      "followThroughDoors": true,
+      "spawnMix": ["patrol", "sergeant", "sergeant"]
+    },
+    {
+      "star": 4,
+      "titleEn": "RIOT DETACHMENT",
+      "heatThreshold": 220,
+      "maxActiveOfficers": 6,
+      "reinforceIntervalSeconds": 8,
+      "searchDurationSeconds": 45,
+      "fineAmount": 240,
+      "lethalByDefault": true,
+      "followThroughDoors": true,
+      "spawnMix": ["sergeant", "riot", "riot"]
+    },
+    {
+      "star": 5,
+      "titleEn": "STATE EMERGENCY",
+      "heatThreshold": 350,
+      "maxActiveOfficers": 7,
+      "reinforceIntervalSeconds": 7,
+      "searchDurationSeconds": 55,
+      "fineAmount": 400,
+      "lethalByDefault": true,
+      "followThroughDoors": true,
+      "spawnMix": ["riot", "riot", "commander"]
+    }
+  ],
+  "crimes": {
+    "publicGunshot": 10,
+    "brandishing": 16,
+    "assaultCivilian": 26,
+    "murderCivilian": 55,
+    "assaultOfficer": 42,
+    "murderOfficer": 85,
+    "resistingArrest": 28,
+    "gunshotHeatCooldown": 1.6,
+    "witnessReportSeconds": 2.4,
+    "witnessRange": 175,
+    "officerHearingRange": 220
+  },
+  "archetypes": [
+    {
+      "id": "patrol",
+      "nameEn": "Militia Patrolman",
+      "sprite": "militia_patrol",
+      "color": "slateblue",
+      "weapon": "militia_pistol",
+      "maxHealth": 3,
+      "sightRange": 185,
+      "sightFovDeg": 150,
+      "preferredRangeMin": 44,
+      "preferredRangeMax": 136,
+      "telegraphSeconds": 0.30,
+      "fireInterval": 0.78,
+      "burstMagSize": 6,
+      "reloadSeconds": 1.5,
+      "sirenLights": false
+    },
+    {
+      "id": "sergeant",
+      "nameEn": "Militia Sergeant",
+      "sprite": "militia_sergeant",
+      "color": "navy",
+      "weapon": "militia_shotgun",
+      "maxHealth": 5,
+      "sightRange": 195,
+      "sightFovDeg": 155,
+      "preferredRangeMin": 34,
+      "preferredRangeMax": 112,
+      "telegraphSeconds": 0.28,
+      "fireInterval": 1.05,
+      "burstMagSize": 4,
+      "reloadSeconds": 1.75,
+      "sirenLights": true
+    },
+    {
+      "id": "riot",
+      "nameEn": "OMON Trooper",
+      "sprite": "militia_riot",
+      "color": "charcoal",
+      "weapon": "militia_rifle",
+      "maxHealth": 6,
+      "sightRange": 210,
+      "sightFovDeg": 160,
+      "preferredRangeMin": 50,
+      "preferredRangeMax": 158,
+      "telegraphSeconds": 0.24,
+      "fireInterval": 0.44,
+      "burstMagSize": 8,
+      "reloadSeconds": 1.65,
+      "sirenLights": true
+    },
+    {
+      "id": "commander",
+      "nameEn": "Detachment Commander",
+      "sprite": "militia_commander",
+      "color": "maroon",
+      "weapon": "militia_rifle",
+      "maxHealth": 8,
+      "sightRange": 225,
+      "sightFovDeg": 165,
+      "preferredRangeMin": 46,
+      "preferredRangeMax": 168,
+      "telegraphSeconds": 0.22,
+      "fireInterval": 0.36,
+      "burstMagSize": 10,
+      "reloadSeconds": 1.55,
+      "sirenLights": true
+    }
+  ],
+  "existingOfficers": [
+    "sergeant_kovalyov",
+    "guard_valera",
+    "bg_msk_guard_door",
+    "bg_msk_guard_hall",
+    "bg_msk_guard_vault",
+    "bg_msk_guard_monitors"
+  ],
+  "exemptMapPrefixes": ["set_"],
+  "arrestRadius": 28,
+  "surrenderRadius": 108,
+  "arrestHoldSeconds": 1.65,
+  "arrestDecayRate": 1.2,
+  "doorBreachDelaySeconds": 2.1,
+  "doorSightMemorySeconds": 3.5,
+  "standDownDespawnSeconds": 12,
+  "disguiseEvadeReduction": 0.6,
+  "maxSurrenderStars": 2,
+  "hospitalFeeRatio": 0.1,
+  "maxHospitalFee": 50,
+  "defaultRelease": {
+    "mapId": "town_center",
+    "tileX": 102,
+    "tileY": 38,
+    "placeNameEn": "Administration steps"
+  },
+  "moscowRelease": {
+    "mapId": "moscow",
+    "tileX": 100,
+    "tileY": 33,
+    "placeNameEn": "GAI militia post"
+  },
+  "barks": {
+    "witness": [
+      "Calling the militia!",
+      "Somebody get the militia!",
+      "Militia! Over here!",
+      "I'm reporting this!"
+    ],
+    "spot": [
+      "Citizen! Stop immediately!",
+      "Visual on suspect!",
+      "There he is! Box him in!",
+      "Hold it right there, citizen!"
+    ],
+    "chase": [
+      "Papers and hands where I can see them!",
+      "Do not run from the militia!",
+      "Stop! This is a formal inquiry!",
+      "Don't make me file Form 14-B!"
+    ],
+    "arrest": [
+      "Stay still! You are being detained!",
+      "Hands up, citizen!",
+      "Stop resisting! Papers out!"
+    ],
+    "shoot": [
+      "Suspect is armed! Opening fire!",
+      "Suppressing target!",
+      "Take cover and return fire!",
+      "Discharge without Form 7-G!"
+    ],
+    "search": [
+      "Checking the perimeter.",
+      "Dispatch, lost visual.",
+      "Check the doorways.",
+      "Come out with your documents."
+    ],
+    "breach": [
+      "Militia! Open up!",
+      "Clear the room!",
+      "We saw you go in there!"
+    ],
+    "lost": [
+      "Lost him. Filing Form 9-A.",
+      "Sector clear. Standing down.",
+      "Paperwork can wait till shift end."
+    ]
+  }
+}

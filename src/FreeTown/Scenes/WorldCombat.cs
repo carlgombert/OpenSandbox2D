@@ -173,7 +173,7 @@ public sealed class WorldCombat
             }
 
             var npcWeaponId = npc.CombatConfig?.WeaponId ?? _config.NpcWeapon;
-            if (npc.Panic != PanicKind.Fight || !npc.Alerted ||
+            if (npc.Panic != PanicKind.Fight || !npc.Alerted || npc.WeaponHolstered ||
                 (!_weapons.TryGetValue(npcWeaponId, out var npcGun) && !_weapons.TryGetValue(_config.NpcWeapon, out npcGun)))
                 continue;
             var footX = npc.X + Npc.BodyWidth / 2f;

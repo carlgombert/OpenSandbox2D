@@ -16,7 +16,7 @@ namespace FreeTown.NpcAi;
 public static class FleeTactics
 {
     public const int FleeFloodRadius = 11;
-    public const float IndoorsHideSeconds = 11.0f;
+    public const float IndoorsHideSeconds = 22.0f;
     public const float DoorEscapeBonus = 220f * 220f;
 
     public static void TickFlee(
@@ -33,7 +33,9 @@ public static class FleeTactics
         NavGridCache navCache,
         List<NpcDoorEvent> doorEvents,
         SocialCatalog? social,
-        Random rng)
+        Random rng,
+        BarkPacer? barkPacer = null,
+        IReadOnlyList<PlayerObservation>? players = null)
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
@@ -115,7 +117,9 @@ public static class FleeTactics
         float threatX,
         float threatY,
         SocialCatalog? social,
-        Random rng)
+        Random rng,
+        BarkPacer? barkPacer = null,
+        IReadOnlyList<PlayerObservation>? players = null)
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
@@ -204,7 +208,7 @@ public static class FleeTactics
 
         if (bestIdx <= 0)
         {
-            EnterCower(agent, social, rng);
+            EnterCower(agent, social, rng, barkPacer, players);
             return;
         }
 
@@ -215,7 +219,7 @@ public static class FleeTactics
         var pickedBreaksLos = !nav.HasClearSight(threatX, threatY, px, py);
         if (bestDoor is null && pickedDist2 <= curDist2 + 12f * 12f && !(curHasLos && pickedBreaksLos))
         {
-            EnterCower(agent, social, rng);
+            EnterCower(agent, social, rng, barkPacer, players);
             return;
         }
 
@@ -285,7 +289,12 @@ public static class FleeTactics
         npc.NeedsRepath = true;
     }
 
-    private static void EnterCower(NpcAgent agent, SocialCatalog? social, Random rng)
+    private static void EnterCower(
+        NpcAgent agent,
+        SocialCatalog? social,
+        Random rng,
+        BarkPacer? barkPacer,
+        IReadOnlyList<PlayerObservation>? players)
     {
         var brain = agent.Brain;
         var wasCowering = brain.CombatPhase == CombatTacticPhase.Cowering;
@@ -293,11 +302,17 @@ public static class FleeTactics
         brain.FleeingToDoor = false;
         brain.FleeDoorTargetMap = null;
         NpcMover.ClearPath(agent.Entity);
-        if (!wasCowering)
+        if (!wasCowering && brain.CanSpeak(BarkKind.Panic))
         {
-            var line = social?.PickBark(agent.Entity.Id, "cower", rng);
-            if (!string.IsNullOrWhiteSpace(line))
-                brain.SetBark(line, BarkKind.Panic);
+            var npc = agent.Entity;
+            var cx = npc.X + Entities.Npc.BodyWidth * 0.5f;
+            var cy = npc.Y + Entities.Npc.BodyHeight * 0.5f;
+            if (barkPacer is null || barkPacer.CanSpeak(npc.MapId, cx, cy, players))
+            {
+                var line = social?.PickBark(npc.Id, "cower", rng);
+                if (!string.IsNullOrWhiteSpace(line) && brain.SetBark(line, BarkKind.Panic))
+                    barkPacer?.RecordBark(npc.MapId, cx, cy);
+            }
         }
     }
 }

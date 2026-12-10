@@ -1,0 +1,43 @@
+{
+  "id": "aq_beluga",
+  "width": 70,
+  "height": 26,
+  "chars": {
+    ".": "",
+    "a": "abyss",
+    "b": "coolgrey",
+    "c": "mist",
+    "d": "silver",
+    "e": "frost",
+    "f": "ivory",
+    "g": "white"
+  },
+  "pixels": [
+    "......................................................................",
+    "......................................................................",
+    ".....................................................bffffb...........",
+    "...........................................bfffffffffggggggffb........",
+    ".................................bdddffffffgggggggggggggggggggb.......",
+    ".b.....................bdddddddddggggggggggggggggggggggggggggggfb.....",
+    "..bb.............bfffffgggggggggggggggggggggggggggggggegegeggggggb....",
+    "..befb.......bfffggggggggggggggggggggggggggegggegggegeeegeeegeggggb...",
+    "..beeeb..bfffgggggegggggegegegegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeegegb...",
+    "..beeeeeeggggegegeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb...",
+    "...beeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb...",
+    "...beeeeeeceeceeeceeeeeceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeaeeecececb...",
+    "..bcccccccccccccccccccccccccccccccccccccccceccceccceccccccccccccccb...",
+    "..bcccbbbbbccdcccccccccccccccccccccccccccccccccccccccccccccccccccccdb.",
+    "..bcbb.....bbbbddddcccccccccccccccccccccccccccccccccccccccccccbbbbbbb.",
+    "..bb...........bbbbdddddcccdcccdcdccccccccccccccggcccccccccbbbcddbb...",
+    ".b.................bbbbbdddddddddddcdddcdddcdcdeeedcdcdcdcdddddbb.....",
+    "........................bbbbbbbbbbdddddddddddeeeeecdddcdddcddbb.......",
+    "..................................bbbbbbbbbdeeeeeddddddddddbb.........",
+    "...........................................becbbbbbbbbbbbbb...........",
+    "..........................................bbbb........................",
+    ".........................................bb...........................",
+    "......................................................................",
+    "......................................................................",
+    "......................................................................",
+    "......................................................................"
+  ]
+}

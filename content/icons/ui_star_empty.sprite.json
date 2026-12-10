@@ -1,0 +1,24 @@
+{
+  "id": "ui_star_empty",
+  "width": 11,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "graphite",
+    "d": "gunsmoke"
+  },
+  "pixels": [
+    ".....a.....",
+    "....ada....",
+    ".aaadcbaaa.",
+    "addcccccbba",
+    ".addccccba.",
+    "..adcccba..",
+    "..accccca..",
+    ".accbacbba.",
+    ".acba.abba.",
+    "..aa...aa.."
+  ]
+}

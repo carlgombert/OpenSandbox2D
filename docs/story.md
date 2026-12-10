@@ -349,6 +349,11 @@ Rules:
 | **Block 4** | Five-storey panel block like Block 7, with a **clothes shop** and a **barber** on the ground floor. Both are "opening soon." | Future shops (clothing, haircuts). Doors are drawn, not yet linked. |
 | **Planned Parenthood** | Two-storey mint-green clinic beside the Administration Building. Reception, waiting room, exam room behind a screen. Free and confidential. | Fills out the civic quarter; a quiet, ordinary place in an absurd town. |
 | **Lena's flat** | Apartment 15, Block 7, next door to yours. Tidy, a timetable on the wall, three alarm clocks. | Lena lives here (not in Apartment 14). |
+| **Nina's flat** | Apartment 12, Block 7 (entrance 1A). Wall carpet, Kolya's photo on the radiogram, bundles of pigeon letters for the Terminus. | Nina sleeps here. |
+| **Block 3** | The grey four-storey block east of the park. Joffery Hopstein's ground-floor flat: velvet sofa, a rolodex with the names cut off. | Hopstein sleeps here and sits on the stoop by day. |
+| **Block 9 and the south lane** | A five-storey block on a quiet street along the south edge of town, past the allotments. Entrance 1 is a communal flat (Olga, Dusya, Boris, Peter; one kitchen, one rota). Entrance 2 is Notary Gruzin's flat. | Homes for the town's workers. |
+| **Back rooms** | Ivan's room behind the furniture shop, Madame Barbu's room behind her office, Pavel's stationmaster's room off the station hall. | They live where they work. |
+| **Out of town** | Sergei's farmhouse, Gleb's hut, Valera's customs barracks (door 4), Mitya's room behind the kvas pavilion, Tamara's bed in the Pressworks office. | Everyone sleeps indoors. |
 | **Bread Kiosk** | Courtyard stall run by Dusya. Sells bread, feeds Nina's errands. | Bread Run; a daily reason to cross the courtyard. |
 | **Station depot and lost property office** | East end of the line, in the civic quarter. Never staffed; Lena has the key. Contains Grisha's old luggage tag and about 4,000 umbrellas. | Fix the 6:40; the Wrench Loop. |
 | **Monument Square** | Monument to an unnamed tractor, "The Tractor That Waited." | Center landmark; donates its governor valve in Fix the 6:40. |

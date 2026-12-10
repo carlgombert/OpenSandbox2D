@@ -1,0 +1,31 @@
+{
+  "id": "aq_fish_discus",
+  "width": 12,
+  "height": 12,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "umber",
+    "c": "sienna",
+    "d": "teal",
+    "e": "cinnamon",
+    "f": "signalred",
+    "g": "turquoise",
+    "h": "caramel",
+    "i": "apricot"
+  },
+  "pixels": [
+    "............",
+    "...ggiigg...",
+    "..hhgggghh..",
+    ".hhhbghhhhh.",
+    ".hhhbhhhhhh.",
+    "cgggbhhhgfa.",
+    "cdhdbhdddhd.",
+    ".ehebddeheh.",
+    ".eeebdeeeee.",
+    "..debeeeed..",
+    "...deeedd...",
+    "............"
+  ]
+}

@@ -1,0 +1,165 @@
+{
+ "id": "interior_nina",
+ "width": 14,
+ "height": 11,
+ "tileSize": 16,
+ "tiles": [
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44, 44,
+  44, 26, 26, 26, 26, 26, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 26, 26, 26, 26, 26, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 26, 26, 26, 26, 26, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 26, 26, 26, 26, 26, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 44,
+  44, 44, 44, 44, 44, 44, 44, 7, 44, 44, 44, 44, 44, 44
+ ],
+ "collision": [
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+  1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+ ],
+ "spawn": {
+  "x": 7,
+  "y": 9
+ },
+ "doors": [
+  {
+   "x": 7,
+   "y": 10,
+   "target": "town_center",
+   "spawnX": 10,
+   "spawnY": 38
+  }
+ ],
+ "objects": [
+  {
+   "prop": "wall_carpet",
+   "x": 50,
+   "y": 48
+  },
+  {
+   "prop": "window_wall",
+   "x": 112,
+   "y": 48
+  },
+  {
+   "prop": "picture_portrait",
+   "x": 152,
+   "y": 48
+  },
+  {
+   "prop": "clock_wall",
+   "x": 192,
+   "y": 48
+  },
+  {
+   "prop": "radiogram",
+   "x": 160,
+   "y": 69,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "On the radiogram, a photograph of a man in a railway uniform. The frame gets dusted every day. On the back, in pencil: 'Kolya. Tiraspol, 1971.'"
+   }
+  },
+  {
+   "prop": "lamp_floor",
+   "x": 82,
+   "y": 69,
+   "solid": true
+  },
+  {
+   "prop": "wardrobe",
+   "x": 117,
+   "y": 73,
+   "solid": true
+  },
+  {
+   "prop": "bed",
+   "x": 50,
+   "y": 98,
+   "solid": true
+  },
+  {
+   "prop": "table",
+   "x": 152,
+   "y": 121,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "Pigeon letters, tied in bundles with string, all addressed to the customs post at the Terminus. The one on top starts: 'Valera. The clinic is still open.'"
+   }
+  },
+  {
+   "prop": "chair",
+   "x": 136,
+   "y": 125
+  },
+  {
+   "prop": "chair",
+   "x": 171,
+   "y": 125
+  },
+  {
+   "prop": "stove",
+   "x": 190,
+   "y": 149,
+   "solid": true
+  },
+  {
+   "prop": "fridge",
+   "x": 208,
+   "y": 153,
+   "solid": true
+  },
+  {
+   "prop": "plant_pot",
+   "x": 32,
+   "y": 156,
+   "solid": true
+  },
+  {
+   "prop": "doormat",
+   "x": 120,
+   "y": 159
+  }
+ ],
+ "facadeDecor": [],
+ "lights": [
+  {
+   "x": 56,
+   "y": 88,
+   "radius": 60,
+   "color": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "intensity": 0.6,
+   "nightOnly": false
+  },
+  {
+   "x": 152,
+   "y": 104,
+   "radius": 70,
+   "color": [
+    1.0,
+    0.9,
+    0.7
+   ],
+   "intensity": 0.6,
+   "nightOnly": false
+  }
+ ]
+}

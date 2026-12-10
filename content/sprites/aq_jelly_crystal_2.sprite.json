@@ -1,0 +1,25 @@
+{
+  "id": "aq_jelly_crystal_2",
+  "width": 20,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "seafoam",
+    "b": "mist",
+    "c": "ice",
+    "d": "frost",
+    "e": "white"
+  },
+  "pixels": [
+    "....................",
+    "....................",
+    "......eeeeeeee......",
+    ".....eeeeddddde.....",
+    "....eedeedddddde....",
+    "....ecdddddddede....",
+    "...ecdedcdcdcdcce...",
+    "...ecceccccccccbe...",
+    "....ebbcbcbcbebe....",
+    "....abcaebabcaee...."
+  ]
+}

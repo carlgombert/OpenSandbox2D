@@ -1,0 +1,28 @@
+{
+  "id": "aq_jelly_lion",
+  "width": 30,
+  "height": 14,
+  "chars": {
+    ".": "",
+    "a": "maroon",
+    "b": "crimson",
+    "c": "coral",
+    "d": "salmon"
+  },
+  "pixels": [
+    "..............................",
+    "..............................",
+    "..............................",
+    "..............................",
+    "..............................",
+    "..............................",
+    "..........ddddcdcddd..........",
+    "......dddddddcdcdcccdddd......",
+    "....ddcdcddddcccccccccccdd....",
+    "...dcbacccaccccaccccaccccba...",
+    "..dbbcbcbcaccccaccbcacbcacba..",
+    ".daababbbbabbbbabbbbabbbbabad.",
+    ".dd..aabaa..dbbaad..daabd..da.",
+    "dad..ababa..dababd..dabad..dad"
+  ]
+}

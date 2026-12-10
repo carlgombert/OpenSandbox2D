@@ -37,6 +37,7 @@
     "linoleum": { "textures": ["mat_linoleum_a"], "height": 1 },
     "tilefloor": { "textures": ["mat_tilefloor_a"], "height": 1 },
     "carpet": { "textures": ["mat_carpet_a"], "height": 1, "border": ["oxblood", "gold", "burgundy"] },
+    "carpet_sea": { "textures": ["mat_carpet_sea_a"], "height": 1, "border": ["abyss", "brass", "navy"] },
     "factory": { "textures": ["mat_factory_a", "mat_factory_b"], "patch": [0.6, 2.0], "patchScale": 64, "height": 1 },
     "hazard": { "textures": ["mat_hazard_a"], "height": 1, "border": ["soot"] },
     "foundation": { "textures": ["mat_foundation_a"], "height": 8 },
@@ -53,7 +54,7 @@
     "28": "woodfloor", "29": "woodfloor", "30": "woodfloor", "31": "woodfloor", "32": "woodfloor",
     "33": "platform", "34": "foundation",
     "36": "parquet", "37": "linoleum", "38": "factory", "39": "hazard",
-    "45": "granite", "46": "marble"
+    "45": "granite", "46": "marble", "48": "carpet_sea"
   },
   "walls": {
     "6": "wallface_plaster", "35": "wallface_plaster",

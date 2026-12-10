@@ -16,6 +16,12 @@ public readonly record struct MapPin(float TileX, float TileY, string LabelEn, b
 /// <summary>An objective's marker on the current map, with the mission it belongs to.</summary>
 public sealed record MapObjective(string MissionId, string TitleEn, string ObjectiveEn, ObjectiveMarker Marker, bool Tracked);
 
+/// <summary>An active militia officer blip on the map radar.</summary>
+public readonly record struct MapPoliceBlip(float TileX, float TileY, string NameEn, bool Alerted);
+
+/// <summary>The militia's shared Last Known Position search perimeter on the map.</summary>
+public readonly record struct MapSearchZone(float TileX, float TileY, float RadiusTiles);
+
 /// <summary>The map picture for the current map, baked from the world renderer.</summary>
 public interface IMinimapSource
 {
@@ -44,5 +50,7 @@ public sealed record MenuContext
     public float PlayerTileY { get; init; }
     public IReadOnlyList<MapPin> Pins { get; init; } = Array.Empty<MapPin>();
     public IReadOnlyList<MapObjective> Objectives { get; init; } = Array.Empty<MapObjective>();
+    public IReadOnlyList<MapPoliceBlip> PoliceBlips { get; init; } = Array.Empty<MapPoliceBlip>();
+    public MapSearchZone? PoliceSearchZone { get; init; }
     public IMinimapSource? Minimap { get; init; }
 }

@@ -434,6 +434,67 @@ def bag_glyph() -> Canvas:
     return cv
 
 
+def star_glyph(kind: str) -> Canvas:
+    """5-pointed Soviet militia star (11x10, upper-left lit, chunky silhouette matching ui_heart_full)."""
+    pal = {
+        "full": ("lamplight", "gold", "brassdark", "soot"),
+        "empty": ("gunsmoke", "graphite", "soot", "coal"),
+        "red": ("coral", "signalred", "maroon", "soot"),
+        "blue": ("ice", "neonblue", "navy", "soot"),
+    }[kind]
+    hi, mid, sh, out = pal
+    inner = Canvas(9, 8)
+    # Chunky 9x8 symmetrical 5-pointed star with upper-left specular highlight & solid points
+    shape = [
+        "....h....",
+        "...hmb...",
+        "hhmmmmmbb",
+        ".hhmmmmb.",
+        "..hmmmb..",
+        "..mmmmm..",
+        ".mmb.mbb.",
+        ".mb...bb.",
+    ]
+    cmap = {"h": hi, "m": mid, "b": sh}
+    for y, row in enumerate(shape):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                inner.set(x, y, cmap[ch])
+    big = Canvas(11, 10)
+    big.blit(inner, 1, 1)
+    big.outline(color=out)
+    return big
+
+
+def badge_glyph() -> Canvas:
+    """Militsiya shield emblem (11x11) for wanted toasts: 1px brass bevel, deep navy enamel, crimson top bar & gold star."""
+    rows = [
+        ".hgggggd.",
+        "hRRRRRRRd",
+        "gNNNsNNNd",
+        "gNNsssNNd",
+        "gNsssssNd",
+        ".gNsssNd.",
+        ".gNsNsnd.",
+        "..gNNnd..",
+        "...ddd...",
+    ]
+    cmap = {
+        "h": "lamplight",
+        "g": "gold",
+        "d": "brassdark",
+        "R": "signalred",
+        "N": "navy",
+        "n": "coatdark",
+        "s": "signalyellow",
+    }
+    inner = grid(rows, cmap, 9, 9)
+    big = Canvas(11, 11)
+    big.blit(inner, 1, 1)
+    big.outline(color="coal")
+    return big
+
+
 ICONS = {
     **furniture_icons(),
     "icon_pistol": pistol,
@@ -459,6 +520,11 @@ ICONS = {
     "ui_sun": sun,
     "ui_moon": moon,
     "ui_bag": bag_glyph,
+    "ui_star_full": lambda: star_glyph("full"),
+    "ui_star_empty": lambda: star_glyph("empty"),
+    "ui_star_red": lambda: star_glyph("red"),
+    "ui_star_blue": lambda: star_glyph("blue"),
+    "ui_badge": badge_glyph,
 }
 
 

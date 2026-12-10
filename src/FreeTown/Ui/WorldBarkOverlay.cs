@@ -49,6 +49,8 @@ public static class WorldBarkOverlay
             var (glyph, col) = agent.Brain.StatusIcon switch
             {
                 NpcStatusIcon.Exclaim => ("!", Palette.Danger),
+                NpcStatusIcon.PoliceAlert => ("!", (Environment.TickCount64 / 220 & 1) == 0 ? Palette.Named("signalred") : Palette.Named("neonblue")),
+                NpcStatusIcon.Witness => ("CALL", (Environment.TickCount64 / 200 & 1) == 0 ? Palette.Named("signalyellow") : Palette.Named("signalred")),
                 NpcStatusIcon.Cower => ("!!", Palette.Rust),
                 NpcStatusIcon.Question => ("?", Palette.Gold),
                 NpcStatusIcon.Sleep => ("z", Palette.Sky),
@@ -60,7 +62,7 @@ public static class WorldBarkOverlay
 
             var gw = glyph.Length * 4;
             var rx = vx - gw / 2 - 2;
-            var ry = vy - 4;
+            var ry = vy - (agent.Brain.StatusIcon is NpcStatusIcon.PoliceAlert or NpcStatusIcon.Witness ? 6 : 4);
             sb.Draw(pixel, new Rectangle(rx, ry, gw + 4, 8), Palette.Ink * 0.8f);
             pixelFont.Draw(sb, glyph, rx + 2, ry + 1, col, scale: 1);
         }

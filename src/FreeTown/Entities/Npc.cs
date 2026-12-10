@@ -20,6 +20,12 @@ public sealed class Npc
     public PanicKind Panic { get; }
     public NpcTier Tier { get; }
     public bool IsBackground => Tier == NpcTier.Background;
+    /// <summary>True for dynamically dispatched Militsiya officers.</summary>
+    public bool IsPolice { get; init; }
+    /// <summary>True for dynamically spawned NPCs not originating from npcs.json.</summary>
+    public bool IsDynamic { get; init; }
+    /// <summary>When true, alerted fighting NPCs keep their sidearm holstered (e.g. non-lethal Star-1 arrest).</summary>
+    public bool WeaponHolstered { get; set; }
     public Health Health { get; }
     public float X { get; set; }
     public float Y { get; set; }
@@ -45,9 +51,9 @@ public sealed class Npc
     public CombatProfile? CombatConfig { get; }
 
     public bool IsDead => Health.IsDead;
-    public bool CanTalk => !IsDead && !IsBackground && !string.IsNullOrWhiteSpace(DialogueId);
-    /// <summary>Only random non-talkable NPCs can be killed; named talkable characters can be shot but not killed.</summary>
-    public bool CanBeKilled => IsBackground || string.IsNullOrWhiteSpace(DialogueId);
+    public bool CanTalk => !IsDead && !IsBackground && !IsDynamic && !string.IsNullOrWhiteSpace(DialogueId);
+    /// <summary>Only random non-talkable NPCs and dynamic officers can be killed; named talkable characters can be shot but not killed.</summary>
+    public bool CanBeKilled => IsDynamic || IsBackground || string.IsNullOrWhiteSpace(DialogueId);
 
     public Npc(
         string id,

@@ -1,0 +1,40 @@
+{
+  "id": "aq_sword_small",
+  "width": 20,
+  "height": 26,
+  "chars": {
+    ".": "",
+    "a": "leafmid",
+    "b": "leaf",
+    "c": "applegreen",
+    "d": "leaflight"
+  },
+  "pixels": [
+    "....................",
+    "....................",
+    "....................",
+    ".........c..........",
+    ".........c..........",
+    ".........d..........",
+    ".........d....c.....",
+    ".........bdd..c.....",
+    ".........bdd..d.....",
+    ".........bdd..d.....",
+    "........bbdddbdd....",
+    "........bbdddbdd....",
+    "......c.bbdddbddd...",
+    "......d.bbddd.ddc...",
+    "c......dbbdddddd....",
+    ".d.d..babbdbddddc...",
+    ".bddddbdabdbddbddbbb",
+    "..bd.bbdabdbdddddbbd",
+    "..bbdbbdabdbdbdddbdd",
+    "..bbbdbbabdbdbddbd.d",
+    "cddbdbabaadbdbddddd.",
+    ".b.dbbabdadbbddd.bdd",
+    "..bbdabaadddbddbbd..",
+    "..bbbbaaddddbdb.d...",
+    "...ba.a.dddd.bdd....",
+    ".....aaa..d........."
+  ]
+}

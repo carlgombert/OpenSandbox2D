@@ -1,0 +1,30 @@
+{
+  "id": "aq_comb",
+  "width": 11,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "lavender",
+    "b": "pinklight",
+    "c": "ice",
+    "d": "frost"
+  },
+  "pixels": [
+    "...........",
+    "...dddd....",
+    "..ddcccc...",
+    ".ddddcccc..",
+    ".dddcbccc..",
+    "dddddbcccd.",
+    "ddddcacccd.",
+    "dddddbcccd.",
+    "ddddcbcccd.",
+    "dddddacccd.",
+    "ddddcbcccd.",
+    ".ddddbccc..",
+    ".dddcaccc..",
+    "..ddacac...",
+    "...dccc....",
+    "..........."
+  ]
+}

@@ -31,6 +31,7 @@ public sealed class NpcWorld
     private readonly PoiRegistry _pois = new();
     private readonly SocialCatalog _social;
     private readonly SocialDirector _socialDirector = new();
+    private readonly BarkPacer _barkPacer = new();
     private readonly Dictionary<string, List<Entities.Npc>> _livingByMap = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<Entities.Npc>> _allByMap = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _activePlayerMaps = new(StringComparer.OrdinalIgnoreCase);
@@ -71,6 +72,33 @@ public sealed class NpcWorld
     public Entities.Npc? Find(string id) =>
         _agentsById.TryGetValue(id, out var agent) ? agent.Entity : null;
 
+    /// <summary>Adds a dynamically spawned NPC (e.g. dispatched militia officer) into host simulation.</summary>
+    public NpcAgent AddDynamicNpc(Entities.Npc npc)
+    {
+        if (_agentsById.TryGetValue(npc.Id, out var existing))
+            return existing;
+
+        var agent = new NpcAgent(npc, npc.PerceptionConfig, npc.CombatConfig);
+        _npcs.Add(npc);
+        _agents.Add(agent);
+        _agentsById[npc.Id] = agent;
+        return agent;
+    }
+
+    /// <summary>Removes a dynamically spawned NPC cleanly, releasing all reservations and POIs.</summary>
+    public bool RemoveDynamicNpc(string npcId)
+    {
+        if (!_agentsById.TryGetValue(npcId, out var agent))
+            return false;
+
+        _reservations.ReleaseAllFor(npcId);
+        _pois.ReleaseAllFor(npcId);
+        _agentsById.Remove(npcId);
+        _agents.Remove(agent);
+        _npcs.Remove(agent.Entity);
+        return true;
+    }
+
     public bool IsBusyWithOtherPlayer(string npcId, int playerId) =>
         _agentsById.TryGetValue(npcId, out var a) &&
         a.Brain.BusyWithPlayerId is { } holder &&
@@ -95,7 +123,7 @@ public sealed class NpcWorld
     public void NotifyDirectHit(string npcId, int attackerPlayerId, float threatX, float threatY, string mapId)
     {
         if (_agentsById.TryGetValue(npcId, out var agent))
-            PerceptionSystem.NotifyDirectHit(agent, attackerPlayerId, threatX, threatY, mapId, _social, _rng);
+            PerceptionSystem.NotifyDirectHit(agent, attackerPlayerId, threatX, threatY, mapId, _social, _rng, _barkPacer);
     }
 
     /// <summary>Legacy single-player overload kept for compatibility with existing callers and tests.</summary>
@@ -163,7 +191,10 @@ public sealed class NpcWorld
 
         // Social exchanges run on active player maps before goal selection
         if (dt > 0f)
+        {
+            _barkPacer.Update(dt);
             _socialDirector.Update(_agents, _social, combinedFrame.Story, dt, _activePlayerMaps);
+        }
 
         for (var i = 0; i < _agents.Count; i++)
         {
@@ -232,7 +263,7 @@ public sealed class NpcWorld
         // 1. Perception & fast-decay memory update
         if (stepDt > 0f || npc.Alerted)
         {
-            PerceptionSystem.Update(agent, in frame, stepDt, nav, livingPeers, allPeers, _contagionNext, _social, _rng);
+            PerceptionSystem.Update(agent, in frame, stepDt, nav, livingPeers, allPeers, _contagionNext, _social, _rng, _barkPacer);
         }
 
         // 2. Resolve schedule block (supports StoryCondition, with optional console `npc walk` override)
@@ -274,11 +305,32 @@ public sealed class NpcWorld
                 var (gx, gy) = nav.ResolveWalkable(scheduledPlace.X, scheduledPlace.Y);
                 var ts = map.TileSize;
                 var distTiles = Math.Abs(npc.TileX(ts) - gx) + Math.Abs(npc.TileY(ts) - gy);
-                atScheduledPlace = !manualWalk && block.Activity is NpcActivity.Wander or NpcActivity.Socialize or NpcActivity.Patrol
-                    ? distTiles <= NpcBrain.WanderRadius + 2
-                    : distTiles == 0;
+                if (!manualWalk && block.Activity == NpcActivity.Patrol && block.PatrolPlaces.Count >= 2)
+                {
+                    // Multi-stop patrols can span an entire city (e.g. Moscow avenues/plazas)
+                    atScheduledPlace = true;
+                }
+                else
+                {
+                    atScheduledPlace = !manualWalk && block.Activity is NpcActivity.Wander or NpcActivity.Socialize or NpcActivity.Patrol
+                        ? distTiles <= NpcBrain.WanderRadius + 2
+                        : distTiles == 0;
+                }
                 if (manualWalk && atScheduledPlace)
                     brain.ManualWalkPlaceId = null;
+            }
+            else if (!manualWalk && block.Activity == NpcActivity.Patrol && block.PatrolPlaces.Count >= 2)
+            {
+                // Keep patrol active when crossing doors between patrol stops on different maps
+                foreach (var pk in block.PatrolPlaces)
+                {
+                    if (npc.Places.TryGetValue(pk, out var pp) &&
+                        string.Equals(pp.MapId, npc.MapId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        atScheduledPlace = true;
+                        break;
+                    }
+                }
             }
         }
 
@@ -304,9 +356,12 @@ public sealed class NpcWorld
         npc.Mode = decision.Goal switch
         {
             NpcGoalKind.Dead => NpcMode.Dead,
-            NpcGoalKind.Flee or NpcGoalKind.Cower or NpcGoalKind.Combat => NpcMode.Panic,
+            NpcGoalKind.Flee or NpcGoalKind.Cower or NpcGoalKind.Combat or NpcGoalKind.PoliceArrest => NpcMode.Panic,
             _ => NpcMode.Schedule
         };
+
+        if (brain.IsPoliceOfficer)
+            npc.WeaponHolstered = decision.Goal is NpcGoalKind.PoliceArrest or NpcGoalKind.PoliceLeave || brain.PoliceArrestOnly;
 
         // Nearest player on same map for polite avoidance during calm movement
         var avoidPlayer = FindNearestPlayerCenter(frame.Players, npc.MapId, npc.X, npc.Y);
@@ -330,7 +385,7 @@ public sealed class NpcWorld
                     var tx = threat?.LastSeenX ?? (npc.X + 32f);
                     var ty = threat?.LastSeenY ?? npc.Y;
                     FleeTactics.TickFlee(agent, map, nav, _navCache.Scratch, _worldGraph, tx, ty, stepDt,
-                        livingPeers, _mapLookup, _navCache, _doorEvents, _social, _rng);
+                        livingPeers, _mapLookup, _navCache, _doorEvents, _social, _rng, _barkPacer, frame.Players);
                 }
                 break;
 
@@ -338,7 +393,9 @@ public sealed class NpcWorld
                 if (map is not null && nav is not null && brain.PrimaryThreat is { } ct)
                 {
                     CombatTactics.TickCombat(agent, ct, map, nav, _navCache.Scratch, _reservations, stepDt,
-                        livingPeers, _pendingShots, _mapLookup, _navCache, _worldGraph, _doorEvents, _social, _rng);
+                        livingPeers, _pendingShots, _mapLookup, _navCache, _worldGraph, _doorEvents, _social, _rng, _barkPacer, frame.Players);
+                    if (brain.IsPoliceOfficer)
+                        brain.StatusIcon = NpcStatusIcon.PoliceAlert;
                 }
                 else
                 {
@@ -346,10 +403,30 @@ public sealed class NpcWorld
                 }
                 break;
 
+            case NpcGoalKind.PoliceArrest:
+                if (map is not null && nav is not null && brain.PrimaryThreat is { } at)
+                {
+                    TickPoliceArrest(agent, at, map, nav, stepDt, livingPeers);
+                }
+                else
+                {
+                    NpcLocomotion.StepAnim(npc, false, stepDt);
+                }
+                break;
+
+            case NpcGoalKind.PoliceLeave:
+                if (map is not null && nav is not null)
+                    TickPoliceLeave(agent, map, nav, stepDt, livingPeers);
+                else
+                    NpcLocomotion.StepAnim(npc, false, stepDt);
+                break;
+
             case NpcGoalKind.SearchLkp:
                 if (map is not null && nav is not null && brain.PrimaryThreat is { } st)
                 {
                     CombatTactics.TickSearch(agent, st, map, nav, _navCache.Scratch, stepDt, livingPeers);
+                    if (brain.IsPoliceOfficer)
+                        brain.StatusIcon = NpcStatusIcon.PoliceAlert;
                 }
                 else
                 {
@@ -428,7 +505,7 @@ public sealed class NpcWorld
             case NpcGoalKind.Patrol:
                 brain.StatusIcon = NpcStatusIcon.None;
                 if (hasSchedule && map is not null && nav is not null)
-                    TickPatrol(agent, block, scheduledPlace, map, nav, stepDt, livingPeers, avoidPlayer);
+                    TickPatrol(agent, block, scheduledPlace, map, nav, stepDt, onActiveMap, frame.TrainsRunning, livingPeers, avoidPlayer);
                 break;
 
             case NpcGoalKind.UsePoi:
@@ -442,6 +519,116 @@ public sealed class NpcWorld
                 if (map is not null && nav is not null)
                     TickWander(agent, map, nav, frame.Hour, stepDt, onActiveMap, livingPeers, avoidPlayer);
                 break;
+        }
+
+        // Civilian witness actively calling the militia gets a distinct overhead indicator
+        if (brain.WitnessReportTimer > 0f && !npc.IsDead)
+            brain.StatusIcon = NpcStatusIcon.Witness;
+    }
+
+    private void TickPoliceArrest(
+        NpcAgent agent,
+        ThreatRecord threat,
+        TileMap map,
+        NavGrid nav,
+        float dt,
+        IReadOnlyList<Entities.Npc>? peers)
+    {
+        var npc = agent.Entity;
+        var brain = agent.Brain;
+        brain.StatusIcon = NpcStatusIcon.PoliceAlert;
+        brain.TacticalRepathCooldown = MathF.Max(0f, brain.TacticalRepathCooldown - dt);
+
+        var cx = npc.X + Entities.Npc.BodyWidth * 0.5f;
+        var cy = npc.Y + Entities.Npc.BodyHeight * 0.5f;
+        var dx = threat.LastSeenX - cx;
+        var dy = threat.LastSeenY - cy;
+        var dist = MathF.Sqrt(dx * dx + dy * dy);
+
+        // Within detention distance: hold ground, face citizen while arrest meter fills!
+        if (dist <= 22f && threat.HasDirectLos)
+        {
+            NpcMover.ClearPath(npc);
+            NpcPanic.FaceToward(npc, threat.LastSeenX, threat.LastSeenY);
+            NpcLocomotion.StepAnim(npc, false, dt);
+            return;
+        }
+
+        var ts = map.TileSize;
+        if (npc.Path.Count == 0 || npc.NeedsRepath || brain.TacticalRepathCooldown <= 0f)
+        {
+            npc.NeedsRepath = false;
+            brain.TacticalRepathCooldown = 0.55f;
+            var (gx, gy) = nav.ResolveWalkable((int)(threat.LastSeenX / ts), (int)(threat.LastSeenY / ts));
+            var path = new List<(int X, int Y)>();
+            if (AStarPathfinder.FindPath(nav, _navCache.Scratch, npc.TileX(ts), npc.TileY(ts), gx, gy, path, useTerrainCosts: false))
+                NpcMover.SetPath(npc, path);
+        }
+
+        if (npc.Path.Count > 0)
+        {
+            var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Sprint, peers);
+            if (stuck)
+            {
+                npc.NeedsRepath = true;
+                brain.TacticalRepathCooldown = 0f;
+            }
+        }
+        else
+        {
+            NpcLocomotion.StepDirection(npc, map, dx, dy, dt, MovePace.Sprint);
+        }
+    }
+
+    private void TickPoliceLeave(
+        NpcAgent agent,
+        TileMap map,
+        NavGrid nav,
+        float dt,
+        IReadOnlyList<Entities.Npc>? peers)
+    {
+        var npc = agent.Entity;
+        agent.Brain.StatusIcon = NpcStatusIcon.None;
+        var ts = map.TileSize;
+
+        if (npc.Path.Count == 0)
+        {
+            // Head toward a door (indoors) or map edge/spawn point (outdoors) so stand-down looks natural
+            int gx, gy;
+            if (map.Doors.Count > 0 && map.Id.StartsWith("interior", StringComparison.OrdinalIgnoreCase))
+            {
+                var d = map.Doors[0];
+                if (!nav.TryGetDoorApproach(d, out gx, out gy))
+                    (gx, gy) = nav.ResolveWalkable(d.X, d.Y);
+            }
+            else if (npc.Places.TryGetValue("spawn", out var sp))
+            {
+                (gx, gy) = nav.ResolveWalkable(sp.X, sp.Y);
+            }
+            else
+            {
+                (gx, gy) = nav.ResolveWalkable(map.SpawnX, map.SpawnY);
+            }
+
+            var sx = npc.TileX(ts);
+            var sy = npc.TileY(ts);
+            if (Math.Abs(sx - gx) + Math.Abs(sy - gy) > 1)
+            {
+                var path = new List<(int X, int Y)>();
+                if (AStarPathfinder.FindPath(nav, _navCache.Scratch, sx, sy, gx, gy, path, useTerrainCosts: true))
+                    NpcMover.SetPath(npc, path);
+            }
+        }
+
+        if (npc.Path.Count > 0)
+        {
+            var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Walk, peers);
+            if (stuck)
+                NpcMover.ClearPath(npc);
+        }
+        else
+        {
+            NpcLocomotion.StepAnim(npc, false, dt);
         }
     }
 
@@ -540,12 +727,43 @@ public sealed class NpcWorld
         TileMap map,
         NavGrid nav,
         float dt,
+        bool onActiveMap,
+        bool trainsRunning,
         IReadOnlyList<Entities.Npc>? peers,
         (float X, float Y)? avoidPlayer)
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
         var ts = map.TileSize;
+
+        if (block.PatrolPlaces.Count >= 2)
+        {
+            if (brain.PatrolPauseTimer > 0f)
+            {
+                brain.PatrolPauseTimer -= dt;
+                NpcLocomotion.StepAnim(npc, false, dt);
+                return;
+            }
+
+            var targetKey = block.PatrolPlaces[brain.PatrolIndex % block.PatrolPlaces.Count];
+            if (!npc.Places.TryGetValue(targetKey, out var targetPlace))
+                targetPlace = anchorPlace;
+
+            var pace = _socialDirector.ShouldHurryPast(agent, _agents, _social) ? MovePace.Hurry : MovePace.Walk;
+            var arrived = CommutePlanner.StepToward(
+                agent, targetPlace, targetKey, dt, onActiveMap, trainsRunning,
+                _mapLookup, _navCache, _worldGraph, peers, avoidPlayer, _doorEvents, pace);
+
+            if (arrived)
+            {
+                if (targetPlace.Facing is { } f)
+                    npc.Facing = f;
+                brain.PatrolIndex = (brain.PatrolIndex + 1) % block.PatrolPlaces.Count;
+                brain.PatrolPauseTimer = 1.6f + (float)_rng.NextDouble() * 3.2f;
+            }
+
+            return;
+        }
 
         if (npc.Path.Count > 0)
         {
@@ -562,28 +780,10 @@ public sealed class NpcWorld
             return;
         }
 
-        int gx, gy;
-        if (block.PatrolPlaces.Count >= 2)
-        {
-            brain.PatrolIndex = (brain.PatrolIndex + 1) % block.PatrolPlaces.Count;
-            var nextKey = block.PatrolPlaces[brain.PatrolIndex];
-            if (npc.Places.TryGetValue(nextKey, out var nextPlace) &&
-                string.Equals(nextPlace.MapId, map.Id, StringComparison.OrdinalIgnoreCase))
-            {
-                (gx, gy) = nav.ResolveWalkable(nextPlace.X, nextPlace.Y);
-            }
-            else
-            {
-                (gx, gy) = nav.ResolveWalkable(anchorPlace.X, anchorPlace.Y);
-            }
-        }
-        else
-        {
-            // Small deterministic back-and-forth patrol around anchor tile
-            brain.PatrolIndex = (brain.PatrolIndex + 1) % 3;
-            var offset = brain.PatrolIndex switch { 0 => (-3, 0), 1 => (3, 0), _ => (0, 2) };
-            (gx, gy) = nav.ResolveWalkable(anchorPlace.X + offset.Item1, anchorPlace.Y + offset.Item2);
-        }
+        // Small deterministic back-and-forth patrol around single anchor tile
+        brain.PatrolIndex = (brain.PatrolIndex + 1) % 3;
+        var offset = brain.PatrolIndex switch { 0 => (-3, 0), 1 => (3, 0), _ => (0, 2) };
+        var (gx, gy) = nav.ResolveWalkable(anchorPlace.X + offset.Item1, anchorPlace.Y + offset.Item2);
 
         var path = new List<(int X, int Y)>();
         var sx = npc.TileX(ts);
@@ -901,7 +1101,7 @@ public sealed class NpcWorld
     {
         if (!_agentsById.TryGetValue(npcId, out var agent) || agent.Entity.IsDead)
             return false;
-        PerceptionSystem.NotifyDirectHit(agent, playerId, threatX, threatY, mapId, _social, _rng);
+        PerceptionSystem.NotifyDirectHit(agent, playerId, threatX, threatY, mapId, _social, _rng, _barkPacer);
         return true;
     }
 
@@ -911,6 +1111,7 @@ public sealed class NpcWorld
         _reservations.Clear();
         _queuedStimuli.Clear();
         _contagionNext.Clear();
+        _barkPacer.Clear();
         foreach (var agent in _agents)
         {
             if (!agent.Entity.IsDead)
@@ -948,7 +1149,7 @@ public sealed class NpcWorld
                 rec.TimeSinceSeen = 0f;
                 rec.ThreatScore = MathF.Max(rec.ThreatScore, 0.9f);
                 agent.Brain.Alert = AlertState.Alerted;
-                agent.Brain.AlertTimer = PerceptionSystem.MaxAlertWithoutRefresh;
+                agent.Brain.AlertTimer = PerceptionSystem.MaxAlertFor(agent);
                 agent.Brain.PrimaryThreatPlayerId = sourcePlayerId;
                 npc.Alerted = true;
                 npc.Mode = NpcMode.Panic;

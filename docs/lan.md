@@ -36,6 +36,7 @@ While a LAN session is open, the pause menu does not stop the world, because tha
 ## Not in this slice
 
 - Kills by a guest don't drop coins for that guest.
+- Police and wanted levels run on the host only, so a guest's crimes aren't reported and guests can't become wanted.
 - The "busy" state for an NPC another player is talking to isn't shown to guests.
 - Remote players have no name tags.
 - A look changed mid-session isn't re-sent.

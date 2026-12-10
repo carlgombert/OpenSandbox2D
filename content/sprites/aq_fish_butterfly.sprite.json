@@ -1,0 +1,24 @@
+{
+  "id": "aq_fish_butterfly",
+  "width": 11,
+  "height": 9,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "honey",
+    "c": "signalyellow",
+    "d": "cream",
+    "e": "ivory"
+  },
+  "pixels": [
+    ".....e.....",
+    "...dedea...",
+    "..dddddad..",
+    "cddddddadd.",
+    "cddddddaad.",
+    "cbdcdbdadb.",
+    "c.cbbbbab..",
+    ".c.bbbba...",
+    ".....b....."
+  ]
+}

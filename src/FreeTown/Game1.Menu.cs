@@ -88,6 +88,9 @@ public partial class Game1
             objectives.Add(new MapObjective(e.Id, e.Mission.TitleEn, o.TextEn, marker, e.Tracked));
         }
 
+        var policeBlips = new List<MapPoliceBlip>();
+        PopulateMapPoliceRadar(world, policeBlips, out var policeSearchZone);
+
         _gameHud.Menu = new MenuContext
         {
             Mode = _mode,
@@ -101,6 +104,8 @@ public partial class Game1
             PlayerTileY = (world.Player.Y + Player.BodyHeight / 2f) / map.TileSize - 0.5f,
             Pins = pins,
             Objectives = objectives,
+            PoliceBlips = policeBlips,
+            PoliceSearchZone = policeSearchZone,
             Minimap = _minimap
         };
     }

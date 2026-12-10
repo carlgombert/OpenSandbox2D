@@ -1,0 +1,21 @@
+{
+  "id": "aq_shell",
+  "width": 12,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "a": "sepia",
+    "b": "peach",
+    "c": "linen"
+  },
+  "pixels": [
+    "............",
+    ".....b.c....",
+    ".....b.c....",
+    "..c..b.c..b.",
+    "...c.b.c.b..",
+    "bb..c.b.b..c",
+    "..bbbcbbccc.",
+    ".aaaaaaaaaaa"
+  ]
+}

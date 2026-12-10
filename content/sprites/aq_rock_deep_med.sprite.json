@@ -1,0 +1,42 @@
+{
+  "id": "aq_rock_deep_med",
+  "width": 48,
+  "height": 24,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "black",
+    "c": "night",
+    "d": "denimdark",
+    "e": "storm",
+    "f": "harbor",
+    "g": "slateblue",
+    "h": "coatlight"
+  },
+  "pixels": [
+    "................................................",
+    "................................................",
+    "................................................",
+    ".................agggggeggga....................",
+    "...............aggegegegggggea..................",
+    "..............aggggggegegggggea.................",
+    ".............aegegeeeeeeeeeeeeda................",
+    "............aegeggeeeeeheeeeeeeda...aea.........",
+    "...........aeeeeegeeeeeeeeefeededeeeeeeeeea.....",
+    "..........adeeeeggeeeggggegeeeeeeeeeeeeeeedda...",
+    "..........adeeeeegeeegegegeeeeeeeeeeeeeeeeddda..",
+    ".........addeeeegeeeeggegeeeeeeeeeeeeeeeeedddda.",
+    ".........aeeeeeeeeeeeddeeeedddeeeeeeeeeeddeeeeea",
+    ".........aeeeeeeeeeeededeeedddeeedeeeeededeeeeea",
+    ".........adedeeeeeeeedddeeedddeeeedeeeedddeeeeea",
+    ".........addddddededeeeeeeedeeeeeddddddeeeddddda",
+    ".........acdcddddddddeeeeeeddddedddddddededdddda",
+    ".........accdddddddddeeeeeedddededddddddedddddda",
+    "..........adcccddedddddddddddddeddddeeedddddddda",
+    "..........adcccddddddddddcddddddedddeeedddddddda",
+    "...........acccdddddddddcccdcdddddddddddddddcca.",
+    "...........adddddddddddddddddddddddddddcccccca..",
+    "..........abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba",
+    "...........aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."
+  ]
+}

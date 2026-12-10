@@ -1,5 +1,6 @@
 using FreeTown.Entities;
 using FreeTown.NpcAi;
+using FreeTown.Police;
 using FreeTown.Rendering;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
@@ -24,13 +25,29 @@ public sealed class NpcDebugDrawer
         TileMap map,
         IReadOnlyList<Npc> visibleNpcs,
         float camX,
-        float camY)
+        float camY,
+        PoliceSystem? police = null)
     {
         if (!Enabled)
             return;
 
         var ts = map.TileSize;
         var nav = npcWorld.NavCache.GetOrBuild(map);
+
+        // Draw shared police squad LKP crosshair if wanted on this map
+        if (police is not null)
+        {
+            var st = police.GetState(0);
+            if (st.IsWanted && string.Equals(st.LastKnownMapId, map.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                var lx = PixelSnap.ToScreen(st.LastKnownX, camX);
+                var ly = PixelSnap.ToScreen(st.LastKnownY, camY);
+                var col = st.Phase == WantedPhase.Active ? Palette.Named("signalred") : Palette.Named("neonblue");
+                sb.Draw(pixel, new Rectangle(lx - 6, ly, 13, 1), col * 0.9f);
+                sb.Draw(pixel, new Rectangle(lx, ly - 6, 1, 13), col * 0.9f);
+                font.Draw(sb, $"LKP {st.Stars}*", lx - 10, ly - 13, col, scale: 1);
+            }
+        }
 
         // Draw map POI stand tiles
         foreach (var poi in npcWorld.Pois.ForMap(map, nav))

@@ -42,7 +42,7 @@ public sealed class FootstepTracker
 
         return tileKey?.ToLowerInvariant() switch
         {
-            "carpet" => WorldSfx.StepCarpet,
+            "carpet" or "carpet_sea" => WorldSfx.StepCarpet,
             "woodfloor" or "parquet" or "dock" => WorldSfx.StepWood,
             "grass" or "tallgrass" or "flowers" or "bush" => WorldSfx.StepGrass,
             "gravel" or "path" or "dirt" or "sand" or "rail" or "rubble" => WorldSfx.StepGravel,

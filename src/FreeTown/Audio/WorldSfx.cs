@@ -38,6 +38,13 @@ public static class WorldSfx
     public const string DecorPlace = "decor_place";
     public const string DecorStore = "decor_store";
 
+    public const string PoliceWhistle = "police_whistle";
+    public const string PoliceSiren = "police_siren";
+    public const string PoliceRadio = "police_radio";
+    public const string PoliceCuffs = "police_cuffs";
+    public const string WantedUp = "wanted_up";
+    public const string WantedClear = "wanted_clear";
+
     /// <summary>All world-feel recipe ids expected to exist in content/data/sfx.json.</summary>
     public static readonly IReadOnlyList<string> AllIds =
     [
@@ -47,7 +54,8 @@ public static class WorldSfx
         UiClick, UiMove, UiOpen, UiClose, UiError, PaperOpen, PaperClose,
         DialogueOpen, DialogueVoice,
         SleepStart, SleepWake,
-        DecorLift, DecorRotate, DecorPlace, DecorStore
+        DecorLift, DecorRotate, DecorPlace, DecorStore,
+        PoliceWhistle, PoliceSiren, PoliceRadio, PoliceCuffs, WantedUp, WantedClear
     ];
 
     /// <summary>Deterministic vocal pitch offset in [-0.22, +0.22] octaves per speaker.</summary>

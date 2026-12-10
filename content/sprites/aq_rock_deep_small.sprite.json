@@ -1,0 +1,30 @@
+{
+  "id": "aq_rock_deep_small",
+  "width": 24,
+  "height": 13,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "black",
+    "c": "night",
+    "d": "denimdark",
+    "e": "storm",
+    "f": "harbor",
+    "g": "slateblue"
+  },
+  "pixels": [
+    "........................",
+    "............aggea.......",
+    ".......aegeggggga.......",
+    "....aeeegeeegggega......",
+    "...aeffeeeeeeggeeeda....",
+    "..aeeeeeeeeegegeeeeeea..",
+    ".adeeeeeegeeeeeeeeeedea.",
+    ".aeeeeeeeeeeeeeeeeeeedda",
+    "..addededeeededdddddddda",
+    "..adddddddedeeedddedddda",
+    "...addcddddddedddddddda.",
+    "..abbbbbbbbbbbbbbbbbbbba",
+    "..aaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

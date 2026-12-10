@@ -21,7 +21,7 @@ public static class NpcLocomotion
     public const float StrollSpeed = 32f;
     public const float WalkSpeed = 46f;
     public const float HurrySpeed = 58f;
-    public const float SprintSpeed = 66f;
+    public const float SprintSpeed = 72f;
     public const float ArriveEpsilon = 2.0f;
     public const float SeparationRadius = 14f;
     public const float SeparationWeight = 0.45f;

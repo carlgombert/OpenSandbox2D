@@ -14,6 +14,7 @@ public sealed class DebugOverlay
     private readonly SceneManager _scenes;
     private readonly Func<string, NpcAgent?>? _agentLookup;
     private readonly Func<string?>? _inspectedNpcId;
+    private readonly Func<string?>? _wantedStatus;
     private float _fps;
     private float _fpsTimer;
     private int _frames;
@@ -24,12 +25,14 @@ public sealed class DebugOverlay
         PixelFont font,
         SceneManager scenes,
         Func<string, NpcAgent?>? agentLookup = null,
-        Func<string?>? inspectedNpcId = null)
+        Func<string?>? inspectedNpcId = null,
+        Func<string?>? wantedStatus = null)
     {
         _font = font;
         _scenes = scenes;
         _agentLookup = agentLookup;
         _inspectedNpcId = inspectedNpcId;
+        _wantedStatus = wantedStatus;
     }
 
     public void Update(GameTime gameTime)
@@ -81,6 +84,9 @@ public sealed class DebugOverlay
                 lines.Add($"NPC:{npc.Id} {npc.Mode}/{npc.Activity} {npc.SchedulePlaceId}");
             }
         }
+
+        if (_wantedStatus?.Invoke() is { } wantedLine)
+            lines.Add(wantedLine);
 
         var y = 4;
         foreach (var line in lines)

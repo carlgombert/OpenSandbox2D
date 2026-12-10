@@ -424,5 +424,13 @@
       "Ru": "",
       "En": "Marble wall"
     }
+  },
+  {
+    "Id": 48,
+    "Key": "carpet_sea",
+    "Palette": "navy",
+    "Name": {
+      "En": "Aquarium carpet"
+    }
   }
 ]

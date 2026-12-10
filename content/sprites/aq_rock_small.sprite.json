@@ -1,0 +1,31 @@
+{
+  "id": "aq_rock_small",
+  "width": 24,
+  "height": 13,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "graphite",
+    "d": "gunmetal",
+    "e": "slate",
+    "f": "mossmid",
+    "g": "pebble",
+    "h": "olive"
+  },
+  "pixels": [
+    "........................",
+    "............aggea.......",
+    ".......aegeggggga.......",
+    "....aeeegeeegggega......",
+    "...aehheeeeeeggfeeda....",
+    "..aeeeeeeeeegegeeeeeea..",
+    ".adeeeeeegeeeeeeeeeedea.",
+    ".aeeeeeeeeeeeeeeeeeeedda",
+    "..addededeeededdddddddda",
+    "..adddddddedeeedddedddda",
+    "...addcddddddedddddddda.",
+    "..abbbbbbbbbbbbbbbbbbbba",
+    "..aaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

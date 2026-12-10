@@ -1,0 +1,47 @@
+{
+  "id": "aq_bench",
+  "width": 48,
+  "height": 18,
+  "anchorX": 24,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 2,
+    "y": 9,
+    "w": 44,
+    "h": 7
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "a": "abyss",
+    "b": "navy",
+    "c": "indigo",
+    "d": "steeldark",
+    "e": "denimmid",
+    "f": "steel",
+    "g": "periwinkle"
+  },
+  "pixels": [
+    "................................................",
+    "................................................",
+    "................................................",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeaeeeeeaeeeeeaeeeeeaeeeeeaeeeeeaeeeeeaeeeeeea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeeeeaeeeeeaeeeeeaeeeeeaeeeeeaeeeeeaeeeeeaeeea",
+    "agggggggggggggggggggggggggggggggggggggggggggggga",
+    "acccccccccccccccccccccccccccccccccccccccccccccba",
+    "acccccccccccccccccccccccccccccccccccccccccccccba",
+    "acccccccccccccccccccccccccccccccccccccccccccccba",
+    "acccccccccccccccccccccccccccccccccccccccccccccba",
+    "abcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbba",
+    "adddddddddddddddddddddddddddddddddddddddddddddda",
+    ".aafffaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaafffaa.",
+    "...fff....................................fff..."
+  ]
+}

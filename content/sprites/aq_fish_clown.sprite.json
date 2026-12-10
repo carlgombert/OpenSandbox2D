@@ -1,0 +1,22 @@
+{
+  "id": "aq_fish_clown",
+  "width": 10,
+  "height": 6,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "burntorange",
+    "c": "amber",
+    "d": "saffron",
+    "e": "apricot",
+    "f": "white"
+  },
+  "pixels": [
+    "....ee....",
+    "b.dfddfd..",
+    "cddfddfda.",
+    "cddfddfdd.",
+    "c.cfccfc..",
+    "b...cc...."
+  ]
+}

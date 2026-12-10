@@ -22,6 +22,7 @@ public sealed class GameHud
     private readonly ItemCatalog _items;
     private readonly UiText _measure;
     private readonly StatusView _status;
+    private readonly WantedView _wanted;
     private readonly HotbarView _hotbar;
     private readonly ToastFeed _toasts;
     private readonly ObjectiveView _objective;
@@ -50,6 +51,7 @@ public sealed class GameHud
         _sfx = sfx;
         _measure = UiText.Measurer(font);
         _status = new StatusView(paint, locations, _measure);
+        _wanted = new WantedView(paint);
         _hotbar = new HotbarView(paint, inv, items);
         _toasts = new ToastFeed(paint, _measure);
         _objective = new ObjectiveView(paint, _measure);
@@ -193,6 +195,7 @@ public sealed class GameHud
 
     public void Update(float dt)
     {
+        _wanted.Update(dt);
         _hotbar.Update(dt);
         _toasts.Update(dt);
         _marker.Update(dt);
@@ -203,7 +206,7 @@ public sealed class GameHud
     }
 
     private static bool Hidden(HudState s) =>
-        !s.Visible || s.Mode is HudMode.Blackjack or HudMode.Roulette or HudMode.Slots or HudMode.Factory;
+        !s.Visible || s.Mode is HudMode.Blackjack or HudMode.Roulette or HudMode.Slots or HudMode.Factory or HudMode.Aquarium;
 
     /// <summary>Shop is a full window; the rest of the HUD steps aside like it does for the bag.</summary>
     private static bool Modal(HudState s) => s.Mode == HudMode.Shop;
@@ -273,6 +276,10 @@ public sealed class GameHud
         for (var i = 0; i < right.Count; i++)
             if (right[i].Action is { } verb && ui.Over(HotbarView.RightHintRect(i, right[i])))
                 return ui.Click ? MenuResult.Do(new MenuAction(verb)) : MenuResult.Eat;
+
+        // the "[Space] Watch …" plate works as a button too
+        if (s.Mode == HudMode.None && _prompt.PlateRect(s) is { } plate && ui.Over(plate))
+            return ui.Click ? MenuResult.Do(new MenuAction(MenuVerb.Interact)) : MenuResult.Eat;
 
         for (var i = 0; i < Inventory.HotbarSize; i++)
         {
@@ -348,6 +355,7 @@ public sealed class GameHud
         if (!dialogueOpen)
         {
             _status.DrawPixels(sb, s);
+            _wanted.DrawPixels(sb, s);
             if (s.Mode == HudMode.Decorate)
                 _tray.DrawPixels(sb, s);
             else
@@ -355,7 +363,7 @@ public sealed class GameHud
             if (s.Mode == HudMode.None)
             {
                 _marker.DrawPixels(sb, s);
-                _prompt.DrawPixels(sb, s);
+                _prompt.DrawPixels(sb, s, s.Mode == HudMode.None ? _hotbar.Pointer : default);
                 _objective.DrawPixels(sb, s);
             }
             DrawModePixels(sb, s);
@@ -424,6 +432,7 @@ public sealed class GameHud
         if (!dialogueOpen)
         {
             _status.DrawText(t, s);
+            _wanted.DrawText(t, s);
             if (s.Mode == HudMode.Decorate)
                 _tray.DrawText(t, s);
             else

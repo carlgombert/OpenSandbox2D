@@ -1,0 +1,18 @@
+{
+  "id": "aq_fish_chromis",
+  "width": 6,
+  "height": 4,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "teal",
+    "c": "turquoise",
+    "d": "seafoam"
+  },
+  "pixels": [
+    "..dd..",
+    "bcccca",
+    ".cbbb.",
+    "b.bb.."
+  ]
+}

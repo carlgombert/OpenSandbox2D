@@ -1,0 +1,24 @@
+{
+  "id": "ui_star_blue",
+  "width": 11,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "navy",
+    "c": "neonblue",
+    "d": "ice"
+  },
+  "pixels": [
+    ".....a.....",
+    "....ada....",
+    ".aaadcbaaa.",
+    "addcccccbba",
+    ".addccccba.",
+    "..adcccba..",
+    "..accccca..",
+    ".accbacbba.",
+    ".acba.abba.",
+    "..aa...aa.."
+  ]
+}

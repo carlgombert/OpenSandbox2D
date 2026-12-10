@@ -1,0 +1,29 @@
+{
+  "id": "aq_jelly_flower_2",
+  "width": 18,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "wine",
+    "b": "umber",
+    "c": "neonpink",
+    "d": "neoncyan",
+    "e": "lavender",
+    "f": "neongreen",
+    "g": "mist",
+    "h": "signalyellow",
+    "i": "frost"
+  },
+  "pixels": [
+    "..................",
+    "..................",
+    ".......iiii.......",
+    ".....iiiiiiii.....",
+    "....iiiiiiiiaa....",
+    "....ibiicibicf....",
+    "...ibfghbidagba...",
+    "...igggbgggabga...",
+    "...iebegegbaeei...",
+    "....bagegegeeb...."
+  ]
+}

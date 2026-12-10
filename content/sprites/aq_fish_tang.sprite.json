@@ -1,0 +1,26 @@
+{
+  "id": "aq_fish_tang",
+  "width": 13,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "navy",
+    "c": "indigo",
+    "d": "neonblue",
+    "e": "skymid",
+    "f": "signalyellow"
+  },
+  "pixels": [
+    ".............",
+    "...dededede..",
+    "bbddddaadddd.",
+    ".fdaaaddaaad.",
+    ".fddddddddddd",
+    ".fdcdadcdcdc.",
+    ".fccccaccccc.",
+    "bb.cccccccc..",
+    ".............",
+    "............."
+  ]
+}

@@ -12,11 +12,15 @@ namespace FreeTown.NpcAi;
 /// </summary>
 public static class PerceptionSystem
 {
-    public const float SuspiciousDuration = 4.5f;
-    public const float SearchDuration = 6.0f;
-    public const float CautiousDuration = 6.0f;
-    public const float PanicCalmSeconds = 9.0f;
-    public const float MaxAlertWithoutRefresh = 18.0f;
+    public const float SuspiciousDuration = 5.0f;
+    public const float DefensiveSearchDuration = 10.0f;
+    public const float AggressiveSearchDuration = 16.0f;
+    public const float SearchDuration = DefensiveSearchDuration;
+    public const float CautiousDuration = 9.0f;
+    public const float PanicCalmSeconds = 18.0f;
+    public const float AggressiveCalmSeconds = 28.0f;
+    public const float MaxAlertWithoutRefresh = 32.0f;
+    public const float AggressiveMaxAlert = 48.0f;
     public const float AimTriggerSeconds = 0.28f;
     public const float AimEscalateSeconds = 1.45f;
     public const float AimEscalateRange = 84f;
@@ -32,7 +36,8 @@ public static class PerceptionSystem
         IReadOnlyList<Entities.Npc>? allNpcsOnMap,
         List<WorldStimulus> nextFrameContagion,
         SocialCatalog? social,
-        Random rng)
+        Random rng,
+        BarkPacer? barkPacer = null)
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
@@ -62,11 +67,11 @@ public static class PerceptionSystem
         var cx = npc.X + Entities.Npc.BodyWidth * 0.5f;
         var cy = npc.Y + Entities.Npc.BodyHeight * 0.5f;
 
-        // 1. Decay existing player threat memories quickly
-        DecayThreats(brain, dt);
+        // 1. Decay existing player threat memories (aggressive fighters hold grudges much longer)
+        DecayThreats(agent, dt);
 
         // 2. Process discrete stimuli on this map (gunshots, hits, kills, ricochets, panic contagion)
-        ProcessStimuli(agent, in frame, cx, cy, nav, social, rng);
+        ProcessStimuli(agent, in frame, cx, cy, nav, social, rng, barkPacer);
 
         // 3. Evaluate visual perception of players on this map (LOS, aim-at-me, re-acquiring threats)
         var anyAimedAtMe = false;
@@ -74,7 +79,9 @@ public static class PerceptionSystem
         {
             var isOutdoor = !npc.MapId.StartsWith("interior", StringComparison.OrdinalIgnoreCase);
             var nightFactor = isOutdoor ? (0.72f + 0.28f * frame.Daylight) : 1.0f;
-            var alertBonus = brain.Alert is AlertState.Alerted or AlertState.Searching or AlertState.Cautious ? 1.2f : 1.0f;
+            var alertBonus = brain.Alert is AlertState.Alerted or AlertState.Searching or AlertState.Cautious
+                ? (agent.Combat.Style == CombatStyle.Aggressive ? 1.38f : 1.2f)
+                : 1.0f;
             var sightRange = prof.SightRange * nightFactor * alertBonus;
             var fovHalfRad = (prof.SightFovDegrees * (brain.Alert >= AlertState.Suspicious ? 1.25f : 1.0f)) * 0.5f * MathF.PI / 180f;
 
@@ -124,7 +131,7 @@ public static class PerceptionSystem
                     brain.AimExposureSeconds += dt;
                     if (brain.AimExposureSeconds >= AimTriggerSeconds)
                     {
-                        HandleAimedAt(agent, p, px, py, dist, social, rng);
+                        HandleAimedAt(agent, p, px, py, dist, frame.Players, social, rng, barkPacer);
                     }
                 }
             }
@@ -132,7 +139,7 @@ public static class PerceptionSystem
             // 4. Corpse discovery (once per corpse id)
             if (allNpcsOnMap is not null && brain.Alert != AlertState.Alerted)
             {
-                CheckCorpses(agent, allNpcsOnMap, cx, cy, nav, sightRange, fovHalfRad, social, rng);
+                CheckCorpses(agent, allNpcsOnMap, cx, cy, nav, sightRange, fovHalfRad, frame.Players, social, rng, barkPacer);
             }
 
             // 5. Visual panic contagion: seeing a panicked neighbor bolt right past you
@@ -149,13 +156,18 @@ public static class PerceptionSystem
         UpdateAlertStateMachine(agent, in frame, cx, cy, dt, nextFrameContagion, social, rng);
     }
 
-    private static void DecayThreats(NpcBlackboard brain, float dt)
+    private static void DecayThreats(NpcAgent agent, float dt)
     {
+        var brain = agent.Brain;
+        var aggressive = agent.Combat.Style == CombatStyle.Aggressive;
+        var losDecay = aggressive ? 0.018f : 0.032f;
+        var unseenDecay = aggressive ? 0.032f : 0.052f;
+
         List<int>? expired = null;
         foreach (var (pid, rec) in brain.Threats)
         {
             rec.TimeSinceSeen += dt;
-            var decayRate = rec.HasDirectLos ? 0.055f : 0.095f;
+            var decayRate = rec.HasDirectLos ? losDecay : unseenDecay;
             rec.HasDirectLos = false;
             rec.ThreatScore = MathF.Max(0f, rec.ThreatScore - decayRate * dt);
             if (rec.ThreatScore <= 0.01f && rec.TimeSinceSeen >= 4.0f)
@@ -183,7 +195,8 @@ public static class PerceptionSystem
         float cy,
         NavGrid? nav,
         SocialCatalog? social,
-        Random rng)
+        Random rng,
+        BarkPacer? barkPacer)
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
@@ -226,7 +239,7 @@ public static class PerceptionSystem
                         brain.InvestigateX = s.X;
                         brain.InvestigateY = s.Y;
                         brain.InvestigateTimer = 2.0f;
-                        TrySpeak(agent, social, "stoicShot", BarkKind.Alert, rng);
+                        TrySpeak(agent, social, "stoicShot", BarkKind.Alert, rng, frame.Players, barkPacer);
                     }
 
                     continue;
@@ -245,17 +258,17 @@ public static class PerceptionSystem
                         rec.ThreatScore = MathF.Max(rec.ThreatScore, 0.92f);
                         if (rec.HighestReason < ThreatReason.HeardShot)
                             rec.HighestReason = ThreatReason.HeardShot;
-                        RaiseAlert(agent, s.SourcePlayerId, social, rng);
+                        RaiseAlert(agent, s.SourcePlayerId, social, rng, frame.Players, barkPacer);
                     }
                     else
                     {
                         rec.ThreatScore = MathF.Max(rec.ThreatScore, 0.45f);
-                        RaiseSuspicious(agent, s.MapId, s.X, s.Y, social, rng);
+                        RaiseSuspicious(agent, s.MapId, s.X, s.Y, social, rng, frame.Players, barkPacer);
                     }
                 }
                 else
                 {
-                    RaiseSuspicious(agent, s.MapId, s.X, s.Y, social, rng);
+                    RaiseSuspicious(agent, s.MapId, s.X, s.Y, social, rng, frame.Players, barkPacer);
                 }
             }
             else if (s.Kind == WorldStimulusKind.BulletNearMiss)
@@ -268,7 +281,7 @@ public static class PerceptionSystem
                     brain.InvestigateX = s.X;
                     brain.InvestigateY = s.Y;
                     brain.InvestigateTimer = 2.0f;
-                    TrySpeak(agent, social, "stoicShot", BarkKind.Alert, rng);
+                    TrySpeak(agent, social, "stoicShot", BarkKind.Alert, rng, frame.Players, barkPacer);
                 }
                 else if (s.SourcePlayerId >= 0)
                 {
@@ -279,7 +292,7 @@ public static class PerceptionSystem
                     rec.TimeSinceSeen = 0f;
                     rec.ThreatScore = 1f;
                     rec.HighestReason = ThreatReason.ShotAtMe;
-                    RaiseAlert(agent, s.SourcePlayerId, social, rng);
+                    RaiseAlert(agent, s.SourcePlayerId, social, rng, frame.Players, barkPacer);
                 }
             }
             else if (s.Kind is WorldStimulusKind.NpcDamaged or WorldStimulusKind.NpcKilled)
@@ -293,7 +306,7 @@ public static class PerceptionSystem
                 var saw = dist <= 64f || (nav is not null && nav.HasClearSight(cx, cy, s.X, s.Y));
                 if (!saw)
                 {
-                    RaiseSuspicious(agent, s.MapId, s.X, s.Y, social, rng);
+                    RaiseSuspicious(agent, s.MapId, s.X, s.Y, social, rng, frame.Players, barkPacer);
                     continue;
                 }
 
@@ -306,7 +319,7 @@ public static class PerceptionSystem
                     rec.TimeSinceSeen = 0f;
                     rec.ThreatScore = 1f;
                     rec.HighestReason = ThreatReason.WitnessedViolence;
-                    RaiseAlert(agent, s.SourcePlayerId, social, rng);
+                    RaiseAlert(agent, s.SourcePlayerId, social, rng, frame.Players, barkPacer);
                 }
             }
             else if (s.Kind == WorldStimulusKind.PanicShout && s.ContagionDepth < MaxContagionDepth)
@@ -326,12 +339,12 @@ public static class PerceptionSystem
                         rec.ThreatScore = MathF.Max(rec.ThreatScore, 0.78f);
                         if (rec.HighestReason < ThreatReason.PanicContagion)
                             rec.HighestReason = ThreatReason.PanicContagion;
-                        RaiseAlert(agent, s.SourcePlayerId, social, rng);
+                        RaiseAlert(agent, s.SourcePlayerId, social, rng, frame.Players, barkPacer);
                     }
                     else
                     {
                         rec.ThreatScore = MathF.Max(rec.ThreatScore, 0.4f);
-                        RaiseSuspicious(agent, s.MapId, s.X, s.Y, social, rng);
+                        RaiseSuspicious(agent, s.MapId, s.X, s.Y, social, rng, frame.Players, barkPacer);
                     }
                 }
             }
@@ -346,7 +359,8 @@ public static class PerceptionSystem
         float threatY,
         string mapId,
         SocialCatalog? social,
-        Random rng)
+        Random rng,
+        BarkPacer? barkPacer = null)
     {
         if (agent.Entity.IsDead)
             return;
@@ -354,7 +368,7 @@ public static class PerceptionSystem
         if (agent.Entity.Panic == PanicKind.Ignore)
         {
             brain.StoicFlinchTimer = 2.0f;
-            TrySpeak(agent, social, "stoicHit", BarkKind.Alert, rng);
+            TrySpeak(agent, social, "stoicHit", BarkKind.Alert, rng, null, barkPacer);
             return;
         }
 
@@ -368,7 +382,7 @@ public static class PerceptionSystem
             rec.HasDirectLos = true;
             rec.ThreatScore = 1f;
             rec.HighestReason = ThreatReason.HitMe;
-            RaiseAlert(agent, attackerPlayerId, social, rng);
+            RaiseAlert(agent, attackerPlayerId, social, rng, null, barkPacer);
         }
     }
 
@@ -378,8 +392,10 @@ public static class PerceptionSystem
         float px,
         float py,
         float dist,
+        IReadOnlyList<PlayerObservation>? players,
         SocialCatalog? social,
-        Random rng)
+        Random rng,
+        BarkPacer? barkPacer)
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
@@ -392,7 +408,7 @@ public static class PerceptionSystem
             brain.InvestigateX = px;
             brain.InvestigateY = py;
             brain.InvestigateTimer = 1.5f;
-            TrySpeak(agent, social, "aimedAt", BarkKind.Suspicious, rng);
+            TrySpeak(agent, social, "aimedAt", BarkKind.Suspicious, rng, players, barkPacer);
             return;
         }
 
@@ -411,7 +427,7 @@ public static class PerceptionSystem
         if (escalate && (agent.Combat.Style == CombatStyle.Coward || agent.Combat.Style == CombatStyle.Aggressive))
         {
             rec.ThreatScore = MathF.Max(rec.ThreatScore, 0.85f);
-            RaiseAlert(agent, p.PlayerId, social, rng);
+            RaiseAlert(agent, p.PlayerId, social, rng, players, barkPacer);
             return;
         }
 
@@ -426,7 +442,7 @@ public static class PerceptionSystem
             brain.InvestigateX = px;
             brain.InvestigateY = py;
             brain.InvestigateTimer = SuspiciousDuration;
-            TrySpeak(agent, social, "aimedAt", BarkKind.Suspicious, rng);
+            TrySpeak(agent, social, "aimedAt", BarkKind.Suspicious, rng, players, barkPacer);
         }
         else if (brain.Alert == AlertState.Suspicious)
         {
@@ -444,8 +460,10 @@ public static class PerceptionSystem
         NavGrid nav,
         float sightRange,
         float fovHalfRad,
+        IReadOnlyList<PlayerObservation>? players,
         SocialCatalog? social,
-        Random rng)
+        Random rng,
+        BarkPacer? barkPacer)
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
@@ -485,7 +503,7 @@ public static class PerceptionSystem
                 brain.SuspiciousTimer = SuspiciousDuration;
             }
 
-            TrySpeak(agent, social, "corpse", BarkKind.Alert, rng);
+            TrySpeak(agent, social, "corpse", BarkKind.Alert, rng, players, barkPacer);
             break;
         }
     }
@@ -624,19 +642,24 @@ public static class PerceptionSystem
                     }
                 }
 
-                // Fighter loses LOS → brief LKP search, which then dies out cleanly
+                // Fighter loses LOS → pursue LKP (aggressive fighters sweep much longer!)
                 if (npc.Panic == PanicKind.Fight && (!sameMapThreat || !best!.HasDirectLos))
                 {
-                    if (best is null || !sameMapThreat || best.TimeSinceSeen > 1.2f)
+                    if (best is null || !sameMapThreat || best.TimeSinceSeen > 1.0f)
                     {
+                        var isAggro = agent.Combat.Style == CombatStyle.Aggressive;
                         brain.Alert = AlertState.Searching;
-                        brain.SearchTimer = sameMapThreat ? SearchDuration : 2.0f;
+                        brain.SearchExtrapolated = false;
+                        brain.SearchTimer = sameMapThreat
+                            ? (isAggro ? AggressiveSearchDuration : DefensiveSearchDuration)
+                            : (isAggro ? 5.0f : 2.5f);
                         brain.CombatPhase = CombatTacticPhase.AdvancingLkp;
                         break;
                     }
                 }
 
                 // Calm down gradually once the threat is far, unseen, or threat memory has decayed
+                var calmLimit = agent.Combat.Style == CombatStyle.Aggressive ? AggressiveCalmSeconds : PanicCalmSeconds;
                 var calmDown = !sameMapThreat || distToThreat > NpcBrain.CalmRadius || best!.ThreatScore < 0.2f;
                 if (calmDown)
                     npc.CalmTimer += dt;
@@ -644,7 +667,7 @@ public static class PerceptionSystem
                     npc.CalmTimer = MathF.Max(0f, npc.CalmTimer - dt * 0.35f);
 
                 brain.AlertTimer -= dt;
-                if (npc.CalmTimer >= PanicCalmSeconds || brain.AlertTimer <= 0f || best is null)
+                if (npc.CalmTimer >= calmLimit || brain.AlertTimer <= 0f || best is null)
                 {
                     CalmDownTo(agent, AlertState.Cautious);
                 }
@@ -658,10 +681,11 @@ public static class PerceptionSystem
                 if (best is not null &&
                     best.HasDirectLos &&
                     string.Equals(best.LastSeenMapId, npc.MapId, StringComparison.OrdinalIgnoreCase) &&
-                    best.ThreatScore >= 0.35f)
+                    best.ThreatScore >= 0.3f)
                 {
                     brain.Alert = AlertState.Alerted;
-                    brain.AlertTimer = MaxAlertWithoutRefresh;
+                    brain.AlertTimer = MaxAlertFor(agent);
+                    brain.SearchExtrapolated = false;
                     npc.Alerted = true;
                     npc.CalmTimer = 0f;
                     break;
@@ -704,13 +728,20 @@ public static class PerceptionSystem
         }
     }
 
-    private static void RaiseAlert(NpcAgent agent, int threatPlayerId, SocialCatalog? social, Random rng)
+    private static void RaiseAlert(
+        NpcAgent agent,
+        int threatPlayerId,
+        SocialCatalog? social,
+        Random rng,
+        IReadOnlyList<PlayerObservation>? players,
+        BarkPacer? barkPacer)
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
         var wasAlerted = brain.Alert == AlertState.Alerted;
         brain.Alert = AlertState.Alerted;
-        brain.AlertTimer = MaxAlertWithoutRefresh;
+        brain.AlertTimer = MaxAlertFor(agent);
+        brain.SearchExtrapolated = false;
         brain.PrimaryThreatPlayerId = threatPlayerId;
         brain.EscapedIndoors = false;
         brain.FleeingToDoor = false;
@@ -723,7 +754,7 @@ public static class PerceptionSystem
         {
             var tag = npc.Panic == PanicKind.Fight ? "combat" : "flee";
             var kind = npc.Panic == PanicKind.Fight ? BarkKind.Combat : BarkKind.Panic;
-            TrySpeak(agent, social, tag, kind, rng);
+            TrySpeak(agent, social, tag, kind, rng, players, barkPacer);
         }
     }
 
@@ -733,7 +764,9 @@ public static class PerceptionSystem
         float x,
         float y,
         SocialCatalog? social,
-        Random rng)
+        Random rng,
+        IReadOnlyList<PlayerObservation>? players,
+        BarkPacer? barkPacer)
     {
         var brain = agent.Brain;
         if (brain.Alert is AlertState.Alerted or AlertState.Searching)
@@ -748,7 +781,7 @@ public static class PerceptionSystem
         brain.InvestigateY = y;
         brain.InvestigateTimer = SuspiciousDuration;
         if (wasUnaware)
-            TrySpeak(agent, social, "suspicious", BarkKind.Suspicious, rng);
+            TrySpeak(agent, social, "suspicious", BarkKind.Suspicious, rng, players, barkPacer);
     }
 
     public static void CalmDownTo(NpcAgent agent, AlertState nextState)
@@ -763,6 +796,7 @@ public static class PerceptionSystem
 
         brain.Alert = nextState;
         brain.CautiousTimer = nextState == AlertState.Cautious ? CautiousDuration : 0f;
+        brain.SearchExtrapolated = false;
         brain.CombatPhase = CombatTacticPhase.None;
         brain.TelegraphTimer = 0f;
         brain.FleeingToDoor = false;
@@ -770,6 +804,9 @@ public static class PerceptionSystem
         brain.ClaimedTile = null;
         brain.HasInvestigateTarget = false;
     }
+
+    public static float MaxAlertFor(NpcAgent agent) =>
+        agent.Combat.Style == CombatStyle.Aggressive ? AggressiveMaxAlert : MaxAlertWithoutRefresh;
 
     public static bool IsInsideFacingCone(Facing facing, float dx, float dy, float halfAngleRad)
     {
@@ -816,10 +853,26 @@ public static class PerceptionSystem
         _ => (0f, 1f)
     };
 
-    private static void TrySpeak(NpcAgent agent, SocialCatalog? social, string tag, BarkKind kind, Random rng)
+    private static void TrySpeak(
+        NpcAgent agent,
+        SocialCatalog? social,
+        string tag,
+        BarkKind kind,
+        Random rng,
+        IReadOnlyList<PlayerObservation>? players,
+        BarkPacer? barkPacer)
     {
-        var line = social?.PickBark(agent.Entity.Id, tag, rng);
-        if (!string.IsNullOrWhiteSpace(line))
-            agent.Brain.SetBark(line, kind);
+        if (!agent.Brain.CanSpeak(kind))
+            return;
+
+        var npc = agent.Entity;
+        var cx = npc.X + Entities.Npc.BodyWidth * 0.5f;
+        var cy = npc.Y + Entities.Npc.BodyHeight * 0.5f;
+        if (barkPacer is not null && !barkPacer.CanSpeak(npc.MapId, cx, cy, players))
+            return;
+
+        var line = social?.PickBark(npc.Id, tag, rng);
+        if (!string.IsNullOrWhiteSpace(line) && agent.Brain.SetBark(line, kind))
+            barkPacer?.RecordBark(npc.MapId, cx, cy);
     }
 }

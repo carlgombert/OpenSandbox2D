@@ -1,4 +1,5 @@
 using FreeTown.Casino;
+using FreeTown.Police;
 
 namespace FreeTown.Ui;
 
@@ -16,7 +17,9 @@ public enum HudMode
     Read,
     Vendor,
     /// <summary>Rod out at a fishing spot; the catch meter is drawn by the world.</summary>
-    Fishing
+    Fishing,
+    /// <summary>Watching an aquarium exhibit (draws its own full-screen chrome).</summary>
+    Aquarium
 }
 
 public enum HudPrompt
@@ -34,6 +37,8 @@ public enum HudPrompt
     Fish,
     /// <summary>Next to a work station (factory sorting line).</summary>
     Work,
+    /// <summary>At an aquarium exhibit's glass.</summary>
+    Watch,
     /// <summary>A story spot: the target is the whole prompt ("Search shelf six").</summary>
     Use
 }
@@ -119,4 +124,17 @@ public sealed record HudState
     public string? VendorTitleEn { get; init; }
     public string? VendorNoteEn { get; init; }
     public IReadOnlyList<HudShopLine> VendorLines { get; init; } = Array.Empty<HudShopLine>();
+
+    // Wanted / Militsiya HUD snapshot
+    public int WantedStars { get; init; }
+    public WantedPhase WantedPhase { get; init; }
+    public string WantedTitleEn { get; init; } = "";
+    public float WantedEvadeProgress { get; init; }
+    public float WantedStarFlash { get; init; }
+    public bool WantedLethal { get; init; }
+    public bool WitnessReporting { get; init; }
+    public float WitnessProgress { get; init; }
+    public float ArrestProgress { get; init; }
+    public bool CanSurrender { get; init; }
+    public int SurrenderFine { get; init; }
 }

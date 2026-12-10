@@ -13,7 +13,8 @@ DOORS: dict[str, tuple[int, int]] = {}  # town door aprons, filled by town()
 
 # ====================================================================== town
 def town() -> MapBuilder:
-    W, H = 128, 56   # 0..79 original town; 80..127 the civic quarter (maps_story.py)
+    W, H = 148, 72   # 0..79 original town; 80..147 the civic quarter and aquarium (maps_story.py);
+    #                  rows 56..71: the south lane with Block 9 (south_lane())
     mb = MapBuilder("town_center", W, H, fill=GRASS, seed=7)
     rng = mb.rng
 
@@ -95,7 +96,8 @@ def town() -> MapBuilder:
         mb.prop("tree_oak", x, y)
 
     # --- residential block, south-west (home)
-    mb.building("bld_khrush_a", 3, 34, {3: ("interior_home", 7, 9), 10: ("interior_lena", 7, 9)})
+    mb.building("bld_khrush_a", 3, 34, {3: ("interior_home", 7, 9), 7: ("interior_nina", 7, 9),
+                                        10: ("interior_lena", 7, 9)})
     mb.rect(2, 27, 17, 7, GRASS)
     mb.rect(2, 38, 17, 1, SIDEWALK)
     # courtyard
@@ -138,7 +140,7 @@ def town() -> MapBuilder:
     mb.readable("sign_municipal", 42, 40, "Park of Culture and Rest. Do not feed the ducks bread.")
 
     # --- east residential + boiler house
-    mb.building("bld_khrush_b", 62, 33, {})
+    mb.building("bld_khrush_b", 62, 33, {5: ("interior_joffery", 8, 9)})
     mb.rect(60, 37, 16, 1, SIDEWALK)
     mb.prop("bench_concrete", 63, 38.5)
     mb.prop("trash_urn", 70, 38)
@@ -154,6 +156,8 @@ def town() -> MapBuilder:
     # --- civic quarter: Block 4 shops, clinic, monument square, depot, administration (docs/story.md)
     import maps_story
     maps_story.civic_quarter(mb)
+
+    south_lane(mb)
 
     # --- scatter weeds on grass
     for _ in range(70):
@@ -181,6 +185,56 @@ def town() -> MapBuilder:
     return mb
 
 
+# ====================================================================== town: south lane
+def south_lane(mb: MapBuilder) -> None:
+    """Rows 53..71: allotments, Block 9 and a quiet street along the south edge of town."""
+    rng = mb.rng
+    W = mb.w
+    LANE = 64                                   # north sidewalk row; Block 9's doors open onto it
+    mb.rect(2, LANE, W - 4, 1, SIDEWALK)
+    mb.rect(2, LANE + 1, W - 4, 2, ASPHALT)
+    mb.rect(2, LANE + 3, W - 4, 1, SIDEWALK)
+    # connectors from the courtyard, the park and the civic lawn
+    mb.line(20, 52, 20, LANE - 1, PATH, 1)
+    mb.line(40, 53, 40, LANE - 1, PATH, 2)
+    mb.line(102, 54, 102, LANE - 1, PATH, 2)
+
+    # Block 9: communal flat (entrance 1) and Notary Gruzin (entrance 2)
+    mb.building("bld_khrush_c", 60, 60, {3: ("interior_kommunalka", 14, 11), 10: ("interior_gruzin", 7, 9)})
+    mb.prop("bench_concrete", 58, 63.4)
+    mb.prop("trash_urn", 75, 63.2)
+    mb.prop("laundry_line", 77.5, 61, solid=False)
+
+    # allotments south of the courtyard: cabbages, a shed's worth of junk, a fence
+    mb.rect(4, 56, 13, 6, DIRT)
+    for yy in range(56, 62, 2):
+        for xx in range(5, 16):
+            mb.t(xx, yy, MUD)
+            mb.prop("crop_cabbage" if xx < 11 else "crop_sunflower", xx, yy, solid=False)
+    for x in range(3, 18):
+        if x % 4:
+            mb.prop("fence_section", x, 62.4, solid=False)
+    mb.prop("water_barrel", 17.6, 57)
+    mb.prop("crate", 17.4, 59.6)
+    mb.mark(3, 55, 16, 9)
+
+    # close the park's south side with a loose row of trees, leaving the path open
+    for x in (23, 27, 31, 35, 45, 49, 53, 57):
+        mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_birch"]), x + rng.uniform(-0.3, 0.3),
+                55.5 + rng.uniform(-0.4, 0.4))
+    for (x, y) in ((26, 60), (33, 61), (48, 60.5), (54, 62), (84, 58), (92, 61), (112, 59), (120, 62),
+                   (130, 58), (138, 61), (44, 58.5)):
+        mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_poplar", "tree_birch_b"]), x, y)
+    for (x, y) in ((30, 63.4), (96, 63.4), (116, 63.4)):
+        mb.prop("bench_concrete", x, y)
+    for x in (10, 28, 46, 64, 82, 100, 118, 136):
+        mb.prop("lamp_post", x, LANE + 3.6)
+    mb.prop("car_lada_blue", 52, LANE + 1.4, solid=True)
+    mb.prop("car_lada_white", 108, LANE + 2.4, solid=True)
+    mb.prop("bus_stop", 88, LANE - 0.4, solid=True)
+    mb.mark(2, LANE, W - 4, 4)
+
+
 # ====================================================================== interiors
 def home() -> MapBuilder:
     ax, ay = DOORS["interior_home"]
@@ -201,7 +255,17 @@ def home() -> MapBuilder:
 
 def shop() -> MapBuilder:
     ax, ay = DOORS["interior_shop"]
-    mb = room("interior_shop", 14, 10, LINOLEUM, INTWALL, 7, "town_center", ax, ay)
+    mb = room("interior_shop", 20, 10, LINOLEUM, INTWALL, 7, "town_center", ax, ay)
+    # Ivan's back room, behind the old east wall: he lives where he works
+    mb.rect(13, 3, 1, 6, INTWALL, solid=True)
+    mb.t(13, 5, WOODFLOOR, solid=False)
+    mb.rect(14, 3, 5, 6, WOODFLOOR)
+    mb.prop("bed", 17.4, 5.2)
+    mb.readable("desk", 15.4, 8.2,
+                "A monitor, the only light in the room. A paused stream: 'WHY THEY STOP TEXTING BACK (PART 9)'. "
+                "A sticky note on the bezel: 'L. walks past 13:58 - 14:03.'")
+    mb.prop("crate_stack", 17.6, 8.2)
+    mb.light(15, 7, radius=40, color=(0.6, 0.75, 1.0), intensity=0.7)
     mb.prop("shelf_goods", 2.5, 3)
     mb.prop("shelf_goods", 10.5, 3)
     mb.wall_prop("poster_sport", 5.5)
@@ -216,7 +280,20 @@ def shop() -> MapBuilder:
 
 def bar() -> MapBuilder:
     ax, ay = DOORS["interior_bar"]
-    mb = room("interior_bar", 23, 12, WOODFLOOR, WALL_WOOD, 8, "town_center", ax, ay)
+    mb = room("interior_bar", 29, 12, WOODFLOOR, WALL_WOOD, 8, "town_center", ax, ay)
+    # Madame Barbu's private room, through a door at the back of her office
+    mb.rect(22, 3, 1, 8, WALL_WOOD, solid=True)
+    mb.t(22, 5, PARQUET, solid=False)
+    mb.rect(23, 3, 5, 8, PARQUET)
+    mb.rect(23, 7, 5, 3, CARPET)
+    mb.wall_prop("portrait_horse", 25)
+    mb.prop("bed", 26.4, 5.2)
+    mb.prop("palm_pot", 23.4, 3.6)
+    mb.prop("wardrobe", 26.6, 8.4)
+    mb.readable("table", 24.2, 9.6,
+                "A dressing table. Where a jewellery box would go there is a grey steel cash box, locked. "
+                "Next to it, a photo of a much younger Barbu dealing cards under a sign that says TROIKA.")
+    mb.light(25, 6, radius=56, color=(1.0, 0.72, 0.5), intensity=0.7)
     mb.rect(1, 3, 6, 2, PARQUET)
     mb.wall_prop("bottle_shelf", 3.5)
     mb.wall_prop("neon_bar", 7.5)
@@ -257,7 +334,18 @@ def bar() -> MapBuilder:
 
 def station_hall() -> MapBuilder:
     ax, ay = DOORS["interior_station"]
-    mb = room("interior_station", 18, 12, TILEFLOOR, WALL_TILE, 9, "town_center", ax, ay)
+    mb = room("interior_station", 24, 12, TILEFLOOR, WALL_TILE, 9, "town_center", ax, ay)
+    # stationmaster's quarters off the east end of the hall: Pavel sleeps on the job, properly
+    mb.rect(17, 3, 1, 8, WALL_TILE, solid=True)
+    mb.t(17, 7, LINOLEUM, solid=False)
+    mb.rect(18, 3, 5, 8, LINOLEUM)
+    mb.wall_prop("timetable", 20)
+    mb.prop("bed", 21.4, 5.2)
+    mb.prop("lockers", 19.4, 10.2)
+    mb.readable("table", 21.0, 8.2,
+                "A uniform jacket on a hanger, brushed. On the table, a pocket watch set to the station clock "
+                "and a newspaper photo of Sergei holding up a large carp, cut out carefully along the edges.")
+    mb.light(20, 6, radius=56, color=(1.0, 0.92, 0.75), intensity=0.6)
     mb.wall_prop("ticket_window", 4.5)
     mb.wall_prop("ticket_window", 8.5)
     mb.wall_prop("timetable", 13.5)
@@ -357,7 +445,7 @@ def pressworks() -> MapBuilder:
     mb.building("bld_factory", 30, 16, {10: ("interior_pressworks_factory", 16, 18),
                                          3: ("interior_pressworks_factory", 4, 18)})
     mb.rect(30, 9, 20, 7, GRAVEL)
-    mb.building("bld_factory_office", 16, 18, {})
+    mb.building("bld_factory_office", 16, 18, {2: ("interior_factory_office", 4, 8)})
     mb.rect(16, 21, 8, 2, SIDEWALK)
     mb.readable("sign_municipal", 27, 22, "Pressworks No. 3. Cans for the whole republic. Hard hats required.")
     mb.building("bld_boilerhouse", 53, 17, {})
@@ -460,7 +548,7 @@ def beach() -> MapBuilder:
     mb.prop("barrels", 34, 32)
     mb.prop("rowboat", 34.5, 27.5, solid=False)
     # beach life
-    mb.building("bld_pavilion", 6, 13, {})
+    mb.building("bld_pavilion", 6, 13, {1: ("interior_pavilion", 4, 8)})
     mb.prop("table_round", 6.5, 17)
     mb.prop("table_round", 10, 17)
     for (x, y, k) in ((15, 16, "beach_umbrella"), (21, 18, "beach_umbrella_b"), (38, 16, "beach_umbrella"),
@@ -499,7 +587,7 @@ def farm() -> MapBuilder:
     mb.line(24, 8, 24, 28, PATH, 2)
     mb.line(4, 18, 46, 18, DIRT, 2)
     # homestead
-    mb.building("bld_farmhouse", 5, 11, {})
+    mb.building("bld_farmhouse", 5, 11, {3: ("interior_farmhouse", 7, 8)})
     mb.building("bld_shed", 14, 12, {})
     mb.rect(14, 15, 6, 2, DIRT)
     mb.prop("tractor", 12, 17.5)
@@ -543,6 +631,8 @@ def generate():
     built += maps_story.generate(DOORS)
     import maps_moscow
     built += maps_moscow.generate()
+    import maps_homes
+    built += maps_homes.generate([m for m in built if not m.id.startswith("interior_")])
     for mb in built:
         mb.write()
     return built

@@ -20,5 +20,14 @@
   "interior_moscow_casino": "Casino Troika",
   "interior_moscow_bank": "State Bank",
   "interior_moscow_registry": "The Registry",
-  "interior_moscow_hotel": "The Hotel"
+  "interior_moscow_hotel": "The Hotel",
+  "interior_nina": "Nina's Flat",
+  "interior_joffery": "Block 3, Ground Floor",
+  "interior_kommunalka": "Block 9 Communal Flat",
+  "interior_gruzin": "Gruzin's Flat",
+  "interior_farmhouse": "Farmhouse",
+  "interior_hut": "Caretaker's Hut",
+  "interior_customs": "Customs Barracks",
+  "interior_pavilion": "Kvas Pavilion",
+  "interior_factory_office": "Pressworks Office"
 }

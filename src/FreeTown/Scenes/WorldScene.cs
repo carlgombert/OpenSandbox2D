@@ -161,7 +161,8 @@ public sealed partial class WorldScene : IScene
         ISfxSink? sfx = null,
         VendorCatalog? vendors = null,
         FishingCatalog? fishing = null,
-        FactoryJob? factory = null)
+        FactoryJob? factory = null,
+        FreeTown.Aquarium.AquariumCatalog? aquarium = null)
     {
         _groundRenderer = ground;
         _sprites = sprites;
@@ -237,6 +238,8 @@ public sealed partial class WorldScene : IScene
             _factoryScreen = new FactoryScreen(factory, wallet, new CasinoPainter(sprites), new UiPainter(sprites), sfx);
             _factoryProp = factory.Config.StationProp;
         }
+
+        InitAquarium(aquarium, sprites, sfx);
 
         var decorateHere = furniture is not null &&
                            (map.Id.Equals("interior_home", StringComparison.OrdinalIgnoreCase) ||
@@ -339,10 +342,14 @@ public sealed partial class WorldScene : IScene
     public void Update(GameTime gameTime, in FrameInput input)
     {
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        _sirenAnimTime += dt;
         _shopClosedTimer = Math.Max(0f, _shopClosedTimer - dt);
         _vendorClosedTimer = Math.Max(0f, _vendorClosedTimer - dt);
         RefreshVisibleNpcs();
         CloseShopIfNeeded();
+
+        if (UpdateDetention(dt))
+            return;
 
         if (_sleep.Active)
         {
@@ -473,6 +480,9 @@ public sealed partial class WorldScene : IScene
         if (input.LocalPlayer.Drop)
             DropSelected();
 
+        if (input.LocalPlayer.Surrender && TrySurrenderToPolice())
+            return;
+
         var tile = PlayerTile;
         _onDoor = _map.TryGetInteractDoor(tile.X, tile.Y, out var door);
         _doorTarget = _onDoor ? door.Target : null;
@@ -487,8 +497,11 @@ public sealed partial class WorldScene : IScene
         _nearbyCasinoTable = FindNearbyCasinoTable();
         _nearbyFishingSpot = _fishing.SpotAt(tile.X, tile.Y);
         _nearFactoryStation = IsNearFactoryStation();
+        _nearbyExhibit = FindNearbyExhibit();
 
-        if (!input.LocalPlayer.Confirm)
+        var interact = input.LocalPlayer.Confirm || _queuedInteract;
+        _queuedInteract = false;
+        if (!interact)
             return;
 
         if (_nearbyNpc is not null)
@@ -513,6 +526,7 @@ public sealed partial class WorldScene : IScene
             }
 
             _sfx?.Play(WorldSfx.DoorOpen);
+            NotifyPoliceDoorUsed(door);
             _events.Publish(new MapChangeRequest(door.Target, door.SpawnX, door.SpawnY));
             return;
         }
@@ -520,6 +534,12 @@ public sealed partial class WorldScene : IScene
         if (_nearbySpot is not null)
         {
             _events.Publish(new StorySpotRequest(_nearbySpot.Id));
+            return;
+        }
+
+        if (_nearbyExhibit is not null)
+        {
+            OpenAquarium(_nearbyExhibit);
             return;
         }
 
@@ -531,6 +551,12 @@ public sealed partial class WorldScene : IScene
 
         if (_nearbyBed is not null)
         {
+            if (CheckSleepBlockedByPolice(out var sleepBlock))
+            {
+                ShowNotice(sleepBlock);
+                _sfx?.Play(WorldSfx.UiError);
+                return;
+            }
             StartSleep();
             return;
         }
@@ -570,6 +596,12 @@ public sealed partial class WorldScene : IScene
 
         if (_nearbyStation is not null)
         {
+            if (CheckTrainBlockedByPolice(out var trainBlock))
+            {
+                ShowNotice(trainBlock);
+                _sfx?.Play(WorldSfx.UiError);
+                return;
+            }
             _ticketFrom = _nearbyStation;
             _ticketDestIndex = 0;
             _ticketMode = true;
@@ -593,6 +625,8 @@ public sealed partial class WorldScene : IScene
         _nearbyVendor = null;
         _nearbyStation = null;
         _nearbyCasinoTable = null;
+        _nearbyExhibit = null;
+        _queuedInteract = false;
     }
 
     private void StartSleep()
@@ -653,7 +687,8 @@ public sealed partial class WorldScene : IScene
         (_blackjackMode && _blackjackScreen is not null) ||
         (_rouletteMode && _rouletteScreen is not null) ||
         (_slotsMode && _slotScreen is not null) ||
-        (_factoryMode && _factoryScreen is not null);
+        (_factoryMode && _factoryScreen is not null) ||
+        (_aquariumMode && _aquariumScreen is not null);
 
     public bool IsFactoryBeltRunning => _factoryMode && _factoryScreen is { BeltRunning: true };
 
@@ -767,6 +802,11 @@ public sealed partial class WorldScene : IScene
             if (!_factoryScreen.Update(intent, dt))
                 _factoryMode = false;
         }
+        else if (_aquariumMode && _aquariumScreen is not null)
+        {
+            if (!_aquariumScreen.Update(intent, dt))
+                _aquariumMode = false;
+        }
     }
 
     /// <summary>Pixel layer of the open table, drawn after lighting into the virtual target.</summary>
@@ -780,6 +820,8 @@ public sealed partial class WorldScene : IScene
             _slotScreen?.DrawPixels(spriteBatch);
         else if (_factoryMode)
             _factoryScreen?.DrawPixels(spriteBatch);
+        else if (_aquariumMode)
+            _aquariumScreen?.DrawPixels(spriteBatch);
     }
 
     /// <summary>Text layer of the open table, drawn in screen space over the upscaled frame.</summary>
@@ -794,6 +836,8 @@ public sealed partial class WorldScene : IScene
             _slotScreen?.DrawText(painter);
         else if (_factoryMode)
             _factoryScreen?.DrawText(painter);
+        else if (_aquariumMode)
+            _aquariumScreen?.DrawText(painter);
     }
 
     /// <summary>Screenshot harness: stage a HUD mode (hud, shop, ticket, read, slots, decorate).</summary>
@@ -805,6 +849,7 @@ public sealed partial class WorldScene : IScene
         {
             case "hud":
                 _nearbyNpc = _npcs.OrderBy(n => MathF.Abs(n.X - centerX) + MathF.Abs(n.Y - centerY)).FirstOrDefault();
+                _nearbyExhibit = FindNearbyExhibit();
                 return true;
             case "dialogue":
             case var d when d.StartsWith("dialogue:", StringComparison.Ordinal):
@@ -866,6 +911,12 @@ public sealed partial class WorldScene : IScene
     /// <summary>Screenshot harness: open a table in a scripted state.</summary>
     public bool DebugStageCasino(string game, string step)
     {
+        if (game == "aquarium")
+        {
+            var parts = step.Split(':', 2);
+            return DebugStageAquarium(parts[0], parts.Length > 1 ? parts[1] : "");
+        }
+
         if (game == "factory" && _factoryScreen is not null)
         {
             OpenFactory();
@@ -1243,6 +1294,8 @@ public sealed partial class WorldScene : IScene
             mode = HudMode.None;
         else if (_factoryMode && _factoryScreen is not null)
             mode = HudMode.Factory;
+        else if (_aquariumMode && _aquariumScreen is not null)
+            mode = HudMode.Aquarium;
         else if (_readMode && (_readProp is not null || _readSpotText is not null))
             mode = HudMode.Read;
         else if (_vendorMode && _activeVendor is not null)
@@ -1273,19 +1326,19 @@ public sealed partial class WorldScene : IScene
             Mode = mode
         };
 
-        if (_sleep.Active)
+        if (_sleep.Active || _detention.Active)
             return state;
 
         return mode switch
         {
             HudMode.None => CaptureFreeRoam(state),
-            HudMode.Read => state with { ReadTextEn = _readSpotText ?? _readProp!.TextEn },
-            HudMode.Decorate => CaptureDecor(state),
-            HudMode.Shop => CaptureShop(state),
-            HudMode.Vendor => CaptureVendor(state),
-            HudMode.Ticket => CaptureTicket(state),
-            HudMode.Fishing => state with { Hints = _fishing.Hints() },
-            _ => state
+            HudMode.Read => WithPoliceHud(state with { ReadTextEn = _readSpotText ?? _readProp!.TextEn }),
+            HudMode.Decorate => WithPoliceHud(CaptureDecor(state)),
+            HudMode.Shop => WithPoliceHud(CaptureShop(state)),
+            HudMode.Vendor => WithPoliceHud(CaptureVendor(state)),
+            HudMode.Ticket => WithPoliceHud(CaptureTicket(state)),
+            HudMode.Fishing => WithPoliceHud(state with { Hints = _fishing.Hints() }),
+            _ => WithPoliceHud(state)
         };
     }
 
@@ -1319,6 +1372,8 @@ public sealed partial class WorldScene : IScene
             (prompt, target) = (HudPrompt.Enter, _doorTarget);
         else if (_nearbySpot is not null)
             (prompt, target) = (HudPrompt.Use, _nearbySpot.PromptEn);
+        else if (_nearbyExhibit is not null)
+            (prompt, target) = (HudPrompt.Watch, _nearbyExhibit.NameEn);
         else if (_nearbyReadable is not null)
             prompt = HudPrompt.Read;
         else if (_nearbyBed is not null)
@@ -1344,7 +1399,7 @@ public sealed partial class WorldScene : IScene
         else if (notice is null && _nearbyVendor is { } closedHit && !IsVendorOpenNow(closedHit.Vendor))
             notice = VendorClosedMessage(closedHit.Vendor);
 
-        return state with { Prompt = prompt, PromptTarget = target, Hints = hints, Notice = notice };
+        return WithPoliceHud(state with { Prompt = prompt, PromptTarget = target, Hints = hints, Notice = notice }, hints);
     }
 
     private HudState CaptureVendor(HudState state)
@@ -2221,7 +2276,7 @@ public sealed partial class WorldScene : IScene
         _sfx?.Play(WorldSfx.ItemDrop);
     }
 
-    private void RefreshVisibleNpcs()
+    public void RefreshVisibleNpcs()
     {
         _npcs.Clear();
         foreach (var npc in _npcWorld.OnMap(_map.Id))
@@ -2236,7 +2291,7 @@ public sealed partial class WorldScene : IScene
     /// </summary>
     public void AbsorbNpcShots(IReadOnlyList<ShotRequest> shots)
     {
-        if (!IsCasinoOpen && !_decorateMode && !_shopMode && !_vendorMode && !_slotsMode && !_ticketMode && !_readMode && !_sleep.Active)
+        if (!IsCasinoOpen && !_decorateMode && !_shopMode && !_vendorMode && !_slotsMode && !_ticketMode && !_readMode && !_sleep.Active && !_detention.Active)
         {
             foreach (var shot in shots)
             {
@@ -2337,7 +2392,8 @@ public sealed partial class WorldScene : IScene
         {
             QueueNetEvent(e);
             if (_netGuest)
-                continue;   // a LAN guest's NPCs belong to the host: no local stimuli or loot
+                continue;   // a LAN guest's NPCs and police belong to the host: no local stimuli, crime or loot
+            ReportCombatCrime(in e, px, py);
             switch (e.Kind)
             {
                 case CombatEventKind.Shot when e.FromPlayer:
@@ -2543,6 +2599,7 @@ public sealed partial class WorldScene : IScene
 
     private void RespawnPlayer()
     {
+        OnPlayerDeathPolicePenalty();
         _player.SetPosition(_spawnX, _spawnY);
         _player.Health.ReviveFull();
         _combat.Reset();
@@ -2558,7 +2615,11 @@ public sealed partial class WorldScene : IScene
         string? key = _map.InBounds(tile.X, tile.Y) ? TileColors.KeyForId(_map.TileAt(tile.X, tile.Y)) : null;
         var step = _footsteps.Update(_player.IsMoving, _player.AnimFrame, key, IsStandingOnRug(tile.X, tile.Y));
         if (step is { } s)
-            _sfx.Play(s.SfxId, s.Volume, pitch: s.Pitch);
+        {
+            var vol = _player.IsSprinting ? MathF.Min(1f, s.Volume * 1.15f) : s.Volume;
+            var pitch = _player.IsSprinting ? s.Pitch + 0.05f : s.Pitch;
+            _sfx.Play(s.SfxId, vol, pitch: pitch);
+        }
     }
 
     private bool IsStandingOnRug(int tx, int ty)
@@ -2597,6 +2658,7 @@ public sealed partial class WorldScene : IScene
             _player);
         _fishing.DrawOverlay(spriteBatch, _player, _camera.X, _camera.Y);
         DrawCutsceneGlow(spriteBatch);
+        DrawPoliceGlow(spriteBatch);
     }
 
     /// <summary>Crosshair reticle drawn above the HUD during free-roam so it functions as the pointer.</summary>
@@ -2625,7 +2687,7 @@ public sealed partial class WorldScene : IScene
 
     /// <summary>The in-world reticle replaces the OS cursor during normal play.</summary>
     public bool ShowCrosshair =>
-        !HasClickableUi && !IsCutsceneActive && !_sleep.Active && !_fishing.Active && !CrosshairSuppressed;
+        !HasClickableUi && !IsCutsceneActive && !_sleep.Active && !_detention.Active && !_fishing.Active && !CrosshairSuppressed;
 
     /// <summary>Harness: stand on the map's fishing spot and play up to a phase.</summary>
     public bool DebugStageFishing(string phase)
@@ -2638,20 +2700,17 @@ public sealed partial class WorldScene : IScene
     /// <summary>Set by the host while dialogue, the bag or the console is up.</summary>
     public bool CrosshairSuppressed { get; set; }
 
-    /// <summary>Muzzle flashes, glowing rounds, and cutscene train lights for the lightmap.</summary>
+    /// <summary>Muzzle flashes, glowing rounds, police siren lights, and cutscene train lights for the lightmap.</summary>
     public IReadOnlyList<LightDef> DynamicLights
     {
         get
         {
             var combat = _combat.CollectLights();
             var cut = CollectCutsceneLights();
-            if (cut.Count == 0)
-                return combat;
-            if (combat.Count == 0)
-                return cut;
-            var merged = new List<LightDef>(combat.Count + cut.Count);
+            var merged = new List<LightDef>(combat.Count + cut.Count + 4);
             merged.AddRange(combat);
             merged.AddRange(cut);
+            CollectPoliceLights(merged);
             return merged;
         }
     }

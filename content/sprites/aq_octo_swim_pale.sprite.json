@@ -1,0 +1,39 @@
+{
+  "id": "aq_octo_swim_pale",
+  "width": 40,
+  "height": 22,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "sepia",
+    "c": "caramel",
+    "d": "tan",
+    "e": "biscuit",
+    "f": "sand",
+    "g": "cream"
+  },
+  "pixels": [
+    "........................................",
+    "........................................",
+    "...................bffffffffb...........",
+    "................bffffffffffffffb........",
+    "..............bffffffffffffffffffb......",
+    ".......beeeeeefefefefefefefefefefefb....",
+    ".....beeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb...",
+    "....beeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb...",
+    "....bddefddedddeeeeeeeeeeeeeeeeeeeeeeb..",
+    "...bdddddgaagddddeeeeeeeeeeeeeeeeeeeeb..",
+    "...bdddddddddddddededededededededededb..",
+    "...bdddddddddddddddddddddddddddddddddb..",
+    "...bcdcdcdcdcdcdcdddddddddddddddddddb...",
+    "....bcdcccdcccdcddddddddddddddddddddb...",
+    "....bcccccccccccddddddddddddddddddbb....",
+    ".....bbccccccbbbdcdcdcdcdcdcdcdcbb......",
+    ".......bbbbbb...bbbccccccccccbbb........",
+    "...................bbbbbbbbbb...........",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................"
+  ]
+}
