@@ -99,7 +99,7 @@ public sealed class GameHud
     }
 
     private static bool Hidden(HudState s) =>
-        !s.Visible || s.Mode is HudMode.Blackjack or HudMode.Roulette or HudMode.Slots or HudMode.Factory;
+        !s.Visible || s.Mode is HudMode.Blackjack or HudMode.Roulette or HudMode.Slots or HudMode.Factory or HudMode.Aquarium;
 
     /// <summary>Shop is a full window; the rest of the HUD steps aside like it does for the bag.</summary>
     private static bool Modal(HudState s) => s.Mode == HudMode.Shop;
@@ -168,6 +168,10 @@ public sealed class GameHud
             if (right[i].Action is { } verb && ui.Over(HotbarView.RightHintRect(i, right[i])))
                 return ui.Click ? MenuResult.Do(new MenuAction(verb)) : MenuResult.Eat;
 
+        // the "[Space] Watch …" plate works as a button too
+        if (s.Mode == HudMode.None && _prompt.PlateRect(s) is { } plate && ui.Over(plate))
+            return ui.Click ? MenuResult.Do(new MenuAction(MenuVerb.Interact)) : MenuResult.Eat;
+
         for (var i = 0; i < Inventory.HotbarSize; i++)
         {
             if (!ui.Over(HudLayout.HotbarSlot(i)))
@@ -235,7 +239,7 @@ public sealed class GameHud
                 _hotbar.DrawPixels(sb, s, LeftHints(), RightHints(s));
             if (s.Mode == HudMode.None)
             {
-                _prompt.DrawPixels(sb, s);
+                _prompt.DrawPixels(sb, s, s.Mode == HudMode.None ? _hotbar.Pointer : default);
                 _objective.DrawPixels(sb, s);
             }
             DrawModePixels(sb, s);

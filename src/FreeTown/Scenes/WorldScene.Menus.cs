@@ -7,6 +7,9 @@ namespace FreeTown.Scenes;
 /// <summary>Menu clicks from the HUD, applied by the host for the local player.</summary>
 public sealed partial class WorldScene
 {
+    /// <summary>Set by a click on the interact prompt; consumed by the next free-roam update.</summary>
+    private bool _queuedInteract;
+
     public void ApplyMenu(MenuAction action)
     {
         switch (action.Verb)
@@ -51,6 +54,9 @@ public sealed partial class WorldScene
                 break;
             case MenuVerb.ToggleDecorate:
                 RoomToggle();
+                break;
+            case MenuVerb.Interact:
+                _queuedInteract = true;
                 break;
         }
     }

@@ -55,6 +55,7 @@ public static class HudFormat
         HudPrompt.Buy => "Buy at",
         HudPrompt.Fish => "Fish",
         HudPrompt.Work => "Work at",
+        HudPrompt.Watch => "Watch",
         _ => ""
     };
 }

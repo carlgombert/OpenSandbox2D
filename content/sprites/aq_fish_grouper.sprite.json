@@ -1,0 +1,26 @@
+{
+  "id": "aq_fish_grouper",
+  "width": 18,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "sepia",
+    "c": "sienna",
+    "d": "caramel",
+    "e": "tan",
+    "f": "biscuit"
+  },
+  "pixels": [
+    "..................",
+    "....fefefefefe....",
+    "bdeeeeeeeeeeceee..",
+    "bdeeeeeeeeeceeeae.",
+    "bdddddddddcdddddd.",
+    "bddddddddddcddddd.",
+    "bdddddcdcdcdddbbb.",
+    "bddbdbcbdccbdbdb..",
+    "bd..bbbbbbbbbb....",
+    ".................."
+  ]
+}

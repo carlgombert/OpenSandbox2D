@@ -1,0 +1,29 @@
+{
+  "id": "aq_fish_angel",
+  "width": 12,
+  "height": 14,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "indigo",
+    "c": "denimmid",
+    "d": "periwinkle",
+    "e": "signalyellow"
+  },
+  "pixels": [
+    "..eeee......",
+    "....eedd....",
+    "...dedcec...",
+    "..ceccecce..",
+    "..ecceccec..",
+    "..ccecceca..",
+    "..ceccecce..",
+    "..ebcecbeb..",
+    "..bbebbebb..",
+    "...ebbebb...",
+    "....eebb....",
+    "...eee......",
+    "..e.........",
+    "............"
+  ]
+}

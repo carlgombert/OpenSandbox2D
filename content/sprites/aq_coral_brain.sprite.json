@@ -1,0 +1,31 @@
+{
+  "id": "aq_coral_brain",
+  "width": 30,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "ochre",
+    "b": "mustard",
+    "c": "honey",
+    "d": "sawdust",
+    "e": "cream"
+  },
+  "pixels": [
+    "..............................",
+    "..............................",
+    "..........eeeeeeeeee..........",
+    ".......ddeeeeeddeeeeedd.......",
+    ".....ecebdcececdbececebdc.....",
+    "....bcecccdbcceccbdcccecbb....",
+    "...bbcccccbbcccccbbcccccbbc...",
+    "..cbbcccccbbcccccbbcccccbbcc..",
+    "..bcccccbbcccccbbcccccbbcccc..",
+    ".ccccccbcccccbbcccccbbcccccbc.",
+    ".cccccbbcccccbbcccccbbcccccbc.",
+    ".bcbcbcabbcbcbbacbcbcabbcbcbc.",
+    ".baabbbbbaabbbbbaabbbbbaabbbb.",
+    "..baabbbbbaabbbbbaabbbbbaabb..",
+    "..baabbbbbaabbbbbaabbbbbaabb..",
+    "...abbbbbaabbbbbaabbbbbaabb..."
+  ]
+}

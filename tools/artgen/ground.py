@@ -380,6 +380,24 @@ def carpet(seed: int) -> Canvas:
     return cv
 
 
+def carpet_sea(seed: int) -> Canvas:
+    """Deep-navy aquarium carpet: a quiet running-wave pattern in teal, flecked like deep water."""
+    cv = Canvas(S, S)
+    for y in range(S):
+        for x in range(S):
+            k = x % 16
+            wy = (y % 16) - (0 if k < 4 else 1 if k < 6 else 2 if k < 10 else 1 if k < 12 else 0)
+            c = "navy"
+            if wy == 4:
+                c = "teal" if (x + y) % 2 else "harbor"
+            elif wy == 5:
+                c = "deepwater"
+            elif bayer(x, y) < 0.14:
+                c = "indigo"
+            cv.set(x, y, c)
+    return cv
+
+
 def factory_floor(seed: int) -> Canvas:
     """Poured shop-floor concrete: calm grey-green slabs, expansion joints, faint oil."""
     r = ["graphite", "steeldark", "gunsmoke", "lead", "iron", "stone", "coolgrey"]
@@ -596,6 +614,7 @@ def generate() -> list[tuple[str, Canvas]]:
         "linoleum_a": linoleum(161),
         "tilefloor_a": tiles_checker(171, "bone", "linen", "mist"),
         "carpet_a": carpet(181),
+        "carpet_sea_a": carpet_sea(185),
         "factory_a": factory_floor(191),
         "factory_b": factory_floor(192),
         "hazard_a": hazard(201),

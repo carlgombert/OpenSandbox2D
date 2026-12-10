@@ -8,7 +8,7 @@ from __future__ import annotations
 from mapkit import *  # noqa: F401,F403
 from mapkit import MapBuilder, T, room
 
-CIVIC_X0 = 80          # first column of the civic quarter (town grew east from 80 to 128)
+CIVIC_X0 = 80          # first column of the civic quarter (town grew east from 80 to 148)
 STORY_DOORS: dict[str, tuple[int, int]] = {}
 
 
@@ -101,32 +101,20 @@ def civic_quarter(mb: MapBuilder) -> None:
     mb.prop("bush_a", x0 + 8.6, 29.2)
     mb.mark(x0, 27, 10, 10)
 
-    # --- aquarium (south of the street, east of the administration): empty for now
-    qx = x0 + 35
-    mb.building("bld_aquarium", qx, 32, {5: ("interior_aquarium", 11, 11)})
-    mb.rect(qx, 36, 11, 5, PLAZA)
-    mb.rect(qx + 4, 36, 3, 5, COBBLE)
-    for x in (qx + 0.6, qx + 10.4):
-        mb.prop("lamp_post", x, 40.6)
-    mb.prop("bench_concrete", qx + 2, 38.4)
-    mb.prop("bench_concrete", qx + 9, 38.4)
-    mb.prop("planter_concrete", qx + 3.4, 36.4)
-    mb.prop("planter_concrete", qx + 7.6, 36.4)
-    mb.readable("sign_municipal", qx + 7.4, 40.4,
-                "Town Aquarium. Tanks: filled. Fish: on order. "
-                "Admission will be free until the fish arrive, and probably after.")
-    mb.mark(qx - 1, 27, 13, 14)
+    # --- the Town Aquarium and its forecourt (maps_aquarium.py)
+    import maps_aquarium
+    maps_aquarium.grounds(mb)
 
     # --- south-east: a quiet lawn of lindens and a path to nowhere in particular
     mb.line(ax + 8, 44, ax + 8, 54, PATH, 2)
     mb.line(x0 + 2, 49, x0 + 44, 49, PATH, 2)
-    for (x, y) in ((x0 + 3, 45), (x0 + 37, 45), (x0 + 44, 44), (x0 + 40, 46),
+    for (x, y) in ((x0 + 3, 45), (x0 + 60, 51), (x0 + 63, 45), (x0 + 45, 53),
                    (x0 + 14, 52), (x0 + 28, 53), (x0 + 36, 52), (x0 + 5, 53)):
         mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_birch", "tree_poplar"]), x, y)
     for (x, y) in ((x0 + 18, 47.6), (x0 + 30, 47.6)):
         mb.prop("bench_concrete", x, y)
     mb.prop("bush_lilac", x0 + 23, 46)
-    mb.prop("bush_a", x0 + 42, 42.6)
+    mb.prop("bush_a", x0 + 62, 42.6)
 
     # --- bread kiosk in the old courtyard (west side): Dusya's stall
     mb.prop("kiosk_bread", 19.5, 47)
@@ -162,15 +150,6 @@ def clinic_interior() -> MapBuilder:
                 "The nurse asks that you also leave the tractor jokes outside.")
     for (x, y) in ((4, 5), (8, 6), (14, 5)):
         mb.light(x, y, radius=80, color=(0.92, 1.0, 0.96), intensity=0.7)
-    return mb
-
-
-def aquarium_interior() -> MapBuilder:
-    """The aquarium hall: built and lit, nothing installed yet."""
-    ax, ay = STORY_DOORS["interior_aquarium"]
-    mb = room("interior_aquarium", 22, 13, TILEFLOOR, WALL_TILE, 11, "town_center", ax, ay)
-    for (x, y) in ((5, 6), (11, 6), (17, 6), (8, 9), (14, 9)):
-        mb.light(x, y, radius=88, color=(0.6, 0.88, 1.0), intensity=0.65)
     return mb
 
 
@@ -407,4 +386,5 @@ def terminus() -> MapBuilder:
 
 def generate(town_doors: dict[str, tuple[int, int]]) -> list[MapBuilder]:
     STORY_DOORS.update(town_doors)
-    return [clinic_interior(), aquarium_interior(), lena_interior(), admin_interior(), lost_property_interior(), cemetery(), terminus()]
+    import maps_aquarium
+    return [clinic_interior(), maps_aquarium.interior(STORY_DOORS), lena_interior(), admin_interior(), lost_property_interior(), cemetery(), terminus()]

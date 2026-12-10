@@ -1,0 +1,31 @@
+{
+  "id": "aq_reef_rock_small",
+  "width": 24,
+  "height": 13,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "roofdeep",
+    "c": "roofshadow",
+    "d": "roofmid",
+    "e": "rooflight",
+    "f": "mauve",
+    "g": "fuchsia",
+    "h": "seafoam"
+  },
+  "pixels": [
+    "........................",
+    "........................",
+    "........................",
+    ".....a......afffffa.....",
+    "..affffffffedfffhfea....",
+    ".affffhfffeffdffffega...",
+    "addffffffffffffffffffa..",
+    "addffffffffffffffffffa..",
+    "addddfffffdfffffddffda..",
+    "adfdddddddddfdffffdddda.",
+    "adddddddddcddddfdfddcca.",
+    "abbbbbbbbbbbbbbbbbbbba..",
+    "aaaaaaaaaaaaaaaaaaaaaaa."
+  ]
+}

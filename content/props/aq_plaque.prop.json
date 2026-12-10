@@ -1,0 +1,52 @@
+{
+  "id": "aq_plaque",
+  "width": 14,
+  "height": 24,
+  "anchorX": 7,
+  "anchorY": 23,
+  "hitbox": {
+    "x": 3,
+    "y": 19,
+    "w": 8,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "gunmetal",
+    "c": "lead",
+    "d": "brassdark",
+    "e": "brass",
+    "f": "gold"
+  },
+  "pixels": [
+    "..............",
+    "..............",
+    "...ffffffff...",
+    "...ffffffff...",
+    "..eeddddddee..",
+    "..eeeeeeeeee..",
+    "..eeddddddee..",
+    ".eeeeeeeeeeee.",
+    ".dddddddddddd.",
+    ".dddddddddddd.",
+    ".....cbbb.....",
+    ".....cbbb.....",
+    ".....cbbb.....",
+    ".....cbbb.....",
+    ".....cbbb.....",
+    ".....cbbb.....",
+    ".....cbbb.....",
+    ".....cbbb.....",
+    ".....cbbb.....",
+    ".....cbbb.....",
+    "..bbbbbbbbbb..",
+    "..aaaaaaaaaa..",
+    "..aaaaaaaaaa..",
+    ".............."
+  ]
+}

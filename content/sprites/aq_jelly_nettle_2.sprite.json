@@ -1,0 +1,28 @@
+{
+  "id": "aq_jelly_nettle_2",
+  "width": 24,
+  "height": 12,
+  "chars": {
+    ".": "",
+    "a": "sienna",
+    "b": "cinnamon",
+    "c": "burntorange",
+    "d": "amber",
+    "e": "saffron",
+    "f": "apricot"
+  },
+  "pixels": [
+    "........................",
+    "........................",
+    ".........ffffff.........",
+    ".......fbffebebff.......",
+    "......fbfbfebeeeef......",
+    ".....bfffbfebeebebf.....",
+    ".....fbeebeebeebdef.....",
+    "....bdbdebeebeebedbf....",
+    "....bdbddbdebedbddbf....",
+    "....bcbddbddbddbdcbf....",
+    "....aaaaaaaaaaaaaaaa....",
+    ".....aaaaaaaaaaaaaa....."
+  ]
+}

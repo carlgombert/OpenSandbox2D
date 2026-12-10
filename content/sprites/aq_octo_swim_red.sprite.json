@@ -1,0 +1,39 @@
+{
+  "id": "aq_octo_swim_red",
+  "width": 40,
+  "height": 22,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "oxblood",
+    "c": "maroon",
+    "d": "brickmid",
+    "e": "coral",
+    "f": "salmon",
+    "g": "cream"
+  },
+  "pixels": [
+    "........................................",
+    "........................................",
+    "...................bffffffffb...........",
+    "................bffffffffffffffb........",
+    "..............bffffffffffffffffffb......",
+    ".......beeeeeefefefefefefefefefefefb....",
+    ".....beeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb...",
+    "....beeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb...",
+    "....bddefddedddeeeeeeeeeeeeeeeeeeeeeeb..",
+    "...bdddddgaagddddeeeeeeeeeeeeeeeeeeeeb..",
+    "...bdddddddddddddededededededededededb..",
+    "...bdddddddddddddddddddddddddddddddddb..",
+    "...bcdcdcdcdcdcdcdddddddddddddddddddb...",
+    "....bcdcccdcccdcddddddddddddddddddddb...",
+    "....bcccccccccccddddddddddddddddddbb....",
+    ".....bbccccccbbbdcdcdcdcdcdcdcdcbb......",
+    ".......bbbbbb...bbbccccccccccbbb........",
+    "...................bbbbbbbbbb...........",
+    "........................................",
+    "........................................",
+    "........................................",
+    "........................................"
+  ]
+}

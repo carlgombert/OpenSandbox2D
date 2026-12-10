@@ -1,0 +1,25 @@
+{
+  "id": "aq_fish_yellowtang",
+  "width": 12,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "mustard",
+    "c": "honey",
+    "d": "signalyellow",
+    "e": "white"
+  },
+  "pixels": [
+    "...dddddd...",
+    "...dcdcdc...",
+    "..dddddddd..",
+    "bdddddddddd.",
+    "bddddddddad.",
+    "beddddddddd.",
+    "bbbbbbbbbbbb",
+    "b.bbbbbbbb..",
+    "...bbbbbb...",
+    "...bbbbbb..."
+  ]
+}

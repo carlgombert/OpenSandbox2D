@@ -16,7 +16,9 @@ public enum HudMode
     Read,
     Vendor,
     /// <summary>Rod out at a fishing spot; the catch meter is drawn by the world.</summary>
-    Fishing
+    Fishing,
+    /// <summary>Watching an aquarium exhibit (draws its own full-screen chrome).</summary>
+    Aquarium
 }
 
 public enum HudPrompt
@@ -33,7 +35,9 @@ public enum HudPrompt
     /// <summary>Standing on a fishing spot.</summary>
     Fish,
     /// <summary>Next to a work station (factory sorting line).</summary>
-    Work
+    Work,
+    /// <summary>At an aquarium exhibit's glass.</summary>
+    Watch
 }
 
 /// <summary>A key and what it does, shown as a keycap hint.</summary>

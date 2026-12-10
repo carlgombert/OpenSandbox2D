@@ -95,6 +95,7 @@ public partial class Game1 : Game
     private CasinoConfig _casino = null!;
     /// <summary>Pressworks sorting-line job; lives for the session so shift count and best plan carry over.</summary>
     private FactoryJob _factory = null!;
+    private FreeTown.Aquarium.AquariumCatalog? _aquarium;
     private ItemCatalog _items = null!;
     private FishingCatalog _fishing = null!;
     private StationCatalog _stations = null!;
@@ -245,6 +246,8 @@ public partial class Game1 : Game
         _vendors.Validate(_items);
         _casino = CasinoConfig.LoadFromFile(Path.Combine(_dataDir, "casino.json"));
         _factory = new FactoryJob(FactoryConfig.LoadFromFile(Path.Combine(_dataDir, "factory.json")));
+        var aquariumPath = Path.Combine(_dataDir, "aquarium.json");
+        _aquarium = File.Exists(aquariumPath) ? FreeTown.Aquarium.AquariumCatalog.LoadFromFile(aquariumPath) : null;
         _stations = StationCatalog.LoadFromFile(Path.Combine(_dataDir, "stations.json"));
         _cutscenes = CutsceneCatalog.LoadFromDirectory(Path.Combine(_repoRoot, "content", "cutscenes"));
         _cutsceneOverlay = new CutsceneOverlay(_sprites, _uiPainter, _gameFont);
@@ -329,7 +332,7 @@ public partial class Game1 : Game
                 StageHarnessPause();
                 if (_harness.Casino is { } casinoArg)
                 {
-                    var parts = casinoArg.Split(':');
+                    var parts = casinoArg.Split(':', 2);
                     if (!world.DebugStageCasino(parts[0], parts.Length > 1 ? parts[1] : "bet"))
                         _log.Error($"Harness: no '{parts[0]}' table on {_harness.MapId}");
                 }
@@ -1380,7 +1383,8 @@ public partial class Game1 : Game
             _sfx,
             _vendors,
             _fishing,
-            _factory);
+            _factory,
+            _aquarium);
     }
 
     private TileMap? LookupMap(string mapId)

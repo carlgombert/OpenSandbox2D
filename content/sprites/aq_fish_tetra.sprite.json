@@ -1,0 +1,21 @@
+{
+  "id": "aq_fish_tetra",
+  "width": 7,
+  "height": 4,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "crimson",
+    "c": "signalred",
+    "d": "neonblue",
+    "e": "khaki",
+    "f": "neoncyan",
+    "g": "hay"
+  },
+  "pixels": [
+    "..ggg..",
+    "effdffa",
+    "ecccccd",
+    "e.bbb.."
+  ]
+}

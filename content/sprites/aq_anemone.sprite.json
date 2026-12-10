@@ -1,0 +1,30 @@
+{
+  "id": "aq_anemone",
+  "width": 22,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "crimson",
+    "b": "fuchsia",
+    "c": "neonpink",
+    "d": "pinklight"
+  },
+  "pixels": [
+    "......................",
+    "......................",
+    "......................",
+    "...........d..........",
+    "........dd.d.dd.......",
+    "......d.ddddddd.d.....",
+    ".....d.dd.ccc.dd.d....",
+    ".....d.dcccccccd.d....",
+    "....d.dcccccccccd.d...",
+    "...d.dccccbbbccccd.d..",
+    "....ddcccbbbbbcccdd...",
+    ".....bccbbbbbbbcc.....",
+    "....bbbbbbbbbbbbbb....",
+    "....aaaaaaaaaaaaaa....",
+    ".....aaaaaaaaaaaa.....",
+    ".......aaaaaaaa......."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "aq_river_rock_small",
+  "width": 30,
+  "height": 14,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "peat",
+    "c": "soildark",
+    "d": "mud",
+    "e": "umber",
+    "f": "soil",
+    "g": "olive"
+  },
+  "pixels": [
+    "..............................",
+    "......adfa....................",
+    "....addfdffffffa..............",
+    "...afffdfdfdddddddfffdddfa....",
+    "..addfddddddddddddfffdddddda..",
+    ".adgfdddddddddddddfffddddddda.",
+    "addddfdddddddfddddcdddddddcdda",
+    "adddddddddddfddddddcddddddddda",
+    "adddddcdcdcdddddcdcccdddcccdda",
+    "acdcccdcccccdddcccccccccccccca",
+    "accccccccccccdccccccccccccccca",
+    "accecccccccccccccccccececcccca",
+    "abbbbbbbbbbbbbbbbbbbbbbbbbbbba",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

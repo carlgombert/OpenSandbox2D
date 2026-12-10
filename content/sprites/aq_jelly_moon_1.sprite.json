@@ -1,0 +1,27 @@
+{
+  "id": "aq_jelly_moon_1",
+  "width": 22,
+  "height": 11,
+  "chars": {
+    ".": "",
+    "a": "lavender",
+    "b": "horizon",
+    "c": "pinklight",
+    "d": "mist",
+    "e": "ice",
+    "f": "frost"
+  },
+  "pixels": [
+    "......................",
+    "......................",
+    "......................",
+    "..........ff..........",
+    "......ffffeeffff......",
+    "....faafafaaacaaaf....",
+    "...facefaceeecaeeca...",
+    "...fadeeaceeeacdedc...",
+    "..fddadeaadedacdaadf..",
+    "..fbdbadddcaabdadbdf..",
+    "..fbfbfbfdfdfdfbfbff.."
+  ]
+}

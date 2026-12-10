@@ -1,0 +1,17 @@
+{
+  "id": "aq_sardine",
+  "width": 7,
+  "height": 3,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "steel",
+    "c": "silver",
+    "d": "white"
+  },
+  "pixels": [
+    "b.bbb..",
+    ".cccad.",
+    "b.ddd.."
+  ]
+}

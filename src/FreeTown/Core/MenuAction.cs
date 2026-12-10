@@ -18,7 +18,9 @@ public enum MenuVerb
     ToggleDecorate,
     OpenBag,
     /// <summary>Open the wardrobe to change the player's haircut, hair colour, outfit and skin.</summary>
-    OpenWardrobe
+    OpenWardrobe,
+    /// <summary>Click on the "[Space] Watch …" prompt: same as pressing the interact key.</summary>
+    Interact
 }
 
 public readonly record struct MenuAction(MenuVerb Verb, string? Id = null, int Index = -1);

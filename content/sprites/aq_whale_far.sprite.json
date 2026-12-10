@@ -1,0 +1,39 @@
+{
+  "id": "aq_whale_far",
+  "width": 96,
+  "height": 26,
+  "chars": {
+    ".": "",
+    "a": "night",
+    "b": "navy",
+    "c": "deepwater"
+  },
+  "pixels": [
+    "................................................................................................",
+    "................................................................................................",
+    "........................................................cccccccccccccccccc......................",
+    "................................................cccccccccccccccccccccccccccccccc................",
+    ".c.......................................cccccccccccccccccccbcccbcccbccccccccccccccc............",
+    ".bc..............................cccccccccccccccccccccccccccccccccccccccccccccccccccccc.........",
+    "..bbb....................cccccccccccccccccccccbcccbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcccbccccccc......",
+    "..bbbb............cccccccccccccccccccccccccccccbcccbcccbcbcbcbcbcbcbcbcbcccbcccbccccccccccc.....",
+    "..bbbbb...ccccccccccccccbcccbcbcbcbcbcbcbcbcbcbcbbbcbbbcbbbbbbbbbbbbbbbcbbbcbbbcbcbcbcbcbccc....",
+    "...bbbbbbccccccccccccbcccbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbbbcbbbcbbbcbbbcbbbcbcbcbcbcbcbcbcbcc....",
+    "...bbbbbbbbcbcbcbcbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc....",
+    "...bbbbbbbbbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....",
+    "...baaabaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....",
+    "..aaaaaa...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb....",
+    "..aaaaa............bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.....",
+    "..aaa......................bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.......",
+    ".aaa...............................babababbbabbbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbabbbaba.........",
+    ".a.........................................bbabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.............",
+    "...................................................bababababbcabbbabbbabababab..................",
+    ".........................................................bbbbbbbbbbbbbb.........................",
+    "......................................................bbbb......................................",
+    "...................................................bbbb.........................................",
+    "................................................aba.............................................",
+    ".............................................aba................................................",
+    "..........................................aaa...................................................",
+    ".......................................aa......................................................."
+  ]
+}

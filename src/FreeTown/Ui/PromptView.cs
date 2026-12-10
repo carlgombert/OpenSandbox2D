@@ -32,6 +32,9 @@ public sealed class PromptView
         return new KeyHint(_measure, "Space", label, HudLayout.Body);
     }
 
+    /// <summary>Where the interact prompt sits this frame (clicking it interacts), or null.</summary>
+    public Rectangle? PlateRect(HudState s) => Prompt(s) is { } h ? Plate(h) : null;
+
     private static Rectangle Plate(KeyHint h) =>
         new(HudLayout.W / 2 - (h.Width + 12) / 2, HudLayout.PromptY, h.Width + 12, KeyHint.CapH + 8);
 
@@ -41,12 +44,14 @@ public sealed class PromptView
         return new Rectangle(HudLayout.W / 2 - w / 2, 6, w, 13);
     }
 
-    public void DrawPixels(SpriteBatch sb, HudState s)
+    public void DrawPixels(SpriteBatch sb, HudState s, UiInput pointer = default)
     {
         if (Prompt(s) is { } h)
         {
             var r = Plate(h);
             _paint.Panel(sb, r, PanelStyle.Plaque);
+            if (pointer.Over(r))
+                _paint.Outline(sb, r, Palette.Named("lamplight"));
             h.DrawPixels(sb, _paint, r.X + 6, r.Y + 4);
         }
 

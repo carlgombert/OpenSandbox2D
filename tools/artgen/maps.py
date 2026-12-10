@@ -13,7 +13,7 @@ DOORS: dict[str, tuple[int, int]] = {}  # town door aprons, filled by town()
 
 # ====================================================================== town
 def town() -> MapBuilder:
-    W, H = 128, 56   # 0..79 original town; 80..127 the civic quarter (maps_story.py)
+    W, H = 148, 56   # 0..79 original town; 80..147 the civic quarter and aquarium (maps_story.py)
     mb = MapBuilder("town_center", W, H, fill=GRASS, seed=7)
     rng = mb.rng
 

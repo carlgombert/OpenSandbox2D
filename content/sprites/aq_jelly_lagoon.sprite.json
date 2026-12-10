@@ -1,0 +1,25 @@
+{
+  "id": "aq_jelly_lagoon",
+  "width": 18,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "reed",
+    "b": "khaki",
+    "c": "hay",
+    "d": "cream",
+    "e": "ivory"
+  },
+  "pixels": [
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    "..................",
+    ".....dedddddd.....",
+    "..deddddeccccddd..",
+    ".dcbccccecccceebd.",
+    "daabebbebbbbababad",
+    "daaaaabababababaad"
+  ]
+}

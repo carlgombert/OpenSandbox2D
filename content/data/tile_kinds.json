@@ -396,5 +396,13 @@
     "Name": {
       "En": "Wallpaper wall"
     }
+  },
+  {
+    "Id": 45,
+    "Key": "carpet_sea",
+    "Palette": "navy",
+    "Name": {
+      "En": "Aquarium carpet"
+    }
   }
 ]

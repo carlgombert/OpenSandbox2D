@@ -1,0 +1,20 @@
+{
+  "id": "aq_fish_wrasse",
+  "width": 10,
+  "height": 4,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "magenta",
+    "c": "jade",
+    "d": "neonpink",
+    "e": "neongreen",
+    "f": "mint"
+  },
+  "pixels": [
+    "...ffff...",
+    "ceeeeeeea.",
+    ".ebdbbdbb.",
+    "c..cccc..."
+  ]
+}

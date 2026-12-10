@@ -147,7 +147,8 @@ public sealed partial class WorldScene : IScene
         ISfxSink? sfx = null,
         VendorCatalog? vendors = null,
         FishingCatalog? fishing = null,
-        FactoryJob? factory = null)
+        FactoryJob? factory = null,
+        FreeTown.Aquarium.AquariumCatalog? aquarium = null)
     {
         _groundRenderer = ground;
         _sprites = sprites;
@@ -223,6 +224,8 @@ public sealed partial class WorldScene : IScene
             _factoryScreen = new FactoryScreen(factory, wallet, new CasinoPainter(sprites), new UiPainter(sprites), sfx);
             _factoryProp = factory.Config.StationProp;
         }
+
+        InitAquarium(aquarium, sprites, sfx);
 
         var decorateHere = furniture is not null &&
                            (map.Id.Equals("interior_home", StringComparison.OrdinalIgnoreCase) ||
@@ -472,8 +475,11 @@ public sealed partial class WorldScene : IScene
         _nearbyCasinoTable = FindNearbyCasinoTable();
         _nearbyFishingSpot = _fishing.SpotAt(tile.X, tile.Y);
         _nearFactoryStation = IsNearFactoryStation();
+        _nearbyExhibit = FindNearbyExhibit();
 
-        if (!input.LocalPlayer.Confirm)
+        var interact = input.LocalPlayer.Confirm || _queuedInteract;
+        _queuedInteract = false;
+        if (!interact)
             return;
 
         if (_nearbyNpc is not null)
@@ -491,6 +497,12 @@ public sealed partial class WorldScene : IScene
         {
             _sfx?.Play(WorldSfx.DoorOpen);
             _events.Publish(new MapChangeRequest(door.Target, door.SpawnX, door.SpawnY));
+            return;
+        }
+
+        if (_nearbyExhibit is not null)
+        {
+            OpenAquarium(_nearbyExhibit);
             return;
         }
 
@@ -555,6 +567,8 @@ public sealed partial class WorldScene : IScene
         _nearbyVendor = null;
         _nearbyStation = null;
         _nearbyCasinoTable = null;
+        _nearbyExhibit = null;
+        _queuedInteract = false;
     }
 
     private void StartSleep()
@@ -615,7 +629,8 @@ public sealed partial class WorldScene : IScene
         (_blackjackMode && _blackjackScreen is not null) ||
         (_rouletteMode && _rouletteScreen is not null) ||
         (_slotsMode && _slotScreen is not null) ||
-        (_factoryMode && _factoryScreen is not null);
+        (_factoryMode && _factoryScreen is not null) ||
+        (_aquariumMode && _aquariumScreen is not null);
 
     public bool IsFactoryBeltRunning => _factoryMode && _factoryScreen is { BeltRunning: true };
 
@@ -729,6 +744,11 @@ public sealed partial class WorldScene : IScene
             if (!_factoryScreen.Update(intent, dt))
                 _factoryMode = false;
         }
+        else if (_aquariumMode && _aquariumScreen is not null)
+        {
+            if (!_aquariumScreen.Update(intent, dt))
+                _aquariumMode = false;
+        }
     }
 
     /// <summary>Pixel layer of the open table, drawn after lighting into the virtual target.</summary>
@@ -742,6 +762,8 @@ public sealed partial class WorldScene : IScene
             _slotScreen?.DrawPixels(spriteBatch);
         else if (_factoryMode)
             _factoryScreen?.DrawPixels(spriteBatch);
+        else if (_aquariumMode)
+            _aquariumScreen?.DrawPixels(spriteBatch);
     }
 
     /// <summary>Text layer of the open table, drawn in screen space over the upscaled frame.</summary>
@@ -756,6 +778,8 @@ public sealed partial class WorldScene : IScene
             _slotScreen?.DrawText(painter);
         else if (_factoryMode)
             _factoryScreen?.DrawText(painter);
+        else if (_aquariumMode)
+            _aquariumScreen?.DrawText(painter);
     }
 
     /// <summary>Screenshot harness: stage a HUD mode (hud, shop, ticket, read, slots, decorate).</summary>
@@ -767,6 +791,7 @@ public sealed partial class WorldScene : IScene
         {
             case "hud":
                 _nearbyNpc = _npcs.OrderBy(n => MathF.Abs(n.X - centerX) + MathF.Abs(n.Y - centerY)).FirstOrDefault();
+                _nearbyExhibit = FindNearbyExhibit();
                 return true;
             case "dialogue":
             case var d when d.StartsWith("dialogue:", StringComparison.Ordinal):
@@ -828,6 +853,12 @@ public sealed partial class WorldScene : IScene
     /// <summary>Screenshot harness: open a table in a scripted state.</summary>
     public bool DebugStageCasino(string game, string step)
     {
+        if (game == "aquarium")
+        {
+            var parts = step.Split(':', 2);
+            return DebugStageAquarium(parts[0], parts.Length > 1 ? parts[1] : "");
+        }
+
         if (game == "factory" && _factoryScreen is not null)
         {
             OpenFactory();
@@ -1187,6 +1218,8 @@ public sealed partial class WorldScene : IScene
             mode = HudMode.None;
         else if (_factoryMode && _factoryScreen is not null)
             mode = HudMode.Factory;
+        else if (_aquariumMode && _aquariumScreen is not null)
+            mode = HudMode.Aquarium;
         else if (_readMode && _readProp is not null)
             mode = HudMode.Read;
         else if (_vendorMode && _activeVendor is not null)
@@ -1261,6 +1294,8 @@ public sealed partial class WorldScene : IScene
             (prompt, target) = (HudPrompt.Talk, _nearbyNpc.NameEn);
         else if (_onDoor)
             (prompt, target) = (HudPrompt.Enter, _doorTarget);
+        else if (_nearbyExhibit is not null)
+            (prompt, target) = (HudPrompt.Watch, _nearbyExhibit.NameEn);
         else if (_nearbyReadable is not null)
             prompt = HudPrompt.Read;
         else if (_nearbyBed is not null)

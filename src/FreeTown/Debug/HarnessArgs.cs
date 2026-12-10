@@ -19,7 +19,7 @@ public sealed class HarnessArgs
     public float? Hour { get; init; }
     public float? Daylight { get; init; }
     public int Scale { get; init; } = 1;
-    /// <summary>Open a casino table or the factory line before the shot: "blackjack|roulette|slots|factory[:step]" (factory steps: intro|run|amend|ledger).</summary>
+    /// <summary>Open a casino table or the factory line before the shot: "blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]" (factory steps: intro|run|amend|ledger).</summary>
     public string? Casino { get; init; }
     /// <summary>Show the HUD and stage a screen: hud | bag | shop | ticket | read | slots | decorate | dialogue[:npc].</summary>
     public string? Ui { get; init; }
@@ -106,7 +106,7 @@ public sealed class HarnessArgs
                 {
                     if (i + 1 >= args.Length)
                     {
-                        error = "--casino requires blackjack|roulette|slots|factory[:step].";
+                        error = "--casino requires blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step].";
                         return false;
                     }
 
@@ -247,7 +247,7 @@ public sealed class HarnessArgs
     public const string HelpText =
         """
         Free Town harness:
-          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|dialogue[:npc]] [--combat weapon[:seconds]]
+          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|dialogue[:npc]] [--combat weapon[:seconds]]
           --contact-sheet <outPath.png>
           --check-pixel-snap [outPath.png]
         """;

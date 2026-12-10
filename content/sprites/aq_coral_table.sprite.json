@@ -1,0 +1,32 @@
+{
+  "id": "aq_coral_table",
+  "width": 38,
+  "height": 18,
+  "chars": {
+    ".": "",
+    "a": "jade",
+    "b": "applegreen",
+    "c": "mint",
+    "d": "chartreuse"
+  },
+  "pixels": [
+    "......................................",
+    "......................................",
+    ".........cccccccccccccccccccc.........",
+    ".....cccccccccccccccccccccccccccc.....",
+    "..dddddddddddddddddddddddddddddddddd..",
+    ".dddddddddddddddddddddddddddddddddddd.",
+    ".dddbdbdddbdbdddbdbdddbdbdddbdbdddbdb.",
+    "..bbbdbbbbbdbbbbbdbbbbbdbbbbbdbbbbbd..",
+    ".....bbbbbbbbbbbbbbbbbbbbbbbbbbbb.....",
+    ".........abababababababababab.........",
+    "..................aaa.................",
+    "..................aaa.................",
+    "..................aaa.................",
+    ".................aaaaa................",
+    ".................aaaaa................",
+    ".................aaaaa................",
+    "................aaaaaaa...............",
+    "................aaaaaaa..............."
+  ]
+}

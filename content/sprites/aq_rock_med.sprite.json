@@ -1,0 +1,42 @@
+{
+  "id": "aq_rock_med",
+  "width": 48,
+  "height": 24,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "graphite",
+    "d": "gunmetal",
+    "e": "slate",
+    "f": "mossmid",
+    "g": "pebble",
+    "h": "olive"
+  },
+  "pixels": [
+    "................................................",
+    "................................................",
+    "................................................",
+    ".................agggggeggga....................",
+    "...............aggegegegggggea..................",
+    "..............aggggggegegggggea.................",
+    ".............aegegeeeeeeeeeeeeda................",
+    "............aegeggeeeeefeeeeeeeda...aea.........",
+    "...........aeeeeegeeeeeeeeeheededeeeeeeeeea.....",
+    "..........adeeeeggeeeggggegeeeeeeeeeeeeeeedda...",
+    "..........adeeeeegeeegegegeeeeeeeeeeeeeeeeddda..",
+    ".........addeeeegeeeeggegeeeeeeeeeeeeeeeeedddda.",
+    ".........aeeeeeeeeeeeddeeeedddeeeeeeeeeeddeeeeea",
+    ".........aeeeeeeeeeeededeeedddeeedeeeeededeeeeea",
+    ".........adedeeeeeeeedddeeedddeeeedeeeedddeeeeea",
+    ".........addddddededeeeeeeedeeeeeddddddeeeddddda",
+    ".........acdcddddddddeeeeeeddddedddddddededdddda",
+    ".........accdddddddddeeeeeedddededddddddedddddda",
+    "..........adcccddedddddddddddddeddddeeedddddddda",
+    "..........adcccddddddddddcddddddedddeeedddddddda",
+    "...........acccdddddddddcccdcdddddddddddddddcca.",
+    "...........adddddddddddddddddddddddddddcccccca..",
+    "..........abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba",
+    "...........aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."
+  ]
+}

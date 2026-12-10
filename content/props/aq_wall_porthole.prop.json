@@ -1,0 +1,53 @@
+{
+  "id": "aq_wall_porthole",
+  "width": 24,
+  "height": 26,
+  "anchorX": 12,
+  "anchorY": 26,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "deepwater",
+    "b": "harbor",
+    "c": "lagoon",
+    "d": "teal",
+    "e": "brassdark",
+    "f": "turquoise",
+    "g": "brass",
+    "h": "honey",
+    "i": "gold",
+    "j": "signalyellow",
+    "k": "frost",
+    "l": "white"
+  },
+  "pixels": [
+    "........................",
+    ".......eeeeeeeeee.......",
+    "......eeggggggggee......",
+    "....eeggiffffffgigee....",
+    "...eeggddddddddddggee...",
+    "...eggddddddddddddgge...",
+    "..eggddddddddddddddgge..",
+    ".eegdddddkddddddddddgee.",
+    ".egicccclcccccccccccgie.",
+    ".egccccccccccccccccccge.",
+    ".egccccccccccccccccccge.",
+    ".egccccccccccccccccccge.",
+    ".egccccccccccccccccccge.",
+    ".egbbbbbbbbbbhjjbbbbbge.",
+    ".egbbbbbbbbbbbbbbbbbbge.",
+    ".eggbbbbbbbbbbbbbbbbgge.",
+    ".eeibbbbbbbbbbbbbbbbgie.",
+    "..eggbbbbbbbbbbbbbbgge..",
+    "...eggaaaaaaaaaaaagge...",
+    "...eeggaaaaaaaaaaggee...",
+    "....eegggaaaaaagggee....",
+    "......eeigggggggie......",
+    ".......eeeeeeeeee.......",
+    "........................",
+    "........................",
+    "........................"
+  ]
+}
