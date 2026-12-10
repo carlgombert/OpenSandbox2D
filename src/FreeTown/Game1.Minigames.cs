@@ -1,0 +1,117 @@
+using FreeTown.Minigames;
+using FreeTown.Scenes;
+using FreeTown.Story;
+using FreeTown.Ui;
+using FreeTown.Ui.Minigames;
+
+namespace FreeTown;
+
+/// <summary>
+/// Story minigames: <c>{"minigame":"safe:barbu"}</c> opens a dial safe from safes.json; any other id is a
+/// minigames.json entry whose <c>kind</c> picks the screen. Endings apply that entry's story effects.
+/// </summary>
+public partial class Game1
+{
+    private SafeCatalog _safes = SafeCatalog.Empty;
+    private MinigameCatalog _minigames = MinigameCatalog.Empty;
+    private int _safeSeed;
+
+    private void LoadMinigameCatalogs(string contentRoot)
+    {
+        _safes = SafeCatalog.LoadFromFile(Path.Combine(contentRoot, "data", "safes.json"));
+        _minigames = MinigameCatalog.LoadFromFile(Path.Combine(contentRoot, "data", "minigames.json"));
+    }
+
+    private void StartMinigame(string id)
+    {
+        if (_scenes.Current is not WorldScene world)
+            return;
+
+        if (id.StartsWith("safe:", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!_safes.TryGet(id[5..], out var safe))
+            {
+                _log.Error($"Safe not found: {id}");
+                return;
+            }
+
+            var screen = new SafeScreen(new UiPainter(_sprites), _sfx);
+            screen.Open(safe.NewLock(++_safeSeed), safe.TitleEn, safe.HintEn);
+            world.OpenMinigame(screen, (outcome, _) =>
+            {
+                if (outcome == MinigameOutcome.Won)
+                    ApplyMinigameEffects(safe.OnOpen);
+            });
+            return;
+        }
+
+        if (!_minigames.TryGet(id, out var def))
+        {
+            _log.Error($"Minigame not found: {id}");
+            return;
+        }
+
+        var game = CreateMinigame(def);
+        if (game is null)
+        {
+            _log.Error($"Minigame kind not built: {def.Kind} ({id})");
+            return;
+        }
+
+        world.OpenMinigame(game, (outcome, score) => FinishMinigame(def, outcome, score));
+    }
+
+    private IMinigame? CreateMinigame(MinigameDef def) => def.Kind switch
+    {
+        "keypad" => new KeypadScreen(new UiPainter(_sprites), _sfx, def.Str("code", "0000"), def.TitleEn, def.HintEn,
+            def.Float("lockSeconds", 4f)),
+        "queue" => new QueueScreen(new UiPainter(_sprites), _sfx, def.TitleEn, def.Str("window", "WINDOW 7"),
+            def.Int("place", 8), def.Float("seconds", 50f), def.Float("serveEvery", 4.2f), ++_safeSeed * 31 + Environment.TickCount % 997),
+        _ => null
+    };
+
+    private void FinishMinigame(MinigameDef def, MinigameOutcome outcome, int score)
+    {
+        _log.Info($"Minigame {def.Id}: {outcome} ({score})");
+        switch (outcome)
+        {
+            case MinigameOutcome.Won:
+                if (def.ScoreCash > 0 && score > 0)
+                    ApplyMinigameEffects(new StoryEffect[] { new GiveCashEffect(Math.Max(1, score * def.ScoreCash / 100)) });
+                ApplyMinigameEffects(def.OnWin);
+                break;
+            case MinigameOutcome.Lost:
+                ApplyMinigameEffects(def.OnLose);
+                break;
+            case MinigameOutcome.Quit:
+                ApplyMinigameEffects(def.OnQuit);
+                break;
+        }
+    }
+
+    /// <summary>Flags go straight into the story state; everything else is carried out by the host.</summary>
+    private void ApplyMinigameEffects(IEnumerable<StoryEffect> effects)
+    {
+        var host = new List<StoryEffect>();
+        foreach (var e in effects)
+        {
+            switch (e)
+            {
+                case SetFlagEffect set when _storyState is not null:
+                    _storyState.SetFlag(set.Flag);
+                    break;
+                case ClearFlagEffect clear when _storyState is not null:
+                    _storyState.ClearFlag(clear.Flag);
+                    break;
+                case AddStatEffect stat when _storyState is not null:
+                    _storyState.AddStat(stat.StatId, stat.Delta);
+                    break;
+                default:
+                    host.Add(e);
+                    break;
+            }
+        }
+
+        ApplyStoryEffects(host, seamless: false);
+    }
+}

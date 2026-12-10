@@ -22,6 +22,8 @@ public sealed class Projectile
     public float Drag { get; init; }
     public float Knockback { get; init; }
     public bool Pellet { get; init; }
+    /// <summary>Fired by a mission ally (Zhenya in the bank): hits mission enemies only, never players or allies.</summary>
+    public bool FromAlly { get; init; }
     public float Traveled { get; private set; }
     public float Age { get; private set; }
     public bool Alive { get; set; } = true;

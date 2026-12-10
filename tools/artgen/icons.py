@@ -15,6 +15,7 @@ from pix import CONTENT, Canvas, RAMPS, _dump, darker, lighter
 from shapes import box
 from icons_furniture import furniture_icons
 from icons_fish import FISH_ICONS
+from icons_story import STORY_ICONS
 
 S = 16
 OUT = CONTENT / "icons"
@@ -497,6 +498,7 @@ def badge_glyph() -> Canvas:
 
 ICONS = {
     **furniture_icons(),
+    **STORY_ICONS,
     "icon_pistol": pistol,
     "icon_shotgun": shotgun,
     "icon_rifle": rifle,
@@ -537,7 +539,8 @@ def generate() -> list[tuple[str, Canvas]]:
     OUT.mkdir(parents=True, exist_ok=True)
     keep = {f"{k}.sprite.json" for k in ICONS}
     for p in OUT.glob("*.sprite.json"):
-        if p.name not in keep:
+        # hand-drawn story icons (icon_<item>) predate this generator and stay
+        if p.name not in keep and p.name.startswith("ui_"):
             p.unlink()
     out = []
     for sid, fn in ICONS.items():

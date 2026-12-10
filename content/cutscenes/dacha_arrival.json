@@ -1,0 +1,35 @@
+{
+  "id": "dacha_arrival",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 21.5, "tileY": 20.0},
+    {"type": "spawn_actor", "actorId": "edik", "sprite": "npc_edik", "tileX": 21.0, "tileY": 15.4, "facing": "south", "npc": "realtor_edik"},
+    {"type": "move_player", "toTileX": 21.5, "toTileY": 28.4, "duration": 0.0, "facing": "north"},
+    {"type": "sfx", "sfx": "water_hiss", "volume": 0.3, "pitch": 0.9},
+    {"type": "wait", "duration": 0.6},
+    {"type": "move_player", "toTileX": 21.5, "toTileY": 18.0, "facing": "north", "pace": "walk"},
+    {"type": "camera", "tileX": 21.5, "tileY": 16.0, "duration": 1.0, "ease": "inout"},
+    {
+      "type": "say",
+      "speakerId": "realtor_edik",
+      "speakerName": "Edik",
+      "portrait": "edik_happy",
+      "en": "Hello! Eduard Abramovich, call me Edik. Nice quiet lot, right? Built in '74, real pine walls, big yard, twenty minutes from Station Square. Closest neighbor lives half a kilometer down the road."
+    },
+    {"type": "move_actor", "actorId": "edik", "toTileX": 21.6, "toTileY": 13.6, "pace": "walk", "facing": "north"},
+    {"type": "wait", "duration": 0.3},
+    {"type": "face_actor", "actorId": "edik", "facing": "south"},
+    {
+      "type": "say",
+      "speakerId": "realtor_edik",
+      "speakerName": "Edik",
+      "portrait": "edik_worried",
+      "en": "Step over the third plank there, it's soft. Inside you've got a huge main room, kitchen, upstairs loft. Previous owner moved abroad in '08, his cousin just wants it off his hands. Ten thousand flat, cash only, no bank paperwork. How are we paying?"
+    },
+    {"type": "set_flag", "flag": "dacha_edik_met"},
+    {"type": "dialogue", "dialogue": "edik_pay", "npcId": "realtor_edik"},
+    {"type": "despawn_actor", "actorId": "edik"},
+    {"type": "release_camera"}
+  ]
+}

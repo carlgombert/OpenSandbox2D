@@ -46,6 +46,12 @@ public sealed record FadeStep(
 
 public sealed record WaitStep(float DurationSeconds) : CutsceneStep;
 
+/// <summary>Shakes a cutscene camera (pixels of jitter, easing out over the duration). Does not block.</summary>
+public sealed record ShakeStep(float Intensity, float DurationSeconds) : CutsceneStep;
+
+/// <summary>A full-screen flash of a palette colour that fades out over the duration. Does not block.</summary>
+public sealed record FlashStep(string Color, float Alpha, float DurationSeconds) : CutsceneStep;
+
 /// <summary>
 /// Shows a cinematic title/subtitle caption on the letterbox overlay.
 /// Pass an empty <paramref name="Title"/> to clear. If <paramref name="DurationSeconds"/> &gt; 0,
@@ -170,6 +176,12 @@ public sealed record DialogueStep(string DialogueId, string NpcId) : CutsceneSte
 public sealed record GiveItemStep(string ItemId, int Count = 1) : CutsceneStep;
 
 public sealed record SequenceStep(IReadOnlyList<CutsceneStep> Steps) : CutsceneStep;
+
+/// <summary>
+/// Runs <paramref name="Steps"/> when the story flag reads <paramref name="Value"/> at the moment the step is reached
+/// (so a choice made in an earlier <see cref="DialogueStep"/> can change what follows), else <paramref name="Else"/>.
+/// </summary>
+public sealed record IfFlagStep(string Flag, bool Value, IReadOnlyList<CutsceneStep> Steps, IReadOnlyList<CutsceneStep> Else) : CutsceneStep;
 
 public sealed record ParallelStep(IReadOnlyList<CutsceneStep> Branches) : CutsceneStep;
 

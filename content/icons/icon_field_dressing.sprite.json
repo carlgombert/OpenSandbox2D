@@ -1,0 +1,36 @@
+{
+  "id": "icon_field_dressing",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "thicket",
+    "b": "mossdark",
+    "c": "weed",
+    "d": "olive",
+    "e": "signalred",
+    "f": "toast",
+    "g": "grout",
+    "h": "khaki",
+    "i": "linen",
+    "j": "bone"
+  },
+  "pixels": [
+    "................",
+    "....cccccccc....",
+    "...cdddddddda...",
+    "..cdhhhhhhhhba..",
+    "..cdhhheehhhba..",
+    "..cdhheeeehhba..",
+    "..cdhhheehhhba..",
+    "..cdhhhhhhhhba..",
+    "..abbbbbbbbbbba.",
+    "...afiiiiiifaa..",
+    "...fijiiiijif...",
+    "...fiiiiiiiif...",
+    "...fijiiiijif...",
+    "....fjjjjjjg....",
+    ".....gggggg.....",
+    "................"
+  ]
+}

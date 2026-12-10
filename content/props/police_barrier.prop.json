@@ -1,0 +1,44 @@
+{
+  "id": "police_barrier",
+  "width": 34,
+  "height": 18,
+  "anchorX": 17,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 1,
+    "y": 12,
+    "w": 32,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "irondark",
+    "c": "signalred",
+    "d": "white"
+  },
+  "pixels": [
+    "..................................",
+    "..................................",
+    "..................................",
+    "..................................",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    "adddddddddddddddddddddddddddddddda",
+    "acddddccccddddccccddddccccddddccca",
+    "addddccccddddccccddddccccddddcccca",
+    "adddccccddddccccddddccccddddccccda",
+    "addccccddddccccddddccccddddccccdda",
+    "adccccddddccccddddccccddddccccddda",
+    ".aababaaaaaaaaaaaaaaaaaaaaababaaa.",
+    ".aba.aba.................aba.aba..",
+    ".aba.aba.................aba.aba..",
+    ".aba.aba.................aba.aba..",
+    ".aba.aba.................aba.aba..",
+    "aba...aba...............aba...aba.",
+    "aba...aba...............aba...aba."
+  ]
+}

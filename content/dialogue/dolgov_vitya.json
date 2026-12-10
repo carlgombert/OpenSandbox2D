@@ -1,0 +1,31 @@
+{
+  "id": "dolgov_vitya",
+  "character": "dolgov_vitya",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "You want a seed? No? More for me.",
+      "choices": [
+        {
+          "en": "What does Dolgov actually do?",
+          "next": "what"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "what": {
+      "portrait": "neutral",
+      "en": "Kiosks, the lot, the flower stall, the taxi guys pay him. Weddings, lately. Mostly weddings. Don't tell him I said that.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

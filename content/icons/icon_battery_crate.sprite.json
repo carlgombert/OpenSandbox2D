@@ -1,0 +1,38 @@
+{
+  "id": "icon_battery_crate",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "graphite",
+    "c": "oxblood",
+    "d": "thicket",
+    "e": "mossdark",
+    "f": "crimson",
+    "g": "steeldark",
+    "h": "weed",
+    "i": "olive",
+    "j": "signalred",
+    "k": "sage",
+    "l": "signalyellow"
+  },
+  "pixels": [
+    "................",
+    "....cc....aa....",
+    "...cffc..aaaa...",
+    "..hfjjfhhabbahh.",
+    ".hiiiiiiiiiiiiih",
+    ".hikkkkkkkkkkkdd",
+    ".hieeeeeeeeeeedd",
+    ".hieggeeeeeggedd",
+    ".hieggeeeeeggedd",
+    ".hieeeelleeeeedd",
+    ".hieeelllleeedd.",
+    ".hieeeelleeeeedd",
+    ".hieeeeeeeeeeedd",
+    ".ddddddddddddddd",
+    "..ddddddddddddd.",
+    "................"
+  ]
+}

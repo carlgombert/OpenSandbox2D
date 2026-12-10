@@ -1,0 +1,49 @@
+{
+  "id": "moscow_arrival",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 10.5, "tileY": 14.5},
+    {"type": "spawn_actor", "actorId": "zhanna", "sprite": "npc_zhanna", "tileX": 10.0, "tileY": 13.0, "facing": "south", "npc": "cashier_zhanna"},
+    {"type": "move_player", "toTileX": 10.0, "toTileY": 14.8, "duration": 0.0, "facing": "north"},
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.4},
+    {"type": "wait", "duration": 0.9},
+    {
+      "type": "say",
+      "speakerId": "cashier_zhanna",
+      "speakerName": "Zhanna",
+      "portrait": "zhanna_neutral",
+      "en": "Tickets are window two. This is enquiries. Yes?"
+    },
+    {"type": "sfx", "sfx": "paper_close", "volume": 0.6},
+    {"type": "wait", "duration": 0.7},
+    {
+      "type": "say",
+      "speakerId": "cashier_zhanna",
+      "speakerName": "Zhanna",
+      "portrait": "zhanna_neutral",
+      "en": "..."
+    },
+    {"type": "sfx", "sfx": "door_open", "volume": 0.6, "pitch": -0.6},
+    {"type": "wait", "duration": 0.2},
+    {"type": "sfx", "sfx": "paper_close", "volume": 0.9, "pitch": -0.3},
+    {"type": "sfx", "sfx": "impact", "volume": 0.5, "pitch": -0.5},
+    {
+      "type": "say",
+      "speakerId": "cashier_zhanna",
+      "speakerName": "Zhanna",
+      "portrait": "zhanna_worried",
+      "en": "Now he's sending people in person. Two hundred and thirteen letters about four-minute delays. I sell tickets. I am waiting on a transfer to the Ministry, I do not fix trains."
+    },
+    {
+      "type": "say",
+      "speakerId": "cashier_zhanna",
+      "speakerName": "Zhanna",
+      "portrait": "zhanna_neutral",
+      "en": "The Registry is out the front doors, east side of the square, big grey building. Don't give your bag to the guys standing by the taxis. Next."
+    },
+    {"type": "set_flag", "flag": "moscow_arrival_seen"},
+    {"type": "despawn_actor", "actorId": "zhanna"},
+    {"type": "release_camera"}
+  ]
+}

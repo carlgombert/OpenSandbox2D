@@ -62,3 +62,68 @@ public sealed partial class WorldScene
         return spots.FirstOrDefault(s => s.InReach(px, py));
     }
 }
+
+/// <summary>Story prop swaps: the vault door that opens, the gate that is pulled shut.</summary>
+public sealed partial class WorldScene
+{
+    private string? _storyPropsKey;
+    private float _storyPropsTimer;
+
+    /// <summary>A key that changes whenever the story's props on this map change (null: no story props).</summary>
+    public Func<string>? StoryPropsKey { get; set; }
+
+    /// <summary>The props of this map as the story has them, from the authored ones.</summary>
+    public Func<IReadOnlyList<World.MapProp>, IReadOnlyList<World.MapProp>>? StoryPropsApply { get; set; }
+
+    /// <summary>Whether a story-gated NPC is on stage now (null: everyone is).</summary>
+    public Func<string, bool>? StoryNpcPresent { get; set; }
+
+    /// <summary>A key over this map's story-gated NPCs that changes when one arrives or leaves.</summary>
+    public Func<IEnumerable<string>, string>? StoryPresenceKey { get; set; }
+
+    private string? _storyPresenceKey;
+
+    /// <summary>Re-reads the story props now (after a cutscene sets a flag, before the next frame draws).</summary>
+    public void RefreshStoryProps() => UpdateStoryProps(0f, force: true);
+
+    private void UpdateStoryPresence()
+    {
+        if (StoryPresenceKey is null)
+            return;
+        var key = StoryPresenceKey(_npcWorld.OnMap(_map.Id).Select(n => n.Id));
+        if (key == _storyPresenceKey)
+            return;
+        _storyPresenceKey = key;
+        RefreshVisibleNpcs();
+    }
+
+    private void UpdateStoryProps(float dt, bool force = false)
+    {
+        if (StoryPropsKey is null || StoryPropsApply is null)
+            return;
+        _storyPropsTimer -= dt;
+        if (!force && _storyPropsTimer > 0f)
+            return;
+        _storyPropsTimer = 0.2f;
+        UpdateStoryPresence();
+        var key = StoryPropsKey();
+        if (key == _storyPropsKey)
+            return;
+        var first = _storyPropsKey is null;
+        _storyPropsKey = key;
+        if (first && !key.Contains('1'))
+            return;
+
+        var objects = StoryPropsApply(_map.BaseObjects);
+        var boxes = new List<World.WorldSolidBox>();
+        foreach (var o in objects)
+        {
+            if (o.Solid)
+                boxes.Add(World.MapLoader.SolidBoxFor(o.PropId, o.X, o.Y, _props.Defs));
+        }
+
+        _map.ReplaceObjects(objects, boxes);
+        _npcWorld.InvalidateMapNav(_map.Id);
+        BakeMapShadow();
+    }
+}

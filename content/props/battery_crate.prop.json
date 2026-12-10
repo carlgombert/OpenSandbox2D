@@ -1,0 +1,48 @@
+{
+  "id": "battery_crate",
+  "width": 24,
+  "height": 18,
+  "anchorX": 12,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 2,
+    "y": 9,
+    "w": 20,
+    "h": 8
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "ink",
+    "c": "mossdark",
+    "d": "olive",
+    "e": "signalred",
+    "f": "steel",
+    "g": "drygrass",
+    "h": "hay"
+  },
+  "pixels": [
+    "........................",
+    "........................",
+    "..aaaaaaaaaaaaaaaaaaaa..",
+    ".aggeeegggffffgggbbbgga.",
+    ".aggeeeggggggggggbbbgga.",
+    ".agggggggggggggggggggga.",
+    ".agggggggggggggggggggga.",
+    ".ahhhhhhhhhhhhhhhhhhhha.",
+    ".adddddddddddddddddddca.",
+    ".addddhddhhddhdhdddddca.",
+    ".adddhhddddhdhdhdddddca.",
+    ".addddhdddhddhdhdddddca.",
+    ".addddhddhdddhdhdddddca.",
+    ".adddhhhdhhhddhddddddca.",
+    ".adddddddddddddddddddca.",
+    ".adddddddddddddddddddca.",
+    ".adddddddddddddddddddca.",
+    "..aaaaaaaaaaaaaaaaaaaa.."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "icon_dacha_keys",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "irondark",
+    "b": "soil",
+    "c": "steel",
+    "d": "lamport",
+    "e": "brass",
+    "f": "honey"
+  },
+  "pixels": [
+    ".....aaaaa......",
+    "....accccca.....",
+    "...acaaaaaca....",
+    "..aca.....aca...",
+    "..aca.....aca...",
+    "...acaaabaca....",
+    "....acccecca....",
+    ".....debeed.....",
+    "....dfebbefd....",
+    "....beebbeeb....",
+    "....befddfeb....",
+    "....beebbeeb....",
+    "...beeebbeeeb...",
+    "....beb..beb....",
+    "...beeb..beeb...",
+    "....bb....bb...."
+  ]
+}

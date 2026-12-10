@@ -1,0 +1,35 @@
+{
+  "id": "icon_pavel_complaint_letter",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "cinder",
+    "b": "slate",
+    "c": "signalred",
+    "d": "stone",
+    "e": "warmgrey",
+    "f": "cement",
+    "g": "fog",
+    "h": "silver",
+    "i": "white"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".dddddddddddddf.",
+    "diiiiiiiiiiiiihf",
+    "digiiiiiiiiigihf",
+    "diigiiiiiiigichf",
+    "diiiggiiiggicchf",
+    "diiiiigggiiiiihf",
+    "diiiiiiiiiiiiihf",
+    "diibbbbbbbbbbihf",
+    "diibbbbbbbiiiihf",
+    "diibbbbbbbbbiihf",
+    "diiiiiiiiiiiiihf",
+    "fhhhhhhhhhhhhhea",
+    ".fffffffffffffa.",
+    "................"
+  ]
+}

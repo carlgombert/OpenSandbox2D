@@ -1,0 +1,50 @@
+{
+  "id": "turnstile",
+  "width": 16,
+  "height": 24,
+  "anchorX": 7,
+  "anchorY": 23,
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.5
+  },
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "soot",
+    "c": "lead",
+    "d": "iron",
+    "e": "steel",
+    "f": "signalgreen",
+    "g": "neongreen",
+    "h": "steelight",
+    "i": "chrome",
+    "j": "white"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "............i...",
+    "...........i....",
+    "...bbbbbbb.i....",
+    "..bhhhhhhhi...ii",
+    "..bhhhhhhhi.iiee",
+    "..biiiiiiijiee..",
+    "..bddddddche....",
+    "..bddddddch.....",
+    "..bdaafaach.....",
+    "..bdagggach.....",
+    "..bdaaaaacb.....",
+    "..bddddddcb.....",
+    "..bddddddcb.....",
+    "..bdcdcdccb.....",
+    "..bcdcdcdcb.....",
+    "..bdcdcdccb.....",
+    "..bcdcdcdcb.....",
+    "...bbbbbbb......"
+  ]
+}

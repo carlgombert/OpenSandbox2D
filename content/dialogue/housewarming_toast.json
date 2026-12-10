@@ -1,0 +1,73 @@
+{
+  "id": "housewarming_toast",
+  "character": "neighbor_lena",
+  "start": "ask",
+  "nodes": {
+    "ask": {
+      "portrait": "happy",
+      "en": "Everyone's looking at you. Go on. Say something about him.",
+      "choices": [
+        {
+          "en": "To Great-Uncle Grisha, the best bad magician in Transnistria.",
+          "effects": [
+            {
+              "setFlag": "toast_magician"
+            },
+            {
+              "setFlag": "toast_chosen"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "To Great-Uncle Grisha, a grandmaster who didn't care about winning.",
+          "effects": [
+            {
+              "setFlag": "toast_grandmaster"
+            },
+            {
+              "setFlag": "toast_chosen"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "To Great-Uncle Grisha, whichever spy agency forgot about him.",
+          "effects": [
+            {
+              "setFlag": "toast_spy"
+            },
+            {
+              "setFlag": "toast_chosen"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "To Great-Uncle Grisha, just a plain old man who liked bread and soup.",
+          "effects": [
+            {
+              "setFlag": "toast_plain"
+            },
+            {
+              "setFlag": "toast_chosen"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "Honestly, I didn't know him at all. Thanks for the flat and the parking spot.",
+          "effects": [
+            {
+              "setFlag": "toast_honest"
+            },
+            {
+              "setFlag": "toast_chosen"
+            }
+          ],
+          "next": null
+        }
+      ]
+    }
+  }
+}

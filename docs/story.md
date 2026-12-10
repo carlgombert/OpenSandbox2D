@@ -1,6 +1,6 @@
 # Free Town: story, missions, cutscenes
 
-*Draft v0.5. The town is Rîbniţa. How missions, beats and cutscenes run in the game: [missions.md](missions.md).*
+*Draft v0.5. The town is Rîbniţa. How missions, beats and cutscenes run in the game: [missions.md](missions.md). Full scene-by-scene screenplays: [Chapters 2–3](screenplays/ch2-ch3.md), [Chapters 4–6](screenplays/ch4-ch6.md), [Side Missions](screenplays/side-missions.md).*
 
 **Scope note:** The story is fully planned through the housewarming at the Moscow dacha (end of Chapter 6). That is a **planning cutoff, not an ending**. The story continues after it; what happens next is undecided (section 11). Until it is written, the game drops into an open sandbox after the housewarming so the build stays playable.
 
@@ -274,7 +274,7 @@ Open: whether Dolgov's favors escalate into a ladder (section 11).
 
 ## 6. Cutscenes
 
-Short, replayable from a journal. Skipping a cutscene skips the viewing, not the state change.
+Short, replayable from a journal. Skipping a cutscene skips the viewing, not the state change. Detailed scene scripts live in [screenplays/ch2-ch3.md](screenplays/ch2-ch3.md), [screenplays/ch4-ch6.md](screenplays/ch4-ch6.md), and [screenplays/side-missions.md](screenplays/side-missions.md).
 
 1. **Prologue: The 6:40** (`content/cutscenes/prologue.json`). Plays at a new game, before you can move. Five shots, each with its own time of day so the light moves from dawn to morning:
    1. *The breakdown* (set `set_breakdown`, 6:36). Open steppe, sunflowers, a telegraph line. The 6:40 coasts in from the west, chugs twice, clunks, and its smoke dies. Pavel, over the speaker: "Attention, passengers. This is the 6:40. We have arrived. ...We have arrived here." You and Pavel climb down. Pavel: "Governor valve. It cracks every spring. This spring it waited for you." He points you east, knocks on the engine, and you start walking.

@@ -1,0 +1,28 @@
+{
+  "id": "the_dacha",
+  "title": "The Dacha",
+  "group": "main",
+  "giver": "boss_dolgov",
+  "summary": "A man called Edik is selling a dacha past the ring road. Ten thousand, cash, no paperwork.",
+  "start": { "flag": "dolgov_paid" },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "bus",
+      "en": "Take bus 459 from the stop on the Terrace, east end, to the outskirts.",
+      "done": {
+        "any": [
+          { "map": "dacha" },
+          { "flag": "dacha_edik_met" }
+        ]
+      },
+      "target": { "map": "moscow", "x": 156, "y": 112, "label": "Bus 459" }
+    },
+    {
+      "id": "buy",
+      "en": "Buy the dacha from Edik. Ten thousand, cash.",
+      "done": { "flag": "dacha_owned" },
+      "target": { "npc": "realtor_edik" }
+    }
+  ]
+}

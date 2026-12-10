@@ -1,0 +1,35 @@
+{
+  "id": "icon_heist_drill_kit",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "irondark",
+    "c": "umber",
+    "d": "steeldark",
+    "e": "steel",
+    "f": "golddark",
+    "g": "amber",
+    "h": "mustard",
+    "i": "saffron"
+  },
+  "pixels": [
+    "................",
+    "....ffffffff....",
+    "...fhhhhhhhhfbbb",
+    "..fhiiiiiiihheee",
+    "..fhihhhhhhhhaaa",
+    "..fhhhhhhhhhhfa.",
+    "...fgggcfahff...",
+    "....chhfaaa.....",
+    "....fhhhfa......",
+    "....fhihf.......",
+    "....ahhha.......",
+    "...aaaaaaa......",
+    "...aadddaa......",
+    "...aaaaaaa......",
+    "....aaaaa.......",
+    "................"
+  ]
+}

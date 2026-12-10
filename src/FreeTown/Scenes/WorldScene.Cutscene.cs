@@ -195,6 +195,9 @@ public sealed partial class WorldScene
             Game1.VirtualHeight,
             _map.PixelWidth,
             _map.PixelHeight);
+        var (sx, sy) = _cutscene.ShakeOffset();
+        if (sx != 0f || sy != 0f)
+            _camera.SetTopLeft(_camera.X + sx, _camera.Y + sy);
     }
 
     private void UpdateCutsceneSmoke(float dt)

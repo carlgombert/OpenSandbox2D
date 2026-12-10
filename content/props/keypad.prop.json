@@ -1,0 +1,46 @@
+{
+  "id": "keypad",
+  "width": 14,
+  "height": 20,
+  "anchorX": 7,
+  "anchorY": 46,
+  "emissive": true,
+  "emissiveHours": [
+    0,
+    24
+  ],
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "graphite",
+    "c": "signalred",
+    "d": "steel",
+    "e": "fog",
+    "f": "white"
+  },
+  "pixels": [
+    "dddddddddddddd",
+    "dbbbbbbbbbbbbd",
+    "dbaaaaaaaaaabd",
+    "dbaccccccaacbd",
+    "dbaaaaaaaaaabd",
+    "dbbbbbbbbbbbbd",
+    "dbbbbbbbbbbbbd",
+    "dbbfebfebfebbd",
+    "dbbeebeebeebbd",
+    "dbbbbbbbbbbbbd",
+    "dbbfebfebfebbd",
+    "dbbeebeebeebbd",
+    "dbbbbbbbbbbbbd",
+    "dbbfebfebfebbd",
+    "dbbeebeebeebbd",
+    "dbbbbbbbbbbbbd",
+    "dbbfebfebfebbd",
+    "dbbeebeebeebbd",
+    "dbbbbbbbbbbbbd",
+    "dddddddddddddd"
+  ]
+}

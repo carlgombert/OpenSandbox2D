@@ -1,0 +1,36 @@
+{
+  "id": "casing_the_bank",
+  "title": "Planning 1: Casing the Bank",
+  "group": "main",
+  "giver": "heist_zhenya",
+  "summary": "Zhenya Kolesnikov ran the State Bank's armored cars for six years. He says the vault holds fifty thousand on a Friday. He wants you to look.",
+  "start": { "flag": "met_zhenya" },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "bank",
+      "en": "Meet Zhenya at the State Bank on the Terrace. It's open 9:00 to 17:00.",
+      "done": { "flag": "casing_started" },
+      "target": { "map": "moscow", "x": 48, "y": 105, "label": "State Bank" }
+    },
+    {
+      "id": "inside",
+      "en": "Stand still to take notes: the staff door, the guards, the vault notice. Don't let anyone catch you staring.",
+      "hint": "Notes fill while you stay put. A guard or camera that sees you staring makes the bar climb. Move off and let it cool.",
+      "done": { "flag": "casing_inside_done" },
+      "target": { "map": "interior_moscow_bank", "x": 12, "y": 32, "label": "Staff door" }
+    },
+    {
+      "id": "bay",
+      "en": "Look over the loading bay in the alley east of the bank.",
+      "done": { "flag": "casing_note_bay" },
+      "target": { "map": "moscow", "x": 61, "y": 101, "label": "Loading bay" }
+    },
+    {
+      "id": "zhenya",
+      "en": "Find Zhenya at the newsstand in the park across the street.",
+      "done": { "flag": "casing_done" },
+      "target": { "map": "moscow", "x": 38, "y": 114, "label": "Newsstand" }
+    }
+  ]
+}

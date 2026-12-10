@@ -171,6 +171,9 @@ public sealed class StoryDirector
                 case ClearFlagEffect clear:
                     s.ClearFlag(clear.Flag);
                     break;
+                case AddStatEffect stat:
+                    s.AddStat(stat.StatId, stat.Delta);
+                    break;
                 default:
                     into.HostEffects.Add(e);
                     break;

@@ -1,0 +1,43 @@
+{
+  "id": "edik_pay",
+  "character": "realtor_edik",
+  "start": "ask",
+  "nodes": {
+    "ask": {
+      "portrait": "happy",
+      "en": "Ten thousand. The birches are included. So is the well, technically.",
+      "choices": [
+        {
+          "en": "Cash. Ten thousand.",
+          "requires": {
+            "minCash": 10000,
+            "notFlag": "dacha_cash_paid"
+          },
+          "effects": [
+            {
+              "takeCash": 10000
+            },
+            {
+              "setFlag": "dacha_cash_paid"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "I don't have it on me.",
+          "next": "later"
+        }
+      ]
+    },
+    "later": {
+      "portrait": "neutral",
+      "en": "Take your time. Not too much time. I've got a man from Tula interested. I don't, but I could.",
+      "choices": [
+        {
+          "en": "Right.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

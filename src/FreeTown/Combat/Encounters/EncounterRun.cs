@@ -1,0 +1,655 @@
+using FreeTown.Entities;
+using FreeTown.NpcAi;
+using FreeTown.Rendering;
+using FreeTown.Story;
+using FreeTown.World;
+
+namespace FreeTown.Combat.Encounters;
+
+/// <summary>
+/// One live encounter on the current map: groups of armed people who join as the player pushes on, a friend who
+/// fights alongside, an optional drill to keep alive, and checkpoints to come back to after going down.
+/// Host-authoritative; the scene turns <see cref="Update"/>'s shots into bullets and reads the queues.
+/// </summary>
+public sealed class EncounterRun
+{
+    public const float RespawnSeconds = 2.6f;
+
+    private enum GroupState { Waiting, Armed, Spawning, Fighting, Cleared }
+
+    private sealed class GroupRun
+    {
+        public required EncounterGroup Def { get; init; }
+        public GroupState State { get; set; }
+        public float Timer { get; set; }
+        public int Spawned { get; set; }
+        public List<Fighter> Fighters { get; } = new();
+    }
+
+    private sealed class Fighter
+    {
+        public required Npc Npc { get; init; }
+        public required EncounterMember Def { get; init; }
+        public float FireCooldown { get; set; }
+        public float StrafeSign { get; set; } = 1f;
+        public float StrafeTimer { get; set; }
+        public bool Roused { get; set; }
+        public List<(int X, int Y)> Path { get; set; } = new();
+        public float RepathTimer { get; set; }
+        public bool Counted { get; set; }
+    }
+
+    private sealed class AllyRun
+    {
+        public required Npc Npc { get; init; }
+        public required EncounterAlly Def { get; init; }
+        public float FireCooldown { get; set; }
+        public float BarkTimer { get; set; } = 4f;
+        public float DownTimer { get; set; }
+    }
+
+    private readonly List<GroupRun> _groups;
+    private readonly List<AllyRun> _allies = new();
+    private readonly List<ShotRequest> _shots = new();
+    private readonly Queue<string> _toasts = new();
+    private readonly Queue<(string NpcId, string Text)> _barks = new();
+    private readonly Queue<string> _clearedGroups = new();
+    private readonly Random _rng;
+    private int _seq;
+    private float _respawnTimer;
+    private bool _respawnReady;
+    private bool _victory;
+
+    public EncounterRun(EncounterDef def, int seed = 7)
+    {
+        Def = def;
+        _rng = new Random(seed);
+        _groups = def.Groups.Select(g => new GroupRun { Def = g }).ToList();
+        Checkpoint = def.Respawn;
+    }
+
+    public EncounterDef Def { get; }
+    public bool Active { get; private set; }
+    public (float X, float Y) Checkpoint { get; private set; }
+    public int Killed { get; private set; }
+    public int Total => _groups.Sum(g => g.Def.Members.Count);
+    public int LivingEnemies => _groups.Sum(g => g.Fighters.Count(f => !f.Npc.IsDead));
+    public bool IsPlayerDown => _respawnTimer > 0f;
+    public float RespawnTimer => _respawnTimer;
+
+    // ---- drill
+    public bool DrillMounted { get; private set; }
+    public bool DrillDone { get; private set; }
+    public bool DrillSnapped { get; private set; }
+    public float DrillProgress01 { get; private set; }
+    public float DrillHeat01 { get; private set; }
+    public float DrillRefit01 { get; private set; }
+    private bool _drillDoneFired;
+
+    public IEnumerable<Npc> Allies => _allies.Select(a => a.Npc);
+
+    public void Start(TileMap map, NpcWorld npcs, float playerX, float playerY)
+    {
+        Stop(npcs);
+        Active = true;
+        _victory = false;
+        foreach (var a in Def.Allies)
+        {
+            var (tx, ty) = a.X <= 0f && a.Y <= 0f
+                ? Collision.ResolveWalkableSpawn(map, (int)(playerX / map.TileSize), (int)(playerY / map.TileSize) + 1)
+                : Collision.ResolveWalkableSpawn(map, (int)a.X, (int)a.Y);
+            var npc = new Npc($"{a.Id}_{++_seq}", "", a.NameEn, map.Id, tx, ty, map.TileSize, dialogueId: "", colorKey: "steel",
+                panic: PanicKind.Fight, maxHealth: 40, spriteId: a.Sprite, tier: NpcTier.Key,
+                combatConfig: new CombatProfile { Style = CombatStyle.Aggressive, WeaponId = a.Weapon, FireInterval = a.FireInterval })
+            {
+                IsDynamic = true,
+                IsMissionAlly = true
+            };
+            npcs.AddDynamicNpc(npc);
+            _allies.Add(new AllyRun { Npc = npc, Def = a });
+        }
+    }
+
+    public void Stop(NpcWorld npcs)
+    {
+        foreach (var g in _groups)
+        {
+            foreach (var f in g.Fighters)
+                npcs.RemoveDynamicNpc(f.Npc.Id);
+            g.Fighters.Clear();
+            g.State = GroupState.Waiting;
+            g.Spawned = 0;
+        }
+
+        foreach (var a in _allies)
+            npcs.RemoveDynamicNpc(a.Npc.Id);
+        _allies.Clear();
+        Active = false;
+        _respawnTimer = 0f;
+    }
+
+    /// <summary>After a win the friends go (the next fight brings its own); the fallen stay where they fell.</summary>
+    public void ReleaseAllies(NpcWorld npcs)
+    {
+        foreach (var a in _allies)
+            npcs.RemoveDynamicNpc(a.Npc.Id);
+        _allies.Clear();
+    }
+
+    public string? TakeToast() => _toasts.Count > 0 ? _toasts.Dequeue() : null;
+
+    /// <summary>Id of a group that has just been cleared, once each.</summary>
+    public string? TakeClearedGroup() => _clearedGroups.Count > 0 ? _clearedGroups.Dequeue() : null;
+    public (string NpcId, string Text)? TakeBark() => _barks.Count > 0 ? _barks.Dequeue() : null;
+
+    public bool TakeVictory()
+    {
+        if (!_victory)
+            return false;
+        _victory = false;
+        return true;
+    }
+
+    public bool TakeDrillDone()
+    {
+        if (!DrillDone || _drillDoneFired)
+            return false;
+        _drillDoneFired = true;
+        return true;
+    }
+
+    public void StartPlayerRespawn()
+    {
+        if (_respawnTimer > 0f)
+            return;
+        _respawnTimer = RespawnSeconds;
+        _respawnReady = false;
+    }
+
+    public bool TakeRespawnReady()
+    {
+        if (!_respawnReady)
+            return false;
+        _respawnReady = false;
+        return true;
+    }
+
+    /// <summary>The player shot someone: they and their group stop holding their posts.</summary>
+    public void NotifyHit(string npcId)
+    {
+        foreach (var g in _groups)
+        {
+            if (g.Fighters.Any(f => f.Npc.Id == npcId))
+                foreach (var f in g.Fighters)
+                    f.Roused = true;
+        }
+    }
+
+    // ------------------------------------------------------------------ drill controls
+
+    /// <summary>Player at the drill pressed the action key: wet the bit (or start refitting a snapped one).</summary>
+    public bool WetDrill()
+    {
+        if (!DrillMounted || DrillDone || DrillSnapped)
+            return false;
+        DrillHeat01 = MathF.Max(0f, DrillHeat01 - Def.Drill!.WetCool);
+        return true;
+    }
+
+    /// <summary>Player taps the action key at a snapped drill. Returns true when the new bit is in.</summary>
+    public bool RefitDrillTap()
+    {
+        if (!DrillSnapped)
+            return false;
+        DrillRefit01 += 1f / MathF.Max(1f, Def.Drill!.RefitTaps);
+        if (DrillRefit01 < 0.999f)
+            return false;
+        DrillSnapped = false;
+        DrillRefit01 = 0f;
+        DrillHeat01 = 0.15f;
+        return true;
+    }
+
+    // ------------------------------------------------------------------ update
+
+    public IReadOnlyList<ShotRequest> Update(float dt, TileMap map, Player player, NpcWorld npcs, Func<StoryCondition, bool> holds,
+        out DrillEvent drillEvent)
+    {
+        _shots.Clear();
+        drillEvent = DrillEvent.None;
+        if (!Active)
+            return _shots;
+
+        var ts = map.TileSize;
+        var px = player.X + Player.BodyWidth * 0.5f;
+        var py = player.Y + Player.BodyHeight * 0.5f;
+
+        if (_respawnTimer > 0f)
+        {
+            _respawnTimer -= dt;
+            if (_respawnTimer <= 0f)
+            {
+                _respawnTimer = 0f;
+                _respawnReady = true;
+            }
+        }
+
+        drillEvent = UpdateDrill(dt, holds);
+
+        // --- groups: wake, arm, spawn, count
+        foreach (var g in _groups)
+        {
+            switch (g.State)
+            {
+                case GroupState.Waiting:
+                    if (ShouldWake(g, px / ts, py / ts, holds))
+                    {
+                        g.State = GroupState.Armed;
+                        g.Timer = g.Def.Delay;
+                        if (g.Def.Checkpoint is { } cp)
+                            Checkpoint = cp;
+                        if (g.Def.ToastEn is { Length: > 0 } toast)
+                            _toasts.Enqueue(toast);
+                        if (g.Def.BarkEn is { Length: > 0 } bark && _allies.Count > 0)
+                            _barks.Enqueue((_allies[0].Npc.Id, bark));
+                    }
+
+                    break;
+                case GroupState.Armed:
+                    g.Timer -= dt;
+                    if (g.Timer <= 0f)
+                    {
+                        g.State = GroupState.Spawning;
+                        g.Timer = 0f;
+                    }
+
+                    break;
+                case GroupState.Spawning:
+                    g.Timer -= dt;
+                    if (g.Timer <= 0f && g.Spawned < g.Def.Members.Count)
+                    {
+                        Spawn(g, g.Def.Members[g.Spawned++], map, npcs);
+                        g.Timer = g.Def.Stagger;
+                    }
+
+                    if (g.Spawned >= g.Def.Members.Count)
+                        g.State = GroupState.Fighting;
+                    break;
+                case GroupState.Fighting:
+                    if (g.Fighters.All(f => f.Npc.IsDead))
+                    {
+                        g.State = GroupState.Cleared;
+                        _clearedGroups.Enqueue(g.Def.Id);
+                    }
+                    break;
+            }
+
+            foreach (var f in g.Fighters)
+            {
+                if (f.Npc.IsDead && !f.Counted)
+                {
+                    f.Counted = true;
+                    Killed++;
+                }
+            }
+        }
+
+        UpdateFighters(dt, map, player, npcs);
+        UpdateAllies(dt, map, player);
+
+        if (Def.EndWhen is null && _groups.All(g => g.State == GroupState.Cleared) && (Def.Drill is null || DrillDone))
+        {
+            _victory = true;
+            Active = false;
+        }
+
+        return _shots;
+    }
+
+    private bool ShouldWake(GroupRun g, float ptx, float pty, Func<StoryCondition, bool> holds) => g.Def.Start switch
+    {
+        GroupStartKind.Begin => true,
+        GroupStartKind.After => _groups.FirstOrDefault(o => o.Def.Id == g.Def.AfterGroup)?.State == GroupState.Cleared,
+        GroupStartKind.Near => g.Def.Near is { } n && (ptx - n.X - 0.5f) * (ptx - n.X - 0.5f) + (pty - n.Y - 0.5f) * (pty - n.Y - 0.5f) <= n.R * n.R,
+        GroupStartKind.When => holds(g.Def.When),
+        _ => false
+    };
+
+    private DrillEvent UpdateDrill(float dt, Func<StoryCondition, bool> holds)
+    {
+        if (Def.Drill is not { } d || DrillDone)
+            return DrillEvent.None;
+        if (!DrillMounted)
+        {
+            if (!holds(d.Start))
+                return DrillEvent.None;
+            DrillMounted = true;
+            _toasts.Enqueue("DRILL RUNNING — keep the bit wet [E]");
+            return DrillEvent.Mounted;
+        }
+
+        if (DrillSnapped)
+            return DrillEvent.None;
+
+        // heat climbs faster the hotter it is; wet bits bore a little slower but never snap
+        DrillHeat01 = MathF.Min(1f, DrillHeat01 + d.HeatPerSecond * dt * (1f + DrillHeat01 * 0.6f));
+        var speed = DrillHeat01 > 0.75f ? 1.15f : 1f;
+        DrillProgress01 = MathF.Min(1f, DrillProgress01 + dt / MathF.Max(1f, d.Seconds) * speed);
+        if (DrillHeat01 >= 1f)
+        {
+            DrillSnapped = true;
+            DrillRefit01 = 0f;
+            DrillProgress01 = MathF.Max(0f, DrillProgress01 - 0.06f);
+            _toasts.Enqueue("THE BIT SNAPPED — tap [E] at the drill to thread a new one");
+            return DrillEvent.Snapped;
+        }
+
+        if (DrillProgress01 >= 1f)
+        {
+            DrillDone = true;
+            return DrillEvent.Through;
+        }
+
+        return DrillHeat01 > 0.8f ? DrillEvent.Hot : DrillEvent.Running;
+    }
+
+    private void Spawn(GroupRun g, EncounterMember m, TileMap map, NpcWorld npcs)
+    {
+        var (tx, ty) = Collision.ResolveWalkableSpawn(map, (int)m.X, (int)m.Y);
+        var profile = new CombatProfile { Style = CombatStyle.Aggressive, WeaponId = m.Weapon, FireInterval = m.FireInterval };
+        var npc = new Npc($"enc_{Def.Id}_{++_seq}", "", m.NameEn, map.Id, tx, ty, map.TileSize, dialogueId: "", colorKey: "steel",
+            panic: PanicKind.Fight, maxHealth: m.Hp, spriteId: m.Sprite, tier: NpcTier.Regular, combatConfig: profile)
+        {
+            IsDynamic = true,
+            IsMissionEnemy = true,
+            Alerted = true
+        };
+        if (tx == (int)m.X && ty == (int)m.Y)
+        {
+            npc.X += (m.X - (int)m.X) * map.TileSize;
+            npc.Y += (m.Y - (int)m.Y) * map.TileSize;
+        }
+
+        npcs.AddDynamicNpc(npc);
+        g.Fighters.Add(new Fighter
+        {
+            Npc = npc,
+            Def = m,
+            FireCooldown = 0.6f + (float)_rng.NextDouble() * m.FireInterval,
+            StrafeSign = _seq % 2 == 0 ? 1f : -1f,
+            StrafeTimer = 1f + (float)_rng.NextDouble()
+        });
+    }
+
+    // ------------------------------------------------------------------ AI
+
+    private void UpdateFighters(float dt, TileMap map, Player player, NpcWorld npcs)
+    {
+        var ts = map.TileSize;
+        var playerX = player.X + Player.BodyWidth * 0.5f;
+        var playerY = player.Y + Player.BodyHeight * 0.5f;
+        var playerDown = player.Health.IsDead || _respawnTimer > 0f;
+        foreach (var g in _groups)
+        {
+            foreach (var f in g.Fighters)
+            {
+                var npc = f.Npc;
+                if (npc.IsDead)
+                    continue;
+                f.FireCooldown = MathF.Max(0f, f.FireCooldown - dt);
+                f.RepathTimer -= dt;
+                f.StrafeTimer -= dt;
+                if (f.StrafeTimer <= 0f)
+                {
+                    f.StrafeSign = -f.StrafeSign;
+                    f.StrafeTimer = 1.2f + (float)_rng.NextDouble() * 1.6f;
+                }
+
+                var cx = npc.X + Npc.BodyWidth * 0.5f;
+                var cy = npc.Y + Npc.BodyHeight * 0.5f;
+
+                // target: the player, or the nearest ally if the player is down or the ally is much closer
+                var tx = playerX;
+                var ty = playerY;
+                var dist = Hypot(tx - cx, ty - cy);
+                foreach (var a in _allies)
+                {
+                    if (a.DownTimer > 0f)
+                        continue;
+                    var ax = a.Npc.X + Npc.BodyWidth * 0.5f;
+                    var ay = a.Npc.Y + Npc.BodyHeight * 0.5f;
+                    var ad = Hypot(ax - cx, ay - cy);
+                    if (playerDown || ad < dist * 0.55f)
+                    {
+                        tx = ax;
+                        ty = ay;
+                        dist = ad;
+                    }
+                }
+
+                if (playerDown && _allies.Count == 0)
+                {
+                    NpcLocomotion.StepAnim(npc, false, dt);
+                    continue;
+                }
+
+                var los = Los(map, cx, cy, tx, ty);
+                if (!f.Roused && (dist <= f.Def.AggroTiles * ts || (los && dist <= f.Def.Range * 0.7f)))
+                    f.Roused = true;
+
+                npc.AimTargetX = tx;
+                npc.AimTargetY = ty;
+                if (f.Roused || los)
+                    NpcPanic.FaceToward(npc, tx, ty);
+
+                // movement: holders keep their post; the rest advance, strafe, back off when close
+                float mx = 0f, my = 0f;
+                if (f.Roused && (!f.Def.Hold || !los))
+                {
+                    if (!los || dist > 150f)
+                    {
+                        if (!los && f.RepathTimer <= 0f)
+                        {
+                            f.RepathTimer = 0.7f + (float)_rng.NextDouble() * 0.3f;
+                            var nav = npcs.NavCache.GetOrBuild(map);
+                            f.Path = GridPathfinder.FindPath(nav, (int)(cx / ts), (int)(cy / ts), (int)(tx / ts), (int)(ty / ts));
+                        }
+
+                        if (!los && f.Path.Count > 1)
+                        {
+                            var next = f.Path[1];
+                            var nx = next.X * ts + ts * 0.5f;
+                            var ny = next.Y * ts + ts * 0.5f;
+                            if (Hypot(nx - cx, ny - cy) < 5f)
+                                f.Path.RemoveAt(0);
+                            mx = nx - cx;
+                            my = ny - cy;
+                        }
+                        else
+                        {
+                            mx = tx - cx;
+                            my = ty - cy;
+                        }
+                    }
+                    else if (dist < 48f)
+                    {
+                        var ux = (tx - cx) / dist;
+                        var uy = (ty - cy) / dist;
+                        mx = -ux * 0.7f - uy * f.StrafeSign * 0.7f;
+                        my = -uy * 0.7f + ux * f.StrafeSign * 0.7f;
+                    }
+                    else
+                    {
+                        var ux = (tx - cx) / dist;
+                        var uy = (ty - cy) / dist;
+                        mx = -uy * f.StrafeSign * 0.7f + ux * 0.2f;
+                        my = ux * f.StrafeSign * 0.7f + uy * 0.2f;
+                    }
+                }
+
+                Step(npc, map, mx, my, f.Def.Speed * dt, f.StrafeSign, dt);
+
+                if (los && dist <= f.Def.Range && f.FireCooldown <= 0f && (f.Roused || dist <= f.Def.Range * 0.8f))
+                {
+                    f.Roused = true;
+                    _shots.Add(new ShotRequest(npc.Id, tx + Jitter(6f), ty + Jitter(6f), f.Def.Weapon));
+                    f.FireCooldown = f.Def.FireInterval * (0.85f + (float)_rng.NextDouble() * 0.4f);
+                }
+            }
+        }
+    }
+
+    private void UpdateAllies(float dt, TileMap map, Player player)
+    {
+        var ts = map.TileSize;
+        var playerX = player.X + Player.BodyWidth * 0.5f;
+        var playerY = player.Y + Player.BodyHeight * 0.5f;
+        foreach (var a in _allies)
+        {
+            var npc = a.Npc;
+            a.FireCooldown = MathF.Max(0f, a.FireCooldown - dt);
+            a.BarkTimer -= dt;
+
+            // never dies: at a fifth of their health they duck for a few seconds and get up again
+            if (npc.IsDead || npc.Health.Current <= npc.Health.Max / 5)
+            {
+                npc.Health.ReviveFull();
+                a.DownTimer = 3.5f;
+                _barks.Enqueue((npc.Id, "I'm hit — I'm fine, I'm fine!"));
+            }
+
+            var cx = npc.X + Npc.BodyWidth * 0.5f;
+            var cy = npc.Y + Npc.BodyHeight * 0.5f;
+            var dp = Hypot(playerX - cx, playerY - cy);
+            if (dp > ts * 14f)
+            {
+                // fell too far behind: catch up out of sight
+                var (rx, ry) = Collision.ResolveWalkableSpawn(map, (int)(playerX / ts), (int)(playerY / ts) + 1);
+                npc.X = rx * ts + (ts - Npc.BodyWidth) * 0.5f;
+                npc.Y = ry * ts + (ts - Npc.BodyHeight) * 0.5f;
+                continue;
+            }
+
+            if (a.DownTimer > 0f)
+            {
+                a.DownTimer -= dt;
+                NpcLocomotion.StepAnim(npc, false, dt);
+                continue;
+            }
+
+            // nearest visible enemy
+            Npc? target = null;
+            var best = 230f;
+            foreach (var g in _groups)
+            {
+                foreach (var f in g.Fighters)
+                {
+                    if (f.Npc.IsDead)
+                        continue;
+                    var ex = f.Npc.X + Npc.BodyWidth * 0.5f;
+                    var ey = f.Npc.Y + Npc.BodyHeight * 0.5f;
+                    var d = Hypot(ex - cx, ey - cy);
+                    if (d < best && Los(map, cx, cy, ex, ey))
+                    {
+                        best = d;
+                        target = f.Npc;
+                    }
+                }
+            }
+
+            // keep a step behind the player's shoulder
+            float mx = 0f, my = 0f;
+            if (dp > ts * 2.2f)
+            {
+                mx = playerX - cx;
+                my = playerY - cy;
+            }
+
+            Step(npc, map, mx, my, (dp > ts * 5f ? 80f : 60f) * dt, 1f, dt);
+
+            if (target is not null)
+            {
+                var ex = target.X + Npc.BodyWidth * 0.5f;
+                var ey = target.Y + Npc.BodyHeight * 0.5f;
+                npc.AimTargetX = ex;
+                npc.AimTargetY = ey;
+                NpcPanic.FaceToward(npc, ex, ey);
+                if (a.FireCooldown <= 0f)
+                {
+                    _shots.Add(new ShotRequest(npc.Id, ex + Jitter(8f), ey + Jitter(8f), a.Def.Weapon));
+                    a.FireCooldown = a.Def.FireInterval * (0.9f + (float)_rng.NextDouble() * 0.5f);
+                }
+
+                if (a.BarkTimer <= 0f && a.Def.Barks.Count > 0)
+                {
+                    _barks.Enqueue((npc.Id, a.Def.Barks[_rng.Next(a.Def.Barks.Count)]));
+                    a.BarkTimer = 6f + (float)_rng.NextDouble() * 5f;
+                }
+            }
+            else if (mx != 0f || my != 0f)
+            {
+                npc.Facing = WalkAnim.FromDelta(mx, my, npc.Facing);
+            }
+        }
+    }
+
+    private static void Step(Npc npc, TileMap map, float mx, float my, float step, float slideSign, float dt)
+    {
+        var len = Hypot(mx, my);
+        if (len < 0.01f)
+        {
+            NpcLocomotion.StepAnim(npc, false, dt);
+            return;
+        }
+
+        var nx = npc.X;
+        var ny = npc.Y;
+        Collision.Move(map, ref nx, ref ny, Npc.BodyWidth, Npc.BodyHeight, mx / len * step, my / len * step);
+        if (MathF.Abs(nx - npc.X) + MathF.Abs(ny - npc.Y) < step * 0.2f)
+            Collision.Move(map, ref nx, ref ny, Npc.BodyWidth, Npc.BodyHeight, -my / len * slideSign * step, mx / len * slideSign * step);
+        var moved = MathF.Abs(nx - npc.X) + MathF.Abs(ny - npc.Y) > 0.05f;
+        npc.X = nx;
+        npc.Y = ny;
+        NpcLocomotion.StepAnim(npc, moved, dt);
+    }
+
+    private float Jitter(float r) => ((float)_rng.NextDouble() * 2f - 1f) * r;
+
+    private static bool Los(TileMap map, float x0, float y0, float x1, float y1)
+    {
+        var dx = x1 - x0;
+        var dy = y1 - y0;
+        var len = Hypot(dx, dy);
+        if (len < 1f)
+            return true;
+        var steps = (int)MathF.Ceiling(len / 8f);
+        var ts = map.TileSize;
+        for (var i = 1; i < steps; i++)
+        {
+            var t = (float)i / steps;
+            var px = x0 + dx * t;
+            var py = y0 + dy * t;
+            if (map.IsBlocked((int)(px / ts), (int)(py / ts)))
+                return false;
+            foreach (var box in map.SolidBoxes)
+            {
+                if (px >= box.X && px <= box.X + box.W && py >= box.Y && py <= box.Y + box.H)
+                    return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static float Hypot(float x, float y) => MathF.Sqrt(x * x + y * y);
+}
+
+public enum DrillEvent
+{
+    None,
+    Mounted,
+    Running,
+    Hot,
+    Snapped,
+    Through
+}

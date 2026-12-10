@@ -1,0 +1,34 @@
+{
+  "id": "the_getaway",
+  "title": "Planning 4: The Getaway",
+  "group": "main",
+  "giver": "heist_zhenya",
+  "summary": "Zhenya paid a man called Tolik four hundred for a black sedan. Go and see what four hundred bought.",
+  "start": { "flag": "heist_gear_done" },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "lockup",
+      "en": "Meet Tolik at his lockup, east end of Station Square behind Dolgov's lot.",
+      "done": { "flag": "getaway_briefed" },
+      "target": { "map": "moscow", "x": 170, "y": 21, "label": "Tolik's Lockup" }
+    },
+    {
+      "id": "thugs",
+      "en": "Clear Slava's men out of the alley beside the bank.",
+      "done": {
+        "any": [
+          { "flag": "encounter_getaway_done" },
+          { "flag": "alley_gate_cut" }
+        ]
+      },
+      "target": { "map": "moscow", "x": 62, "y": 99, "label": "Bank alley" }
+    },
+    {
+      "id": "gate",
+      "en": "Cut the chain on the alley gate.",
+      "done": { "flag": "alley_gate_cut" },
+      "target": { "map": "moscow", "x": 62, "y": 91, "label": "Alley gate" }
+    }
+  ]
+}

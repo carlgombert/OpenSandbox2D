@@ -284,7 +284,8 @@ public sealed class CombatSystem
                 Range = weapon.Range,
                 Drag = weapon.Drag,
                 Knockback = weapon.Knockback,
-                Pellet = weapon.PelletCount > 1
+                Pellet = weapon.PelletCount > 1,
+                FromAlly = shooter is { IsMissionAlly: true }
             });
         }
     }
@@ -312,11 +313,11 @@ public sealed class CombatSystem
             tileId = wTile;
         }
 
-        if (p.FromPlayer)
+        if (p.FromPlayer || p.FromAlly)
         {
             foreach (var npc in npcs)
             {
-                if (npc.IsDead || npc.IsMissionAlly)
+                if (npc.IsDead || npc.IsMissionAlly || (p.FromAlly && !npc.IsMissionEnemy))
                     continue;
                 var box = Hurtbox.ForNpc(npc, p.Height);
                 if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
@@ -330,7 +331,7 @@ public sealed class CombatSystem
         }
 
         // Anyone's bullet but your own can hit you: NPC shots, and other players' replayed shots (LAN).
-        if (p.OwnerPlayerId != player.PlayerId)
+        if (p.OwnerPlayerId != player.PlayerId && !p.FromAlly)
         {
             if (_playerInvulnerable <= 0f && !player.Health.IsDead)
             {
@@ -362,7 +363,7 @@ public sealed class CombatSystem
 
         foreach (var body in RemoteBodies)
         {
-            if (body.SimId == p.OwnerPlayerId)
+            if (body.SimId == p.OwnerPlayerId || p.FromAlly)
                 continue;
             var box = Hurtbox.ForPlayerFoot(body.FootX, body.FootY, p.Height);
             if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&

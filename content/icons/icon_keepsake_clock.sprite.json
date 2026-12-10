@@ -1,0 +1,37 @@
+{
+  "id": "icon_keepsake_clock",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "ink",
+    "c": "trunkshadow",
+    "d": "bark",
+    "e": "wood",
+    "f": "signalred",
+    "g": "woodmid",
+    "h": "woodlight",
+    "i": "plank",
+    "j": "brass",
+    "k": "ivory"
+  },
+  "pixels": [
+    "................",
+    ".....aa.........",
+    "...aaaaaaaaaaa..",
+    "..aaajjaaaaaaaa.",
+    ".aaccjjcccjjccaa",
+    "aachhhhhhhhhhhcc",
+    "aaciiiiiiiiiiicc",
+    "aacggggggggggecc",
+    "aacgkkbkgkkkkecc",
+    "aacgkkkkgkkbfecc",
+    "aacgkkkkgkkkkecc",
+    "aacgegeggegegecc",
+    "aacegegeegegeecc",
+    ".accdcdccdcdccc.",
+    "................",
+    "................"
+  ]
+}

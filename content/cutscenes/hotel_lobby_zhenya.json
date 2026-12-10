@@ -1,0 +1,115 @@
+{
+  "id": "hotel_lobby_zhenya",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 17.0, "tileY": 6.0},
+    {"type": "spawn_actor", "actorId": "lyuda", "sprite": "npc_lyuda", "tileX": 15.0, "tileY": 3.0, "facing": "south", "npc": "hotel_clerk_lyuda"},
+    {"type": "spawn_actor", "actorId": "zhenya", "sprite": "npc_zhenya", "tileX": 24.0, "tileY": 6.0, "facing": "north", "npc": "heist_zhenya"},
+    {"type": "move_player", "toTileX": 15.0, "toTileY": 4.6, "duration": 0.0, "facing": "north"},
+    {"type": "sfx", "sfx": "coin_pickup", "volume": 0.6, "pitch": -0.2},
+    {"type": "wait", "duration": 0.4},
+    {"type": "move_actor", "actorId": "zhenya", "toTileX": 23.6, "toTileY": 6.6, "duration": 0.6, "facing": "west"},
+    {"type": "move_actor", "actorId": "zhenya", "toTileX": 17.2, "toTileY": 5.0, "pace": "walk", "facing": "west"},
+    {"type": "face_player", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_happy",
+      "en": "Evening, Lyuda. Nice to see paying guests in here for once."
+    },
+    {
+      "type": "say",
+      "speakerId": "hotel_clerk_lyuda",
+      "speakerName": "Lyuda",
+      "portrait": "lyuda_worried",
+      "en": "You haven't paid for a room since April, Zhenya, and you've been sitting on that one drink since four o'clock. Leave the guest alone."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "I'm ordering food in a minute, relax. Hey. Grab your key and walk over to the bar with me for thirty seconds. Seriously, hear me out."
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "zhenya",
+              "toTileX": 22.6,
+              "toTileY": 6.6,
+              "pace": "walk",
+              "facing": "west"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.3
+            },
+            {
+              "type": "move_player",
+              "toTileX": 21.2,
+              "toTileY": 6.6,
+              "facing": "east",
+              "pace": "walk"
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "camera", "tileX": 21.8, "tileY": 6.4, "duration": 0.8, "ease": "inout"},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "Zhenya Kolesnikov. You're the guy Dolgov locked in town over Space 14, right? Everybody around the fountain was talking about it by noon."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "Five thousand, yeah? You've been hauling boxes off that Job Board all day for scraps. At that rate you're going to be living in Room 304 till winter."
+    },
+    {"type": "face_actor", "actorId": "zhenya", "facing": "north"},
+    {"type": "wait", "duration": 0.5},
+    {"type": "face_actor", "actorId": "zhenya", "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "Down on the Terrace is the State Bank. I ran their armored-car dispatch for six years until the branch manager caught me padding diesel slips and got me blacklisted across the city. Every Friday before the central truck picks up, that vault holds forty, fifty thousand in cash. Half of it regional wires from places like where you're from."
+    },
+    {"type": "dialogue", "dialogue": "zhenya_offer", "npcId": "heist_zhenya"},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "Because everybody I know in Moscow is either working for Dolgov or already on a militia list. You? Nobody here has your prints, nobody knows who you are, and you need five grand fast."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "Fifty-fifty split. You pay Dolgov, get back on the train, maybe actually keep some real money. I clear my debts and get out of Moscow for good. Just walk down to the bank with me tomorrow and look at the layout. Nine to five. If you hate it, walk away."
+    },
+    {"type": "set_flag", "flag": "met_zhenya"},
+    {"type": "despawn_actor", "actorId": "zhenya"},
+    {"type": "despawn_actor", "actorId": "lyuda"},
+    {"type": "release_camera"}
+  ]
+}

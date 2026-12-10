@@ -464,6 +464,17 @@ public partial class Game1 : Game
             world.RefreshVisibleNpcs();
             _gameHud.Toast(new HudToast("Wanted (4 stars) · RIOT DETACHMENT", "ui_badge"));
         }
+        else if (ui.StartsWith("minigame:", StringComparison.Ordinal))
+        {
+            // minigame:<id>[@seconds] opens a story minigame and lets it run itself a little for the shot
+            _mode = GameMode.Story;
+            world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
+            var spec = ui[9..];
+            var at = spec.IndexOf('@');
+            var secs = at >= 0 && float.TryParse(spec[(at + 1)..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0f;
+            StartMinigame(at >= 0 ? spec[..at] : spec);
+            world.DebugStageMinigame(secs);
+        }
         else if (ui == "defense")
         {
             _mode = GameMode.Story;

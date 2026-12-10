@@ -1,0 +1,35 @@
+{
+  "id": "keepsake_camera",
+  "width": 16,
+  "height": 14,
+  "anchorX": 8,
+  "anchorY": 13,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "soot",
+    "c": "ink",
+    "d": "slate",
+    "e": "silver",
+    "f": "white"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "...bbbbbbbbbb...",
+    "..bffffffffffb..",
+    "..beceeeeaaeeb..",
+    "..beeeeeeaaeeb..",
+    "..bddddddddddb..",
+    "..bddddddddddb..",
+    "...bbbbbbbbbb...",
+    "................",
+    "................"
+  ]
+}

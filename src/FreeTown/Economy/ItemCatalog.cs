@@ -68,7 +68,8 @@ public sealed class ItemCatalog
                 d.Description?.En,
                 d.MaxStack,
                 d.Weapon,
-                d.Heal));
+                d.Heal,
+                d.Heavy));
         }
 
         return new ItemCatalog(list);
@@ -93,6 +94,7 @@ public sealed class ItemCatalog
         public int MaxStack { get; set; }
         public string? Weapon { get; set; }
         public int Heal { get; set; }
+        public float Heavy { get; set; }
     }
 
     private sealed class NameDto

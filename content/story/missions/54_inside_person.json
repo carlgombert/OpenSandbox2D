@@ -1,0 +1,24 @@
+{
+  "id": "inside_person",
+  "title": "Planning 2: The Inside Person",
+  "group": "main",
+  "giver": "heist_zhenya",
+  "summary": "Kostya, the teller at Counter Four, is Boris Tkach's cousin. He sits in Poet's Square after his shift.",
+  "start": { "flag": "casing_done" },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "find",
+      "en": "Find Kostya in Poet's Square after his shift, between 19:00 and 22:00.",
+      "done": { "flag": "kostya_pitch_started" },
+      "target": { "map": "moscow", "x": 150, "y": 99, "label": "Poet's Square" }
+    },
+    {
+      "id": "pitch",
+      "en": "Talk Kostya into it. Answer what he's actually afraid of.",
+      "hint": "Two wrong answers and he goes home for the night. He's back at the square the next evening.",
+      "done": { "flag": "heist_inside_done" },
+      "target": { "npc": "teller_kostya" }
+    }
+  ]
+}

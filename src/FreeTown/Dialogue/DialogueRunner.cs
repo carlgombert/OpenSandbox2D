@@ -31,7 +31,7 @@ public sealed class DialogueRunner
     {
         _graph = graph;
         _context = context;
-        _nodeId = graph.Start;
+        _nodeId = graph.Starts.FirstOrDefault(st => Meets(st.Requires, context))?.Node ?? graph.Start;
         if (!_graph.Nodes.ContainsKey(_nodeId))
             throw new InvalidOperationException($"Start node '{_nodeId}' missing from {graph.Id}.");
     }
@@ -85,6 +85,12 @@ public sealed class DialogueRunner
         if (!string.IsNullOrEmpty(requires.NotItem) && context.HasItem(requires.NotItem))
             return false;
 
+        if (requires.Flags.Any(f => !context.HasFlag(f)) || requires.NotFlags.Any(context.HasFlag))
+            return false;
+
+        if (requires.AnyFlag.Count > 0 && !requires.AnyFlag.Any(context.HasFlag))
+            return false;
+
         if (!string.IsNullOrEmpty(requires.Stat) &&
             context.GetStat(requires.Stat) < requires.MinStat)
             return false;
@@ -116,6 +122,10 @@ public sealed class DialogueRunner
                 context.AddCash(e.GiveCash);
             if (!string.IsNullOrEmpty(e.SetFlag))
                 context.SetFlag(e.SetFlag);
+            if (!string.IsNullOrEmpty(e.ClearFlag))
+                context.ClearFlag(e.ClearFlag);
+            if (!string.IsNullOrEmpty(e.AddStat))
+                context.SetStat(e.AddStat, context.GetStat(e.AddStat) + e.Amount);
         }
     }
 }

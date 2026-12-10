@@ -5,8 +5,13 @@ public sealed class DialogueGraph
     public string Id { get; init; } = "";
     public string Character { get; init; } = "";
     public string Start { get; init; } = "";
+    /// <summary>Opening nodes tried in order before <see cref="Start"/>: the first whose requires hold wins.</summary>
+    public IReadOnlyList<DialogueStart> Starts { get; init; } = Array.Empty<DialogueStart>();
     public Dictionary<string, DialogueNode> Nodes { get; init; } = new();
 }
+
+/// <summary>A conditional opening line ("starts" in JSON): greet differently once the story has moved on.</summary>
+public sealed record DialogueStart(DialogueRequires? Requires, string Node);
 
 public sealed class DialogueNode
 {
@@ -32,6 +37,12 @@ public sealed class DialogueRequires
     public string? Flag { get; init; }
     /// <summary>Hidden once this flag is set (a hand-in that has already happened).</summary>
     public string? NotFlag { get; init; }
+    /// <summary>All of these flags must be set.</summary>
+    public IReadOnlyList<string> Flags { get; init; } = Array.Empty<string>();
+    /// <summary>None of these flags may be set.</summary>
+    public IReadOnlyList<string> NotFlags { get; init; } = Array.Empty<string>();
+    /// <summary>At least one of these flags must be set (when non-empty).</summary>
+    public IReadOnlyList<string> AnyFlag { get; init; } = Array.Empty<string>();
     /// <summary>Hidden while the player carries this item (do not offer a second one).</summary>
     public string? NotItem { get; init; }
     public string? Stat { get; init; }
@@ -50,6 +61,9 @@ public sealed class DialogueEffect
     public string? GiveItem { get; init; }
     public int Amount { get; init; } = 1;
     public string? SetFlag { get; init; }
+    public string? ClearFlag { get; init; }
+    /// <summary>Adds <see cref="Amount"/> to this counter.</summary>
+    public string? AddStat { get; init; }
     public int TakeCash { get; init; }
     public int GiveCash { get; init; }
 }

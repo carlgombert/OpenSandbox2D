@@ -1,0 +1,215 @@
+{
+  "props": [
+    {
+      "map": "interior_moscow_station",
+      "x": 19.5,
+      "y": 12.4,
+      "add": "station_gate_shut",
+      "solid": true,
+      "when": { "flag": "moscow_blockade" }
+    },
+    { "map": "moscow", "x": 38.0, "y": 113.4, "add": "kiosk_press", "solid": true },
+    {
+      "map": "moscow",
+      "x": 62.0,
+      "y": 89.0,
+      "prop": "alley_gate_chained",
+      "swap": "alley_gate_open",
+      "when": { "flag": "alley_gate_cut" }
+    },
+    {
+      "map": "moscow",
+      "x": 62.0,
+      "y": 93.375,
+      "prop": "van_liquor",
+      "remove": true,
+      "when": {
+        "any": [
+          { "flag": "liquor_van_moved" },
+          { "flag": "alley_gate_cut" }
+        ]
+      }
+    },
+    {
+      "map": "moscow",
+      "x": 126.0,
+      "y": 119.6,
+      "add": "car_lada_green",
+      "solid": true,
+      "when": { "flag": "heist_gear_offered", "notFlag": "heist_gear_done" }
+    },
+    {
+      "map": "moscow",
+      "x": 123.6,
+      "y": 119.8,
+      "add": "battery_crate",
+      "solid": false,
+      "when": {
+        "flag": "heist_gear_offered",
+        "notFlag": "petya_batteries_back",
+        "not": { "item": "battery_crate" }
+      }
+    },
+    {
+      "map": "interior_moscow_bank",
+      "x": 30.0,
+      "y": 19.0,
+      "prop": "vault_gate",
+      "swap": "vault_gate_open",
+      "when": { "flag": "day_gate_open" }
+    },
+    {
+      "map": "interior_moscow_bank",
+      "x": 29.5,
+      "y": 12.0,
+      "prop": "vault_door_big",
+      "swap": "vault_door_open",
+      "when": { "flag": "vault_open" }
+    },
+    {
+      "map": "interior_moscow_bank",
+      "x": 30.0,
+      "y": 14.3,
+      "add": "drill_rig",
+      "solid": false,
+      "when": { "flag": "drill_mounted", "notFlag": "vault_open" }
+    },
+    { "map": "interior_moscow_bank", "x": 10.0, "y": 20.0, "add": "keypad", "solid": false },
+    {
+      "map": "moscow",
+      "x": 7.5,
+      "y": 29.0,
+      "add": "car_zhiguli",
+      "solid": true,
+      "when": { "flag": "heist_escape", "notFlag": "heist_car_gone" }
+    },
+    {
+      "map": "moscow",
+      "x": 52.5,
+      "y": 75.0,
+      "add": "car_militia",
+      "solid": true,
+      "when": { "flag": "heist_escape", "notFlag": "heist_done" }
+    },
+    {
+      "map": "moscow",
+      "x": 65.0,
+      "y": 75.4,
+      "add": "car_militia_w",
+      "solid": true,
+      "when": { "flag": "heist_escape", "notFlag": "heist_done" }
+    },
+    {
+      "map": "moscow",
+      "x": 59.0,
+      "y": 76.2,
+      "add": "police_barrier",
+      "solid": true,
+      "when": { "flag": "heist_escape", "notFlag": "heist_done" }
+    },
+    {
+      "map": "moscow",
+      "x": 33.5,
+      "y": 38.6,
+      "add": "police_barrier",
+      "solid": true,
+      "when": { "flag": "heist_escape", "notFlag": "heist_done" }
+    },
+    {
+      "map": "moscow",
+      "x": 42.5,
+      "y": 38.6,
+      "add": "police_barrier",
+      "solid": true,
+      "when": { "flag": "heist_escape", "notFlag": "heist_done" }
+    },
+    {
+      "map": "moscow",
+      "x": 26.0,
+      "y": 37.6,
+      "add": "car_militia",
+      "solid": true,
+      "when": { "flag": "heist_escape", "notFlag": "heist_done" }
+    },
+    {
+      "map": "interior_moscow_bank",
+      "x": 23.5,
+      "y": 4.625,
+      "prop": "cash_cage",
+      "swap": "cash_cage_half",
+      "when": { "flag": "loot_c1_1", "notFlag": "loot_c1_2" }
+    },
+    {
+      "map": "interior_moscow_bank",
+      "x": 23.5,
+      "y": 4.625,
+      "prop": "cash_cage",
+      "swap": "cash_cage_empty",
+      "when": { "flag": "loot_c1_2" }
+    },
+    {
+      "map": "interior_moscow_bank",
+      "x": 27.0,
+      "y": 4.625,
+      "prop": "cash_cage",
+      "swap": "cash_cage_half",
+      "when": { "flag": "loot_c2_1", "notFlag": "loot_c2_2" }
+    },
+    {
+      "map": "interior_moscow_bank",
+      "x": 27.0,
+      "y": 4.625,
+      "prop": "cash_cage",
+      "swap": "cash_cage_empty",
+      "when": { "flag": "loot_c2_2" }
+    },
+    {
+      "map": "interior_moscow_bank",
+      "x": 33.0,
+      "y": 4.625,
+      "prop": "cash_cage",
+      "swap": "cash_cage_half",
+      "when": { "flag": "loot_c3_1", "notFlag": "loot_c3_2" }
+    },
+    {
+      "map": "interior_moscow_bank",
+      "x": 33.0,
+      "y": 4.625,
+      "prop": "cash_cage",
+      "swap": "cash_cage_empty",
+      "when": { "flag": "loot_c3_2" }
+    },
+    {
+      "map": "interior_moscow_bank",
+      "x": 36.5,
+      "y": 4.625,
+      "prop": "cash_cage",
+      "swap": "cash_cage_half",
+      "when": { "flag": "loot_c4_1", "notFlag": "loot_c4_2" }
+    },
+    {
+      "map": "interior_moscow_bank",
+      "x": 36.5,
+      "y": 4.625,
+      "prop": "cash_cage",
+      "swap": "cash_cage_empty",
+      "when": { "flag": "loot_c4_2" }
+    },
+    {
+      "map": "dacha",
+      "x": 22.0,
+      "y": 13.0,
+      "add": "string_lights",
+      "solid": false,
+      "when": { "flag": "housewarming_go" }
+    },
+    {
+      "map": "dacha",
+      "x": 25.5,
+      "y": 16.0,
+      "add": "party_table",
+      "solid": true,
+      "when": { "flag": "housewarming_go" }
+    }
+  ]
+}

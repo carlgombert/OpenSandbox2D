@@ -1,0 +1,49 @@
+{
+  "minigames": [
+    {
+      "id": "daygate",
+      "kind": "keypad",
+      "title": "DAY GATE",
+      "code": "4812",
+      "lockSeconds": 3.5,
+      "hint": "Kostya whispered it on the way past Counter Four: 4-8-1-2. Probably.",
+      "onWin": [
+        {
+          "setFlag": "day_gate_open"
+        },
+        {
+          "toast": "Day gate's open. Vault corridor."
+        }
+      ]
+    },
+    {
+      "id": "queue_registry",
+      "kind": "queue",
+      "title": "HOLD THE PLACE",
+      "window": "WINDOW 7",
+      "place": 9,
+      "seconds": 62,
+      "serveEvery": 4.4,
+      "hint": "Keep Gorbunova's place. Step up to block anyone who cuts in. Don't step up on someone who's only asking.",
+      "onWin": [
+        {
+          "giveCash": 60
+        },
+        {
+          "clearFlag": "job_queue_active"
+        },
+        {
+          "addStat": "moscow_jobs"
+        },
+        {
+          "toast": "Gorbunova arrives at the window as it's called. She pays you sixty, in coins, counted twice."
+        }
+      ],
+      "onLose": [
+        {
+          "toast": "The shutter comes down at Window 7. Gorbunova will be back tomorrow. So will the queue."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "alley_gate_cut",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 62.0, "tileY": 93.0},
+    {"type": "spawn_prop", "actorId": "van", "sprite": "van_liquor", "tileX": 62.0, "tileY": 93.375},
+    {"type": "set_flag", "flag": "liquor_van_moved"},
+    {"type": "move_player", "toTileX": 62.0, "toTileY": 95.4, "duration": 0.0, "facing": "north"},
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik (text message)",
+      "portrait": "tolik_neutral",
+      "en": "(text) keys r always in the visor. slava never locks it. dont scratch it"
+    },
+    {"type": "hide_player", "hidden": true},
+    {"type": "sfx", "sfx": "door_open", "volume": 0.7},
+    {"type": "wait", "duration": 0.4},
+    {"type": "sfx", "sfx": "engine_cough", "volume": 0.7, "pitch": 0.2},
+    {"type": "set_prop", "actorId": "van", "emitSmoke": true},
+    {"type": "wait", "duration": 0.6},
+    {"type": "move_prop", "actorId": "van", "toTileX": 62.0, "toTileY": 104.0, "duration": 2.4, "ease": "in"},
+    {"type": "move_prop", "actorId": "van", "toTileX": 70.0, "toTileY": 107.0, "duration": 1.2, "ease": "out"},
+    {"type": "sfx", "sfx": "door_open", "volume": 0.7, "pitch": -0.2},
+    {"type": "move_player", "toTileX": 66.0, "toTileY": 106.0, "duration": 0.0, "facing": "west"},
+    {"type": "hide_player", "hidden": false},
+    {"type": "move_player", "toTileX": 62.0, "toTileY": 90.6, "facing": "north", "pace": "run"},
+    {"type": "camera", "tileX": 62.0, "tileY": 90.0, "duration": 0.6, "ease": "inout"},
+    {"type": "wait", "duration": 0.3},
+    {"type": "sfx", "sfx": "chain_cut", "volume": 1.0},
+    {"type": "shake", "intensity": 1.5, "duration": 0.25},
+    {"type": "set_flag", "flag": "alley_gate_cut"},
+    {"type": "wait", "duration": 0.7},
+    {"type": "sfx", "sfx": "door_open", "volume": 0.6, "pitch": -0.7},
+    {"type": "wait", "duration": 0.4},
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik (text message)",
+      "portrait": "tolik_happy",
+      "en": "(text) gate open?? nice. dont tell slava it was me. dont tell slava anything"
+    },
+    {"type": "set_flag", "flag": "heist_getaway_done"},
+    {"type": "despawn_prop", "actorId": "van"},
+    {"type": "release_camera"}
+  ]
+}

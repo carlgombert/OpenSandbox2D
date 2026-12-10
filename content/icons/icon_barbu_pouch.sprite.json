@@ -1,0 +1,33 @@
+{
+  "id": "icon_barbu_pouch",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "raven",
+    "b": "hairdark",
+    "c": "aubergine",
+    "d": "velvet",
+    "e": "magenta",
+    "f": "golddark",
+    "g": "gold"
+  },
+  "pixels": [
+    "......f..f......",
+    ".....fgffgf.....",
+    "......bggb......",
+    ".....bddddb.....",
+    "....bdggggdb....",
+    ".....bddddbb....",
+    "....bdedddddb...",
+    "...bdeddddddda..",
+    "..bdeddddddddca.",
+    "..bdeddddddddca.",
+    "..bddddddddddca.",
+    "..bdddddddddcca.",
+    "...bccccccccca..",
+    "....aaaaaaaaa...",
+    "................",
+    "................"
+  ]
+}

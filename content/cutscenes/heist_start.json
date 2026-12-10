@@ -1,0 +1,156 @@
+{
+  "id": "heist_start",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 61.5, "tileY": 98.5},
+    {
+      "type": "spawn_actor",
+      "actorId": "zhenya_alley",
+      "sprite": "npc_zhenya",
+      "tileX": 61.0,
+      "tileY": 99.0,
+      "facing": "south",
+      "npc": "heist_zhenya_alley"
+    },
+    {"type": "move_player", "toTileX": 62.4, "toTileY": 99.6, "duration": 0.0, "facing": "west"},
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.3, "pitch": 0.6},
+    {"type": "wait", "duration": 0.8},
+    {"type": "despawn_actor", "actorId": "zhenya_alley"},
+    {"type": "spawn_actor", "actorId": "zmask", "sprite": "npc_zhenya_mask", "tileX": 61.0, "tileY": 99.0, "facing": "east"},
+    {"type": "wait", "duration": 0.6},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "Tolik just texted. He's already idling up at the west rail underpass past the Avenue. In through the lobby, through Kostya's propped staff door, hit the security office, open the day gate, drill the vault, out the loading bay, and sprint north to the car. Keep moving."
+    },
+    {"type": "fade", "alpha": 1.0, "duration": 0.6},
+    {"type": "set_time", "hour": 17.08},
+    {"type": "load_map", "map": "interior_moscow_bank", "spawnX": 30, "spawnY": 43},
+    {"type": "move_player", "toTileX": 30.4, "toTileY": 42.0, "duration": 0.0, "facing": "north"},
+    {"type": "camera", "tileX": 28.0, "tileY": 36.0},
+    {"type": "despawn_actor", "actorId": "zmask"},
+    {"type": "spawn_actor", "actorId": "zmask2", "sprite": "npc_zhenya_mask", "tileX": 29.2, "tileY": 42.6, "facing": "north"},
+    {"type": "spawn_actor", "actorId": "kostya", "sprite": "npc_kostya", "tileX": 27.0, "tileY": 29.4, "facing": "south", "npc": "teller_kostya"},
+    {"type": "spawn_actor", "actorId": "galina", "sprite": "npc_galina", "tileX": 5.5, "tileY": 33.6, "facing": "south", "npc": "bank_manager_galina"},
+    {"type": "fade", "alpha": 0.0, "duration": 0.6},
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_player",
+              "toTileX": 30.4,
+              "toTileY": 37.6,
+              "facing": "north",
+              "pace": "walk"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "zmask2",
+              "toTileX": 28.8,
+              "toTileY": 37.8,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "face_actor", "actorId": "kostya", "facing": "west"},
+    {"type": "wait", "duration": 0.4},
+    {"type": "face_actor", "actorId": "kostya", "facing": "south"},
+    {
+      "type": "say",
+      "speakerId": "teller_kostya",
+      "speakerName": "Kostya (whispering much too loud)",
+      "portrait": "kostya_worried",
+      "en": "(Door's open. Code is 4-8-1-2. Please remember the dentist thing.)"
+    },
+    {"type": "sfx", "sfx": "door_open", "volume": 0.6},
+    {"type": "move_actor", "actorId": "galina", "toTileX": 12.0, "toTileY": 38.5, "pace": "walk"},
+    {"type": "move_actor", "actorId": "galina", "toTileX": 18.0, "toTileY": 37.0, "pace": "walk", "facing": "east"},
+    {"type": "wait", "duration": 0.9},
+    {
+      "type": "say",
+      "speakerId": "bank_manager_galina",
+      "speakerName": "Galina Petrovna",
+      "portrait": "galina_worried",
+      "en": "Are you serious? Kolesnikov? You put a wool sock over your head and wore the exact same blazer you wore yesterday? Guard! Hit the alarm!"
+    },
+    {"type": "sfx", "sfx": "alarm_bell", "volume": 1.0},
+    {"type": "flash", "color": "signalred", "alpha": 0.35, "duration": 0.5},
+    {"type": "shake", "intensity": 3.0, "duration": 0.6},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "Fuck! Move! Get through the staff door!"
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "galina",
+              "toTileX": 12.0,
+              "toTileY": 38.5,
+              "pace": "run"
+            },
+            {
+              "type": "move_actor",
+              "actorId": "galina",
+              "toTileX": 5.0,
+              "toTileY": 41.0,
+              "pace": "run",
+              "despawnAtEnd": true
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "kostya",
+              "toTileX": 27.0,
+              "toTileY": 28.6,
+              "duration": 0.35,
+              "facing": "north"
+            },
+            {
+              "type": "sfx",
+              "sfx": "impact",
+              "volume": 0.6,
+              "pitch": -0.3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "say",
+      "speakerId": "teller_kostya",
+      "speakerName": "Kostya",
+      "portrait": "kostya_worried",
+      "en": "Don't shoot me! I'm just a junior teller! Keys are on the desk. Ow, my elbow. ...Tell Borya I didn't cry."
+    },
+    {"type": "set_flag", "flag": "heist_started"},
+    {"type": "despawn_actor", "actorId": "kostya"},
+    {"type": "despawn_actor", "actorId": "zmask2"},
+    {"type": "release_camera"}
+  ]
+}

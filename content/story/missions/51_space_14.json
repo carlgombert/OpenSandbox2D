@@ -1,0 +1,16 @@
+{
+  "id": "space_14",
+  "title": "Space 14",
+  "group": "main",
+  "giver": "rep_fyodor",
+  "summary": "Grisha left you a parking space by Central Terminal. A man called Dolgov parks on it.",
+  "start": { "flag": "page_two_claimed" },
+  "objectives": [
+    {
+      "id": "bay",
+      "en": "Take the deed to Bay 14, Dolgov's lot, east end of Station Square.",
+      "done": { "flag": "dolgov_met" },
+      "target": { "map": "moscow", "x": 166, "y": 32, "label": "Bay 14" }
+    }
+  ]
+}

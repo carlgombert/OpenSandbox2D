@@ -24,6 +24,8 @@ public sealed class GameHud
     private readonly StatusView _status;
     private readonly WantedView _wanted;
     private readonly DefenseBannerView _defense;
+    private readonly EncounterBannerView _encounter;
+    private readonly CasingBannerView _casing;
     private readonly HotbarView _hotbar;
     private readonly ToastFeed _toasts;
     private readonly ObjectiveView _objective;
@@ -54,6 +56,8 @@ public sealed class GameHud
         _status = new StatusView(paint, locations, _measure);
         _wanted = new WantedView(paint);
         _defense = new DefenseBannerView(paint);
+        _encounter = new EncounterBannerView(paint);
+        _casing = new CasingBannerView(paint);
         _hotbar = new HotbarView(paint, inv, items);
         _toasts = new ToastFeed(paint, _measure);
         _objective = new ObjectiveView(paint, _measure);
@@ -205,6 +209,8 @@ public sealed class GameHud
     {
         _wanted.Update(dt);
         _defense.Update(dt);
+        _encounter.Update(dt);
+        _casing.Update(dt);
         _hotbar.Update(dt);
         _toasts.Update(dt);
         _marker.Update(dt);
@@ -371,6 +377,8 @@ public sealed class GameHud
             _status.DrawPixels(sb, s);
             _wanted.DrawPixels(sb, s);
             _defense.DrawPixels(sb, s);
+            _encounter.DrawPixels(sb, s);
+            _casing.DrawPixels(sb, s);
             if (s.Mode == HudMode.Decorate)
                 _tray.DrawPixels(sb, s);
             else
@@ -452,6 +460,8 @@ public sealed class GameHud
             _status.DrawText(t, s);
             _wanted.DrawText(t, s);
             _defense.DrawText(t, s);
+            _encounter.DrawText(t, s);
+            _casing.DrawText(t, s);
             if (s.Mode == HudMode.Decorate)
                 _tray.DrawText(t, s);
             else

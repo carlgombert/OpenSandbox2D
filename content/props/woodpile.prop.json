@@ -1,0 +1,60 @@
+{
+  "id": "woodpile",
+  "width": 40,
+  "height": 30,
+  "anchorX": 20,
+  "anchorY": 29,
+  "hitbox": {
+    "x": 1,
+    "y": 22,
+    "w": 38,
+    "h": 7
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.7
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "bark",
+    "c": "slate",
+    "d": "tin",
+    "e": "tinlight",
+    "f": "sawdust",
+    "g": "chrome",
+    "h": "bone"
+  },
+  "pixels": [
+    "........................................",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "agggggggggggggggggggggggggggggggggggggga",
+    "abddddddddddddddddddddddddddddddddddddba",
+    "abddddddddddddddddddddddddddddddddddddba",
+    ".baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab.",
+    ".b....................................b.",
+    ".b....................................b.",
+    ".bhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.",
+    ".bhfhhhfhhhfhhhfhhhfhhhfhhhfhhhfhhhfh.b.",
+    ".bc...c...c...c...c...c...c...c...c...b.",
+    ".b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh...b.",
+    ".b.hhfhhhfhhhfhhhfhhhfhhhfhhhfhhhfh...b.",
+    ".b..c...c...c...c...c...c...c...c.....b.",
+    ".bhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.",
+    ".bhfhhhfhhhfhhhfhhhfhhhfhhhfhhhfhhhfh.b.",
+    ".bc...c...c...c...c...c...c...c...c...b.",
+    ".b.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh...b.",
+    ".b.hhfhhhfhhhfhhhfhhhfhhhfhhhfhhhfh...b.",
+    ".b..c...c...c...c...c...c...c...c.....b.",
+    ".bhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.b.",
+    ".bhfhhhfhhhfhhhfhhhfhhhfhhhfhhhfhhhfh.b.",
+    ".bc...c...c...c...c...c...c...c...c...b.",
+    ".b....................................b.",
+    ".b....................................b.",
+    ".b....................................b.",
+    ".b....................................b."
+  ]
+}

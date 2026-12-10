@@ -1,0 +1,26 @@
+{
+  "id": "five_thousand",
+  "title": "Five Thousand",
+  "group": "main",
+  "giver": "boss_dolgov",
+  "summary": "Five thousand on Dolgov's hood and the Express opens both ways.",
+  "start": {
+    "any": [
+      { "flag": "heist_done" },
+      {
+        "all": [
+          { "flag": "dolgov_debt_active" },
+          { "cash": 5000 }
+        ]
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "id": "pay",
+      "en": "Pay Dolgov at the lot by Bay 14.",
+      "done": { "flag": "dolgov_paid" },
+      "target": { "npc": "boss_dolgov" }
+    }
+  ]
+}

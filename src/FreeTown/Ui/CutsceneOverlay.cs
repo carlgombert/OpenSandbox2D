@@ -41,6 +41,8 @@ public sealed class CutsceneOverlay
         // 1) World fade-to-black (underneath letterbox bars so captions remain readable during cuts)
         if (runner.FadeAlpha > 0.001f)
             batch.Draw(pixel, new Rectangle(0, 0, w, h), Palette.Black * Math.Clamp(runner.FadeAlpha, 0f, 1f));
+        if (runner.FlashAlpha > 0.001f)
+            batch.Draw(pixel, new Rectangle(0, 0, w, h), Palette.Named(runner.FlashColor) * runner.FlashAlpha);
 
         // 2) Cinematic letterbox bars
         var barScale = runner.LetterboxProgress;

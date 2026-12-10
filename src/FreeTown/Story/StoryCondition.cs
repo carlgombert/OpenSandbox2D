@@ -6,7 +6,8 @@ namespace FreeTown.Story;
 /// A predicate over <see cref="IStoryState"/>, written in JSON as an object whose keys must all hold:
 /// <c>flag</c>, <c>notFlag</c> (string or array), <c>item</c> + <c>min</c>, <c>map</c>, <c>notMap</c>,
 /// <c>dayMin</c>, <c>dayMax</c>, <c>hourFrom</c> + <c>hourTo</c> (wraps past midnight), <c>npcDead</c>,
-/// <c>npcAlive</c>, <c>any</c>, <c>all</c> (arrays of conditions) and <c>not</c> (a condition).
+/// <c>npcAlive</c>, <c>any</c>, <c>all</c> (arrays of conditions), <c>not</c> (a condition), <c>near</c> [x, y, r],
+/// <c>atLeast</c> { n, of }, <c>cash</c> (minimum) and <c>stat</c> { counter: minimum }.
 /// An empty object is always true.
 /// </summary>
 public sealed class StoryCondition
@@ -28,6 +29,18 @@ public sealed class StoryCondition
     public IReadOnlyList<StoryCondition> Any { get; init; } = Array.Empty<StoryCondition>();
     public IReadOnlyList<StoryCondition> All { get; init; } = Array.Empty<StoryCondition>();
     public StoryCondition? Not { get; init; }
+
+    /// <summary><c>near: [x, y, r]</c>: the player stands within r tiles (Chebyshev) of tile (x, y) on the current map.</summary>
+    public (float X, float Y, float R)? Near { get; init; }
+
+    /// <summary><c>atLeast: { "n": 3, "of": [ ... ] }</c>: at least n of the listed conditions hold.</summary>
+    public (int N, IReadOnlyList<StoryCondition> Of)? AtLeast { get; init; }
+
+    /// <summary><c>cash</c>: the wallet holds at least this much.</summary>
+    public int? CashMin { get; init; }
+
+    /// <summary><c>stat: { "id": min }</c>: every named counter is at least its value.</summary>
+    public IReadOnlyDictionary<string, int> StatMin { get; init; } = new Dictionary<string, int>();
 
     public bool Evaluate(IStoryState s)
     {
@@ -65,6 +78,19 @@ public sealed class StoryCondition
             return false;
         if (Not is not null && Not.Evaluate(s))
             return false;
+        if (Near is { } near &&
+            (MathF.Abs(s.PlayerTileX - (near.X + 0.5f)) > near.R || MathF.Abs(s.PlayerTileY - (near.Y + 0.5f)) > near.R))
+            return false;
+        if (AtLeast is { } atLeast && atLeast.Of.Count(c => c.Evaluate(s)) < atLeast.N)
+            return false;
+        if (CashMin is { } cash && s.Cash < cash)
+            return false;
+        foreach (var (stat, min) in StatMin)
+        {
+            if (s.GetStat(stat) < min)
+                return false;
+        }
+
         return true;
     }
 
@@ -101,15 +127,47 @@ public sealed class StoryCondition
             NpcAlive = Str(el, "npcAlive"),
             Any = List(el, "any", context),
             All = List(el, "all", context),
-            Not = el.TryGetProperty("not", out var not) ? Parse(not, $"{context}.not") : null
+            Not = el.TryGetProperty("not", out var not) ? Parse(not, $"{context}.not") : null,
+            Near = ParseNear(el, context),
+            AtLeast = ParseAtLeast(el, context),
+            CashMin = Int(el, "cash"),
+            StatMin = ParseStats(el, context)
         };
     }
 
     private static readonly HashSet<string> KnownKeys = new(StringComparer.Ordinal)
     {
         "flag", "notFlag", "item", "min", "map", "notMap", "dayMin", "dayMax", "hourFrom", "hourTo",
-        "npcDead", "npcAlive", "any", "all", "not"
+        "npcDead", "npcAlive", "any", "all", "not", "near", "atLeast", "cash", "stat"
     };
+
+    private static (float, float, float)? ParseNear(JsonElement el, string context)
+    {
+        if (!el.TryGetProperty("near", out var p))
+            return null;
+        if (p.ValueKind != JsonValueKind.Array || p.GetArrayLength() != 3)
+            throw new InvalidDataException($"{context}: 'near' must be [x, y, radius].");
+        var v = p.EnumerateArray().Select(x => x.GetSingle()).ToArray();
+        return (v[0], v[1], v[2]);
+    }
+
+    private static (int, IReadOnlyList<StoryCondition>)? ParseAtLeast(JsonElement el, string context)
+    {
+        if (!el.TryGetProperty("atLeast", out var p))
+            return null;
+        if (p.ValueKind != JsonValueKind.Object || !p.TryGetProperty("n", out var n) || n.ValueKind != JsonValueKind.Number)
+            throw new InvalidDataException($"{context}: 'atLeast' needs a number 'n' and an array 'of'.");
+        return (n.GetInt32(), List(p, "of", $"{context}.atLeast"));
+    }
+
+    private static IReadOnlyDictionary<string, int> ParseStats(JsonElement el, string context)
+    {
+        if (!el.TryGetProperty("stat", out var p))
+            return new Dictionary<string, int>();
+        if (p.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException($"{context}: 'stat' must be an object of counter: minimum.");
+        return p.EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetInt32());
+    }
 
     private static IReadOnlyList<string> Strings(JsonElement el, string name, string context)
     {

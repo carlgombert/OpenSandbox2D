@@ -1,0 +1,165 @@
+{
+  "id": "hotel_clerk_lyuda",
+  "character": "hotel_clerk_lyuda",
+  "start": "greet",
+  "starts": [
+    {
+      "requires": {
+        "flag": "hotel_room_paid"
+      },
+      "node": "guest"
+    }
+  ],
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Rooms by the night or by the week, paid in advance. Lift's broken. Yes?",
+      "choices": [
+        {
+          "en": "A room. For the week. (120)",
+          "requires": {
+            "minCash": 120,
+            "notFlag": "hotel_room_paid"
+          },
+          "effects": [
+            {
+              "takeCash": 120
+            },
+            {
+              "setFlag": "hotel_room_paid"
+            },
+            {
+              "giveItem": "key_room_304"
+            }
+          ],
+          "next": "room"
+        },
+        {
+          "en": "I can't afford a room yet.",
+          "requires": {
+            "notFlag": "hotel_room_paid",
+            "maxCash": 119
+          },
+          "next": "broke"
+        },
+        {
+          "en": "Suitcases for one of your guests.",
+          "requires": {
+            "item": "porter_suitcases"
+          },
+          "effects": [
+            {
+              "takeItem": "porter_suitcases"
+            },
+            {
+              "giveCash": 40
+            },
+            {
+              "clearFlag": "job_porter_active"
+            },
+            {
+              "addStat": "moscow_jobs"
+            }
+          ],
+          "next": "suitcases"
+        },
+        {
+          "en": "Who's the man at the bar?",
+          "requires": {
+            "notFlag": "met_zhenya"
+          },
+          "next": "zhenya"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "room": {
+      "portrait": "neutral",
+      "en": "Room 304. Lift's broken since Tuesday, take the stairs. Hot water shuts off after eleven, checkout's at ten. Don't lose the key tag, I charge thirty for a new one.",
+      "choices": [
+        {
+          "en": "Thanks.",
+          "next": null
+        }
+      ]
+    },
+    "broke": {
+      "portrait": "worried",
+      "en": "Then the lobby is for paying guests. The benches at the station are free. The militia is also free.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "suitcases": {
+      "portrait": "neutral",
+      "en": "For 212, the lady with the dog. Put them by the desk. Here, she left forty for whoever carried them. She said to tip less if they were scratched. They're scratched. Take it anyway.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "zhenya": {
+      "portrait": "worried",
+      "en": "Zhenya. He hasn't paid for a room since April and he's been on the same cognac since four o'clock. Don't buy him anything.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "guest": {
+      "portrait": "neutral",
+      "en": "304. Hot water till eleven. Yes?",
+      "choices": [
+        {
+          "en": "Suitcases for one of your guests.",
+          "requires": {
+            "item": "porter_suitcases"
+          },
+          "effects": [
+            {
+              "takeItem": "porter_suitcases"
+            },
+            {
+              "giveCash": 40
+            },
+            {
+              "clearFlag": "job_porter_active"
+            },
+            {
+              "addStat": "moscow_jobs"
+            }
+          ],
+          "next": "suitcases"
+        },
+        {
+          "en": "Any messages for me?",
+          "next": "messages"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "messages": {
+      "portrait": "neutral",
+      "en": "A man called and asked if you were still alive. I said I didn't know. Was that right?",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

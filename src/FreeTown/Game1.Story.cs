@@ -24,14 +24,24 @@ public partial class Game1
 
     /// <summary>Story spots and door locks (content/story/spots.json, locks.json). Ignored in free play.</summary>
     private StoryWorld _storyWorld = StoryWorld.Empty;
+    private StoryProps _storyProps = StoryProps.Empty;
+    private StoryPresence _storyPresence = StoryPresence.Empty;
+    private FreeTown.Combat.Encounters.EncounterCatalog _encounters = FreeTown.Combat.Encounters.EncounterCatalog.Empty;
+    private CasingCatalog _casing = CasingCatalog.Empty;
 
     private void LoadStory()
     {
         _storyState = new StoryState(this);
         _cutscene.IsDialogueOpen = () => _dialogue.IsActive;
+        _cutscene.HasFlag = f => _storyState?.HasFlag(f) ?? false;
         var storyDir = Path.Combine(_repoRoot, "content", "story");
         _story = StoryLoader.LoadFromDirectory(storyDir);
         _storyWorld = StoryWorld.LoadFromDirectory(storyDir);
+        LoadMinigameCatalogs(Path.Combine(_repoRoot, "content"));
+        _storyProps = StoryProps.LoadFromFile(Path.Combine(storyDir, "props.json"));
+        _storyPresence = StoryPresence.LoadFromFile(Path.Combine(storyDir, "presence.json"));
+        _encounters = FreeTown.Combat.Encounters.EncounterCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "encounters.json"));
+        _casing = CasingCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "casing.json"));
         _events.Subscribe<StorySpotRequest>(OnStorySpot);
         _events.Subscribe<FactoryShiftSettledEvent>(OnFactoryShiftSettled);
         _events.Subscribe<AquariumDefenseCompletedEvent>(OnAquariumDefenseCompleted);
@@ -169,6 +179,30 @@ public partial class Game1
         world.StorySpots = () => _mode != GameMode.Story
             ? Array.Empty<WorldSpot>()
             : _storyWorld.Shown(_storyState).Select(s => new WorldSpot(s.Id, s.X, s.Y, s.Radius, s.PromptEn)).ToList();
+        world.StoryPropsKey = () => _mode == GameMode.Story && _storyState is not null ? _storyProps.Signature(mapId, _storyState) : "";
+        world.StoryPropsApply = objects => _mode == GameMode.Story && _storyState is not null
+            ? _storyProps.Apply(mapId, objects, _storyState)
+            : objects;
+        IStoryState? StoryNow() => _mode == GameMode.Story ? _storyState : null;
+        world.StoryNpcPresent = id => _storyPresence.IsPresent(id, StoryNow());
+        world.StoryPresenceKey = ids => _storyPresence.Signature(ids, StoryNow());
+        world.RefreshVisibleNpcs();
+        world.RefreshStoryProps();
+        world.StoryHolds = c => _storyState is not null && c.Evaluate(_storyState);
+        world.EncounterFor = () => EncounterFor(mapId);
+        world.CasingFor = () => _mode == GameMode.Story && _storyState is not null ? _casing.ActiveFor(mapId, _storyState) : null;
+        world.CasingNoteTaken = n => _storyState is not null && _storyState.HasFlag(n.Flag);
+        world.CasingNoteDone = n => _storyState?.SetFlag(n.Flag);
+        world.CasingCaught = def => ApplyMinigameEffects(def.OnCaught);
+        world.CasingFinished = def => ApplyMinigameEffects(def.OnDone);
+        world.EncounterWon = def =>
+        {
+            _log.Info($"Encounter won: {def.Id}");
+            _storyState.SetFlag(def.DoneFlag);
+            ApplyMinigameEffects(def.OnClear);
+        };
+        world.EncounterGroupCleared = (def, group) => _storyState?.SetFlag(def.GroupClearFlag(group));
+        world.RunStoryEffects = effects => ApplyMinigameEffects(effects);
         world.DoorLockText = (x, y) => _mode == GameMode.Story ? _storyWorld.LockedText(mapId, x, y, _storyState) : null;
         world.PropSwap = id =>
             string.Equals(id, "aq_tank_fishpeople", StringComparison.OrdinalIgnoreCase) &&
@@ -243,6 +277,38 @@ public partial class Game1
                 case CutsceneEffect cut when !_cutscene.Active:
                     StartStoryCutscene(cut.CutsceneId, seamless);
                     break;
+                case GiveCashEffect cash:
+                    _wallet.Add(cash.Amount);
+                    _gameHud.Toast(new HudToast($"+${cash.Amount}", "ui_coin"));
+                    _sfx?.Play(WorldSfx.CoinPickup);
+                    break;
+                case TakeCashEffect cash:
+                    _wallet.TrySpend(Math.Min(cash.Amount, _wallet.Balance));
+                    break;
+                case NoticeEffect notice when _scenes.Current is WorldScene noticeWorld:
+                    noticeWorld.ShowNotice(notice.TextEn);
+                    break;
+                case SleepEffect when _scenes.Current is WorldScene sleeper:
+                    sleeper.BeginSleep();
+                    break;
+                case MinigameEffect game:
+                    StartMinigame(game.GameId);
+                    break;
+                case OpenDialogueEffect talk:
+                    OnStartDialogue(new StartDialogueRequest(talk.DialogueId, "", talk.SpeakerEn, talk.ColorKey, talk.PortraitStem));
+                    break;
+                case CashInEffect loot:
+                {
+                    var n = _inventory.GetCount(loot.ItemId);
+                    if (n > 0 && _inventory.TryTake(loot.ItemId, n) && loot.Each > 0)
+                    {
+                        _wallet.Add(n * loot.Each);
+                        _gameHud.Toast(new HudToast($"+${n * loot.Each}", "ui_coin"));
+                        _sfx?.Play(WorldSfx.CoinPickup);
+                    }
+
+                    break;
+                }
             }
         }
     }
@@ -356,5 +422,44 @@ public partial class Game1
 
         public bool IsNpcDead(string npcId) =>
             _g._npcs.Any(n => string.Equals(n.Id, npcId, StringComparison.OrdinalIgnoreCase) && n.IsDead);
+
+        public float PlayerTileX => _g._scenes.Current is WorldScene w
+            ? (w.Player.X + Entities.Player.BodyWidth / 2f) / w.Map.TileSize
+            : -1000f;
+
+        public float PlayerTileY => _g._scenes.Current is WorldScene w
+            ? (w.Player.Y + Entities.Player.BodyHeight / 2f) / w.Map.TileSize
+            : -1000f;
+
+        public int Cash => _g._wallet.Balance;
+        public int GetStat(string statId) => _g._dialogueContext.GetStat(statId);
+
+        public void AddStat(string statId, int delta) =>
+            _g._dialogueContext.SetStat(statId, _g._dialogueContext.GetStat(statId) + delta);
+    }
+
+    /// <summary>The story fight that should be running on <paramref name="mapId"/> now, if any.</summary>
+    private FreeTown.Combat.Encounters.EncounterDef? EncounterFor(string mapId)
+    {
+        if (_mode != GameMode.Story || _storyState is null)
+            return null;
+        foreach (var def in _encounters.All)
+        {
+            if (!string.Equals(def.Map, mapId, StringComparison.OrdinalIgnoreCase) || _storyState.HasFlag(def.DoneFlag))
+                continue;
+            if (!def.When.Evaluate(_storyState))
+                continue;
+            if (def.EndWhen is { } end && end.Evaluate(_storyState))
+            {
+                _log.Info($"Encounter ended: {def.Id}");
+                _storyState.SetFlag(def.DoneFlag);
+                ApplyMinigameEffects(def.OnClear);
+                continue;
+            }
+
+            return def;
+        }
+
+        return null;
     }
 }

@@ -1,0 +1,95 @@
+{
+  "id": "heist_zhenya",
+  "character": "heist_zhenya",
+  "start": "greet",
+  "starts": [
+    {
+      "requires": {
+        "flag": "heist_gear_done"
+      },
+      "node": "p_getaway"
+    },
+    {
+      "requires": {
+        "flag": "heist_inside_done"
+      },
+      "node": "p_gear"
+    },
+    {
+      "requires": {
+        "flag": "casing_done"
+      },
+      "node": "p_inside"
+    }
+  ],
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Lyuda says I'm not allowed to talk to guests. I'm talking to you. What?",
+      "choices": [
+        {
+          "en": "What's the plan again?",
+          "next": "plan"
+        },
+        {
+          "en": "Why'd you pad the diesel slips?",
+          "next": "diesel"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "plan": {
+      "portrait": "neutral",
+      "en": "Step one. We walk into the bank like normal people and you look. Doors, guards, cameras. Nine to five, it's a bank.",
+      "choices": [
+        {
+          "en": "Right.",
+          "next": null
+        }
+      ]
+    },
+    "p_inside": {
+      "portrait": "happy",
+      "en": "Kostya. Your clerk's cousin. Poet's Square, after seven, staring at his phone. Bring the hometown, I'll bring the money.",
+      "choices": [
+        {
+          "en": "Right.",
+          "next": null
+        }
+      ]
+    },
+    "p_gear": {
+      "portrait": "neutral",
+      "en": "Petya's cellar, Fishing and Tackle, on the Terrace past the bank. Get his batteries back off those embankment kids. And don't mention the generator.",
+      "choices": [
+        {
+          "en": "Right.",
+          "next": null
+        }
+      ]
+    },
+    "p_getaway": {
+      "portrait": "worried",
+      "en": "Tolik's lockup, east end of Station Square, behind the lot. Go see the car. I already know I'm going to hate the car.",
+      "choices": [
+        {
+          "en": "Right.",
+          "next": null
+        }
+      ]
+    },
+    "diesel": {
+      "portrait": "worried",
+      "en": "Six years on a dispatch salary in this city? The trucks did forty to the hundred whatever I wrote. I wrote forty-two. Galina counted the two. She counts everything. Counted my lunch breaks once and sent me a bill.",
+      "choices": [
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

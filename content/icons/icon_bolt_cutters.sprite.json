@@ -1,0 +1,35 @@
+{
+  "id": "icon_bolt_cutters",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "oxblood",
+    "c": "burgundy",
+    "d": "irondark",
+    "e": "crimson",
+    "f": "steeldark",
+    "g": "signalred",
+    "h": "steel",
+    "i": "steelight"
+  },
+  "pixels": [
+    "..dd............",
+    ".dhhd...........",
+    "dhihd...........",
+    ".dhhha..........",
+    "..dhhfa.........",
+    "...dfffa........",
+    "....afcfac......",
+    ".....aggcgc.....",
+    "......cggcgc....",
+    ".......cggcgc...",
+    "........cggbgb..",
+    ".........ceebeb.",
+    "..........beebeb",
+    "...........beeb.",
+    "............bb..",
+    "................"
+  ]
+}

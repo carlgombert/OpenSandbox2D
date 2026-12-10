@@ -24,6 +24,11 @@ public sealed class ItemDef
     public string? WeaponId { get; }
     /// <summary>HP restored when used (consumables).</summary>
     public int Heal { get; }
+    /// <summary>
+    /// Speed multiplier per unit carried (a crate of whistles, a suitcase, a bag of cash). 0 = light.
+    /// Heavy loads also stop the player sprinting; see <see cref="CarryLoad"/>.
+    /// </summary>
+    public float Heavy { get; }
 
     public ItemDef(
         string id,
@@ -34,7 +39,8 @@ public sealed class ItemDef
         string? descriptionEn = null,
         int maxStack = 0,
         string? weaponId = null,
-        int heal = 0)
+        int heal = 0,
+        float heavy = 0f)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Item id required.", nameof(id));
@@ -56,6 +62,7 @@ public sealed class ItemDef
             _ => DefaultMaxStack
         };
         Heal = Math.Max(0, heal);
+        Heavy = Math.Clamp(heavy, 0f, 1f);
     }
 
     public bool IsUsable => Category == ItemCategory.Consumable && Heal > 0;

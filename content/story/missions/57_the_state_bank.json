@@ -1,0 +1,44 @@
+{
+  "id": "the_state_bank",
+  "title": "The State Bank Heist",
+  "group": "main",
+  "giver": "heist_zhenya",
+  "summary": "Friday, five o'clock. Kostya's wedge, Petya's drill, Tolik's car. Fifty thousand in a Soviet vault.",
+  "start": { "flag": "heist_getaway_done" },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "go",
+      "en": "Meet Zhenya in the alley beside the bank and give the word.",
+      "done": { "flag": "heist_started" },
+      "target": { "npc": "heist_zhenya_alley" }
+    },
+    {
+      "id": "gate",
+      "en": "Through the staff door. Open the day gate from the security office: 4-8-1-2.",
+      "done": { "flag": "day_gate_open" },
+      "target": { "map": "interior_moscow_bank", "x": 10, "y": 21, "label": "Keypad" }
+    },
+    {
+      "id": "drill",
+      "en": "Clamp the drill to the vault door and keep the bit wet while it bores.",
+      "hint": "Stand at the drill and press the action key to wet the bit. Too hot and it snaps: tap to thread a new one.",
+      "done": { "flag": "vault_open" },
+      "target": { "map": "interior_moscow_bank", "x": 30, "y": 15, "label": "Vault door" }
+    },
+    {
+      "id": "loot",
+      "en": "Bag what you can carry. Then out through the loading-bay roller door.",
+      "hint": "Each brick is a thousand at the split, and each one slows you down on the run.",
+      "done": { "flag": "heist_out_of_bank" },
+      "target": { "map": "interior_moscow_bank", "x": 51, "y": 21, "label": "Roller door" }
+    },
+    {
+      "id": "run",
+      "en": "Run north to Tolik's car at the west rail underpass.",
+      "hint": "Alley gate, Red Square, the Kremlin passage, the garden, across the Avenue, then west along the station front.",
+      "done": { "flag": "heist_done" },
+      "target": { "map": "moscow", "x": 8, "y": 30, "label": "Tolik's Zhiguli" }
+    }
+  ]
+}

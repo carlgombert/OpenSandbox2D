@@ -1,220 +1,488 @@
 [
   {
     "id": "pistol",
-    "name": { "en": "Pistol" },
+    "name": {
+      "en": "Pistol"
+    },
     "category": "weapon",
     "weapon": "pistol",
-    "description": { "en": "A Makarov. Old, heavy, and it never jams." }
+    "description": {
+      "en": "A Makarov. Old, heavy, and it never jams."
+    }
   },
   {
     "id": "shotgun",
-    "name": { "en": "Shotgun" },
+    "name": {
+      "en": "Shotgun"
+    },
     "category": "weapon",
     "weapon": "shotgun",
-    "description": { "en": "Double-barrel hunting gun. Wide spread, slow to reload." }
+    "description": {
+      "en": "Double-barrel hunting gun. Wide spread, slow to reload."
+    }
   },
   {
     "id": "rifle",
-    "name": { "en": "Rifle" },
+    "name": {
+      "en": "Rifle"
+    },
     "category": "weapon",
     "weapon": "rifle",
-    "description": { "en": "Carbine with a worn walnut stock. Hits hard and far." }
+    "description": {
+      "en": "Carbine with a worn walnut stock. Hits hard and far."
+    }
   },
   {
     "id": "bread",
-    "name": { "ru": "Хлеб", "en": "Bread" },
+    "name": {
+      "ru": "Хлеб",
+      "en": "Bread"
+    },
     "category": "consumable",
     "heal": 2,
-    "description": { "en": "A brick of dark rye from the bakery. Eat to restore 2 health." }
+    "description": {
+      "en": "A brick of dark rye from the bakery. Eat to restore 2 health."
+    }
   },
   {
     "id": "kvass",
-    "name": { "en": "Kvass" },
+    "name": {
+      "en": "Kvass"
+    },
     "category": "consumable",
     "heal": 1,
-    "description": { "en": "A mug of cold bread kvass from the yellow barrel. Drink to restore 1 health." }
+    "description": {
+      "en": "A mug of cold bread kvass from the yellow barrel. Drink to restore 1 health."
+    }
   },
   {
     "id": "coin",
-    "name": { "ru": "Монета", "en": "Coin" },
+    "name": {
+      "ru": "Монета",
+      "en": "Coin"
+    },
     "category": "misc",
-    "description": { "en": "A five-ruble coin. It won't cover the trolleybus." }
+    "description": {
+      "en": "A five-ruble coin. It won't cover the trolleybus."
+    }
   },
   {
     "id": "sealed_parcel",
-    "name": { "ru": "Запечатанная посылка", "en": "Sealed parcel" },
+    "name": {
+      "ru": "Запечатанная посылка",
+      "en": "Sealed parcel"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "Brown paper, twine and a red wax seal. Don't open it." }
+    "description": {
+      "en": "Brown paper, twine and a red wax seal. Don't open it."
+    }
   },
   {
     "id": "wrench",
-    "name": { "ru": "Гаечный ключ", "en": "Wrench" },
+    "name": {
+      "ru": "Гаечный ключ",
+      "en": "Wrench"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "A heavy adjustable wrench. Someone at the garage needs one." }
+    "description": {
+      "en": "A heavy adjustable wrench. Someone at the garage needs one."
+    }
   },
   {
     "id": "sprat",
-    "name": { "en": "Sprat" },
+    "name": {
+      "en": "Sprat"
+    },
     "category": "consumable",
     "heal": 1,
-    "description": { "en": "A finger of silver. Fry a handful. Restores 1 health." }
+    "description": {
+      "en": "A finger of silver. Fry a handful. Restores 1 health."
+    }
   },
   {
     "id": "herring",
-    "name": { "en": "Herring" },
+    "name": {
+      "en": "Herring"
+    },
     "category": "consumable",
     "heal": 2,
-    "description": { "en": "Oily, salty, perfect with black bread. Restores 2 health." }
+    "description": {
+      "en": "Oily, salty, perfect with black bread. Restores 2 health."
+    }
   },
   {
     "id": "flounder",
-    "name": { "en": "Flounder" },
+    "name": {
+      "en": "Flounder"
+    },
     "category": "consumable",
     "heal": 3,
-    "description": { "en": "Flat as a plate, both eyes on one side. Restores 3 health." }
+    "description": {
+      "en": "Flat as a plate, both eyes on one side. Restores 3 health."
+    }
   },
   {
     "id": "mullet",
-    "name": { "en": "Mullet" },
+    "name": {
+      "en": "Mullet"
+    },
     "category": "consumable",
     "heal": 3,
-    "description": { "en": "Grey mullet, a surface cruiser. Good smoked. Restores 3 health." }
+    "description": {
+      "en": "Grey mullet, a surface cruiser. Good smoked. Restores 3 health."
+    }
   },
   {
     "id": "mackerel",
-    "name": { "en": "Mackerel" },
+    "name": {
+      "en": "Mackerel"
+    },
     "category": "consumable",
     "heal": 4,
-    "description": { "en": "Striped and fast. Fought the whole way in. Restores 4 health." }
+    "description": {
+      "en": "Striped and fast. Fought the whole way in. Restores 4 health."
+    }
   },
   {
     "id": "sea_bass",
-    "name": { "en": "Sea bass" },
+    "name": {
+      "en": "Sea bass"
+    },
     "category": "consumable",
     "heal": 5,
-    "description": { "en": "Evening feeder with a spiny back. Restores 5 health." }
+    "description": {
+      "en": "Evening feeder with a spiny back. Restores 5 health."
+    }
   },
   {
     "id": "eel",
-    "name": { "en": "Eel" },
+    "name": {
+      "en": "Eel"
+    },
     "category": "consumable",
     "heal": 6,
-    "description": { "en": "Slippery, stubborn and only out after dark. Restores 6 health." }
+    "description": {
+      "en": "Slippery, stubborn and only out after dark. Restores 6 health."
+    }
   },
   {
     "id": "sturgeon",
-    "name": { "en": "Sturgeon" },
+    "name": {
+      "en": "Sturgeon"
+    },
     "category": "consumable",
     "heal": 10,
-    "description": { "en": "An armoured giant from the deep channel. Restores 10 health." }
+    "description": {
+      "en": "An armoured giant from the deep channel. Restores 10 health."
+    }
   },
   {
     "id": "old_boot",
-    "name": { "en": "Old boot" },
+    "name": {
+      "en": "Old boot"
+    },
     "category": "misc",
-    "description": { "en": "A waterlogged boot. Its owner is long gone." }
+    "description": {
+      "en": "A waterlogged boot. Its owner is long gone."
+    }
   },
   {
     "id": "seaweed",
-    "name": { "en": "Seaweed" },
+    "name": {
+      "en": "Seaweed"
+    },
     "category": "misc",
-    "description": { "en": "A slimy green tangle off the end of the pier." }
+    "description": {
+      "en": "A slimy green tangle off the end of the pier."
+    }
   },
   {
     "id": "key_apartment_14",
-    "name": { "en": "Key to Apartment 14" },
+    "name": {
+      "en": "Key to Apartment 14"
+    },
     "category": "misc",
-    "description": { "en": "Brass and heavy, with a paper tag in Grisha's hand: '14. Lift the door a little.'" }
+    "description": {
+      "en": "Brass and heavy, with a paper tag in Grisha's hand: '14. Lift the door a little.'"
+    }
   },
   {
     "id": "spoon",
-    "name": { "en": "Grisha's spoon" },
+    "name": {
+      "en": "Grisha's spoon"
+    },
     "category": "misc",
-    "description": { "en": "A tarnished teaspoon. Not in the will. In the envelope. Everyone who sees it recognises it differently." }
+    "description": {
+      "en": "A tarnished teaspoon. Not in the will. In the envelope. Everyone who sees it recognises it differently."
+    }
   },
   {
     "id": "ticket_640",
-    "name": { "en": "Lost-property ticket 640" },
+    "name": {
+      "en": "Lost-property ticket 640"
+    },
     "category": "misc",
-    "description": { "en": "A claim ticket from the depot's lost-property office. Number 640, like the train." }
+    "description": {
+      "en": "A claim ticket from the depot's lost-property office. Number 640, like the train."
+    }
   },
   {
     "id": "governor_valve",
-    "name": { "en": "Governor valve" },
+    "name": {
+      "en": "Governor valve"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "A cast-iron governor valve, model GV-1, off the tractor on the square. Never used. Still greased from 1978." }
+    "description": {
+      "en": "A cast-iron governor valve, model GV-1, off the tractor on the square. Never used. Still greased from 1978."
+    }
   },
   {
     "id": "deed_donation",
-    "name": { "en": "Deed of Temporary Donation" },
+    "name": {
+      "en": "Deed of Temporary Donation"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "Gruzin's deed lending the tractor on the square to the railway. Typed, stamped, and waiting for the tractor's signature." }
+    "description": {
+      "en": "Gruzin's deed lending the tractor on the square to the railway. Typed, stamped, and waiting for the tractor's signature."
+    }
   },
   {
     "id": "deed_signed",
-    "name": { "en": "Deed of Temporary Donation (signed)" },
+    "name": {
+      "en": "Deed of Temporary Donation (signed)"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "Signed by the tractor: one fat black tyre print across the signature line. Gruzin said that would do." }
+    "description": {
+      "en": "Signed by the tractor: one fat black tyre print across the signature line. Gruzin said that would do."
+    }
   },
   {
     "id": "key_lost_property",
-    "name": { "en": "Lost Property key" },
+    "name": {
+      "en": "Lost Property key"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "Lena's key to the depot's lost-property office. The tag says 'LOST PROPERTY' and, under it, 'DON'T RING THE BELL'." }
+    "description": {
+      "en": "Lena's key to the depot's lost-property office. The tag says 'LOST PROPERTY' and, under it, 'DON'T RING THE BELL'."
+    }
   },
   {
     "id": "signal_lantern",
-    "name": { "en": "Signal lantern (empty)" },
+    "name": {
+      "en": "Signal lantern (empty)"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "A railway signal lantern with a red lens, logged on shelf six as 'small red umbrella, glows.' The tank is bone dry." }
+    "description": {
+      "en": "A railway signal lantern with a red lens, logged on shelf six as 'small red umbrella, glows.' The tank is bone dry."
+    }
   },
   {
     "id": "signal_lantern_full",
-    "name": { "en": "Signal lantern" },
+    "name": {
+      "en": "Signal lantern"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "A railway signal lantern, filled with Nina's Tuesday kerosene. The wick is trimmed. It smells like a power cut." }
+    "description": {
+      "en": "A railway signal lantern, filled with Nina's Tuesday kerosene. The wick is trimmed. It smells like a power cut."
+    }
   },
   {
     "id": "timetable",
-    "name": { "en": "Official timetable" },
+    "name": {
+      "en": "Official timetable"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "The last official timetable of the Rîbniţa line, with Grisha's staple holes in the corner. Not valid until it is stamped." }
+    "description": {
+      "en": "The last official timetable of the Rîbniţa line, with Grisha's staple holes in the corner. Not valid until it is stamped."
+    }
   },
   {
     "id": "timetable_stamped",
-    "name": { "en": "Official timetable (stamped)" },
+    "name": {
+      "en": "Official timetable (stamped)"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "The timetable, stamped in blue municipal ink by Clerk Boris. Pavel says customs at the Terminus will want to see it." }
+    "description": {
+      "en": "The timetable, stamped in blue municipal ink by Clerk Boris. Pavel says customs at the Terminus will want to see it."
+    }
   },
   {
     "id": "municipal_stamp",
-    "name": { "en": "Boris's municipal stamp" },
+    "name": {
+      "en": "Boris's municipal stamp"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "The official blue-ink stamp of the Rîbniţa 2 Administration. It smells of vodka, and Olga's lipstick is on the handle." }
+    "description": {
+      "en": "The official blue-ink stamp of the Rîbniţa 2 Administration. It smells of vodka, and Olga's lipstick is on the handle."
+    }
   },
   {
     "id": "coal_sack",
-    "name": { "en": "Sack of coal" },
+    "name": {
+      "en": "Sack of coal"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "Forty kilograms of anthracite from behind Press Two. Enough to get Pavel's 6:40 back on the whole line." }
+    "description": {
+      "en": "Forty kilograms of anthracite from behind Press Two. Enough to get Pavel's 6:40 back on the whole line."
+    }
   },
   {
     "id": "moscow_registry_slip",
-    "name": { "en": "Moscow Registry Claim Slip" },
+    "name": {
+      "en": "Moscow Registry Claim Slip"
+    },
     "category": "misc",
     "maxStack": 1,
-    "description": { "en": "Stamped in blue municipal ink by Clerk Boris. Authorizes travel on the Moscow Express to claim Page 2 of Grisha's will." }
+    "description": {
+      "en": "Stamped in blue municipal ink by Clerk Boris. Authorizes travel on the Moscow Express to claim Page 2 of Grisha's will."
+    }
+  },
+  {
+    "id": "pavel_complaint_letter",
+    "name": {
+      "en": "Pavel's delay log"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "A typed envelope for Cashier Zhanna, Window One, Central Terminal. Letter two hundred and thirteen. Brake pressure figures to one decimal place."
+    }
+  },
+  {
+    "id": "deed_space_14",
+    "name": {
+      "en": "Deed: Space 14"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "Page two of Grisha's will and a Registry deed with the federal seal: Parking Space Number 14, Station Square Municipal Lot, North Row. Twelve square meters of asphalt."
+    }
+  },
+  {
+    "id": "key_room_304",
+    "name": {
+      "en": "Key: Room 304"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "A brass key on a wooden tag the size of a shoe. Thirty for a new one."
+    }
+  },
+  {
+    "id": "porter_suitcases",
+    "name": {
+      "en": "Suitcases for 212"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "Three matching suitcases, tagged 212, that weigh what a family of four weighs. You walk slower."
+    },
+    "heavy": 0.62
+  },
+  {
+    "id": "courier_envelope",
+    "name": {
+      "en": "Telegraph envelope"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "Brown, sealed, addressed to Window 7. Somebody has written BY HAND across the top twice."
+    }
+  },
+  {
+    "id": "battery_crate",
+    "name": {
+      "en": "Petya's batteries"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "A crate of drill cells, lead and acid, stencilled PROPERTY OF P. ZAITSEV in two places. You carry it the way you'd carry a sleeping dog."
+    },
+    "heavy": 0.6
+  },
+  {
+    "id": "heist_drill_kit",
+    "name": {
+      "en": "Vault drill kit"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "A canvas duffel: a core drill the size of a dog, a clamp frame, six diamond bits, a water bottle taped to the side. KEEP IT WET in marker."
+    }
+  },
+  {
+    "id": "field_dressing",
+    "name": {
+      "en": "Field dressing"
+    },
+    "category": "consumable",
+    "maxStack": 6,
+    "description": {
+      "en": "An army pressure bandage from Petya's back room. Wrap it tight and keep moving."
+    },
+    "heal": 5
+  },
+  {
+    "id": "bolt_cutters",
+    "name": {
+      "en": "Bolt cutters"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "Tolik's bolt cutters, red handles, the jaws ground sharp. For a gate chain. Only for a gate chain."
+    }
+  },
+  {
+    "id": "cash_brick",
+    "name": {
+      "en": "Cash brick"
+    },
+    "category": "misc",
+    "maxStack": 20,
+    "description": {
+      "en": "A thousand in banded notes, shrink-wrapped, stamped with the bank's seal. Heavier than money ought to be."
+    },
+    "heavy": 0.9
+  },
+  {
+    "id": "barbu_pouch",
+    "name": {
+      "en": "Barbu's pouch"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "A canvas pouch with a red wax seal: BARBU, RÎBNIŢA TRANSFER. Heavy with something that isn't paper."
+    }
+  },
+  {
+    "id": "dacha_keys",
+    "name": {
+      "en": "Dacha keys"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "A ring of iron keys for a pine house past the ring road. One of them fits nothing anyone has found yet."
+    }
   }
 ]

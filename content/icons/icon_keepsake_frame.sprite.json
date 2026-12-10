@@ -1,0 +1,30 @@
+{
+  "id": "icon_keepsake_frame",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "golddark",
+    "c": "gold",
+    "d": "linen"
+  },
+  "pixels": [
+    "...aaaaaaaaaa...",
+    "..aaaaaaaaaaaa..",
+    ".aaccccccccccaa.",
+    ".aacbbbbbbbbcaa.",
+    ".aacbddddddbcaa.",
+    ".aacbddddddbcaa.",
+    ".aacbddddddbcaa.",
+    ".aacbddddddbcaa.",
+    ".aacbddddddbcaa.",
+    ".aacbddddddbcaa.",
+    ".aacbddddddbcaa.",
+    ".aacbddddddbcaa.",
+    ".aacbbbbbbbbcaa.",
+    ".aaccccccccccaa.",
+    "..aaaaaaaaaaaa..",
+    "...aaaaaaaaaa..."
+  ]
+}

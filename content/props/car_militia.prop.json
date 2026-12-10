@@ -1,0 +1,63 @@
+{
+  "id": "car_militia",
+  "width": 46,
+  "height": 27,
+  "anchorX": 23,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 3,
+    "y": 12,
+    "w": 40,
+    "h": 12
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "tire",
+    "c": "navy",
+    "d": "harbor",
+    "e": "skydeep",
+    "f": "signalred",
+    "g": "neonblue",
+    "h": "steel",
+    "i": "fog",
+    "j": "chrome",
+    "k": "linen",
+    "l": "cream",
+    "m": "ivory",
+    "n": "white"
+  },
+  "pixels": [
+    "..................aaaaaaaa....................",
+    ".................annnnnnnna...................",
+    ".................affffgggga...................",
+    "...............aaaffffggggaaaaa...............",
+    "..............annnnnnnnnnnnnnnna..............",
+    ".............aedddddenndddedddna..............",
+    "............andddddednnddeddddnna.............",
+    "...........annddddeddnndedddddnna.............",
+    "...........anndddedddnnedddddenna.............",
+    "...........annddeddddnndddddednna.............",
+    "..aaaaaaaaaannnnnnnnnnnnnnnnnnnnaaaaaaaaaa....",
+    ".annnnnnncncncccncnnncccncccncccnncnnnnnnna...",
+    "ajmmmmmmmcccmmcmmcmmmmcmmmcmmmcmmcmcmmmmmlja..",
+    "ajfmmmmmmcccmmcmmcmmmmcmmmcmmmcmmcccmmmmmmja..",
+    "ajmmmmmmmcmcmmcmmcmmmmcmmmcmmmcmmcmcmmmmmmja..",
+    "ajmjjjjjjcjcjcccjcccjcccjjcjjcccjcjcjjjjjmja..",
+    "ajkcccccccccccccccccccccccccccccccccccccckja..",
+    "ajkcccccbbbbcccccccccccccccccccccbbbbcccckja..",
+    "ajkccccbbbbbbcccccccccccccccccccbbbbbbccckja..",
+    ".akkkkbbbhhbbbkkkkkkkkkkkkkkkkkbbbhhbbbkkka...",
+    ".aiiiibbhhhhbbiiiiiiiiiiiiiiiiibbhhhhbbiiia...",
+    "..aaaabbhhhhbbaaaaaaaaaaaaaaaaabbhhhhbbaaa....",
+    ".....abbbhhbbba...............abbbhhbbba......",
+    "......abbbbbba.................abbbbbba.......",
+    ".......abbbba...................abbbba........",
+    "........aaaa.....................aaaa.........",
+    ".............................................."
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "id": "heist_getaway",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 9.0, "tileY": 31.0},
+    {"type": "spawn_prop", "actorId": "zhig", "sprite": "car_zhiguli", "tileX": 7.5, "tileY": 29.0, "emitSmoke": true},
+    {"type": "set_flag", "flag": "heist_car_gone"},
+    {"type": "spawn_actor", "actorId": "zmask", "sprite": "npc_zhenya_mask", "tileX": 11.0, "tileY": 36.0, "facing": "north"},
+    {"type": "move_player", "toTileX": 9.6, "toTileY": 34.2, "duration": 0.0, "facing": "north"},
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik (from the car)",
+      "portrait": "tolik_worried",
+      "en": "Get in, get in! Throw the bags in back. Slam the blue door hard, the latch sticks!"
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "zmask",
+              "toTileX": 6.4,
+              "toTileY": 29.6,
+              "pace": "run",
+              "despawnAtEnd": true
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.3
+            },
+            {
+              "type": "move_player",
+              "toTileX": 8.6,
+              "toTileY": 30.0,
+              "facing": "west",
+              "pace": "run"
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "sfx", "sfx": "impact", "volume": 0.8, "pitch": -0.3},
+    {"type": "hide_player", "hidden": true},
+    {"type": "sfx", "sfx": "door_open", "volume": 0.9, "pitch": 0.2},
+    {"type": "wait", "duration": 0.25},
+    {"type": "sfx", "sfx": "impact", "volume": 0.7, "pitch": 0.1},
+    {"type": "wait", "duration": 0.35},
+    {"type": "sfx", "sfx": "impact", "volume": 0.9, "pitch": -0.1},
+    {"type": "shake", "intensity": 1.2, "duration": 0.2},
+    {"type": "wait", "duration": 0.3},
+    {"type": "sfx", "sfx": "engine_cough", "volume": 1.0},
+    {"type": "shake", "intensity": 2.0, "duration": 0.4},
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_prop",
+              "actorId": "zhig",
+              "toTileX": 7.5,
+              "toTileY": 26.0,
+              "duration": 1.0,
+              "ease": "in"
+            },
+            {
+              "type": "move_prop",
+              "actorId": "zhig",
+              "toTileX": 7.5,
+              "toTileY": 23.0,
+              "duration": 0.6,
+              "despawnAtEnd": true
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.8
+            },
+            {
+              "type": "spawn_actor",
+              "actorId": "kovalyov",
+              "sprite": "npc_kovalyov",
+              "tileX": 16.0,
+              "tileY": 40.0,
+              "facing": "west"
+            },
+            {
+              "type": "spawn_actor",
+              "actorId": "mil1",
+              "sprite": "militia_patrol",
+              "tileX": 17.2,
+              "tileY": 41.0,
+              "facing": "west"
+            },
+            {
+              "type": "spawn_actor",
+              "actorId": "mil2",
+              "sprite": "militia_patrol",
+              "tileX": 15.2,
+              "tileY": 41.4,
+              "facing": "west"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "kovalyov",
+              "toTileX": 10.4,
+              "toTileY": 34.6,
+              "pace": "run",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "mil1",
+              "toTileX": 12.0,
+              "toTileY": 35.6,
+              "pace": "run",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "mil2",
+              "toTileX": 9.0,
+              "toTileY": 35.8,
+              "pace": "run",
+              "facing": "north"
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "wait", "duration": 0.8},
+    {"type": "move_actor", "actorId": "kovalyov", "toTileX": 10.4, "toTileY": 34.8, "duration": 0.6, "facing": "south"},
+    {"type": "wait", "duration": 1.0},
+    {"type": "face_actor", "actorId": "kovalyov", "facing": "north"},
+    {"type": "sfx", "sfx": "police_radio", "volume": 0.8},
+    {
+      "type": "say",
+      "speakerId": "sergeant_kovalyov",
+      "speakerName": "Sgt. Kovalyov",
+      "portrait": "kovalyov_worried",
+      "en": "Dispatch. Lost them at the west rail underpass. Grey Zhiguli with a blue door heading west toward the ring road. Pretty sure one of them's from Valera's town. No, I'm not running another block, put patrol cars on the exit ramp."
+    },
+    {"type": "fade", "alpha": 1.0, "duration": 0.8},
+    {"type": "despawn_actor", "actorId": "kovalyov"},
+    {"type": "despawn_actor", "actorId": "mil1"},
+    {"type": "despawn_actor", "actorId": "mil2"},
+    {"type": "banner", "title": "THE RING ROAD", "subtitle": "19:20, westbound"},
+    {"type": "sfx", "sfx": "gear_grind", "volume": 1.0},
+    {"type": "shake", "intensity": 3.0, "duration": 0.5},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "Third gear! Tolik!"
+    },
+    {"type": "sfx", "sfx": "gear_grind", "volume": 0.8, "pitch": 0.2},
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik",
+      "portrait": "tolik_happy",
+      "en": "Double-clutch! See? Told you she pulls. No cops behind us."
+    },
+    {"type": "sfx", "sfx": "engine_cough", "volume": 0.4, "pitch": 0.4},
+    {"type": "wait", "duration": 0.8},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_happy",
+      "en": "Christ... I thought my lungs were going to burst on Red Square. We actually made it."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_neutral",
+      "en": "Drop us behind the rail yard, Tolik. We split clean right now. Kostya's ten percent goes in a dead drop by Poet's Square, Tolik gets his cut, and your half is twenty thousand. Pay off Dolgov, lift the blockade, and get yourself a real place. I'm taking the night flight to Sochi before Galina gives my HR file to the militia."
+    },
+    {"type": "banner", "title": ""},
+    {"type": "set_time", "hour": 9.0, "next": true},
+    {"type": "load_map", "map": "interior_moscow_hotel_room", "spawnX": 9, "spawnY": 6},
+    {"type": "move_player", "toTileX": 9.0, "toTileY": 5.6, "duration": 0.0, "facing": "south"},
+    {"type": "camera", "tileX": 7.0, "tileY": 5.0},
+    {"type": "wait", "duration": 0.4},
+    {"type": "fade", "alpha": 0.0, "duration": 1.2},
+    {
+      "type": "banner",
+      "title": "FRIDAY, ALREADY SATURDAY",
+      "subtitle": "Twenty thousand under the mattress in Room 304. Dolgov is at the lot.",
+      "duration": 3.2
+    },
+    {"type": "release_camera"}
+  ]
+}

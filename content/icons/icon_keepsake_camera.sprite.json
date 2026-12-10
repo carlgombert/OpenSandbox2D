@@ -1,0 +1,32 @@
+{
+  "id": "icon_keepsake_camera",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "soot",
+    "c": "ink",
+    "d": "slate",
+    "e": "silver",
+    "f": "white"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "...bbbbbbbbbb...",
+    "..bbbbbbbbbbbb..",
+    ".bbffffffffffbb.",
+    ".bbeceeeeaaeebb.",
+    ".bbeeeeeeaaeebb.",
+    ".bbddddddddddbb.",
+    ".bbddddddddddbb.",
+    "..bbbbbbbbbbbb..",
+    "...bbbbbbbbbb...",
+    "................",
+    "................",
+    "................",
+    "................"
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "id": "paying_dolgov",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 164.5, "tileY": 31.0},
+    {"type": "spawn_actor", "actorId": "dolgov", "sprite": "npc_dolgov", "tileX": 165.6, "tileY": 32.4, "facing": "east", "npc": "boss_dolgov"},
+    {"type": "spawn_actor", "actorId": "sanya", "sprite": "npc_sanya", "tileX": 166.8, "tileY": 31.6, "facing": "west", "npc": "dolgov_sanya"},
+    {"type": "spawn_actor", "actorId": "vitya", "sprite": "npc_vitya", "tileX": 160.6, "tileY": 30.0, "facing": "east", "npc": "dolgov_vitya"},
+    {"type": "move_player", "toTileX": 162.2, "toTileY": 32.8, "duration": 0.0, "facing": "east"},
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.6},
+    {"type": "wait", "duration": 0.5},
+    {"type": "move_player", "toTileX": 164.4, "toTileY": 32.6, "facing": "east", "pace": "walk"},
+    {"type": "sfx", "sfx": "impact", "volume": 0.5, "pitch": 0.5},
+    {"type": "wait", "duration": 0.6},
+    {"type": "face_actor", "actorId": "dolgov", "facing": "west"},
+    {"type": "face_actor", "actorId": "sanya", "facing": "south"},
+    {
+      "type": "if",
+      "flag": "heist_done",
+      "steps": [
+        {
+          "type": "move_actor",
+          "actorId": "vitya",
+          "toTileX": 163.6,
+          "toTileY": 31.2,
+          "pace": "walk",
+          "facing": "south"
+        },
+        {
+          "type": "say",
+          "speakerId": "dolgov_vitya",
+          "speakerName": "Vitya",
+          "portrait": "vitya_worried",
+          "en": "Wait. Boss, isn't that a State Bank band? Didn't somebody hit the State Bank yester..."
+        },
+        {
+          "type": "move_actor",
+          "actorId": "sanya",
+          "toTileX": 164.4,
+          "toTileY": 31.4,
+          "duration": 0.3,
+          "facing": "west"
+        },
+        {
+          "type": "sfx",
+          "sfx": "impact",
+          "volume": 0.5,
+          "pitch": -0.2
+        },
+        {
+          "type": "say",
+          "speakerId": "dolgov_sanya",
+          "speakerName": "Sanya",
+          "portrait": "sanya_neutral",
+          "en": "Shut up, Vitya. Go check the rear tire."
+        },
+        {
+          "type": "move_actor",
+          "actorId": "vitya",
+          "toTileX": 168.6,
+          "toTileY": 32.6,
+          "pace": "walk",
+          "facing": "north"
+        },
+        {
+          "type": "move_actor",
+          "actorId": "sanya",
+          "toTileX": 166.8,
+          "toTileY": 31.6,
+          "duration": 0.4,
+          "facing": "west"
+        }
+      ],
+      "else": [
+        {
+          "type": "move_actor",
+          "actorId": "vitya",
+          "toTileX": 163.6,
+          "toTileY": 31.2,
+          "pace": "walk",
+          "facing": "south"
+        },
+        {
+          "type": "say",
+          "speakerId": "dolgov_vitya",
+          "speakerName": "Vitya",
+          "portrait": "vitya_worried",
+          "en": "Boss, it's all fives and tens. And some coins. Did he carry suitcases for this?"
+        },
+        {
+          "type": "say",
+          "speakerId": "dolgov_sanya",
+          "speakerName": "Sanya",
+          "portrait": "sanya_neutral",
+          "en": "Count it, Vitya. In your head, for once."
+        }
+      ]
+    },
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.9, "pitch": 0.3},
+    {"type": "wait", "duration": 0.9},
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_neutral",
+      "en": "Five thousand. Crisp bills."
+    },
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_happy",
+      "en": "Honestly, I thought you'd try hopping a freight train in the dark by Thursday. Instead you walk back in here and drop five grand on my hood."
+    },
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_neutral",
+      "en": "Look, between us, I didn't care that much about the concrete. You just can't walk into a man's lot waving paperwork in front of his crew and expect nothing to happen. You paid what you owed, so we're even."
+    },
+    {"type": "move_actor", "actorId": "dolgov", "toTileX": 166.0, "toTileY": 32.2, "duration": 0.4, "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_neutral",
+      "en": "Sanya, pull the guys off Central Terminal. Express is open both ways. And tell that angry cashier at Window One we're out of her hall."
+    },
+    {
+      "type": "say",
+      "speakerId": "dolgov_sanya",
+      "speakerName": "Sanya",
+      "portrait": "sanya_neutral",
+      "en": "On it, Oleg Petrovich."
+    },
+    {"type": "move_actor", "actorId": "sanya", "toTileX": 150.0, "toTileY": 33.0, "pace": "walk", "despawnAtEnd": true},
+    {"type": "face_actor", "actorId": "dolgov", "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_neutral",
+      "en": "Listen. You clearly handle yourself when things get loud. Once you figure out where you're staying besides that dump hotel, come back to the lot. I've got real jobs around town that pay well, and half my guys can't follow simple instructions."
+    },
+    {
+      "type": "say",
+      "speakerId": "boss_dolgov",
+      "speakerName": "Oleg Dolgov",
+      "portrait": "dolgov_happy",
+      "en": "Oh, and I'm still parking in fourteen. Go buy yourself a real place, kid. There's a man called Edik selling a dacha out past the ring road. Bus 459 from the Terrace. Tell him Oleg says don't add the commission twice."
+    },
+    {"type": "set_flag", "flag": "moscow_blockade", "value": false},
+    {"type": "set_flag", "flag": "dolgov_debt_active", "value": false},
+    {"type": "set_flag", "flag": "dolgov_paid"},
+    {"type": "despawn_actor", "actorId": "dolgov"},
+    {"type": "despawn_actor", "actorId": "vitya"},
+    {"type": "release_camera"}
+  ]
+}

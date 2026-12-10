@@ -1,0 +1,117 @@
+{
+  "id": "heist_prep_gear",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 7.0, "tileY": 8.5},
+    {"type": "spawn_actor", "actorId": "petya", "sprite": "npc_petya", "tileX": 8.0, "tileY": 6.0, "facing": "south", "npc": "surplus_petya"},
+    {"type": "spawn_actor", "actorId": "zhenya", "sprite": "npc_zhenya", "tileX": 4.0, "tileY": 11.6, "facing": "north", "npc": "heist_zhenya"},
+    {"type": "move_player", "toTileX": 5.2, "toTileY": 11.6, "duration": 0.0, "facing": "north"},
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "zhenya",
+              "toTileX": 6.0,
+              "toTileY": 8.8,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.3
+            },
+            {
+              "type": "move_player",
+              "toTileX": 7.6,
+              "toTileY": 9.4,
+              "facing": "north",
+              "pace": "walk"
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "sfx", "sfx": "impact", "volume": 0.4, "pitch": 0.3},
+    {"type": "move_actor", "actorId": "petya", "toTileX": 9.2, "toTileY": 6.0, "duration": 0.5, "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "surplus_petya",
+      "speakerName": "Petya",
+      "portrait": "petya_worried",
+      "en": "Get out, Kolesnikov. You still owe me three hundred from that generator in twenty-two."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "Petya, I told you, Vadim took that generator, I wasn't even driving the van. Look, I brought a real buyer. Cash."
+    },
+    {
+      "type": "say",
+      "speakerId": "surplus_petya",
+      "speakerName": "Petya",
+      "portrait": "petya_neutral",
+      "en": "What? A tire? I don't sell tires, go see Tolik."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "Buyer. Put your good ear over here. Kid, just talk to him before he swings that broom."
+    },
+    {"type": "move_actor", "actorId": "petya", "toTileX": 8.0, "toTileY": 6.0, "duration": 0.5, "facing": "south"},
+    {
+      "type": "say",
+      "speakerId": "surplus_petya",
+      "speakerName": "Petya",
+      "portrait": "petya_neutral",
+      "en": "You're not from Moscow. Where you from? Rîbniţa? Wait. That crazy bastard Valera still standing at the old rail border down there?"
+    },
+    {"type": "dialogue", "dialogue": "petya_valera", "npcId": "surplus_petya"},
+    {
+      "type": "say",
+      "speakerId": "surplus_petya",
+      "speakerName": "Petya",
+      "portrait": "petya_happy",
+      "en": "Good guy, Valera. Used to buy Czech surplus boots off my depot by the crate. Alright, you're fine. Kolesnikov stays by the stairs."
+    },
+    {"type": "move_actor", "actorId": "zhenya", "toTileX": 4.0, "toTileY": 11.0, "pace": "walk", "facing": "north"},
+    {
+      "type": "say",
+      "speakerId": "surplus_petya",
+      "speakerName": "Petya",
+      "portrait": "petya_neutral",
+      "en": "You need a heavy cutting drill for an old vault tumbler, dressings, and ammo. I've got one kit left. Normally two grand, but two local punks lifted a crate of my drill batteries off my delivery car down on the river embankment an hour ago."
+    },
+    {
+      "type": "say",
+      "speakerId": "surplus_petya",
+      "speakerName": "Petya",
+      "portrait": "petya_neutral",
+      "en": "Go down to the embankment, take my batteries back off them, and you can have the vault kit free. Leave Kolesnikov up here."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "Whatever, I'll wait on the steps. Go grab his crate."
+    },
+    {"type": "set_flag", "flag": "heist_gear_offered"},
+    {"type": "despawn_actor", "actorId": "petya"},
+    {"type": "despawn_actor", "actorId": "zhenya"},
+    {"type": "release_camera"}
+  ]
+}

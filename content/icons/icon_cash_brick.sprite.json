@@ -1,0 +1,33 @@
+{
+  "id": "icon_cash_brick",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "thicket",
+    "b": "emerald",
+    "c": "jade",
+    "d": "sage",
+    "e": "mint",
+    "f": "seafoam",
+    "g": "paper"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "...dddddddddd...",
+    "..deeeeeeeeeed..",
+    ".deffffffffffea.",
+    "deffffgggfffffba",
+    "deccccgggccccba.",
+    "defffffgggfffba.",
+    "deccccgggcccbba.",
+    "deffffgggfffbba.",
+    "deccccgggcccba..",
+    "abbbbbbbbbbba...",
+    ".aaaaaaaaaaa....",
+    "................",
+    "................",
+    "................"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "keepsake_clock",
+  "width": 16,
+  "height": 14,
+  "anchorX": 8,
+  "anchorY": 13,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "ink",
+    "c": "trunkshadow",
+    "d": "wood",
+    "e": "signalred",
+    "f": "woodmid",
+    "g": "woodlight",
+    "h": "plank",
+    "i": "brass",
+    "j": "ivory"
+  },
+  "pixels": [
+    "................",
+    "....aa..........",
+    "..aaiiaaaaaaaa..",
+    ".acciicccciicca.",
+    "acggggggggggggca",
+    "achhhhhhhhhhhhca",
+    "acfffffffffffdca",
+    "acfjjjjffjjjjdca",
+    "acfjjbjffjjjjdca",
+    "acfjjjjffjjbedca",
+    "acfjjjjffjjjjdca",
+    "acfdfdfdfdfdfdca",
+    "acdfdfdfdfdfddca",
+    "acfdfdfdfdfdfdca"
+  ]
+}

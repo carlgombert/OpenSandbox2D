@@ -1,0 +1,57 @@
+{
+  "presence": [
+    {
+      "npc": "dolgov_vitya",
+      "when": {
+        "notFlag": "moscow_blockade"
+      },
+      "sandbox": true
+    },
+    {
+      "npc": "dolgov_sanya",
+      "when": {
+        "notFlag": "moscow_blockade"
+      },
+      "sandbox": true
+    },
+    {
+      "npc": "blockade_vitya",
+      "when": {
+        "flag": "moscow_blockade"
+      }
+    },
+    {
+      "npc": "blockade_sanya",
+      "when": {
+        "flag": "moscow_blockade"
+      }
+    },
+    {
+      "npc": "heist_zhenya",
+      "when": {
+        "notFlag": "heist_getaway_done"
+      }
+    },
+    {
+      "npc": "heist_zhenya_alley",
+      "when": {
+        "flag": "heist_getaway_done",
+        "notFlag": "heist_started"
+      }
+    },
+    {
+      "npc": "teller_kostya",
+      "when": {
+        "notFlag": "kostya_bolted"
+      },
+      "sandbox": true
+    },
+    {
+      "npc": "realtor_edik",
+      "when": {
+        "notFlag": "dacha_owned"
+      },
+      "sandbox": true
+    }
+  ]
+}

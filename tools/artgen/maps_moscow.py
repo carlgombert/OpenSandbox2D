@@ -22,7 +22,7 @@ from mapkit import *  # noqa: F401,F403
 from mapkit import MapBuilder, room
 
 W, H = 176, 128
-PLATFORM_X = 78                     # where the express stops (stations.json platformX)
+PLATFORM_X = 78                     # the goods platform (the Express stops inside Central Terminal)
 DOORS: dict[str, tuple[int, int]] = {}
 
 
@@ -93,6 +93,10 @@ def moscow() -> MapBuilder:
     mb.prop("lamp_msk", 99, 8)
     mb.prop("signal_light", 100, 7)
     mb.prop("suitcase_stack", 83, 8)
+    # the Express stops inside Central Terminal now; this is the goods platform, fenced off from the concourse
+    mb.solid(58, 7, 43, 2)
+    for x in range(58, 101, 2):
+        mb.prop("fence_concrete", x + 0.5, 8.4, solid=False)
 
     # --- north blocks: hotel, terminal, concourse, metro, Registry, telegraph -------------------
     mb.solid(0, 17, 2, 5); mb.solid(20, 17, 1, 5)
@@ -113,7 +117,7 @@ def moscow() -> MapBuilder:
     mb.prop("lamp_msk", 76, 17)
     mb.readable("job_board", 70, 19.6, "JOBS. Porters wanted at Central Terminal, paid per bag. Courier, "
                 "must know the city. Queue-holder for the Registry, by the hour. Ask at the hotel desk.")
-    mb.readable("sign_municipal", 64, 18, "Moscow, Central Terminal. Platform 1: the Moscow Express to the Terminus, Rîbniţa line. Departures 08:10, 14:40, 21:05. Tickets in the booking hall.")
+    mb.readable("sign_municipal", 64, 18, "Moscow, Central Terminal. The Moscow Express to the Terminus, Rîbniţa line, from Platform 1 inside the terminal. Tickets in the booking hall. Goods platform: staff only.")
     mb.building("bld_msk_metro", 90, 18)
     _glow(mb, "bld_msk_metro_glow", 90, 18, 3)
     mb.prop("metro_sign", 99, 20)
@@ -123,8 +127,13 @@ def moscow() -> MapBuilder:
     mb.building("bld_msk_ministry", 104, 17, {11: ("interior_moscow_registry", 20, 22)})
     mb.building("bld_msk_post", 129, 17)
     mb.building("bld_msk_stalinka_c", 147, 17)
-    for x in (166.5, 170, 173):
-        mb.prop("tree_spruce_blue", x, 20.5)
+    # Tolik's lockup: a row of garages backing on to the sidings; his is number 04
+    mb.building("bld_garages", 164, 18, {6: ("interior_moscow_garage", 9, 10)})
+    mb.solid(164, 21, 12, 1)
+    mb.solid(170, 21, 1, 1, v=False)
+    mb.prop("tire_stack", 175.2, 21.6, solid=False)
+    mb.readable("sign_metal", 172.6, 21.4, "Garages 01-06. Private. No parking in front of the doors. "
+                "04: TOLIK, repairs.", solid=False)
 
     # --- station square ------------------------------------------------------------------------
     mb.rect(2, 22, W - 4, 14, GRANITE)
@@ -139,9 +148,15 @@ def moscow() -> MapBuilder:
     mb.prop("pigeons", 35, 33.5, solid=False)
     mb.prop("pigeons", 45, 25.5, solid=False)
     mb.prop("cart_icecream", 57, 24)
-    for x in (4, 17):
-        mb.prop("tree_spruce_blue", x, 23)
-    for x in (8, 22, 58, 68, 80, 96, 112, 126, 136, 153):
+    mb.prop("tree_spruce_blue", 17, 23)
+    # the west rail underpass: a road ramp diving north under the sidings (Tolik waits here on the day)
+    mb.rect(2, 24, 12, 11, ASPHALT)
+    mb.prop("underpass_ramp", 7.5, 33, solid=False, flat=True)
+    mb.solid(2, 24, 12, 3)                               # portal and bridge
+    mb.solid(2, 27, 1, 7); mb.solid(12, 27, 2, 7)        # kerb walls
+    mb.readable("sign_metal", 14.4, 33.6, "Underpass closed to pedestrians. Vehicles only. Height 3.2 m.",
+                solid=False)
+    for x in (15, 22, 58, 68, 80, 96, 112, 126, 136, 153):
         mb.prop("lamp_msk", x, 34.6)
     for x in (26, 52):
         mb.prop("lamp_msk", x, 23)
@@ -311,8 +326,14 @@ def moscow() -> MapBuilder:
     mb.building("bld_msk_bank", 37, 99, {11: ("interior_moscow_bank", 30, 44)})
     mb.rect(60, 88, 5, 17, GRANITE, solid=False)         # passage to the boulevard
     mb.prop("lamp_msk", 60, 96)
+    # the service gate (story props swap it open once the chain is cut) and Slava's van parked across it
+    mb.prop("alley_gate_chained", 62, 89)
+    mb.prop("van_liquor", 62, 93.4)
+    mb.prop("crate_stack", 64.2, 95.4)
+    mb.prop("dumpster", 60.4, 101.2)
     mb.building("bld_msk_theatre", 65, 98)
-    mb.building("bld_msk_stalinka_b", 91, 100)
+    mb.building("bld_msk_stalinka_b", 91, 100, {9: ("interior_moscow_surplus", 4, 12)})
+    mb.prop("sign_tackle", 98.4, 104.6, solid=False)
     mb.building("bld_msk_stalinka_c", 110, 100)
     # Poet's Square
     mb.rect(129, 88, 45, 17, GRANITE, solid=False)
@@ -350,6 +371,9 @@ def moscow() -> MapBuilder:
     mb.rect(150, 111, 5, 5, PATH)
     mb.rect(2, 119, W - 4, 2, GRANITE)                   # embankment walk
     mb.rect(30, 116, 3, 3, PATH); mb.rect(96, 116, 3, 3, PATH)
+    mb.prop("bus_stop_dacha", 156.5, 111.6)
+    mb.readable("sign_metal", 158.6, 111.6, "Bus 459: the ring road, the Dacha Settlement. Hourly, more or less.",
+                solid=False)
     mb.prop("ferris_wheel", 120, 118)
     mb.prop("carousel", 84, 117.6)
     mb.prop("cart_icecream", 70, 114)
@@ -370,7 +394,7 @@ def moscow() -> MapBuilder:
     for x in (6, 24, 46, 68, 90, 112, 134, 156, 170):
         mb.prop("lamp_msk", x, 120.2)
 
-    mb.spawn = (PLATFORM_X, 8)
+    mb.spawn = (39, 22)                                 # the terminal's front steps
     for d in mb.doors:                                   # interiors send the player back to these aprons
         DOORS[d["target"]] = (d["x"], d["y"] + 1)
     return mb
@@ -383,4 +407,6 @@ def generate() -> list[MapBuilder]:
     built = [moscow()]
     built += maps_moscow_interiors.generate(DOORS)
     built += [maps_moscow_bank.bank(DOORS)]
+    import maps_endgame
+    built += maps_endgame.generate(DOORS)
     return built

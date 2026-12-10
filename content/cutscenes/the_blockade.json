@@ -1,0 +1,62 @@
+{
+  "id": "the_blockade",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 17.0, "tileY": 14.5},
+    {"type": "spawn_actor", "actorId": "bvitya", "sprite": "npc_vitya", "tileX": 18.6, "tileY": 14.0, "facing": "south", "npc": "blockade_vitya"},
+    {"type": "spawn_actor", "actorId": "bsanya", "sprite": "npc_sanya", "tileX": 21.0, "tileY": 14.2, "facing": "west", "npc": "blockade_sanya"},
+    {"type": "spawn_actor", "actorId": "zhanna", "sprite": "npc_zhanna", "tileX": 10.0, "tileY": 13.0, "facing": "east", "npc": "cashier_zhanna"},
+    {"type": "move_player", "toTileX": 19.6, "toTileY": 17.0, "duration": 0.0, "facing": "north"},
+    {"type": "sfx", "sfx": "step_stone", "volume": 0.5},
+    {
+      "type": "say",
+      "speakerId": "cashier_zhanna",
+      "speakerName": "Zhanna",
+      "portrait": "zhanna_worried",
+      "en": "Hey. Stop spitting shells on the marble. The floor guy already quit once this month."
+    },
+    {
+      "type": "say",
+      "speakerId": "blockade_vitya",
+      "speakerName": "Vitya",
+      "portrait": "vitya_happy",
+      "en": "Relax, lady, somebody'll sweep it. Oh, hey, parking lot guy. Going somewhere?"
+    },
+    {"type": "move_actor", "actorId": "bvitya", "toTileX": 19.6, "toTileY": 14.6, "duration": 0.4, "facing": "south"},
+    {
+      "type": "say",
+      "speakerId": "blockade_sanya",
+      "speakerName": "Sanya",
+      "portrait": "sanya_neutral",
+      "en": "No train for you. Oleg Petrovich already talked to the platform chief. Until five thousand hits his hand, the Express is closed."
+    },
+    {
+      "type": "say",
+      "speakerId": "blockade_vitya",
+      "speakerName": "Vitya",
+      "portrait": "vitya_neutral",
+      "en": "Don't try climbing the back fence by the sidings either. I'm bored standing here anyway."
+    },
+    {
+      "type": "say",
+      "speakerId": "cashier_zhanna",
+      "speakerName": "Zhanna",
+      "portrait": "zhanna_worried",
+      "en": "Great, now you've brought gangsters into my station. Get out of the hall before I call the militia. Not that Kovalyov ever answers."
+    },
+    {
+      "type": "say",
+      "speakerId": "blockade_sanya",
+      "speakerName": "Sanya",
+      "portrait": "sanya_neutral",
+      "en": "Don't just stand there staring at me. If you need money, go look at the Job Board outside by the fountain. And get a room at the hotel next door so the militia doesn't lock you up for sleeping on a bench. Come find us when you have five grand."
+    },
+    {"type": "move_actor", "actorId": "bvitya", "toTileX": 18.6, "toTileY": 14.0, "duration": 0.4, "facing": "south"},
+    {"type": "set_flag", "flag": "blockade_seen"},
+    {"type": "despawn_actor", "actorId": "bvitya"},
+    {"type": "despawn_actor", "actorId": "bsanya"},
+    {"type": "despawn_actor", "actorId": "zhanna"},
+    {"type": "release_camera"}
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "id": "realtor_edik",
+  "character": "realtor_edik",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "Still here. Still ten thousand. Still pine.",
+      "choices": [
+        {
+          "en": "Cash. Ten thousand.",
+          "requires": {
+            "minCash": 10000,
+            "notFlag": "dacha_cash_paid"
+          },
+          "effects": [
+            {
+              "takeCash": 10000
+            },
+            {
+              "setFlag": "dacha_cash_paid"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "Why is it so cheap?",
+          "next": "cheap"
+        },
+        {
+          "en": "Can I see inside first?",
+          "next": "inside"
+        },
+        {
+          "en": "I'll be back.",
+          "next": null
+        }
+      ]
+    },
+    "cheap": {
+      "portrait": "neutral",
+      "en": "Owner moved to Haifa in '08. His cousin's in Tel Aviv and has never seen a birch he liked. They want it gone, I want my commission, you want a house. Everybody's happy.",
+      "choices": [
+        {
+          "en": "Cash. Ten thousand.",
+          "requires": {
+            "minCash": 10000,
+            "notFlag": "dacha_cash_paid"
+          },
+          "effects": [
+            {
+              "takeCash": 10000
+            },
+            {
+              "setFlag": "dacha_cash_paid"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "I'll be back.",
+          "next": null
+        }
+      ]
+    },
+    "inside": {
+      "portrait": "happy",
+      "en": "After the cash. It's pine. You've seen pine. It's like that, but a house.",
+      "choices": [
+        {
+          "en": "Cash. Ten thousand.",
+          "requires": {
+            "minCash": 10000,
+            "notFlag": "dacha_cash_paid"
+          },
+          "effects": [
+            {
+              "takeCash": 10000
+            },
+            {
+              "setFlag": "dacha_cash_paid"
+            }
+          ],
+          "next": null
+        },
+        {
+          "en": "I'll be back.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,10 @@
   "spots": [
     {
       "id": "tractor_sign",
-      "map": "town_center", "x": 103, "y": 17, "radius": 2,
+      "map": "town_center",
+      "x": 103,
+      "y": 17,
+      "radius": 2,
       "prompt": "Ink a tyre, sign the deed",
       "show": { "item": "deed_donation", "notFlag": "tractor_signed" },
       "effects": [
@@ -14,12 +17,18 @@
     },
     {
       "id": "tractor_valve",
-      "map": "town_center", "x": 103, "y": 17, "radius": 2,
+      "map": "town_center",
+      "x": 103,
+      "y": 17,
+      "radius": 2,
       "prompt": "Unbolt the governor valve",
       "show": { "flag": "tractor_signed", "notFlag": "valve_taken" },
       "require": {
         "item": "wrench",
-        "any": [ { "hourFrom": 22, "hourTo": 6 }, { "npcDead": "baker_dusya" } ]
+        "any": [
+          { "hourFrom": 22, "hourTo": 6 },
+          { "npcDead": "baker_dusya" }
+        ]
       },
       "blocked": "Dusya's kiosk looks straight at the plinth. Come back after dark, with a wrench.",
       "effects": [
@@ -31,16 +40,26 @@
     },
     {
       "id": "ivan_crates",
-      "map": "interior_shop", "x": 2, "y": 8,
+      "map": "interior_shop",
+      "x": 2,
+      "y": 8,
       "prompt": "Take a wrench from the crates",
-      "show": { "flag": "mission_governor_valve_active", "npcDead": "shopkeeper_ivan", "not": { "item": "wrench" } },
-      "effects": [ { "giveItem": "wrench" } ],
+      "show": {
+        "flag": "mission_governor_valve_active",
+        "npcDead": "shopkeeper_ivan",
+        "not": { "item": "wrench" }
+      },
+      "effects": [
+        { "giveItem": "wrench" }
+      ],
       "repeat": true,
       "text": "Three wrenches in the top crate, wrapped in a hoodie. Each one has IVAN scratched into the handle."
     },
     {
       "id": "gruzin_desk",
-      "map": "interior_admin", "x": 18, "y": 5,
+      "map": "interior_admin",
+      "x": 18,
+      "y": 5,
       "prompt": "Search the notary's desk",
       "show": { "flag": "mission_governor_valve_active", "npcDead": "notary_gruzin", "notFlag": "deed_drafted" },
       "effects": [
@@ -51,23 +70,38 @@
     },
     {
       "id": "lena_key",
-      "map": "interior_lena", "x": 12, "y": 9,
+      "map": "interior_lena",
+      "x": 12,
+      "y": 9,
       "prompt": "Take the key off the coat rack",
       "show": {
         "flag": "mission_signal_lantern_active",
         "notFlag": "lantern_found",
         "not": { "item": "key_lost_property" },
-        "any": [ { "flag": "lena_key_promised" }, { "npcDead": "neighbor_lena" } ]
+        "any": [
+          { "flag": "lena_key_promised" },
+          { "npcDead": "neighbor_lena" }
+        ]
       },
-      "require": { "any": [ { "hourFrom": 14, "hourTo": 5 }, { "npcDead": "neighbor_lena" } ] },
+      "require": {
+        "any": [
+          { "hourFrom": 14, "hourTo": 5 },
+          { "npcDead": "neighbor_lena" }
+        ]
+      },
       "blocked": "Just a coat on the hook. Lena takes the key to work with her. After 14:00, then.",
-      "effects": [ { "giveItem": "key_lost_property" } ],
+      "effects": [
+        { "giveItem": "key_lost_property" }
+      ],
       "repeat": true,
       "text": "A long iron key on a loop of string, hanging under Lena's coat. The cardboard tag says LOST PROPERTY. Under that, in biro: DON'T RING THE BELL."
     },
     {
       "id": "shelf_six",
-      "map": "interior_lost_property", "x": 12, "y": 8, "radius": 2,
+      "map": "interior_lost_property",
+      "x": 12,
+      "y": 8,
+      "radius": 2,
       "prompt": "Search shelf six",
       "show": { "flag": "mission_signal_lantern_active", "notFlag": "lantern_found" },
       "require": { "item": "ticket_640" },
@@ -81,7 +115,9 @@
     },
     {
       "id": "kitchen_kerosene",
-      "map": "interior_home", "x": 11, "y": 8,
+      "map": "interior_home",
+      "x": 11,
+      "y": 8,
       "prompt": "Look behind the stove",
       "show": { "item": "signal_lantern", "npcDead": "babushka_nina" },
       "effects": [
@@ -93,20 +129,29 @@
     },
     {
       "id": "barbu_safe",
-      "map": "interior_bar", "x": 21, "y": 7, "radius": 2,
+      "map": "interior_bar",
+      "x": 21,
+      "y": 7,
+      "radius": 2,
       "prompt": "Try the safe",
       "show": { "flag": "mission_stamped_timetable_active", "notFlag": "took_timetable" },
-      "require": { "any": [ { "hourFrom": 20, "hourTo": 24 }, { "npcDead": "casino_barbu" } ] },
+      "require": {
+        "any": [
+          { "hourFrom": 20, "hourTo": 24 },
+          { "npcDead": "casino_barbu" }
+        ]
+      },
       "blocked": "Barbu's desk is three steps from the safe. She works the casino floor after 20:00.",
       "effects": [
-        { "giveItem": "timetable" },
-        { "setFlag": "took_timetable" }
+        { "minigame": "safe:barbu" }
       ],
-      "cutscene": "the_safe"
+      "repeat": true
     },
     {
       "id": "olga_bar",
-      "map": "interior_bar", "x": 4, "y": 4,
+      "map": "interior_bar",
+      "x": 4,
+      "y": 4,
       "prompt": "Look behind the bar",
       "show": { "flag": "mission_stamped_timetable_active", "npcDead": "bartender_olga", "notFlag": "got_stamp" },
       "effects": [
@@ -117,7 +162,9 @@
     },
     {
       "id": "boris_desk",
-      "map": "interior_admin", "x": 5, "y": 5,
+      "map": "interior_admin",
+      "x": 5,
+      "y": 5,
       "prompt": "Stamp the timetable yourself",
       "show": { "item": "municipal_stamp", "npcDead": "clerk_boris", "notFlag": "timetable_stamped" },
       "require": { "item": "timetable" },
@@ -129,6 +176,327 @@
         { "setFlag": "timetable_stamped" }
       ],
       "text": "The ink is the right blue. You stamp the corner of the timetable, then leave the stamp on the desk, where it belongs."
+    },
+    {
+      "id": "job_board",
+      "map": "moscow",
+      "x": 70,
+      "y": 19,
+      "radius": 1.8,
+      "prompt": "Read the Job Board",
+      "show": { "flag": "dolgov_met" },
+      "effects": [
+        { "dialogue": "job_board", "speaker": "Job Board" }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "porter_pickup",
+      "map": "interior_moscow_station",
+      "x": 36,
+      "y": 18,
+      "radius": 2,
+      "prompt": "Pick up the suitcases for 212",
+      "show": {
+        "flag": "job_porter_active",
+        "not": { "item": "porter_suitcases" }
+      },
+      "effects": [
+        { "giveItem": "porter_suitcases" }
+      ],
+      "repeat": true,
+      "text": "Three suitcases, tagged 212, strapped together with a belt. You get them up on the second try."
+    },
+    {
+      "id": "courier_pickup",
+      "map": "moscow",
+      "x": 135,
+      "y": 23,
+      "radius": 2,
+      "prompt": "Collect the envelope at the Telegraph",
+      "show": {
+        "flag": "job_courier_active",
+        "not": { "item": "courier_envelope" }
+      },
+      "effects": [
+        { "giveItem": "courier_envelope" }
+      ],
+      "repeat": true,
+      "text": "The woman at the counter slides it under the glass without looking up. \"Window 7. By hand. Not by foot, by hand.\""
+    },
+    {
+      "id": "queue_job",
+      "map": "interior_moscow_registry",
+      "x": 6,
+      "y": 6,
+      "radius": 2,
+      "prompt": "Hold Gorbunova's place in the queue",
+      "show": { "flag": "job_queue_active" },
+      "effects": [
+        { "minigame": "queue_registry" }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "hotel_bed",
+      "map": "interior_moscow_hotel_room",
+      "x": 10,
+      "y": 4,
+      "radius": 1.8,
+      "prompt": "Sleep until morning",
+      "show": { "flag": "hotel_room_paid" },
+      "effects": [
+        { "sleep": true }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "loot_c1_1",
+      "map": "interior_moscow_bank",
+      "x": 23.0,
+      "y": 6,
+      "radius": 1.4,
+      "prompt": "Bag a cash brick (+1000, heavy)",
+      "show": { "flag": "heist_loot_open", "notFlag": "loot_c1_1", "notMap": "moscow" },
+      "effects": [
+        { "giveItem": "cash_brick" },
+        { "setFlag": "loot_c1_1" }
+      ]
+    },
+    {
+      "id": "loot_c1_2",
+      "map": "interior_moscow_bank",
+      "x": 23.0,
+      "y": 6,
+      "radius": 1.4,
+      "prompt": "Bag another brick (+1000, heavy)",
+      "show": { "flag": "loot_c1_1", "notFlag": "loot_c1_2" },
+      "effects": [
+        { "giveItem": "cash_brick" },
+        { "setFlag": "loot_c1_2" }
+      ]
+    },
+    {
+      "id": "loot_c2_1",
+      "map": "interior_moscow_bank",
+      "x": 26.5,
+      "y": 6,
+      "radius": 1.4,
+      "prompt": "Bag a cash brick (+1000, heavy)",
+      "show": { "flag": "heist_loot_open", "notFlag": "loot_c2_1", "notMap": "moscow" },
+      "effects": [
+        { "giveItem": "cash_brick" },
+        { "setFlag": "loot_c2_1" }
+      ]
+    },
+    {
+      "id": "loot_c2_2",
+      "map": "interior_moscow_bank",
+      "x": 26.5,
+      "y": 6,
+      "radius": 1.4,
+      "prompt": "Bag another brick (+1000, heavy)",
+      "show": { "flag": "loot_c2_1", "notFlag": "loot_c2_2" },
+      "effects": [
+        { "giveItem": "cash_brick" },
+        { "setFlag": "loot_c2_2" }
+      ]
+    },
+    {
+      "id": "loot_c3_1",
+      "map": "interior_moscow_bank",
+      "x": 32.5,
+      "y": 6,
+      "radius": 1.4,
+      "prompt": "Bag a cash brick (+1000, heavy)",
+      "show": { "flag": "heist_loot_open", "notFlag": "loot_c3_1", "notMap": "moscow" },
+      "effects": [
+        { "giveItem": "cash_brick" },
+        { "setFlag": "loot_c3_1" }
+      ]
+    },
+    {
+      "id": "loot_c3_2",
+      "map": "interior_moscow_bank",
+      "x": 32.5,
+      "y": 6,
+      "radius": 1.4,
+      "prompt": "Bag another brick (+1000, heavy)",
+      "show": { "flag": "loot_c3_1", "notFlag": "loot_c3_2" },
+      "effects": [
+        { "giveItem": "cash_brick" },
+        { "setFlag": "loot_c3_2" }
+      ]
+    },
+    {
+      "id": "loot_c4_1",
+      "map": "interior_moscow_bank",
+      "x": 36.0,
+      "y": 6,
+      "radius": 1.4,
+      "prompt": "Bag a cash brick (+1000, heavy)",
+      "show": { "flag": "heist_loot_open", "notFlag": "loot_c4_1", "notMap": "moscow" },
+      "effects": [
+        { "giveItem": "cash_brick" },
+        { "setFlag": "loot_c4_1" }
+      ]
+    },
+    {
+      "id": "loot_c4_2",
+      "map": "interior_moscow_bank",
+      "x": 36.0,
+      "y": 6,
+      "radius": 1.4,
+      "prompt": "Bag another brick (+1000, heavy)",
+      "show": { "flag": "loot_c4_1", "notFlag": "loot_c4_2" },
+      "effects": [
+        { "giveItem": "cash_brick" },
+        { "setFlag": "loot_c4_2" }
+      ]
+    },
+    {
+      "id": "casing_bay",
+      "map": "moscow",
+      "x": 61,
+      "y": 101,
+      "radius": 2.2,
+      "prompt": "Look over the loading bay",
+      "show": { "flag": "casing_started", "notFlag": "casing_note_bay" },
+      "effects": [
+        { "setFlag": "casing_note_bay" }
+      ],
+      "text": "A roller door on the bank's side wall, a camera that points at the van bay and nothing else. North, the alley runs up to a service gate: chain, padlock, and a liquor van parked across it like it lives there."
+    },
+    {
+      "id": "battery_pickup",
+      "map": "moscow",
+      "x": 123.6,
+      "y": 119.8,
+      "radius": 1.6,
+      "prompt": "Lift Petya's battery crate",
+      "show": {
+        "flag": "heist_gear_offered",
+        "notFlag": "petya_batteries_back",
+        "not": { "item": "battery_crate" }
+      },
+      "require": { "flag": "encounter_gear_scavs_clear" },
+      "blocked": "Not with those two standing over it.",
+      "effects": [
+        { "giveItem": "battery_crate" }
+      ],
+      "repeat": true,
+      "text": "Lead and acid. You get it up onto your hip and the street tilts a little."
+    },
+    {
+      "id": "alley_gate",
+      "map": "moscow",
+      "x": 62,
+      "y": 92.5,
+      "radius": 2.6,
+      "prompt": "Cut the gate chain",
+      "show": { "flag": "getaway_briefed", "notFlag": "alley_gate_cut" },
+      "require": { "flag": "encounter_getaway_done", "item": "bolt_cutters" },
+      "blocked": "Not with Slava's men watching the van.",
+      "cutscene": "alley_gate_cut"
+    },
+    {
+      "id": "daygate_keypad",
+      "map": "interior_moscow_bank",
+      "x": 10,
+      "y": 21,
+      "radius": 1.6,
+      "prompt": "Punch in the day-gate code",
+      "show": { "flag": "heist_started", "notFlag": "day_gate_open" },
+      "require": { "flag": "encounter_heist_bank_office_clear" },
+      "blocked": "Not while they're shooting at you from the lockers.",
+      "effects": [
+        { "minigame": "daygate" }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "mount_drill",
+      "map": "interior_moscow_bank",
+      "x": 30,
+      "y": 15,
+      "radius": 1.8,
+      "prompt": "Clamp the drill to the vault door",
+      "show": { "flag": "day_gate_open", "notFlag": "drill_mounted" },
+      "require": { "flag": "encounter_heist_bank_corridor_clear", "item": "heist_drill_kit" },
+      "blocked": "The vault guard first. Then the drill.",
+      "effects": [
+        { "takeItem": "heist_drill_kit" },
+        { "setFlag": "drill_mounted" }
+      ]
+    },
+    {
+      "id": "barbu_pouch",
+      "map": "interior_moscow_bank",
+      "x": 37.0,
+      "y": 8.0,
+      "radius": 1.5,
+      "prompt": "Take the red-sealed pouch",
+      "show": { "flag": "heist_loot_open", "notFlag": "took_barbu_pouch" },
+      "effects": [
+        { "giveItem": "barbu_pouch" },
+        { "setFlag": "took_barbu_pouch" }
+      ],
+      "text": "BARBU, RÎBNIŢA TRANSFER. Stamped, sealed, and heavier than money."
+    },
+    {
+      "id": "roller_door",
+      "map": "interior_moscow_bank",
+      "x": 51.5,
+      "y": 21,
+      "radius": 2.0,
+      "prompt": "Hit the roller-door switch",
+      "show": { "flag": "vault_open", "notFlag": "heist_out_of_bank" },
+      "require": { "flag": "encounter_heist_backoffice_done" },
+      "blocked": "Not with the bay still full of militia.",
+      "cutscene": "heist_out_of_bank"
+    },
+    {
+      "id": "bus_459_terrace",
+      "map": "moscow",
+      "x": 156.5,
+      "y": 112.2,
+      "radius": 1.8,
+      "prompt": "Take bus 459 to the outskirts (20)",
+      "show": { "flag": "dolgov_paid" },
+      "require": { "cash": 20 },
+      "blocked": "Twenty for the bus. The driver doesn't do favours.",
+      "effects": [
+        { "takeCash": 20 }
+      ],
+      "cutscene": "bus_to_dacha",
+      "repeat": true
+    },
+    {
+      "id": "bus_459_dacha",
+      "map": "dacha",
+      "x": 14.0,
+      "y": 29.4,
+      "radius": 1.8,
+      "prompt": "Take bus 459 back to Station Square (20)",
+      "require": { "cash": 20 },
+      "blocked": "Twenty for the bus. You could walk. It's eleven kilometres.",
+      "effects": [
+        { "takeCash": 20 }
+      ],
+      "cutscene": "bus_to_moscow",
+      "repeat": true
+    },
+    {
+      "id": "housewarming_porch",
+      "map": "dacha",
+      "x": 22.0,
+      "y": 13.0,
+      "radius": 1.6,
+      "prompt": "Start the housewarming (everyone is on the afternoon Express)",
+      "show": { "flag": "dacha_owned", "notFlag": "housewarming_go" },
+      "effects": [
+        { "setFlag": "housewarming_go" }
+      ]
     }
   ]
 }

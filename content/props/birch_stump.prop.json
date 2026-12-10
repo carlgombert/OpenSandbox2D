@@ -1,0 +1,44 @@
+{
+  "id": "birch_stump",
+  "width": 18,
+  "height": 14,
+  "anchorX": 9,
+  "anchorY": 13,
+  "hitbox": {
+    "x": 2,
+    "y": 8,
+    "w": 14,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "slate",
+    "b": "ash",
+    "c": "woodlight",
+    "d": "fog",
+    "e": "sawdust",
+    "f": "silver",
+    "g": "bone",
+    "h": "ivory"
+  },
+  "pixels": [
+    "..................",
+    "..................",
+    ".....aaaaaaaa.....",
+    "...aaeeeeeeeeaa...",
+    "..aeeecccccceeea..",
+    ".ageeecccccceeega.",
+    ".aggheeeeeeeehgga.",
+    ".aggghhhhhhhhggba.",
+    ".aghgggggggggbbba.",
+    ".ahgaahggffddbbba.",
+    ".aghghggfffdaabba.",
+    ".agghggaaffddbbba.",
+    ".aghggggffffbbbba.",
+    ".aggggggfffddbbba."
+  ]
+}

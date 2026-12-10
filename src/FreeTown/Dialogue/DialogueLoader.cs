@@ -58,23 +58,7 @@ public static class DialogueLoader
                         throw new InvalidDataException(
                             $"Dialogue {dto.Id} node '{key}': choice en is required.");
 
-                    DialogueRequires? req = null;
-                    if (c.Requires is not null)
-                    {
-                        req = new DialogueRequires
-                        {
-                            Item = c.Requires.Item,
-                            MinCount = c.Requires.Min > 0 ? c.Requires.Min : 1,
-                            Flag = c.Requires.Flag,
-                            NotFlag = c.Requires.NotFlag,
-                            NotItem = c.Requires.NotItem,
-                            Stat = c.Requires.Stat,
-                            MinStat = c.Requires.Min,
-                            MinCash = c.Requires.MinCash,
-                            MaxCash = c.Requires.MaxCash,
-                            Map = c.Requires.Map
-                        };
-                    }
+                    var req = ToRequires(c.Requires);
 
                     var effects = new List<DialogueEffect>();
                     if (c.Effects is not null)
@@ -87,6 +71,8 @@ public static class DialogueLoader
                                 GiveItem = e.GiveItem,
                                 Amount = e.Amount > 0 ? e.Amount : 1,
                                 SetFlag = e.SetFlag,
+                                ClearFlag = e.ClearFlag,
+                                AddStat = e.AddStat,
                                 TakeCash = e.TakeCash,
                                 GiveCash = e.GiveCash
                             });
@@ -113,21 +99,57 @@ public static class DialogueLoader
             };
         }
 
+        var starts = new List<DialogueStart>();
+        foreach (var st in dto.Starts ?? new List<StartDto>())
+        {
+            if (string.IsNullOrWhiteSpace(st.Node) || !nodes.ContainsKey(st.Node))
+                throw new InvalidDataException($"Dialogue {dto.Id}: conditional start node '{st.Node}' missing.");
+            starts.Add(new DialogueStart(ToRequires(st.Requires), st.Node));
+        }
+
         return new DialogueGraph
         {
             Id = dto.Id,
             Character = dto.Character ?? "",
             Start = dto.Start,
+            Starts = starts,
             Nodes = nodes
         };
     }
+
+    private static DialogueRequires? ToRequires(RequiresDto? r) =>
+        r is null
+            ? null
+            : new DialogueRequires
+            {
+                Item = r.Item,
+                MinCount = r.Min > 0 ? r.Min : 1,
+                Flag = r.Flag,
+                NotFlag = r.NotFlag,
+                Flags = r.Flags ?? new List<string>(),
+                NotFlags = r.NotFlags ?? new List<string>(),
+                AnyFlag = r.AnyFlag ?? new List<string>(),
+                NotItem = r.NotItem,
+                Stat = r.Stat,
+                MinStat = r.Min,
+                MinCash = r.MinCash,
+                MaxCash = r.MaxCash,
+                Map = r.Map
+            };
 
     private sealed class GraphDto
     {
         public string Id { get; set; } = "";
         public string? Character { get; set; }
         public string Start { get; set; } = "";
+        public List<StartDto>? Starts { get; set; }
         public Dictionary<string, NodeDto>? Nodes { get; set; }
+    }
+
+    private sealed class StartDto
+    {
+        public RequiresDto? Requires { get; set; }
+        public string Node { get; set; } = "";
     }
 
     private sealed class NodeDto
@@ -152,6 +174,9 @@ public static class DialogueLoader
         public string? Item { get; set; }
         public string? Flag { get; set; }
         public string? NotFlag { get; set; }
+        public List<string>? Flags { get; set; }
+        public List<string>? NotFlags { get; set; }
+        public List<string>? AnyFlag { get; set; }
         public string? NotItem { get; set; }
         public string? Stat { get; set; }
         public int Min { get; set; }
@@ -170,6 +195,12 @@ public static class DialogueLoader
 
         [JsonPropertyName("setFlag")]
         public string? SetFlag { get; set; }
+
+        [JsonPropertyName("clearFlag")]
+        public string? ClearFlag { get; set; }
+
+        [JsonPropertyName("addStat")]
+        public string? AddStat { get; set; }
 
         [JsonPropertyName("takeCash")]
         public int TakeCash { get; set; }

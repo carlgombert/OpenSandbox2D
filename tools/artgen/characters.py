@@ -1676,6 +1676,95 @@ LOOKS: dict[str, Look] = {
                               top=("coal", "graphite", "slate"), top_style="coat", under="crimson", accent="gold",
                               epaulettes="gold", stripe="crimson",
                               legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
+    # ---- Chapters 4-6: Moscow
+    # Station Square boss: grey crew cut, heavy, black zip jacket over a charcoal turtleneck
+    "npc_dolgov": Look(hair=("ash", "hairgrey", "fog"), hair_style="short",
+                       top=("void", "coal", "soot"), top_style="leather", under="graphite", accent="silver",
+                       legs=("coal", "soot", "graphite"), shoes=("void", "coal")),
+    # Dolgov's young guy: buzzcut, black tracksuit with white stripes, sunflower seeds
+    "npc_vitya": Look(hair=("sepia", "toast", "tan"), hair_style="buzzcut",
+                      top=("coal", "soot", "charcoal"), top_style="tracksuit", stripe="white",
+                      legs=("coal", "soot", "charcoal"), shoes=("white", "silver")),
+    # Dolgov's practical guy: brown leather jacket, grey shirt, a folder under the arm
+    "npc_sanya": Look(hair=("hairdark", "hair", "barkmid"), hair_style="short",
+                      top=("trunkshadow", "bark", "barkmid"), top_style="leather", under="gunsmoke",
+                      legs=("graphite", "gunsmoke", "stone"), shoes=("coal", "soot")),
+    # Window 7: tight perm, mustard cardigan, glasses on a chain
+    "npc_inna": Look(hair=("umber", "sienna", "cinnamon"), hair_style="perm", glasses=True,
+                     top=("golddark", "mustard", "honey"), top_style="cardigan", under="ivory", accent="bone",
+                     legs=("graphite", "gunsmoke", "stone"), skirt=True, stockings="skinmid", shoes=("coal", "soot")),
+    # hotel desk: blonde bun, burgundy waistcoat over a white blouse
+    "npc_lyuda": Look(hair=("golddark", "blonde", "honey"), hair_style="bun",
+                      top=("oxblood", "burgundy", "wine"), top_style="vest", under="white", accent="gold",
+                      legs=("coal", "soot", "charcoal"), skirt=True, stockings="skinmid", shoes=("coal", "soot"), blush=True),
+    # ex-dispatcher: slicked hair, slightly shiny grey blazer, open collar
+    "npc_zhenya": Look(hair=("raven", "hairdark", "hair"), hair_style="short",
+                       top=("gunsmoke", "steel", "steelight"), top_style="suit", under="slateblue", accent="chrome",
+                       legs=("coal", "soot", "graphite"), shoes=("coal", "sepia")),
+    # the same blazer, with a knitted sock pulled over his head
+    "npc_zhenya_mask": Look(hair=("coal", "soot", "charcoal"), hair_style="beanie",
+                            hat=("coal", "soot", "charcoal", "graphite"),
+                            top=("gunsmoke", "steel", "steelight"), top_style="suit", under="slateblue", accent="chrome",
+                            legs=("coal", "soot", "graphite"), shoes=("coal", "sepia"), balaclava="soot"),
+    # branch manager: grey bob, navy skirt suit, purple brooch, glasses
+    "npc_galina": Look(hair=("ash", "hairgrey", "silver"), hair_style="bob", glasses=True,
+                       top=("abyss", "navy", "indigo"), top_style="suit", under="ivory", accent="violet",
+                       legs=("abyss", "navy", "indigo"), skirt=True, stockings="skinmid", shoes=("coal", "soot")),
+    # surplus dealer: grey crop, moustache, olive army vest over a telnyashka
+    "npc_petya": Look(hair=("ash", "hairgrey", "fog"), hair_style="buzzcut", moustache=True,
+                      top=("mossdark", "olive", "khaki"), top_style="vest", under="white", under_b="navy",
+                      legs=("mossdark", "olive", "khaki"), shoes=("coal", "soot")),
+    # lockup mechanic: beanie, oily blue overalls, vape
+    "npc_tolik": Look(hair=("sepia", "toast", "tan"), hair_style="beanie",
+                      hat=("maroon", "crimson", "coral", "bone"),
+                      top=("denimdark", "denimmid", "periwinkle"), top_style="overalls", under="gunsmoke",
+                      legs=("denimdark", "denimmid", "periwinkle"), shoes=("soot", "rubber")),
+    # dacha broker: camel suit, pink tie, glasses, muddy dress shoes
+    "npc_edik": Look(hair=("hairdark", "hair", "barkmid"), hair_style="pomp", glasses=True,
+                     top=("toast", "caramel", "tan"), top_style="suit", under="white", accent="salmon",
+                     legs=("toast", "caramel", "tan"), shoes=("umber", "mud")),
+    # liquor distributor's men: leather, flat caps
+    "thug_liquor": Look(hair=("hairdark", "hair", "barkmid"), hair_style="cap",
+                        hat=("soot", "graphite", "gunsmoke", "graphite"),
+                        top=("void", "coal", "soot"), top_style="leather", under="maroon",
+                        legs=("denimdark", "denimmid", "denimlight"), shoes=("coal", "soot")),
+    "thug_liquor_b": Look(hair=("sienna", "auburn", "ginger"), hair_style="short", moustache=True,
+                          top=("trunkshadow", "bark", "barkmid"), top_style="leather", under="graphite",
+                          legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
+    # embankment scavengers: hoods up
+    "thug_scav": Look(hair=("hairdark", "hair", "barkmid"), hair_style="beanie",
+                      hat=("pinedark", "olive", "sage", "olive"),
+                      top=("pinedark", "olive", "sage"), top_style="hoodie",
+                      legs=("graphite", "gunsmoke", "stone"), shoes=("soot", "rubber")),
+    "thug_scav_b": Look(hair=("sepia", "toast", "tan"), hair_style="buzzcut",
+                        top=("maroon", "burgundy", "crimson"), top_style="hoodie",
+                        legs=("denimdark", "denimmid", "denimlight"), shoes=("white", "silver")),
+    # State Bank guards: black uniform, peaked cap, silver badge
+    "guard_bank": Look(hair=("hairdark", "hair", "barkmid"), hair_style="peaked",
+                       hat=("coal", "raven", "charcoal", "silver"),
+                       top=("coal", "raven", "charcoal"), top_style="tactical", under="graphite", accent="silver",
+                       legs=("coal", "raven", "charcoal"), shoes=("coal", "soot")),
+    # rival crew (Slava's loaders, the north-district boys)
+    "thug_loader": Look(hair=("hairdark", "hair", "barkmid"), hair_style="buzzcut",
+                        top=("denimdark", "denimmid", "periwinkle"), top_style="overalls", under="white",
+                        legs=("denimdark", "denimmid", "periwinkle"), shoes=("coal", "soot")),
+    "npc_slava": Look(hair=("ash", "hairgrey", "fog"), hair_style="bald", moustache=True,
+                      top=("trunkshadow", "bark", "barkmid"), top_style="vest", under="bone", accent="gold",
+                      necklace="gold", legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
+    "npc_roza": Look(hair=("hairgrey", "hairwhite", "white"), hair_style="scarf",
+                     hat=("linen", "bone", "white", "coral"),
+                     top=("bone", "ivory", "white"), top_style="dress", under="white",
+                     legs=("graphite", "gunsmoke", "stone"), skirt=True, stockings="claydull",
+                     apron=("linen", "biscuit"), shoes=("soot", "rubber"), blush=True),
+    # ---- side missions (Rîbniţa)
+    # roulette whale: loud check shirt, gold chain, slicked grey
+    "npc_borislav": Look(hair=("ash", "hairgrey", "fog"), hair_style="short", moustache=True,
+                         top=("oxblood", "plaidred", "salmon"), top_style="shirt", under="white", accent="gold",
+                         necklace="gold", legs=("denimdark", "denimmid", "denimlight"), shoes=("coal", "sepia")),
+    # rec-league forward: tall, ponytail, grey sweatpants, worn sneakers
+    "npc_katya": Look(hair=("hairdark", "hair", "barkmid"), hair_style="ponytail",
+                      top=("navy", "indigo", "denimmid"), top_style="tank", under="white",
+                      legs=("graphite", "gunsmoke", "stone"), shoes=("white", "silver")),
     # ---- Aquarium Exhibit 7: Dniester Fish People (armed Adidas-tracksuit carp & catfish)
     "npc_fishman": Look(fish_head="carp",
                         skin=("mossdark", "moss", "sage"),

@@ -1,0 +1,36 @@
+{
+  "id": "icon_deed_space_14",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "navy",
+    "b": "crimson",
+    "c": "slate",
+    "d": "denimmid",
+    "e": "signalred",
+    "f": "stone",
+    "g": "concrete",
+    "h": "fog",
+    "i": "paper",
+    "j": "ivory"
+  },
+  "pixels": [
+    "..fffffffffff...",
+    ".fiiiiiiiiiiig..",
+    ".fijjjjjjjjjjhg.",
+    ".fijcccjccccjhg.",
+    ".fijjjjjjjjjjhg.",
+    ".fijdddddddjjhg.",
+    ".fijdjjjjjdjjhg.",
+    ".fijdjaajjdjjhg.",
+    ".fijdjajajdjjhg.",
+    ".fijdjaajjdjjhg.",
+    ".fijdjajjjdbbhg.",
+    ".fijddddddbebhg.",
+    ".fijjjjjjjjbbhg.",
+    ".fijjjjjjjjjjhg.",
+    "..fhhhhhhhhhhg..",
+    "...gggggggggg..."
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "id": "heist_prep_getaway",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 9.0, "tileY": 7.0},
+    {"type": "spawn_actor", "actorId": "tolik", "sprite": "npc_tolik", "tileX": 12.0, "tileY": 7.4, "facing": "west", "npc": "mechanic_tolik"},
+    {"type": "spawn_actor", "actorId": "zhenya", "sprite": "npc_zhenya", "tileX": 9.4, "tileY": 10.6, "facing": "north", "npc": "heist_zhenya"},
+    {"type": "move_player", "toTileX": 8.4, "toTileY": 10.6, "duration": 0.0, "facing": "north"},
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_actor",
+              "actorId": "zhenya",
+              "toTileX": 8.6,
+              "toTileY": 9.2,
+              "pace": "walk",
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "move_player",
+              "toTileX": 7.2,
+              "toTileY": 9.4,
+              "facing": "north",
+              "pace": "walk"
+            }
+          ]
+        }
+      ]
+    },
+    {"type": "sfx", "sfx": "water_hiss", "volume": 0.25, "pitch": 0.6},
+    {"type": "move_actor", "actorId": "tolik", "toTileX": 11.6, "toTileY": 8.8, "pace": "walk", "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik",
+      "portrait": "tolik_happy",
+      "en": "Zhenya. Right on time. Fresh plates in the trunk, oil changed, ready for Friday."
+    },
+    {"type": "face_actor", "actorId": "zhenya", "facing": "north"},
+    {"type": "wait", "duration": 2.0},
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "Tolik. What is that. I gave you four hundred for a black Audi."
+    },
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik",
+      "portrait": "tolik_worried",
+      "en": "Audi guy flaked last night, man, what do you want me to do? Plus think about it. You rob a bank in a black Audi, militia pulls over every black Audi on the ring road. Nobody chases a faded Zhiguli. You blend right in."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "It has a bright blue door. And the exhaust is tied on with wire."
+    },
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik",
+      "portrait": "tolik_neutral",
+      "en": "I pulled the back seats out so you can stack fifty kilos of cash in there. Listen, I'm driving for you anyway because Zhenya can't shift for shit. Just hear the idle."
+    },
+    {"type": "move_actor", "actorId": "tolik", "toTileX": 10.4, "toTileY": 7.6, "pace": "walk", "facing": "west"},
+    {"type": "sfx", "sfx": "engine_cough", "volume": 0.9},
+    {"type": "shake", "intensity": 2.0, "duration": 0.5},
+    {"type": "wait", "duration": 0.5},
+    {"type": "sfx", "sfx": "impact", "volume": 0.8, "pitch": -0.6},
+    {"type": "shake", "intensity": 3.5, "duration": 0.3},
+    {"type": "wait", "duration": 0.4},
+    {"type": "sfx", "sfx": "engine_cough", "volume": 0.6, "pitch": 0.3},
+    {"type": "wait", "duration": 0.8},
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik",
+      "portrait": "tolik_neutral",
+      "en": "Cold start. Warms up in twenty seconds. Just gotta double-clutch going into third."
+    },
+    {"type": "move_actor", "actorId": "tolik", "toTileX": 11.6, "toTileY": 8.8, "pace": "walk", "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik",
+      "portrait": "tolik_worried",
+      "en": "And listen. Don't ask me to park behind the State Bank. Second that alarm trips, patrol cars block off the whole Terrace in sixty seconds. If I'm sitting behind the loading bay, we're boxed in before the roller door even opens."
+    },
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik",
+      "portrait": "tolik_neutral",
+      "en": "I'm parking way up north at the west rail underpass, past the six-lane Avenue. You run out the loading bay, cut across Red Square and the Avenue on foot, and get to the car. Only catch is the padlocked service gate up the alley beside the bank. Two guys from a liquor distributor park their van right across it, and I owe their boss nine hundred so I can't show my face there."
+    },
+    {"type": "give_item", "item": "bolt_cutters"},
+    {"type": "sfx", "sfx": "item_pickup", "volume": 0.8},
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik",
+      "portrait": "tolik_neutral",
+      "en": "Go down there on foot, clear those guys out, and cut the gate chain before Friday so you've got a straight shot toward Red Square. Once you reach me at the underpass with the bags, I hit the gas and we're gone."
+    },
+    {
+      "type": "say",
+      "speakerId": "heist_zhenya",
+      "speakerName": "Zhenya",
+      "portrait": "zhenya_worried",
+      "en": "Wait. We have to run all the way from the Terrace past Red Square to the rail underpass carrying duffel bags while cops shoot at us?"
+    },
+    {
+      "type": "say",
+      "speakerId": "mechanic_tolik",
+      "speakerName": "Tolik",
+      "portrait": "tolik_neutral",
+      "en": "Better than sitting in a dead-end alley waiting for handcuffs. Clear the gate before Friday."
+    },
+    {"type": "set_flag", "flag": "getaway_briefed"},
+    {"type": "despawn_actor", "actorId": "tolik"},
+    {"type": "despawn_actor", "actorId": "zhenya"},
+    {"type": "release_camera"}
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "icon_key_room_304",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "bark",
+    "c": "barkmid",
+    "d": "soil",
+    "e": "wood",
+    "f": "brassdark",
+    "g": "woodlight",
+    "h": "golddark",
+    "i": "brass",
+    "j": "honey",
+    "k": "cream"
+  },
+  "pixels": [
+    "........hhh.....",
+    ".......hfffh....",
+    "......afcccfa...",
+    ".....abgggggba..",
+    ".....cgeeeeeba..",
+    ".....cgekekeba..",
+    ".....cgeeeeeba..",
+    ".....cgekkkeba..",
+    ".....cgeeeeeba..",
+    "..dddabbbbbba...",
+    ".diiidaaaaaa....",
+    "dijjiiddddddd...",
+    "dijdiiiiiiiiid..",
+    "diiiiddddididid.",
+    ".diid....d.d.d..",
+    "..dd............"
+  ]
+}

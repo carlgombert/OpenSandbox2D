@@ -1,0 +1,131 @@
+{
+  "id": "the_rest_of_the_will",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 34.5, "tileY": 7.5},
+    {"type": "spawn_actor", "actorId": "fyodor", "sprite": "npc_fyodor", "tileX": 35.0, "tileY": 5.4, "facing": "south", "npc": "rep_fyodor"},
+    {"type": "move_player", "toTileX": 35.0, "toTileY": 8.0, "duration": 0.0, "facing": "north"},
+    {"type": "wait", "duration": 0.3},
+    {"type": "move_actor", "actorId": "fyodor", "toTileX": 35.0, "toTileY": 7.0, "duration": 0.5, "facing": "south"},
+    {
+      "type": "say",
+      "speakerId": "rep_fyodor",
+      "speakerName": "Fyodor Tkach",
+      "portrait": "fyodor_happy",
+      "en": "Someone from home. Wait, let me look at that header. That's Borya's stamp, isn't it? Look how dark the blue came out. My little brother wrote me at New Year saying they gave him his own counter. Is he doing alright? Don't tell me if anything's wrong, I worry too much."
+    },
+    {
+      "type": "say",
+      "speakerId": "rep_fyodor",
+      "speakerName": "Fyodor Tkach",
+      "portrait": "fyodor_neutral",
+      "en": "Page two of a will? Good thing you found me first. Window 7 handles wills, but if you go up cold they send you to Window 40, and 40 closes at noon. Come on. I helped Inna move a cabinet back in '09. She'll at least pull the folder."
+    },
+    {"type": "fade", "alpha": 1.0, "duration": 0.4},
+    {"type": "move_player", "toTileX": 6.6, "toTileY": 4.6, "duration": 0.0, "facing": "north"},
+    {"type": "spawn_actor", "actorId": "inna", "sprite": "npc_inna", "tileX": 5.5, "tileY": 3.2, "facing": "south", "npc": "registry_clerk_inna"},
+    {"type": "move_actor", "actorId": "fyodor", "toTileX": 4.4, "toTileY": 4.5, "duration": 0.0, "facing": "north"},
+    {"type": "camera", "tileX": 5.6, "tileY": 4.6},
+    {"type": "wait", "duration": 0.2},
+    {"type": "fade", "alpha": 0.0, "duration": 0.4},
+    {
+      "type": "say",
+      "speakerId": "registry_clerk_inna",
+      "speakerName": "Inna Viktorovna",
+      "portrait": "inna_neutral",
+      "en": "Fyodor, if this is about your mother's pension papers again, I told you Window 31 has the box. Stop standing by my glass."
+    },
+    {
+      "type": "say",
+      "speakerId": "rep_fyodor",
+      "speakerName": "Fyodor Tkach",
+      "portrait": "fyodor_worried",
+      "en": "Not mine, Inna Viktorovna. Estate claim from Rîbniţa. Valkov, 1996. Already stamped on our end."
+    },
+    {
+      "type": "say",
+      "speakerId": "registry_clerk_inna",
+      "speakerName": "Inna Viktorovna",
+      "portrait": "inna_neutral",
+      "en": "The stamp's crooked. Margin's way off. Wait. Grigory Valkov? Hold on."
+    },
+    {"type": "move_actor", "actorId": "inna", "toTileX": 5.5, "toTileY": 2.6, "duration": 0.6, "facing": "north"},
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.8},
+    {"type": "wait", "duration": 0.7},
+    {"type": "move_actor", "actorId": "inna", "toTileX": 5.5, "toTileY": 3.2, "duration": 0.5, "facing": "south"},
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.6},
+    {
+      "type": "say",
+      "speakerId": "registry_clerk_inna",
+      "speakerName": "Inna Viktorovna",
+      "portrait": "inna_neutral",
+      "en": "Page two of two, June 1996. Here it is: \"...and the remainder of my Moscow property to my named heir, free and clear: Parking Space Number 14, Station Square Municipal Lot, North Row.\"",
+      "fallbackSpeakerId": "rep_fyodor",
+      "fallbackSpeakerName": "Fyodor Tkach",
+      "fallbackEn": "She's not at her window. Here, the folder's in her tray. Page two of two, June 1996: \"...the remainder of my Moscow property to my named heir, free and clear: Parking Space Number 14, Station Square Municipal Lot, North Row.\"",
+      "fallbackPortrait": "fyodor_worried"
+    },
+    {"type": "face_actor", "actorId": "fyodor", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "rep_fyodor",
+      "speakerName": "Fyodor Tkach",
+      "portrait": "fyodor_worried",
+      "en": "Wait. That's the whole page? Inna, turn it over. Is there a flat listed on the back? A car?"
+    },
+    {
+      "type": "say",
+      "speakerId": "registry_clerk_inna",
+      "speakerName": "Inna Viktorovna",
+      "portrait": "inna_neutral",
+      "en": "Nothing on the back. Just the lot diagram and the parcel number. Twelve square meters of asphalt next to the train station."
+    },
+    {"type": "sfx", "sfx": "impact", "volume": 0.8, "pitch": -0.35},
+    {"type": "wait", "duration": 0.3},
+    {"type": "give_item", "item": "deed_space_14"},
+    {"type": "sfx", "sfx": "item_pickup", "volume": 0.8},
+    {
+      "type": "say",
+      "speakerId": "registry_clerk_inna",
+      "speakerName": "Inna Viktorovna",
+      "portrait": "inna_happy",
+      "en": "Look, a deeded bay right by Central Terminal is worth real money. Way more than a concrete flat out where you're from. Only catch is getting the guy parked on it to move."
+    },
+    {"type": "face_actor", "actorId": "fyodor", "facing": "north"},
+    {
+      "type": "say",
+      "speakerId": "rep_fyodor",
+      "speakerName": "Fyodor Tkach",
+      "portrait": "fyodor_worried",
+      "en": "North Row, fourteen? Wait, Inna, isn't that Oleg Dolgov's spot?"
+    },
+    {
+      "type": "say",
+      "speakerId": "registry_clerk_inna",
+      "speakerName": "Inna Viktorovna",
+      "portrait": "inna_neutral",
+      "en": "Parks his black Chaika right over the fourteen every day. Good luck. Next."
+    },
+    {"type": "move_actor", "actorId": "fyodor", "toTileX": 7.6, "toTileY": 6.0, "pace": "walk", "facing": "west"},
+    {"type": "face_player", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "rep_fyodor",
+      "speakerName": "Fyodor Tkach",
+      "portrait": "fyodor_worried",
+      "en": "Oh, boy. Look, Dolgov owns half the kiosks around the square. Last winter his guys dumped a cab driver in the fountain for bumping his mirror. Still... you came all the way up here, and the deed has the federal seal on it. Maybe his car isn't even there today?"
+    },
+    {
+      "type": "say",
+      "speakerId": "rep_fyodor",
+      "speakerName": "Fyodor Tkach",
+      "portrait": "fyodor_neutral",
+      "en": "Go and take a look, just don't get mouthy with him. And please don't tell Borya I sent you over there."
+    },
+    {"type": "set_flag", "flag": "page_two_claimed"},
+    {"type": "despawn_actor", "actorId": "fyodor"},
+    {"type": "despawn_actor", "actorId": "inna"},
+    {"type": "release_camera"}
+  ]
+}

@@ -131,6 +131,27 @@ public sealed record HudState
 
     public IReadOnlyList<HudShopLine> FishBuyerLines { get; init; } = Array.Empty<HudShopLine>();
 
+    // Story encounter (bank heist, embankment, alley) HUD snapshot
+    public bool EncounterActive { get; init; }
+    public string EncounterTitleEn { get; init; } = "";
+    public int EncounterLeft { get; init; }
+    public string? EncounterNotice { get; init; }
+    public bool DrillShown { get; init; }
+    public float DrillProgress01 { get; init; }
+    public float DrillHeat01 { get; init; }
+    public bool DrillSnapped { get; init; }
+    public float DrillRefit01 { get; init; }
+
+    // casing a place: suspicion, notes taken, a note being taken (-1 when none)
+    public bool CasingActive { get; init; }
+    public string CasingTitleEn { get; init; } = "";
+    public float CasingSuspicion01 { get; init; }
+    public bool CasingSeen { get; init; }
+    public int CasingNotesDone { get; init; }
+    public int CasingNotesTotal { get; init; }
+    public float CasingNoteProgress01 { get; init; } = -1f;
+    public string? CasingNotice { get; init; }
+
     // Aquarium Defense (#PROTECTPETER) HUD snapshot
     public bool DefenseActive { get; init; }
     public string DefenseHeaderEn { get; init; } = "";

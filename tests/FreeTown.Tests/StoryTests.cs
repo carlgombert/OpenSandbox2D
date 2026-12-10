@@ -323,7 +323,8 @@ public class StoryTests
 
         // Timetable: Barbu, her safe at night, Boris, Olga, Boris, Pavel.
         Say("barbu_refused_timetable");
-        Use("barbu_safe", "interior_bar", 21f);
+        Use("barbu_safe", "interior_bar", 21f);          // opens the dial; the safe's onOpen gives the timetable
+        Give("timetable"); Say("took_timetable");
         Assert.True(s.HasItem("timetable"));
         Say("tea_debt_active");
         Say("got_stamp");
@@ -345,6 +346,9 @@ public class StoryTests
         var cutscenes = CutsceneCatalog.LoadFromDirectory(Path.Combine(content, "cutscenes"));
         using var itemsDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(content, "data", "items.json")));
         var items = itemsDoc.RootElement.EnumerateArray().Select(i => i.GetProperty("id").GetString()!).ToHashSet();
+        // furniture is carried in the bag too (ItemCatalog.AddFurniture): keepsakes are given as items
+        using var furnitureDoc = JsonDocument.Parse(File.ReadAllText(Path.Combine(content, "data", "furniture.json")));
+        items.UnionWith(furnitureDoc.RootElement.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("id").GetString()!));
 
         Assert.NotEmpty(story.Missions);
         Assert.Contains(story.Beats, b => b.Id == "prologue");
@@ -406,6 +410,11 @@ public class StoryTests
             else if (s is ParallelStep par)
             {
                 foreach (var x in Flatten(par.Branches))
+                    yield return x;
+            }
+            else if (s is IfFlagStep cond)
+            {
+                foreach (var x in Flatten(cond.Steps.Concat(cond.Else)))
                     yield return x;
             }
             else

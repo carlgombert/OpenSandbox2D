@@ -1,0 +1,137 @@
+{
+  "id": "terminus_departure",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 27.5, "tileY": 9.0},
+    {"type": "move_player", "toTileX": 28.4, "toTileY": 8.8, "duration": 0.0, "facing": "west"},
+    {"type": "spawn_actor", "actorId": "pavel", "sprite": "npc_pavel", "tileX": 31.6, "tileY": 8.6, "facing": "west", "npc": "conductor_pavel"},
+    {"type": "spawn_actor", "actorId": "valera", "sprite": "npc_valera", "tileX": 25.0, "tileY": 14.5, "facing": "north", "npc": "guard_valera"},
+    {"type": "move_actor", "actorId": "valera", "toTileX": 26.6, "toTileY": 9.2, "pace": "walk", "facing": "east"},
+    {"type": "wait", "duration": 0.2},
+    {
+      "type": "say",
+      "speakerId": "guard_valera",
+      "speakerName": "Valera",
+      "portrait": "valera_neutral",
+      "en": "Hold on, man. You actually getting on the Express? To Moscow?"
+    },
+    {"type": "sfx", "sfx": "paper_open", "volume": 0.7},
+    {"type": "wait", "duration": 0.5},
+    {
+      "type": "say",
+      "speakerId": "guard_valera",
+      "speakerName": "Valera",
+      "portrait": "valera_neutral",
+      "en": "Look, I'm not stopping you, the border moved twice anyway. Just telling you straight: Moscow ain't Rîbniţa. Everything costs five times as much, cops stop you just for having a Moldovan passport, and a ticket home isn't fifteen lei."
+    },
+    {
+      "type": "say",
+      "speakerId": "guard_valera",
+      "speakerName": "Valera",
+      "portrait": "valera_worried",
+      "en": "Go up broke and you're stuck up there till you earn the fare back. You sure you're ready?"
+    },
+    {"type": "dialogue", "dialogue": "valera_express", "npcId": "guard_valera"},
+    {"type": "move_actor", "actorId": "pavel", "toTileX": 29.6, "toTileY": 8.6, "pace": "walk", "facing": "west"},
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "Take this to Central Terminal, Window One. Give it directly to Cashier Zhanna. It is my Monday Express delay log. The postal service has lost the previous two hundred and twelve copies."
+    },
+    {"type": "give_item", "item": "pavel_complaint_letter"},
+    {"type": "sfx", "sfx": "item_pickup", "volume": 0.7},
+    {"type": "face_actor", "actorId": "valera", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "guard_valera",
+      "speakerName": "Valera",
+      "portrait": "valera_happy",
+      "en": "She's throwing them away, Pavel. Hey, if you run into a militia guy named Kovalyov around Red Square, tell him Valera's still alive and he still owes me push-ups."
+    },
+    {"type": "sfx", "sfx": "step_gravel", "volume": 0.7},
+    {"type": "spawn_actor", "actorId": "peter", "sprite": "npc_peter", "tileX": 25.0, "tileY": 16.5, "facing": "north", "npc": "receptionist_peter"},
+    {"type": "move_actor", "actorId": "peter", "toTileX": 26.2, "toTileY": 10.4, "pace": "run", "facing": "east"},
+    {"type": "face_player", "facing": "south"},
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Yo, caught you. Lena told me at the ticket booth you're taking the Express to get the rest of Grisha's will."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "Look, no pressure, if it turns out to be a broken watch or some old plates, whatever. But if he actually left you money in Moscow, remember who made Gruzin check the folder. Fifty bucks for yearly Hinge Premium, man. I'm dying on the free version."
+    },
+    {"type": "spawn_actor", "actorId": "morrie", "sprite": "npc_morrie", "tileX": 24.8, "tileY": 17.5, "facing": "north", "npc": "roommate_morrie"},
+    {"type": "move_actor", "actorId": "morrie", "toTileX": 24.9, "toTileY": 11.0, "pace": "walk", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_happy",
+      "en": "What's good, bro. Peter bolted out of the flat yelling about Moscow so I walked down. Damn, this train is huge."
+    },
+    {"type": "face_actor", "actorId": "valera", "facing": "south"},
+    {"type": "wait", "duration": 2.0},
+    {
+      "type": "say",
+      "speakerId": "guard_valera",
+      "speakerName": "Valera",
+      "portrait": "valera_worried",
+      "en": "...Why the fuck are you dressed like a hotdog?"
+    },
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_happy",
+      "en": "Oh, what's up man, I'm Morrie. Found it behind the market for twenty lei, super warm. Way better than a coat. Cool booth, by the way."
+    },
+    {"type": "face_actor", "actorId": "pavel", "facing": "south"},
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "That is not a hotdog. That is synthetic foam over cotton. It is flammable near locomotive steam. Stand back two meters."
+    },
+    {"type": "move_actor", "actorId": "morrie", "toTileX": 24.4, "toTileY": 11.8, "duration": 0.5, "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_neutral",
+      "en": "Fair enough, my bad dude. Hey, if you're in Moscow anyway, check if any pharmacies up there sell BPC-157 over the counter, alright? My Telegram guy out of Chişinău's been ghosting me all week and my shoulder's clicking again. I'll pay you back."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "Do not buy him Moscow peptides. Seriously, ignore him. Just check the will and don't get mugged, bro."
+    },
+    {"type": "face_actor", "actorId": "valera", "facing": "east"},
+    {
+      "type": "say",
+      "speakerId": "guard_valera",
+      "speakerName": "Valera",
+      "portrait": "valera_neutral",
+      "en": "I don't care what you're buying up there. Sixty for the Express, the machine's under the sign. Clear the steps before the conductor blows the horn."
+    },
+    {"type": "sfx", "sfx": "train_horn", "volume": 0.5, "pitch": -0.25},
+    {"type": "wait", "duration": 0.6},
+    {"type": "set_flag", "flag": "terminus_departure_seen"},
+    {"type": "despawn_actor", "actorId": "valera"},
+    {"type": "despawn_actor", "actorId": "pavel"},
+    {"type": "despawn_actor", "actorId": "peter"},
+    {"type": "despawn_actor", "actorId": "morrie"},
+    {"type": "release_camera"}
+  ]
+}

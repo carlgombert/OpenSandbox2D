@@ -1,0 +1,21 @@
+{
+  "id": "petya_valera",
+  "character": "surplus_petya",
+  "start": "ask",
+  "nodes": {
+    "ask": {
+      "portrait": "neutral",
+      "en": "Well?",
+      "choices": [
+        {
+          "en": "Still there. Guarding dirt and shouting at everyone.",
+          "next": null
+        },
+        {
+          "en": "Still there. He made me do push-ups.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

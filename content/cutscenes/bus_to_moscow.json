@@ -1,0 +1,18 @@
+{
+  "id": "bus_to_moscow",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 15.0, "tileY": 28.0},
+    {"type": "move_player", "toTileX": 14.6, "toTileY": 29.6, "facing": "west", "pace": "walk"},
+    {"type": "sfx", "sfx": "engine_cough", "volume": 0.4, "pitch": 0.6},
+    {"type": "wait", "duration": 0.6},
+    {"type": "fade", "alpha": 1.0, "duration": 0.6},
+    {"type": "banner", "title": "BUS 459", "subtitle": "The outskirts to Station Square. Forty minutes, sitting this time.", "duration": 2.0},
+    {"type": "load_map", "map": "moscow", "spawnX": 156, "spawnY": 112},
+    {"type": "move_player", "toTileX": 156.0, "toTileY": 112.6, "duration": 0.0, "facing": "south"},
+    {"type": "camera", "tileX": 156.0, "tileY": 110.0},
+    {"type": "fade", "alpha": 0.0, "duration": 0.6},
+    {"type": "release_camera"}
+  ]
+}

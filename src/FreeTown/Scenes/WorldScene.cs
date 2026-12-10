@@ -362,6 +362,7 @@ public sealed partial class WorldScene : IScene
         _vendorClosedTimer = Math.Max(0f, _vendorClosedTimer - dt);
         RefreshVisibleNpcs();
         CloseShopIfNeeded();
+        UpdateStoryProps(dt);
 
         if (UpdateDetention(dt))
             return;
@@ -499,7 +500,9 @@ public sealed partial class WorldScene : IScene
 
         FollowCamera();
         UpdateAquariumDefense(dt);
-        if (IsAquariumDefenseActive && _defense.IsPlayerRespawning)
+        UpdateEncounter(dt);
+        UpdateCasing(dt);
+        if ((IsAquariumDefenseActive && _defense.IsPlayerRespawning) || IsEncounterPlayerDown)
         {
             ClearNearbyPrompts();
             return;
@@ -521,6 +524,7 @@ public sealed partial class WorldScene : IScene
         _nearbyStation = _stations?.FindAdjacent(_map.Id, tile.X, tile.Y);
         _nearbyReadable = FindNearbyReadable();
         _nearbySpot = FindNearbySpot();
+        _nearDrill = FindNearDrill();
         _nearbyLookShop = FindNearbyLookShop();
         _nearbyBed = _decor is not null && _furniture is not null
             ? FurnitureUseProbe.FindAdjacent(_decor, _furniture, tile.X, tile.Y, "sleep")
@@ -535,6 +539,11 @@ public sealed partial class WorldScene : IScene
         var interact = input.LocalPlayer.Confirm || _queuedInteract;
         _queuedInteract = false;
         if (!interact)
+            return;
+
+        if (TryStartCasingNote())
+            return;
+        if (TryUseDrill())
             return;
 
         if (_nearbyNpc is not null)
@@ -682,6 +691,22 @@ public sealed partial class WorldScene : IScene
         _queuedInteract = false;
     }
 
+    /// <summary>Heavy cargo in the bag (a crate, a suitcase, the vault's cash) slows the walk and stops sprinting.</summary>
+    public float CarrySpeedScale() =>
+        CarryLoad.SpeedScale(_inventory.Entries, id => _items.TryGet(id, out var d) ? d : null);
+
+    /// <summary>Sleep where the player stands (a story spot: a corridor bench, a hotel bed).</summary>
+    public void BeginSleep()
+    {
+        if (CheckSleepBlockedByPolice(out var block))
+        {
+            ShowNotice(block);
+            return;
+        }
+
+        StartSleep();
+    }
+
     private void StartSleep()
     {
         _readMode = false;
@@ -739,6 +764,7 @@ public sealed partial class WorldScene : IScene
     /// Esc from quitting and draws it over the world).
     /// </summary>
     public bool IsCasinoOpen =>
+        _minigame is not null ||
         (_blackjackMode && _blackjackScreen is not null) ||
         (_rouletteMode && _rouletteScreen is not null) ||
         (_slotsMode && _slotScreen is not null) ||
@@ -841,7 +867,9 @@ public sealed partial class WorldScene : IScene
 
     private void UpdateCasino(in PlayerIntent intent, float dt)
     {
-        if (_blackjackMode && _blackjackScreen is not null)
+        if (_minigame is not null)
+            UpdateMinigame(intent, dt);
+        else if (_blackjackMode && _blackjackScreen is not null)
         {
             if (intent.DecorToggle || !_blackjackScreen.Update(intent, dt))
                 _blackjackMode = false;
@@ -871,7 +899,9 @@ public sealed partial class WorldScene : IScene
     /// <summary>Pixel layer of the open table, drawn after lighting into the virtual target.</summary>
     public void DrawCasino(SpriteBatch spriteBatch)
     {
-        if (_blackjackMode)
+        if (_minigame is not null)
+            DrawMinigame(spriteBatch);
+        else if (_blackjackMode)
             _blackjackScreen?.DrawPixels(spriteBatch);
         else if (_rouletteMode)
             _rouletteScreen?.DrawPixels(spriteBatch);
@@ -887,7 +917,9 @@ public sealed partial class WorldScene : IScene
     public void DrawCasinoText(SpriteBatch spriteBatch, GameFont font, Rectangle dest)
     {
         var painter = new UiText(spriteBatch, font, dest);
-        if (_blackjackMode)
+        if (_minigame is not null)
+            DrawMinigameText(painter);
+        else if (_blackjackMode)
             _blackjackScreen?.DrawText(painter);
         else if (_rouletteMode)
             _rouletteScreen?.DrawText(painter);
@@ -1424,7 +1456,7 @@ public sealed partial class WorldScene : IScene
             HudMode.Fishing => WithPoliceHud(state with { Hints = _fishing.Hints() }),
             _ => WithPoliceHud(state)
         };
-        return WithDefenseHud(final);
+        return WithCasingHud(WithEncounterHud(WithDefenseHud(final)));
     }
 
     private HudState CaptureFreeRoam(HudState state)
@@ -1451,7 +1483,11 @@ public sealed partial class WorldScene : IScene
 
         var prompt = HudPrompt.None;
         string? target = null;
-        if (_nearbyNpc is not null)
+        if (_nearDrill)
+            (prompt, target) = (HudPrompt.Use, DrillPrompt());
+        else if (CasingPrompt() is { } note)
+            (prompt, target) = (HudPrompt.Use, note);
+        else if (_nearbyNpc is not null)
             (prompt, target) = (HudPrompt.Talk, _nearbyNpc.NameEn);
         else if (_onDoor)
             (prompt, target) = (HudPrompt.Enter, _doorTarget);
@@ -1804,6 +1840,7 @@ public sealed partial class WorldScene : IScene
 
         foreach (var prop in EnumerateProps())
             DrawPropShadow(spriteBatch, prop, tint);
+        DrawCasingCones(spriteBatch);
 
         foreach (var npc in _npcs)
         {
@@ -2417,7 +2454,10 @@ public sealed partial class WorldScene : IScene
     {
         _npcs.Clear();
         foreach (var npc in _npcWorld.OnMap(_map.Id))
-            _npcs.Add(npc);
+        {
+            if (StoryNpcPresent is null || StoryNpcPresent(npc.Id))
+                _npcs.Add(npc);
+        }
 
         _overlayNpc = _npcs.FirstOrDefault(n => !n.IsDead && !n.IsBackground);
     }
@@ -2506,7 +2546,7 @@ public sealed partial class WorldScene : IScene
             return false;
         }
 
-        if (IsAquariumDefenseActive && _defense.IsPlayerRespawning)
+        if ((IsAquariumDefenseActive && _defense.IsPlayerRespawning) || IsEncounterPlayerDown)
         {
             _combat.Equip(null);
             _combat.Simulate(PlayerIntent.None(intent.PlayerId), _player, _npcs, dt);
@@ -2517,7 +2557,7 @@ public sealed partial class WorldScene : IScene
         }
 
         var (look, speed) = _combat.PrepareMove(intent, _player);
-        _player.Update(_map, intent, dt, lookOverride ?? look, speed);
+        _player.Update(_map, intent, dt, lookOverride ?? look, speed * CarrySpeedScale());
         PlayFootstep();
         _combat.Simulate(intent, _player, _npcs, dt);
         HandleCombatEvents();
@@ -2584,7 +2624,10 @@ public sealed partial class WorldScene : IScene
                     var cx = npc.X + Npc.BodyWidth / 2f;
                     var cy = npc.Y + Npc.BodyHeight / 2f;
                     if (e.Kind == CombatEventKind.NpcHit && e.FromPlayer && npc.IsMissionEnemy)
+                    {
                         _defense.NotifyEnemyHitByPlayer(npc.Id);
+                        _encounterRun?.NotifyHit(npc.Id);
+                    }
                     if (!npc.IsMissionEnemy && !npc.IsMissionAlly)
                     {
                         var attacker = e.Remote ? e.OwnerPlayerId : _player.PlayerId;
@@ -2760,6 +2803,19 @@ public sealed partial class WorldScene : IScene
                 _footsteps.Reset();
                 _events.Publish(new HudToast($"Downed! Respawning in {(int)FreeTown.Aquarium.AquariumDefense.PlayerRespawnCooldownSeconds}s...", "ui_badge"));
             }
+            return;
+        }
+
+        if (_encounterRun is { Active: true } run)
+        {
+            if (!run.IsPlayerDown)
+            {
+                run.StartPlayerRespawn();
+                _combat.Equip(null);
+                _footsteps.Reset();
+                _events.Publish(new HudToast("Down! Getting back up...", "ui_badge"));
+            }
+
             return;
         }
 
