@@ -80,6 +80,11 @@ public sealed record HudState
     /// <summary>Short status line ("Shop is closed").</summary>
     public string? Notice { get; init; }
 
+    /// <summary>Tracked mission title for the objective plaque, or null when no mission is active.</summary>
+    public string? TrackerTitleEn { get; init; }
+    /// <summary>The tracked mission's current objective.</summary>
+    public string? TrackerObjectiveEn { get; init; }
+
     /// <summary>Furniture in the bag, for the decorate tray.</summary>
     public IReadOnlyList<HudShopLine> DecorLines { get; init; } = Array.Empty<HudShopLine>();
     /// <summary>Piece on the cursor, if any.</summary>

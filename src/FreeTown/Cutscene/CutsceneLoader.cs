@@ -155,6 +155,34 @@ public static class CutsceneLoader
             "give_item" => new GiveItemStep(
                 RequireString(el, "item", context),
                 GetInt(el, "count", 1)),
+            "set_time" => new SetTimeStep(
+                RequireFloat(el, "hour", context),
+                GetNullableInt(el, "day")),
+            "face_player" => new FacePlayerStep(RequireString(el, "facing", context)),
+            "set_prop" => new SetPropStep(
+                RequireString(el, "actorId", context),
+                GetNullableBool(el, "emitSmoke"),
+                GetNullableInt(el, "headlightDir")),
+            "spawn_actor" => new SpawnActorStep(
+                RequireString(el, "actorId", context),
+                RequireString(el, "sprite", context),
+                RequireFloat(el, "tileX", context),
+                RequireFloat(el, "tileY", context),
+                GetString(el, "facing") ?? "south"),
+            "move_actor" => new MoveActorStep(
+                RequireString(el, "actorId", context),
+                RequireFloat(el, "toTileX", context),
+                RequireFloat(el, "toTileY", context),
+                GetFloat(el, "duration", 0.5f),
+                GetString(el, "facing"),
+                GetBool(el, "despawnAtEnd", false)),
+            "face_actor" => new FaceActorStep(
+                RequireString(el, "actorId", context),
+                RequireString(el, "facing", context)),
+            "despawn_actor" => new DespawnActorStep(RequireString(el, "actorId", context)),
+            "dialogue" => new DialogueStep(
+                RequireString(el, "dialogue", context),
+                RequireString(el, "npcId", context)),
             "sequence" => new SequenceStep(RequireArray(el, "steps", context)),
             "parallel" => new ParallelStep(RequireArray(el, "branches", context)),
             _ => throw new InvalidDataException($"{context}: unknown cutscene step type '{type}'.")

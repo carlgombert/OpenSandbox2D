@@ -1,3 +1,4 @@
+using FreeTown.Audio;
 using FreeTown.Casino;
 using FreeTown.Core;
 using FreeTown.Economy;
@@ -25,6 +26,7 @@ public sealed class RouletteScreen
     private readonly CasinoPainter _paint;
     private readonly CasinoText _text;
     private readonly CasinoChrome _chrome;
+    private readonly ISfxSink? _sfx;
     private readonly RouletteBoardLayout _layout = new();
     private readonly RouletteWheelRaster _wheel = new(150);
     private readonly int[] _bets;
@@ -46,13 +48,16 @@ public sealed class RouletteScreen
     private float _bTravel;
     private float _ballAngle;
     private float _ballRadius = RouletteWheelRaster.PocketRadius;
+    private int _lastTickBucket;
+    private bool _dropPlayed = true;
 
-    public RouletteScreen(RouletteTable table, Wallet wallet, CasinoPainter paint, CasinoText text, IReadOnlyList<int> chips)
+    public RouletteScreen(RouletteTable table, Wallet wallet, CasinoPainter paint, CasinoText text, IReadOnlyList<int> chips, ISfxSink? sfx = null)
     {
         _table = table;
         _wallet = wallet;
         _paint = paint;
         _text = text;
+        _sfx = sfx;
         _chrome = new CasinoChrome(paint, text, chips);
         _bets = new int[_layout.Spots.Count];
         _cursor = _layout.Spots.ToList().FindIndex(s => s.Kind == RouletteBetKind.Red);
@@ -67,12 +72,14 @@ public sealed class RouletteScreen
     {
         _round = _table.Round;
         Snap();
+        _sfx?.Play(WorldSfx.UiOpen);
     }
 
     public void Snap()
     {
         _spinT = 99f;
         _settleT = 99f;
+        _dropPlayed = true;
     }
 
     /// <summary>Jump into the middle of the current spin (screenshot harness).</summary>
@@ -100,7 +107,10 @@ public sealed class RouletteScreen
         if (intent.Cancel || _chrome.LeaveClicked(intent))
         {
             if (!Spinning)
+            {
+                _sfx?.Play(WorldSfx.UiClose);
                 return false;
+            }
         }
 
         _hover = -1;
@@ -112,13 +122,21 @@ public sealed class RouletteScreen
         }
 
         if (intent.NavX != 0 || intent.NavY != 0)
-            _cursor = _layout.Neighbor(_cursor, intent.NavX, intent.NavY);
+        {
+            var next = _layout.Neighbor(_cursor, intent.NavX, intent.NavY);
+            if (next != _cursor)
+                _sfx?.Play(WorldSfx.UiMove);
+            _cursor = next;
+        }
 
+        var prevChip = _chrome.SelectedChip;
         if (intent.WeaponSlot >= 1 && intent.WeaponSlot <= _chrome.Chips.Count)
             _chrome.SelectedChip = intent.WeaponSlot - 1;
         var chip = _chrome.ClickedChip(intent);
         if (chip >= 0)
             _chrome.SelectedChip = chip;
+        if (_chrome.SelectedChip != prevChip)
+            _sfx?.Play(WorldSfx.UiClick, 0.8f);
 
         var action = _chrome.ClickedButton(intent, _buttons);
         var clickedSpot = intent.Click && _hover >= 0 ? _hover : -1;
@@ -173,17 +191,20 @@ public sealed class RouletteScreen
         if (TotalBet + value > _table.MaxBet)
         {
             _chrome.Flash("max_bet", _table.MaxBet);
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
         if (TotalBet + value > _wallet.Balance)
         {
             _chrome.Flash("no_money");
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
         _bets[spot] += value;
         _undo.Add((spot, value));
+        _sfx?.Play(ActivitySfx.CasinoChip);
     }
 
     private void UndoLast()
@@ -193,10 +214,13 @@ public sealed class RouletteScreen
         var (spot, amount) = _undo[^1];
         _undo.RemoveAt(_undo.Count - 1);
         _bets[spot] = Math.Max(0, _bets[spot] - amount);
+        _sfx?.Play(ActivitySfx.CasinoChipClear);
     }
 
     private void ClearBets()
     {
+        if (_undo.Count > 0)
+            _sfx?.Play(ActivitySfx.CasinoChipClear);
         Array.Clear(_bets);
         _undo.Clear();
     }
@@ -209,6 +233,7 @@ public sealed class RouletteScreen
         if (total > _wallet.Balance)
         {
             _chrome.Flash("no_money");
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
@@ -217,6 +242,8 @@ public sealed class RouletteScreen
             _bets[spot] += amount;
             _undo.Add((spot, amount));
         }
+
+        _sfx?.Play(ActivitySfx.CasinoChip);
     }
 
     private void Spin()
@@ -233,17 +260,22 @@ public sealed class RouletteScreen
         if (wagers.Count == 0)
         {
             _chrome.Flash("place_bet");
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
         if (TotalBet < _table.MinBet)
         {
             _chrome.Flash("min_bet", _table.MinBet);
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
         if (!_table.TrySpin(_wallet, wagers))
+        {
             _chrome.Flash("no_money");
+            _sfx?.Play(WorldSfx.UiError);
+        }
     }
 
     private void ClearForNextRound()
@@ -293,6 +325,24 @@ public sealed class RouletteScreen
             // Near the end the ball eases into its pocket and then rides with the wheel.
             _ballAngle = free + (pocket + NearestTurn(free, pocket) - free) * lockIn;
 
+            // Tick against the wheel frets while the ball is still free-rolling / bouncing.
+            if (u < 0.84f)
+            {
+                var rel = (_ballAngle - _wheelAngle) / (MathF.Tau / 18f);
+                var bucket = (int)MathF.Floor(rel);
+                if (bucket != _lastTickBucket)
+                {
+                    _lastTickBucket = bucket;
+                    var bounce = u >= 0.58f;
+                    _sfx?.Play(ActivitySfx.RouletteTick, bounce ? 0.9f : 0.55f, pitch: bounce ? -0.1f : 0.08f);
+                }
+            }
+            else if (!_dropPlayed)
+            {
+                _dropPlayed = true;
+                _sfx?.Play(ActivitySfx.RouletteDrop);
+            }
+
             if (u < 0.58f)
                 _ballRadius = RouletteWheelRaster.TrackRadius;
             else if (u < 0.84f)
@@ -305,7 +355,13 @@ public sealed class RouletteScreen
                 _ballRadius = RouletteWheelRaster.PocketRadius;
 
             if (!Spinning)
+            {
                 _settleT = 0f;
+                if (_table.LastPayout > 0)
+                    _sfx?.Play(_table.LastPayout >= _table.Bet * 6 ? ActivitySfx.CasinoBigWin : ActivitySfx.CasinoWin);
+                else
+                    _sfx?.Play(ActivitySfx.CasinoLose);
+            }
         }
         else
         {
@@ -332,6 +388,9 @@ public sealed class RouletteScreen
         if (diff < 0)
             diff += MathF.Tau;
         _bTravel = diff + MathF.Tau * 4f;
+        _lastTickBucket = (int)MathF.Floor((_b0 - _w0) / (MathF.Tau / 18f));
+        _dropPlayed = false;
+        _sfx?.Play(ActivitySfx.RouletteSpin);
     }
 
     /// <summary>Multiple of 2π that brings <paramref name="target"/> closest to <paramref name="from"/>.</summary>

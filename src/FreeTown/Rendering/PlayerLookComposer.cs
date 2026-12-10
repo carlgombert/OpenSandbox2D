@@ -6,8 +6,8 @@ namespace FreeTown.Rendering;
 /// <summary>
 /// Builds a player's walk sheet from look layers (tools/artgen/player_looks.py) and registers it
 /// as a character sprite, so every renderer that draws "player" picks up the new look.
-/// Rule: outfit body, then the haircut's outline where the body is transparent, then the
-/// haircut on top; finally the skin and hair colour swaps, each looked up on the layer colour.
+/// Rule: outfit body, then the haircut's outline over it (it replaces the bare head's skin
+/// outline where hair now meets the edge), then the haircut on top; finally the skin and hair colour swaps, each looked up on the layer colour.
 /// </summary>
 public sealed class PlayerLookComposer
 {
@@ -61,7 +61,7 @@ public sealed class PlayerLookComposer
         for (var i = 0; i < body.Length; i++)
         {
             var c = hair[i].A > 0 ? hair[i]
-                : edge is not null && edge[i].A > 0 && body[i].A == 0 ? edge[i]
+                : edge is not null && edge[i].A > 0 ? edge[i]
                 : body[i];
             if (c.A > 0)
             {

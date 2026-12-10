@@ -1,6 +1,6 @@
 # Free Town: story, missions, cutscenes
 
-*Draft v0.2. Writing only, no code. The town name is a placeholder.*
+*Draft v0.3. The town is Rîbniţa. How missions, beats and cutscenes run in the game: [missions.md](missions.md).*
 
 ## 1. Principles
 
@@ -13,11 +13,11 @@
 
 ## 2. Premise
 
-**Great-Uncle Grisha Valkov** died in Nistrovka. You barely knew him: a few postcards, one birthday sock. A notary writes that you inherited **Apartment 14, Block 7**. You plan to sell it and leave within the week.
+**Great-Uncle Grisha Valkov** died in Rîbniţa. You barely knew him: a few postcards, one birthday sock. A notary writes that you inherited **Apartment 14, Block 7**. You plan to sell it and leave within the week.
 
 But Grisha owed the casino. Not money: he lost a bet that **the 6:40 train would arrive on time once in his lifetime.** He died, so he lost. The casino owner holds a legal claim on the flat. Nobody thinks this is strange.
 
-The train, meanwhile, is not running at all.
+You arrive on the 6:40, which breaks down in a field outside town on the morning you arrive (its governor valve cracks, as it does every spring). You walk the rest. From then on the train is not running at all, and getting it running is the early game.
 
 ### Running gags
 
@@ -33,10 +33,13 @@ Missions are listed in a simple in-game journal. Most can be done in any order w
 
 | Mission | Where | Who | What it introduces |
 | --- | --- | --- | --- |
-| **Arrival** | Station platform | Lena, Pavel | Station, the stalled train |
-| **The Reading** | Administration Building *(new)* | Notary Gruzin, Madame Barbu | Administration Building, first sight of the casino owner |
-| **Apartment 14** | Home, courtyard | Nina, Lena | Home, decorating, courtyard |
+| **Prologue: The 6:40** *(cutscene, not a mission)* | Sets, then the Administration Building | Pavel | The breakdown, the walk in, the civic quarter |
+| **The Reading** *(cutscene, not a mission)* | Administration Building | Notary Gruzin, Madame Barbu, Clerk Boris | First sight of the casino owner; gives the key, the spoon and ticket 640 |
+| **Apartment 14** | Home, courtyard | Nina (or Lena) | Home, decorating, courtyard |
 | **The Ledger** | Bar, Barbu's back office | Madame Barbu, Olga | The bar's gaming floor and office, the debt (opens "Pay the Debt") |
+| **The 6:40** | Station | Pavel | Why the train stopped; leads into Fix the 6:40 |
+
+The prologue and the reading are not missions: they always play, in order, at a new game. The three missions all start when the reading ends, and can be done in any order. The first one the player sees in the HUD tracker is Apartment 14.
 
 ### Early-game mission: **Fix the 6:40**
 
@@ -162,9 +165,15 @@ Each entry lists giver, trigger, steps, flags, and reward. Flags follow the exis
 
 Short, skippable, replayable from a journal. Each has a fallback.
 
-1. **The Stop.** The train halts 400 meters short of the station. The conductor announces: "Nistrovka. You have arrived." You walk the rest. *(Fallback: none needed, plays at new game.)*
-2. **The Reading of the Will.** The notary reads it aloud in a nearly empty office while a woman in the back row (Madame Barbu) takes notes. You are handed an apartment key, an envelope, and a spoon. *(Fallback: if the notary is dead, Clerk Boris reads from a photocopy.)*
-3. **Apartment 14.** The key works. Babushka Nina is already in the kitchen, eating. "Your uncle said you'd be late. He said it in 1998." *(Fallback: Lena finds you at the door instead.)*
+1. **Prologue: The 6:40** (`content/cutscenes/prologue.json`). Plays at a new game, before you can move. Five shots, each with its own time of day so the light moves from dawn to morning:
+   1. *The breakdown* (set `set_breakdown`, 6:36). Open steppe, sunflowers, a telegraph line. The 6:40 coasts in from the west, chugs twice, clunks, and its smoke dies. Pavel, over the speaker: "Attention, passengers. This is the 6:40. We have arrived. ...We have arrived here." You and Pavel climb down. Pavel: "Governor valve. It cracks every spring. This spring it waited for you." He points you east, knocks on the engine, and you start walking.
+   2. *Along the line* (set `set_tracks`, 7:06). A fixed shot: you walk the shoulder beside the rails, past birches, a kilometre post and a fence with a section missing.
+   3. *The road in* (set `set_road`, 7:36). The camera drifts north with you up a dirt road between sunflowers and corn, past a tractor in the furrows and a bus stop for a bus that is not coming. Banner: "RÎBNIŢA 2 / Administration straight on. Everything else also straight on."
+   4. *The Administration* (town, 8:00). You come up the south path across the plaza to the door. Banner: "ADMINISTRATION / Notary: by appointment. Stamps: by queue. Forms: by form."
+   5. *Inside.* The door, a fade, and you step into the hall. The reading follows without a break.
+   *(Fallback: none needed. It plays once, at a new game. Esc skips to the hall.)*
+2. **The Reading of the Will** (`the_reading.json`). Clerk Boris: "Take a number." You take number one; Boris calls it, then points you to the notary. Gruzin comes out of his office, reads the will in the hall, and finds there is no "rest". Madame Barbu, from the back bench: "There is a debt." You may ask Gruzin questions (a short branching dialogue: the debt, selling the flat, Grisha). He hands you the key, the spoon and ticket 640. Boris: "On the record." Barbu introduces herself, invites you to the bar "not urgently", and leaves. *(Fallback: if the notary is dead, Clerk Boris reads from a photocopy.)*
+3. **Apartment 14** (`apartment_14.json`). Plays the first time you enter the flat. Babushka Nina is already at the table. "Your uncle said you'd be late. He said it in 1998." She introduces herself and leaves. *(Fallback, `apartment_14_lena.json`: if Nina is dead, Lena hears the key through the wall and comes in instead.)*
 4. **The Ledger.** In her office at the back of the bar, Madame Barbu opens a leather book. The bet is in Grisha's handwriting, with the timetable stapled to the page. She makes a very reasonable offer. *(Fallback: Olga reads the ledger.)*
 5. **First Departure.** After Fix the 6:40. The whole town is on the platform. The train starts, rolls, and stops, then leaves at 6:41. Pavel: "One minute is within the tolerance." Olga: "Of what?" Pavel: "Of the tolerance."
 6. **The Wake.** See below.
@@ -292,3 +301,4 @@ All locked until **First Departure**. After that, Pavel opens them as he complet
 3. Should Pavel keep a visible "tolerance" meter (how many minutes still counts as on time)?
 4. How big should the world grow beyond the train line? Neighboring villages, or one larger town?
 5. Should the story have seasonal events (a second wake, an annual "Train Day") later on?
+6. The story says the train is not running until First Departure, but tickets work today (milestone 6). Should the ticket kiosk be locked behind `mission_fix_the_640_done`, or should early rides be a "replacement bus" gag?

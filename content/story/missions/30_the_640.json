@@ -1,0 +1,15 @@
+{
+  "id": "the_640",
+  "title": "The 6:40",
+  "group": "main",
+  "giver": "conductor_pavel",
+  "summary": "The train you came in on is still standing in a field. Pavel will know why.",
+  "start": { "flag": "reading_done" },
+  "objectives": [
+    {
+      "id": "ask_pavel",
+      "en": "Ask Pavel at the station why the 6:40 stopped.",
+      "done": { "flag": "asked_pavel_train" }
+    }
+  ]
+}

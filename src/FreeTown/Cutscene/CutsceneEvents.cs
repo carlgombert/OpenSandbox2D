@@ -15,6 +15,30 @@ public sealed record CutscenePlayerMoveEvent(float TileX, float TileY, string? F
 
 public sealed record CutsceneNpcMoveEvent(string NpcId, float TileX, float TileY, string? Facing, bool Moving) : CutsceneEvent;
 
+public sealed record CutsceneTimeEvent(float Hour, int? Day) : CutsceneEvent;
+
+public sealed record CutsceneDialogueEvent(string DialogueId, string NpcId) : CutsceneEvent;
+
+/// <summary>Live state of a cutscene-only walking character. Tile coords match NPC/player cutscene moves.</summary>
+public sealed class CutsceneActorState
+{
+    public string ActorId { get; }
+    public string SpriteId { get; }
+    public float TileX { get; set; }
+    public float TileY { get; set; }
+    public string Facing { get; set; }
+    public bool Moving { get; set; }
+
+    public CutsceneActorState(string actorId, string spriteId, float tileX, float tileY, string facing)
+    {
+        ActorId = actorId;
+        SpriteId = spriteId;
+        TileX = tileX;
+        TileY = tileY;
+        Facing = facing;
+    }
+}
+
 /// <summary>Live render state of a cutscene-only sprite prop (e.g., train locomotive or coach).</summary>
 public sealed class CutscenePropState
 {

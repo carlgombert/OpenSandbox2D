@@ -1,0 +1,239 @@
+{
+  "id": "the_reading",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "camera", "tileX": 11, "tileY": 6.2 },
+    { "type": "spawn_actor", "actorId": "barbu", "sprite": "npc_barbu", "tileX": 4.6, "tileY": 9.3, "facing": "north" },
+    { "type": "wait", "duration": 0.5 },
+    {
+      "type": "say",
+      "speakerId": "clerk_boris",
+      "speakerName": "Clerk Boris",
+      "portrait": "boris_neutral",
+      "en": "Take a number."
+    },
+    { "type": "move_player", "toTileX": 8.4, "toTileY": 10.0, "duration": 0.6 },
+    { "type": "move_player", "toTileX": 8.6, "toTileY": 4.9, "duration": 1.2, "facing": "north" },
+    { "type": "sfx", "sfx": "paper_open", "volume": 0.8 },
+    { "type": "wait", "duration": 0.6 },
+    {
+      "type": "say",
+      "speakerId": "clerk_boris",
+      "speakerName": "Clerk Boris",
+      "portrait": "boris_neutral",
+      "en": "Number one."
+    },
+    { "type": "wait", "duration": 0.8 },
+    {
+      "type": "say",
+      "speakerId": "clerk_boris",
+      "speakerName": "Clerk Boris",
+      "portrait": "boris_worried",
+      "en": "Number one, please. ...Not me. I only do stamps. The notary is through there."
+    },
+    { "type": "face_player", "facing": "east" },
+    { "type": "move_npc", "npcId": "notary_gruzin", "toTileX": 18.0, "toTileY": 9.0, "duration": 0.8 },
+    { "type": "move_npc", "npcId": "notary_gruzin", "toTileX": 14.2, "toTileY": 9.0, "duration": 1.0 },
+    { "type": "move_npc", "npcId": "notary_gruzin", "toTileX": 14.2, "toTileY": 5.0, "duration": 1.0 },
+    { "type": "move_npc", "npcId": "notary_gruzin", "toTileX": 10.2, "toTileY": 5.0, "duration": 1.0, "facing": "west" },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "The heir. Or an heir. Forgive me, I have lost my glasses. I am told they are on my face.",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_worried",
+      "fallbackEn": "The notary is... unavailable. I have a photocopy of the will. It is mostly legible."
+    },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "Valkov, Grigory. The will is short. He asked for it to be read aloud, in the presence of whoever turns up.",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_neutral",
+      "fallbackEn": "Valkov, Grigory. Read aloud, as requested, by the person holding the photocopy."
+    },
+    { "type": "sfx", "sfx": "paper_open", "volume": 0.6 },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "'To my great-nephew or great-niece, whichever turns up: Apartment 14, Block 7, and the debts thereof.'",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_neutral",
+      "fallbackEn": "'To my great-nephew or great-niece, whichever turns up: Apartment 14, Block 7, and the debts thereof.'"
+    },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "'To my relatives, and whoever else turns up: the rest.'",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_neutral",
+      "fallbackEn": "'To my relatives, and whoever else turns up: the rest.'"
+    },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_worried",
+      "en": "There is no rest. I have checked twice.",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_worried",
+      "fallbackEn": "There is no rest. The photocopy is quite clear about that."
+    },
+    {
+      "type": "say",
+      "speakerId": "casino_barbu",
+      "speakerName": "Madame Barbu",
+      "portrait": "barbu_neutral",
+      "en": "There is a debt."
+    },
+    { "type": "face_player", "facing": "south" },
+    { "type": "move_npc", "npcId": "notary_gruzin", "toTileX": 10.2, "toTileY": 5.0, "duration": 0.0, "facing": "south" },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_worried",
+      "en": "Madame Barbu. A creditor of the estate. She was not invited. She is never invited. She is always here.",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_worried",
+      "fallbackEn": "Madame Barbu. She was not invited. She is never invited. She is always here."
+    },
+    {
+      "type": "say",
+      "speakerId": "casino_barbu",
+      "speakerName": "Madame Barbu",
+      "portrait": "barbu_happy",
+      "en": "Please, continue, Anatoly. I am only taking notes."
+    },
+    { "type": "face_player", "facing": "east" },
+    { "type": "move_npc", "npcId": "notary_gruzin", "toTileX": 10.2, "toTileY": 5.0, "duration": 0.0, "facing": "west" },
+    { "type": "dialogue", "dialogue": "reading_gruzin", "npcId": "notary_gruzin" },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "Now. The key.",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_neutral",
+      "fallbackEn": "Now. The key. It was in the notary's drawer. I will need that signed for."
+    },
+    { "type": "give_item", "item": "key_apartment_14" },
+    { "type": "sfx", "sfx": "item_pickup", "volume": 0.8 },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "And the envelope. Inside: one spoon, and one lost-property ticket, number 640.",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_neutral",
+      "fallbackEn": "And the envelope. One spoon. One lost-property ticket, number 640."
+    },
+    { "type": "give_item", "item": "spoon" },
+    { "type": "give_item", "item": "ticket_640" },
+    { "type": "sfx", "sfx": "item_pickup", "volume": 0.8, "pitch": 0.2 },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_worried",
+      "en": "The spoon is not in the will. It is in the envelope. I would like that on the record.",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_worried",
+      "fallbackEn": "The spoon is not in the will. It is in the envelope. I would like that on the record."
+    },
+    { "type": "sfx", "sfx": "impact", "volume": 0.45, "pitch": 0.4 },
+    {
+      "type": "say",
+      "speakerId": "clerk_boris",
+      "speakerName": "Clerk Boris",
+      "portrait": "boris_neutral",
+      "en": "On the record."
+    },
+
+    { "type": "move_actor", "actorId": "barbu", "toTileX": 7.4, "toTileY": 9.3, "duration": 0.7 },
+    { "type": "move_actor", "actorId": "barbu", "toTileX": 7.4, "toTileY": 5.0, "duration": 1.4, "facing": "east" },
+    { "type": "face_player", "facing": "west" },
+    {
+      "type": "say",
+      "speakerId": "casino_barbu",
+      "speakerName": "Madame Barbu",
+      "portrait": "barbu_neutral",
+      "en": "Zoya Barbu. My condolences, and my card."
+    },
+    {
+      "type": "say",
+      "speakerId": "casino_barbu",
+      "speakerName": "Madame Barbu",
+      "portrait": "barbu_happy",
+      "en": "Your great-uncle made a wager with my house, and lost it in the most punctual way available. Come and see me at the back of the bar when you are settled."
+    },
+    {
+      "type": "say",
+      "speakerId": "casino_barbu",
+      "speakerName": "Madame Barbu",
+      "portrait": "barbu_neutral",
+      "en": "Not urgently. The ledger is very patient."
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "sequence",
+          "steps": [
+            { "type": "move_actor", "actorId": "barbu", "toTileX": 7.4, "toTileY": 10.2, "duration": 1.4 },
+            { "type": "move_actor", "actorId": "barbu", "toTileX": 11.0, "toTileY": 10.2, "duration": 1.0 },
+            { "type": "sfx", "sfx": "door_open", "volume": 0.6 },
+            { "type": "move_actor", "actorId": "barbu", "toTileX": 11.0, "toTileY": 11.2, "duration": 0.4, "despawnAtEnd": true }
+          ]
+        },
+        { "type": "sequence", "steps": [ { "type": "wait", "duration": 1.6 }, { "type": "face_player", "facing": "east" } ] }
+      ]
+    },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "She is right about the patience. Block 7 is in the courtyard, south-west of the station. Babushka Nina will already know you are coming.",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_neutral",
+      "fallbackEn": "Block 7 is in the courtyard, south-west of the station. Next."
+    },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_happy",
+      "en": "Everyone already knows. It is a small town, and I have a loud voice.",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_neutral",
+      "fallbackEn": "Next. ...There is no next. Good."
+    },
+    { "type": "set_flag", "flag": "will_read" },
+    { "type": "set_flag", "flag": "met_barbu" },
+    { "type": "set_flag", "flag": "reading_done" },
+    { "type": "release_camera" }
+  ]
+}

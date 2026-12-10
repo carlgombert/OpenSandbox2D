@@ -10,8 +10,16 @@ public static class FactoryLayout
     public const int ItemScale = 2;
     public const int ItemSize = 14 * ItemScale;
 
-    public static readonly Rectangle LeaveRect = new(6, 6, 58, 17);
+    public static readonly Rectangle LeaveRect = new(6, 5, 56, 18);
     public const int TopBarH = 28;
+
+    /// <summary>Stat plaques along the top bar.</summary>
+    public static readonly Rectangle TimeBox = new(68, 3, 42, 22);
+    public static readonly Rectangle PlanBox = new(114, 3, 100, 22);
+    public static readonly Rectangle WagesBox = new(218, 3, 46, 22);
+    public static readonly Rectangle Badge = new(268, 3, 34, 22);
+    public static readonly Rectangle StrikeBox = new(306, 3, 64, 22);
+    public static readonly Rectangle BankBox = new(406, 3, 68, 22);
 
     /// <summary>Clipboard on the left; the paper sits inside it.</summary>
     public static readonly Rectangle Board = new(8, 34, 154, 198);
@@ -30,10 +38,21 @@ public static class FactoryLayout
     public static readonly Rectangle Diverter = new(398, 120, 24, 52);
     public static readonly Point Pivot = new(404, 145);
 
-    /// <summary>Overlay panels (intro, amendment, ledger) cover the belt area.</summary>
-    public static readonly Rectangle Overlay = new(174, 38, 296, 190);
-
     public const int ControlY = 236;
+    /// <summary>The control desk strip along the bottom (lever on the left, key hints beside it).</summary>
+    public static readonly Rectangle Desk = new(170, ControlY + 2, 302, 28);
+
+    /// <summary>Modal windows over the belt.</summary>
+    public static readonly Rectangle IntroWin = new(184, 56, 232, 128);
+    public static readonly Rectangle AmendWin = new(184, 54, 232, 132);
+    public static readonly Rectangle LedgerWin = new(184, 32, 232, 204);
+
+    /// <summary>Keycap on a chute's sign plate.</summary>
+    public static Rectangle BinKeyRect(SortBin bin)
+    {
+        var r = BinRect(bin);
+        return new Rectangle(r.X + 2, r.Y + 1, 8, 8);
+    }
 
     public static Rectangle BinRect(SortBin bin) => bin switch
     {

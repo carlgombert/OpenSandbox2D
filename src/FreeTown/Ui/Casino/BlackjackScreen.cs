@@ -1,3 +1,4 @@
+using FreeTown.Audio;
 using FreeTown.Casino;
 using FreeTown.Core;
 using FreeTown.Economy;
@@ -38,6 +39,7 @@ public sealed class BlackjackScreen
     private readonly CasinoChrome _chrome;
     private readonly CasinoPainter _paint;
     private readonly CasinoText _text;
+    private readonly ISfxSink? _sfx;
     private readonly List<float> _playerT = new();
     private readonly List<float> _dealerT = new();
     private readonly List<int> _pending = new();
@@ -46,14 +48,16 @@ public sealed class BlackjackScreen
     private float _cooldown;
     private float _settleT;
     private int _lastBet;
+    private bool _resultSfxPlayed = true;
     private List<CasinoButton> _buttons = new();
 
-    public BlackjackScreen(BlackjackTable table, Wallet wallet, CasinoPainter paint, CasinoText text, IReadOnlyList<int> chips)
+    public BlackjackScreen(BlackjackTable table, Wallet wallet, CasinoPainter paint, CasinoText text, IReadOnlyList<int> chips, ISfxSink? sfx = null)
     {
         _table = table;
         _wallet = wallet;
         _paint = paint;
         _text = text;
+        _sfx = sfx;
         _chrome = new CasinoChrome(paint, text, chips);
     }
 
@@ -72,6 +76,7 @@ public sealed class BlackjackScreen
     {
         _round = _table.Round;
         Snap();
+        _sfx?.Play(WorldSfx.UiOpen);
     }
 
     /// <summary>Jump every animation to its end (also used by the screenshot harness).</summary>
@@ -86,6 +91,7 @@ public sealed class BlackjackScreen
         _flipT = _table.DealerHoleRevealed ? 9f : -1f;
         _settleT = 9f;
         _cooldown = 0f;
+        _resultSfxPlayed = true;
     }
 
     /// <summary>Returns false when the player leaves the table.</summary>
@@ -95,7 +101,10 @@ public sealed class BlackjackScreen
         Animate(dt);
 
         if (intent.Cancel || _chrome.LeaveClicked(intent))
+        {
+            _sfx?.Play(WorldSfx.UiClose);
             return false;
+        }
 
         var clickedChip = _chrome.ClickedChip(intent);
         var chipKey = intent.WeaponSlot >= 1 && intent.WeaponSlot <= _chrome.Chips.Count ? intent.WeaponSlot - 1 : -1;
@@ -119,9 +128,16 @@ public sealed class BlackjackScreen
             if (chip >= 0)
                 AddChip(chip);
             else if (intent.Undo && _pending.Count > 0)
+            {
                 _pending.RemoveAt(_pending.Count - 1);
+                _sfx?.Play(ActivitySfx.CasinoChipClear);
+            }
             else if (intent.DecorRemove || action == "clear")
+            {
+                if (_pending.Count > 0)
+                    _sfx?.Play(ActivitySfx.CasinoChipClear);
                 _pending.Clear();
+            }
             else if (intent.Confirm || action == "deal")
                 Deal();
         }
@@ -131,11 +147,19 @@ public sealed class BlackjackScreen
                 _table.TryHit(_wallet);
             else if (intent.Double || action == "double")
             {
-                if (!_table.TryDouble(_wallet))
+                if (_table.TryDouble(_wallet))
+                    _sfx?.Play(ActivitySfx.CasinoChip);
+                else
+                {
                     _chrome.Flash("no_money");
+                    _sfx?.Play(WorldSfx.UiError);
+                }
             }
             else if (intent.Confirm || action == "stand")
-                _table.TryStand(_wallet);
+            {
+                if (_table.TryStand(_wallet))
+                    _sfx?.Play(WorldSfx.UiClick);
+            }
         }
 
         // A deal this frame must not be drawn with last round's card timings.
@@ -151,16 +175,19 @@ public sealed class BlackjackScreen
         if (PendingBet + value > _table.MaxBet)
         {
             _chrome.Flash("max_bet", _table.MaxBet);
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
         if (PendingBet + value > _wallet.Balance)
         {
             _chrome.Flash("no_money");
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
         _pending.Add(value);
+        _sfx?.Play(ActivitySfx.CasinoChip, pitch: Math.Clamp((_pending.Count - 1) * 0.03f, 0f, 0.24f));
     }
 
     private void Rebet()
@@ -168,6 +195,7 @@ public sealed class BlackjackScreen
         if (_lastBet <= 0 || _lastBet > _wallet.Balance)
             return;
         _pending.AddRange(ChipStack.Split(_lastBet, _chrome.Chips));
+        _sfx?.Play(ActivitySfx.CasinoChip);
     }
 
     private void Deal()
@@ -179,12 +207,14 @@ public sealed class BlackjackScreen
         if (bet < _table.MinBet)
         {
             _chrome.Flash("min_bet", _table.MinBet);
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
         if (!_table.TryDeal(_wallet, bet))
         {
             _chrome.Flash("no_money");
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
@@ -225,6 +255,7 @@ public sealed class BlackjackScreen
         _flipT = -1f;
         _settleT = 0f;
         _cooldown = 0.1f;
+        _resultSfxPlayed = false;
     }
 
     private void Animate(float dt)
@@ -246,14 +277,17 @@ public sealed class BlackjackScreen
                 case Step.Player:
                     _playerT.Add(0f);
                     _cooldown = DealGap;
+                    _sfx?.Play(ActivitySfx.CardDeal);
                     break;
                 case Step.Dealer:
                     _dealerT.Add(0f);
                     _cooldown = _dealerT.Count > 2 ? DealerDrawGap : DealGap;
+                    _sfx?.Play(ActivitySfx.CardDeal, pitch: -0.05f);
                     break;
                 case Step.Flip:
                     _flipT = 0f;
                     _cooldown = FlipTime + 0.25f;
+                    _sfx?.Play(ActivitySfx.CardFlip);
                     break;
                 default:
                     _cooldown = 0f;
@@ -262,7 +296,37 @@ public sealed class BlackjackScreen
         }
 
         if (ShowResult)
+        {
+            if (!_resultSfxPlayed)
+            {
+                _resultSfxPlayed = true;
+                PlayOutcomeSfx();
+            }
+
             _settleT += dt;
+        }
+    }
+
+    private void PlayOutcomeSfx()
+    {
+        switch (_table.Outcome)
+        {
+            case BlackjackOutcome.PlayerBlackjack:
+                _sfx?.Play(ActivitySfx.CasinoBigWin);
+                break;
+            case BlackjackOutcome.PlayerWin:
+            case BlackjackOutcome.DealerBust:
+                _sfx?.Play(ActivitySfx.CasinoWin);
+                break;
+            case BlackjackOutcome.Push:
+                _sfx?.Play(ActivitySfx.CasinoPush);
+                break;
+            case BlackjackOutcome.PlayerBust:
+            case BlackjackOutcome.DealerWin:
+            case BlackjackOutcome.DealerBlackjack:
+                _sfx?.Play(ActivitySfx.CasinoLose);
+                break;
+        }
     }
 
     private Step NextStep()

@@ -24,6 +24,7 @@ public sealed class GameHud
     private readonly StatusView _status;
     private readonly HotbarView _hotbar;
     private readonly ToastFeed _toasts;
+    private readonly ObjectiveView _objective;
     private readonly PromptView _prompt;
     private readonly InventoryScreen _bag;
     private readonly ListPanel _list;
@@ -45,6 +46,7 @@ public sealed class GameHud
         _status = new StatusView(paint, locations, _measure);
         _hotbar = new HotbarView(paint, inv, items);
         _toasts = new ToastFeed(paint, _measure);
+        _objective = new ObjectiveView(paint, _measure);
         _prompt = new PromptView(paint, locations, _measure);
         _bag = new InventoryScreen(paint, inv, items, _measure, sfx);
         _list = new ListPanel(paint, items);
@@ -232,7 +234,10 @@ public sealed class GameHud
             else
                 _hotbar.DrawPixels(sb, s, LeftHints(), RightHints(s));
             if (s.Mode == HudMode.None)
+            {
                 _prompt.DrawPixels(sb, s);
+                _objective.DrawPixels(sb, s);
+            }
             DrawModePixels(sb, s);
         }
 
@@ -291,7 +296,10 @@ public sealed class GameHud
             else
                 _hotbar.DrawText(t, s, LeftHints(), RightHints(s));
             if (s.Mode == HudMode.None)
+            {
                 _prompt.DrawText(t, s);
+                _objective.DrawText(t, s);
+            }
 
             switch (s.Mode)
             {

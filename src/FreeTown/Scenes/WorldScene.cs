@@ -190,7 +190,8 @@ public sealed partial class WorldScene : IScene
                 wallet,
                 new CasinoPainter(sprites),
                 casino.Text,
-                casino.BlackjackChips);
+                casino.BlackjackChips,
+                sfx);
         }
 
         if (casino is not null && casino.OffersRoulette(map.Id))
@@ -201,7 +202,8 @@ public sealed partial class WorldScene : IScene
                 wallet,
                 new CasinoPainter(sprites),
                 casino.Text,
-                casino.RouletteChips);
+                casino.RouletteChips,
+                sfx);
         }
 
         if (casino is not null && casino.OffersSlots(map.Id))
@@ -212,12 +214,13 @@ public sealed partial class WorldScene : IScene
                 wallet,
                 new CasinoPainter(sprites),
                 casino.Text,
-                casino.SlotsChips);
+                casino.SlotsChips,
+                sfx);
         }
 
         if (factory is not null && factory.Config.OffersJob(map.Id))
         {
-            _factoryScreen = new FactoryScreen(factory, wallet, new CasinoPainter(sprites));
+            _factoryScreen = new FactoryScreen(factory, wallet, new CasinoPainter(sprites), new UiPainter(sprites), sfx);
             _factoryProp = factory.Config.StationProp;
         }
 
@@ -613,6 +616,20 @@ public sealed partial class WorldScene : IScene
         (_rouletteMode && _rouletteScreen is not null) ||
         (_slotsMode && _slotScreen is not null) ||
         (_factoryMode && _factoryScreen is not null);
+
+    public bool IsFactoryBeltRunning => _factoryMode && _factoryScreen is { BeltRunning: true };
+
+    /// <summary>0..1 proximity to nearby water tiles for ambient water bed mixing.</summary>
+    public float ComputeWaterProximity()
+    {
+        var tile = PlayerTile;
+        return AmbientPlanner.WaterProximity(
+            tile.X,
+            tile.Y,
+            _map.Width,
+            _map.Height,
+            (x, y) => string.Equals(TileColors.KeyForId(_map.TileAt(x, y)), "water", StringComparison.OrdinalIgnoreCase));
+    }
 
     private bool IsNearFactoryStation()
     {
@@ -1109,6 +1126,7 @@ public sealed partial class WorldScene : IScene
         }
 
         AddCutsceneDrawables(drawables, spriteBatch);
+        AddCutsceneActorDrawables(drawables, spriteBatch);
 
         foreach (var pickup in _pickups)
         {
@@ -1589,6 +1607,7 @@ public sealed partial class WorldScene : IScene
             DrawActorBlob(spriteBatch, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, tint);
 
         DrawCutsceneShadows(spriteBatch, tint);
+        DrawCutsceneActorShadows(spriteBatch, tint);
 
         foreach (var pickup in _pickups)
         {
@@ -2199,6 +2218,7 @@ public sealed partial class WorldScene : IScene
     {
         if (_combat.Frozen)
         {
+            _combat.UpdatePointer(intent);
             _combat.UpdatePresentation(dt, _player);
             return false;
         }
@@ -2426,12 +2446,11 @@ public sealed partial class WorldScene : IScene
         return Math.Clamp((worldX - center) / (Game1.VirtualWidth * 0.5f), -0.85f, 0.85f);
     }
 
-    /// <summary>Tracers, muzzle flashes, sparks and the crosshair: drawn after the lightmap so they glow.</summary>
+    /// <summary>Tracers, muzzle flashes and sparks: drawn after the lightmap so they glow.</summary>
     public void DrawGlow(SpriteBatch spriteBatch)
     {
         if (IsCasinoOpen)
             return;
-        _combat.CrosshairVisible = ShowCrosshair;
         _combat.DrawGlow(
             spriteBatch,
             PixelSnap.SnapCamera(_camera.X),
@@ -2441,6 +2460,14 @@ public sealed partial class WorldScene : IScene
             _player);
         _fishing.DrawOverlay(spriteBatch, _player, _camera.X, _camera.Y);
         DrawCutsceneGlow(spriteBatch);
+    }
+
+    /// <summary>Crosshair reticle drawn above the HUD during free-roam so it functions as the pointer.</summary>
+    public void DrawCrosshair(SpriteBatch spriteBatch)
+    {
+        _combat.CrosshairVisible = ShowCrosshair;
+        if (ShowCrosshair)
+            _combat.DrawCrosshair(spriteBatch, _player);
     }
 
     /// <summary>Fade-to-black overlay while sleeping in a bed.</summary>
@@ -2455,10 +2482,13 @@ public sealed partial class WorldScene : IScene
             Palette.Black * alpha);
     }
 
+    /// <summary>True when a clickable world UI/modal is open and the OS mouse cursor should be shown.</summary>
+    public bool HasClickableUi =>
+        IsCasinoOpen || _decorateMode || _shopMode || _vendorMode || _slotsMode || _ticketMode || _readMode;
+
     /// <summary>The in-world reticle replaces the OS cursor during normal play.</summary>
     public bool ShowCrosshair =>
-        !IsCasinoOpen && !IsCutsceneActive && !_decorateMode && !_shopMode && !_vendorMode && !_slotsMode && !_ticketMode && !_readMode &&
-        !_sleep.Active && !_fishing.Active && !CrosshairSuppressed;
+        !HasClickableUi && !IsCutsceneActive && !_sleep.Active && !_fishing.Active && !CrosshairSuppressed;
 
     /// <summary>Harness: stand on the map's fishing spot and play up to a phase.</summary>
     public bool DebugStageFishing(string phase)

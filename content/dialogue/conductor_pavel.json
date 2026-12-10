@@ -3,11 +3,47 @@
   "character": "conductor_pavel",
   "start": "greet",
   "nodes": {
+    "breakdown": {
+      "portrait": "worried",
+      "en": "It did not break down. It stopped, for a reason, and the reason is the governor valve. The spare has been on order since 1981. Until there is a valve, the 6:40 stays in the field and so do the passengers' feelings.",
+      "choices": [
+        {
+          "en": "Can it be fixed?",
+          "next": "breakdown_fix"
+        },
+        {
+          "en": "Never mind.",
+          "next": "greet"
+        }
+      ]
+    },
+    "breakdown_fix": {
+      "portrait": "neutral",
+      "en": "Everything can be fixed. Not everything can be fixed by me. I will make a list. A short one. Come back when you are staying long enough to care.",
+      "choices": [
+        {
+          "en": "Fair enough.",
+          "next": "greet"
+        }
+      ]
+    },
     "greet": {
       "portrait": "neutral",
       "ru": "\u0421\u0442\u0430\u043d\u0446\u0438\u044f. \u0415\u0441\u043b\u0438 \u043f\u043e \u0434\u0435\u043b\u0443 \u2014 \u0441\u043b\u0443\u0448\u0430\u044e. \u0415\u0441\u043b\u0438 \u043f\u0440\u043e\u0441\u0442\u043e \u0441\u0442\u043e\u0438\u0442\u0435, \u043e\u0442\u043e\u0439\u0434\u0438\u0442\u0435 \u043e\u0442 \u043f\u0443\u0442\u0435\u0439.",
       "en": "This is a station. If you have business, I'm listening. If you're just standing around, step away from the tracks.",
       "choices": [
+        {
+          "en": "Your train broke down in a field this morning.",
+          "requires": {
+            "flag": "prologue_done"
+          },
+          "effects": [
+            {
+              "setFlag": "asked_pavel_train"
+            }
+          ],
+          "next": "breakdown"
+        },
         {
           "ru": "\u041a\u0430\u043a \u043f\u0440\u043e\u0435\u0445\u0430\u0442\u044c?",
           "en": "How do I ride?",

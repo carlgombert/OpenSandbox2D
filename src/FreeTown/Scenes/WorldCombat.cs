@@ -73,14 +73,20 @@ public sealed class WorldCombat
             _stance = _config.HolsterDelay;
     }
 
-    /// <summary>Before the player moves: aim, stance, facing and speed for this frame.</summary>
-    public (Facing? Look, float SpeedScale) PrepareMove(in PlayerIntent intent, Player player)
+    /// <summary>Keeps crosshair coordinates glued to the mouse even during brief hit-stop frames.</summary>
+    public void UpdatePointer(in PlayerIntent intent)
     {
         _hasAim = intent.PointerActive;
         _aimX = intent.AimX;
         _aimY = intent.AimY;
-        _pointerX = (int)intent.PointerX;
-        _pointerY = (int)intent.PointerY;
+        _pointerX = (int)MathF.Round(intent.PointerX);
+        _pointerY = (int)MathF.Round(intent.PointerY);
+    }
+
+    /// <summary>Before the player moves: aim, stance, facing and speed for this frame.</summary>
+    public (Facing? Look, float SpeedScale) PrepareMove(in PlayerIntent intent, Player player)
+    {
+        UpdatePointer(intent);
 
         var gun = System.Gun;
         if (gun is not null && ((intent.Fire && _hasAim) || intent.Reload))
@@ -210,12 +216,17 @@ public sealed class WorldCombat
 
     public void DrawAir(SpriteBatch sb) => _painter.DrawAir(sb, Fx);
 
-    /// <summary>After the lightmap: tracers, flashes, sparks, then crosshair and hurt vignette.</summary>
+    /// <summary>After the lightmap: tracers, flashes, sparks, and hurt vignette.</summary>
     public void DrawGlow(SpriteBatch sb, float camX, float camY, int viewWidth, int viewHeight, Player player)
     {
         _painter.SetCamera(camX, camY);
         _painter.DrawGlow(sb, Fx, System.Projectiles, PlayerGunPose(player));
         _painter.DrawHurtVignette(sb, Fx.HurtVignette, viewWidth, viewHeight);
+    }
+
+    /// <summary>In-world crosshair reticle, drawn above the HUD during free-roam.</summary>
+    public void DrawCrosshair(SpriteBatch sb, Player player)
+    {
         if (CrosshairVisible && _hasAim)
             _painter.DrawCrosshair(sb, Crosshair(player));
     }

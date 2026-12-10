@@ -109,25 +109,28 @@ public class CutsceneRunnerTests
     }
 
     [Fact]
-    public void CutsceneLoader_LoadsTheStopJson()
+    public void CutsceneLoader_LoadsThePrologue()
     {
         var repo = FindRepoRoot();
         var catalog = CutsceneCatalog.LoadFromDirectory(Path.Combine(repo, "content", "cutscenes"));
-        Assert.True(catalog.TryGet("the_stop", out var script));
-        Assert.True(script.Steps.Count >= 5);
-        Assert.Contains(script.Steps, s => s is SayStep { SpeakerId: "pavel", FallbackTextEn: not null });
+        Assert.True(catalog.TryGet("prologue", out var script));
+        Assert.Contains(script.Steps, s => s is LoadMapStep { MapId: "set_breakdown" });
+        Assert.Contains(script.Steps, s => s is SetFlagStep { Flag: "prologue_done", Value: true });
+        Assert.True(catalog.TryGet("the_reading", out var reading));
+        Assert.Contains(reading.Steps, s => s is SayStep { SpeakerId: "notary_gruzin", FallbackTextEn: not null });
     }
 
-    private static string FindRepoRoot()
+    internal static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null)
         {
-            if (File.Exists(Path.Combine(dir.FullName, "content", "cutscenes", "the_stop.json")))
+            if (File.Exists(Path.Combine(dir.FullName, "AGENTS.md")) &&
+                Directory.Exists(Path.Combine(dir.FullName, "content", "cutscenes")))
                 return dir.FullName;
             dir = dir.Parent;
         }
 
-        throw new InvalidOperationException("Repo root with content/cutscenes/the_stop.json not found.");
+        throw new InvalidOperationException("Repo root with content/cutscenes not found.");
     }
 }

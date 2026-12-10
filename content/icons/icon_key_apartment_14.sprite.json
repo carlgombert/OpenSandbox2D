@@ -1,0 +1,33 @@
+{
+  "id": "icon_key_apartment_14",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "brassdark",
+    "b": "brass",
+    "c": "gold",
+    "d": "soot",
+    "g": "sepia",
+    "e": "paper",
+    "f": "ink"
+  },
+  "pixels": [
+    "....dddd........",
+    "...dbccbd.......",
+    "..dbd..dbd......",
+    "..db....bd......",
+    "..dbd..dbd......",
+    "..gdbbbbad......",
+    "..g.dddbbad.....",
+    ".gg....dbbad....",
+    "geeeg...dbbad...",
+    "efffe....dbbad..",
+    "eeeee.....dbbadd",
+    "effee......dbbbd",
+    "geeeg.......dbad",
+    "............dbd.",
+    ".............d..",
+    "................"
+  ]
+}

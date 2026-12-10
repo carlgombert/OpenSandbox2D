@@ -1,0 +1,15 @@
+{
+  "id": "the_ledger",
+  "title": "The Ledger",
+  "group": "intro",
+  "giver": "casino_barbu",
+  "summary": "Madame Barbu holds a wager Grisha lost. She would like to show you the book.",
+  "start": { "flag": "met_barbu" },
+  "objectives": [
+    {
+      "id": "see_barbu",
+      "en": "See Madame Barbu in her office at the back of the bar, and ask about the ledger.",
+      "done": { "flag": "heard_bet" }
+    }
+  ]
+}

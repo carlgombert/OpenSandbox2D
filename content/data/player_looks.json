@@ -67,8 +67,8 @@
         "roofmid": "hair",
         "brick": "barkmid",
         "soil": "hairdark",
-        "mud": "soot",
         "soildark": "coal",
+        "mud": "soot",
         "brickdark": "trunkshadow"
       }
     },
@@ -83,8 +83,8 @@
         "roofmid": "raven",
         "brick": "charcoal",
         "soil": "coal",
-        "mud": "coal",
         "soildark": "coal",
+        "mud": "coal",
         "brickdark": "graphite"
       }
     },
@@ -99,8 +99,8 @@
         "roofmid": "blonde",
         "brick": "cream",
         "soil": "toast",
-        "mud": "umber",
         "soildark": "umber",
+        "mud": "umber",
         "brickdark": "sand"
       }
     },
@@ -115,8 +115,8 @@
         "roofmid": "auburn",
         "brick": "ginger",
         "soil": "sienna",
-        "mud": "brickdeep",
         "soildark": "oxblood",
+        "mud": "brickdeep",
         "brickdark": "auburn"
       }
     },
@@ -131,8 +131,8 @@
         "roofmid": "hairgrey",
         "brick": "fog",
         "soil": "ash",
-        "mud": "slate",
         "soildark": "slate",
+        "mud": "slate",
         "brickdark": "cement"
       }
     }
@@ -189,7 +189,8 @@
       },
       "swatch": "skin",
       "remap": {
-        "moon": "skinpale"
+        "moon": "skinpale",
+        "coatlight": "skinmid"
       }
     },
     {
@@ -199,11 +200,12 @@
       },
       "swatch": "skinpale",
       "remap": {
-        "skinshadow": "skinmid",
         "skin": "skinpale",
-        "skindeep": "skinshadow",
+        "skinshadow": "skinmid",
         "moon": "skinfair",
-        "skinmid": "skin"
+        "skindeep": "skinshadow",
+        "skinmid": "skin",
+        "coatlight": "skin"
       }
     },
     {
@@ -213,10 +215,11 @@
       },
       "swatch": "skinolive",
       "remap": {
-        "skinshadow": "barklight",
         "skin": "skinolive",
+        "skinshadow": "barklight",
         "moon": "skintan",
-        "skinmid": "skinshadow"
+        "skinmid": "skinshadow",
+        "coatlight": "corduroy"
       }
     },
     {
@@ -226,11 +229,12 @@
       },
       "swatch": "skintan",
       "remap": {
-        "skinshadow": "corduroy",
         "skin": "skintan",
-        "skindeep": "skindark",
+        "skinshadow": "corduroy",
         "moon": "skinwarm",
-        "skinmid": "skinbrown"
+        "skindeep": "skindark",
+        "skinmid": "skinbrown",
+        "coatlight": "clay"
       }
     },
     {
@@ -240,11 +244,12 @@
       },
       "swatch": "skinbrown",
       "remap": {
-        "skinshadow": "skindark",
         "skin": "skinbrown",
-        "skindeep": "peat",
+        "skinshadow": "skindark",
         "moon": "skinshadow",
-        "skinmid": "skindark"
+        "skindeep": "peat",
+        "skinmid": "skindark",
+        "coatlight": "skindeep"
       }
     },
     {
@@ -254,11 +259,12 @@
       },
       "swatch": "skindark",
       "remap": {
-        "skinshadow": "peat",
         "skin": "skindark",
-        "skindeep": "trunkshadow",
+        "skinshadow": "peat",
         "moon": "skinbrown",
-        "skinmid": "bark"
+        "skindeep": "trunkshadow",
+        "skinmid": "bark",
+        "coatlight": "skindark"
       }
     }
   ]
