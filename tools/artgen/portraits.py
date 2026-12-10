@@ -1071,7 +1071,7 @@ BUSTS: dict[str, Bust] = {
     "nina": Bust(LOOKS["npc_nina"], Face(cheek=10.8, jaw=9.8, jaw_y=38.5, chin_w=3.8, chin=42, eye_kind="hooded",
                                          nose_kind="button", mouth_w=2.8, teeth=False),
                  eye="slateblue", age=2, backdrop="courtyard", bg=("lichen", "seafoam", "mint")),
-    # shopkeeper: broad, bulbous nose, bushy brows under a bald dome
+    # shopkeeper: broad, bulbous nose, bushy brows, short brown hair
     "ivan": Bust(LOOKS["npc_ivan"], Face(skull=11.4, cheek=11.2, jaw=10.4, chin_w=4.2, chin=43, brow_th=2,
                                          nose_kind="bulb", mouth_w=3.4),
                  eye="beard", age=1, backdrop="tiles", bg=("slateblue", "periwinkle", "horizon")),

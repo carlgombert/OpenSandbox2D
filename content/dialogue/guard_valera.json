@@ -5,116 +5,62 @@
   "nodes": {
     "greet": {
       "portrait": "neutral",
-      "en": "Halt. Documents. ...No documents? Then proceed. No, wait. Halt. Present something.",
+      "en": "Whoa, whoa, hold up, man! Stop right there! Papers! You got documents on you? No? Look, here's the thing, bro, I don't even want to hassle you, just pull something out of your pocket so I can say I checked.",
       "choices": [
-        {
-          "en": "Present what?",
-          "next": "present"
-        },
-        {
-          "en": "What are you guarding?",
-          "next": "guarding"
-        },
-        {
-          "en": "Did you know Grisha Valkov?",
-          "next": "grisha"
-        },
-        {
-          "en": "I'll go back.",
-          "next": null
-        }
+        { "en": "Show you what?", "next": "present" },
+        { "en": "What are you guarding out here?", "next": "guarding" },
+        { "en": "Did you know Grisha Valkov?", "next": "grisha" },
+        { "en": "I'll head back.", "next": null }
       ]
     },
     "present": {
       "portrait": "neutral",
-      "en": "Anything. A ticket, a spoon, a reasonable explanation. Regulations say I must inspect something. They don't say what.",
+      "en": "Literally anything, dude. A ticket, a spoon, a knife, I don't give a fuck. Some soft desk jockey in Chişinău wrote I have to 'inspect an item.' I don't make the rules, I just sit here hoping somebody tries me so I can throw hands.",
       "choices": [
-        {
-          "en": "I have a spoon, actually.",
-          "next": "spoon"
-        },
-        {
-          "en": "Something else.",
-          "next": "hub"
-        }
+        { "en": "I have a spoon, actually.", "next": "spoon" },
+        { "en": "Something else.", "next": "hub" }
       ]
     },
     "spoon": {
       "portrait": "happy",
-      "en": "A spoon. Hm. Valkov had a spoon. He presented it every Sunday. I stamped his hand. You may proceed. There is nowhere to proceed to, but you may.",
+      "en": "A fucking spoon? Haha, alright, man, I can respect that. Your crazy old uncle used to flash a spoon at me every Sunday just to bust my balls. Go on, walk past. Ain't shit out there except weeds and stray dogs anyway.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "guarding": {
       "portrait": "worried",
-      "en": "The border. The border moved. Then it moved again. Nobody told me where. The post stayed. I stayed. The barrier goes up by itself sometimes. It knows something.",
+      "en": "Here's the thing, man, this used to be the border, then the politicians moved it twice and didn't tell anybody because politicians are spineless parasites. Now I guard empty dirt. Gate goes up by itself at night, probably government drone shit.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "grisha": {
-      "portrait": "neutral",
-      "en": "A spy. A bad one. He told me so himself, every Sunday, and asked if I'd noticed. I never had. He seemed pleased.",
+      "portrait": "happy",
+      "en": "Grisha? Crazy old bastard, I liked him. Everybody in this town is soft as baby shit, crying on their phones. Grisha walked up every Sunday, told me to my face he was a spy, and dared me to arrest him. Dude had balls, man.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "pigeons": {
       "portrait": "neutral",
-      "en": "Nina's pigeons stop here. They bring letters. I read them aloud to the barrier. It keeps us both informed.",
+      "en": "Yeah, that crazy babushka's pigeons land on my booth with little notes on their legs. I read 'em out loud cuz I'm bored out of my mind out here. Half of it's her raging about modern men being pussies. Honestly, she's got a point.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "hub": {
       "portrait": "neutral",
-      "en": "State your business.",
+      "en": "What else, bro? Spit it out, I've been staring at this rusted gate for nine hours and I'm about ready to spar a tree.",
       "choices": [
-        {
-          "en": "What are you guarding?",
-          "next": "guarding"
-        },
-        {
-          "en": "About Grisha.",
-          "next": "grisha"
-        },
-        {
-          "en": "Those pigeons.",
-          "next": "pigeons"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "What are you guarding?", "next": "guarding" },
+        { "en": "About Grisha.", "next": "grisha" },
+        { "en": "Those pigeons.", "next": "pigeons" },
+        { "en": "Goodbye.", "next": null }
       ]
     }
   }

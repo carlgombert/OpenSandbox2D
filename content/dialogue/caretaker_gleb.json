@@ -5,116 +5,62 @@
   "nodes": {
     "greet": {
       "portrait": "neutral",
-      "en": "Mm. Visitor. Wipe your feet on the way out, not the way in. The dead don't mind mud, but I do.",
+      "en": "Hmph. Somebody actually climbed up the hill. Scrape your boots off before you track clay onto my porch, I just swept. What do you want?",
       "choices": [
-        {
-          "en": "I'm looking for Grisha Valkov's grave.",
-          "next": "grave"
-        },
-        {
-          "en": "Do you live here?",
-          "next": "live"
-        },
-        {
-          "en": "Can I see the chapel?",
-          "next": "chapel"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "I'm looking for Grisha Valkov's grave.", "next": "grave" },
+        { "en": "Do you live out here?", "next": "live" },
+        { "en": "Can I see the chapel?", "next": "chapel" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "grave": {
       "portrait": "neutral",
-      "en": "Which one? He's got three. Magician by the hut, grandmaster by the far wall, and the little plain one by the south hedge. Each came on a different lorry from a different town.",
+      "en": "Which damn one? Guy's got three stones up here. One says 'magician' by my shed, one says 'chess master' over by the wall, and some little plain concrete slab down by the hedge. Three different flatbed trucks dumped 'em here last week.",
       "choices": [
-        {
-          "en": "Which one is really him?",
-          "next": "which"
-        },
-        {
-          "en": "Something else.",
-          "next": "hub"
-        }
+        { "en": "Which one is actually him?", "next": "which" },
+        { "en": "Something else.", "next": "hub" }
       ]
     },
     "which": {
       "portrait": "neutral",
-      "en": "All three. It is simpler. I sweep them in rotation. Nobody has complained, and he never would.",
+      "en": "Hell if I know, I didn't dig 'em back up to check. Those granite slabs weigh two hundred kilos apiece, busted my back moving 'em off the gravel. They all stay. I sweep around all three and call it a day.",
       "choices": [
-        {
-          "en": "That doesn't make sense.",
-          "next": "sense"
-        },
-        {
-          "en": "Something else.",
-          "next": "hub"
-        }
+        { "en": "That doesn't make any sense.", "next": "sense" },
+        { "en": "Something else.", "next": "hub" }
       ]
     },
     "sense": {
       "portrait": "happy",
-      "en": "Nothing here makes sense. That's why it's so peaceful. Nobody expects anything.",
+      "en": "Yeah, well, neither does half the bullshit going on down in town. At least up here nobody's yelling at me about permits or trying to sell me anything.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "live": {
       "portrait": "neutral",
-      "en": "Thirty years in the hut. The pay is small, the neighbours are quiet, the trains stop on request. I never request.",
+      "en": "Thirty years in that wooden shack. Pay's shit, roof leaks in November, nobody comes up here unless somebody died. Suits me fine. Got a woodstove and a jug of plum brandy, what else do I need.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "chapel": {
       "portrait": "neutral",
-      "en": "Locked. I have the key. I also have a rule: I open it for weddings, funerals and hail. Bring me one of those.",
+      "en": "Padlocked. Key's on my belt. I unlock it for funerals, weddings, and when hail's big enough to crack a skull. You don't look dead or married, so it stays shut.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "hub": {
       "portrait": "neutral",
-      "en": "Mm?",
+      "en": "Still standing there? What else.",
       "choices": [
-        {
-          "en": "Grisha's graves.",
-          "next": "grave"
-        },
-        {
-          "en": "Your hut.",
-          "next": "live"
-        },
-        {
-          "en": "The chapel.",
-          "next": "chapel"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Grisha's graves.", "next": "grave" },
+        { "en": "Your shack.", "next": "live" },
+        { "en": "The chapel.", "next": "chapel" },
+        { "en": "Goodbye.", "next": null }
       ]
     }
   }

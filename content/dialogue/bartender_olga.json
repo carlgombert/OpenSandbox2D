@@ -4,146 +4,139 @@
   "start": "greet",
   "nodes": {
     "greet": {
-      "portrait": "neutral",
-      "ru": "Блэкджек, рулетка и автоматы — в зале. Чай тоже есть, если хочешь.",
-      "en": "Blackjack, roulette and slots are in the main room. There's tea too, if you want some.",
+      "portrait": "happy",
+      "en": "Oooooh, well hey there! Fresh meat! C'mere, let me get a look at you—yeah, not bad at all, baby. Tables are in the back, blackjack, roulette, slots. Or pull up a stool with me and I'll pour you a 'tea.'",
       "choices": [
-        { "ru": "Чаю, пожалуйста.", "en": "Tea, please.", "next": "tea" },
-        { "ru": "Как тут играть?", "en": "How do I play?", "next": "games_help" },
-        { "ru": "Поговорим?", "en": "Let's talk.", "next": "hub" },
-        {
-          "ru": "Я уже пил чай.",
-          "en": "I already had tea.",
-          "requires": { "flag": "olga_tea" },
-          "next": "tea_again"
-        },
-        { "ru": "Зайду позже.", "en": "I'll come by later.", "next": null }
+        { "en": "Tea, please.", "next": "tea" },
+        { "en": "How do I play?", "next": "games_help" },
+        { "en": "Let's talk.", "next": "hub" },
+        { "en": "I already had tea.", "requires": { "flag": "olga_tea" }, "next": "tea_again" },
+        { "en": "I'll come by later.", "next": null }
       ]
     },
     "tea": {
       "portrait": "happy",
-      "ru": "Держи, горячий. Только не ставь чашку на стол с рулеткой, мне потом оттирать.",
-      "en": "Here. It's hot. Don't put the cup down on the roulette table, I'm the one who has to wipe it.",
+      "en": "Here you go, sweetheart, careful, it's hot. Threw a splash of vodka in there on the house—shut up, don't let that dried-up bitch in the back hear. And don't set it on the roulette felt or I gotta scrub it at two in the morning.",
       "choices": [
-        {
-          "ru": "Спасибо.",
-          "en": "Thanks.",
-          "effects": [{ "setFlag": "olga_tea" }],
-          "next": "hub"
-        },
-        {
-          "ru": "Пойду сыграю.",
-          "en": "Going to play.",
-          "effects": [{ "setFlag": "olga_tea" }],
-          "next": null
-        }
+        { "en": "Thanks, Olga.", "effects": [{ "setFlag": "olga_tea" }], "next": "hub" },
+        { "en": "Going to play.", "effects": [{ "setFlag": "olga_tea" }], "next": null }
       ]
     },
     "tea_again": {
       "portrait": "neutral",
-      "ru": "Второй чай — за деньги. Здесь не санаторий.",
-      "en": "A second tea costs money. This isn't a sanatorium.",
+      "en": "Second one costs money, honey, what do I look like, your mom? ...Ah fuck it, you're cute, I'll pour half a glass. Just don't tell anybody.",
       "choices": [
-        { "ru": "Подумаю.", "en": "Let me think.", "next": "hub" },
-        { "ru": "Ладно.", "en": "Alright.", "next": null }
+        { "en": "Let me think.", "next": "hub" },
+        { "en": "Alright.", "next": null }
       ]
     },
     "games_help": {
       "portrait": "neutral",
-      "ru": "Правила на столах написаны. Выиграть можно, но редко. Проиграешь — сам виноват. Утешать не буду.",
-      "en": "The rules are posted at the tables. You can win, but not often. If you lose, that's on you. I won't comfort you.",
+      "en": "Rules are tacked up by the tables. Blackjack you try to hit twenty-one, roulette you throw your cash on a number and pray to Jesus. I had a system on red once, won four nights in a row. Then I lost my rent and my gold earrings.",
       "choices": [
-        { "ru": "Честно.", "en": "Fair enough.", "next": "hub" },
-        { "ru": "А лимиты?", "en": "What about limits?", "next": "limits" }
+        { "en": "Fair enough.", "next": "hub" },
+        { "en": "What about limits?", "next": "limits" }
       ]
     },
     "limits": {
       "portrait": "neutral",
-      "ru": "Какие лимиты? Ставишь, сколько в кармане. А за столом лимит мой.",
-      "en": "Limits? You bet what's in your pocket. The table limit is mine.",
+      "en": "Limits? Shit, Madame'll take your shirt, your boots, and your dead uncle's teeth if you'll bet 'em. Seriously, babe, know when to walk away. Look at me.",
       "choices": [
-        { "ru": "Понял.", "en": "Got it.", "next": "hub" }
+        { "en": "Got it.", "next": "hub" },
+        { "en": "What happened to you?", "next": "debt" }
+      ]
+    },
+    "debt": {
+      "portrait": "worried",
+      "en": "Got stupid on the slots after the divorce, ran up eleven grand with Madame Barbu. Now I'm pouring drinks here till I drop dead just to pay the fucking interest. Don't give me that sad face, honey, pour yourself another and lean closer.",
+      "choices": [
+        { "en": "That's rough, Olga.", "next": "hub" }
       ]
     },
     "hub": {
       "portrait": "neutral",
-      "ru": "Слушаю. Только покороче, у меня раздача.",
-      "en": "I'm listening. Keep it short, I've got a deal going.",
+      "en": "What's on your mind, sugar? Talk fast, my glass is empty and my feet are killing me.",
       "choices": [
-        { "ru": "Кто сюда ходит?", "en": "Who comes here?", "next": "regulars" },
-        { "ru": "Ты Павла знаешь?", "en": "Do you know Pavel?", "next": "about_pavel" },
-        {
-          "ru": "Нина про твой чай рассказывала.",
-          "en": "Nina told me about your tea.",
-          "requires": { "flag": "nina_gossip" },
-          "next": "nina_tea"
-        },
-        {
-          "ru": "Иван свои стулья нахваливал.",
-          "en": "Ivan keeps praising his chairs.",
-          "requires": { "flag": "ivan_pitch" },
-          "next": "ivan_chairs"
-        },
-        { "ru": "А если кто-то начнёт стрелять?", "en": "What if someone starts shooting?", "next": "violence" },
-        { "ru": "Мне пора.", "en": "I should go.", "next": "bye" }
+        { "en": "Who comes here?", "next": "regulars" },
+        { "en": "Do you know Pavel?", "next": "about_pavel" },
+        { "en": "Nina told me about your tea.", "requires": { "flag": "nina_gossip" }, "next": "nina_tea" },
+        { "en": "Ivan keeps talking up his chairs.", "requires": { "flag": "ivan_pitch" }, "next": "ivan_chairs" },
+        { "en": "What if someone starts shooting?", "next": "violence" },
+        { "en": "Do you know Sergei, the mechanic?", "next": "sergei" },
+        { "en": "I should go.", "next": "bye" }
       ]
     },
     "regulars": {
       "portrait": "neutral",
-      "ru": "Кто платит, тот и ходит. Кто должен — тоже ходит, только в углу сидит. Лица я запоминаю, имена не очень.",
-      "en": "People who pay. People who owe, too, but they sit in the corner. I remember faces. Names, not so much.",
+      "en": "Factory guys, drunks, Boris hiding from his desk after five—oh, and the idiots who owe Madame money, sitting in the dark corner sweating. I don't bother with names anymore. You I'll remember though, cutie.",
       "choices": [
-        { "ru": "Жутковато.", "en": "A bit creepy.", "next": "regulars_eerie" },
-        { "ru": "Удобно.", "en": "Convenient.", "next": "hub" }
+        { "en": "That's a little creepy.", "next": "regulars_eerie" },
+        { "en": "Good to know.", "next": "hub" }
       ]
     },
     "regulars_eerie": {
-      "portrait": "neutral",
-      "ru": "Это бар, а не церковь. Всякие сидят.",
-      "en": "It's a bar, not a church. All kinds sit here.",
+      "portrait": "happy",
+      "en": "Aw, lighten up, baby, it's a dive casino in Rîbniţa, not a monastery. Take a shot and loosen up.",
       "choices": [
-        { "ru": "Учту.", "en": "Noted.", "next": "hub" }
+        { "en": "Fair.", "next": "hub" }
       ]
     },
     "about_pavel": {
-      "portrait": "neutral",
-      "ru": "Павел? Зашёл один раз, спросил, во сколько закрываемся, и ушёл. Живёт по расписанию.",
-      "en": "Pavel? Came in once, asked what time we close, and left. He lives by the timetable.",
+      "portrait": "happy",
+      "en": "Hahaha, Pavel! Walked in once, asked our closing hour, wrote it down, left. I said 'stay, baby, have a drink,' and he goes 'Alcohol impairs reaction time.' Total weirdo. Pretty broad shoulders though.",
       "choices": [
-        { "ru": "Похоже на него.", "en": "Sounds like him.", "next": "hub" }
+        { "en": "Sounds like him.", "next": "hub" }
       ]
     },
     "nina_tea": {
-      "portrait": "happy",
-      "ru": "Нина права, чай у меня хороший. Она бы и в блэкджек выиграла, если б ей хлебом разрешили ставить. Не разрешаю.",
-      "en": "Nina's right, the tea is good. She'd win at blackjack, too, if I let her bet bread. I don't.",
+      "portrait": "neutral",
+      "en": "That old hag actually said something nice about me? Probably right after she told the whole block I'm a washed-up lush. Look, I'm drunk, yeah, mind your own damn business, Nina.",
       "choices": [
-        { "ru": "Жаль.", "en": "Shame.", "next": "hub" }
+        { "en": "Her words, not mine.", "next": "hub" }
       ]
     },
     "ivan_chairs": {
-      "portrait": "neutral",
-      "ru": "Стулья у Ивана крепкие, я три взяла. Один пьяный уже швырнул свой об пол — целый.",
-      "en": "Ivan's chairs are solid. I bought three. A drunk already threw one on the floor, and it survived.",
+      "portrait": "happy",
+      "en": "Oh yeah, his chairs are tanks, some drunk chucked one across the room last month and barely scuffed it. Poor Ivan though, guy's strung way too tight. I asked if he had a girlfriend and I swear he nearly pissed himself.",
       "choices": [
-        { "ru": "Хорошая реклама.", "en": "Good advertising.", "next": "hub" }
+        { "en": "Good advertising.", "next": "hub" }
       ]
     },
     "violence": {
       "portrait": "neutral",
-      "ru": "Пригибаюсь. Потом вытираю стойку. Потом звоню в уборку.",
-      "en": "I duck. Then I wipe the counter. Then I call the cleaners.",
+      "en": "Somebody pulls a gun, I hit the floor behind the counter, grab the good bottle so it doesn't break, and wait till they leave. Happened twice last summer. Doesn't even ruin my buzz anymore.",
       "choices": [
-        { "ru": "Хладнокровно.", "en": "Cool-headed.", "next": "hub" },
-        { "ru": "Понял.", "en": "Understood.", "next": null }
+        { "en": "Cool-headed.", "next": "hub" },
+        { "en": "Understood.", "next": null }
+      ]
+    },
+    "sergei": {
+      "portrait": "worried",
+      "en": "Oh, fuck Sergei. Fifteen years I cooked for that asshole, washed the tractor grease out of his pants, and a year ago he drops me for Dusya! That dough-faced bitch from the bread kiosk! Told me I was 'holding back his looks' or some shit. Unbelievable.",
+      "choices": [
+        { "en": "I'm sorry, Olga.", "next": "sergei_sorry" },
+        { "en": "He sounds like a piece of shit.", "next": "sergei_ass" }
+      ]
+    },
+    "sergei_sorry": {
+      "portrait": "neutral",
+      "en": "Ah, screw him, I don't need pity, I need another drink. ...Hey, you're kinda sweet, you know that? You seeing anybody? Because I get off shift at eleven.",
+      "choices": [
+        { "en": "Let's talk about something else.", "next": "hub" }
+      ]
+    },
+    "sergei_ass": {
+      "portrait": "happy",
+      "en": "Ha! Damn right he is! Forty-year-old grease monkey walking around like he's a movie star! Hey, I like you, baby. Next splash is free, just keep your voice down before Barbu docks me again.",
+      "choices": [
+        { "en": "Cheers.", "next": "hub" }
       ]
     },
     "bye": {
-      "portrait": "neutral",
-      "ru": "Удачи. Хотя удача сюда заходит редко.",
-      "en": "Good luck. Though luck doesn't come in here much.",
+      "portrait": "happy",
+      "en": "Aw, leaving me already? Come back tonight, handsome, I get bored behind this counter.",
       "choices": [
-        { "ru": "Пока.", "en": "Bye.", "next": null }
+        { "en": "Bye.", "next": null }
       ]
     }
   }

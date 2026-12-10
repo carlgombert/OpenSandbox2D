@@ -1,47 +1,72 @@
 # Free Town characters
 
-Key cast currently in `content/data/npcs.json`. Dialogue is sincere and flat; absurd player behavior does not break their tone. On-screen dialogue is English only.
+Key cast in `content/data/npcs.json`. Dialogue is **English only** (`en` field in `content/dialogue/*.json`; no `ru` fields). Before writing or revising scripts, read [writing-guide.md](writing-guide.md).
 
 Schedules and panic interrupt: [npc-ai.md](npc-ai.md).
 
-| Id | Role | Panic | Schedule summary | Personality | Voice |
-| --- | --- | --- | --- | --- | --- |
-| `babushka_nina` | Courtyard fixture | flee | Sleep on bench nights; idle/wander courtyard by day | Soft iron. Lonely, nosy, keeps score with bread and weather. Maternal guilt as a hobby. | Warm diminutives, blunt questions, lectures about manners |
-| `shopkeeper_ivan` | Furniture shop | fight | Sleep at shop home 0–8; work counter 8–18 | Dry pragmatist. Cash only. Worships heavy Soviet-era wood. Hates browsers who touch everything. | Short sentences, prices, durability boasts, no free advice |
-| `bartender_olga` | Bar / casino floor | ignore | Sleep side room to 10; work bar 10–23 | Cool professional. Treats guns, debt, and tea with the same calm. Remembers who owes what. | Clipped, wry, never surprised; offers tea or games equally |
-| `conductor_pavel` | Station | ignore | Desk work most of day; brief platform idle midday | Bureaucratic martinet. The timetable is sacred. Soft only about the rails themselves. | Official phrasing, minutes and regulations, lecturing |
-| `neighbor_lena` | Player’s home / station shift | flee | Home sleep; station work 5–14; home evenings | Tired early-shift worker under Pavel. Wants quiet after ten. Friendly, then firm. | Practical sarcasm, sleep, neighbor politics |
-| `mechanic_sergei` | Farm / machines | fight | Shed sleep/work; yard wander midday | Grease philosopher. Trusts bolts more than people. Will fight for a toolbox. | Engine metaphors, mud, honest labor, contempt for paperwork |
-| `joffery_hopstein` | East edge of town | ignore | Sleep and idle on the east grass; short evening wander | Polite, unhurried, allergic to detail. Lives quietly and treats favors like errands. | Smooth, short sentences. Never raises his voice. Offers help, then changes the subject. |
+## Main cast
 
-Background wanderers: `bg_courtyard_a/b` (town), `bg_farm_a`, `bg_beach_a`.
+| Id | Role | Panic | Schedule summary | Personality & backstory | Voice |
+| --- | --- | --- | --- | --- | --- |
+| `babushka_nina` | Courtyard fixture | flee | Sleep on bench nights; idle/wander courtyard by day | Devout Orthodox, Soviet-nostalgic, blunt, rude, prejudiced. Hates the Planned Parenthood clinic across from church, enforces strict traditional gender roles, calls Peter "the Turk." Fond only of Grisha and her late husband Kolya. | Scolding rhetorical questions, Soviet comparisons, sharp judgment, no soft sitcom redemption |
+| `shopkeeper_ivan` | Furniture shop | fight | Sleep at shop home 0–8; work counter 8–18 | Awkward, socially isolated incel who watches alt-right/manosphere streams in the dark. Has a creepy, obsessive crush on Lena (tracks her walk past his shop window). | Stammering, hedging ("um", "like"), slips into online/incel terms ("foid", "feminoids", "normie", "blackpill"), then gets defensive |
+| `bartender_olga` | Bar / casino floor | ignore | Sleep side room to 10; work bar 10–23 | Always drunk on the job, informal Soviet white trash, loudly flirty with guests. Bitter about Sergei divorcing her a year ago for Dusya; buried in 11,000 lei of slot-machine debt to Madame Barbu. | Messy, informal, swears casually, pet names ("baby", "sweetheart"), swings between sloppy flirting and loud venting |
+| `conductor_pavel` | Station | ignore | Desk work most of day; brief platform idle midday | On the spectrum, literal, does not make or understand jokes. Puts on a rigid hypermasculine stoic front (cold river swims, never complains). Secretly idolizes Sergei as the ultimate cool/manly guy. | Clipped, stiff, exact numbers and timestamps, zero humor, awkward reverence for Sergei |
+| `neighbor_lena` | Player's home / station shift | flee | Home sleep; station work 5–14; home evenings | Friendly and progressive, completely burnt out by 5 a.m. ticket shifts under Pavel. Hates Rîbniţa, saving every lei to move to Lyon, quietly creeped out by Ivan watching her through his shop window. | Warm when she has energy, exhausted, casual swearing when venting, grounded and frustrated |
+| `mechanic_sergei` | Farm / machines | fight | Shed sleep/work; yard wander midday | Massive ego, grease-covered narcissist obsessed with looksmaxxing and cold approaches. Divorced Olga after cheating with Dusya and shamelessly rationalizes it. | Swaggering, boastful, drops looksmaxxing/PUA slang ("non-NT", "jestering", "cold approach", "frame", "looksmatch") completely dead-serious |
+| `casino_barbu` | Bar / casino office | ignore | Office sleep/work; casino floor late evening | Ice-cold, greedy, selfish casino boss with brutal pick-yourself-up-by-your-bootstraps contempt for poor people. Keeps Olga working off her debt for pennies. | Clipped, impatient, openly disgusted by poverty and excuses, strictly transactional |
+| `joffery_hopstein` | East edge of town | ignore | Sleep and idle on east stoop; short evening wander | Retired "financier" hiding out in Moldova after his faked prison death. Smarmy, faux-intellectual Epstein persona who name-drops elites and awkwardly brings up "bright young people" and massages. | Creepy-casual, defensive when pressed, rambling rich-guy arrogance, drops Drake/sombr/Trump/Musk naturally |
+| `receptionist_peter` | Planned Parenthood desk | flee | Waiting room sleep; desk work 8–19 | Friendly, social 21-year-old college student who loves drinking on Fridays, rock climbing at the limestone cliffs, Hinge, and rec basketball (genuinely believes he could beat the worst pro women's bench player). Wears his grandpa's fez and Turkey jersey; shrugs off Nina's hostility. | Chill college bro, upbeat, says "That is sooo funny.", casually drops climbing/Hinge/hoops talk |
+
+## Supporting cast
+
+| Id | Role | Panic | Schedule summary | Personality & backstory | Voice |
+| --- | --- | --- | --- | --- | --- |
+| `foreman_tamara` | Pressworks cannery | fight | Office sleep; factory floor 6–12; yard 12–18 | Always glued to her phone during heavy industrial shifts. Obsessed with being niche, archive/ballhog fashion, Pinterest, TikTok/Reels, and Hinge; thinks everyone else in town is an NPC. | Chronically online Gen-Z ("No because literally...", "Okay diva", "I love that for you", "botted", "NPCs") |
+| `guard_valera` | Terminus customs post | fight | Sleep at post 0–6; guard post 6–24 | Unhinged, paranoid, hyper-macho border guard stuck at a border that moved twice without anyone telling him. Reads like Sean Strickland. | Loud, profane, starts mid-rant ("Here's the thing, man..."), calls bureaucrats parasites and everyone soft |
+| `baker_dusya` | Bread kiosk | flee | Kiosk work 6–19; courtyard wander 19–22 | Sugar-sweet, gossipy, passive-aggressive bakery woman Sergei left Olga for. Plays innocent while trashing Olga and gushing over Sergei's ego/skincare. | Honeyed pet names ("sweetheart", "hon"), fake sympathy hiding sharp digs |
+| `clerk_boris` | Administration stamps | flee | Bench sleep; desk work 8–17; bar 17–23 | Deeply neurotic, sweaty, chronically terrified low-level clerk. Desperately hiding that Olga confiscated his municipal stamp over his unpaid casino bar ("tea") tab. | Frantic, stammering, apologetic run-ons terrified of HR, audits, and Madame Barbu |
+| `notary_gruzin` | Administration notary | flee | Office work 9–17; square idle 17–20 | Ancient, half-blind, cranky old-school probate notary who has been stuck in Rîbniţa since the 70s. Accidentally notarized Grisha's bar bet while drunk in '99. | Loud, gruff, impatient old-man grumbling, squints at papers, still bitter about his 1987 pen |
+| `caretaker_gleb` | Hillside Cemetery | ignore | Hut sleep; cemetery rows 8–18 | Bleak, dirt-caked gravedigger who drinks homemade plum brandy in his shack and hates chatting with live people. Annoyed at hauling three heavy headstones for Grisha. | Short, rough, unbothered, mildly profane, zero romanticism |
+| `lifeguard_mitya` | Beach lifeguard tower | flee | Pavilion sleep; tower work 7–20 | Jittery, overly intense lifeguard treating an empty freezing river like a Coast Guard disaster zone. Spiraling because a huge seagull stole his regulation whistle. | Fast, panicked, obsesses over cramps, currents, and protocol |
+
+Background wanderers: `bg_courtyard_a/b` (town), `bg_farm_a`, `bg_beach_a`, `bg_casino_dealer`, `bg_cemetery_mourner`.
 
 ## Cross links (written into dialogue)
 
-- Nina ↔ Ivan (expensive chairs), Olga (tea), Lena (noise)
-- Ivan ↔ Sergei (wrench), Nina (never pays in furniture)
-- Olga ↔ Pavel (punctuality), gamblers, tea ritual
-- Pavel ↔ Lena (lateness), tickets, rails
-- Lena ↔ Pavel (yelling), Nina (courtyard)
-- Sergei ↔ Pavel (train), Ivan (tools), farm mud
+- **Love triangle:** Olga ↔ Sergei ↔ Dusya (plus Nina and Barbu commenting on the fallout)
+- **Stalker / neighbor tension:** Ivan ↔ Lena (Ivan tracks Lena's 2:10 walk; Lena takes the back alley)
+- **Hypermasculine idolization:** Pavel ↔ Sergei (Pavel studies Sergei's posture and boots; Sergei calls Pavel non-NT but enjoys the admiration)
+- **Hinge / town dating pool:** Peter ↔ Tamara (Tamara replied "okay diva" to Peter's climbing pic in a fez and unmatched him)
+- **Clinic vs. courtyard:** Nina ↔ Peter ↔ Lena (Nina calls the clinic an abortion house and Peter "the Turk"; Peter shrugs it off; Lena calls Nina out)
+- **Admin / bar debt:** Boris ↔ Olga ↔ Barbu ↔ Gruzin (Olga holds Boris's municipal stamp over his "tea" tab; Barbu bullies Boris and squeezes Olga)
+- **Pigeon mail & farm tools:** Nina ↔ Valera (Valera reads Nina's pigeon letters aloud and agrees with half of them); Ivan ↔ Sergei ↔ Pavel (wrench loan and flattened wrench on the tracks)
 
 ## Flags / items used
 
 | Flag / item | Meaning |
 | --- | --- |
 | `fed_nina` | Gave Nina bread |
-| `nina_gossip` | Heard Nina’s courtyard gossip |
-| `ivan_pitch` | Heard Ivan’s furniture pitch |
-| `olga_tea` | Accepted Olga’s tea |
-| `pavel_rules` | Heard Pavel’s ticket lecture |
+| `nina_gossip` | Heard Nina's courtyard gossip |
+| `ivan_pitch` | Heard Ivan's furniture pitch |
+| `olga_tea` | Accepted Olga's spiked tea |
+| `pavel_rules` | Heard Pavel's ticket lecture |
+| `asked_pavel_train` | Asked Pavel why the 6:40 stopped |
 | `lena_quiet` | Agreed to keep quiet for Lena |
 | `sergei_needs_wrench` | Sergei asked for a wrench |
 | `helped_sergei` | Delivered wrench to Sergei |
-| `bread` | Consumable; Nina |
-| `wrench` | Misc; Sergei’s ask, can come from Ivan |
-| `coin` | Misc; occasional dialogue reward |
+| `heard_bet` | Heard Madame Barbu explain Grisha's wager |
+| `house_rules_active` | Accepted Barbu's roulette dispute task |
+| `peter_tea` | Accepted Peter's tulip-glass tea |
+| `tea_debt_active` | Offered to sort out Boris's stamp tab with Olga |
+| `mitya_whistle_lost` | Offered to recover Mitya's stolen whistle |
+| `will_read` | Heard Gruzin read Grisha's will |
+| `heard_stamp_lost` | Learned during the reading that Boris lost the stamp |
 | `epstein_pitch` | Heard Hopstein's offer of connections |
 | `epstein_job_active` | Accepted Hopstein's delivery |
 | `epstein_job_complete` | Returned the sealed parcel unopened |
 | `epstein_job_failed` | Told Hopstein the parcel was opened |
+| `bread` | Consumable; bought from Dusya, given to Nina |
+| `wrench` | Misc; Sergei's ask, lent by Ivan |
+| `coin` | Misc; occasional dialogue reward / currency for Dusya's bread |
 | `sealed_parcel` | Misc; Hopstein's delivery, given when the job is accepted |

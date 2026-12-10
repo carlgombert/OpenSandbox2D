@@ -1,5 +1,7 @@
 # Free Town dialogue: plain-speech rewrite
 
+> **Outdated archive note:** This Dec 8 bilingual plain-speech draft has been superseded by the English-only full-cast character rewrite. See [docs/characters.md](docs/characters.md), [docs/dialogue.md](docs/dialogue.md), and `content/dialogue/*.json` for the current source of truth.
+
 Dec 8, 2026 · @Carl
 
 All six conversations are rewritten so each character talks like a person instead of delivering one-liners. Node IDs, requirements, effects, and next targets are unchanged, so the JSON can take this text as is.
