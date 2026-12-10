@@ -1302,12 +1302,17 @@ public sealed partial class WorldScene : IScene
         var lines = new List<HudShopLine>();
         for (var i = 0; i < dests.Count; i++)
         {
+            var line = _stations.LineBetween(_ticketFrom, dests[i]);
+            // Name the train only off the local line ("Moscow · Capital Express").
+            var name = line is null || string.Equals(line.Id, TrainLine.DefaultId, StringComparison.OrdinalIgnoreCase)
+                ? dests[i].NameEn
+                : $"{dests[i].NameEn} · {line.NameEn}";
             lines.Add(new HudShopLine
             {
                 Index = i + 1,
                 Key = dests[i].Id,
-                NameEn = dests[i].NameEn,
-                Price = _stations.TicketPrice,
+                NameEn = name,
+                Price = _stations.FareBetween(_ticketFrom, dests[i]),
                 Selected = i == selected
             });
         }

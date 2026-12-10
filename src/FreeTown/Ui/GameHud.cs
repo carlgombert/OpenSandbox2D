@@ -192,7 +192,7 @@ public sealed class GameHud
         ActionLabel: "Buy", ActionVerb: MenuVerb.Buy);
 
     private static ListSpec TicketSpec(HudState s) => new(
-        "Train Tickets", $"From {s.TicketFromEn} · one way ${s.TicketPrice}", s.TicketLines,
+        "Train Tickets", $"From {s.TicketFromEn} · one way", s.TicketLines,
         Icons: false, Prices: true, Owned: false, X: 130, Y: 46, Width: 220, ShowWallet: true,
         ActionLabel: "Buy ticket", ActionVerb: MenuVerb.Board);
 

@@ -239,6 +239,63 @@ def slabs(seed: int, slab: int, r: list[str], lo: float, hi: float, seam: str, c
     return cv
 
 
+
+def granite_setts(seed: int) -> Canvas:
+    """Granite setts (brusschatka): small squarish stones in offset courses, calm mid-grey with a
+    few warm-grey stones, thin dark joints, a soft lit edge. Quiet enough to pave a whole square."""
+    grey = ["graphite", "gunsmoke", "slate", "stone", "coolgrey", "fog"]
+    warm = ["cinder", "ashtray", "warmgrey", "mortardark", "grout", "putty"]
+    cv = Canvas(S, S, "graphite")
+    rng = random.Random(seed)
+    heights = [4, 4, 4, 4, 4, 4, 4, 4]
+    y0 = 0
+    for ri, h in enumerate(heights):
+        widths = [4, 4, 4, 4, 4, 4, 4, 4]
+        x0 = (ri % 2) * 2
+        for w0 in widths:
+            ramp = warm if rng.random() < 0.14 else grey
+            tone = rng.uniform(2.0, 2.9)
+            w, hh = w0 - 1, h - 1
+            for yy in range(hh):
+                for xx in range(w):
+                    t = tone + (0.6 if yy == 0 else 0) - (0.5 if yy == hh - 1 and xx == w - 1 else 0)
+                    t += (hash2(x0 + xx, y0 + yy, seed) - 0.5) * 0.5
+                    wrap_put(cv, x0 + xx, y0 + yy, rstep(ramp, t))
+            if rng.random() < 0.08:
+                wrap_put(cv, x0 + 1, y0, "silver")
+            x0 += w0
+        y0 += h
+    return cv
+
+
+def marble_floor(seed: int) -> Canvas:
+    """Polished 16 px marble slabs: cream and dove-grey checker, soft veins, thin grout, sheen."""
+    cream = ["putty", "stucco", "linen", "bone", "ivory", "white"]
+    dove = ["gunsmoke", "stone", "coolgrey", "fog", "mist", "silver"]
+    cv = Canvas(S, S)
+    for y in range(S):
+        for x in range(S):
+            on = ((x // 16) + (y // 16)) % 2 == 0
+            r = cream if on else dove
+            n = tnoise(x / 6, y / 6, 32 // 6 + 1, seed + (0 if on else 9))
+            v = 3.2 + (n - 0.5) * 1.4
+            # diagonal veins
+            vein = abs(((x * 0.7 + y * 1.3 + n * 9) % 13) - 6.5)
+            if vein < 0.6:
+                v -= 1.6
+            elif vein < 1.2:
+                v -= 0.7
+            # sheen: a soft diagonal band across each slab
+            if (x % 16 + y % 16) in (7, 8, 9) and bayer(x, y) < 0.5:
+                v += 1.0
+            c = rstep(r, v)
+            if x % 16 == 15 or y % 16 == 15:
+                c = "ash" if on else "gunsmoke"
+            elif x % 16 == 0 or y % 16 == 0:
+                c = rstep(r, 4.6)
+            cv.set(x, y, c)
+    return cv
+
 def asphalt(seed: int, patches: bool) -> Canvas:
     r = RAMPS["asphalt"]
     cv = base_noise(r, 2.4, 4.0, 4, seed)
@@ -542,6 +599,42 @@ def wall_face(style: str, seed: int) -> Canvas:
                     if (fx, fy) in ((7, 7), (9, 9), (7, 9), (9, 7)):
                         c = "sage"
                 cv.set(x, y, c)
+    elif style == "marble":
+        # grand hall: cream marble panels in gilt frames above a dark green marble dado
+        cream = ["putty", "stucco", "linen", "bone", "ivory"]
+        green = ["void", "pinedark", "thicket", "slategreen", "oxidized", "verdigris"]
+        for y in range(H):
+            for x in range(W):
+                if y < 2:
+                    c = "gold" if y == 0 else "golddark"
+                elif y < 27:
+                    n = tnoise(x / 7, y / 7, 5, seed)
+                    v = 2.6 + (n - 0.5) * 1.5
+                    vein = abs(((x * 1.1 + y * 0.6 + n * 8) % 11) - 5.5)
+                    if vein < 0.6:
+                        v -= 1.3
+                    c = rstep(cream, v)
+                    px, py = x % 16, y - 2
+                    if px in (2, 13) and 3 <= py <= 22 or py in (3, 22) and 2 <= px <= 13:
+                        c = "brass" if (px == 2 or py == 3) else "brassdark"
+                elif y == 27:
+                    c = "gold"
+                elif y == 28:
+                    c = "brassdark"
+                elif y < 44:
+                    n = tnoise(x / 6, y / 6, 6, seed + 3)
+                    v = 2.4 + (n - 0.5) * 1.8
+                    vein = abs(((x * 0.9 - y * 1.2 + n * 10) % 9) - 4.5)
+                    if vein < 0.5:
+                        v += 1.6
+                    c = rstep(green, v)
+                    if x % 16 == 15:
+                        c = "void"
+                elif y == 44:
+                    c = "gold"
+                else:
+                    c = "void" if y == 47 else "soot"
+                cv.set(x, y, c)
     return cv
 
 
@@ -600,12 +693,15 @@ def generate() -> list[tuple[str, Canvas]]:
         "factory_b": factory_floor(192),
         "hazard_a": hazard(201),
         "foundation_a": slabs(211, 32, RAMPS["concrete"], 1.2, 2.4, "graphite", cracks=0, stains=0),
+        "granite_a": granite_setts(221),
+        "granite_b": granite_setts(222),
+        "marble_a": marble_floor(231),
     }
     out = []
     for k, cv in mats.items():
         write_tile(cv, f"mat_{k}")
         out.append((k, cv))
-    for style in ("plaster", "tile", "brick", "wood", "panel", "wallpaper"):
+    for style in ("plaster", "tile", "brick", "wood", "panel", "wallpaper", "marble"):
         cv = wall_face(style, 300 + len(style))
         # wall faces are 32x48 -> store as 48x48 tiles padded? keep non-square as sprite instead
         from pix import write_sprite

@@ -741,5 +741,545 @@
     "do": "wander"
    }
   ]
+ },
+ {
+  "id": "cashier_zhanna",
+  "name": {
+   "en": "Zhanna"
+  },
+  "map": "interior_moscow_station",
+  "x": 5,
+  "y": 9,
+  "dialogue": "cashier_zhanna",
+  "color": "crimson",
+  "sprite": "npc_zhanna",
+  "portrait": "zhanna",
+  "panic": "flee",
+  "tier": "key",
+  "places": {
+   "window": {
+    "map": "interior_moscow_station",
+    "x": 4,
+    "y": 3
+   },
+   "bench": {
+    "map": "interior_moscow_station",
+    "x": 5,
+    "y": 9
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 6,
+    "place": "bench",
+    "do": "sleep"
+   },
+   {
+    "from": 6,
+    "to": 22,
+    "place": "window",
+    "do": "work"
+   },
+   {
+    "from": 22,
+    "to": 24,
+    "place": "bench",
+    "do": "sleep"
+   }
+  ]
+ },
+ {
+  "id": "teller_kostya",
+  "name": {
+   "en": "Kostya"
+  },
+  "map": "interior_moscow_bank",
+  "x": 11,
+  "y": 6,
+  "dialogue": "teller_kostya",
+  "color": "sky",
+  "sprite": "npc_kostya",
+  "portrait": "kostya",
+  "panic": "flee",
+  "tier": "key",
+  "places": {
+   "floor": {
+    "map": "interior_moscow_bank",
+    "x": 20,
+    "y": 9
+   },
+   "counter": {
+    "map": "interior_moscow_bank",
+    "x": 11,
+    "y": 6
+   },
+   "square": {
+    "map": "moscow",
+    "x": 150,
+    "y": 99
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 8,
+    "place": "counter",
+    "do": "sleep"
+   },
+   {
+    "from": 8,
+    "to": 19,
+    "place": "floor",
+    "do": "work"
+   },
+   {
+    "from": 19,
+    "to": 22,
+    "place": "square",
+    "do": "wander"
+   },
+   {
+    "from": 22,
+    "to": 24,
+    "place": "counter",
+    "do": "sleep"
+   }
+  ]
+ },
+ {
+  "id": "host_rustam",
+  "name": {
+   "en": "Rustam"
+  },
+  "map": "interior_moscow_casino",
+  "x": 17,
+  "y": 12,
+  "dialogue": "host_rustam",
+  "color": "rust",
+  "sprite": "npc_rustam",
+  "portrait": "rustam",
+  "panic": "fight",
+  "tier": "key",
+  "places": {
+   "lobby": {
+    "map": "interior_moscow_casino",
+    "x": 17,
+    "y": 12
+   },
+   "office": {
+    "map": "interior_moscow_casino",
+    "x": 25,
+    "y": 6
+   },
+   "floor": {
+    "map": "interior_moscow_casino",
+    "x": 10,
+    "y": 10
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 6,
+    "place": "lobby",
+    "do": "work"
+   },
+   {
+    "from": 6,
+    "to": 14,
+    "place": "office",
+    "do": "sleep"
+   },
+   {
+    "from": 14,
+    "to": 18,
+    "place": "floor",
+    "do": "wander"
+   },
+   {
+    "from": 18,
+    "to": 24,
+    "place": "lobby",
+    "do": "work"
+   }
+  ]
+ },
+ {
+  "id": "sergeant_kovalyov",
+  "name": {
+   "en": "Sgt. Kovalyov"
+  },
+  "map": "moscow",
+  "x": 101,
+  "y": 31,
+  "dialogue": "sergeant_kovalyov",
+  "color": "slate",
+  "sprite": "npc_kovalyov",
+  "portrait": "kovalyov",
+  "panic": "fight",
+  "tier": "key",
+  "places": {
+   "gate": {
+    "map": "moscow",
+    "x": 85,
+    "y": 68
+   },
+   "booth": {
+    "map": "moscow",
+    "x": 101,
+    "y": 31
+   },
+   "square": {
+    "map": "moscow",
+    "x": 85,
+    "y": 74
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 7,
+    "place": "booth",
+    "do": "sleep"
+   },
+   {
+    "from": 7,
+    "to": 13,
+    "place": "gate",
+    "do": "work"
+   },
+   {
+    "from": 13,
+    "to": 19,
+    "place": "square",
+    "do": "wander"
+   },
+   {
+    "from": 19,
+    "to": 24,
+    "place": "booth",
+    "do": "idle"
+   }
+  ]
+ },
+ {
+  "id": "bg_msk_tourist_a",
+  "name": {
+   "en": "Tourist"
+  },
+  "map": "moscow",
+  "x": 60,
+  "y": 74,
+  "dialogue": "",
+  "color": "fog",
+  "sprite": "civilian_tourist",
+  "panic": "flee",
+  "tier": "background",
+  "places": {
+   "square": {
+    "map": "moscow",
+    "x": 60,
+    "y": 74
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "square",
+    "do": "wander"
+   }
+  ]
+ },
+ {
+  "id": "bg_msk_tourist_b",
+  "name": {
+   "en": "Tourist"
+  },
+  "map": "moscow",
+  "x": 120,
+  "y": 72,
+  "dialogue": "",
+  "color": "fog",
+  "sprite": "civilian_tourist",
+  "panic": "flee",
+  "tier": "background",
+  "places": {
+   "square": {
+    "map": "moscow",
+    "x": 120,
+    "y": 72
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "square",
+    "do": "wander"
+   }
+  ]
+ },
+ {
+  "id": "bg_msk_tourist_c",
+  "name": {
+   "en": "Tourist"
+  },
+  "map": "moscow",
+  "x": 46,
+  "y": 27,
+  "dialogue": "",
+  "color": "fog",
+  "sprite": "civilian_a",
+  "panic": "flee",
+  "tier": "background",
+  "places": {
+   "fountain": {
+    "map": "moscow",
+    "x": 46,
+    "y": 27
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "fountain",
+    "do": "wander"
+   }
+  ]
+ },
+ {
+  "id": "bg_msk_local_a",
+  "name": {
+   "en": "Muscovite"
+  },
+  "map": "moscow",
+  "x": 80,
+  "y": 46,
+  "dialogue": "",
+  "color": "fog",
+  "sprite": "civilian_muscovite",
+  "panic": "flee",
+  "tier": "background",
+  "places": {
+   "garden": {
+    "map": "moscow",
+    "x": 80,
+    "y": 46
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "garden",
+    "do": "wander"
+   }
+  ]
+ },
+ {
+  "id": "bg_msk_local_b",
+  "name": {
+   "en": "Muscovite"
+  },
+  "map": "moscow",
+  "x": 150,
+  "y": 94,
+  "dialogue": "",
+  "color": "fog",
+  "sprite": "civilian_b",
+  "panic": "flee",
+  "tier": "background",
+  "places": {
+   "poets": {
+    "map": "moscow",
+    "x": 150,
+    "y": 94
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "poets",
+    "do": "wander"
+   }
+  ]
+ },
+ {
+  "id": "bg_msk_local_c",
+  "name": {
+   "en": "Muscovite"
+  },
+  "map": "moscow",
+  "x": 60,
+  "y": 115,
+  "dialogue": "",
+  "color": "fog",
+  "sprite": "civilian_muscovite",
+  "panic": "flee",
+  "tier": "background",
+  "places": {
+   "park": {
+    "map": "moscow",
+    "x": 60,
+    "y": 115
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "park",
+    "do": "wander"
+   }
+  ]
+ },
+ {
+  "id": "bg_msk_traveller",
+  "name": {
+   "en": "Traveller"
+  },
+  "map": "moscow",
+  "x": 66,
+  "y": 9,
+  "dialogue": "",
+  "color": "fog",
+  "sprite": "civilian_c",
+  "panic": "flee",
+  "tier": "background",
+  "places": {
+   "platform": {
+    "map": "moscow",
+    "x": 66,
+    "y": 9
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "platform",
+    "do": "wander"
+   }
+  ]
+ },
+ {
+  "id": "bg_msk_hall",
+  "name": {
+   "en": "Traveller"
+  },
+  "map": "interior_moscow_station",
+  "x": 23,
+  "y": 9,
+  "dialogue": "",
+  "color": "fog",
+  "sprite": "civilian_b",
+  "panic": "flee",
+  "tier": "background",
+  "places": {
+   "bench": {
+    "map": "interior_moscow_station",
+    "x": 23,
+    "y": 9
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "bench",
+    "do": "idle"
+   }
+  ]
+ },
+ {
+  "id": "bg_msk_dealer",
+  "name": {
+   "en": "Dealer"
+  },
+  "map": "interior_moscow_casino",
+  "x": 5,
+  "y": 10,
+  "dialogue": "",
+  "color": "slate",
+  "sprite": "civilian_dealer",
+  "panic": "ignore",
+  "tier": "background",
+  "places": {
+   "table": {
+    "map": "interior_moscow_casino",
+    "x": 5,
+    "y": 10
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "table",
+    "do": "work"
+   }
+  ]
+ },
+ {
+  "id": "bg_msk_gambler",
+  "name": {
+   "en": "Gambler"
+  },
+  "map": "interior_moscow_casino",
+  "x": 10,
+  "y": 5,
+  "dialogue": "",
+  "color": "fog",
+  "sprite": "civilian_a",
+  "panic": "flee",
+  "tier": "background",
+  "places": {
+   "slots": {
+    "map": "interior_moscow_casino",
+    "x": 10,
+    "y": 5
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "slots",
+    "do": "wander"
+   }
+  ]
+ },
+ {
+  "id": "bg_msk_pensioner",
+  "name": {
+   "en": "Pensioner"
+  },
+  "map": "interior_moscow_bank",
+  "x": 13,
+  "y": 10,
+  "dialogue": "",
+  "color": "fog",
+  "sprite": "civilian_mourner",
+  "panic": "flee",
+  "tier": "background",
+  "places": {
+   "queue": {
+    "map": "interior_moscow_bank",
+    "x": 13,
+    "y": 10
+   }
+  },
+  "schedule": [
+   {
+    "from": 0,
+    "to": 24,
+    "place": "queue",
+    "do": "idle"
+   }
+  ]
  }
 ]

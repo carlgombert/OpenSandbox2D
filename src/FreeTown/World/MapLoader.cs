@@ -115,7 +115,10 @@ public static class MapLoader
                     rotation: 0,
                     readable: o.Readable,
                     textRu: o.Text?.Ru ?? "",
-                    textEn: o.Text?.En ?? ""));
+                    textEn: o.Text?.En ?? "")
+                {
+                    Flat = o.Flat
+                });
 
                 if (!o.Solid)
                     continue;
@@ -308,6 +311,9 @@ public static class MapLoader
         public bool Solid { get; set; }
 
         public bool Readable { get; set; }
+
+        /// <summary>Lies on the ground (road markings, manholes): drawn under actors, never Y-sorted.</summary>
+        public bool Flat { get; set; }
 
         public BilingualTextDto? Text { get; set; }
     }

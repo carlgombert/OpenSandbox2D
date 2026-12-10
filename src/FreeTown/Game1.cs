@@ -1066,7 +1066,7 @@ public partial class Game1 : Game
         if (_stations.TryGet(request.FromStationId, out var from) &&
             _stations.TryGet(request.ToStationId, out var to))
         {
-            StartCutscene(TrainCutsceneBuilder.Build(from, to));
+            StartCutscene(TrainCutsceneBuilder.Build(from, to, _stations.TrainBetween(from, to)));
             return;
         }
 
@@ -1184,7 +1184,7 @@ public partial class Game1 : Game
                 return $"unknown station: {args[1]}";
             if (!_stations.TryGet(args[2], out var to))
                 return $"unknown station: {args[2]}";
-            StartCutscene(TrainCutsceneBuilder.Build(from, to));
+            StartCutscene(TrainCutsceneBuilder.Build(from, to, _stations.TrainBetween(from, to)));
             return $"cutscene train {from.Id} -> {to.Id}";
         }
 
@@ -1206,7 +1206,7 @@ public partial class Game1 : Game
         if (parts.Length >= 3 && string.Equals(parts[0], "train", StringComparison.OrdinalIgnoreCase))
         {
             if (_stations.TryGet(parts[1], out var from) && _stations.TryGet(parts[2], out var to))
-                script = TrainCutsceneBuilder.Build(from, to);
+                script = TrainCutsceneBuilder.Build(from, to, _stations.TrainBetween(from, to));
             if (parts.Length >= 4 && float.TryParse(parts[3], out var t))
                 seconds = t;
         }

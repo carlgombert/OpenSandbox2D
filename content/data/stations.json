@@ -1,6 +1,25 @@
 {
   "ticketPrice": 15,
   "rideSeconds": 2.5,
+  "trains": [
+    {
+      "id": "express",
+      "name": "The Capital Express",
+      "locoEast": "train_express_loco_east",
+      "locoWest": "train_express_loco_west",
+      "coach": "train_express_coach",
+      "coaches": 4,
+      "locoWidth": 124,
+      "coachWidth": 112,
+      "smokeX": -11,
+      "smokeY": -46,
+      "hornPitch": -0.25
+    }
+  ],
+  "lines": [
+    {"id": "local", "name": "Local", "train": "local"},
+    {"id": "moscow", "name": "Capital Express", "train": "express", "fare": 60}
+  ],
   "stations": [
     {
       "id": "central",
@@ -15,7 +34,8 @@
       "arriveMap": "town_center",
       "arriveX": 54,
       "arriveY": 8,
-      "lineOrder": 0
+      "lineOrder": 0,
+      "lines": ["local", "moscow"]
     },
     {
       "id": "pressworks",
@@ -71,6 +91,22 @@
       "spawnY": 9,
       "platformX": 25.5,
       "lineOrder": 5
+    },
+    {
+      "id": "moscow",
+      "name": {"en": "Moscow"},
+      "map": "interior_moscow_station",
+      "tileX": 7,
+      "tileY": 2,
+      "spawnX": 7,
+      "spawnY": 4,
+      "cutsceneMap": "moscow",
+      "platformX": 78.0,
+      "arriveMap": "moscow",
+      "arriveX": 78,
+      "arriveY": 8,
+      "lineOrder": -1,
+      "lines": ["moscow"]
     }
   ]
 }

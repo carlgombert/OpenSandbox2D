@@ -396,5 +396,33 @@
     "Name": {
       "En": "Wallpaper wall"
     }
+  },
+  {
+    "Id": 45,
+    "Key": "granite",
+    "Palette": "graphite",
+    "Name": {
+      "Ru": "",
+      "En": "Granite setts"
+    }
+  },
+  {
+    "Id": 46,
+    "Key": "marble",
+    "Palette": "bone",
+    "Name": {
+      "Ru": "",
+      "En": "Marble floor"
+    }
+  },
+  {
+    "Id": 47,
+    "Key": "wall_marble",
+    "Palette": "linen",
+    "Solid": true,
+    "Name": {
+      "Ru": "",
+      "En": "Marble wall"
+    }
   }
 ]

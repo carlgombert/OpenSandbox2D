@@ -1,0 +1,63 @@
+{
+  "id": "car_chaika_w",
+  "width": 58,
+  "height": 27,
+  "anchorX": 28,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 3,
+    "y": 12,
+    "w": 52,
+    "h": 12
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "coal",
+    "c": "soot",
+    "d": "tire",
+    "e": "graphite",
+    "f": "windowdark",
+    "g": "slate",
+    "h": "gunsmoke",
+    "i": "signalred",
+    "j": "window",
+    "k": "steel",
+    "l": "chrome",
+    "m": "cream",
+    "n": "white"
+  },
+  "pixels": [
+    "..........................................................",
+    ".................aaaaaaaaaaaaaaaaaaaaaaaa.................",
+    "................agggggggggggggggggggggggga................",
+    "..aaaaaa........agggggggggggggggggggggggga................",
+    ".aiiiikka......ahfffffffjfffcffffjfffffffha...............",
+    ".aiiiikka......ahffffffffjffcfffffjffffffha...............",
+    ".aiiiikka.....ahhjffffffffjfcffffffjfffffhha..............",
+    "..aaaakka.....ahhfjffffffffjcfffffffjffffhha..............",
+    "..aaaakkaaaaaaahhffjffffffffcffffffffjfffhhaaaaaaaaaaaaa..",
+    ".aggggkkgggggggggggggggggggggggggggggggggggggggggggggggga.",
+    "alhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhmhhla",
+    "alhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhllla",
+    "algiggggggggggggggggggggggggggggggggggggggggggggggggggggla",
+    "aleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellla",
+    "alellllllllllllllllllllllllllllllllllllllllllllllllllllela",
+    "aleeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeellla",
+    "alccccccccccccccccccccccccccccccccccccccccccccccccccccccla",
+    "alccccccccccddddcccccccccccccccccccccccccccddddcccccccllla",
+    "alcccccccccddddddcccccccccccccccccccccccccddddddccccccccla",
+    "alckkkkkkkdddlldddkkkkkkkkkkkkkkkkkkkkkkkdddlldddkkkkkkcla",
+    ".abbbbbbbbddllnlddbbbbbbbbbbbbbbbbbbbbbbbddllnlddbbbbbbba.",
+    "..aaaaaaaaddllllddaaaaaaaaaaaaaaaaaaaaaaaddllllddaaaaaaa..",
+    ".........adddllddda.....................adddllddda........",
+    "..........adddddda.......................adddddda.........",
+    "...........adddda.........................adddda..........",
+    "............aaaa...........................aaaa...........",
+    ".........................................................."
+  ]
+}

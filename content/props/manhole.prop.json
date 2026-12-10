@@ -1,0 +1,26 @@
+{
+  "id": "manhole",
+  "width": 12,
+  "height": 7,
+  "anchorX": 6,
+  "anchorY": 6,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "gunmetal",
+    "d": "irondark"
+  },
+  "pixels": [
+    "....aaaa....",
+    "..aabbbbaa..",
+    ".abbcccccba.",
+    "abbdbdbdbdba",
+    ".abbbbbbbba.",
+    "..aabbbbaa..",
+    "....aaaa...."
+  ]
+}

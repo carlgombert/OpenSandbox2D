@@ -1,0 +1,21 @@
+{
+  "id": "center_line",
+  "width": 16,
+  "height": 4,
+  "anchorX": 8,
+  "anchorY": 3,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "fog",
+    "b": "silver"
+  },
+  "pixels": [
+    "abbbbbbabbbbabbb",
+    "................",
+    "................",
+    "bbbbbbbbbbbbbbbb"
+  ]
+}

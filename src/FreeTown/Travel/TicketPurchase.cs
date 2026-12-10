@@ -5,6 +5,7 @@ namespace FreeTown.Travel;
 /// <summary>Host-authoritative ticket buy. Pure C#.</summary>
 public static class TicketPurchase
 {
+    /// <summary>Charge the fare of the line linking the two stations; fails when no line links them.</summary>
     public static bool TryBuy(
         StationCatalog catalog,
         Wallet wallet,
@@ -13,12 +14,14 @@ public static class TicketPurchase
         out StationDef destination)
     {
         destination = null!;
-        if (!catalog.TryGet(fromId, out _))
+        if (!catalog.TryGet(fromId, out var from))
             return false;
         if (!catalog.TryGet(toId, out destination))
             return false;
         if (string.Equals(fromId, toId, StringComparison.OrdinalIgnoreCase))
             return false;
-        return wallet.TrySpend(catalog.TicketPrice);
+        if (catalog.LineBetween(from, destination) is null)
+            return false;
+        return wallet.TrySpend(catalog.FareBetween(from, destination));
     }
 }

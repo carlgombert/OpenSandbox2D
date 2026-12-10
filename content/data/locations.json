@@ -13,5 +13,9 @@
   "cemetery": "Hillside Cemetery",
   "terminus": "Terminus Customs Post",
   "interior_lena": "Lena's Flat",
-  "interior_clinic": "Planned Parenthood"
+  "interior_clinic": "Planned Parenthood",
+  "moscow": "Moscow",
+  "interior_moscow_station": "Southern Terminal",
+  "interior_moscow_casino": "Casino Troika",
+  "interior_moscow_bank": "State Bank"
 }

@@ -1,0 +1,62 @@
+{
+  "id": "flowerbed_round",
+  "width": 48,
+  "height": 26,
+  "anchorX": 24,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 2,
+    "y": 2,
+    "w": 44,
+    "h": 22
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.4
+  },
+  "chars": {
+    ".": "",
+    "a": "mud",
+    "b": "soil",
+    "c": "crimson",
+    "d": "gunsmoke",
+    "e": "signalred",
+    "f": "stone",
+    "g": "leaf",
+    "h": "coral",
+    "i": "stonelight",
+    "j": "salmon",
+    "k": "honey",
+    "l": "signalyellow",
+    "m": "bone",
+    "n": "ivory"
+  },
+  "pixels": [
+    "................................................",
+    ".................iiiiiiiiiiiiii.................",
+    "............iiiiiiiiiiiiiiiiiiiiiiii............",
+    ".........iiiiiiiiaaaaaaaaaanannmiiiiiii.........",
+    "......iiiiiibabllklkbababnbgbggababaiiiiii......",
+    ".....iiiiballlaggbgnnmanagaaabaaabaaabaiiii.....",
+    "...iiiiallkgggbgkabggmmnmnnababhjabhbabhjiiii...",
+    "..iiialaggllkaagnaagggagnnmaaaaghhhgaaagjaaiii..",
+    ".iiibagkbglgbabagabagnbangbabhhjghgabahgbabaiii.",
+    ".iiaabgalbgalkaaabnmnnaagghjahgaaghaabgaabaaaii.",
+    "iibalabagablgabanagggnbabggabghhbhjabecababebaii",
+    "iiaagaalklkgaaangnnnagnahaaahjgghgaaeggaaecgaaii",
+    "iibababgbgbnnmbgbgggnmgagabahjbagabagababgbabaii",
+    "iiaaalalkbanggaaanaaghaahjahgbhjhbaecbeaabaeabii",
+    "fiiabgbgbabgnnmmngbabgbaghbgjagggaegbeeebabgbiif",
+    "fiiiaaanaaaagggngaahjahaahaghaagaageegggaaaaiiif",
+    "ffiiiabgbabababgnmbgjhgahjbhhjeabecggabababiiiff",
+    ".ffiiiiaabaaabaagbagaghjgjhhgbgaagaaabaaaiiiiff.",
+    ".ffffiiiiababababababhhhgaggbabababababiiiiffff.",
+    "..ffffiiiiiiaaaaaaaaagggaaaaaaaaaaaaiiiiiiffff..",
+    "...ffffffiiiiiiiiabababababababiiiiiiiiffffff...",
+    ".....fffffffiiiiiiiiiiiiiiiiiiiiiiiifffffff.....",
+    "......fffffffffffiiiiiiiiiiiiiifffffffffff......",
+    ".........ffffffffffffffffffffffffffffff.........",
+    "............ffffffffffffffffffffffff............",
+    ".................dddddddddddddd................."
+  ]
+}

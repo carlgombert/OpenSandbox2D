@@ -44,7 +44,8 @@ def town() -> MapBuilder:
         mb.prop("planter_concrete", x, y)
     for (x, y) in ((22.5, 13.5), (57, 13.5), (22.5, 21), (57, 21)):
         mb.prop("tree_poplar", x, y)
-    mb.readable("sign_municipal", 46, 13, "Free Town Central Station. Trains to Beach, Farm and Pressworks.")
+    mb.readable("sign_municipal", 46, 13, "Rîbniţa Central Station. Locals to Pressworks, Beach and Farm. "
+                "The Capital Express to Moscow leaves from the same platform.")
     mb.prop("phone_booth", 31, 13)
     mb.prop("kvass_barrel", 36, 20.5, solid=True)
 
@@ -541,6 +542,8 @@ def generate():
     built += [home(), shop(), bar(), station_hall(), factory_floor(), pressworks(), beach(), farm()]
     import maps_story
     built += maps_story.generate(DOORS)
+    import maps_moscow
+    built += maps_moscow.generate()
     for mb in built:
         mb.write()
     return built
