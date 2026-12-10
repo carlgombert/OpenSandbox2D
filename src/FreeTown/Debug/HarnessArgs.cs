@@ -23,6 +23,8 @@ public sealed class HarnessArgs
     public string? Casino { get; init; }
     /// <summary>Show the HUD and stage a screen: hud | bag | shop | ticket | read | slots | decorate | dialogue[:npc].</summary>
     public string? Ui { get; init; }
+    /// <summary>Front-end menu to stage: title, title:load, title:new, title:settings, pause, pause:save, pause:load, pause:settings, pause:controls.</summary>
+    public string? Menu { get; init; }
     /// <summary>Fire a weapon before the shot: "pistol|shotgun|rifle[:seconds]".</summary>
     public string? Combat { get; init; }
     /// <summary>Fish on the map's spot before the shot: ready|charge|cast|wait|bite|reel|catch.</summary>
@@ -63,6 +65,7 @@ public sealed class HarnessArgs
             var scale = 1;
             string? casino = null;
             string? ui = null;
+            string? menu = null;
             string? combat = null;
             string? fishing = null;
             string? cutscene = null;
@@ -118,6 +121,16 @@ public sealed class HarnessArgs
                     }
 
                     ui = args[++i];
+                }
+                else if (flag == "--menu")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--menu requires title[:load|new|settings] or pause[:save|load|settings|controls].";
+                        return false;
+                    }
+
+                    menu = args[++i];
                 }
                 else if (flag == "--combat")
                 {
@@ -179,6 +192,7 @@ public sealed class HarnessArgs
                 Scale = scale,
                 Casino = casino,
                 Ui = ui,
+                Menu = menu,
                 Combat = combat,
                 Fishing = fishing,
                 Cutscene = cutscene,

@@ -139,9 +139,9 @@ def far() -> None:
         cv.vline(x, y0 - 6, 6, "ink"); cv.hline(x - 2, y0 - 5, 5, "ink")
     # chapel: onion dome between the blocks
     cx = 160
-    cv.rect(cx - 9, base - 26, 18, 27, rstep(SIL, 2.2)); cv.vline(cx + 8, base - 26, 27, rstep(SIL, 3))
-    cv.rect(cx - 5, base - 36, 10, 10, rstep(SIL, 2.4))
-    cv.ellipse(cx, base - 42, 7, 7, rstep(SIL, 2.6)); cv.ellipse(cx, base - 48, 3, 4, rstep(SIL, 2.6))
+    cv.rect(cx - 9, base - 26, 18, 27, rstep(SIL, 1.6)); cv.vline(cx + 8, base - 26, 27, rstep(SIL, 3))
+    cv.rect(cx - 5, base - 36, 10, 10, rstep(SIL, 1.7))
+    cv.ellipse(cx, base - 42, 7, 7, rstep(SIL, 1.8)); cv.ellipse(cx, base - 48, 3, 4, rstep(SIL, 1.8))
     for k in range(4):
         cv.set(cx + 3 + k // 2, base - 46 + k, "mauve")                  # warm rim on the dome
     cv.vline(cx, base - 58, 6, "ink"); cv.hline(cx - 2, base - 55, 5, "ink")
@@ -151,20 +151,20 @@ def far() -> None:
     for y in range(base - 92, base + 1):
         w = 5 + (y - (base - 92)) // 22
         for x in range(chx - w // 2, chx + (w + 1) // 2):
-            cv.set(x, y, rstep(SIL, 2.0 + (0.9 if x >= chx + w // 2 - 1 else 0)))
+            cv.set(x, y, rstep(SIL, 1.5 + (0.9 if x >= chx + w // 2 - 1 else 0)))
         if (y - (base - 92)) % 14 == 6:
             cv.hline(chx - w // 2, y, w, "signalred" if (y // 14) % 2 else "ivory")
     cv.rect(chx - 3, base - 93, 6, 2, "ink")
     SCENE["blink"].append({"x": -20 + chx - 1, "y": FAR_Y + base - 95, "w": 2, "h": 2, "color": "signalred",
                            "period": 1.6, "duty": 0.35, "layer": "far"})
-    SCENE["smoke"].append({"x": -20 + chx, "y": FAR_Y + base - 94, "rate": 0.55, "size": 3.2, "layer": "far",
+    SCENE["smoke"].append({"x": -20 + chx, "y": FAR_Y + base - 94, "rate": 1.8, "size": 2.4, "layer": "far",
                            "drift": 6})
     # water tower
     wx = 300
     for lx in (wx - 6, wx + 6):
         cv.line(lx, base, wx + (lx - wx) // 3, base - 30, "ink")
     cv.hline(wx - 6, base - 15, 13, "ink")
-    cv.ellipse(wx, base - 36, 9, 7, rstep(SIL, 2.3)); cv.rect(wx - 9, base - 36, 19, 3, rstep(SIL, 2.3))
+    cv.ellipse(wx, base - 36, 9, 7, rstep(SIL, 1.6)); cv.rect(wx - 9, base - 36, 19, 3, rstep(SIL, 1.6))
     for k in range(5):
         cv.set(wx + 6 + k // 3, base - 41 + k, "mauve")
     # power line pylons across the hills
@@ -242,11 +242,11 @@ def station() -> None:
     text(cv, tx0 + 9, roof + 42, "640", "oxblood")
     hx, hy = tx0 + 4, floor - 8
     cv.ellipse(hx + 2, hy, 3, 3, "lamport"); cv.ellipse(hx + 2, hy, 2, 2, "lamplight"); cv.set(hx + 1, hy - 1, "white")
-    SCENE["glows"].append({"x": hx + 2, "y": ST_Y + hy, "r": 26, "color": "lamplight", "beam": -1, "pulse": 0.08})
+    SCENE["glows"].append({"x": hx + 2, "y": ST_Y + hy, "r": 18, "color": "lamplight", "beam": -1, "pulse": 0.08})
     cv.rect(tx0 + 4, floor - 14, 3, 2, "signalred")                               # marker light
     # roof gear: exhaust stack, horn, a fan grille
     cv.rect(tx0 + 120, roof - 6, 8, 6, "graphite"); cv.hline(tx0 + 120, roof - 6, 8, "slate"); cv.rect(tx0 + 121, roof - 7, 6, 1, "soot")
-    SCENE["smoke"].append({"x": tx0 + 124, "y": ST_Y + roof - 8, "rate": 1.1, "size": 2.4, "layer": "station", "drift": 14})
+    SCENE["smoke"].append({"x": tx0 + 124, "y": ST_Y + roof - 8, "rate": 4.0, "size": 2.6, "layer": "station", "drift": 14})
     cv.rect(tx0 + 60, roof - 3, 12, 3, "gunmetal"); cv.hline(tx0 + 60, roof - 3, 12, "slate")
     cv.rect(tx0 + 40, roof - 4, 5, 2, "brass")
     # underframe and bogies, half hidden by the platform
@@ -285,7 +285,7 @@ def station() -> None:
             cv.set(px_ - k - 1, ctop + 11 + k, "soot"); cv.set(px_ + 3 + k, ctop + 11 + k, "soot")
         if lamp:
             cv.rect(px_ + 8, ctop + 11, 5, 4, "lamplight"); cv.hline(px_ + 7, ctop + 11, 7, "graphite")
-            SCENE["glows"].append({"x": px_ + 10, "y": ST_Y + ctop + 14, "r": 22, "color": "lamplight", "pulse": 0.05})
+            SCENE["glows"].append({"x": px_ + 10, "y": ST_Y + ctop + 14, "r": 14, "color": "lamplight", "pulse": 0.05})
     # departure board hanging from the canopy
     bx0, by0, bw, bh = 40, ctop + 16, 128, 25
     for x in (bx0 + 10, bx0 + bw - 12):
@@ -299,6 +299,7 @@ def station() -> None:
     dx = bx0 + bw - 6 - text_width(dl)
     text(cv, dx, by0 + 12, dl, "signalred")
     SCENE["blink"].append({"x": dx - 1, "y": ST_Y + by0 + 11, "w": text_width(dl) + 2, "h": 7, "color": "void",
+                           "stripe": "ink", "stripePhase": 1,
                            "period": 1.2, "duty": 0.3, "layer": "station"})
     text(cv, bx0 + 5, by0 + 19 - 1, "", "honey")
     # station clock, stuck at 6:41
@@ -312,7 +313,7 @@ def station() -> None:
         for k in range(ln + 1):
             cv.set(int(round(ccx + math.cos(ang) * k)), int(round(ccy + math.sin(ang) * k)), "ink")
     cv.set(ccx, ccy, "signalred")
-    SCENE["glows"].append({"x": ccx, "y": ST_Y + ccy, "r": 14, "color": "ivory", "pulse": 0.0})
+    SCENE["glows"].append({"x": ccx, "y": ST_Y + ccy, "r": 11, "color": "ivory", "pulse": 0.0})
 
     # --- lamp post between canopy and train
     lx = 238
@@ -321,7 +322,7 @@ def station() -> None:
     cv.rect(lx - 3, py - 3, 7, 3, "soot")
     cv.line(lx, 6, lx - 6, 2, "soot")
     cv.rect(lx - 9, 2, 6, 3, "graphite"); cv.rect(lx - 8, 5, 4, 3, "lamplight"); cv.set(lx - 7, 5, "white")
-    SCENE["glows"].append({"x": lx - 6, "y": ST_Y + 7, "r": 34, "color": "lamplight", "pulse": 0.06, "flicker": True})
+    SCENE["glows"].append({"x": lx - 6, "y": ST_Y + 7, "r": 18, "color": "lamplight", "pulse": 0.06, "flicker": True})
 
     # --- on the platform: a bench, a suitcase with a tag, a pigeon
     bx = 150
@@ -341,43 +342,92 @@ def station() -> None:
 
 
 # ======================================================================== logo
+# "Kafkaesque Adventures" in brass on a red enamel plaque, and a paper ribbon underneath:
+# "in Transnistria and the Greater Eastern Europe".
 GLYPHS = {
+    "K": ["##..##", "##.##.", "####..", "###...", "####..", "##.##.", "##..##", "##..##"],
+    "A": [".####.", "######", "##..##", "##..##", "######", "######", "##..##", "##..##"],
     "F": ["######", "######", "##....", "#####.", "#####.", "##....", "##....", "##...."],
-    "R": ["#####.", "######", "##..##", "######", "#####.", "##.##.", "##..##", "##..##"],
     "E": ["######", "######", "##....", "#####.", "#####.", "##....", "######", "######"],
-    "T": ["######", "######", "..##..", "..##..", "..##..", "..##..", "..##..", "..##.."],
-    "O": [".####.", "######", "##..##", "##..##", "##..##", "##..##", "######", ".####."],
-    "W": ["##...##", "##...##", "##.#.##", "##.#.##", "#######", "###.###", "##...##", "##...##"],
+    "S": [".#####", "######", "##....", "#####.", ".#####", "....##", "######", "#####."],
+    "Q": [".####.", "######", "##..##", "##..##", "##..##", "##.##.", "#####.", ".##.##"],
+    "U": ["##..##", "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."],
+    "D": ["#####.", "######", "##..##", "##..##", "##..##", "##..##", "######", "#####."],
+    "V": ["##..##", "##..##", "##..##", "##..##", "##..##", ".####.", ".####.", "..##.."],
     "N": ["##..##", "###.##", "######", "######", "##.###", "##..##", "##..##", "##..##"],
-    " ": ["...", "...", "...", "...", "...", "...", "...", "..."],
+    "T": ["######", "######", "..##..", "..##..", "..##..", "..##..", "..##..", "..##.."],
+    "R": ["#####.", "######", "##..##", "######", "#####.", "##.##.", "##..##", "##..##"],
+}
+SMALL = {
+    "I": ["###", ".#.", ".#.", ".#.", ".#.", ".#.", "###"],
+    "N": ["#...#", "##..#", "#.#.#", "#.#.#", "#..##", "#...#", "#...#"],
+    "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+    "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+    "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+    "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+    "H": ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+    "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+    "G": [".####", "#....", "#....", "#.###", "#...#", "#...#", ".###."],
+    "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    "U": ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+    "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+    " ": ["..", "..", "..", "..", "..", "..", ".."],
 }
 LETTER = ["brassdark", "golddark", "brass", "gold", "honey", "cream", "ivory"]
+PAPER = ["sepia", "tan", "biscuit", "linen", "cream", "ivory"]
+LINES = ["KAFKAESQUE", "ADVENTURES"]
+RIBBON = "IN TRANSNISTRIA AND THE GREATER EASTERN EUROPE"
+
+
+def _big_mask(word: str, x0: int, y0: int, s: int) -> tuple[set, int]:
+    mask: set[tuple[int, int]] = set()
+    x = x0
+    for c in word:
+        g = GLYPHS[c]
+        for gy, row in enumerate(g):
+            for gx, bit in enumerate(row):
+                if bit == "#":
+                    for yy in range(s):
+                        for xx in range(s):
+                            mask.add((x + gx * s + xx, y0 + gy * s + yy))
+        x += len(g[0]) * s + s
+    return mask, x - s - x0
+
+
+def _big_width(word: str, s: int) -> int:
+    return sum(len(GLYPHS[c][0]) * s for c in word) + s * (len(word) - 1)
+
+
+def _small_width(t: str) -> int:
+    return sum(len(SMALL[c][0]) + 1 for c in t) - 1
 
 
 def logo() -> None:
-    s = 4
-    word = "FREE TOWN"
-    widths = [len(GLYPHS[c][0]) * s for c in word]
-    tw = sum(widths) + s * (len(word) - 1)
-    pw, ph = tw + 44, 8 * s + 22
-    cv = Canvas(pw + 4, ph + 16)
-    ox, oy = 2, 12
+    s = 3
+    tw = max(_big_width(w, s) for w in LINES)
+    pw = tw + 48
+    lh = 8 * s
+    ph = lh * 2 + 7 + 24
+    rw = _small_width(RIBBON) + 26
+    cw = max(pw, rw + 16) + 4
+    ch = 12 + ph + 14
+    cv = Canvas(cw, ch)
+    ox, oy = (cw - pw) // 2, 12
     # chains from the top edge
-    for cx_ in (ox + 30, ox + pw - 30):
+    for cx_ in (ox + 34, ox + pw - 35):
         for y in range(0, oy + 2):
             cv.set(cx_, y, "gunmetal" if y % 3 else "slate"); cv.set(cx_ + 1, y, "soot" if y % 3 else "graphite")
-    # plaque: coal rim, brass bevel, red enamel with a soft top light
-    cv.rect(ox + 1, oy + ph, pw - 1, 2, "void")                                  # drop shadow
+    # plaque: dark rim, brass bevel (lit top-left), red enamel with a soft top light
+    cv.rect(ox + 2, oy + ph, pw - 2, 2, "void")
     for y in range(oy, oy + ph):
         for x in range(ox, ox + pw):
-            corner = (x - ox in (0, pw - 1)) and (y - oy in (0, ph - 1))
-            if corner:
+            if (x - ox in (0, pw - 1)) and (y - oy in (0, ph - 1)):
                 continue
             e = min(x - ox, ox + pw - 1 - x, y - oy, oy + ph - 1 - y)
             if e == 0:
                 c = "void"
             elif e <= 2:
-                lit = (y - oy) < ph / 2 and e == 1 or (x - ox) < 3
                 c = "gold" if (y - oy <= 2 or x - ox <= 2) else ("brassdark" if e == 1 else "brass")
                 if y - oy >= ph - 3 or x - ox >= pw - 3:
                     c = "brassdark" if e == 1 else "golddark"
@@ -389,44 +439,75 @@ def logo() -> None:
             cv.set(x, y, c)
     for (x, y) in ((ox + 5, oy + 5), (ox + pw - 7, oy + 5), (ox + 5, oy + ph - 7), (ox + pw - 7, oy + ph - 7)):
         cv.rect(x, y, 2, 2, "brass"); cv.set(x, y, "cream"); cv.set(x + 1, y + 1, "brassdark")
-    # little stars either side of the word
-    for sx_ in (ox + 13, ox + pw - 18):
-        sy_ = oy + ph // 2 - 2
-        cv.vline(sx_ + 2, sy_ - 2, 9, "gold"); cv.hline(sx_ - 2, sy_ + 2, 9, "gold")
-        cv.rect(sx_ + 1, sy_ + 1, 3, 3, "honey"); cv.set(sx_ + 2, sy_ + 2, "cream")
-    # letters: shadow, outline, then the bevelled brass face
-    x = ox + 22
-    ly = oy + 11
+    # a thin brass rule between the two lines, with a star in the middle
+    ry = oy + 8 + lh + 3
+    for x in range(ox + 14, ox + pw - 14):
+        cv.set(x, ry, "golddark" if (x // 2) % 2 else "brassdark")
+    # letters: drop shadow, dark outline, then a bevelled brass face
     mask: set[tuple[int, int]] = set()
-    for c, w in zip(word, widths):
-        for gy, row in enumerate(GLYPHS[c]):
-            for gx, bit in enumerate(row):
-                if bit == "#":
-                    for yy in range(s):
-                        for xx in range(s):
-                            mask.add((x + gx * s + xx, ly + gy * s + yy))
-        x += w + s
-    for (px, py) in mask:                                                        # deep drop shadow
+    tops = []
+    for i, word in enumerate(LINES):
+        ly = oy + 7 + i * (lh + 7)
+        lx = ox + (pw - _big_width(word, s)) // 2
+        m, _ = _big_mask(word, lx, ly, s)
+        mask |= m
+        tops.append(ly)
+    for (px, py) in mask:
         for d in (1, 2):
             if (px + d, py + d) not in mask:
                 cv.set(px + d, py + d, "oxblood" if d == 2 else "void")
-    for (px, py) in mask:                                                        # dark outline
+    for (px, py) in mask:
         for (dx, dy) in ((-1, 0), (1, 0), (0, -1), (0, 1)):
             if (px + dx, py + dy) not in mask:
                 cv.set(px + dx, py + dy, "void")
     for (px, py) in mask:
-        t = (py - ly) / (8 * s)
+        ly = max(t for t in tops if t <= py)
+        t = (py - ly) / lh
         v = 5.4 - t * 3.6
         if (px - 1, py) not in mask or (px, py - 1) not in mask:
-            v += 1.4                                                             # lit top-left edge
+            v += 1.4
         if (px + 1, py) not in mask or (px, py + 1) not in mask:
-            v -= 1.6                                                             # shaded bottom-right edge
-        if abs(py - (ly + 3 * s + 1)) <= 0 and (px + py) % 2 == 0:
-            v += 0.6                                                             # a polished band
+            v -= 1.6
+        if py - ly == 3 * s and (px + py) % 2 == 0:
+            v += 0.6
         cv.set(px, py, rstep(LETTER, v + (bayer(px, py) - 0.5) * 0.6))
-    # glints
-    for (gx, gy) in ((ox + 24, ly + 1), (ox + 24 + widths[0] * 2 + s * 2, ly + 1)):
-        cv.set(gx, gy, "white"); cv.set(gx + 1, gy, "ivory")
+    for ly in tops:
+        cv.set(ox + (pw - tw) // 2 + 1, ly + 1, "white")
+    # paper ribbon across the bottom edge, with folded tails
+    rx0 = (cw - rw) // 2
+    ry0 = oy + ph - 8
+    rh = 13
+    for (tx, d) in ((rx0 - 8, 1), (rx0 + rw - 2, -1)):              # tails, tucked behind
+        for y in range(ry0 + 4, ry0 + rh + 4):
+            for k in range(10):
+                x = tx + k
+                notch = abs(y - (ry0 + 4 + rh / 2)) < (3 - abs(k - (0 if d == 1 else 9)) * 0.6)
+                if not notch:
+                    cv.set(x, y, rstep(PAPER, 1.4 + (bayer(x, y) - 0.5) * 0.6))
+        cv.hline(tx, ry0 + rh + 4, 10, "trunkshadow")
+    for (fx, d) in ((rx0, 1), (rx0 + rw - 3, -1)):                   # fold shadows
+        for y in range(ry0 + 4, ry0 + rh + 4):
+            cv.set(fx + (0 if d == 1 else 2), y, "sepia")
+    for y in range(ry0, ry0 + rh):
+        for x in range(rx0, rx0 + rw):
+            t = (y - ry0) / rh
+            cv.set(x, y, rstep(PAPER, 4.6 - t * 1.8 + (bayer(x, y) - 0.5) * 0.5))
+    cv.hline(rx0, ry0, rw, "ivory"); cv.hline(rx0, ry0 + rh, rw, "sepia"); cv.hline(rx0 + 1, ry0 + rh + 1, rw - 2, "void")
+    cv.vline(rx0 - 1, ry0, rh + 1, "sepia"); cv.vline(rx0 + rw, ry0, rh + 1, "sepia")
+    x = rx0 + 13
+    for c in RIBBON:
+        g = SMALL[c]
+        for gy, row in enumerate(g):
+            for gx, bit in enumerate(row):
+                if bit == "#":
+                    cv.set(x + gx, ry0 + 3 + gy, "oxblood")
+                    if cv.get(x + gx, ry0 + 4 + gy) not in ("oxblood",):
+                        pass
+        x += len(g[0]) + 1
+    # tiny red diamonds at the ribbon ends
+    for dx in (rx0 + 5, rx0 + rw - 7):
+        cy = ry0 + rh // 2
+        cv.set(dx + 1, cy - 1, "crimson"); cv.hline(dx, cy, 3, "crimson"); cv.set(dx + 1, cy + 1, "crimson")
     save(cv, "title_logo")
     SCENE["logo"] = {"w": cv.w, "h": cv.h}
 

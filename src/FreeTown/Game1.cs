@@ -22,7 +22,7 @@ using Microsoft.Xna.Framework.Input;
 
 namespace FreeTown;
 
-public class Game1 : Game
+public partial class Game1 : Game
 {
     public const int VirtualWidth = 480;
     public const int VirtualHeight = 270;
@@ -272,9 +272,10 @@ public class Game1 : Game
         _events.Subscribe<SleepRequest>(OnSleep);
         _events.Subscribe<HudToast>(_gameHud.Toast);
 
+        InitFrontEnd();
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
         {
-            _scenes.ChangeScene(new TitleScene(_sprites, _pixelFont, _events, _sfx));
+            ShowTitle();
             _log.Info("Scene -> Title");
         }
         else
@@ -290,6 +291,8 @@ public class Game1 : Game
         {
             case HarnessArgs.Mode.Shot:
             case HarnessArgs.Mode.CheckPixelSnap:
+                if (StageHarnessTitle())
+                    break;
                 if (!TryLoadWorld(_harness.MapId, out var world))
                 {
                     HarnessExitCode = 1;
@@ -311,6 +314,7 @@ public class Game1 : Game
                     _log.Error($"Harness: no fishing spot on {_harness.MapId}");
                 if (_harness.Ui is { } ui)
                     StageHarnessUi(world, ui);
+                StageHarnessPause();
                 if (_harness.Casino is { } casinoArg)
                 {
                     var parts = casinoArg.Split(':');
@@ -399,6 +403,13 @@ public class Game1 : Game
         if (_input.WasPressed(Keys.OemTilde) || _input.WasPressed(Keys.Oem8))
             _console.Toggle();
 
+        // Title screen and pause menu: the world stands still while they are open.
+        if (!_console.IsOpen && UpdateFrontEnd(gameTime))
+        {
+            base.Update(gameTime);
+            return;
+        }
+
         if (!_console.IsOpen)
         {
             if (_input.WasPressed(Keys.F1))
@@ -428,7 +439,7 @@ public class Game1 : Game
                     // The open table, stall or fishing rod closes itself from PlayerIntent.Cancel.
                 }
                 else
-                    Exit();
+                    OpenPause();
             }
         }
 
@@ -595,7 +606,8 @@ public class Game1 : Game
                 samplerState: SamplerState.PointClamp,
                 blendState: BlendState.AlphaBlend);
             glowWorld.DrawGlow(_spriteBatch);
-            glowWorld.DrawSleepFade(_spriteBatch);
+            if (!_thumbPass)
+                glowWorld.DrawSleepFade(_spriteBatch);
             _spriteBatch.End();
         }
 
@@ -610,10 +622,15 @@ public class Game1 : Game
         }
 
         // 2c) HUD and dialogue chrome (pixel art, unlit); their text is drawn in screen space later.
-        DrawUiPixels();
+        if (!_thumbPass)
+        {
+            DrawUiPixels();
+            // 2d) Fades and the title / pause menus over everything else.
+            DrawFrontEndPixels();
+        }
 
         // 3) Debug overlay / console after lighting.
-        if (includeHud)
+        if (includeHud && !_thumbPass)
         {
             _spriteBatch.Begin(
                 samplerState: SamplerState.PointClamp,
@@ -658,6 +675,7 @@ public class Game1 : Game
             _dialogueUi.DrawText(text, _dialogue);
         if (_cutscene.Active)
             _cutsceneOverlay.DrawText(text, _cutscene);
+        DrawFrontEndText(text);
     }
 
     private void ApplyLighting(WorldScene world)
@@ -814,7 +832,8 @@ public class Game1 : Game
     {
         CaptureHudState();
         DrawWorldToSceneTarget();
-        if (_scenes.Current is WorldScene { IsCasinoOpen: true } || _hudState is not null || _dialogue.IsActive || _cutscene.Active)
+        if (_scenes.Current is WorldScene { IsCasinoOpen: true } || _hudState is not null || _dialogue.IsActive || _cutscene.Active ||
+            _frontEnd.IsOpen)
         {
             // UI text is screen-space TTF: compose it over the upscaled frame.
             using var composed = new RenderTarget2D(GraphicsDevice, VirtualWidth * scale, VirtualHeight * scale);
@@ -1190,6 +1209,7 @@ public class Game1 : Game
         _npcWorld.SnapToSchedules(_clock.Hour);
         SyncLightingFromClock();
         _log.Info($"Player {request.PlayerId} slept until {request.WakeHour:0}:00");
+        AutosaveAfterSleep();
     }
 
     private WorldScene CreateWorldScene(TileMap map, int? spawnX = null, int? spawnY = null)
@@ -1216,7 +1236,7 @@ public class Game1 : Game
             _shops,
             _casino,
             _stations,
-            _savesDir,
+            _saveStore.SessionDir,
             spawnX,
             spawnY,
             _ground,

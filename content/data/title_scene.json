@@ -1,18 +1,18 @@
 {
   "smoke": [
     {
-      "x": 248,
-      "y": 115,
-      "rate": 0.55,
-      "size": 3.2,
+      "x": 360,
+      "y": 123,
+      "rate": 1.8,
+      "size": 2.4,
       "layer": "far",
       "drift": 6
     },
     {
       "x": 372,
       "y": 138,
-      "rate": 1.1,
-      "size": 2.4,
+      "rate": 4.0,
+      "size": 2.6,
       "layer": "station",
       "drift": 14
     }
@@ -21,7 +21,7 @@
     {
       "x": 254,
       "y": 210,
-      "r": 26,
+      "r": 18,
       "color": "lamplight",
       "beam": -1,
       "pulse": 0.08
@@ -29,28 +29,28 @@
     {
       "x": 32,
       "y": 142,
-      "r": 22,
+      "r": 14,
       "color": "lamplight",
       "pulse": 0.05
     },
     {
       "x": 128,
       "y": 142,
-      "r": 22,
+      "r": 14,
       "color": "lamplight",
       "pulse": 0.05
     },
     {
       "x": 194,
       "y": 154,
-      "r": 14,
+      "r": 11,
       "color": "ivory",
       "pulse": 0.0
     },
     {
       "x": 232,
       "y": 127,
-      "r": 34,
+      "r": 18,
       "color": "lamplight",
       "pulse": 0.06,
       "flicker": true
@@ -58,8 +58,8 @@
   ],
   "blink": [
     {
-      "x": 247,
-      "y": 114,
+      "x": 359,
+      "y": 122,
       "w": 2,
       "h": 2,
       "color": "signalred",
@@ -75,12 +75,14 @@
       "color": "void",
       "period": 1.2,
       "duty": 0.3,
-      "layer": "station"
+      "layer": "station",
+      "stripe": "ink",
+      "stripePhase": 1
     }
   ],
   "logo": {
-    "w": 288,
-    "h": 70
+    "w": 297,
+    "h": 105
   },
   "layers": {
     "farY": 98,
