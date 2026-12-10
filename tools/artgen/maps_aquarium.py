@@ -43,9 +43,9 @@ def grounds(mb: MapBuilder) -> None:
     for (x, y) in ((QX - 1, fy + 2), (QX + 21, fy + 2)):
         mb.prop("tree_spruce", x + 0.5, y)
     mb.readable("sign_municipal", QX + 15.4, fy + 6.4,
-                "Town Aquarium. Whales, a shark reef, one octopus, a jellyfish theater, "
+                "Town Aquarium. Whales, a shark reef, one octopus, Dniester fish people, a jellyfish theater, "
                 "garden eels and an electric eel. Open daily. Walk up to a tank and watch. "
-                "Please do not tap on the glass. The octopus taps back. The eel does not tap.")
+                "DO NOT TAP ON THE GLASS.")
     mb.mark(QX - 2, 27, 25, 22)
 
     # north of the street: visitor car park under a row of poplars
@@ -111,9 +111,14 @@ def interior(doors: dict[str, tuple[int, int]]) -> MapBuilder:
     mb.prop("aq_ticket_desk", 11, 19)
     mb.readable("aq_plaque", 15.4, 21,
                 "Welcome to the Town Aquarium. Admission free. Whale Hall to the left, Shark Reef ahead, "
-                "and the Curiosities gallery to the east: jellyfish, garden eels and an electric eel. "
-                "Walk up to any tank and watch.")
-    mb.prop("aq_bench", 28, 19)
+                "Exhibit 7 (Dniester Fish People) in the main hall, and the Curiosities gallery to the east. "
+                "Do not tap on the glass.")
+    mb.prop("aq_tank_fishpeople", 31, 16.5)
+    mb.readable("aq_plaque", 36.2, 17.8,
+                "EXHIBIT 7: DNIESTER FISH PEOPLE. Found downstream of the power station in 1993. "
+                "They do not like visitors. DO NOT TAP ON THE GLASS.")
+    mb.light(31, 14.8, radius=62, color=(0.35, 0.92, 0.58), intensity=0.62)
+    mb.prop("aq_bench", 26.5, 20.8)
     for (x, y) in ((1.6, 21.6), (1.6, 13.6), (37.4, 21.6)):
         mb.prop("palm_pot", x, y)
     for x in (16, 22):

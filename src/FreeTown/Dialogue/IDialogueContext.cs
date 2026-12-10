@@ -8,4 +8,8 @@ public interface IDialogueContext
     void GiveItem(string itemId, int amount = 1);
     bool TryTakeItem(string itemId, int amount = 1);
     void SetFlag(string flag);
+    int Cash => 0;
+    bool TrySpendCash(int amount) => false;
+    void AddCash(int amount) { }
+    string CurrentMap => "";
 }

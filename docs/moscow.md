@@ -9,11 +9,11 @@ The big-city location for Chapters 5–6 of [story.md](story.md). The maps are g
 - **Story gate:** a line can carry a `requires` condition (the same syntax as dialogue conditions, `StoryCondition`). If the condition fails, the line disappears from the ticket window in both directions. The Express:
 
   ```json
-  "requires": {"any": [{"flag": "wake_done"}, {"notFlag": ["prologue_pending", "prologue_done"]}],
+  "requires": {"any": [{"flag": "will_moscow_discovered"}, {"notFlag": ["prologue_pending", "prologue_done"]}],
                "notFlag": "moscow_blockade"}
   ```
 
-  - **Story game:** the line opens after the Wake (`wake_done`), when Gruzin's telegram doubles as the ticket, and closes when the mission system sets `moscow_blockade`. It stays shut until the heist clears that flag.
+  - **Story game:** the line opens at the end of Chapter 3 (`will_moscow_discovered`), when Notary Gruzin discovers Page 1 of Grisha's will cuts off and Boris stamps the Moscow Registry Claim Slip, and closes when the mission system sets `moscow_blockade`. It stays shut until the heist clears that flag.
   - **Free play** (`GameMode.FreePlay`): the line is always open. The `notFlag` prologue clause also keeps old saves without story flags open.
 
   Tests: `ExpressLineTests.RealData_StoryGatesTheExpress`.

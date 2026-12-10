@@ -56,6 +56,12 @@ public sealed class WantedView
                 t.Draw("EVADING MILITIA", r.Center.X, r.Y + 17.5f, HudLayout.Tiny + 0.5f,
                     Palette.Named("ice"), TextAlign.Center);
             }
+            else if (s.WantedArmedStandoff)
+            {
+                var blink = ((int)(_clock * 5f) & 1) == 0;
+                t.Draw("DROP WEAPON", r.Center.X, r.Y + 18f, HudLayout.Tiny + 0.5f,
+                    blink ? Palette.Named("coral") : Palette.Gold, TextAlign.Center);
+            }
             else
             {
                 var label = string.IsNullOrWhiteSpace(s.WantedTitleEn) ? "WANTED" : s.WantedTitleEn;

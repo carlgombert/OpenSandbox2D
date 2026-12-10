@@ -7,6 +7,8 @@
       "portrait": "neutral",
       "en": "Eh? Who's standing there? Step closer into the light, dammit, I can't see a face past three feet without my spectacles—and don't tell me they're on my nose, my prescription's from 1998 anyway! Ah. Valkov's heir. What do you need?",
       "choices": [
+        { "en": "I want to claim the rest of Grisha's will.", "requires": { "flag": "fifty_dollars_short_seen", "notFlag": "will_moscow_discovered", "map": "interior_admin" }, "effects": [{ "setFlag": "asked_gruzin_will" }], "next": null },
+        { "en": "I lost the Moscow Registry claim slip.", "requires": { "flag": "will_moscow_discovered", "notItem": "moscow_registry_slip" }, "effects": [{ "giveItem": "moscow_registry_slip" }], "next": "slip_again" },
         { "en": "The will?", "next": "will" },
         { "en": "What was Grisha like?", "next": "grisha" },
         { "en": "I need to borrow the tractor.", "requires": { "flag": "mission_governor_valve_active", "notFlag": "deed_drafted" }, "next": "tractor" },
@@ -114,6 +116,13 @@
       "en": "Lost the ticket? It's a number, not a relic. Six, four, zero. There. I wrote it on the back of a parking fine. Lost Property won't know the difference, nobody's been in there since Gorbachev.",
       "choices": [
         { "en": "Thanks.", "effects": [{ "giveItem": "ticket_640" }], "next": "hub" }
+      ]
+    },
+    "slip_again": {
+      "portrait": "worried",
+      "en": "You lost a blue-stamped Central Registry slip?! Boris, don't faint—here's a duplicate. Take it to the Terminus for the Moscow Express before the ministry finds out.",
+      "choices": [
+        { "en": "Got it.", "next": "hub" }
       ]
     }
   }

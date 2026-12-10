@@ -26,6 +26,7 @@ public sealed class NpcWorld
     private readonly Random _rng = new(7);
     private readonly Func<string, TileMap?> _mapLookup;
     private readonly NavGridCache _navCache = new();
+    private readonly NavScratch _cutsceneScratch = new();
     private readonly WorldNavGraph _worldGraph;
     private readonly TacticalReservations _reservations = new();
     private readonly PoiRegistry _pois = new();
@@ -114,6 +115,27 @@ public sealed class NpcWorld
             if (string.Equals(npc.MapId, mapId, StringComparison.OrdinalIgnoreCase))
                 npc.NeedsRepath = true;
         }
+    }
+
+    /// <summary>
+    /// Computes an obstacle-avoiding A* + smoothed tile path on <paramref name="mapId"/> for cutscene walkers,
+    /// using the exact same cached <see cref="NavGrid"/> as live NPCs.
+    /// </summary>
+    public IReadOnlyList<(float X, float Y)>? FindCutscenePath(
+        string mapId,
+        float fromTileX,
+        float fromTileY,
+        float toTileX,
+        float toTileY,
+        bool allowBlockedGoal = false)
+    {
+        if (string.IsNullOrWhiteSpace(mapId))
+            return null;
+        var map = _mapLookup(mapId);
+        if (map is null)
+            return null;
+        var nav = _navCache.GetOrBuild(map);
+        return CutsceneNavigator.FindPath(nav, _cutsceneScratch, fromTileX, fromTileY, toTileX, toTileY, allowBlockedGoal);
     }
 
     /// <summary>Queues a sensory event (gunshot, near miss, witness, door) to be processed on the next tick.</summary>
@@ -223,6 +245,10 @@ public sealed class NpcWorld
 
             return;
         }
+
+        // Dedicated mission encounters (e.g. #PROTECTPETER) drive their own combatants and VIP allies.
+        if (npc.IsMissionEnemy || npc.IsMissionAlly)
+            return;
 
         // Sync dialogue lock from any player currently talking to this NPC
         int? talkingPlayer = null;
@@ -361,7 +387,8 @@ public sealed class NpcWorld
         };
 
         if (brain.IsPoliceOfficer)
-            npc.WeaponHolstered = decision.Goal is NpcGoalKind.PoliceArrest or NpcGoalKind.PoliceLeave || brain.PoliceArrestOnly;
+            npc.WeaponHolstered = decision.Goal == NpcGoalKind.PoliceLeave ||
+                                  ((decision.Goal == NpcGoalKind.PoliceArrest || brain.PoliceArrestOnly) && !brain.PoliceTargetArmed);
 
         // Nearest player on same map for polite avoidance during calm movement
         var avoidPlayer = FindNearestPlayerCenter(frame.Players, npc.MapId, npc.X, npc.Y);
@@ -545,13 +572,38 @@ public sealed class NpcWorld
         var dy = threat.LastSeenY - cy;
         var dist = MathF.Sqrt(dx * dx + dy * dy);
 
-        // Within detention distance: hold ground, face citizen while arrest meter fills!
-        if (dist <= 22f && threat.HasDirectLos)
+        if (brain.PoliceTargetArmed)
         {
-            NpcMover.ClearPath(npc);
-            NpcPanic.FaceToward(npc, threat.LastSeenX, threat.LastSeenY);
-            NpcLocomotion.StepAnim(npc, false, dt);
-            return;
+            // Star 1 armed suspect standoff: keep weapon trained at safe distance (48..84px), never rush in to detain.
+            if (threat.HasDirectLos)
+            {
+                if (dist < 48f)
+                {
+                    NpcMover.ClearPath(npc);
+                    NpcLocomotion.StepDirection(npc, map, -dx, -dy, dt, MovePace.Walk, faceMovement: false);
+                    NpcPanic.FaceToward(npc, threat.LastSeenX, threat.LastSeenY);
+                    return;
+                }
+
+                if (dist <= 84f)
+                {
+                    NpcMover.ClearPath(npc);
+                    NpcPanic.FaceToward(npc, threat.LastSeenX, threat.LastSeenY);
+                    NpcLocomotion.StepAnim(npc, false, dt);
+                    return;
+                }
+            }
+        }
+        else
+        {
+            // Unarmed suspect: hold ground within detention distance while the arrest meter fills!
+            if (dist <= 20f && threat.HasDirectLos)
+            {
+                NpcMover.ClearPath(npc);
+                NpcPanic.FaceToward(npc, threat.LastSeenX, threat.LastSeenY);
+                NpcLocomotion.StepAnim(npc, false, dt);
+                return;
+            }
         }
 
         var ts = map.TileSize;
@@ -565,9 +617,10 @@ public sealed class NpcWorld
                 NpcMover.SetPath(npc, path);
         }
 
+        var pace = brain.PoliceTargetArmed ? MovePace.Hurry : MovePace.Sprint;
         if (npc.Path.Count > 0)
         {
-            var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Sprint, peers);
+            var stuck = NpcLocomotion.StepPath(npc, map, dt, pace, peers);
             if (stuck)
             {
                 npc.NeedsRepath = true;
@@ -576,7 +629,7 @@ public sealed class NpcWorld
         }
         else
         {
-            NpcLocomotion.StepDirection(npc, map, dx, dy, dt, MovePace.Sprint);
+            NpcLocomotion.StepDirection(npc, map, dx, dy, dt, pace);
         }
     }
 
@@ -1042,6 +1095,46 @@ public sealed class NpcWorld
                 agent.Brain.CommuteTargetX = place.X;
                 agent.Brain.CommuteTargetY = place.Y;
             }
+        }
+    }
+
+    /// <summary>
+    /// Snap living NPCs whose active conditional story schedule points to a different map
+    /// (so chapter handoffs move Peter/Pavel/Tamara/Gruzin into place immediately).
+    /// </summary>
+    public void SyncStoryScheduleMaps(float hour, Story.IStoryState? story)
+    {
+        if (story is null)
+            return;
+        for (var i = 0; i < _agents.Count; i++)
+        {
+            var agent = _agents[i];
+            var npc = agent.Entity;
+            if (npc.IsDead || npc.IsDynamic || npc.IsMissionEnemy || npc.IsMissionAlly)
+                continue;
+            if (!ScheduleResolver.TryResolve(npc.Schedule, hour, out var block, story) ||
+                block.When is null ||
+                !npc.Places.TryGetValue(block.PlaceId, out var place))
+            {
+                continue;
+            }
+
+            if (string.Equals(npc.MapId, place.MapId, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            ReleasePoi(agent);
+            npc.SchedulePlaceId = block.PlaceId;
+            npc.Activity = block.Activity;
+            npc.Mode = NpcMode.Schedule;
+            var map = _mapLookup(place.MapId);
+            CommutePlanner.SnapToPlace(agent, place, map, _navCache);
+            if (block.Facing is { } bf)
+                npc.Facing = bf;
+            agent.Brain.DesiredIdleFacing = block.Facing ?? place.Facing;
+            agent.Brain.CommuteTargetPlaceId = block.PlaceId;
+            agent.Brain.CommuteTargetMapId = place.MapId;
+            agent.Brain.CommuteTargetX = place.X;
+            agent.Brain.CommuteTargetY = place.Y;
         }
     }
 

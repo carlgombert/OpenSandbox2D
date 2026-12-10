@@ -1,0 +1,41 @@
+{
+  "id": "icon_coal_sack",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "graphite",
+    "d": "charcoal",
+    "e": "soildark",
+    "f": "irondark",
+    "g": "umber",
+    "h": "soil",
+    "i": "sepia",
+    "j": "steel",
+    "k": "toast",
+    "l": "khaki",
+    "m": "tan",
+    "n": "biscuit",
+    "o": "silver"
+  },
+  "pixels": [
+    "................",
+    "......fcba......",
+    ".....cjcdaa.....",
+    "....ccodjcaa....",
+    "....bbdcbabb....",
+    "....eikkkkie....",
+    "....llggggge....",
+    "...lnnmmmkkie...",
+    "..lnnnmmmkkiie..",
+    "..lnnnmimkkiie..",
+    "..lnnnmmbikiie..",
+    "..hmmmmmgkkiie..",
+    "..hmmmmmmkkiie..",
+    "...hggggggggg...",
+    "....gggggggg....",
+    "................"
+  ]
+}

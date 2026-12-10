@@ -23,6 +23,10 @@ public sealed partial class WorldScene
                 else if (_vendorMode)
                     BuyFromVendor(id);
                 break;
+            case MenuVerb.SellFish when action.Id is { } fishKey:
+                if (_fishBuyerMode)
+                    SellFish(fishKey);
+                break;
             case MenuVerb.Board when action.Id is { } dest:
                 BoardTo(dest);
                 break;
@@ -71,6 +75,8 @@ public sealed partial class WorldScene
             CloseRead();
         if (_vendorMode)
             CloseVendor();
+        if (_fishBuyerMode)
+            CloseFishBuyer();
         _shopMode = false;
         _slotsMode = false;
         _ticketMode = false;

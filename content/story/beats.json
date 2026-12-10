@@ -26,14 +26,54 @@
       "cutscene": "first_departure"
     },
     {
+      "id": "out_of_coal",
+      "when": { "flag": "first_departure_done", "notFlag": "out_of_coal_seen" },
+      "cutscene": "out_of_coal"
+    },
+    {
+      "id": "coal_and_hinge",
+      "when": { "flag": "coal_handed_pavel", "notFlag": "train_finalized" },
+      "cutscene": "coal_and_hinge"
+    },
+    {
       "id": "kiosk_open",
-      "when": { "flag": "first_departure_done" },
-      "effects": [ { "toast": "The ticket kiosk is open" } ]
+      "when": { "flag": "train_finalized" },
+      "effects": [ { "toast": "All six stops on the 6:40 are now open" } ]
+    },
+    {
+      "id": "aquarium_glass_tap",
+      "when": { "flag": "peter_aquarium_invited", "notFlag": "aquarium_glass_broken", "map": "interior_aquarium" },
+      "cutscene": "aquarium_glass_tap"
+    },
+    {
+      "id": "aquarium_aftermath",
+      "when": { "flag": "aquarium_waves_cleared", "notFlag": "aquarium_defense_done", "map": "interior_aquarium" },
+      "cutscene": "aquarium_aftermath"
+    },
+    {
+      "id": "beach_fishing_intro",
+      "when": { "flag": "beach_fishing_talked", "notFlag": "beach_fishing_intro_done", "map": "beach" },
+      "cutscene": "beach_fishing_intro"
+    },
+    {
+      "id": "beach_three_fish",
+      "when": { "flag": "beach_fish_caught_3", "notFlag": "beach_three_fish_seen" },
+      "cutscene": "beach_three_fish"
+    },
+    {
+      "id": "fifty_dollars_short",
+      "when": { "flag": "fish_sold_aquarium", "notFlag": "fifty_dollars_short_seen", "map": "interior_aquarium" },
+      "cutscene": "fifty_dollars_short"
+    },
+    {
+      "id": "the_cutoff_will",
+      "when": { "flag": "asked_gruzin_will", "notFlag": "will_moscow_discovered", "map": "interior_admin" },
+      "cutscene": "the_cutoff_will"
     },
     {
       "id": "barbu_notices",
       "when": {
-        "flag": [ "took_timetable", "first_departure_done" ],
+        "flag": [ "took_timetable", "train_finalized" ],
         "map": "interior_bar",
         "npcAlive": "casino_barbu",
         "hourFrom": 11, "hourTo": 24

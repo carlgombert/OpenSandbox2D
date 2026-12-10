@@ -268,7 +268,7 @@ public sealed class CombatSystem
         {
             foreach (var npc in npcs)
             {
-                if (npc.IsDead)
+                if (npc.IsDead || npc.IsMissionAlly)
                     continue;
                 var box = Hurtbox.ForNpc(npc, p.Height);
                 if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
@@ -280,14 +280,32 @@ public sealed class CombatSystem
                 }
             }
         }
-        else if (_playerInvulnerable <= 0f && !player.Health.IsDead)
+        else
         {
-            var box = Hurtbox.ForPlayer(player, p.Height);
-            if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
-                t < bestT)
+            if (_playerInvulnerable <= 0f && !player.Health.IsDead)
             {
-                bestT = t;
-                hitKind = 3;
+                var box = Hurtbox.ForPlayer(player, p.Height);
+                if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
+                    t < bestT)
+                {
+                    bestT = t;
+                    hitKind = 3;
+                }
+            }
+
+            // Enemy gunfire can also hit mission VIP allies (e.g. Peter during #PROTECTPETER).
+            foreach (var npc in npcs)
+            {
+                if (npc.IsDead || !npc.IsMissionAlly)
+                    continue;
+                var box = Hurtbox.ForNpc(npc, p.Height);
+                if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
+                    t < bestT)
+                {
+                    bestT = t;
+                    hitKind = 2;
+                    hitNpc = npc;
+                }
             }
         }
 
@@ -351,7 +369,7 @@ public sealed class CombatSystem
             DirY = dirY,
             WeaponId = p.WeaponId,
             Npc = npc,
-            FromPlayer = true,
+            FromPlayer = p.FromPlayer,
             Damage = p.Damage
         });
     }

@@ -19,7 +19,8 @@ public sealed record ListSpec(
     int Width,
     bool ShowWallet,
     string ActionLabel,
-    MenuVerb ActionVerb);
+    MenuVerb ActionVerb,
+    bool IsSell = false);
 
 /// <summary>
 /// Small window with clickable rows and one action button (Buy, Buy ticket).
@@ -81,7 +82,8 @@ public sealed class ListPanel
 
     private int Selected(ListSpec s) => Math.Clamp(_selected, 0, Math.Max(0, s.Lines.Count - 1));
 
-    private static bool CanAct(ListSpec s, HudShopLine line, int wallet) => !s.Prices || wallet >= line.Price;
+    private static bool CanAct(ListSpec s, HudShopLine line, int wallet) =>
+        s.IsSell ? line.Owned > 0 : (!s.Prices || wallet >= line.Price);
 
     public MenuResult Update(UiInput ui, ListSpec s, int wallet)
     {
@@ -195,9 +197,10 @@ public sealed class ListPanel
 
             if (s.Prices)
             {
-                var afford = wallet >= line.Price;
-                t.Draw(line.Price.ToString("N0"), r.Right - 15, r.Y + 6f, HudLayout.Body,
-                    afford ? Palette.Paper : Palette.Named("salmon"), TextAlign.Right);
+                var afford = s.IsSell ? line.Owned > 0 : wallet >= line.Price;
+                var label = s.IsSell ? $"+{line.Price:N0}" : line.Price.ToString("N0");
+                t.Draw(label, r.Right - 15, r.Y + 6f, HudLayout.Body,
+                    afford ? (s.IsSell ? Palette.Gold : Palette.Paper) : Palette.Named("salmon"), TextAlign.Right);
             }
         }
 
@@ -205,8 +208,9 @@ public sealed class ListPanel
         var canAct = s.Lines.Count > 0 && CanAct(s, s.Lines[sel], wallet);
         t.Draw(s.ActionLabel, a.Center.X, a.Y + 4.5f, HudLayout.Body, canAct ? Palette.Paper : Palette.Named("fog"), TextAlign.Center);
         var hint = s.Lines.Count == 0
-            ? "Nothing here."
-            : canAct ? "Click a row, then the button." : $"Need ${s.Lines[sel].Price - wallet} more.";
+            ? (s.IsSell ? "Catch fish at the Beach first." : "Nothing here.")
+            : canAct ? "Click a row, then the button."
+            : s.IsSell ? "None in your bag." : $"Need ${s.Lines[sel].Price - wallet} more.";
         t.Draw(hint, w.X + 10, a.Y + 5f, HudLayout.Small, canAct ? Palette.Named("fog") : Palette.Named("salmon"));
     }
 }

@@ -1,0 +1,37 @@
+{
+  "id": "beach_fishing_intro",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "load_map", "map": "beach", "spawnX": 30, "spawnY": 33 },
+    { "type": "camera", "tileX": 30.8, "tileY": 34.2 },
+    { "type": "spawn_actor", "actorId": "peter", "sprite": "npc_peter", "npc": "receptionist_peter", "tileX": 32.2, "tileY": 33.4, "facing": "west" },
+    { "type": "move_player", "toTileX": 29.8, "toTileY": 33.4, "duration": 0.4, "facing": "east" },
+    { "type": "wait", "duration": 0.25 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "There's my guy! Grab that extra rod, fresh line and everything."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "Quick rundown if you haven't fished out here: hold the button to charge your cast, let go to toss it out. Wait till it actually pulls under—ignore the nibbles—then hit it to hook 'em, and hold and release to keep the bar over the fish till it reels in."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Let's pull three out of here. Show these river bastards who runs Rîbniţa."
+    },
+    { "type": "set_flag", "flag": "beach_fishing_intro_done" },
+    { "type": "despawn_actor", "actorId": "peter" },
+    { "type": "move_player", "toTileX": 30.0, "toTileY": 33.6, "duration": 0.0, "facing": "south" },
+    { "type": "release_camera" }
+  ]
+}

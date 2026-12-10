@@ -1,0 +1,114 @@
+{
+  "id": "the_cutoff_will",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "load_map", "map": "interior_admin", "spawnX": 18, "spawnY": 8 },
+    { "type": "camera", "tileX": 12.5, "tileY": 6.4 },
+    { "type": "spawn_actor", "actorId": "gruzin", "sprite": "npc_gruzin", "npc": "notary_gruzin", "tileX": 18.0, "tileY": 6.3, "facing": "south" },
+    { "type": "spawn_actor", "actorId": "boris", "sprite": "npc_boris", "npc": "clerk_boris", "tileX": 5.5, "tileY": 6.3, "facing": "south" },
+    { "type": "move_player", "toTileX": 18.0, "toTileY": 7.6, "duration": 0.35, "facing": "north" },
+    { "type": "wait", "duration": 0.25 },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "Eh? Valkov's heir again? Step into the light, dammit. What do you want now?"
+    },
+    { "type": "wait", "duration": 0.4 },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_worried",
+      "en": "Claim \"the rest\"? Christ, I already told you on day one, there is no rest! Fine—watch me pull the folder right in front of your face so you stop wasting my afternoon."
+    },
+    { "type": "sfx", "sfx": "paper_open", "volume": 0.85 },
+    { "type": "wait", "duration": 0.5 },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "Right here: \"Apartment 14, Block 7, along with any outstanding debts. And the rest to—\""
+    },
+    { "type": "wait", "duration": 0.55 },
+    { "type": "sfx", "sfx": "paper_close", "volume": 0.7 },
+    { "type": "wait", "duration": 0.25 },
+    { "type": "sfx", "sfx": "ui_click", "volume": 0.55 },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_worried",
+      "en": "Wait a minute. That's not a period after \"to.\" That's a dead fruit fly squashed into the ink. The sentence just cuts off."
+    },
+    { "type": "move_actor", "actorId": "boris", "toTileX": 16.7, "toTileY": 7.0, "pace": "walk", "facing": "east" },
+    { "type": "face_actor", "actorId": "gruzin", "facing": "west" },
+    {
+      "type": "say",
+      "speakerId": "clerk_boris",
+      "speakerName": "Clerk Boris",
+      "portrait": "boris_worried",
+      "en": "Uh... Anatoly Petrovich? Bottom right corner. That says \"Page 1 of 2.\" And—oh god, please tell me that's not a Central Registry transfer stamp!"
+    },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_worried",
+      "en": "Give me your reading glasses, Boris, and stop breathing in my good ear!"
+    },
+    { "type": "sfx", "sfx": "paper_open", "volume": 0.7 },
+    { "type": "wait", "duration": 0.45 },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_worried",
+      "en": "Son of a bitch. \"Page 2 archived at the Central Administrative Registry, Moscow.\" The sneaky old bastard filed the second half in Moscow in '96 so nobody here could collect without buying a train ticket."
+    },
+    {
+      "type": "say",
+      "speakerId": "clerk_boris",
+      "speakerName": "Clerk Boris",
+      "portrait": "boris_worried",
+      "en": "Oh my god, we probated half a will without attaching Page 2! If the ministry audits this cabinet I'm losing my pension! Please go claim it before an inspector notices!"
+    },
+    { "type": "face_actor", "actorId": "gruzin", "facing": "south" },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "Boris, stamp the Registry Claim Slip. Blue ink."
+    },
+    { "type": "sfx", "sfx": "impact", "volume": 0.75, "pitch": -0.3 },
+    { "type": "wait", "duration": 0.24 },
+    { "type": "sfx", "sfx": "impact", "volume": 0.75, "pitch": -0.35 },
+    { "type": "wait", "duration": 0.3 },
+    { "type": "give_item", "item": "moscow_registry_slip" },
+    { "type": "sfx", "sfx": "item_pickup", "volume": 0.8 },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "Take this slip to the Terminus—it gets you on the Moscow Express."
+    },
+    { "type": "face_actor", "actorId": "boris", "facing": "south" },
+    {
+      "type": "say",
+      "speakerId": "clerk_boris",
+      "speakerName": "Clerk Boris",
+      "portrait": "boris_worried",
+      "en": "Look for my older brother Fyodor Tkach in the east corridor of the Moscow Registry! He's been waiting on a stamp there since '94, he'll show you which window to use—and please don't tell anyone how long Page 1 sat in this drawer!"
+    },
+    { "type": "set_flag", "flag": "will_moscow_discovered" },
+    { "type": "despawn_actor", "actorId": "gruzin" },
+    { "type": "despawn_actor", "actorId": "boris" },
+    { "type": "move_player", "toTileX": 18.0, "toTileY": 8.0, "duration": 0.0, "facing": "south" },
+    { "type": "release_camera" }
+  ]
+}

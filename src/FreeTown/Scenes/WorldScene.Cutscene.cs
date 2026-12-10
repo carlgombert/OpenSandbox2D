@@ -1,6 +1,8 @@
+using FreeTown.Audio;
 using FreeTown.Cutscene;
 using FreeTown.Entities;
 using FreeTown.Rendering;
+using FreeTown.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -13,6 +15,7 @@ public sealed partial class WorldScene
     private readonly Random _smokeRng = new(640);
     private float _smokeAccum;
     private readonly Dictionary<string, (float Time, int Frame)> _actorAnim = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, FootstepTracker> _actorFootsteps = new(StringComparer.OrdinalIgnoreCase);
 
     private struct CutsceneSmokePuff
     {
@@ -47,6 +50,7 @@ public sealed partial class WorldScene
         _cutscene = runner;
         _cutsceneSmoke.Clear();
         _actorAnim.Clear();
+        _actorFootsteps.Clear();
         _smokeAccum = 0f;
         if (runner is { Active: true, HasCameraOverride: true })
             SyncCutsceneCamera();
@@ -72,6 +76,8 @@ public sealed partial class WorldScene
         var px = tileX * ts + (ts - Player.BodyWidth) / 2f;
         var py = tileY * ts + (ts - Player.BodyHeight) / 2f;
         _player.SetCutscenePose(px, py, ParseCutsceneFacing(facing, _player.Facing), moving, dt);
+        if (moving)
+            PlayFootstep();
         if (_cutscene is not { HasCameraOverride: true })
             FollowCamera();
     }
@@ -121,6 +127,21 @@ public sealed partial class WorldScene
             var (time, frame) = _actorAnim.TryGetValue(actor.ActorId, out var a) ? a : (0f, 0);
             WalkAnim.Step(actor.Moving, dt, ref time, ref frame);
             _actorAnim[actor.ActorId] = (time, frame);
+
+            if (_sfx is not null)
+            {
+                if (!_actorFootsteps.TryGetValue(actor.ActorId, out var tracker))
+                {
+                    tracker = new FootstepTracker();
+                    _actorFootsteps[actor.ActorId] = tracker;
+                }
+
+                var tx = (int)MathF.Floor(actor.TileX + 0.5f);
+                var ty = (int)MathF.Floor(actor.TileY + 0.5f);
+                string? key = _map.InBounds(tx, ty) ? TileColors.KeyForId(_map.TileAt(tx, ty)) : null;
+                if (tracker.Update(actor.Moving, frame, key, onRug: false) is { } step)
+                    _sfx.Play(step.SfxId, step.Volume * 0.7f, pitch: step.Pitch, pan: PanForWorldX(actor.TileX * _map.TileSize));
+            }
         }
     }
 
@@ -238,6 +259,8 @@ public sealed partial class WorldScene
         var pixel = _sprites.WhitePixel;
         foreach (var prop in _cutscene.Props)
         {
+            if (prop.SpriteId.StartsWith("cut_fishing_rod", StringComparison.OrdinalIgnoreCase))
+                continue;
             if (!_sprites.TryGet(prop.SpriteId, out var tex))
                 continue;
             var wx = prop.TileX * ts - tex.Width / 2f + 4f;
@@ -355,8 +378,9 @@ public sealed partial class WorldScene
             var cx = prop.TileX * ts;
             var cy = prop.TileY * ts - tex.Height * 0.45f;
 
-            // Warm interior window spill onto the nearby ballast & platform at dusk/night.
-            lights.Add(new LightDef(cx, cy, radius: 56f, colorR: 1.0f, colorG: 0.78f, colorB: 0.45f, intensity: 0.55f, nightOnly: true));
+            // Warm interior window spill onto the nearby ballast & platform for train cars at dusk/night.
+            if (prop.SpriteId.StartsWith("train_", StringComparison.OrdinalIgnoreCase))
+                lights.Add(new LightDef(cx, cy, radius: 56f, colorR: 1.0f, colorG: 0.78f, colorB: 0.45f, intensity: 0.55f, nightOnly: true));
 
             if (prop.HeadlightDir != 0)
             {

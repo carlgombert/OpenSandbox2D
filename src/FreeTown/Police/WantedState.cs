@@ -29,6 +29,7 @@ public sealed class WantedState
     public float ArrestProgress { get; set; }
     public string? ArrestingOfficerId { get; set; }
     public bool CanSurrender { get; set; }
+    public bool ArmedStandoff { get; set; }
     public int CurrentFine { get; set; }
 
     // Pending civilian witness call-in (before stars jump)
@@ -78,6 +79,7 @@ public sealed class WantedState
         ArrestProgress = 0f;
         ArrestingOfficerId = null;
         CanSurrender = false;
+        ArmedStandoff = false;
         CurrentFine = 0;
         PendingWitnessCount = 0;
         WitnessProgress01 = 0f;

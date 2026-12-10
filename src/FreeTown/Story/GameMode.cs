@@ -28,8 +28,8 @@ public static class GameModes
 /// <summary>Flags the engine itself checks (as opposed to flags only content reads).</summary>
 public static class StoryFlags
 {
-    /// <summary>Story mode: the ticket kiosk opens once First Departure has played (docs/story.md, chapter 1).</summary>
-    public const string TrainRunning = "first_departure_done";
+    /// <summary>Story mode: the ticket kiosk opens once Pavel has coal and finalizes the 6:40 (docs/story.md, chapter 2).</summary>
+    public const string TrainRunning = "train_finalized";
 
     /// <summary>Set on a new story game; the prologue beat clears it.</summary>
     public const string ProloguePending = "prologue_pending";

@@ -1,0 +1,127 @@
+{
+  "id": "coal_and_hinge",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "fade", "alpha": 1.0, "duration": 0.5 },
+    { "type": "load_map", "map": "pressworks", "spawnX": 15, "spawnY": 9 },
+    { "type": "camera", "tileX": 18.5, "tileY": 8.3 },
+    { "type": "spawn_prop", "actorId": "loco", "sprite": "train_loco_east", "tileX": 20.5, "tileY": 5.75, "emitSmoke": false, "smokeOffsetX": -12, "smokeOffsetY": -44, "headlightDir": 1 },
+    { "type": "spawn_prop", "actorId": "coach_1", "sprite": "train_coach", "tileX": 13.875, "tileY": 5.75 },
+    { "type": "spawn_prop", "actorId": "coach_2", "sprite": "train_coach", "tileX": 7.5, "tileY": 5.75 },
+    { "type": "spawn_prop", "actorId": "coal_cart", "sprite": "cut_coal_cart", "tileX": 21.2, "tileY": 8.2 },
+    { "type": "spawn_actor", "actorId": "pavel", "sprite": "npc_pavel", "npc": "conductor_pavel", "tileX": 19.6, "tileY": 7.9, "facing": "west" },
+    { "type": "spawn_actor", "actorId": "tamara", "sprite": "npc_tamara", "npc": "foreman_tamara", "tileX": 17.4, "tileY": 10.2, "facing": "north" },
+    { "type": "move_player", "toTileX": 15.2, "toTileY": 9.2, "duration": 0.0, "facing": "east" },
+    { "type": "fade", "alpha": 0.0, "duration": 0.6 },
+    { "type": "wait", "duration": 0.3 },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_happy",
+      "en": "Forty kilograms. Acceptable grade."
+    },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "I will load the firebox. The 6:40 is now operational for all six stops: Central, Pressworks, Beach, Farm, Hillside Cemetery, and the Terminus."
+    },
+    { "type": "spawn_actor", "actorId": "peter", "sprite": "npc_peter", "npc": "receptionist_peter", "tileX": 27.5, "tileY": 10.2, "facing": "west" },
+    { "type": "move_actor", "actorId": "peter", "toTileX": 20.2, "toTileY": 10.2, "pace": "walk", "facing": "west" },
+    { "type": "face_actor", "actorId": "tamara", "facing": "east" },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Yo—Tamara! Hey! Hope it's cool I came straight to the yard, the gate guy just stared at me and pointed."
+    },
+    {
+      "type": "say",
+      "speakerId": "foreman_tamara",
+      "speakerName": "Foreman Tamara",
+      "portrait": "tamara_worried",
+      "en": "Wait. Peter? Oh god. You actually came out to the factory?"
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Yeah! Train wasn't running yet so I walked down from town—wait, is the 6:40 fixed? Sick! Anyway, you ready for the aquarium? They feed the sharks at three."
+    },
+    { "type": "wait", "duration": 0.45 },
+    {
+      "type": "say",
+      "speakerId": "foreman_tamara",
+      "speakerName": "Foreman Tamara",
+      "portrait": "tamara_worried",
+      "en": "Okay, wait. Pause. Look, I'm really sorry, I should've texted you before you walked all the way down the tracks. I don't want to go on a date with you."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "Oh—hah, no worries, wait—is it the fez? Because I can totally throw it in my backpack, my buddies told me not to wear it on a first date—"
+    },
+    {
+      "type": "say",
+      "speakerId": "foreman_tamara",
+      "speakerName": "Foreman Tamara",
+      "portrait": "tamara_neutral",
+      "en": "No, it's not the fez. I'm a lesbian..."
+    },
+    { "type": "wait", "duration": 0.7 },
+    { "type": "move_actor", "actorId": "tamara", "toTileX": 22.0, "toTileY": 14.2, "pace": "walk", "despawnAtEnd": true },
+    { "type": "set_prop", "actorId": "loco", "emitSmoke": true },
+    { "type": "move_actor", "actorId": "pavel", "toTileX": 20.2, "toTileY": 7.0, "pace": "walk", "facing": "south" },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "Departure for Central in two minutes. Board only at zero kilometers per hour."
+    },
+    { "type": "move_actor", "actorId": "pavel", "toTileX": 20.5, "toTileY": 6.4, "pace": "walk", "direct": true, "despawnAtEnd": true },
+    { "type": "wait", "duration": 0.4 },
+    { "type": "move_actor", "actorId": "peter", "toTileX": 17.4, "toTileY": 9.4, "pace": "walk", "facing": "west" },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "Damn. Okay. Honestly, good for her, I guess. Kinda brutal walking forty minutes down the tracks for that, though."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Wait—you're the new neighbor in Block 7, right? You busy? I already got off work at the clinic and I am not going to the aquarium by myself. Come with me—I'm hopping on the train back to town, meet me at the Town Aquarium!"
+    },
+    { "type": "sfx", "sfx": "train_horn", "volume": 0.85 },
+    { "type": "move_actor", "actorId": "peter", "toTileX": 14.5, "toTileY": 7.2, "pace": "walk", "facing": "south" },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Don't flake on me too, bro! Town Aquarium!"
+    },
+    { "type": "move_actor", "actorId": "peter", "toTileX": 14.5, "toTileY": 6.4, "pace": "walk", "direct": true, "despawnAtEnd": true },
+    { "type": "set_flag", "flag": "train_finalized" },
+    { "type": "set_flag", "flag": "peter_aquarium_invited" },
+    { "type": "fade", "alpha": 1.0, "duration": 0.5 },
+    { "type": "despawn_prop", "actorId": "coal_cart" },
+    { "type": "despawn_prop", "actorId": "loco" },
+    { "type": "despawn_prop", "actorId": "coach_1" },
+    { "type": "despawn_prop", "actorId": "coach_2" },
+    { "type": "move_player", "toTileX": 15.0, "toTileY": 9.0, "duration": 0.0, "facing": "south" },
+    { "type": "release_camera" },
+    { "type": "fade", "alpha": 0.0, "duration": 0.5 }
+  ]
+}

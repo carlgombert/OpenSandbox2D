@@ -1,0 +1,36 @@
+{
+  "id": "icon_moscow_registry_slip",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "gunmetal",
+    "c": "crimson",
+    "d": "denimmid",
+    "e": "neonblue",
+    "f": "warmgrey",
+    "g": "fog",
+    "h": "putty",
+    "i": "paper",
+    "j": "ivory"
+  },
+  "pixels": [
+    "................",
+    "...gggggggggg...",
+    "..gjjjjjjjjjjg..",
+    "..gjiiiiiiiihf..",
+    "..gjiccccccihf..",
+    "..gjiiiiiiiihf..",
+    "..gjiaaaaaaihf..",
+    "..gjiiiiiiiihf..",
+    "..gjibbbbbiihf..",
+    "..gjiiiidddihf..",
+    "..gjiaaadedihf..",
+    "..gjiiiidddihf..",
+    "..gjiiiiiiiihf..",
+    "..gjhhhhhhhhhf..",
+    "...gfffffffff...",
+    "................"
+  ]
+}

@@ -36,6 +36,12 @@ public sealed class DialogueRequires
     public string? NotItem { get; init; }
     public string? Stat { get; init; }
     public int MinStat { get; init; }
+    /// <summary>Minimum wallet balance required to show this choice.</summary>
+    public int MinCash { get; init; }
+    /// <summary>Maximum wallet balance allowed to show this choice (e.g. "I'm short on cash").</summary>
+    public int? MaxCash { get; init; }
+    /// <summary>Only show this choice while the player is on this map.</summary>
+    public string? Map { get; init; }
 }
 
 public sealed class DialogueEffect
@@ -44,4 +50,6 @@ public sealed class DialogueEffect
     public string? GiveItem { get; init; }
     public int Amount { get; init; } = 1;
     public string? SetFlag { get; init; }
+    public int TakeCash { get; init; }
+    public int GiveCash { get; init; }
 }

@@ -178,8 +178,8 @@ public sealed class WorldCombat
                 continue;
             var footX = npc.X + Npc.BodyWidth / 2f;
             var footY = npc.Y + Npc.BodyHeight;
-            var targetX = player.X + Player.BodyWidth / 2f;
-            var targetY = player.Y + Player.BodyHeight - _config.BulletHeight;
+            var targetX = npc.AimTargetX ?? (player.X + Player.BodyWidth / 2f);
+            var targetY = (npc.AimTargetY ?? (player.Y + Player.BodyHeight)) - _config.BulletHeight;
             var angle = MathF.Atan2(targetY - (footY - _config.BulletHeight), targetX - footX);
             var behind = MathF.Sin(angle) < -0.4f;
             var recoil = Fx.NpcRecoil(npc);

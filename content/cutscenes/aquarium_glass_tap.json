@@ -1,0 +1,99 @@
+{
+  "id": "aquarium_glass_tap",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "load_map", "map": "interior_aquarium", "spawnX": 19, "spawnY": 21 },
+    { "type": "camera", "tileX": 20.5, "tileY": 19.0 },
+    { "type": "spawn_actor", "actorId": "peter", "sprite": "npc_peter", "npc": "receptionist_peter", "tileX": 19.0, "tileY": 19.4, "facing": "south" },
+    { "type": "move_player", "toTileX": 19.0, "toTileY": 21.2, "duration": 0.0, "facing": "north" },
+    { "type": "wait", "duration": 0.35 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Yo, you actually pulled up! Appreciate it, bro. Come on, I haven't been in here since freshman year."
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "camera", "tileX": 30.5, "tileY": 16.0, "duration": 4.4, "ease": "smooth" },
+        { "type": "move_actor", "actorId": "peter", "toTileX": 31.2, "toTileY": 18.2, "pace": "walk", "facing": "north" },
+        {
+          "type": "sequence",
+          "steps": [
+            { "type": "wait", "duration": 0.25 },
+            { "type": "move_player", "toTileX": 29.2, "toTileY": 18.5, "pace": "walk", "facing": "north" }
+          ]
+        }
+      ]
+    },
+    { "type": "wait", "duration": 0.4 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "Wait... what the hell is this tank? \"Dniester Fish People\"? Are those guys wearing track pants in there?"
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "Why aren't they moving? They're just standing there staring at us."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "\"Do not tap on the glass.\" Pfft, every tank says that. The garden eels dive into the sand when you tap—watch this, I bet they do a little swim."
+    },
+    { "type": "move_actor", "actorId": "peter", "toTileX": 31.2, "toTileY": 17.7, "pace": "stroll", "direct": true, "facing": "north" },
+    { "type": "sfx", "sfx": "ui_click", "volume": 0.9, "pitch": 0.5 },
+    { "type": "wait", "duration": 0.18 },
+    { "type": "sfx", "sfx": "ui_click", "volume": 0.9, "pitch": 0.45 },
+    { "type": "wait", "duration": 0.18 },
+    { "type": "sfx", "sfx": "ui_click", "volume": 0.9, "pitch": 0.5 },
+    { "type": "wait", "duration": 0.7 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "Uh. Did that one just take out a gun?"
+    },
+    { "type": "sfx", "sfx": "shotgun", "volume": 0.85, "pitch": 0.35 },
+    { "type": "sfx", "sfx": "impact", "volume": 1.0, "pitch": 0.45 },
+    { "type": "sfx", "sfx": "fish_splash", "volume": 1.0, "pitch": -0.2 },
+    { "type": "set_flag", "flag": "aquarium_glass_broken" },
+    { "type": "spawn_actor", "actorId": "fish_1", "sprite": "npc_fishman", "tileX": 30.6, "tileY": 17.6, "facing": "south" },
+    { "type": "spawn_actor", "actorId": "fish_2", "sprite": "npc_fishman_b", "tileX": 32.2, "tileY": 17.6, "facing": "south" },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "camera", "tileX": 24.5, "tileY": 15.8, "duration": 5.2, "ease": "smooth" },
+        { "type": "move_actor", "actorId": "fish_1", "toTileX": 29.8, "toTileY": 18.8, "pace": "walk", "direct": true, "facing": "west" },
+        { "type": "move_actor", "actorId": "fish_2", "toTileX": 32.5, "toTileY": 18.7, "pace": "walk", "direct": true, "facing": "west" },
+        { "type": "move_actor", "actorId": "peter", "toTileX": 16.0, "toTileY": 13.0, "pace": "walk", "facing": "east" },
+        { "type": "move_player", "toTileX": 22.0, "toTileY": 17.0, "pace": "walk", "facing": "east" }
+      ]
+    },
+    { "type": "sfx", "sfx": "npc_pistol", "volume": 0.75 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "BRO! THEY HAVE GUNS! WHY DO THE FISH PEOPLE HAVE GUNS?! SHOOT THEM!"
+    },
+    { "type": "set_flag", "flag": "aquarium_battle_pending" },
+    { "type": "despawn_actor", "actorId": "fish_1" },
+    { "type": "despawn_actor", "actorId": "fish_2" },
+    { "type": "despawn_actor", "actorId": "peter" },
+    { "type": "move_player", "toTileX": 22.0, "toTileY": 17.0, "duration": 0.0, "facing": "east" },
+    { "type": "release_camera" }
+  ]
+}

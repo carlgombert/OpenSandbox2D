@@ -69,7 +69,10 @@ public static class DialogueLoader
                             NotFlag = c.Requires.NotFlag,
                             NotItem = c.Requires.NotItem,
                             Stat = c.Requires.Stat,
-                            MinStat = c.Requires.Min
+                            MinStat = c.Requires.Min,
+                            MinCash = c.Requires.MinCash,
+                            MaxCash = c.Requires.MaxCash,
+                            Map = c.Requires.Map
                         };
                     }
 
@@ -83,7 +86,9 @@ public static class DialogueLoader
                                 TakeItem = e.TakeItem,
                                 GiveItem = e.GiveItem,
                                 Amount = e.Amount > 0 ? e.Amount : 1,
-                                SetFlag = e.SetFlag
+                                SetFlag = e.SetFlag,
+                                TakeCash = e.TakeCash,
+                                GiveCash = e.GiveCash
                             });
                         }
                     }
@@ -150,6 +155,9 @@ public static class DialogueLoader
         public string? NotItem { get; set; }
         public string? Stat { get; set; }
         public int Min { get; set; }
+        public int MinCash { get; set; }
+        public int? MaxCash { get; set; }
+        public string? Map { get; set; }
     }
 
     private sealed class EffectDto
@@ -162,6 +170,12 @@ public static class DialogueLoader
 
         [JsonPropertyName("setFlag")]
         public string? SetFlag { get; set; }
+
+        [JsonPropertyName("takeCash")]
+        public int TakeCash { get; set; }
+
+        [JsonPropertyName("giveCash")]
+        public int GiveCash { get; set; }
 
         public int Amount { get; set; }
     }

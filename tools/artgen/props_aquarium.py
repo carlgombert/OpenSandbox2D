@@ -572,6 +572,247 @@ def wall_porthole() -> None:
     save(cv, "aq_wall_porthole", (W // 2, H), None, NONE)
 
 
+# ---------------------------------------------------------------------- Exhibit 7: Dniester Fish People
+SWAMP_WATER = ["abyss", "pinedark", "mossdark", "deepwater", "harbor", "lagoon", "teal", "seafoam"]
+
+
+def _fishperson_mini(cv: Canvas, cx: int, bot_y: int, carp: bool = True, holding_gun: bool = False) -> None:
+    """Small dead-eyed bipedal fish person standing inside Exhibit 7 behind the glass."""
+    # Rubber boots & Adidas-striped track pants
+    pant = "soot" if carp else "oxblood"
+    pant_l = "charcoal" if carp else "maroon"
+    stripe = "silver" if carp else "linen"
+    cv.rect(cx - 3, bot_y - 2, 2, 2, "coal")
+    cv.rect(cx + 1, bot_y - 2, 2, 2, "coal")
+    cv.rect(cx - 3, bot_y - 8, 2, 6, pant); cv.vline(cx - 3, bot_y - 7, 5, stripe)
+    cv.rect(cx + 1, bot_y - 8, 2, 6, pant); cv.vline(cx + 2, bot_y - 7, 5, stripe)
+    # Tracksuit jacket torso
+    cv.rect(cx - 4, bot_y - 16, 8, 8, pant_l)
+    cv.vline(cx - 4, bot_y - 15, 7, stripe); cv.vline(cx + 3, bot_y - 15, 7, stripe)
+    cv.vline(cx, bot_y - 15, 7, "coal")
+    # Arms hanging rigidly at sides (or one faintly gripping a dark pistol behind coral)
+    cv.rect(cx - 5, bot_y - 15, 1, 6, pant); cv.set(cx - 5, bot_y - 9, "moss" if carp else "seafoam")
+    cv.rect(cx + 4, bot_y - 15, 1, 6, pant); cv.set(cx + 4, bot_y - 9, "moss" if carp else "seafoam")
+    if holding_gun:
+        cv.rect(cx + 4, bot_y - 10, 4, 2, "graphite"); cv.set(cx + 5, bot_y - 9, "coal")
+    # Bulbous scaly fish head + dorsal fin crest
+    head_d, head_b, head_l = ("mossdark", "moss", "sage") if carp else ("deepwater", "harbor", "seafoam")
+    fin_c = "emerald" if carp else "turquoise"
+    cv.vline(cx, bot_y - 24, 3, fin_c); cv.set(cx - 1, bot_y - 23, fin_c)
+    cv.rect(cx - 3, bot_y - 22, 6, 6, head_b)
+    cv.hline(cx - 2, bot_y - 22, 4, head_l)
+    cv.vline(cx + 2, bot_y - 21, 5, head_d)
+    cv.set(cx - 4, bot_y - 19, head_d); cv.set(cx + 3, bot_y - 19, head_d)  # gill flares
+    # Wide-set glowing dead yellow fish eyes staring straight out
+    cv.set(cx - 3, bot_y - 20, "signalyellow"); cv.set(cx - 2, bot_y - 20, "void")
+    cv.set(cx + 1, bot_y - 20, "void"); cv.set(cx + 2, bot_y - 20, "signalyellow")
+    # Gaping mouth
+    cv.hline(cx - 1, bot_y - 18, 2, "salmon" if carp else "stone")
+    cv.set(cx, bot_y - 17, "void")
+
+
+def fishpeople_tank() -> None:
+    """Exhibit 7 (intact): tall steel-framed murky green tank with 3 dead-eyed fish people + NO TAP hazard sign."""
+    W, H = 76, 68
+    cv = Canvas(W, H)
+    # Heavy industrial riveted steel cabinet plinth
+    box(cv, 2, H - 18, W - 4, 5, 13, STEEL, top_i=4.5, front_i=3.0)
+    cv.hline(2, H - 13, W - 4, "silver")
+    cv.hline(2, H - 2, W - 4, "coal")
+    # Red-and-white NO TAP warning sign mounted on the front plinth + brass EXHIBIT 7 plate
+    pw = text_width("NO TAP") + 8
+    px = W // 2 - pw // 2
+    cv.rect(px, H - 11, pw, 9, "signalred"); cv.frame(px, H - 11, pw, 9, "white")
+    text_center(cv, W // 2, H - 9, "NO TAP", "white")
+    # Small brass rivets along cabinet corners
+    for rx in (6, 12, W - 13, W - 7):
+        cv.set(rx, H - 10, "brass"); cv.set(rx, H - 4, "brassdark")
+
+    # Tall glass chamber
+    gx, gy, gw, gh = 5, 9, W - 10, H - 29
+    water_fill(cv, gx, gy, gw, gh, SWAMP_WATER, 5.2, 1.0, 77)
+    # Murky gravel/pebble bed at tank bottom
+    bed_y = gy + gh - 6
+    for x in range(gx, gx + gw):
+        top = bed_y + int(round(math.sin(x * 0.14) * 1.0))
+        for y in range(top, gy + gh):
+            cv.set(x, y, rstep(["peat", "umber", "olive", "khaki", "sand"], 2.8 - (y - top) * 0.35 + hash2(x, y, 71) * 0.7))
+    # Swaying background kelp stalks
+    for kx, kh in ((gx + 4, 24), (gx + 7, 18), (gx + gw - 6, 26), (gx + gw - 10, 17)):
+        for k in range(kh):
+            ox = int(round(math.sin(k * 0.35 + kx) * 1.2))
+            cv.set(kx + ox, bed_y + 1 - k, "pinedark" if k % 3 == 0 else "mossdark")
+    # Three bipedal fish people standing eerily still behind the glass
+    _fishperson_mini(cv, gx + 17, bed_y + 2, carp=True)
+    _fishperson_mini(cv, gx + 33, bed_y + 3, carp=False, holding_gun=True)
+    _fishperson_mini(cv, gx + 50, bed_y + 2, carp=True)
+    # Fake coral / amphora foreground cover near the center fishman's knees
+    cv.ellipse(gx + 39, bed_y + 1, 5, 4, "terracotta")
+    cv.ellipse(gx + 38, bed_y, 3, 2, "sienna")
+    cv.set(gx + 39, bed_y - 2, "umber")
+    coral_clump(cv, gx + 10, bed_y + 2, "branch", 31)
+    coral_clump(cv, gx + 57, bed_y + 2, "brain", 32)
+    # Bubbles & murky surface line
+    rng = random.Random(73)
+    for _ in range(12):
+        bx = gx + 4 + rng.randrange(gw - 8)
+        by = gy + 3 + rng.randrange(gh - 12)
+        cv.set(bx, by, "seafoam"); cv.set(bx, by - 2, "foam")
+    for x in range(gx, gx + gw):
+        cv.set(x, gy, "seafoam" if (x // 3) % 2 == 0 else "teal")
+    # Subtle 3/4 side-edge glass reflections that frame the fish people without covering their faces
+    for y in range(gy + 1, gy + gh - 2):
+        if bayer(gx + 2, y) < 0.65:
+            cv.set(gx + 1, y, "waterlight"); cv.set(gx + 2, y, "teal")
+        if bayer(gx + gw - 2, y) < 0.45:
+            cv.set(gx + gw - 2, y, "deepwater")
+    # Crisp corner specular glint in top-left glass corner only (leaves all 3 faces crystal clear!)
+    for k in range(14):
+        x0 = gx + 3 + k // 2
+        y0 = gy + 13 - k
+        if gx <= x0 < gx + gw and gy <= y0 < gy + gh:
+            cv.set(x0, y0, "foam" if k % 3 == 0 else "waterlight")
+            if k < 10:
+                cv.set(x0 + 3, y0, "seafoam")
+    # Heavy steel frame & fluorescent green top hood
+    cv.frame(gx - 2, gy - 2, gw + 4, gh + 4, "gunmetal")
+    cv.frame(gx - 3, gy - 3, gw + 6, gh + 6, "steeldark")
+    cv.hline(gx - 3, gy - 3, gw + 6, "silver")
+    box(cv, 2, 1, W - 4, 3, 5, STEEL, top_i=5.2, front_i=3.0)
+    cv.hline(8, 7, W - 16, "seafoam")  # eerie overhead tank strip light
+    for rx in range(6, W - 5, 12):
+        cv.set(rx, 4, "silver")
+    save(cv, "aq_tank_fishpeople", (W // 2, H), (2, H - 16, W - 4, 16), BLOB(1.5))
+
+
+def _fill_poly(cv: Canvas, pts: list[tuple[int, int]], fill_fn) -> None:
+    ys = [p[1] for p in pts]
+    for y in range(min(ys), max(ys) + 1):
+        xs = []
+        n = len(pts)
+        for i in range(n):
+            (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % n]
+            if (y0 <= y + 0.5 < y1) or (y1 <= y + 0.5 < y0):
+                xs.append(x0 + (y + 0.5 - y0) * (x1 - x0) / (y1 - y0))
+        xs.sort()
+        for a, b in zip(xs[0::2], xs[1::2]):
+            for x in range(int(round(a)), int(round(b)) + 1):
+                cv.set(x, y, fill_fn(x, y))
+
+
+def fishpeople_tank_broken() -> None:
+    """Exhibit 7 (permanently destroyed): blasted-out jagged glass corners, empty dark cavity, organic puddle & shards."""
+    W, H = 76, 78
+    BASE_H = 68  # same anchor y=68 so swapping prop id aligns pixel-for-pixel!
+    cv = Canvas(W, H)
+
+    # Organic spilled water puddle splashing out onto the lobby floor in front of the busted plinth
+    puddle_blobs = [
+        (W // 2, BASE_H + 3, 28, 5),
+        (W // 2 - 14, BASE_H + 4, 15, 4),
+        (W // 2 + 16, BASE_H + 4, 14, 4),
+        (W // 2 + 4, BASE_H + 6, 12, 3),
+        (W // 2 - 22, BASE_H + 2, 9, 2),
+    ]
+    for cx, cy, rx, ry in puddle_blobs:
+        cv.ellipse(cx, cy, rx, ry, lambda x, y, dx, dy:
+                   "teal" if (dx * dx + dy * dy) < 0.25 else
+                   ("lagoon" if (dx * dx + dy * dy) < 0.65 else "harbor"))
+    # Wet shimmer streaks across puddle surface
+    cv.hline(20, BASE_H + 2, 11, "waterlight"); cv.hline(42, BASE_H + 3, 9, "waterlight")
+    cv.hline(28, BASE_H + 5, 7, "seafoam")
+
+    # Heavy steel plinth (soaked, with crooked NO TAP sign)
+    box(cv, 2, BASE_H - 18, W - 4, 5, 13, STEEL, top_i=4.0, front_i=2.6)
+    cv.hline(2, BASE_H - 13, W - 4, "steel")
+    cv.hline(2, BASE_H - 2, W - 4, "coal")
+    # Slightly crooked / cracked NO TAP sign (right side dropped 1px!)
+    pw = text_width("NO TAP") + 8
+    px = W // 2 - pw // 2
+    cv.rect(px, BASE_H - 11, pw // 2, 9, "maroon"); cv.rect(px + pw // 2, BASE_H - 10, pw - pw // 2, 9, "maroon")
+    cv.frame(px, BASE_H - 11, pw, 9, "fog")
+    text_center(cv, W // 2, BASE_H - 9, "NO TAP", "fog")
+    cv.line(px + pw // 2 - 1, BASE_H - 11, px + pw // 2 + 1, BASE_H - 3, "coal")  # crack through sign
+    # Natural wet drips around the sides of the cabinet (not over the sign!)
+    for wx, wh in ((9, 13), (10, 8), (15, 11), (60, 14), (61, 9), (66, 10)):
+        for wy in range(BASE_H - 16, BASE_H - 16 + wh):
+            cv.set(wx, wy, "harbor" if wy < BASE_H - 8 else "lagoon")
+
+    # Empty blown-out tank cavity (no water, dark back wall with faint back-corner depth lines)
+    gx, gy, gw, gh = 5, 9, W - 10, BASE_H - 29
+    for y in range(gy, gy + gh):
+        t = (y - gy) / max(1, gh - 1)
+        for x in range(gx, gx + gw):
+            v = 1.4 - t * 0.7 + (hash2(x // 5, y // 5, 88) - 0.5) * 0.35
+            cv.set(x, y, rstep(["void", "abyss", "coal", "soot"], v + bayer(x, y) * 0.3))
+    # Interior back corners (3/4 depth)
+    cv.vline(gx + 5, gy + 2, gh - 7, "coal"); cv.vline(gx + gw - 6, gy + 2, gh - 7, "coal")
+    # Wet dark sand bed & tipped broken amphora + limp kelp
+    bed_y = gy + gh - 5
+    for x in range(gx, gx + gw):
+        for y in range(bed_y, gy + gh):
+            cv.set(x, y, rstep(["void", "peat", "umber", "olive"], 2.0 - (y - bed_y) * 0.3 + hash2(x, y, 81) * 0.6))
+    cv.ellipse(gx + 43, bed_y + 1, 5, 3, "sienna"); cv.set(gx + 41, bed_y + 1, "void"); cv.set(gx + 45, bed_y + 2, "terracotta")
+    cv.hline(gx + 10, bed_y + 2, 12, "pinedark"); cv.hline(gx + 12, bed_y + 1, 8, "mossdark")
+
+    # Asymmetric, radial jagged glass panes clinging to the four corners of the steel bezel!
+    # Translucent dark-teal glass body with bright ice/white fracture edges (no uniform sawtooth!)
+    def glass_body(x, y):
+        return "harbor" if (x + y) % 5 == 0 else "deepwater"
+
+    shards_poly = [
+        # Top-left jagged pane
+        [(gx, gy), (gx + 19, gy), (gx + 11, gy + 6), (gx + 14, gy + 10), (gx + 5, gy + 12), (gx + 8, gy + 18), (gx, gy + 22)],
+        # Top-right jagged pane
+        [(gx + gw - 1, gy), (gx + gw - 22, gy), (gx + gw - 13, gy + 8), (gx + gw - 7, gy + 7), (gx + gw - 10, gy + 15), (gx + gw - 1, gy + 20)],
+        # Bottom-left shard
+        [(gx, gy + gh - 1), (gx, gy + gh - 14), (gx + 6, gy + gh - 9), (gx + 12, gy + gh - 11), (gx + 17, gy + gh - 1)],
+        # Bottom-right shard
+        [(gx + gw - 1, gy + gh - 1), (gx + gw - 1, gy + gh - 16), (gx + gw - 7, gy + gh - 10), (gx + gw - 15, gy + gh - 6), (gx + gw - 20, gy + gh - 1)],
+        # Small stray top-center splinter
+        [(gx + 31, gy), (gx + 39, gy), (gx + 34, gy + 6)],
+    ]
+    for poly_pts in shards_poly:
+        _fill_poly(cv, poly_pts, glass_body)
+        # Bright crisp glass fracture edge along the inner broken segments
+        for i in range(len(poly_pts)):
+            x0, y0 = poly_pts[i]
+            x1, y1 = poly_pts[(i + 1) % len(poly_pts)]
+            # Skip edges lying on the steel frame border
+            on_border = (x0 == x1 and x0 in (gx, gx + gw - 1)) or (y0 == y1 and y0 in (gy, gy + gh - 1))
+            if not on_border:
+                cv.line(x0, y0, x1, y1, "ice")
+                cv.set(x0, y0, "white"); cv.set(x1, y1, "white")
+    # Hairline stress cracks inside top-left & top-right glass panes
+    cv.line(gx + 2, gy + 3, gx + 10, gy + 6, "waterlight")
+    cv.line(gx + gw - 3, gy + 2, gx + gw - 12, gy + 7, "waterlight")
+
+    # Frame & dim/half-dead top hood
+    cv.frame(gx - 2, gy - 2, gw + 4, gh + 4, "gunmetal")
+    cv.frame(gx - 3, gy - 3, gw + 6, gh + 6, "steeldark")
+    cv.hline(gx - 3, gy - 3, gw + 6, "steel")
+    box(cv, 2, 1, W - 4, 3, 5, STEEL, top_i=4.4, front_i=2.6)
+    cv.hline(10, 7, 22, "graphite")
+    cv.hline(42, 7, 16, "mossdark")
+
+    # Varied irregular sharp glass slivers scattered across the spilled puddle
+    slivers = [
+        [(16, BASE_H + 2), (19, BASE_H + 1), (18, BASE_H + 3)],
+        [(25, BASE_H + 5), (28, BASE_H + 4), (27, BASE_H + 6)],
+        [(36, BASE_H + 2), (40, BASE_H + 2), (38, BASE_H + 4)],
+        [(47, BASE_H + 5), (51, BASE_H + 4), (49, BASE_H + 6)],
+        [(56, BASE_H + 2), (59, BASE_H + 3), (57, BASE_H + 4)],
+        [(22, BASE_H + 1), (24, BASE_H + 2)],
+        [(43, BASE_H + 1), (45, BASE_H + 2)],
+        [(32, BASE_H + 6), (34, BASE_H + 6)],
+    ]
+    for sl in slivers:
+        for idx, (sx, sy) in enumerate(sl):
+            cv.set(sx, sy, "white" if idx == 0 else ("ice" if idx == 1 else "waterlight"))
+
+    save(cv, "aq_tank_fishpeople_broken", (W // 2, BASE_H), (2, BASE_H - 16, W - 4, 16), BLOB(1.5))
+
+
 def generate() -> list[tuple[str, Canvas]]:
     OUT.clear()
     panel_whale(); panel_shark(); octopus_tank()
@@ -579,6 +820,7 @@ def generate() -> list[tuple[str, Canvas]]:
     info_panel("aq_info_shark", "SHARKS", mark_shark)
     info_panel("aq_info_octopus", "OCTOPUS", mark_octopus)
     panel_jelly(); eel_tank(); electric_tank()
+    fishpeople_tank(); fishpeople_tank_broken()
     info_panel("aq_info_jelly", "JELLIES", mark_jelly)
     info_panel("aq_info_eels", "EELS", mark_eel)
     plaque(); bench(); ticket_desk(); wall_porthole()
