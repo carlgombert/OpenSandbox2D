@@ -155,6 +155,7 @@ public sealed class WorldFishing
             ? $"Reeled in {Article(name)} {name.ToLowerInvariant()}"
             : $"{(s.Perfect ? "Perfect! " : "Caught ")}{(s.Perfect ? name : $"{Article(name)} {name.ToLowerInvariant()}")} · {s.CatchCm} cm";
         _events.Publish(new HudToast(text, Icon(fish.Id)));
+        _events.Publish(new FishCaughtEvent(fish.Id, fish.Junk));
     }
 
     private void Chime(float delay, float pitch) => _pendingSfx.Add((delay, "fish_catch", 0.55f, pitch));

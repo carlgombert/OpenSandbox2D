@@ -25,6 +25,8 @@ public sealed class FactoryJob
     public int ShiftsWorked { get; private set; }
     /// <summary>Best plan % on a completed shift, or -1 before the first one.</summary>
     public int BestPlan { get; private set; } = -1;
+    /// <summary>Optional story floor: guarantees at least this payout on a finished (non-walked-off) intro shift.</summary>
+    public Func<int>? StoryMinimumPay { get; set; }
 
     public FactoryShift StartShift()
     {
@@ -47,6 +49,10 @@ public sealed class FactoryJob
             BestPlan = shift.PlanPercent;
 
         var ledger = ShiftLedger.From(shift, Config, newRecord && shift.Number > 1);
+        var minPay = shift.EndReason != ShiftEndReason.WalkedOff ? Math.Max(0, StoryMinimumPay?.Invoke() ?? 0) : 0;
+        var rawNet = ledger.Wages - ledger.Fines + ledger.Bonus;
+        if (minPay > rawNet)
+            ledger = ledger with { Bonus = ledger.Bonus + (minPay - rawNet) };
         wallet.Add(ledger.Total);
         _settled = shift;
         _settledLedger = ledger;

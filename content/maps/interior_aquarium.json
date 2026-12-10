@@ -213,6 +213,12 @@
    "solid": true
   },
   {
+   "prop": "aq_tank_fishpeople",
+   "x": 504,
+   "y": 279,
+   "solid": true
+  },
+  {
    "prop": "aq_tank_eels",
    "x": 728,
    "y": 287,
@@ -232,6 +238,16 @@
    "readable": true,
    "text": {
     "en": "THE OCTOPUS. Eight arms, three hearts, blue blood and a brain in every arm. She can change colour in a blink and squeeze through a gap the size of a coin. If she is not in her den, check the jar."
+   }
+  },
+  {
+   "prop": "aq_plaque",
+   "x": 587,
+   "y": 300,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "EXHIBIT 7: DNIESTER FISH PEOPLE. Found downstream of the power station in 1993. They do not like visitors. DO NOT TAP ON THE GLASS."
    }
   },
   {
@@ -262,14 +278,14 @@
   },
   {
    "prop": "aq_bench",
-   "x": 456,
-   "y": 319,
+   "x": 816,
+   "y": 335,
    "solid": true
   },
   {
    "prop": "aq_bench",
-   "x": 816,
-   "y": 335,
+   "x": 432,
+   "y": 348,
    "solid": true
   },
   {
@@ -279,7 +295,7 @@
    "solid": true,
    "readable": true,
    "text": {
-    "en": "Welcome to the Town Aquarium. Admission free. Whale Hall to the left, Shark Reef ahead, and the Curiosities gallery to the east: jellyfish, garden eels and an electric eel. Walk up to any tank and watch."
+    "en": "Welcome to the Town Aquarium. Admission free. Whale Hall to the left, Shark Reef ahead, Exhibit 7 (Dniester Fish People) in the main hall, and the Curiosities gallery to the east. Do not tap on the glass."
    }
   },
   {
@@ -453,6 +469,18 @@
     0.95
    ],
    "intensity": 0.6,
+   "nightOnly": false
+  },
+  {
+   "x": 504,
+   "y": 245,
+   "radius": 62,
+   "color": [
+    0.35,
+    0.92,
+    0.58
+   ],
+   "intensity": 0.62,
    "nightOnly": false
   },
   {

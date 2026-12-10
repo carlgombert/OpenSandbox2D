@@ -319,7 +319,7 @@ def cemetery() -> MapBuilder:
 
     # chapel at the head of the avenue, the caretaker's hut by the wall
     mb.building("bld_chapel", 31, 20)    # the chapel is locked (Gleb has the key)
-    mb.building("bld_hut", 3, 13)
+    mb.building("bld_hut", 3, 13, {2: ("interior_hut", 5, 7)})
     mb.prop("water_barrel", 8, 15.5)
     mb.prop("bench_concrete", 9.5, 17.6)
     mb.prop("crate", 2.5, 16.6)
@@ -391,7 +391,8 @@ def terminus() -> MapBuilder:
 
     # the customs post
     mb.line(25, 8, 25, 21, PATH, 2)
-    mb.building("bld_customs", 16, 15)   # Valera works outside; the office is "closed for inventory"
+    # Valera works outside; the office is "closed for inventory"; door 4 is his barracks
+    mb.building("bld_customs", 16, 15, {7: ("interior_customs", 7, 8)})
     mb.rect(14, 19, 14, 2, PLAZA)
 
     # the road south, with a barrier that guards nothing

@@ -1,0 +1,112 @@
+{
+  "id": "out_of_coal",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "fade", "alpha": 1.0, "duration": 0.6 },
+    { "type": "set_time", "hour": 6.9 },
+    { "type": "load_map", "map": "pressworks", "spawnX": 15, "spawnY": 9 },
+    { "type": "camera", "tileX": 18.0, "tileY": 8.0 },
+    { "type": "hide_player", "hidden": true },
+    { "type": "spawn_prop", "actorId": "loco", "sprite": "train_loco_east", "tileX": 4.0, "tileY": 5.75, "emitSmoke": true, "smokeOffsetX": -12, "smokeOffsetY": -44, "headlightDir": 1 },
+    { "type": "spawn_prop", "actorId": "coach_1", "sprite": "train_coach", "tileX": -2.625, "tileY": 5.75 },
+    { "type": "spawn_prop", "actorId": "coach_2", "sprite": "train_coach", "tileX": -9.0, "tileY": 5.75 },
+    { "type": "banner", "title": "PRESSWORKS CANNERY", "subtitle": "06:54" },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "fade", "alpha": 0.0, "duration": 0.9 },
+        { "type": "move_prop", "actorId": "loco", "toTileX": 20.5, "toTileY": 5.75, "duration": 2.4, "ease": "ease_out" },
+        { "type": "move_prop", "actorId": "coach_1", "toTileX": 13.875, "toTileY": 5.75, "duration": 2.4, "ease": "ease_out" },
+        { "type": "move_prop", "actorId": "coach_2", "toTileX": 7.5, "toTileY": 5.75, "duration": 2.4, "ease": "ease_out" },
+        {
+          "type": "sequence",
+          "steps": [
+            { "type": "wait", "duration": 0.3 },
+            { "type": "sfx", "sfx": "train_chug", "volume": 0.6, "pitch": -0.2 },
+            { "type": "wait", "duration": 0.9 },
+            { "type": "sfx", "sfx": "train_chug", "volume": 0.45, "pitch": -0.45 }
+          ]
+        }
+      ]
+    },
+    { "type": "banner", "title": "" },
+    { "type": "sfx", "sfx": "impact", "volume": 0.55, "pitch": -0.7 },
+    { "type": "set_prop", "actorId": "loco", "emitSmoke": false },
+    { "type": "sfx", "sfx": "train_brake", "volume": 0.5, "pitch": -0.4 },
+    { "type": "wait", "duration": 0.7 },
+    { "type": "hide_player", "hidden": false },
+    { "type": "move_player", "toTileX": 15.0, "toTileY": 9.0, "duration": 0.5, "facing": "east" },
+    { "type": "spawn_actor", "actorId": "pavel", "sprite": "npc_pavel", "npc": "conductor_pavel", "tileX": 19.5, "tileY": 7.4, "facing": "north" },
+    { "type": "wait", "duration": 0.35 },
+    { "type": "sfx", "sfx": "impact", "volume": 0.5, "pitch": -0.2 },
+    { "type": "wait", "duration": 0.25 },
+    { "type": "sfx", "sfx": "impact", "volume": 0.5, "pitch": -0.25 },
+    { "type": "wait", "duration": 0.3 },
+    { "type": "face_actor", "actorId": "pavel", "facing": "west" },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "We have arrived at Pressworks. It is 06:54. We are not leaving Pressworks."
+    },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_worried",
+      "en": "Zero kilograms of coal. The depot has not delivered coal since November. Without coal, the boiler cannot hold pressure, and I cannot open the rest of the line."
+    },
+    { "type": "spawn_actor", "actorId": "tamara", "sprite": "npc_tamara", "npc": "foreman_tamara", "tileX": 23.0, "tileY": 13.5, "facing": "north" },
+    { "type": "move_actor", "actorId": "tamara", "toTileX": 21.0, "toTileY": 9.4, "pace": "walk", "facing": "west" },
+    { "type": "face_actor", "actorId": "pavel", "facing": "south" },
+    {
+      "type": "say",
+      "speakerId": "foreman_tamara",
+      "speakerName": "Foreman Tamara",
+      "portrait": "tamara_neutral",
+      "en": "Wait, did that thing actually die right across my loading bay?"
+    },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "Yes. The locomotive weighs sixty-two metric tons. I cannot move it without coal."
+    },
+    {
+      "type": "say",
+      "speakerId": "foreman_tamara",
+      "speakerName": "Foreman Tamara",
+      "portrait": "tamara_neutral",
+      "en": "Ugh. Fine—we've got extra coal stacked behind Press Two from winter. Forty lei."
+    },
+    { "type": "face_actor", "actorId": "pavel", "facing": "west" },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "The railway has zero funds. You will purchase the coal."
+    },
+    { "type": "face_actor", "actorId": "tamara", "facing": "west" },
+    {
+      "type": "say",
+      "speakerId": "foreman_tamara",
+      "speakerName": "Foreman Tamara",
+      "portrait": "tamara_neutral",
+      "en": "Yeah, you definitely don't have forty lei. Look, half my morning crew no-showed anyway. Clock in at the sorting console inside, run one shift, and I'll pay you forty flat."
+    },
+    { "type": "move_actor", "actorId": "tamara", "toTileX": 24.0, "toTileY": 14.0, "pace": "walk", "despawnAtEnd": true },
+    { "type": "set_flag", "flag": "out_of_coal_seen" },
+    { "type": "fade", "alpha": 1.0, "duration": 0.5 },
+    { "type": "despawn_actor", "actorId": "pavel" },
+    { "type": "despawn_prop", "actorId": "loco" },
+    { "type": "despawn_prop", "actorId": "coach_1" },
+    { "type": "despawn_prop", "actorId": "coach_2" },
+    { "type": "move_player", "toTileX": 15.0, "toTileY": 9.0, "duration": 0.0, "facing": "south" },
+    { "type": "release_camera" },
+    { "type": "fade", "alpha": 0.0, "duration": 0.5 }
+  ]
+}

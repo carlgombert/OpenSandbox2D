@@ -19,7 +19,9 @@ public enum HudMode
     /// <summary>Rod out at a fishing spot; the catch meter is drawn by the world.</summary>
     Fishing,
     /// <summary>Watching an aquarium exhibit (draws its own full-screen chrome).</summary>
-    Aquarium
+    Aquarium,
+    /// <summary>Selling caught river fish at the Town Aquarium desk.</summary>
+    FishBuyer
 }
 
 public enum HudPrompt
@@ -40,7 +42,9 @@ public enum HudPrompt
     /// <summary>At an aquarium exhibit's glass.</summary>
     Watch,
     /// <summary>A story spot: the target is the whole prompt ("Search shelf six").</summary>
-    Use
+    Use,
+    /// <summary>At the aquarium desk once fish buying is unlocked.</summary>
+    Sell
 }
 
 /// <summary>A key and what it does, shown as a keycap hint.</summary>
@@ -125,6 +129,21 @@ public sealed record HudState
     public string? VendorNoteEn { get; init; }
     public IReadOnlyList<HudShopLine> VendorLines { get; init; } = Array.Empty<HudShopLine>();
 
+    public IReadOnlyList<HudShopLine> FishBuyerLines { get; init; } = Array.Empty<HudShopLine>();
+
+    // Aquarium Defense (#PROTECTPETER) HUD snapshot
+    public bool DefenseActive { get; init; }
+    public string DefenseHeaderEn { get; init; } = "";
+    public int DefenseWave { get; init; }
+    public int DefenseWaveCount { get; init; }
+    public int DefenseKilled { get; init; }
+    public int DefenseTotal { get; init; }
+    public float DefenseProgress01 { get; init; }
+    public int DefensePeterHp { get; init; }
+    public int DefensePeterHpMax { get; init; }
+    public float DefensePeterHitFlash { get; init; }
+    public string? DefenseBannerNotice { get; init; }
+
     // Wanted / Militsiya HUD snapshot
     public int WantedStars { get; init; }
     public WantedPhase WantedPhase { get; init; }
@@ -136,5 +155,6 @@ public sealed record HudState
     public float WitnessProgress { get; init; }
     public float ArrestProgress { get; init; }
     public bool CanSurrender { get; init; }
+    public bool WantedArmedStandoff { get; init; }
     public int SurrenderFine { get; init; }
 }

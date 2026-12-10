@@ -10,19 +10,25 @@ All player-facing dialogue is **English only** (`en` field; no `ru` fields). Voi
 | `baker_dusya.json` | `baker_dusya` | Dusya |
 | `bartender_olga.json` | `olga_bar` | Olga |
 | `caretaker_gleb.json` | `caretaker_gleb` | Gleb |
+| `cashier_zhanna.json` | `cashier_zhanna` | Zhanna |
 | `casino_barbu.json` | `casino_barbu` | Madame Barbu |
 | `clerk_boris.json` | `clerk_boris` | Clerk Boris |
 | `conductor_pavel.json` | `conductor_pavel` | Pavel |
 | `epstein_island.json` | `epstein_island` | Joffery Hopstein |
 | `foreman_tamara.json` | `foreman_tamara` | Foreman Tamara |
 | `guard_valera.json` | `guard_valera` | Valera |
+| `host_rustam.json` | `host_rustam` | Rustam |
 | `lifeguard_mitya.json` | `lifeguard_mitya` | Mitya |
 | `mechanic_sergei.json` | `mechanic_sergei` | Sergei |
 | `neighbor_lena.json` | `neighbor_lena` | Lena |
 | `notary_gruzin.json` | `notary_gruzin` | Notary Gruzin |
 | `reading_gruzin.json` | `reading_gruzin` | Notary Gruzin (The Reading cutscene) |
 | `receptionist_peter.json` | `receptionist_peter` | Peter |
+| `rep_fyodor.json` | `rep_fyodor` | Fyodor Tkach |
+| `roommate_morrie.json` | `roommate_morrie` | Morrie |
+| `sergeant_kovalyov.json` | `sergeant_kovalyov` | Sgt. Kovalyov |
 | `shopkeeper_ivan.json` | `ivan_shop` | Ivan |
+| `teller_kostya.json` | `teller_kostya` | Kostya |
 
 ## Babushka Nina (`nina_intro`)
 
@@ -36,6 +42,7 @@ File: `content/dialogue/babushka_nina.json` · Start: `greet`
 | --- | --- | --- | --- |
 | Here. Bread. | item `bread` | takeItem `bread`, setFlag `fed_nina` | `thanks` |
 | I already brought you bread. | flag `fed_nina` | — | `remembered` |
+| Do you have any kerosene? | item `signal_lantern` | — | `kerosene` |
 | I just wanted to talk. | — | — | `hub` |
 | Leave me alone, old woman. | intimidation ≥ 3 | — | `scared` |
 | Goodbye. | — | — | end |
@@ -244,6 +251,31 @@ File: `content/dialogue/babushka_nina.json` · Start: `greet`
 | --- | --- | --- | --- |
 | Bye. | — | — | end |
 
+### `kerosene` · neutral
+
+> Kerosene? What for, you want to burn the block down? Oh, a lantern. Yes, I have kerosene. In your kitchen, behind the stove, for when the power goes. Which is Tuesdays. Since 1991, Tuesdays.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Can I have some? | — | — | `kerosene_price` |
+
+### `kerosene_price` · neutral
+
+> Nothing is free in this world except the sun, and they'd charge for that if they could. A loaf of bread. Real bread, not the sweet garbage Dusya bakes for the men.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Here. Bread. | item `bread` | takeItem `bread`, takeItem `signal_lantern`, giveItem `signal_lantern_full`, setFlag `lantern_filled` | `kerosene_done` |
+| I'll come back. | — | — | `hub` |
+
+### `kerosene_done` · happy
+
+> Give that here, you'll spill it on your shoes. There. Wick trimmed, glass wiped. Kolya did this every night for the depot. Thirty years, and they gave him a clock that doesn't work.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Thank you, Nina. | — | — | `hub` |
+
 
 ## Dusya (`baker_dusya`)
 
@@ -256,6 +288,7 @@ File: `content/dialogue/baker_dusya.json` · Start: `greet`
 | Choice | requires | effects | next |
 | --- | --- | --- | --- |
 | One loaf, please. | item `coin` | takeItem `coin`, giveItem `bread` | `sold` |
+| Anything new on the square? | flag `valve_taken` | — | `tractor_gossip` |
 | What are people saying? | — | — | `gossip` |
 | Did you know Grisha? | — | — | `grisha` |
 | Tell me about the wake. | — | — | `wake` |
@@ -346,6 +379,14 @@ File: `content/dialogue/baker_dusya.json` · Start: `greet`
 | The wake. | — | — | `wake` |
 | Goodbye. | — | — | end |
 
+### `tractor_gossip` · happy
+
+> Oh, sweetheart, you missed it! Somebody took a piece off the tractor in the night. Nina says it was Ivan. I said, hon, Ivan can't lift a chair. Anyway, I didn't see a thing. I'm asleep by ten.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Huh. | — | — | `hub` |
+
 
 ## Olga (`olga_bar`)
 
@@ -361,6 +402,7 @@ File: `content/dialogue/bartender_olga.json` · Start: `greet`
 | How do I play? | — | — | `games_help` |
 | Let's talk. | — | — | `hub` |
 | I already had tea. | flag `olga_tea` | — | `tea_again` |
+| Boris wants his stamp back. | flag `tea_debt_active` | — | `boris_stamp` |
 | I'll come by later. | — | — | end |
 
 ### `tea` · happy
@@ -504,6 +546,31 @@ File: `content/dialogue/bartender_olga.json` · Start: `greet`
 | --- | --- | --- | --- |
 | Bye. | — | — | end |
 
+### `boris_stamp` · happy
+
+> Boris! Forty teas, baby. Forty. He sits at the end of my bar sweating into his collar going 'one more tea, for the nerves.' I'm holding that stamp till his tab's paid, sweetheart.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| He can't stamp anything without it. | — | — | `boris_stamp_rant` |
+| Fair enough. | — | — | `hub` |
+
+### `boris_stamp_rant` · worried
+
+> Yeah, well, I can't pay Barbu without his forty teas, can I? You know what she charges me in interest? You know what Sergei left me with? A slot habit and his mother's fucking sofa.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| That's rough, Olga. | — | — | `boris_stamp_give` |
+
+### `boris_stamp_give` · neutral
+
+> ...Ugh. Fine. Take the damn thing, it's in the tip jar. If Barbu finds it back there she'll sell it to him at double. Tell Boris he owes me forty teas and an apology.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll tell him. | — | giveItem `municipal_stamp`, setFlag `got_stamp` | `hub` |
+
 
 ## Gleb (`caretaker_gleb`)
 
@@ -577,6 +644,89 @@ File: `content/dialogue/caretaker_gleb.json` · Start: `greet`
 | Goodbye. | — | — | end |
 
 
+## Zhanna (`cashier_zhanna`)
+
+File: `content/dialogue/cashier_zhanna.json` · Start: `greet`
+
+### `greet` · neutral
+
+> Tickets are window two. This is window one, enquiries. Yes? What is it?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| When's the next train to Rîbniţa? | — | — | `times` |
+| Do you get many people from Rîbniţa? | — | — | `provincials` |
+| How long have you worked here? | — | — | `years` |
+| Goodbye. | — | — | end |
+
+### `times` · neutral
+
+> Eight ten, fourteen forty, twenty-one oh five. It is written on the board behind you. In letters this big. Turn around.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `provincials` · neutral
+
+> From Rîbniţa? Every day. You come up with one suitcase and a cousin's address on a cigarette packet, and you ask me where the Kremlin is. Out the door, down the street. It's red.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| There's a conductor at Central, Pavel... | — | — | `pavel` |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `pavel` · worried
+
+> Pavel. Oh, God. He writes to me. Every Monday, typed. 'Dear Comrade Cashier, on the fourth the Express arrived at the Terminus four minutes behind the timetable.' I sell tickets. What do I do with that?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Do you write back? | — | — | `pavel_back` |
+| Something else. | — | — | `hub` |
+
+### `pavel_back` · neutral
+
+> No. They go in the drawer. Two hundred, maybe more. My sister says he's sweet on me. If he ever comes up here in person I'm calling the militia.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `years` · neutral
+
+> Nineteen years. It's temporary. I have an application in at the Ministry across the square, second floor, the office with the plants. They told me any month now.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Any month now? | — | — | `file` |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `file` · worried
+
+> Don't look at me like that. My file is on the desk, I've seen it. It has a paperclip on it now. It didn't have one before. That means somebody touched it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hub` · neutral
+
+> What else? I don't have all day.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| When's the next train? | — | — | `times` |
+| Do you get many people from Rîbniţa? | — | — | `provincials` |
+| How long have you worked here? | — | — | `years` |
+| Goodbye. | — | — | end |
+
+
 ## Madame Barbu (`casino_barbu`)
 
 File: `content/dialogue/casino_barbu.json` · Start: `greet`
@@ -591,6 +741,7 @@ File: `content/dialogue/casino_barbu.json` · Start: `greet`
 | You knew Grisha? | — | — | `grisha` |
 | Anything I can do for you? | — | — | `rules` |
 | About the bet. I'd like to pay. | flag `heard_bet` | — | `pay` |
+| I need the timetable in your ledger. | flag `mission_stamped_timetable_active` | setFlag `barbu_refused_timetable` | `timetable_no` |
 | I'll be going. | — | — | end |
 
 ### `ledger` · neutral
@@ -704,6 +855,23 @@ File: `content/dialogue/casino_barbu.json` · Start: `greet`
 | --- | --- | --- | --- |
 | Something else. | — | — | `hub` |
 
+### `timetable_no` · neutral
+
+> That timetable is the terms of the wager. 'The 6:40 arrives on time.' On time according to what? According to that page. It stays stapled where Grisha put it. In my book, in my safe.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Pavel needs it to run the train. | — | — | `timetable_pavel` |
+| Fine. | — | — | `hub` |
+
+### `timetable_pavel` · happy
+
+> Then Pavel can draw one with a ruler, he'd enjoy that. You want to win your flat back with my own evidence? Get out. And shut the door, I'm not heating the hallway.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Goodbye. | — | — | end |
+
 
 ## Clerk Boris (`clerk_boris`)
 
@@ -718,6 +886,8 @@ File: `content/dialogue/clerk_boris.json` · Start: `greet`
 | Why can't you stamp anything? | — | — | `why` |
 | I need a timetable stamped. | — | — | `stamp` |
 | Did you know Grisha Valkov? | — | — | `grisha` |
+| Your stamp. And a timetable. | item `timetable`, flag `got_stamp` | takeItem `municipal_stamp`, takeItem `timetable`, giveItem `timetable_stamped`, setFlag `timetable_stamped`, setFlag `boris_stamp_back` | `stamped` |
+| I got your stamp back. | item `municipal_stamp` | takeItem `municipal_stamp`, setFlag `boris_stamp_back` | `stamp_back` |
 | I'll leave you to it. | — | — | end |
 
 ### `why` · worried
@@ -775,6 +945,31 @@ File: `content/dialogue/clerk_boris.json` · Start: `greet`
 | About Grisha. | — | — | `grisha` |
 | Goodbye. | — | — | end |
 
+### `stamped` · worried
+
+> Oh thank god, oh my god. A paper bag would've been nice, but okay, give it here. There. Form 9-A, blue ink, valid. I did not see where it came from. I mean it. I didn't see anything.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Thanks, Boris. | — | — | `hub` |
+| It came from Barbu's safe. | — | — | `stamped_no` |
+
+### `stamped_no` · worried
+
+> No! No, no, no, don't tell me that, I can't know that, I have a pension! I stamped a timetable. People bring me timetables. Please leave before I remember your face.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Sorry. | — | — | end |
+
+### `stamp_back` · happy
+
+> My stamp! Oh, thank you, thank you, it even still has ink. Did she say anything? No, don't tell me. Bring me whatever needs stamping, I'll do it right now. No number.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll be back. | — | — | `hub` |
+
 
 ## Pavel (`conductor_pavel`)
 
@@ -804,6 +999,12 @@ File: `content/dialogue/conductor_pavel.json` · Start: `greet`
 | Choice | requires | effects | next |
 | --- | --- | --- | --- |
 | Your train broke down this morning. | flag `prologue_done` | setFlag `asked_pavel_train` | `breakdown` |
+| I'm ready to work. | flag `asked_pavel_train` | setFlag `pavel_list` | `the_list` |
+| About the list. | flag `pavel_list` | — | `the_list` |
+| I brought a governor valve. | item `governor_valve` | takeItem `governor_valve`, setFlag `valve_fitted` | `valve_in` |
+| I found a signal lantern. | item `signal_lantern` | — | `lantern_dry` |
+| Here's the signal lantern. | item `signal_lantern_full` | takeItem `signal_lantern_full`, setFlag `lantern_fitted` | `lantern_in` |
+| A stamped timetable. | item `timetable_stamped` | setFlag `timetable_filed` | `timetable_in` |
 | How do I ride? | — | — | `how_ride` |
 | Where does the train go? | — | — | `destinations` |
 | Can we talk? | — | — | `hub` |
@@ -975,6 +1176,94 @@ File: `content/dialogue/conductor_pavel.json` · Start: `greet`
 | Choice | requires | effects | next |
 | --- | --- | --- | --- |
 | Leaving. | — | — | end |
+
+### `the_list` · neutral
+
+> Three items. One: a governor valve for the engine. Two: a signal lantern, because this line has had no working signal since 2004. Three: an official timetable, stamped. The 6:40 does not depart without all three.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Where do I get a valve? | — | — | `list_valve` |
+| A signal lantern? | — | — | `list_lantern` |
+| Which timetable? | — | — | `list_timetable` |
+| I'll get started. | — | — | end |
+
+### `list_valve` · neutral
+
+> The spare has been on order since 1981. I telephone the depot in Tiraspol on the first Monday of every month. Ivan at the furniture shop owns wrenches. He once told me he understands engines. I did not ask a follow-up question.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| And the rest of the list? | — | — | `the_list` |
+| Got it. | — | — | end |
+
+### `list_lantern` · neutral
+
+> The last lantern was reported missing in March 2004. Everything left on this line goes to Lost Property in the depot. Lena is responsible for that office. She is never at it. I have documented this.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| And the rest of the list? | — | — | `the_list` |
+| Got it. | — | — | end |
+
+### `list_timetable` · worried
+
+> One official copy remains. Grisha stapled it into Madame Barbu's ledger for his wager. I asked her for it three times. Form 9-A also requires Clerk Boris's blue stamp. Black ink is not accepted.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| And the rest of the list? | — | — | `the_list` |
+| Got it. | — | — | end |
+
+### `valve_in` · happy
+
+> GV-1 governor valve. Cast iron. This is from the monument tractor. The tractor waited seven years for spare parts and never received any, so this valve has never been used. It is in excellent condition.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Will it fit? | — | — | `valve_fit` |
+| Good. | — | — | `hub` |
+
+### `valve_fit` · neutral
+
+> The bolt pattern is identical. I will install it tonight with a torque wrench. I have also logged that the railway owes the town one tractor valve, to be returned on receipt of the spare.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Good. | — | — | `hub` |
+
+### `lantern_dry` · neutral
+
+> The tank is empty. An empty lantern is not a signal. Fill it with kerosene. Not diesel. Diesel smokes, the smoke coats the lens, and a driver cannot tell a brown signal from a dirty window.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll find kerosene. | — | — | `hub` |
+
+### `lantern_in` · happy
+
+> Red lens, intact. Wick trimmed. Kerosene, not diesel. This is the first working signal on the Rîbniţa line since March 2004. I will hang it at the end of the platform at 06:00.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Good. | — | — | `hub` |
+
+### `timetable_in` · neutral
+
+> Blue stamp. Form 9-A. Valid. I will copy it by hand tonight and post the copy on the platform. Keep the original. Customs at the Terminus will ask to see it, and they do not accept copies.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Don't you want to know where it's from? | — | — | `timetable_where` |
+| Good. | — | — | `hub` |
+
+### `timetable_where` · neutral
+
+> No. It is stamped. Where a stamped document came from is the responsibility of the clerk who stamped it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Fair enough. | — | — | `hub` |
 
 
 ## Joffery Hopstein (`epstein_island`)
@@ -1391,6 +1680,88 @@ File: `content/dialogue/guard_valera.json` · Start: `greet`
 | Goodbye. | — | — | end |
 
 
+## Rustam (`host_rustam`)
+
+File: `content/dialogue/host_rustam.json` · Start: `greet`
+
+### `greet` · neutral
+
+> Welcome, brother. Troika. Tables are open, bar is open, gents' toilet is broken. Go to the ladies', nobody cares after midnight.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Who runs this place? | — | — | `runs` |
+| Any advice for the tables? | — | — | `advice` |
+| You look like you used to lift. | — | — | `lift` |
+| I'm from Rîbniţa. | — | — | `ribnita` |
+| Goodbye. | — | — | end |
+
+### `runs` · neutral
+
+> I run it. Owner lives in Cyprus. Once a month he sends a man, the man counts the money, the man flies home. Very good arrangement. Nobody bothers me.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `advice` · neutral
+
+> Don't drink at the roulette. You win something big, you take it and you go home to bed. People stay. Everybody stays. Then at five in the morning I'm carrying them out to a taxi.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `lift` · worried
+
+> Seoul, eighty-eight. Hundred and ten kilos. Fourth place. The Bulgarian took bronze, and the Bulgarian was full of horse medicine. Everybody knew. Nobody did nothing.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| That's rough. | — | — | `lift_more` |
+| Something else. | — | — | `hub` |
+
+### `lift_more` · neutral
+
+> I still have his name on a paper in my wallet. Not for anything. Just I have it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `ribnita` · happy
+
+> Rîbniţa! Then you know Madame Barbu. Ninety-four, she dealt blackjack here, that table there. Best hands I ever saw. Then one night she's gone, with eleven of my regulars and the red book.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| The red book? | — | — | `redbook` |
+| Something else. | — | — | `hub` |
+
+### `redbook` · neutral
+
+> Who owes, how much, since when. She went home and opened her own place with my book. I respect it. She comes back here, I break her fingers. But I respect it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hub` · neutral
+
+> What else, brother?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Who runs this place? | — | — | `runs` |
+| Any advice for the tables? | — | — | `advice` |
+| You look like you used to lift. | — | — | `lift` |
+| Goodbye. | — | — | end |
+
+
 ## Mitya (`lifeguard_mitya`)
 
 File: `content/dialogue/lifeguard_mitya.json` · Start: `greet`
@@ -1640,6 +2011,7 @@ File: `content/dialogue/neighbor_lena.json` · Start: `greet`
 | How are you holding up? | — | — | `how_are` |
 | Got a minute? | — | — | `hub` |
 | Pavel's yelling again? | flag `pavel_rules` | — | `pavel_yell` |
+| Is Lost Property your desk? | flag `mission_signal_lantern_active` | — | `lost_desk` |
 | I'll let you rest. | — | — | end |
 
 ### `quiet_deal` · happy
@@ -1791,6 +2163,39 @@ File: `content/dialogue/neighbor_lena.json` · Start: `greet`
 | --- | --- | --- | --- |
 | Bye. | — | — | end |
 
+### `lost_desk` · worried
+
+> Ugh. Technically, yes. Technically, I'm never at it. Pavel put it in my contract in 2019 and I just... didn't. There's a bell on the counter. If anyone rings it I'm supposed to run over from the ticket window.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I've got a claim ticket. | — | — | `lost_key` |
+
+### `lost_key` · neutral
+
+> Oh my god, someone actually has a ticket. Okay. The key's on my coat rack, inside my door. Grab it after my shift, I'm not walking it over at five a.m. Just promise me you won't ring that fucking bell.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I won't ring the bell. | — | setFlag `lena_key_promised` | `lost_thanks` |
+| No promises. | — | — | `lost_bell` |
+
+### `lost_bell` · worried
+
+> Seriously? Then no key. That bell goes straight through my skull, and Pavel times how long it takes me to get there. Okay?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Fine. I won't ring it. | — | setFlag `lena_key_promised` | `lost_thanks` |
+
+### `lost_thanks` · happy
+
+> Thank you. I'm home after two, the door's open, just take it. If Ivan asks where you got it, you found it. I don't want him knowing which hook my keys are on.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Got it. | — | — | `hub` |
+
 
 ## Notary Gruzin (`notary_gruzin`)
 
@@ -1804,6 +2209,9 @@ File: `content/dialogue/notary_gruzin.json` · Start: `greet`
 | --- | --- | --- | --- |
 | The will? | — | — | `will` |
 | What was Grisha like? | — | — | `grisha` |
+| I need to borrow the tractor. | flag `mission_governor_valve_active` | — | `tractor` |
+| I lost the deed. | flag `deed_drafted` | — | `deed_again` |
+| I lost the claim ticket. | flag `mission_signal_lantern_active` | — | `ticket_again` |
 | Can I help you with anything? | — | — | `glasses` |
 | Goodbye. | — | — | end |
 
@@ -1870,6 +2278,46 @@ File: `content/dialogue/notary_gruzin.json` · Start: `greet`
 | Read the will again. | — | — | `will` |
 | About Grisha. | — | — | `grisha` |
 | Goodbye. | — | — | end |
+
+### `tractor` · neutral
+
+> Borrow the... the monument? Ha! That tractor's been town property since they dragged it onto the square in '85. You can't just borrow a monument, there's paperwork. There's a form for everything, god help us.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What form? | — | — | `tractor_deed` |
+
+### `tractor_deed` · neutral
+
+> Deed of Temporary Donation. Town lends, railway borrows, the donor signs. The donor's the tractor, dammit, so the tractor signs. Don't look at me like that, I didn't write the law.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| How does a tractor sign? | — | — | `tractor_sign` |
+
+### `tractor_sign` · happy
+
+> With its foot! Ink one of the tyres and press the deed on it. Here's the deed, here's my ink pad. That pad's from 1987, same as the pen they stole, so bring it back. Now get out of my light.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Thanks, Gruzin. | — | giveItem `deed_donation`, setFlag `deed_drafted` | end |
+
+### `deed_again` · neutral
+
+> Lost it? Christ. Fine, I keep a stack, already stamped. Don't tell the ministry. And don't lose this one, I'm not made of deeds.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I won't. | — | giveItem `deed_donation` | `hub` |
+
+### `ticket_again` · neutral
+
+> Lost the ticket? It's a number, not a relic. Six, four, zero. There. I wrote it on the back of a parking fine. Lost Property won't know the difference, nobody's been in there since Gorbachev.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Thanks. | — | giveItem `ticket_640` | `hub` |
 
 
 ## Notary Gruzin (The Reading cutscene) (`reading_gruzin`)
@@ -1957,6 +2405,7 @@ File: `content/dialogue/receptionist_peter.json` · Start: `greet`
 | Not everyone in town loves this place. | — | — | `nina` |
 | What do you do outside of work? | — | — | `fun` |
 | Any luck on Hinge out here? | — | — | `hinge` |
+| Who's your roommate? | — | — | `morrie` |
 | Goodbye. | — | — | end |
 
 ### `tea` · happy
@@ -1985,6 +2434,14 @@ File: `content/dialogue/receptionist_peter.json` · Start: `greet`
 | Choice | requires | effects | next |
 | --- | --- | --- | --- |
 | Brutal. | — | — | `hub` |
+
+### `morrie` · happy
+
+> Oh, Morrie! Dude's my roommate—currently crashing on my floor till we find our own flat. He's usually posted up at Olga's bar in a giant hotdog costume. Great guy, just don't touch the sketchy unlabeled peptide vials he keeps in the fridge.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Sounds like a character. | — | — | `hub` |
 
 ### `nina` · happy
 
@@ -2084,6 +2541,321 @@ File: `content/dialogue/receptionist_peter.json` · Start: `greet`
 | Goodbye. | — | — | end |
 
 
+## Fyodor Tkach (`rep_fyodor`)
+
+File: `content/dialogue/rep_fyodor.json` · Start: `greet`
+
+### `greet` · happy
+
+> Someone from home! Sit, sit. Rîbniţa Representation, Fyodor Tkach. Tell me, is the bread kiosk still by the station? The yellow one?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What is this desk? | — | — | `desk` |
+| How long have you been in Moscow? | — | — | `stamp` |
+| Are you related to Boris Tkach? | — | — | `boris` |
+| Where do I go about a will? | — | — | `will` |
+| Goodbye. | — | — | end |
+
+### `desk` · neutral
+
+> The Representation. Anybody from Rîbniţa with business at the Registry comes to me first, and I tell them which window. It's an official post. There was a plaque. It's in the drawer now.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `stamp` · worried
+
+> Since ninety-four. I came up for one stamp on my mother's pension papers. Window 31 sent me to 12, 12 sent me to the Ministry, the Ministry sent me back to 31. Then they gave me this desk to wait at.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| You've waited thirty years? | — | — | `stamp2` |
+| Something else. | — | — | `hub` |
+
+### `stamp2` · neutral
+
+> Thirty-one in March. The papers are all in order now. It's only the stamp. Some days I think about going home without it, and then I think, then what was all that for?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `boris` · happy
+
+> Borya! My little brother. He writes every New Year. He says they've given him his own stamp at the Administration. Imagine that. Our family, with a stamp.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| About his stamp... | — | — | `boris_stamp` |
+| Something else. | — | — | `hub` |
+
+### `boris_stamp` · worried
+
+> What about it? No. Don't. Whatever it is, don't tell me. Let me keep it the way he wrote it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `will` · neutral
+
+> A will? Window 7 does wills, but window 7 only takes papers stamped at window 40, and 40 closes at noon. Come early. Bring the telegram, they like a telegram.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hub` · happy
+
+> What else? Ask me anything. Nobody asks me anything.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What is this desk? | — | — | `desk` |
+| How long have you been in Moscow? | — | — | `stamp` |
+| Are you related to Boris Tkach? | — | — | `boris` |
+| Where do I go about a will? | — | — | `will` |
+| Goodbye. | — | — | end |
+
+
+## Morrie (`roommate_morrie`)
+
+File: `content/dialogue/roommate_morrie.json` · Start: `greet`
+
+### `greet` · happy
+
+> Yooo, what's good man! You're the new guy in Block 7, right? I'm Morrie, Peter's roommate. Pull up a stool, first drink's on me—Olga already knows my tab's good for it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Are you wearing a hotdog costume? | — | — | `costume` |
+| You live with Peter from the clinic? | — | — | `peter` |
+| What are you up to? | — | — | `hub` |
+| Catch you later. | — | — | end |
+
+### `costume` · happy
+
+> Oh, this? Found it in a thrift bin behind the market for twenty lei. Super warm, honestly way better than a coat. Plus it's a built-in filter—any girl who walks up to a guy in a full hotdog suit at a bar is guaranteed to be a good time.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Can't argue with that. | — | — | `hub` |
+| Fair enough, bye. | — | — | end |
+
+### `peter` · happy
+
+> Yeah, crashing in his little kommunalka room till we split a real apartment. Love that guy, best roommate ever, even if he gets mad when I leave peptide vials next to his milk. Feel bad for him on Hinge though, dude's got the worst luck alive.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What's wrong with his luck? | — | — | `peter_hinge` |
+| Something else. | — | — | `hub` |
+
+### `peter_hinge` · neutral
+
+> Every girl he likes turns out gay, man, it's insane. I keep telling him his problem is swiping on calm, stable girls who read books. You gotta go for a girl with bangs and a couple red flags, then at least you know she's into dudes.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Solid advice. | — | — | `hub` |
+
+### `hub` · happy
+
+> Bro, what's the move today? I'm already two beers and a thirty-milligram Adderall deep so I'm locked in for whatever.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| How's the dating life going? | — | — | `dating` |
+| Wait, Adderall and beer at this hour? | — | — | `peptides` |
+| About the hotdog suit. | — | — | `costume` |
+| About Peter. | — | — | `peter` |
+| What do you think of Olga? | — | — | `about_olga` |
+| Do you know Babushka Nina? | — | — | `about_nina` |
+| I gotta head out. | — | — | `bye` |
+
+### `dating` · happy
+
+> Dude, met this girl at the bus stop last week—total smoke show, super intense. She threw my laptop off the balcony Tuesday because I took four minutes to text back. Honestly? I think I'm in love.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| That sounds genuinely insane. | — | — | `dating_bpd` |
+| Good luck with that. | — | — | `hub` |
+
+### `dating_bpd` · neutral
+
+> Nah man, you don't get it. Normal girls are boring as hell. You ever date a girl with BPD? Highest highs of your life, feels like being hit by lightning every weekend. Just gotta remember to hide your car keys when she drinks tequila.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Sure, Morrie. | — | — | `hub` |
+
+### `peptides` · happy
+
+> Gotta stay sharp, man. Hit a nasty bench session at midnight, pinned some BPC-157 for my shoulder, popped an Addy this morning, now I'm just coasting. You ever run peptides? Stuff fixes your tendons in like four days.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Where are you even getting peptides here? | — | — | `peptides_source` |
+| I'll pass. | — | — | `hub` |
+
+### `peptides_source` · worried
+
+> Guy on Telegram ships little unlabeled vials out of Chişinău wrapped in foil. Peter swears it's gonna give me a third kidney, whatever, my elbow stopped clicking and I hit a PR yesterday. Don't knock it till you try it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Noted. | — | — | `hub` |
+
+### `about_olga` · happy
+
+> Love Olga, man! Only bartender in town who doesn't give me weird looks about the hotdog suit and actually pours heavy. She let me keep a backup case of beers behind the cooler last Friday.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Nice. | — | — | `hub` |
+
+### `about_nina` · happy
+
+> Oh, the little grandma on the bench? She's hilarious! I always yell 'morning Grandma!' when I walk past and she starts crossing herself and screaming at me in Russian. Think she's warming up to me though.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I really doubt that. | — | — | `hub` |
+
+### `bye` · happy
+
+> Alright bro, catch you tonight! Come grab a drink with me and Peter whenever, door's always open—literally, the lock's busted.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Later, Morrie. | — | — | end |
+
+
+## Sgt. Kovalyov (`sergeant_kovalyov`)
+
+File: `content/dialogue/sergeant_kovalyov.json` · Start: `greet`
+
+### `greet` · neutral
+
+> Citizen. Sergeant Kovalyov, city militia. Documents, please.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I already sorted this out with you. | flag `moscow_registered` | — | `known` |
+| Here. | — | — | `docs` |
+| What's the problem? | — | — | `problem` |
+| Do you know a Valera? Border guard. | — | — | `valera` |
+| I'll be going. | — | — | `bye` |
+
+### `docs` · neutral
+
+> Rîbniţa. Mm. And your registration? Visitors staying longer than three days register at the district office. I don't see a registration. That's a fine.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I've been here an hour. | — | — | `hour` |
+| How much? | — | — | `howmuch` |
+| Something else. | — | — | `hub` |
+
+### `hour` · neutral
+
+> An hour, three days. I can't tell by looking at you. That's what the registration is for.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| How much? | — | — | `howmuch` |
+| Something else. | — | — | `hub` |
+
+### `howmuch` · neutral
+
+> Officially, you go to the district office, you take a number, you fill a form, you wait, then you pay the fine. Or I take care of it here. Whatever you have. A coin is fine.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Here's a coin. | item `coin` | takeItem `coin`, setFlag `moscow_registered` | `paid` |
+| I don't have anything. | — | — | `broke` |
+| Something else. | — | — | `hub` |
+
+### `paid` · happy
+
+> Good. Now you're registered. With me. Anybody stops you on the square, you say you already spoke to Kovalyov.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `broke` · worried
+
+> Nothing? Then be careful on the square. My colleague by the cathedral isn't as patient as I am. He has a quota.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `known` · happy
+
+> Yes, yes, I remember. Go on, enjoy the square. Don't feed the pigeons, there's a fine for that too.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `problem` · neutral
+
+> No problem. Routine check. Out-of-towners get checked, it's for your own safety. Lot of pickpockets on the square.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Here are my documents. | — | — | `docs` |
+| Something else. | — | — | `hub` |
+
+### `valera` · happy
+
+> Valera? Big moustache, always shouting? We did our service together, checkpoint on the Dniester. He'd get us up at three in the morning for push-ups. Nobody asked him to.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| He's still at a checkpoint. | — | — | `valera_post` |
+| Something else. | — | — | `hub` |
+
+### `valera_post` · neutral
+
+> Lucky bastard. Nobody checks on you out there. I've got a lieutenant, a captain, four thousand tourists and my mother calling every hour about her knees.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `bye` · neutral
+
+> Move along, then.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Goodbye. | — | — | end |
+
+### `hub` · neutral
+
+> Anything else, citizen?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Here are my documents. | — | — | `docs` |
+| Do you know a Valera? Border guard. | — | — | `valera` |
+| Goodbye. | — | — | end |
+
+
 ## Ivan (`ivan_shop`)
 
 File: `content/dialogue/shopkeeper_ivan.json` · Start: `greet`
@@ -2098,6 +2870,9 @@ File: `content/dialogue/shopkeeper_ivan.json` · Start: `greet`
 | How do I buy? | — | — | `how_buy` |
 | Got a minute to talk? | — | — | `hub` |
 | Sergei needs a wrench. | flag `sergei_needs_wrench` | — | `wrench_ask` |
+| Pavel's train needs a governor valve. | flag `mission_governor_valve_active` | setFlag `ivan_valve_tip` | `valve` |
+| About the tractor valve. | flag `ivan_valve_tip` | — | `valve_again` |
+| Here's your wrench back. | item `wrench`, flag `valve_taken` | takeItem `wrench`, setFlag `ivan_wrench_back` | `wrench_back` |
 | I'll come back later. | — | — | end |
 
 ### `stock` · neutral
@@ -2267,3 +3042,149 @@ File: `content/dialogue/shopkeeper_ivan.json` · Start: `greet`
 | Choice | requires | effects | next |
 | --- | --- | --- | --- |
 | Leaving. | — | — | end |
+
+### `valve` · worried
+
+> Wait, a governor valve? The cast-iron one? Dude. That's the same factory as the tractor on the square. Same mistake. It's been sitting on that plinth since like '85 with the exact same valve in it. Nobody ever drove it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Could I take it off the tractor? | — | — | `valve_tractor` |
+
+### `valve_tractor` · neutral
+
+> I mean, um, it's town property? It's a monument. Gruzin has like a whole folder on it. If you just go and unbolt it, some normie films you and it's on the courtyard chat in five minutes.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll talk to Gruzin. | — | — | `valve_wrench` |
+
+### `valve_wrench` · neutral
+
+> You'll need a seventeen either way. It's literally my good one, so bring it back. And, um, do it at night. Dusya sees everything from that kiosk. She told Lena about my, like, window thing.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll take it. | — | giveItem `wrench` | `hub` |
+| I've got a wrench. | item `wrench` | — | `hub` |
+
+### `valve_again` · neutral
+
+> Did you get it off yet? At night, dude. Seventeen-mil bolts. Lefty-loosey. ...Sorry. You probably know that.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Can I borrow the wrench again? | — | giveItem `wrench` | `hub` |
+| Thanks. | — | — | `hub` |
+
+### `wrench_back` · happy
+
+> Oh. You actually brought it back. Huh. Nobody brings stuff back. Sergei's had my socket set since like 2021. Cool. Thanks, I guess.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Sure. | — | — | `hub` |
+
+
+## Kostya (`teller_kostya`)
+
+File: `content/dialogue/teller_kostya.json` · Start: `greet`
+
+### `greet` · happy
+
+> Hi, hello, welcome to the State Bank! I'm Konstantin. Kostya. Are you here to open a deposit? Please say yes, I'm two deposits off my quarter.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What's a deposit? | — | — | `deposit` |
+| I'd like to open one. | — | — | `open` |
+| Who banks here? | — | — | `who` |
+| What were you looking at under the desk? | — | — | `charts` |
+| Do you know Boris? A clerk in Rîbniţa. | — | — | `boris` |
+| Goodbye. | — | — | end |
+
+### `boris` · happy
+
+> Borya? Borya's my cousin! Mum's side. Is he still sweating through his shirts? He sent me a card at New Year. Well, it was a form. But he signed it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Do you work near the vault? | — | — | `vault` |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `vault` · worried
+
+> Me? No. Well, I do the vault forms. Anything over a hundred thousand needs a form in triplicate, and I check the triplicates, because nobody else can read Galina Petrovna's handwriting. Why?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `deposit` · happy
+
+> Okay, so basically, the Patriot Deposit. You put money in, the state holds it, and at the end of the term you get it back plus nine percent. Or seven. Depends on the term. And on the state, honestly.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'd like to open one. | — | — | `open` |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `open` · happy
+
+> Amazing. Okay. I need your passport, your Moscow registration, a salary certificate, and a letter from your employer. You have Moscow registration, right?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| No. I'm from Rîbniţa. | — | — | `nonres` |
+| Something else. | — | — | `hub` |
+
+### `nonres` · worried
+
+> Rîbniţa. Okay. Okay, hold on. So that's a non-resident account, which is a different form, which is counter four, and counter four has been closed since March. I'm so sorry. It's a really good product.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `who` · neutral
+
+> Pensioners, mostly. Pensioners, and one lady from your way, actually. Madame Barbu? She wires money in every month like clockwork. Big amounts. Honestly she's kind of my role model.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What's she like? | — | — | `barbu` |
+| Something else. | — | — | `hub` |
+
+### `barbu` · happy
+
+> I've never met her. I've seen her signature, though. You can tell a lot from a signature. Hers goes up at the end, like this. That's confidence. That's someone who's never been told no.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `charts` · worried
+
+> Nothing. Charts. Personal charts, on my lunch. I eat at the desk, it's allowed. Do you know anything about Dogecoin? No? Okay. Forget I asked. Please don't tell Galina Petrovna.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hub` · happy
+
+> What else can I help you with today?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What's a deposit? | — | — | `deposit` |
+| Who banks here? | — | — | `who` |
+| What were you looking at under the desk? | — | — | `charts` |
+| Do you know Boris? A clerk in Rîbniţa. | — | — | `boris` |
+| Goodbye. | — | — | end |

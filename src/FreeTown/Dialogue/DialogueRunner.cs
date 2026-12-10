@@ -89,6 +89,16 @@ public sealed class DialogueRunner
             context.GetStat(requires.Stat) < requires.MinStat)
             return false;
 
+        if (requires.MinCash > 0 && context.Cash < requires.MinCash)
+            return false;
+
+        if (requires.MaxCash is { } maxCash && context.Cash > maxCash)
+            return false;
+
+        if (!string.IsNullOrEmpty(requires.Map) &&
+            !string.Equals(context.CurrentMap, requires.Map, StringComparison.OrdinalIgnoreCase))
+            return false;
+
         return true;
     }
 
@@ -100,6 +110,10 @@ public sealed class DialogueRunner
                 context.TryTakeItem(e.TakeItem, e.Amount);
             if (!string.IsNullOrEmpty(e.GiveItem))
                 context.GiveItem(e.GiveItem, e.Amount);
+            if (e.TakeCash > 0)
+                context.TrySpendCash(e.TakeCash);
+            if (e.GiveCash > 0)
+                context.AddCash(e.GiveCash);
             if (!string.IsNullOrEmpty(e.SetFlag))
                 context.SetFlag(e.SetFlag);
         }

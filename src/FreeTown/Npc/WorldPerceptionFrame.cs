@@ -15,7 +15,8 @@ public readonly record struct PlayerObservation(
     bool GunDrawn = false,
     float AimX = 0f,
     float AimY = 0f,
-    string? TalkingToNpcId = null);
+    string? TalkingToNpcId = null,
+    bool WeaponEquipped = false);
 
 public enum WorldStimulusKind
 {

@@ -1,0 +1,71 @@
+{
+  "id": "fifty_dollars_short",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "load_map", "map": "interior_aquarium", "spawnX": 12, "spawnY": 21 },
+    { "type": "camera", "tileX": 13.5, "tileY": 19.6 },
+    { "type": "spawn_actor", "actorId": "peter", "sprite": "npc_peter", "npc": "receptionist_peter", "tileX": 14.2, "tileY": 20.4, "facing": "west" },
+    { "type": "move_player", "toTileX": 12.2, "toTileY": 20.6, "duration": 0.0, "facing": "east" },
+    { "type": "wait", "duration": 0.3 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "Okay, sick, not bad for twenty minutes of fishing. Let me punch this into the converter real quick..."
+    },
+    { "type": "sfx", "sfx": "ui_click", "volume": 0.6 },
+    { "type": "wait", "duration": 0.22 },
+    { "type": "sfx", "sfx": "ui_click", "volume": 0.6 },
+    { "type": "wait", "duration": 0.5 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "Wait. Hang on. Divide by eighteen, carry the... bro, we're still fifty dollars short. A yearly Hinge Premium plan costs that much?!"
+    },
+    { "type": "move_actor", "actorId": "peter", "toTileX": 14.8, "toTileY": 19.8, "duration": 0.45, "facing": "west" },
+    { "type": "wait", "duration": 0.35 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "Wait a second. Hold on. Didn't you move all the way out here because your great-uncle died and left you everything?"
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "Did you ever actually get the will from your great-uncle? Like, the money part?"
+    },
+    { "type": "wait", "duration": 0.55 },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "What do you mean old Gruzin told you there wasn't anything else? Dude, Grisha came into my clinic every Thursday wearing a nicer watch than the doctor. No way he only left you a leaky flat and a casino bet."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Go back to the Administration Building and ask to claim the rest of the will. Make Gruzin actually open the folder and check—the guy can't read anything past three feet anyway."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "If Grisha stashed fifty bucks somewhere in probate, I'm finally beating the free algorithm. Go check!"
+    },
+    { "type": "set_flag", "flag": "fifty_dollars_short_seen" },
+    { "type": "despawn_actor", "actorId": "peter" },
+    { "type": "release_camera" }
+  ]
+}

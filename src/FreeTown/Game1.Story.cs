@@ -1,6 +1,8 @@
+using FreeTown.Aquarium;
 using FreeTown.Audio;
 using FreeTown.Core;
 using FreeTown.Cutscene;
+using FreeTown.Factory;
 using FreeTown.Scenes;
 using FreeTown.Story;
 using FreeTown.Ui;
@@ -31,6 +33,17 @@ public partial class Game1
         _story = StoryLoader.LoadFromDirectory(storyDir);
         _storyWorld = StoryWorld.LoadFromDirectory(storyDir);
         _events.Subscribe<StorySpotRequest>(OnStorySpot);
+        _events.Subscribe<FactoryShiftSettledEvent>(OnFactoryShiftSettled);
+        _events.Subscribe<AquariumDefenseCompletedEvent>(OnAquariumDefenseCompleted);
+        _events.Subscribe<FishCaughtEvent>(OnFishCaught);
+        _events.Subscribe<FishSoldEvent>(OnFishSold);
+        _factory.StoryMinimumPay = () =>
+            _mode == GameMode.Story &&
+            _storyState is not null &&
+            _storyState.HasFlag("out_of_coal_seen") &&
+            !_storyState.HasFlag("first_shift_done")
+                ? 40
+                : 0;
         foreach (var spot in _storyWorld.Spots)
         {
             if (spot.Cutscene is { } cut && !_cutscenes.TryGet(cut, out _))
@@ -74,15 +87,82 @@ public partial class Game1
             return;
 
         var beat = _story.NextBeat(_storyState, out var effects);
-        if (beat is null)
+        if (beat is not null)
+        {
+            _log.Info($"Story beat -> {beat.Id}");
+            ApplyStoryEffects(effects, seamless);
+            if (beat.Cutscene is { } id && !_cutscene.Active)
+                StartStoryCutscene(id, seamless);
             return;
-        _log.Info($"Story beat -> {beat.Id}");
-        ApplyStoryEffects(effects, seamless);
-        if (beat.Cutscene is { } id && !_cutscene.Active)
-            StartStoryCutscene(id, seamless);
+        }
+
+        if (_storyState.HasFlag("aquarium_battle_pending") &&
+            !_storyState.HasFlag("aquarium_waves_cleared") &&
+            _scenes.Current is WorldScene aq &&
+            string.Equals(aq.Map.Id, AquariumDefense.AquariumMapId, StringComparison.OrdinalIgnoreCase) &&
+            !aq.IsAquariumDefenseActive)
+        {
+            aq.StartAquariumDefense();
+        }
     }
 
-    /// <summary>Hooks a new world scene up to the story: its spots and its locked doors (story mode only).</summary>
+    private void OnFactoryShiftSettled(FactoryShiftSettledEvent e)
+    {
+        if (_mode != GameMode.Story || _storyState is null)
+            return;
+        if (_storyState.HasFlag("out_of_coal_seen") &&
+            !_storyState.HasFlag("first_shift_done") &&
+            e.Reason != ShiftEndReason.WalkedOff)
+        {
+            _storyState.SetFlag("first_shift_done");
+        }
+    }
+
+    private void OnAquariumDefenseCompleted(AquariumDefenseCompletedEvent _)
+    {
+        if (_mode != GameMode.Story || _storyState is null)
+            return;
+        _storyState.SetFlag("aquarium_waves_cleared");
+        _storyState.ClearFlag("aquarium_battle_pending");
+        RunStory(seamless: false);
+    }
+
+    private void OnFishCaught(FishCaughtEvent e)
+    {
+        if (_mode != GameMode.Story || _storyState is null || e.Junk)
+            return;
+        if (_storyState.HasFlag("beach_fishing_intro_done") && !_storyState.HasFlag("beach_fish_caught_3"))
+        {
+            var count = _dialogueContext.GetStat("mission_fish_caught") + 1;
+            _dialogueContext.SetStat("mission_fish_caught", count);
+            _gameHud.Toast(new HudToast($"Fish for Peter: {Math.Min(count, 3)}/3", "ui_bag"));
+            if (count >= 3)
+            {
+                if (_scenes.Current is WorldScene world)
+                    world.StopFishing();
+                _storyState.SetFlag("beach_fish_caught_3");
+            }
+        }
+    }
+
+    private void OnFishSold(FishSoldEvent e)
+    {
+        if (_mode != GameMode.Story || _storyState is null)
+            return;
+        if (_storyState.HasFlag("beach_three_fish_seen") && !_storyState.HasFlag("fish_sold_aquarium"))
+        {
+            var sold = _dialogueContext.GetStat("mission_fish_sold") + e.FishCount;
+            _dialogueContext.SetStat("mission_fish_sold", sold);
+            if (sold >= 3 || (sold >= 1 && FishBuyer.InventoryOffers(_inventory, _items).Count == 0))
+            {
+                if (_scenes.Current is WorldScene world)
+                    world.CloseFishBuyer();
+                _storyState.SetFlag("fish_sold_aquarium");
+            }
+        }
+    }
+
+    /// <summary>Hooks a new world scene up to the story: its spots, locked doors, broken exhibits, and train stops.</summary>
     private void WireStoryWorld(WorldScene world)
     {
         var mapId = world.Map.Id;
@@ -90,6 +170,34 @@ public partial class Game1
             ? Array.Empty<WorldSpot>()
             : _storyWorld.Shown(_storyState).Select(s => new WorldSpot(s.Id, s.X, s.Y, s.Radius, s.PromptEn)).ToList();
         world.DoorLockText = (x, y) => _mode == GameMode.Story ? _storyWorld.LockedText(mapId, x, y, _storyState) : null;
+        world.PropSwap = id =>
+            string.Equals(id, "aq_tank_fishpeople", StringComparison.OrdinalIgnoreCase) &&
+            _mode == GameMode.Story &&
+            _storyState is not null &&
+            _storyState.HasFlag("aquarium_glass_broken")
+                ? "aq_tank_fishpeople_broken"
+                : id;
+        world.CanSellFish = () =>
+            _mode == GameMode.FreePlay ||
+            (_storyState is not null && _storyState.HasFlag("aquarium_fish_buyer_open"));
+        world.StationOpen = station =>
+            _mode == GameMode.FreePlay ||
+            _storyState is null ||
+            station.Requires.Evaluate(_storyState);
+        world.FareOverride = (line, baseFare) =>
+            _mode == GameMode.Story &&
+            string.Equals(line.Id, FreeTown.Travel.TrainLine.DefaultId, StringComparison.OrdinalIgnoreCase) &&
+            _storyState is not null &&
+            _storyState.HasFlag("train_finalized")
+                ? 0
+                : baseFare;
+        world.TrainsShutNotice = () =>
+            _mode == GameMode.Story &&
+            _storyState is not null &&
+            _storyState.HasFlag("out_of_coal_seen") &&
+            !_storyState.HasFlag("train_finalized")
+                ? "Kiosk shut. Card in the window: ZERO KILOGRAMS OF COAL. NO DEPARTURES. - P."
+                : "Kiosk shut. Card in the window: NO DEPARTURES UNTIL THE 6:40 IS REPAIRED. - P.";
     }
 
     private void OnStorySpot(StorySpotRequest request)
@@ -186,7 +294,7 @@ public partial class Game1
             case CutsceneTimeEvent time:
                 var day = time.Day ?? (time.Next && time.Hour <= _clock.Hour ? _clock.Day + 1 : _clock.Day);
                 _clock.Restore(day, time.Hour);
-                _npcWorld.SnapToSchedules(_clock.Hour);
+                _npcWorld.SnapToSchedules(_clock.Hour, _storyState);
                 SyncLightingFromClock();
                 break;
             case CutsceneDialogueEvent talk:

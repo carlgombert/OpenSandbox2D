@@ -61,6 +61,16 @@ public sealed partial class WorldScene : IScene
 
     /// <summary>Which train lines sell tickets right now (story gating); null means all of them.</summary>
     public Func<TrainLine, bool>? LineOpen { get; set; }
+    /// <summary>Which individual stations can be chosen as destinations right now (story gating); null means all.</summary>
+    public Func<StationDef, bool>? StationOpen { get; set; }
+    /// <summary>Optional per-line fare adjustment (e.g. complimentary local 6:40 pass after buying Pavel's coal).</summary>
+    public Func<TrainLine, int, int>? FareOverride { get; set; }
+    /// <summary>Optional custom notice when the ticket kiosk is shut.</summary>
+    public Func<string>? TrainsShutNotice { get; set; }
+    /// <summary>Optional story prop swap (e.g. Exhibit 7 intact tank -> permanently shattered tank).</summary>
+    public Func<string, string>? PropSwap { get; set; }
+
+    private string EffectivePropId(string propId) => PropSwap?.Invoke(propId) ?? propId;
     private readonly DecorLayout? _decor;
     private readonly string? _decorSavePath;
     private readonly bool[]? _baseCollision;
@@ -235,7 +245,10 @@ public sealed partial class WorldScene : IScene
 
         if (factory is not null && factory.Config.OffersJob(map.Id))
         {
-            _factoryScreen = new FactoryScreen(factory, wallet, new CasinoPainter(sprites), new UiPainter(sprites), sfx);
+            _factoryScreen = new FactoryScreen(factory, wallet, new CasinoPainter(sprites), new UiPainter(sprites), sfx)
+            {
+                OnShiftSettled = ledger => _events.Publish(new FactoryShiftSettledEvent(ledger.Shift, ledger.Total, ledger.Reason))
+            };
             _factoryProp = factory.Config.StationProp;
         }
 
@@ -286,6 +299,8 @@ public sealed partial class WorldScene : IScene
 
     public void Exit()
     {
+        if (_defense.Active)
+            _defense.Cleanup(_npcWorld);
         _mapShadow?.Dispose();
         _mapShadow = null;
         _ground?.Dispose();
@@ -406,6 +421,16 @@ public sealed partial class WorldScene : IScene
             return;
         }
 
+        if (_fishBuyerMode)
+        {
+            UpdateFishBuyer(input.LocalPlayer);
+            _player.Update(_map, input.LocalPlayer, dt);
+            PlayFootstep();
+            FollowCamera();
+            ClearNearbyPrompts();
+            return;
+        }
+
         if (_ticketMode && _stations is not null && _ticketFrom is not null)
         {
             UpdateTicket(input.LocalPlayer);
@@ -473,6 +498,12 @@ public sealed partial class WorldScene : IScene
         }
 
         FollowCamera();
+        UpdateAquariumDefense(dt);
+        if (IsAquariumDefenseActive && _defense.IsPlayerRespawning)
+        {
+            ClearNearbyPrompts();
+            return;
+        }
 
         if (input.LocalPlayer.Click && CurrentWeapon() is null)
             UseSelectedItem();
@@ -486,7 +517,7 @@ public sealed partial class WorldScene : IScene
         var tile = PlayerTile;
         _onDoor = _map.TryGetInteractDoor(tile.X, tile.Y, out var door);
         _doorTarget = _onDoor ? door.Target : null;
-        _nearbyNpc = _npcs.FirstOrDefault(n => n.IsAdjacentTo(tile.X, tile.Y, _map.TileSize));
+        _nearbyNpc = _npcs.FirstOrDefault(n => !IsHiddenByDefense(n.Id) && n.IsAdjacentTo(tile.X, tile.Y, _map.TileSize));
         _nearbyStation = _stations?.FindAdjacent(_map.Id, tile.X, tile.Y);
         _nearbyReadable = FindNearbyReadable();
         _nearbySpot = FindNearbySpot();
@@ -499,6 +530,7 @@ public sealed partial class WorldScene : IScene
         _nearbyFishingSpot = _fishing.SpotAt(tile.X, tile.Y);
         _nearFactoryStation = IsNearFactoryStation();
         _nearbyExhibit = FindNearbyExhibit();
+        _nearbyFishDesk = FindNearbyFishDesk();
 
         var interact = input.LocalPlayer.Confirm || _queuedInteract;
         _queuedInteract = false;
@@ -520,6 +552,11 @@ public sealed partial class WorldScene : IScene
 
         if (_onDoor)
         {
+            if (IsAquariumDefenseActive)
+            {
+                ShowNotice("Can't leave Peter in here with armed fish people!");
+                return;
+            }
             if (DoorLockText?.Invoke(door.X, door.Y) is { } locked)
             {
                 ShowNotice(locked);
@@ -547,6 +584,12 @@ public sealed partial class WorldScene : IScene
         if (_nearbyExhibit is not null)
         {
             OpenAquarium(_nearbyExhibit);
+            return;
+        }
+
+        if (_nearbyFishDesk is not null)
+        {
+            OpenFishBuyer(_nearbyFishDesk);
             return;
         }
 
@@ -595,7 +638,8 @@ public sealed partial class WorldScene : IScene
         if (_nearbyStation is not null && !TrainsRunning())
         {
             // In-world lock: the kiosk is shuttered, with Pavel's card in the window.
-            _vendorClosedNotice = "Kiosk shut. Card in the window: NO DEPARTURES UNTIL THE 6:40 IS REPAIRED. - P.";
+            _vendorClosedNotice = TrainsShutNotice?.Invoke()
+                ?? "Kiosk shut. Card in the window: NO DEPARTURES UNTIL THE 6:40 IS REPAIRED. - P.";
             _vendorClosedTimer = 3.5f;
             _sfx?.Play(WorldSfx.UiError);
             return;
@@ -634,6 +678,7 @@ public sealed partial class WorldScene : IScene
         _nearbyCasinoTable = null;
         _nearbyExhibit = null;
         _nearbyLookShop = null;
+        _nearbyFishDesk = null;
         _queuedInteract = false;
     }
 
@@ -646,6 +691,8 @@ public sealed partial class WorldScene : IScene
         _blackjackMode = false;
         _shopMode = false;
         _vendorMode = false;
+        _fishBuyerMode = false;
+        _activeFishDesk = null;
         _decorateMode = false;
         if (_sleep.TryStart())
             _sfx?.Play(WorldSfx.SleepStart);
@@ -739,6 +786,8 @@ public sealed partial class WorldScene : IScene
         _blackjackMode = false;
         _rouletteMode = false;
         _vendorMode = false;
+        _fishBuyerMode = false;
+        _activeFishDesk = null;
         _slotsMode = false;
         _factoryMode = true;
         _factoryScreen.Open();
@@ -746,7 +795,7 @@ public sealed partial class WorldScene : IScene
 
     /// <summary>True while a modal (casino table or street stall) should consume Esc instead of quitting.</summary>
     public bool HasEscapeModal =>
-        IsCasinoOpen || _vendorMode || _shopMode || _decorateMode || _ticketMode || _slotsMode || _readMode || _fishing.Active;
+        IsCasinoOpen || _vendorMode || _fishBuyerMode || _shopMode || _decorateMode || _ticketMode || _slotsMode || _readMode || _fishing.Active;
 
     private CasinoTableKind? FindNearbyCasinoTable()
     {
@@ -776,6 +825,8 @@ public sealed partial class WorldScene : IScene
         _ticketMode = false;
         _shopMode = false;
         _vendorMode = false;
+        _fishBuyerMode = false;
+        _activeFishDesk = null;
         _decorateMode = false;
         _blackjackMode = kind == CasinoTableKind.Blackjack && _blackjackScreen is not null;
         _rouletteMode = kind == CasinoTableKind.Roulette && _rouletteScreen is not null;
@@ -910,6 +961,17 @@ public sealed partial class WorldScene : IScene
                 if (prop is null)
                     return false;
                 OpenRead(prop);
+                return true;
+            case "defense":
+                return DebugStageDefense();
+            case "fish_buyer":
+                var desk = _map.Objects.FirstOrDefault(p => string.Equals(p.PropId, FreeTown.Aquarium.FishBuyer.DeskPropId, StringComparison.OrdinalIgnoreCase));
+                if (desk is null)
+                    return false;
+                _inventory.Give("sprat", 1, notify: false);
+                _inventory.Give("herring", 1, notify: false);
+                _inventory.Give("sea_bass", 1, notify: false);
+                OpenFishBuyer(desk);
                 return true;
             default:
                 return false;
@@ -1050,6 +1112,8 @@ public sealed partial class WorldScene : IScene
         _blackjackMode = false;
         _shopMode = false;
         _vendorMode = false;
+        _fishBuyerMode = false;
+        _activeFishDesk = null;
         _decorateMode = false;
         _sfx?.Play(WorldSfx.PaperOpen);
     }
@@ -1191,13 +1255,13 @@ public sealed partial class WorldScene : IScene
             var captured = prop;
             Action draw = () => DrawProp(spriteBatch, captured);
             drawables.Add((captured.Y, draw));
-            if (_props.TryGet(prop.PropId, out var def, out _) && def.IsEmissiveAt(hour))
+            if (_props.TryGet(EffectivePropId(prop.PropId), out var def, out _) && def.IsEmissiveAt(hour))
                 _emissiveDraws.Add(draw);
         }
 
         foreach (var npc in _npcs)
         {
-            if (npc.IsDead || OverviewPass || IsPlayedByActor(npc.Id))
+            if (npc.IsDead || OverviewPass || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
                 continue;
             var captured = npc;
             var footY = npc.Y + Npc.BodyHeight;
@@ -1219,7 +1283,9 @@ public sealed partial class WorldScene : IScene
             return;
         }
 
-        if (_cutscene is not { Active: true, PlayerHidden: true })
+        var hidePlayer = _cutscene is { Active: true, PlayerHidden: true } ||
+                         (IsAquariumDefenseActive && _defense.IsPlayerRespawning);
+        if (!hidePlayer)
         {
             drawables.Add((_player.Y + Player.BodyHeight, () => DrawBody(
                 spriteBatch,
@@ -1306,6 +1372,8 @@ public sealed partial class WorldScene : IScene
             mode = HudMode.Read;
         else if (_vendorMode && _activeVendor is not null)
             mode = HudMode.Vendor;
+        else if (_fishBuyerMode)
+            mode = HudMode.FishBuyer;
         else if (_ticketMode && _ticketFrom is not null)
             mode = HudMode.Ticket;
         else if (_slotsMode && _slots is not null)
@@ -1335,17 +1403,19 @@ public sealed partial class WorldScene : IScene
         if (_sleep.Active || _detention.Active)
             return state;
 
-        return mode switch
+        var final = mode switch
         {
             HudMode.None => CaptureFreeRoam(state),
             HudMode.Read => WithPoliceHud(state with { ReadTextEn = _readSpotText ?? _readProp!.TextEn }),
             HudMode.Decorate => WithPoliceHud(CaptureDecor(state)),
             HudMode.Shop => WithPoliceHud(CaptureShop(state)),
             HudMode.Vendor => WithPoliceHud(CaptureVendor(state)),
+            HudMode.FishBuyer => WithPoliceHud(CaptureFishBuyer(state)),
             HudMode.Ticket => WithPoliceHud(CaptureTicket(state)),
             HudMode.Fishing => WithPoliceHud(state with { Hints = _fishing.Hints() }),
             _ => WithPoliceHud(state)
         };
+        return WithDefenseHud(final);
     }
 
     private HudState CaptureFreeRoam(HudState state)
@@ -1382,6 +1452,8 @@ public sealed partial class WorldScene : IScene
             (prompt, target) = (HudPrompt.Use, _nearbyLookShop.PromptEn);
         else if (_nearbyExhibit is not null)
             (prompt, target) = (HudPrompt.Watch, _nearbyExhibit.NameEn);
+        else if (_nearbyFishDesk is not null)
+            (prompt, target) = (HudPrompt.Sell, "Aquarium desk");
         else if (_nearbyReadable is not null)
             prompt = HudPrompt.Read;
         else if (_nearbyBed is not null)
@@ -1436,7 +1508,7 @@ public sealed partial class WorldScene : IScene
 
     private HudState CaptureTicket(HudState state)
     {
-        var dests = _stations!.DestinationsFrom(_ticketFrom!.Id, LineOpen);
+        var dests = _stations!.DestinationsFrom(_ticketFrom!.Id, LineOpen, StationOpen);
         var selected = Math.Clamp(_ticketDestIndex, 0, Math.Max(0, dests.Count - 1));
         var lines = new List<HudShopLine>();
         for (var i = 0; i < dests.Count; i++)
@@ -1446,12 +1518,14 @@ public sealed partial class WorldScene : IScene
             var name = line is null || string.Equals(line.Id, TrainLine.DefaultId, StringComparison.OrdinalIgnoreCase)
                 ? dests[i].NameEn
                 : $"{dests[i].NameEn} · {line.NameEn}";
+            var baseFare = _stations.FareBetween(_ticketFrom, dests[i]);
+            var fare = line is not null && FareOverride is not null ? FareOverride(line, baseFare) : baseFare;
             lines.Add(new HudShopLine
             {
                 Index = i + 1,
                 Key = dests[i].Id,
                 NameEn = name,
-                Price = _stations.FareBetween(_ticketFrom, dests[i]),
+                Price = fare,
                 Selected = i == selected
             });
         }
@@ -1724,12 +1798,14 @@ public sealed partial class WorldScene : IScene
 
         foreach (var npc in _npcs)
         {
-            if (npc.IsDead || IsPlayedByActor(npc.Id))
+            if (npc.IsDead || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
                 continue;
             DrawActorBlob(spriteBatch, npc.X, npc.Y, Npc.BodyWidth, Npc.BodyHeight, tint);
         }
 
-        if (_cutscene is not { Active: true, PlayerHidden: true })
+        var hidePlayerShadow = _cutscene is { Active: true, PlayerHidden: true } ||
+                               (IsAquariumDefenseActive && _defense.IsPlayerRespawning);
+        if (!hidePlayerShadow)
             DrawActorBlob(spriteBatch, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, tint);
 
         DrawCutsceneShadows(spriteBatch, tint);
@@ -1745,7 +1821,8 @@ public sealed partial class WorldScene : IScene
 
     private void DrawPropShadow(SpriteBatch spriteBatch, MapProp prop, Color tint)
     {
-        if (!_props.TryGet(prop.PropId, out var def, out _))
+        var id = EffectivePropId(prop.PropId);
+        if (!_props.TryGet(id, out var def, out _))
             return;
 
         var mode = def.Shadow.Mode;
@@ -1760,7 +1837,7 @@ public sealed partial class WorldScene : IScene
 
         if (mode == PropShadowMode.Silhouette &&
             !_isInterior &&
-            _shadows.TryGetSilhouette(prop.PropId, out var silTex, out var originX, out var originY))
+            _shadows.TryGetSilhouette(id, out var silTex, out var originX, out var originY))
         {
             // Baked tex (0,0) is sprite-space (originX, originY). Scale about the feet
             // so prop.X/Y stay planted — scaling from top-left left a gap (looked like a
@@ -1886,7 +1963,7 @@ public sealed partial class WorldScene : IScene
 
     private void DrawProp(SpriteBatch spriteBatch, MapProp prop, Color? tint = null)
     {
-        if (!_props.TryGet(prop.PropId, out var def, out var tex))
+        if (!_props.TryGet(EffectivePropId(prop.PropId), out var def, out var tex))
             return;
 
         var color = tint ?? Color.White;
@@ -1961,6 +2038,18 @@ public sealed partial class WorldScene : IScene
 
     private void FollowCamera()
     {
+        if (IsAquariumDefenseActive && _defense.IsPlayerRespawning && _defense.PeterWorldCenter is { } peter)
+        {
+            _camera.Follow(
+                peter.X,
+                peter.Y,
+                Game1.VirtualWidth,
+                Game1.VirtualHeight,
+                _map.PixelWidth,
+                _map.PixelHeight);
+            return;
+        }
+
         _camera.Follow(
             _player.X + Player.BodyWidth / 2f + _combat.CameraOffsetX,
             _player.Y + Player.BodyHeight / 2f + _combat.CameraOffsetY,
@@ -1993,6 +2082,8 @@ public sealed partial class WorldScene : IScene
         _rouletteMode = false;
         _blackjackMode = false;
         _shopMode = false;
+        _fishBuyerMode = false;
+        _activeFishDesk = null;
         _decorateMode = false;
         _sfx?.Play(WorldSfx.UiOpen);
     }
@@ -2133,10 +2224,13 @@ public sealed partial class WorldScene : IScene
     {
         if (_stations is null || _ticketFrom is null)
             return;
-        var dest = _stations.DestinationsFrom(_ticketFrom.Id, LineOpen).FirstOrDefault(d => d.Id == destId);
+        var dest = _stations.DestinationsFrom(_ticketFrom.Id, LineOpen, StationOpen).FirstOrDefault(d => d.Id == destId);
         if (dest is null)
             return;
-        if (!TicketPurchase.TryBuy(_stations, _wallet, _ticketFrom.Id, dest.Id, out _))
+        var line = _stations.LineBetween(_ticketFrom, dest, LineOpen);
+        var baseFare = _stations.FareBetween(_ticketFrom, dest);
+        var fare = line is not null && FareOverride is not null ? FareOverride(line, baseFare) : baseFare;
+        if (!TicketPurchase.TryBuy(_stations, _wallet, _ticketFrom.Id, dest.Id, out _, fare))
         {
             _sfx?.Play(WorldSfx.UiError);
             return;
@@ -2295,7 +2389,7 @@ public sealed partial class WorldScene : IScene
     public void AbsorbNpcShots()
     {
         var shots = _npcWorld.DrainPendingShots();
-        if (!IsCasinoOpen && !_decorateMode && !_shopMode && !_vendorMode && !_slotsMode && !_ticketMode && !_readMode && !_sleep.Active && !_detention.Active)
+        if (!IsCasinoOpen && !_decorateMode && !_shopMode && !_vendorMode && !_fishBuyerMode && !_slotsMode && !_ticketMode && !_readMode && !_sleep.Active && !_detention.Active)
         {
             foreach (var shot in shots)
             {
@@ -2372,6 +2466,16 @@ public sealed partial class WorldScene : IScene
             return false;
         }
 
+        if (IsAquariumDefenseActive && _defense.IsPlayerRespawning)
+        {
+            _combat.Equip(null);
+            _combat.Simulate(PlayerIntent.None(intent.PlayerId), _player, _npcs, dt);
+            HandleCombatEvents();
+            _combat.FinishFrame(dt, _player);
+            UpdatePickups(dt);
+            return true;
+        }
+
         var (look, speed) = _combat.PrepareMove(intent, _player);
         _player.Update(_map, intent, dt, lookOverride ?? look, speed);
         PlayFootstep();
@@ -2434,16 +2538,21 @@ public sealed partial class WorldScene : IScene
                     var npc = e.Npc!;
                     var cx = npc.X + Npc.BodyWidth / 2f;
                     var cy = npc.Y + Npc.BodyHeight / 2f;
-                    _npcWorld.NotifyDirectHit(npc.Id, _player.PlayerId, px, py, _map.Id);
-                    _npcWorld.PushStimulus(new WorldStimulus(
-                        e.Kind == CombatEventKind.NpcKilled ? WorldStimulusKind.NpcKilled : WorldStimulusKind.NpcDamaged,
-                        _map.Id,
-                        cx,
-                        cy,
-                        Radius: 135f,
-                        SourcePlayerId: _player.PlayerId,
-                        SourceNpcId: npc.Id));
-                    if (e.Kind == CombatEventKind.NpcKilled)
+                    if (e.Kind == CombatEventKind.NpcHit && e.FromPlayer && npc.IsMissionEnemy)
+                        _defense.NotifyEnemyHitByPlayer(npc.Id);
+                    if (!npc.IsMissionEnemy && !npc.IsMissionAlly)
+                    {
+                        _npcWorld.NotifyDirectHit(npc.Id, _player.PlayerId, px, py, _map.Id);
+                        _npcWorld.PushStimulus(new WorldStimulus(
+                            e.Kind == CombatEventKind.NpcKilled ? WorldStimulusKind.NpcKilled : WorldStimulusKind.NpcDamaged,
+                            _map.Id,
+                            cx,
+                            cy,
+                            Radius: 135f,
+                            SourcePlayerId: _player.PlayerId,
+                            SourceNpcId: npc.Id));
+                    }
+                    if (e.Kind == CombatEventKind.NpcKilled && !npc.IsMissionEnemy && !npc.IsMissionAlly)
                         SprayCoins(cx, npc.Y + Npc.BodyHeight - 2f, e.DirX, e.DirY);
                     break;
                 }
@@ -2595,6 +2704,18 @@ public sealed partial class WorldScene : IScene
 
     private void RespawnPlayer()
     {
+        if (IsAquariumDefenseActive)
+        {
+            if (!_defense.IsPlayerRespawning)
+            {
+                _defense.StartPlayerRespawn();
+                _combat.Equip(null);
+                _footsteps.Reset();
+                _events.Publish(new HudToast($"Downed! Respawning in {(int)FreeTown.Aquarium.AquariumDefense.PlayerRespawnCooldownSeconds}s...", "ui_badge"));
+            }
+            return;
+        }
+
         OnPlayerDeathPolicePenalty();
         _player.SetPosition(_spawnX, _spawnY);
         _player.Health.ReviveFull();
@@ -2655,6 +2776,13 @@ public sealed partial class WorldScene : IScene
         _fishing.DrawOverlay(spriteBatch, _player, _camera.X, _camera.Y);
         DrawCutsceneGlow(spriteBatch);
         DrawPoliceGlow(spriteBatch);
+        if (IsAquariumDefenseActive && _defense.IsPlayerRespawning)
+        {
+            spriteBatch.Draw(
+                _sprites.WhitePixel,
+                new Rectangle(0, 0, Game1.VirtualWidth, Game1.VirtualHeight),
+                Palette.Named("oxblood") * 0.28f);
+        }
     }
 
     /// <summary>Crosshair reticle drawn above the HUD during free-roam so it functions as the pointer.</summary>
@@ -2679,11 +2807,12 @@ public sealed partial class WorldScene : IScene
 
     /// <summary>True when a clickable world UI/modal is open and the OS mouse cursor should be shown.</summary>
     public bool HasClickableUi =>
-        IsCasinoOpen || _decorateMode || _shopMode || _vendorMode || _slotsMode || _ticketMode || _readMode;
+        IsCasinoOpen || _decorateMode || _shopMode || _vendorMode || _fishBuyerMode || _slotsMode || _ticketMode || _readMode;
 
     /// <summary>The in-world reticle replaces the OS cursor during normal play.</summary>
     public bool ShowCrosshair =>
-        !HasClickableUi && !IsCutsceneActive && !_sleep.Active && !_detention.Active && !_fishing.Active && !CrosshairSuppressed;
+        !HasClickableUi && !IsCutsceneActive && !_sleep.Active && !_detention.Active && !_fishing.Active && !CrosshairSuppressed &&
+        !(IsAquariumDefenseActive && _defense.IsPlayerRespawning);
 
     /// <summary>Harness: stand on the map's fishing spot and play up to a phase.</summary>
     public bool DebugStageFishing(string phase)

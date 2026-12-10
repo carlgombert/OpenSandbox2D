@@ -232,7 +232,7 @@ public partial class Game1 : Game
         _items = ItemCatalog.LoadFromFile(Path.Combine(_dataDir, "items.json"));
         _inventory = new Inventory(id => _items.GetOrFallback(id).MaxStack);
         StarterKit.GiveTo(_inventory, StarterKit.LoadFromFile(Path.Combine(_dataDir, "starter_kit.json")));
-        _dialogueContext = new PlayerDialogueContext(_inventory);
+        _dialogueContext = new PlayerDialogueContext(_inventory, _wallet, () => _scenes.Current is WorldScene w ? w.Map.Id : "");
         _dialogueContext.SetStat("intimidation", 0);
 
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "npcs.json"));
@@ -264,6 +264,9 @@ public partial class Game1 : Game
         _cutscene.IsNpcDead = id => _npcs.Any(n => string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase) && n.IsDead);
         _cutscene.GetPlayerTile = () => _scenes.Current is WorldScene w ? w.GetPlayerTilePosition() : (0f, 0f);
         _cutscene.GetNpcTile = id => _scenes.Current is WorldScene w ? w.GetNpcTilePosition(id) : null;
+        _cutscene.GetCurrentMapId = () => _scenes.Current is WorldScene w ? w.Map.Id : "";
+        _cutscene.FindPath = (mapId, sx, sy, gx, gy, allowBlocked) =>
+            _npcWorld.FindCutscenePath(mapId, sx, sy, gx, gy, allowBlocked);
         _log.Info($"Cutscenes: {_cutscenes.Count}");
         LoadStory();
         LoadPolice();
@@ -448,6 +451,12 @@ public partial class Game1 : Game
             world.RefreshVisibleNpcs();
             _gameHud.Toast(new HudToast("Wanted (4 stars) · RIOT DETACHMENT", "ui_badge"));
         }
+        else if (ui == "defense")
+        {
+            _mode = GameMode.Story;
+            _dialogueContext.SetFlag("aquarium_glass_broken");
+            world.DebugOpenMode("defense", _harness.CenterX, _harness.CenterY);
+        }
         else if (ui != "hud" && !world.DebugOpenMode(ui, _harness.CenterX, _harness.CenterY))
         {
             _log.Error($"Harness: cannot stage ui '{ui}' on {_harness.MapId}");
@@ -577,7 +586,8 @@ public partial class Game1 : Game
                 GunDrawn: threatWorld.Combat.GunDrawn && threatWorld.Combat.HasAim,
                 AimX: threatWorld.Combat.AimX,
                 AimY: threatWorld.Combat.AimY,
-                TalkingToNpcId: _dialogue.IsActive ? _talkingNpcId : null);
+                TalkingToNpcId: _dialogue.IsActive ? _talkingNpcId : null,
+                WeaponEquipped: threatWorld.EquippedWeaponId is not null);
             playerObs = _playerObsBuf;
             trainsRunning = threatWorld.TrainsRunning();
             _mapCache[threatWorld.Map.Id] = threatWorld.Map;
@@ -591,8 +601,11 @@ public partial class Game1 : Game
             daylight: _renderFx.Daylight,
             trainsRunning: trainsRunning,
             story: _storyState);
-        TickPolice(in perceptionFrame, npcDt);
-        _npcWorld.TickAll(in perceptionFrame, npcDt);
+        if (!_cutscene.Active)
+        {
+            TickPolice(in perceptionFrame, npcDt);
+            _npcWorld.TickAll(in perceptionFrame, npcDt);
+        }
         if (_scenes.Current is WorldScene shotWorld)
             shotWorld.AbsorbNpcShots();
         else
@@ -1380,7 +1393,10 @@ public partial class Game1 : Game
 
         // Straight on to the next story beat, if one is waiting, without dropping the letterbox.
         if (!_cutscene.Active)
+        {
+            _npcWorld.SyncStoryScheduleMaps(_clock.Hour, _storyState);
             RunStory(seamless: true);
+        }
     }
 
     private void ApplyCutsceneEvents(float dt)
@@ -1508,7 +1524,7 @@ public partial class Game1 : Game
     {
         _police.ResetAll(_npcWorld);
         _clock.AdvanceTo(request.WakeHour);
-        _npcWorld.SnapToSchedules(_clock.Hour);
+        _npcWorld.SnapToSchedules(_clock.Hour, _storyState);
         SyncLightingFromClock();
         _log.Info($"Player {request.PlayerId} slept until {request.WakeHour:0}:00");
         AutosaveAfterSleep();
@@ -1549,7 +1565,7 @@ public partial class Game1 : Game
             _aquarium)
         {
             TrainsRunning = () => TrainsRun,
-            // Story gating for train lines (the Moscow Express waits for the Wake; see stations.json).
+            // Story gating for train lines (the Moscow Express waits for the cut-off will discovery; see stations.json).
             LineOpen = line => _mode == GameMode.FreePlay || _storyState is null || line.Requires.Evaluate(_storyState),
         };
         WireStoryWorld(world);

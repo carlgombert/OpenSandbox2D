@@ -540,10 +540,15 @@ def sawtooth_roof(cv: Canvas, s: Spec, W: int, roof_h: int, rr: list[str], wall_
 # ======================================================================== catalogue
 def specs() -> list[Spec]:
     out = []
-    # 5-storey panel block (khrushchyovka), two entrances
+    # 5-storey panel block (khrushchyovka): Block 7. Entrance 1 = Apartment 14, 1A = Nina, 2 = Lena
     out.append(Spec("bld_khrush_a", w=14, d=4, floors=5, wall="panel", balconies=0.45, glazed=0.55,
-                    doors=[Door(3, "metal", label="1"), Door(10, "metal", label="2")], ground_bars=True,
+                    doors=[Door(3, "metal", label="1"), Door(7, "metal", label="1A"),
+                           Door(10, "metal", label="2")], ground_bars=True,
                     seed=11, lit_share=0.0))
+    # warm-grey twin on the south lane: Block 9 (communal flat + Gruzin's flat)
+    out.append(Spec("bld_khrush_c", w=14, d=4, floors=5, wall="panel", wall_ramp=RAMPS["warmconcrete"],
+                    balconies=0.55, glazed=0.5, doors=[Door(3, "metal", label="1"), Door(10, "metal", label="2")],
+                    seed=24, trim="ivory", lit_share=0.0))
     # cooler-grey variant, 4 storeys, used for home (one entrance)
     out.append(Spec("bld_khrush_b", w=10, d=4, floors=4, wall="panel", wall_ramp=RAMPS["coolconcrete"],
                     balconies=0.5, glazed=0.4, doors=[Door(5, "metal", label="3")], seed=12, trim="linen"))

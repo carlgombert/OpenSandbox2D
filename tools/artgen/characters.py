@@ -22,11 +22,11 @@ Ramp3 = tuple[str, str, str]  # dark, base, light
 @dataclass
 class Look:
     hair: Ramp3 = ("hairdark", "hair", "barkmid")
-    hair_style: str = "short"        # short, bald, long, bun, perm, wild, bob, shag, ponytail, braids, pomp, mohawk, scarf, cap, peaked, ushanka, beanie, beret, fedora, fez, hardhat, riot_helmet, none
+    hair_style: str = "short"        # short, buzzcut, bald, long, bun, perm, wild, bob, shag, ponytail, braids, pomp, mohawk, scarf, cap, peaked, ushanka, beanie, beret, fedora, fez, hardhat, riot_helmet, none
     hat: Optional[tuple[str, str, str, str]] = None  # dark, base, light, band/accent
     skin: tuple[str, str, str] = ("skinmid", "skin", "skinpale")
     top: Ramp3 = ("coatdark", "coat", "coatlight")
-    top_style: str = "shirt"         # shirt, jacket, suit, coat, overalls, tracksuit, uniform, cardigan, dress, tank, gown, tactical, turtleneck, vest, trench, hoodie, furcoat, leather, parka
+    top_style: str = "shirt"         # shirt, jacket, suit, coat, overalls, tracksuit, uniform, cardigan, dress, tank, gown, tactical, turtleneck, vest, trench, hoodie, furcoat, leather, parka, hotdog
     under: Optional[str] = None      # collar / undershirt colour
     under_b: Optional[str] = None    # second stripe colour (telnyashka)
     legs: Ramp3 = ("denimdark", "denim", "denimlight")
@@ -49,6 +49,7 @@ class Look:
     balaclava: Optional[str] = None  # dark tactical face mask under riot helmet
     stripes: Optional[str] = None    # horizontal stripes across the top (striped tee); stripe colour
     nose_ring: Optional[str] = None  # small hoop through the nostril (portrait)
+    fish_head: Optional[str] = None  # "carp" or "catfish": scaly fish head with dorsal crest & bulbous eyes
 
 
 def put(cv: Canvas, x: int, y: int, c: Optional[str]) -> None:
@@ -317,8 +318,7 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
         hrow(cv, 6, 9, 11, d)
         cord = lk.accent or "ivory"
         put(cv, 6, 12, cord); put(cv, 9, 12, cord)
-        hrow(cv, 5, 10, 14, d); put(cv, 5, 13, d); put(cv, 10, 13, d)
-        hrow(cv, 6, 9, 13, l)
+        hrow(cv, 6, 9, 14, d); put(cv, 5, 13, d); put(cv, 10, 13, d)
     elif st == "furcoat":
         # plush Russian winter shuba with wide fur shawl collar and fur hem
         fu = lk.under or "bone"
@@ -560,7 +560,94 @@ def arm_side(cv: Canvas, lk: Look, f: int) -> None:
 
 
 # ---------------------------------------------------------------- heads
+def fish_head_front(cv: Canvas, lk: Look, back: bool) -> None:
+    """Bipedal fish-person head (south / north): scaly ovoid skull, bulbous side eyes, gills, dorsal crest."""
+    s0, s1, s2 = lk.skin
+    fd, fb, fl = lk.hair  # dorsal fin ramp
+    # Main scaly fish skull (wider cheeks for gills)
+    block(cv, 4, 2, 11, 9, s1)
+    put(cv, 4, 2, None); put(cv, 11, 2, None)
+    put(cv, 4, 9, None); put(cv, 11, 9, None)
+    # Cheek/gill flares
+    for y in (5, 6, 7):
+        put(cv, 3, y, s1 if y < 7 else s0)
+        put(cv, 12, y, s0)
+    # Upper-left scale sheen & right/bottom shading
+    hrow(cv, 5, 7, 3, s2); put(cv, 5, 4, s2); put(cv, 6, 4, s2)
+    for y in range(4, 9):
+        put(cv, 11, y, s0)
+    # Pale belly jaw/chin
+    hrow(cv, 5, 10, 9, "sand" if lk.fish_head == "carp" else "fog")
+    put(cv, 10, 9, s0)
+    if back:
+        # Dorsal spine ridge over the back of the head
+        for y in range(0, 9):
+            put(cv, 7, y, fl if y < 4 else fb)
+            put(cv, 8, y, fb if y < 6 else fd)
+        put(cv, 5, 5, s2); put(cv, 10, 6, s0); put(cv, 5, 7, s0)
+        return
+    # Top dorsal fin crest over crown (tall jagged fish crest)
+    put(cv, 7, 0, fl); put(cv, 8, 0, fl)
+    put(cv, 6, 1, fb); put(cv, 7, 1, fl); put(cv, 8, 1, fb); put(cv, 9, 1, fd)
+    put(cv, 7, 2, fb); put(cv, 8, 2, fd)
+    # Big bulbous glassy fish eyes set wide on the head
+    put(cv, 4, 4, "signalyellow"); put(cv, 5, 4, "ivory")
+    put(cv, 4, 5, "void"); put(cv, 5, 5, "signalyellow")
+    put(cv, 10, 4, "ivory"); put(cv, 11, 4, "signalyellow")
+    put(cv, 10, 5, "signalyellow"); put(cv, 11, 5, "void")
+    # Gill slits on cheeks & subtle snout bridge shadow
+    put(cv, 3, 6, fd); put(cv, 12, 6, fd)
+    put(cv, 7, 6, s0); put(cv, 8, 6, s0)
+    # Rounded gaping fish lips (less blocky than a flat rectangle)
+    put(cv, 7, 7, "salmon" if lk.fish_head == "carp" else "stone")
+    put(cv, 8, 7, "salmon" if lk.fish_head == "carp" else "stone")
+    put(cv, 6, 8, "coral" if lk.fish_head == "carp" else "fog")
+    put(cv, 7, 8, "void"); put(cv, 8, 8, "void")
+    put(cv, 9, 8, "coral" if lk.fish_head == "carp" else "fog")
+    if lk.fish_head == "catfish":
+        # Drooping catfish barbels (whiskers)
+        put(cv, 5, 8, "pebble"); put(cv, 4, 9, "slate")
+        put(cv, 10, 8, "pebble"); put(cv, 11, 9, "slate")
+
+
+def fish_head_side(cv: Canvas, lk: Look) -> None:
+    """East-facing fish-person profile: protruding fish snout, big round eye, gill arch, swept dorsal fin."""
+    s0, s1, s2 = lk.skin
+    fd, fb, fl = lk.hair
+    # Swept spiky dorsal fin crest along crown & down the nape
+    for (x, y, c) in (
+        (5, 0, fl), (7, 0, fl), (9, 0, fb),
+        (4, 1, fl), (5, 1, fb), (6, 1, fb), (7, 1, fb), (8, 1, fb), (9, 1, fd),
+        (3, 2, fb), (4, 2, fb), (5, 2, fd),
+        (3, 3, fb), (4, 3, fd), (4, 4, fb), (4, 5, fd), (4, 6, fd),
+    ):
+        put(cv, x, y, c)
+    # Rounded scaly skull
+    block(cv, 5, 2, 11, 9, s1)
+    put(cv, 5, 2, None); put(cv, 11, 2, None); put(cv, 5, 9, None)
+    hrow(cv, 6, 9, 3, s2); put(cv, 6, 4, s2)
+    for y in range(4, 9):
+        put(cv, 5, y, s0)
+    # Protruding fish snout & gaping mouth at right
+    block(cv, 11, 5, 13, 8, s1)
+    put(cv, 13, 5, None)
+    put(cv, 12, 6, s2)
+    put(cv, 13, 7, "void"); put(cv, 12, 7, "salmon" if lk.fish_head == "carp" else "stone")
+    put(cv, 13, 8, "coral" if lk.fish_head == "carp" else "fog")
+    hrow(cv, 7, 12, 9, "sand" if lk.fish_head == "carp" else "fog")
+    # Big glossy side-profile fish eye
+    put(cv, 9, 4, "ivory"); put(cv, 10, 4, "signalyellow")
+    put(cv, 9, 5, "signalyellow"); put(cv, 10, 5, "void")
+    # Curved gill arch
+    put(cv, 7, 5, fd); put(cv, 6, 6, fd); put(cv, 7, 7, fd)
+    if lk.fish_head == "catfish":
+        put(cv, 13, 8, "pebble"); put(cv, 14, 9, "slate")
+
+
 def head_front(cv: Canvas, lk: Look, back: bool) -> None:
+    if lk.fish_head:
+        fish_head_front(cv, lk, back)
+        return
     s0, s1, s2 = lk.skin
     block(cv, 4, 2, 11, 9, s1)
     put(cv, 4, 2, None); put(cv, 11, 2, None); put(cv, 4, 9, None); put(cv, 11, 9, None)
@@ -689,7 +776,8 @@ def hair_front(cv: Canvas, lk: Look, back: bool) -> None:
             hrow(cv, 6, 10, 0, hb); hrow(cv, 6, 8, 0, hl)
             hrow(cv, 5, 11, 1, hb); hrow(cv, 5, 7, 1, hl)
             if not back:
-                hrow(cv, 5, 10, 3, hd); put(cv, 5, 4, None); put(cv, 6, 4, None); put(cv, 8, 4, None)
+                hrow(cv, 5, 10, 3, hd)
+                put(cv, 5, 4, lk.skin[2]); put(cv, 6, 4, lk.skin[1]); put(cv, 8, 4, lk.skin[1])
         if st in ("perm", "wild"):
             for (x, y) in ((3, 2), (12, 2), (3, 3), (12, 3), (3, 4), (12, 4), (3, 5), (12, 5)):
                 put(cv, x, y, hb if x < 8 else hd)
@@ -703,6 +791,17 @@ def hair_front(cv: Canvas, lk: Look, back: bool) -> None:
         for y in range(0, end_y + 1):
             put(cv, 7, y, hl if y <= 1 else hb)
             put(cv, 8, y, hb if y <= 1 else hd)
+    elif st == "buzzcut":
+        # close-cropped buzzcut hugging the skull
+        hrow(cv, 5, 10, 2, hb); put(cv, 5, 2, hl); put(cv, 6, 2, hl); put(cv, 10, 2, hd)
+        hrow(cv, 4, 11, 3, hb); put(cv, 5, 3, hl); put(cv, 11, 3, hd)
+        put(cv, 4, 4, hb); put(cv, 11, 4, hd)
+        if back:
+            block(cv, 4, 3, 11, 7, hb)
+            for y in range(3, 8):
+                put(cv, 11, y, hd)
+            hrow(cv, 5, 10, 7, hd)
+            put(cv, 5, 4, hl); put(cv, 6, 4, hl)
     elif st == "bald":
         put(cv, 6, 2, lk.skin[2]); put(cv, 7, 2, lk.skin[2])
         for y in (4, 5, 6):
@@ -864,6 +963,9 @@ def hat_front(cv: Canvas, lk: Look, back: bool) -> None:
 
 def head_side(cv: Canvas, lk: Look) -> None:
     """Facing east: face on the right, back of the head on the left."""
+    if lk.fish_head:
+        fish_head_side(cv, lk)
+        return
     s0, s1, s2 = lk.skin
     hd, hb, hl = lk.hair
     block(cv, 5, 2, 11, 9, s1)
@@ -936,7 +1038,7 @@ def head_side(cv: Canvas, lk: Look) -> None:
         if st == "pomp":
             hrow(cv, 7, 12, 0, hb); hrow(cv, 8, 11, 0, hl)
             hrow(cv, 6, 12, 1, hb); hrow(cv, 7, 9, 1, hl); put(cv, 13, 1, hd)
-            put(cv, 11, 4, None)
+            put(cv, 11, 4, lk.skin[1])
         if st in ("perm", "wild"):
             hrow(cv, 5, 11, 1, hb); put(cv, 4, 2, hb); put(cv, 4, 3, hb); put(cv, 4, 4, hd); put(cv, 4, 5, hd)
             put(cv, 12, 2, hb); put(cv, 12, 3, hd)
@@ -948,6 +1050,10 @@ def head_side(cv: Canvas, lk: Look) -> None:
             put(cv, x, 0, hl if x in (7, 9) else hb)
         hrow(cv, 4, 11, 1, hb); hrow(cv, 4, 10, 2, hd)
         put(cv, 4, 3, hb); put(cv, 4, 4, hb); put(cv, 4, 5, hd)
+    elif st == "buzzcut":
+        hrow(cv, 6, 10, 2, hb); put(cv, 6, 2, hl); put(cv, 7, 2, hl)
+        hrow(cv, 5, 11, 3, hb); put(cv, 5, 3, hd); put(cv, 6, 3, hl)
+        block(cv, 5, 4, 6, 6, hb); put(cv, 5, 4, hd); put(cv, 5, 5, hd); put(cv, 5, 6, hd)
     elif st == "bald":
         hrow(cv, 7, 9, 2, s2)
         block(cv, 5, 4, 6, 7, hb); put(cv, 5, 7, hd)
@@ -1001,7 +1107,7 @@ def head_side(cv: Canvas, lk: Look) -> None:
             put(cv, 10, 2, acc)
         elif st == "beanie":
             block(cv, 5, 1, 11, 3, b); hrow(cv, 6, 10, 0, b); hrow(cv, 6, 8, 1, l)
-            hrow(cv, 4, 11, 3, acc); hrow(cv, 5, 11, 4, d)
+            hrow(cv, 5, 11, 3, acc); hrow(cv, 5, 11, 4, d)
             block(cv, 5, 5, 6, 7, lk.hair[1])
         elif lk.hair_style == "beret":
             hrow(cv, 4, 10, 1, b); hrow(cv, 3, 11, 2, b); hrow(cv, 4, 11, 3, d)
@@ -1024,10 +1130,158 @@ def head_side(cv: Canvas, lk: Look) -> None:
             block(cv, 5, 5, 6, 7, lk.hair[1])
 
 
+# ---------------------------------------------------------------- hotdog suit
+def hotdog_front(cv: Canvas, lk: Look, f: int, back: bool) -> None:
+    """Full-body foam hotdog costume (south / north): tall sausage, toasted buns, mustard squiggle."""
+    sd, sb, sl = lk.top                  # sausage ramp (brickdark, brick, bricklight)
+    bd, bb, bl = "caramel", "toast", "biscuit"  # warm toasted hotdog bun
+    b_deep = "sienna"
+    hd, hb, hl = lk.hair                 # dirty-blonde buzzcut
+    s0, s1, s2 = lk.skin
+    must = lk.accent or "signalyellow"
+    must_d = "gold"
+    # tall rounded sausage dome rising above the buns + bottom tip peeking out
+    hrow(cv, 6, 9, 0, sb); put(cv, 6, 0, sl); put(cv, 9, 0, sd)
+    hrow(cv, 5, 10, 1, sb); put(cv, 5, 1, sl); put(cv, 6, 1, sl); put(cv, 10, 1, sd)
+    hrow(cv, 5, 10, 2, sb); put(cv, 5, 2, sl); put(cv, 10, 2, sd)
+    hrow(cv, 6, 9, 18, sb); put(cv, 6, 18, sl); put(cv, 8, 18, sd); put(cv, 9, 18, sd)
+    if back:
+        # toasted golden bun wrapping the back, with the red sausage peeking at top & bottom
+        block(cv, 4, 3, 11, 16, bb)
+        hrow(cv, 5, 10, 3, bb); hrow(cv, 4, 11, 17, bd)
+        for y in range(4, 16):
+            put(cv, 3, y, bl if y < 13 else bb)
+            put(cv, 4, y, bl if y < 11 else bb)
+            put(cv, 12, y, bd if y < 13 else b_deep)
+            put(cv, 11, y, bd if y > 11 else bb)
+        # vertical center crease of the bun back
+        for y in range(4, 17):
+            put(cv, 7, y, bd)
+            put(cv, 8, y, b_deep if y > 13 else bd)
+        # red sausage peeking cleanly above the bun collar
+        hrow(cv, 5, 10, 2, sb); put(cv, 5, 2, sl); put(cv, 10, 2, sd)
+    else:
+        # toasted golden bun cushions flanking both sides (starting lower than the sausage dome!)
+        put(cv, 4, 3, bl); put(cv, 11, 3, bd)
+        put(cv, 4, 17, bd); put(cv, 11, 17, b_deep)
+        for y in range(4, 17):
+            put(cv, 3, y, bl if y < 13 else bb)
+            put(cv, 4, y, bb if y < 14 else bd)
+            put(cv, 11, y, bb if y < 14 else bd)
+            put(cv, 12, y, bd if y < 13 else b_deep)
+        # dark bun-to-sausage seam shading along inner bun edge
+        for y in range(5, 16):
+            put(cv, 4, y, bd if y >= 10 else bb)
+            put(cv, 11, y, b_deep if y >= 10 else bd)
+        # lower sausage body between the buns
+        block(cv, 5, 10, 10, 17, sb)
+        for y in range(10, 18):
+            put(cv, 5, y, sl)
+            put(cv, 6, y, sl if y < 15 else sb)
+            put(cv, 10, y, sd)
+        hrow(cv, 5, 10, 17, sd); put(cv, 5, 17, sb)
+        # crisp yellow mustard squiggle down the center of the sausage
+        for (x, y, c) in (
+            (7, 11, must), (8, 11, must_d),
+            (8, 12, must),
+            (7, 13, must),
+            (7, 14, must),
+            (8, 15, must),
+            (7, 16, must),
+        ):
+            put(cv, x, y, c)
+        # dark foam rim framing the face opening inside the sausage
+        hrow(cv, 5, 10, 3, sd)
+        # face cutout inside the upper sausage
+        block(cv, 5, 4, 10, 9, s1)
+        put(cv, 5, 9, sd); put(cv, 10, 9, sd)
+        hrow(cv, 6, 9, 9, s0)
+        for y in range(5, 9):
+            put(cv, 10, y, s0)
+        put(cv, 5, 5, s2); put(cv, 5, 6, s2)
+        # dirty-blonde buzzcut tight across the forehead inside the opening
+        hrow(cv, 6, 9, 3, hb); put(cv, 6, 3, hl); put(cv, 9, 3, hd)
+        hrow(cv, 5, 10, 4, hb); put(cv, 5, 4, hl); put(cv, 6, 4, hl); put(cv, 10, 4, hd)
+        # eyes, brows, big friendly grin
+        put(cv, 6, 5, hd); put(cv, 9, 5, hd)
+        put(cv, 6, 6, lk.eye); put(cv, 9, 6, lk.eye)
+        put(cv, 7, 7, s0)
+        hrow(cv, 7, 8, 8, "lips")
+    # bare arms sticking cleanly out the sides of the bun (staying inside x=1..14 so outline stays clean!)
+    for side in ("l", "r"):
+        swing = 0
+        if f == 1:
+            swing = -1 if side == "l" else 1
+        elif f == 3:
+            swing = 1 if side == "l" else -1
+        xo = 2 if side == "l" else 13
+        end = 15 + swing
+        for y in range(11, end + 1):
+            put(cv, xo, y, s2 if side == "l" else s1)
+        put(cv, xo, end + 1, s1 if side == "l" else s0)
+
+
+def hotdog_side(cv: Canvas, lk: Look, f: int) -> None:
+    """East-facing full-body hotdog costume profile."""
+    sd, sb, sl = lk.top
+    bd, bb, bl = "caramel", "toast", "biscuit"
+    b_deep = "sienna"
+    hd, hb, hl = lk.hair
+    s0, s1, s2 = lk.skin
+    must = lk.accent or "signalyellow"
+    # rounded sausage dome at top and tip at bottom
+    hrow(cv, 6, 10, 0, sb); put(cv, 6, 0, sl); put(cv, 10, 0, sd)
+    hrow(cv, 5, 10, 1, sb); put(cv, 5, 1, sl); put(cv, 6, 1, sl); put(cv, 10, 1, sd)
+    hrow(cv, 5, 10, 2, sb); put(cv, 5, 2, sl)
+    hrow(cv, 6, 10, 18, sd); put(cv, 6, 18, sb); put(cv, 7, 18, sb)
+    # toasted golden bun shell wrapping the back & flank
+    block(cv, 4, 4, 9, 17, bb)
+    hrow(cv, 5, 9, 3, bl)
+    hrow(cv, 5, 9, 17, bd)
+    for y in range(5, 16):
+        put(cv, 3, y, bl if y < 12 else bb)
+        put(cv, 4, y, bl if y < 10 else bb)
+        put(cv, 9, y, b_deep if y >= 10 else bd)
+    # sausage chest bulging out front below the face
+    block(cv, 10, 10, 11, 17, sb)
+    for y in range(11, 16):
+        put(cv, 12, y, sl if y < 14 else sb)
+    for y in range(10, 18):
+        put(cv, 10, y, sd)
+    # crisp 1px yellow mustard zig-zag down the front edge of the sausage
+    for (x, y) in ((11, 11), (12, 12), (11, 13), (12, 14), (11, 15), (11, 16)):
+        put(cv, x, y, must)
+    # face poking out of the front oval cutout
+    block(cv, 7, 4, 11, 9, s1)
+    put(cv, 7, 9, sd); put(cv, 11, 9, None)
+    hrow(cv, 8, 10, 9, s0)
+    put(cv, 12, 6, s1); put(cv, 12, 7, s0)  # nose
+    put(cv, 10, 5, hd); put(cv, 10, 6, lk.eye)
+    put(cv, 11, 8, "lips")
+    # dirty-blonde buzzcut along top of face opening
+    hrow(cv, 7, 10, 3, hb); put(cv, 7, 3, hl); put(cv, 8, 3, hl)
+    hrow(cv, 7, 11, 4, hb); put(cv, 7, 4, hl); put(cv, 11, 4, hd)
+    # swinging bare arm coming out the side of the bun
+    hand_dx = {0: 0, 1: 2, 2: 0, 3: -2}[f]
+    for y in range(11, 17):
+        t = (y - 11) / 4
+        x = round(7 + hand_dx * min(1.0, t))
+        put(cv, x, y, s2 if y < 14 else s1)
+        put(cv, x + 1, y, s1 if y < 14 else s0)
+
+
 # ---------------------------------------------------------------- frames
 def frame(lk: Look, direction: str, f: int, outline: bool = True) -> Canvas:
     cv = Canvas(FW, FH)
-    if direction in ("south", "north"):
+    if lk.top_style == "hotdog":
+        if direction in ("south", "north"):
+            back = direction == "north"
+            legs_front(cv, lk, f, back)
+            hotdog_front(cv, lk, f, back)
+        else:
+            legs_side(cv, lk, f)
+            hotdog_side(cv, lk, f)
+    elif direction in ("south", "north"):
         back = direction == "north"
         legs_front(cv, lk, f, back)
         torso_front(cv, lk, back)
@@ -1124,9 +1378,8 @@ LOOKS: dict[str, Look] = {
     "npc_boris": Look(hair=("raven", "hairdark", "hair"), hair_style="short", moustache=True,
                       top=("golddark", "ochre", "mustard"), top_style="cardigan", under="paper", accent="brassdark",
                       legs=("graphite", "gunsmoke", "stone"), shoes=("soot", "bark")),
-    # foreman: yellow hard hat, orange hi-vis jacket, navy work trousers
-    "npc_tamara": Look(hair=("umber", "auburn", "ginger"), hair_style="hardhat",
-                       hat=("golddark", "signalyellow", "honey", "signalred"),
+    # foreman: long dark-blue hair, orange hi-vis jacket, navy work trousers
+    "npc_tamara": Look(hair=("abyss", "navy", "indigo"), hair_style="long",
                        top=("sienna", "burntorange", "apricot"), top_style="jacket", under="navy",
                        legs=("coatdark", "navy", "indigo"), shoes=("soot", "bark"), stripe="silver"),
     # lifeguard: sun-bleached hair, white vest, red shorts, whistle on a cord
@@ -1176,6 +1429,11 @@ LOOKS: dict[str, Look] = {
                      top=("periwinkle", "horizon", "frost"), top_style="shirt", under="frost",
                      stripes="indigo", necklace="skymid", earring="silver", nose_ring="silver",
                      legs=("graphite", "gunsmoke", "stone"), shoes=("coal", "soot")),
+    # Peter's roommate: dirty-blonde buzzcut, full-body hotdog costume, athletic shorts & sneakers
+    "npc_morrie": Look(hair=("barklight", "tan", "blonde"), hair_style="buzzcut",
+                       top=("brickdark", "brick", "bricklight"), top_style="hotdog", accent="signalyellow",
+                       eye="denimmid", legs=("coal", "charcoal", "slate"), shorts=True,
+                       shoes=("soot", "bone")),
     # ---- Moscow
     # ticket cashier: dyed burgundy bob, navy railway blouse, brass badge
     "npc_zhanna": Look(hair=("oxblood", "burgundy", "wine"), hair_style="perm",
@@ -1264,6 +1522,125 @@ LOOKS: dict[str, Look] = {
                                 hat=("pinedark", "thicket", "slategreen", "gold"),
                                 top=("pinedark", "thicket", "slategreen"), top_style="uniform", under="bone", accent="gold",
                                 legs=("coal", "charcoal", "slate"), shoes=("coal", "soot")),
+    # ---- Moscow crowd expansion: winter, Arbat artists/youth, opera/casino/bank, commuters & tourists (+32 variants)
+    "civilian_msk_ushanka": Look(hair=("hairdark", "hair", "barkmid"), hair_style="ushanka", beard=True,
+                                 hat=("trunkshadow", "bark", "barkmid", "brass"),
+                                 top=("soildark", "wood", "woodlight"), top_style="furcoat", under="cream",
+                                 legs=("coal", "charcoal", "slate"), shoes=("coal", "soot")),
+    "civilian_msk_shuba": Look(hair=("sienna", "auburn", "ginger"), hair_style="bob", blush=True,
+                               top=("aubergine", "velvet", "mauve"), top_style="furcoat", under="ivory",
+                               legs=("coal", "raven", "charcoal"), skirt=True, stockings="soot",
+                               shoes=("coal", "soot")),
+    "civilian_msk_parka_blue": Look(hair=("sienna", "ginger", "apricot"), hair_style="beanie",
+                                    hat=("oxblood", "maroon", "crimson", "cream"),
+                                    top=("coatdark", "harbor", "skydeep"), top_style="parka", under="bone", accent="silver",
+                                    legs=("graphite", "charcoal", "slate"), shoes=("coal", "soot")),
+    "civilian_msk_parka_red": Look(hair=("raven", "hairdark", "hair"), hair_style="ponytail", blush=True,
+                                   top=("brickdark", "brick", "bricklight"), top_style="parka", under="cream", accent="gold",
+                                   legs=("coatdark", "navy", "indigo"), shoes=("soot", "bone")),
+    "civilian_msk_trench_tan": Look(hair=("hairdark", "hair", "barkmid"), hair_style="fedora", moustache=True,
+                                    hat=("coal", "charcoal", "slate", "burgundy"),
+                                    top=("sepia", "khaki", "sand"), top_style="trench", under="maroon", accent="brass",
+                                    legs=("coal", "graphite", "slate"), shoes=("coal", "bark")),
+    "civilian_msk_trench_navy": Look(hair=("umber", "bark", "caramel"), hair_style="bob", glasses=True, blush=True,
+                                     top=("coatdark", "navy", "denimmid"), top_style="trench", under="ivory", accent="brass",
+                                     legs=("coal", "charcoal", "slate"), skirt=True, stockings="soot",
+                                     shoes=("coal", "soot")),
+    "civilian_msk_babushka_b": Look(hair=("hairgrey", "hairwhite", "white"), hair_style="scarf", blush=True,
+                                    hat=("aubergine", "velvet", "mauve", "gold"),
+                                    top=("pinedark", "pine", "moss"), top_style="furcoat", under="cream",
+                                    legs=("soot", "charcoal", "slate"), skirt=True, stockings="soot",
+                                    shoes=("coal", "soot")),
+    "civilian_msk_ushanka_grey": Look(hair=("hairgrey", "ash", "fog"), hair_style="ushanka", moustache=True,
+                                      hat=("graphite", "gunsmoke", "fog", "steel"),
+                                      top=("pinedark", "slategreen", "sage"), top_style="parka", under="wool", accent="brass",
+                                      legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
+    "civilian_msk_artist": Look(hair=("umber", "bark", "caramel"), hair_style="beret", glasses=True,
+                                hat=("oxblood", "crimson", "coral", "oxblood"),
+                                top=("coal", "graphite", "slate"), top_style="turtleneck", stripe="ivory",
+                                legs=("soildark", "corduroy", "burlap"), shoes=("coal", "bark")),
+    "civilian_msk_poet": Look(hair=("hairdark", "bark", "barkmid"), hair_style="pomp", beard=True,
+                              top=("oxblood", "burgundy", "wine"), top_style="turtleneck",
+                              legs=("graphite", "charcoal", "slate"), shoes=("coal", "bark")),
+    "civilian_msk_punk": Look(hair=("oxblood", "crimson", "signalred"), hair_style="mohawk",
+                              top=("graphite", "charcoal", "slate"), top_style="leather", under="bone", accent="chrome",
+                              legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
+    "civilian_msk_punk_green": Look(hair=("emerald", "signalgreen", "neongreen"), hair_style="mohawk",
+                                    top=("coal", "raven", "charcoal"), top_style="leather", under="crimson", accent="silver",
+                                    legs=("denimdark", "denim", "denimlight"), shoes=("coal", "soot")),
+    "civilian_msk_stilyaga": Look(hair=("umber", "caramel", "toast"), hair_style="pomp",
+                                  top=("thicket", "turquoise", "seafoam"), top_style="jacket", under="white",
+                                  legs=("coal", "charcoal", "slate"), shoes=("soot", "bone")),
+    "civilian_msk_hoodie_olive": Look(hair=("toast", "blonde", "cream"), hair_style="ponytail", blush=True,
+                                      top=("pinedark", "olive", "moss"), top_style="hoodie", accent="cream",
+                                      legs=("graphite", "charcoal", "slate"), shoes=("soot", "bone")),
+    "civilian_msk_hoodie_burgundy": Look(hair=("hairdark", "hair", "barkmid"), hair_style="beanie",
+                                         hat=("thicket", "teal", "turquoise", "cream"),
+                                         top=("oxblood", "maroon", "crimson"), top_style="hoodie", accent="bone",
+                                         legs=("denimdark", "denim", "denimlight"), shoes=("soot", "bone")),
+    "civilian_msk_bohemian": Look(hair=("sienna", "auburn", "ginger"), hair_style="wild", beard=True,
+                                  top=("sienna", "terracotta", "adobe"), top_style="vest", under="ivory", accent="brass",
+                                  legs=("denimdark", "denim", "denimlight"), shoes=("coal", "bark")),
+    "civilian_msk_opera": Look(hair=("raven", "hairdark", "hair"), hair_style="bob", blush=True,
+                               top=("coatdark", "navy", "indigo"), top_style="gown", necklace="ivory",
+                               legs=("coatdark", "navy", "indigo"), skirt=True, stockings="soot",
+                               shoes=("coal", "soot")),
+    "civilian_msk_diva": Look(hair=("sienna", "ginger", "apricot"), hair_style="bun", blush=True,
+                              top=("aubergine", "violet", "lavender"), top_style="gown", necklace="gold",
+                              legs=("aubergine", "violet", "lavender"), skirt=True, stockings="soot",
+                              shoes=("coal", "golddark")),
+    "civilian_msk_diplomat": Look(hair=("hairgrey", "ash", "fog"), hair_style="short", glasses=True,
+                                  skin=("skinshadow", "skintan", "skinmid"),
+                                  top=("coatdark", "navy", "denimmid"), top_style="suit", under="white", accent="gold",
+                                  legs=("coatdark", "navy", "denimmid"), shoes=("coal", "soot")),
+    "civilian_msk_jazz": Look(hair=("coal", "raven", "charcoal"), hair_style="fedora", moustache=True,
+                              skin=("skindeep", "skinbrown", "skinolive"),
+                              hat=("trunkshadow", "bark", "wood", "gold"),
+                              top=("oxblood", "burgundy", "wine"), top_style="vest", under="cream", accent="gold",
+                              legs=("coal", "charcoal", "slate"), shoes=("coal", "soot")),
+    "civilian_msk_banker": Look(hair=("ash", "hairgrey", "fog"), hair_style="bald", glasses=True,
+                                top=("pinedark", "slategreen", "sage"), top_style="suit", under="ivory", accent="maroon",
+                                legs=("pinedark", "slategreen", "sage"), shoes=("coal", "soot")),
+    "civilian_msk_professor": Look(hair=("hairgrey", "hairwhite", "white"), hair_style="beret", beard=True, glasses=True,
+                                   hat=("coatdark", "navy", "denimmid", "gold"),
+                                   top=("soildark", "wood", "woodlight"), top_style="vest", under="horizon", accent="brass",
+                                   legs=("graphite", "charcoal", "slate"), shoes=("coal", "bark")),
+    "civilian_msk_secretary": Look(hair=("toast", "blonde", "cream"), hair_style="braids", blush=True,
+                                   top=("roofshadow", "roofmid", "rooflight"), top_style="cardigan", under="white", accent="crimson",
+                                   legs=("coatdark", "navy", "indigo"), skirt=True, stockings="skinmid",
+                                   shoes=("coal", "soot")),
+    "civilian_msk_dandy": Look(hair=("raven", "hairdark", "hair"), hair_style="pomp", moustache=True,
+                               top=("cinder", "linen", "ivory"), top_style="suit", under="coal", accent="crimson",
+                               legs=("coal", "charcoal", "slate"), shoes=("coal", "soot")),
+    "civilian_msk_braids_blue": Look(hair=("umber", "barkmid", "caramel"), hair_style="braids", blush=True,
+                                     top=("coatdark", "harbor", "sky"), top_style="turtleneck", stripe="white", accent="gold",
+                                     legs=("sepia", "khaki", "sand"), skirt=True, stockings="skinmid",
+                                     shoes=("coal", "bark")),
+    "civilian_msk_cafe": Look(hair=("hairdark", "hair", "barkmid"), hair_style="ponytail", blush=True,
+                              top=("pinedark", "pine", "moss"), top_style="shirt", under="ivory", accent="crimson",
+                              legs=("coal", "charcoal", "slate"), skirt=True, stockings="soot",
+                              apron=("ivory", "linen"), shoes=("coal", "soot")),
+    "civilian_msk_tracksuit_blue": Look(hair=("hairdark", "hair", "barkmid"), hair_style="beanie",
+                                        hat=("coal", "charcoal", "slate", "signalred"),
+                                        top=("denimdark", "river", "sky"), top_style="tracksuit", stripe="white",
+                                        legs=("denimdark", "river", "sky"), shoes=("soot", "bone")),
+    "civilian_msk_tracksuit_green": Look(hair=("sienna", "ginger", "apricot"), hair_style="ponytail", blush=True,
+                                         top=("pinedark", "emerald", "mint"), top_style="tracksuit", stripe="cream", accent="cream",
+                                         legs=("pinedark", "emerald", "mint"), shoes=("soot", "bone")),
+    "civilian_msk_tourist_c": Look(hair=("raven", "hairdark", "hair"), hair_style="short", glasses=True,
+                                   skin=("skindeep", "skinolive", "skintan"),
+                                   top=("golddark", "ochre", "honey"), top_style="vest", under="white", accent="brassdark",
+                                   legs=("sepia", "khaki", "sand"), shorts=True, shoes=("soot", "bone")),
+    "civilian_msk_tourist_d": Look(hair=("sand", "blonde", "cream"), hair_style="bob", blush=True,
+                                   top=("aubergine", "violet", "lavender"), top_style="turtleneck", stripe="cream",
+                                   legs=("denimdark", "denim", "denimlight"), shoes=("soot", "bone")),
+    "civilian_msk_vendor": Look(hair=("umber", "bark", "barkmid"), hair_style="cap", beard=True,
+                                hat=("graphite", "slate", "fog", "slate"),
+                                top=("soildark", "corduroy", "burlap"), top_style="vest", under="cream", accent="brassdark",
+                                legs=("trunkshadow", "bark", "barkmid"), shoes=("coal", "rubber")),
+    "civilian_msk_conductor_off": Look(hair=("ash", "hairgrey", "fog"), hair_style="bald", moustache=True,
+                                       top=("trunkshadow", "bark", "wood"), top_style="leather", under="fog", accent="brass",
+                                       legs=("graphite", "charcoal", "slate"), shoes=("coal", "soot")),
     # locals
     "civilian_a": Look(hair=("hairgrey", "ash", "fog"), hair_style="cap", hat=("cinder", "warmgrey", "putty", "warmgrey"),
                        top=("ashtray", "khaki", "canvas"), top_style="jacket", under="bone",
@@ -1299,6 +1676,17 @@ LOOKS: dict[str, Look] = {
                               top=("coal", "graphite", "slate"), top_style="coat", under="crimson", accent="gold",
                               epaulettes="gold", stripe="crimson",
                               legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
+    # ---- Aquarium Exhibit 7: Dniester Fish People (armed Adidas-tracksuit carp & catfish)
+    "npc_fishman": Look(fish_head="carp",
+                        skin=("mossdark", "moss", "sage"),
+                        hair=("pinedark", "emerald", "leafmid"),
+                        top=("coal", "soot", "charcoal"), top_style="tracksuit", stripe="silver",
+                        legs=("coal", "soot", "charcoal"), shoes=("coal", "rubber")),
+    "npc_fishman_b": Look(fish_head="catfish",
+                          skin=("deepwater", "harbor", "seafoam"),
+                          hair=("navy", "lagoon", "turquoise"),
+                          top=("oxblood", "maroon", "brickmid"), top_style="tracksuit", stripe="bone",
+                          legs=("oxblood", "maroon", "brickmid"), shoes=("coal", "rubber")),
 }
 
 

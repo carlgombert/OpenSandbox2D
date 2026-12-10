@@ -225,6 +225,7 @@ public sealed class NpcBlackboard
     // --- Police & Witness state ---
     public bool IsPoliceOfficer { get; set; }
     public bool PoliceArrestOnly { get; set; }
+    public bool PoliceTargetArmed { get; set; }
     public bool PoliceStandingDown { get; set; }
     public float WitnessReportTimer { get; set; }
     public int? WitnessedCrimePlayerId { get; set; }
@@ -287,6 +288,7 @@ public sealed class NpcBlackboard
         LastBarkKind = BarkKind.Ambient;
         StatusIcon = NpcStatusIcon.None;
         PoliceArrestOnly = false;
+        PoliceTargetArmed = false;
         PoliceStandingDown = false;
         WitnessReportTimer = 0f;
         WitnessedCrimePlayerId = null;

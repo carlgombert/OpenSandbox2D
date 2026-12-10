@@ -1,0 +1,42 @@
+{
+  "id": "fishing_with_peter",
+  "title": "Fishing with Peter",
+  "group": "main",
+  "giver": "receptionist_peter",
+  "summary": "After surviving the aquarium ambush, Peter wants revenge on fish. Meet him at the Beach, catch three river fish, sell them at the Aquarium, and track down the rest of Grisha's will.",
+  "start": { "flag": "aquarium_defense_done" },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "meet_beach",
+      "en": "Meet Peter at the Beach pier.",
+      "hint": "Board the 6:40 to Beach and walk out to the wooden fishing pier.",
+      "done": { "flag": "beach_fishing_intro_done" },
+      "target": { "npc": "receptionist_peter" }
+    },
+    {
+      "id": "catch_three",
+      "en": "Catch 3 fish at the Beach.",
+      "hint": "Stand on the fishing pier, press E to cast, and reel in three real fish (boots and seaweed don't count).",
+      "done": { "flag": "beach_fish_caught_3" },
+      "target": { "map": "beach", "x": 30, "y": 33, "label": "Fishing pier" }
+    },
+    {
+      "id": "sell_fish",
+      "en": "Sell your fish at the Town Aquarium desk.",
+      "hint": "Ride back to Town Center, head into the Town Aquarium, and use the front desk.",
+      "done": { "flag": "fifty_dollars_short_seen" },
+      "target": { "map": "interior_aquarium", "x": 11, "y": 20, "label": "Aquarium desk" }
+    },
+    {
+      "id": "claim_will",
+      "en": "Ask Notary Gruzin at Administration to claim the rest of Grisha's will.",
+      "hint": "Talk to Notary Gruzin inside the Administration Building.",
+      "done": { "flag": "will_moscow_discovered" },
+      "target": { "npc": "notary_gruzin" }
+    }
+  ],
+  "onComplete": [
+    { "toast": "Moscow Express unlocked at the Terminus!" }
+  ]
+}

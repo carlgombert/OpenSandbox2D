@@ -1,3 +1,5 @@
+using FreeTown.Story;
+
 namespace FreeTown.Travel;
 
 public sealed class StationDef
@@ -26,6 +28,8 @@ public sealed class StationDef
     public int LineOrder { get; }
     /// <summary>Lines that call here; two stations are connected when they share one.</summary>
     public IReadOnlyList<string> Lines { get; }
+    /// <summary>Optional story condition gating this stop as a ticket destination (always open in Free Play).</summary>
+    public StoryCondition Requires { get; }
 
     public StationDef(
         string id,
@@ -43,7 +47,8 @@ public sealed class StationDef
         int? arriveX = null,
         int? arriveY = null,
         int lineOrder = 0,
-        IReadOnlyList<string>? lines = null)
+        IReadOnlyList<string>? lines = null,
+        StoryCondition? requires = null)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Station id required.", nameof(id));
@@ -68,6 +73,7 @@ public sealed class StationDef
         ArriveY = arriveY ?? spawnY;
         LineOrder = lineOrder;
         Lines = lines is { Count: > 0 } ? lines : new[] { TrainLine.DefaultId };
+        Requires = requires ?? StoryCondition.Always;
     }
 
     public bool Serves(string lineId) => Lines.Contains(lineId, StringComparer.OrdinalIgnoreCase);

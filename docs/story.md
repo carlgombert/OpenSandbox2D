@@ -1,11 +1,12 @@
 # Free Town: story, missions, cutscenes
 
-*Draft v0.4. The town is Rîbniţa. How missions, beats and cutscenes run in the game: [missions.md](missions.md).*
+*Draft v0.5. The town is Rîbniţa. How missions, beats and cutscenes run in the game: [missions.md](missions.md).*
 
-**Scope note:** The story is fully planned through the housewarming at the Moscow dacha (end of Chapter 7). That is a **planning cutoff, not an ending**. The story continues after it; what happens next is undecided (section 11). Until it is written, the game drops into an open sandbox after the housewarming so the build stays playable.
+**Scope note:** The story is fully planned through the housewarming at the Moscow dacha (end of Chapter 6). That is a **planning cutoff, not an ending**. The story continues after it; what happens next is undecided (section 11). Until it is written, the game drops into an open sandbox after the housewarming so the build stays playable.
 
 ## 1. Principles
 
+- **Causal chain ("but then" / "therefore", seldom "and then").** Story beats connect through complications (*but then*) or consequences (*therefore*), not disconnected errands (*and then*).
 - **A story game with sandbox windows.** The main story is a spine of required chapters with **hard locks**. Between gates, the player is free: side missions, jobs, gambling, decorating. Story beats are required. Side missions are always offered, never forced.
 - **Locks are in-world.** A lock is a person saying no, a barrier that stays down, a gang at the station. Never an invisible wall.
 - **Early missions explore the map.** Many missions introduce a new place or person, but not every story mission has to.
@@ -16,7 +17,7 @@
 
 **Great-Uncle Grisha Valkov** died in Rîbniţa. You barely knew him: a few postcards, one birthday sock. A notary writes that you inherited **Apartment 14, Block 7**. You plan to sell it and leave.
 
-But the will ends mid-sentence: "...and the rest to". Notary Gruzin says the last page is misfiled, and the flat cannot be sold until the will is complete. Meanwhile Grisha owed the casino. Not money: he lost a bet that **the 6:40 train would arrive on time once in his lifetime.** He died, so he lost. The casino owner holds a legal claim on the flat. Nobody thinks this is strange.
+The will leaves you Apartment 14 (and its debts) and mentions "the rest," which Notary Gruzin initially brushes off as nothing. Later, when you come back to claim it, he realizes the document actually cuts off mid-sentence and the rest is filed in Moscow. Meanwhile Grisha owed the casino. Not money: he lost a bet that **the 6:40 train would arrive on time once in his lifetime.** He died, so he lost. The casino owner holds a legal claim on the flat. Nobody thinks this is strange.
 
 You arrive on the 6:40, which breaks down in a field outside town on the morning you arrive (its governor valve cracks, as it does every spring). You walk the rest. Until the train is fixed you cannot leave the town center.
 
@@ -31,22 +32,21 @@ You arrive on the 6:40, which breaks down in a field outside town on the morning
 | Ch. | Chapter | Gate (required to advance) | Open during | Locked until the gate clears |
 | --- | --- | --- | --- | --- |
 | 1 | **Arrival** | Fix the 6:40, then First Departure | Town center only | Everything outside town center; the ticket kiosk |
-| 2 | **Money** | First canning shift; buy coal | Cannery | The other stops |
-| 3 | **The Line** | Open Farm Halt, River Halt, Cemetery (any order), then the Terminus | Each stop as it opens | The Wake; the Moscow Express |
-| 4 | **The Wake** | Plays out when the player next sleeps after the last stop opens | None (locked cutscene sequence) | |
-| 5 | **Moscow** | Read the rest of the will; upset the boss | Rîbniţa sandbox before boarding; Moscow job board, hotel | **Return to Rîbniţa** (blockade) |
-| 6 | **The Heist** | Buy a room; meet the contact; planning; the heist; the getaway | Moscow sandbox, planning missions in any order | The blockade stays until the boss is paid |
-| 7 | **The Dacha** | Pay the boss; buy the dacha; housewarming | Both cities open | |
-| 8+ | *Undecided* | | | |
+| 2 | **Money** | First canning shift; buy coal from Tamara and hand it to Pavel (finalizes the train; Hinge-date cutscene with Tamara & Peter) | Cannery | Other stops until coal is handed to Pavel |
+| 3 | **The Aquarium & The Beach** | Meet Peter at the Aquarium and survive the fish-people waves; fish 3 fish with Peter at the Beach, sell them at the Aquarium, and go to Administration to read/claim the will | All local stops (town center, Cannery, Aquarium, Beach, Farm, Cemetery, Terminus) | Selling fish at the Aquarium (until Peter is saved); the Moscow Express |
+| 4 | **Moscow** | Travel to Moscow to claim the rest of the will; read it; upset the boss | Rîbniţa sandbox before boarding; Moscow job board, hotel | **Return to Rîbniţa** (blockade) |
+| 5 | **The Heist** | Buy a room; meet the contact; planning; the heist; the getaway | Moscow sandbox, planning missions in any order | The blockade stays until the boss is paid |
+| 6 | **The Dacha** | Pay the boss; buy the dacha; housewarming | Both cities open | |
+| 7+ | *Undecided* | | | |
 
 ### 3.2 Suggested gate flags
 
-`mission_fix_the_640_done`, `first_departure_done`, `coal_bought`, `stop_cannery_open`, `stop_farm_open`, `stop_river_open`, `stop_cemetery_open`, `stop_terminus_open`, `wake_pending`, `wake_done`, `rest_of_will_read`, `boss_upset`, `moscow_blockade`, `room_bought`, `heist_planning_count`, `heist_done`, `boss_paid`, `dacha_owned`, `housewarming_done`.
+`mission_fix_the_640_done`, `first_departure_done`, `coal_bought`, `train_finalized`, `peter_aquarium_invited`, `aquarium_defense_done`, `aquarium_fish_buyer_open`, `beach_fishing_intro_done`, `beach_fish_caught_3`, `fish_sold_aquarium`, `will_moscow_discovered`, `rest_of_will_read`, `boss_upset`, `moscow_blockade`, `room_bought`, `heist_planning_count`, `heist_done`, `boss_paid`, `dacha_owned`, `housewarming_done`.
 
 ### 3.3 Softlock protection
 
-- **Money floors.** Rîbniţa has the cannery. Moscow has a job board (courier, porter, queue-holder for hire). A gate that needs money must always be reachable by working.
-- **Key items cannot be lost.** The key, the lost-property ticket and the telegram are undroppable or can be re-issued (Gruzin, Lena, the Registry).
+- **Money floors.** Rîbniţa has the cannery and selling fish at the aquarium. Moscow has a job board (courier, porter, queue-holder for hire). A gate that needs money must always be reachable by working.
+- **Key items cannot be lost.** The key, the lost-property ticket and the Moscow Registry referral/papers are undroppable or can be re-issued (Gruzin, Lena, the Registry).
 - **Autosave at every gate.**
 - **One-way warning.** Before boarding the Express the first time, the game warns that the player cannot come back until the heist is done. After that, there is no way home.
 
@@ -90,48 +90,56 @@ When all three are done, **First Departure** plays (section 6). The ticket kiosk
 
 ### Chapter 2: Money (the cannery)
 
-First Departure ends with the train rolling out at 6:41 ("within tolerance") and coughing to a stop at the **Cannery**. The boiler is out of coal. Pavel: "The coal budget was in the valve."
+First Departure rolls out at 6:41 ("within tolerance"), **but then** coughs to a stop at the **Cannery** (`pressworks`). The boiler is out of coal. Pavel: "The coal budget was in the valve."
 
-- The cannery sells coal. **Foreman Tamara**: "We sell coal. We also hire."
-- The player has no money. Tamara offers a shift.
-- **The first canning shift** is the intro to the canning minigame: simple, impossible to fail, and it pays **exactly the price of the coal**.
-- Buy the coal, ride back to town, and the Cannery is the first open stop. Later shifts are harder, scored, and pay variable amounts (**Cannery Overtime**, section 5).
+- **Therefore:** The cannery sells coal. **Foreman Tamara** offers to sell you a load, **but** you have no money, **therefore** she puts you on a shift.
+- **The first canning shift** is the intro to the sorting/canning minigame (`factory.json`): simple, impossible to fail, and it pays **exactly the price of the coal**, leaving the player broke again right after the purchase. Later shifts are harder, scored, and pay variable amounts (**Cannery Overtime**, section 5).
+- **Cutscene — Coal & The Hinge Date:** You buy the coal from Tamara and hand it to Pavel to **finalize the train** (opening all local stops on the line).
+  - **But then:** During the cutscene, **Peter** awkwardly walks up and says he arrived to pick up Tamara for their **Hinge date to the aquarium**.
+  - **However:** Tamara comes out as **lesbian** and tells Peter she doesn't want to go on a date with him.
+  - **Therefore:** Peter takes it in stride, says okay, and tells the player to go with him instead and **meet him at the Town Aquarium**.
 
-*(Coal is a working idea for "the thing that costs money." Any gate that needs a fixed sum can swap in.)*
+### Chapter 3: The Aquarium & The Beach
 
-### Chapter 3: The Line
+*Replaces the old four-stop "The Line" gate chain. All local stops (Cannery, Beach, Farm, Hillside Cemetery, Terminus) are reachable once Pavel gets the coal at the end of Chapter 2.*
 
-Pavel opens one stop at a time, each through a short gate mission that introduces a new place and person. Farm Halt, River Halt and the Cemetery stop can be done **in any order**; the sandbox window is as many side missions as the player wants at each stop. The Terminus opens last.
+#### 1. Date Night at the Aquarium (Aquarium Defense)
 
-| Gate mission | Stop | Who | Premise |
-| --- | --- | --- | --- |
-| **Scrap Run** | Farm Halt | Sergei | The tender needs patching. Sergei has scrap steel and wants something done first. |
-| **Water for the Boiler** | River Halt | Mitya | The river is the only water source. Mitya will trade it for the dignified whistle he has lost. |
-| **Three Headstones** | Hillside Cemetery stop | Gleb | The stop's sign is missing. Gleb asks you to confirm which of Grisha's three headstones is correct. Lay flowers on each. Gleb: "All three. It is simpler." |
-| **Customs Formalities** | Terminus (opens last) | The guard | The barrier rises on its own, but the guard will not sign the stop open without a stamped timetable. Show him the one from Fix the 6:40. |
+- **Trigger:** Immediately after the Coal & Hinge Date cutscene. Main quest: **meet Peter at the Town Aquarium** (`interior_aquarium`).
+- **Cutscene — Do Not Tap the Glass:** You meet Peter inside the aquarium and walk around the exhibits, **but then** Peter taps on the glass of the **fish people display** even though you're not supposed to.
+- **Therefore:** Armed **fish people with guns** smash out of the tank and try to kill Peter (and the player).
+- **Mission mechanics:**
+  - **Wave combat:** Kill the fish people across escalating waves while defending Peter. A **wave progress bar** sits at the top of the screen under the header **`#PROTECTPETER`**.
+  - **Targeting:** Fish people shoot at both Peter and the player.
+  - **Fail / respawn rules:** Peter has a **large health pool**, **but** if Peter dies, the **entire mission restarts**. If the player dies, the player **respawns at the door to the aquarium** and rejoins the fight.
+- **Resolution:** Once the waves are cleared and Peter is saved, **selling fish at the aquarium** unlocks, and the whole ordeal makes Peter want to go fishing — **therefore** he tells the player to **meet him at the Beach**.
 
-When the Terminus opens, the player sees the **Moscow Express** standing at the platform, doors locked. Board: "Departs: when it departs." The Wake is now pending.
+#### 2. Fishing with Peter & The Cut-Off Will
 
-### Chapter 4: The Wake
+- **Step 1 — Meet Peter at the Beach (`beach`):** Peter explains how the fishing minigame works (`fishing.json`).
+- **Step 2 — Catch 3 fish:** The player fishes off the beach until they catch 3 fish.
+- **Step 3 — Cutscene (Three Fish & Hinge Premium):** Right after the 3rd fish, a cutscene plays of the player and Peter standing by the water with their rods in.
+  - Peter complains that Tamara is the **fourth girl he's been into who turned out to be lesbian**.
+  - He pauses for a second, thinks it over, and concludes he needs to buy **Hinge Premium** (a yearly subscription).
+  - **Therefore:** Because the player is broke after buying the coal, Peter explains they can **sell their fish at the aquarium** to raise the cash.
+- **Step 4 — Sell the fish at the Aquarium:** Return to `interior_aquarium` and sell the 3 fish (fish-selling stays open afterward as a sandbox way to earn money).
+- **Step 5 — Fifty Dollars Short:** **But then**, after selling the fish, they are still **\$50 short** of a yearly Hinge Premium subscription. **Therefore** Peter asks the player: *"Did you ever get the will from your great-uncle?"*
+- **Step 6 — Read / Claim the Will at Administration (`interior_admin`):** **Therefore** the player goes to the Administration Building to ask to claim Grisha's will.
+  - **But then**, when Notary Gruzin reads through the will in the Administration Building, he realizes the document **cuts off mid-sentence** — and the **rest of the will is filed at the Administration / Registry building in Moscow**.
+- **Gate clear:** Finishing this scene sets `will_moscow_discovered` and unlocks the **Moscow Express** at the Terminus directly (with Gruzin's Registry referral/paperwork serving as the travel pass). **There is no Wake chapter.**
 
-The Wake was always "scheduled for when the line is open," because nobody holds a wake without transport. Locals have said so since First Departure.
+### Chapter 4: Moscow
 
-- **Trigger:** the next time the player sleeps after the Terminus opens, they wake up already walking to the courtyard. A soft nudge is allowed (Nina knocks; the player looks tired).
-- Full cutscene in section 6. It ends with Gruzin arriving late with a **telegram from the Moscow Registry**: the final page of the will has been found, and must be claimed in person. The telegram doubles as the ticket for the Express.
-- The player picks **their Grisha** (the Wake choice). It stays with them.
-
-### Chapter 5: Moscow
-
-After the Wake, there is a Rîbniţa sandbox window (Neighbor phase). When the player is ready, they board the Express at the Terminus (with the one-way warning).
+Once Administration reveals the rest of the will is in Moscow, there is a Rîbniţa sandbox window (Neighbor phase). When the player is ready, they board the Express at the Terminus (with the one-way warning) to finally claim the rest of the will — hoping for real cash (and enough to cover the \$50 shortfall for Peter's Hinge Premium).
 
 1. **Arrival.** Central Terminal. The Express platform is the only one the player can use.
-2. **The Registry.** An enormous building with a counter in every wall. **Fyodor Tkach** (Clerk Boris's brother, in Moscow "for a stamp" since 1994) runs the **Rîbniţa Representation**, a desk in a hallway, and points you to the right window. The final page reads, in Grisha's hand: *"...and the rest to my heir: parking space 14."* That is the lousy will.
-3. **Upsetting the boss.** Space 14 is occupied by a long black car belonging to **Mr. Dolgov** (placeholder name). You politely ask him to move, in front of his men. Nobody has ever asked before. The silence is long. Dolgov, very politely, says the player now owes him for the inconvenience, and names a sum.
-4. **The blockade.** Back at the station, gangsters stand at every entrance: "The station is closed for you." This is a hard lock. **It lifts only when the boss is paid**, which means the heist.
+2. **The Registry.** An enormous building with a counter in every wall. **Fyodor Tkach** (Clerk Boris's brother, in Moscow "for a stamp" since 1994) runs the **Rîbniţa Representation**, a desk in a hallway, and points you to the right window. **But then** the final page reads, in Grisha's hand: *"...and the rest to my heir: parking space 14."* That is the lousy will.
+3. **Upsetting the boss.** **Therefore** you go check out space 14, **but then** it is occupied by a long black car belonging to **Mr. Dolgov** (placeholder name). You politely ask him to move, in front of his men. Nobody has ever asked before. The silence is long. **Therefore** Dolgov, very politely, says the player now owes him for the inconvenience, and names a sum.
+4. **The blockade.** **Therefore** when you head back to the station, gangsters stand at every entrance: "The station is closed for you." This is a hard lock. **It lifts only when the boss is paid**, which means the heist.
 
 **Sandbox window:** the Moscow job board, the hotel, the Representation desk. The player needs money for a hotel room, and the job board provides it.
 
-### Chapter 6: The Heist
+### Chapter 5: The Heist
 
 1. **The room.** Buy a room at the hotel. This is what makes the next beat happen.
 2. **The lobby.** A friendly stranger (**Zhenya**, placeholder) overhears the player at the front desk and mentions "an opportunity": a big bank, a vault, and a crew that needs a person with a clean record and nothing to lose.
@@ -151,11 +159,11 @@ After the Wake, there is a Rîbniţa sandbox window (Neighbor phase). When the p
 5. **The escape.** The player has to **leave the bank and reach the safe point, the getaway car, alive**, while the police try to kill them. They come in waves from the street, and the player fights or runs the whole way. Dying sends the player back to the last checkpoint. Reaching the car is the only way to end the mission.
 6. **The drive-off.** Once the player reaches the car, a cutscene plays of them driving off. The heist is done and the money is theirs.
 
-### Chapter 7: The Dacha
+### Chapter 6: The Dacha
 
 1. **Pay Dolgov.** He accepts politely. He says he had not known about the space either, and was not upset. The blockade lifts immediately and nobody mentions it again.
 2. **Buy the dacha.** A bigger house on the Moscow outskirts: the player's second home, with a larger decorating project than Apartment 14.
-3. **The housewarming.** A deliberate echo of the Wake (section 6). NPCs from both cities arrive by train, each bringing a gift. Nina's gift reflects **your Grisha** from the Wake, and it is never confirmed:
+3. **The housewarming.** NPCs from both cities arrive by train, each bringing a gift matching their version of Grisha. The player gives a short toast and picks **their Grisha** (magician, grandmaster, spy, plain man, or "I didn't know him"), and it is never confirmed:
    - magician: a deck of cards, all the same card
    - grandmaster: a chess clock stopped at a winning position
    - spy: a tiny camera with no film
@@ -173,11 +181,11 @@ After the Wake, there is a Rîbniţa sandbox window (Neighbor phase). When the p
 | **The Ledger** | Ch. 1 | Madame Barbu, Olga | The bar's gaming floor and office, the debt (opens Pay the Debt) |
 | **Bread Run** | After Apartment 14 | Nina, Dusya | Repeatable errand. Her gossip grows with how much bread you bring. |
 | **Pay the Debt** | After The Ledger | Madame Barbu | Pay in cash, win it back at the tables, or complete On Time. All three clear the debt. |
-| **The Chair Count** | After the Wake is announced (before the Wake) | Ivan | See catalog. If skipped, Ivan does it himself. |
 | **Cannery Rush** | After the first shift | Tamara | See catalog |
 | **Cannery Overtime** | After Cannery Rush | Tamara | Repeatable canning shifts |
-| **On Time** | After the Terminus opens | Pavel, Barbu | Make the 6:40 arrive at the terminus on time. Clear the line, bribe or help three people, and stand on the platform with a stopwatch. Clears the debt in the most absurd way. |
-| **Who Was Grisha?** | After the Wake | Five NPCs | Ask five people about Grisha, collect five contradictory stories, and receive a small reward from each. |
+| **On Time** | After the train is finalized | Pavel, Barbu | Make the 6:40 arrive at the terminus on time. Clear the line, bribe or help three people, and stand on the platform with a stopwatch. Clears the debt in the most absurd way. |
+| **Who Was Grisha?** | After First Departure | Five NPCs | Ask five people about Grisha, collect five contradictory stories, and receive a small reward from each. |
+| **Shelved Line side quests** | *Shelved* | Sergei, Mitya, Gleb, Valera | The four former "Line" missions (*Scrap Run*, *Water for the Boiler*, *Three Headstones*, *Customs Formalities*) are kept as optional side-quest ideas, shelved for now. |
 | **Dolgov's Favors** | After the dacha | Dolgov | Section 5.3 |
 
 ### 5.2 Catalog
@@ -195,14 +203,6 @@ Each entry lists giver, trigger, steps, flags, and reward. Flags follow the exis
   5. Ivan decides he likes the new one. Sergei keeps the old one after all.
 - **Flags:** `wrench_loop_active`, `wrench_loop_done`.
 - **Reward:** coins, and Ivan stops saying "no free advice" once a day.
-
-#### The Chair Count
-- **Giver:** Ivan. **Trigger:** The Wake is announced (First Departure). Must be done before the Wake.
-- **Premise:** Ivan rents chairs for the Wake. The count must be exact.
-- **Steps:** Collect twelve chairs from around town (bar, Barbu's office, Administration Building, station, clinic waiting room, courtyard). Each has a one-line story, such as "Grisha lost at chess in this one." Return them to the courtyard.
-- **Twist:** The count is always one more than Ivan's list. At the Wake, the thirteenth chair is left empty. Nobody explains it.
-- **Flags:** `chair_count_active`, `chair_count_done`, plus a collected-chairs counter.
-- **Reward:** coins, a furniture discount from Ivan, and a visible empty chair at the Wake.
 
 #### Cannery Rush
 - **Giver:** Foreman Tamara. **Trigger:** After the first canning shift, once River Halt is open.
@@ -258,7 +258,7 @@ The Moscow counterpart to Hopstein: bigger, riskier, and with real consequences.
 
 - **Tone:** Dolgov is polite and unhurried. He treats violence as scheduling.
 - **Rules:** offered, never forced. Each favor has a **risk** (armed guards, police, rival crews), a **fail state** (lost cargo, a rival gets there first, Dolgov is "disappointed"), and a **reward** (money, dacha furnishings, a better offer next time).
-- **Unlock:** Dolgov starts offering favors after the dacha (Chapter 7). Before that he only wants his money.
+- **Unlock:** Dolgov starts offering favors after the dacha (Chapter 6). Before that he only wants his money.
 
 Mission seeds:
 
@@ -283,29 +283,22 @@ Short, replayable from a journal. Skipping a cutscene skips the viewing, not the
    4. *The Administration* (town, 8:00). You come up the south path across the plaza to the door. Banner: "ADMINISTRATION / Notary: by appointment. Stamps: by queue. Forms: by form."
    5. *Inside.* The door, a fade, and you step into the hall. The reading follows without a break.
    *(Plays once, at a new game. Esc skips to the hall.)*
-2. **The Reading of the Will** (`the_reading.json`). Clerk Boris: "Take a number." You take number one; Boris calls it, then points you to the notary. Gruzin comes out of his office, reads the will in the hall, and it stops mid-sentence: "...and the rest to". Gruzin shuffles the pages; the last one is misfiled. Madame Barbu, from the back bench: "There is a debt." You may ask Gruzin questions (a short branching dialogue: the debt, selling the flat, Grisha). He says the flat cannot be sold until the will is complete. He hands you the key and a lost-property ticket. Boris: "On the record." Barbu introduces herself, invites you to the bar "not urgently", and leaves.
+2. **The Reading of the Will** (`the_reading.json`). Clerk Boris: "Take a number." You take number one; Boris panics and sends you to the notary. Gruzin comes out of his office, reads the will in the hall—Apartment 14 plus debts, and "the rest"—and dismisses "the rest" as nothing without noticing the page is incomplete. Madame Barbu, from the back bench: "There is a debt." You may ask Gruzin questions (a short branching dialogue: the debt, selling the flat, Grisha). He hands you the key, a tarnished teaspoon, and lost-property ticket 640. Barbu introduces herself, invites you to the bar, and leaves.
 3. **Apartment 14** (`apartment_14.json`). Plays the first time you enter the flat. Babushka Nina is already at the table. "Your uncle said you'd be late. He said it in 1998." She introduces herself and leaves.
 4. **The Ledger.** In her office at the back of the bar, Madame Barbu opens a leather book. The bet is in Grisha's handwriting, with the timetable stapled to the page. She makes a very reasonable offer.
 5. **First Departure.** After Fix the 6:40. The whole town is on the platform. The train starts, rolls, and stops, then leaves at 6:41. Pavel: "One minute is within the tolerance." Olga: "Of what?" Pavel: "Of the tolerance." The train rolls on to the Cannery, where the boiler runs out of coal (Chapter 2).
-6. **The Wake.** See below.
-7. **The Telegram.** The end of the Wake: Gruzin arrives, late and out of breath, with a telegram from the Moscow Registry.
-8. **The Rest of the Will.** At the Registry, Fyodor leads the player to the right window. The final page: "...and the rest to my heir: parking space 14." A long silence, then Fyodor: "That is a space."
-9. **Parking Space 14.** The player asks Dolgov to move his car. His men go quiet. Dolgov names a sum for the inconvenience, very politely.
-10. **The Blockade.** Gangsters at the station: "The station is closed for you."
-11. **The Lobby.** At the hotel front desk, Zhenya overhears the player and makes his offer.
-12. **The Getaway.** The drive-off after the player reaches the getaway car.
-13. **Paying Dolgov.** He accepts, says he was not upset, and the gangsters at the station step aside without comment.
-14. **The Housewarming.** NPCs from both cities arrive by train. Each brings a gift that suits their version of Grisha. The player gives a short toast and picks a Grisha again, or the same one. Nina inspects the dacha: "You have another flat. I am not jealous. I am only noticing." Madame Barbu attends with a gift and no explanation. **The story pauses here.**
-15. **On Time** (optional, sandbox). Plays when the 6:40 arrives exactly on time. Nobody knows what to do. Pavel takes off his cap. Madame Barbu closes the book. Olga serves tea to everyone, and the bar stays open. Nothing ends.
-
-### The Wake
-
-- **Trigger:** the first sleep after the Terminus opens. The player wakes up already walking to the courtyard. It plays whether or not the player has done other side missions.
-- **Locals mention it beforehand,** starting at First Departure: the Wake is "when the line is open." Nina is cooking, Ivan is lending chairs (rented, not lent), Lena wants quiet before and after, Olga asks if you have prepared remarks.
-- **The cutscene.** Everyone gives a short eulogy for a different Grisha. They contradict each other, then argue, then agree on one detail: he was always on time for things that did not matter.
-- **The player gives a eulogy** and picks which Grisha to describe (magician, grandmaster, spy, plain man, or "I didn't know him"). The choice becomes **your Grisha**: later lines from Nina and a few others half-remember it as if it were true, and the housewarming gifts reflect it. Never confirmed, never denied.
-- **The telegram** arrives at the end, and sends the player to Moscow.
-- **If the player is absent** (multiplayer), it goes on without them. Nina saves a plate.
+6. **Coal & The Hinge Date.** At the Cannery, you buy coal from Tamara and hand it to Pavel to finalize the train. Peter awkwardly walks up saying he arrived to pick up Tamara for their Hinge date to the aquarium. Tamara comes out as lesbian and turns him down. Peter shrugs it off and tells you to go with him instead and meet him at the Town Aquarium.
+7. **Do Not Tap the Glass.** Inside the Town Aquarium, you and Peter walk around the exhibits. Peter taps on the glass of the fish people display despite the warning. Armed fish people smash out of the glass and open fire, launching the aquarium defense mission.
+8. **Three Fish & Hinge Premium.** On the Beach, right after catching your 3rd fish: you and Peter stand by the water with rods in hand. Peter complains Tamara is the fourth girl he's been into who turned out to be lesbian, thinks for a beat, and decides he needs a yearly Hinge Premium subscription. Because you're broke after buying the coal, he explains you can sell your fish at the aquarium to pay for it.
+9. **Fifty Dollars Short & The Cut-Off Will.** After selling the fish at the aquarium, you come up \$50 short of yearly Hinge Premium. Peter asks if you ever claimed Grisha's will. At the Administration Building, Gruzin reads through the will and realizes it cuts off mid-sentence — the rest is at the Administration / Registry building in Moscow, unlocking the Moscow Express.
+10. **The Rest of the Will.** At the Registry, Fyodor leads the player to the right window. The final page: "...and the rest to my heir: parking space 14." A long silence, then Fyodor: "That is a space."
+11. **Parking Space 14.** The player asks Dolgov to move his car. His men go quiet. Dolgov names a sum for the inconvenience, very politely.
+12. **The Blockade.** Gangsters at the station: "The station is closed for you."
+13. **The Lobby.** At the hotel front desk, Zhenya overhears the player and makes his offer.
+14. **The Getaway.** The drive-off after the player reaches the getaway car.
+15. **Paying Dolgov.** He accepts, says he was not upset, and the gangsters at the station step aside without comment.
+16. **The Housewarming.** NPCs from both cities arrive by train. Each brings a gift that suits their version of Grisha. The player gives a short toast and picks their Grisha. Nina inspects the dacha: "You have another flat. I am not jealous. I am only noticing." Madame Barbu attends with a gift and no explanation. **The story pauses here.**
+17. **On Time** (optional, sandbox). Plays when the 6:40 arrives exactly on time. Nobody knows what to do. Pavel takes off his cap. Madame Barbu closes the book. Olga serves tea to everyone, and the bar stays open. Nothing ends.
 
 ## 7. Dialogue that changes over time
 
@@ -314,20 +307,20 @@ Every key character has a few dialogue **phases**, chosen by game state, so the 
 | Phase | When | Tone |
 | --- | --- | --- |
 | **Stranger** | Start until First Departure | Polite, curious, slightly suspicious. They assume you are leaving. |
-| **Train era** | After First Departure | Pavel is smug, Lena is relieved, everyone mentions places you can now reach and the coming Wake. |
-| **Neighbor** | After the Wake | They talk about you as one of them. "Your uncle's flat" becomes "your flat." |
+| **Train era** | After First Departure | Pavel is smug, Lena is relieved, everyone mentions places you can now reach. |
+| **Neighbor** | After Chapter 3 (train finalized & aquarium saved) | They talk about you as one of them. "Your uncle's flat" becomes "your flat." |
 | **Moscow era** | After the player reaches Moscow | Rîbniţa NPCs ask about the city; Moscow NPCs treat you as an outsider with a parking space. |
 | **Debt era** | While the debt is open / after it is cleared | Barbu and Olga talk about the bet differently. After it is cleared, they treat you like a regular. |
 
 Rules:
-- Phases stack: a line can depend on more than one (for example, post-Wake and debt cleared).
+- Phases stack: a line can depend on more than one (for example, Neighbor phase and debt cleared).
 - Older lines are not deleted; they become unlocked "ask again" topics.
 - English only on screen. Legacy `ru` keys are ignored.
 
 **Sample, Nina, by phase**
 
 > *Stranger:* "You came without bread. Hm. Sit anyway."
-> *Train era:* "Pavel says the train works now. Pavel also says many things. Prepare something nice about Grisha. Not too nice. He would be suspicious."
+> *Train era:* "Pavel says the train works now. Pavel also says many things."
 > *Neighbor:* "Your flat's lamp is on again. I am not watching. I am only noticing."
 > *Moscow era:* "You have another flat. I am not jealous. I am only noticing."
 
@@ -335,10 +328,10 @@ Rules:
 
 ### Existing maps and what they become
 
-- **Town center**: hub, and the only place the player can go until the train is fixed. Courtyard, Block 7 (Apartment 14, and Lena's flat next door), furniture shop, the bar with its gaming floor and Barbu's office, station, park pond, garages. East of the old town is the **civic quarter**: Block 4 (shops on the ground floor), the Planned Parenthood clinic, Monument Square, the depot and lost property, and the Administration Building.
+- **Town center**: hub, and the only place the player can go until the train is fixed. Courtyard, Block 7 (Apartment 14, and Lena's flat next door), furniture shop, the bar with its gaming floor and Barbu's office, station, park pond, garages. East of the old town is the **civic quarter**: Block 4 (shops on the ground floor), the Planned Parenthood clinic, **Town Aquarium** (`interior_aquarium`, including the fish people display and fish-buying counter unlocked in Chapter 3), Monument Square, the depot and lost property, and the Administration Building.
 - **Farm**: Sergei, scrap, the tractor. Train stop: **Farm Halt**.
-- **Cannery** (formerly the Pressworks): Tamara, the canning line, repeatable shifts. The first stop the player reaches after the train is fixed.
-- **Beach (river)**: Mitya's lifeguard hut, the pier. Train stop: **River Halt**.
+- **Cannery** (formerly the Pressworks): Tamara, the canning/sorting line, coal purchase, repeatable shifts. The first stop the player reaches after the train is fixed.
+- **Beach (river)**: Mitya's lifeguard hut, the pier, fishing spot (`fishing.json`). Train stop: **River Halt**. Chapter 3 fishing mission with Peter.
 
 ### New locations (suggestions)
 
@@ -349,11 +342,16 @@ Rules:
 | **Block 4** | Five-storey panel block like Block 7, with a **clothes shop** (Vika) and a **barber** (Arkady) on the ground floor. | The only places to change your look after the character creator: the barber's chair (haircut, colour) and the fitting booth (outfits). Prices in `player_looks.json`, shops in `look_shops.json`. |
 | **Planned Parenthood** | Two-storey mint-green clinic beside the Administration Building. Reception, waiting room, exam room behind a screen. Free and confidential. | Fills out the civic quarter; a quiet, ordinary place in an absurd town. |
 | **Lena's flat** | Apartment 15, Block 7, next door to yours. Tidy, a timetable on the wall, three alarm clocks. | Lena lives here (not in Apartment 14). |
+| **Nina's flat** | Apartment 12, Block 7 (entrance 1A). Wall carpet, Kolya's photo on the radiogram, bundles of pigeon letters for the Terminus. | Nina sleeps here. |
+| **Block 3** | The grey four-storey block east of the park. Joffery Hopstein's ground-floor flat: velvet sofa, a rolodex with the names cut off. | Hopstein sleeps here and sits on the stoop by day. |
+| **Block 9 and the south lane** | A five-storey block on a quiet street along the south edge of town, past the allotments. Entrance 1 is a communal flat (Olga, Dusya, Boris, Peter; one kitchen, one rota). Entrance 2 is Notary Gruzin's flat. | Homes for the town's workers. |
+| **Back rooms** | Ivan's room behind the furniture shop, Madame Barbu's room behind her office, Pavel's stationmaster's room off the station hall. | They live where they work. |
+| **Out of town** | Sergei's farmhouse, Gleb's hut, Valera's customs barracks (door 4), Mitya's room behind the kvas pavilion, Tamara's bed in the Pressworks office. | Everyone sleeps indoors. |
 | **Bread Kiosk** | Courtyard stall run by Dusya. Sells bread, feeds Nina's errands. | Bread Run; a daily reason to cross the courtyard. |
 | **Station depot and lost property office** | East end of the line, in the civic quarter. Never staffed; Lena has the key. Contains Grisha's old luggage tag and about 4,000 umbrellas. | Fix the 6:40; the Wrench Loop. |
 | **Monument Square** | Monument to an unnamed tractor, "The Tractor That Waited." | Center landmark; donates its governor valve in Fix the 6:40. |
-| **Hillside Cemetery** | Grisha has three headstones, each from a different town. The caretaker, Gleb, tends all three. | Keeps Grisha unresolved; Three Headstones gate mission. |
-| **Terminus: the Old Customs Post** | End of the line. A guard hut that guards nothing, a barrier that rises on its own, one very patient guard, and the Moscow Express standing at the platform. | Customs Formalities; the way to Moscow. |
+| **Hillside Cemetery** | Grisha has three headstones, each from a different town. The caretaker, Gleb, tends all three. | Keeps Grisha unresolved; optional side stop. |
+| **Terminus: the Old Customs Post** | End of the line. A guard hut that guards nothing, a barrier that rises on its own, one very patient guard, and the Moscow Express standing at the platform. | Departure point for the Moscow Express (Chapter 4). |
 
 ### Moscow (suggestions; district layout is up to the build)
 
@@ -370,12 +368,11 @@ Rules:
 
 ### Train stations and unlock order
 
-All locked until **First Departure**. After that, Pavel opens them one at a time.
+All locked until **First Departure**.
 
-1. **Cannery** (Chapter 2; through the coal crisis).
-2. **Farm Halt**, **River Halt** and the **Hillside Cemetery stop** in any order (Chapter 3).
-3. **Terminus** (Old Customs Post) last, once the other three are open.
-4. **Moscow**, by the Express from the Terminus, after the Wake.
+1. **Cannery / Pressworks** (Chapter 2; First Departure runs out of coal here).
+2. **All local stops** (**Beach / River Halt**, **Farm Halt**, **Hillside Cemetery**, **Terminus**) open once you buy coal from Tamara and hand it to Pavel to finalize the train (end of Chapter 2).
+3. **Moscow**, by the Express from the Terminus, after Chapter 3 (`will_moscow_discovered`).
 
 ## 9. Cast
 
@@ -383,22 +380,23 @@ All locked until **First Departure**. After that, Pavel opens them one at a time
 
 | Id | Story role |
 | --- | --- |
-| `babushka_nina` | Already in the kitchen; hosts the Wake; Grisha's most loyal (and least reliable) witness. |
-| `shopkeeper_ivan` | Furniture; supplies the wrench; rents chairs for the Wake. |
+| `babushka_nina` | Already in the kitchen; Grisha's most loyal (and least reliable) witness. |
+| `shopkeeper_ivan` | Furniture; supplies the wrench for Fix the 6:40. |
 | `bartender_olga` | Runs the bar and keeps the gaming-floor books straight; serves tea at every milestone. |
-| `conductor_pavel` | Main quest-giver for Fix the 6:40 and the line; opens each stop. Refuses to dispatch until valve, lantern and stamp are in. |
+| `conductor_pavel` | Main quest-giver for Fix the 6:40; finalizes the train once you bring him coal at the Cannery. Refuses to dispatch until valve, lantern and stamp are in. |
 | `neighbor_lena` | Station shift worker; first person you meet; sympathetic voice of reason. Lives next door (Apartment 15). Holds the Lost Property key. |
-| `mechanic_sergei` | Gives scrap steel (Scrap Run); believes Grisha was a bad spy. |
+| `mechanic_sergei` | Farm mechanic; believes Grisha was a bad spy; side-quest character (Wrench Loop / optional farm jobs). |
+| `receptionist_peter` | Planned Parenthood front desk. Drives Chapter 3: shows up for a Hinge date with Tamara, gets turned down when she comes out as lesbian, takes you to the Town Aquarium instead, taps the fish-people tank glass, takes you beach fishing, and decides he needs Hinge Premium—sparking the push to claim the rest of Grisha's will. |
+| `foreman_tamara` | The Cannery. Sells coal and runs the first sorting shift in Chapter 2; comes out as lesbian when Peter arrives for their Hinge date. |
 | `joffery_hopstein` | Lives at the east edge of town. Offers "favors," mainly the sealed-envelope delivery. Polite, vague, never explains. |
 
-### New key characters (proposed)
+### New / supporting key characters
 
 | Name | Role | Voice |
 | --- | --- | --- |
 | **Madame Zoya Barbu** | Runs the bar's gaming floor from her back office; holds the bet. Polite, unhurried, always right about the odds. | Warm, precise, never raises her voice. Treats everything as a business proposition. |
-| **Notary Anatoly Gruzin** | Reads the will; keeps losing his glasses; delivers the telegram. | Formal, apologetic, reads everything as if it were a warning label. |
+| **Notary Anatoly Gruzin** | Reads the will in Administration; discovers in Chapter 3 that it cuts off and the rest is filed in Moscow. | Formal, gruff, impatient old-man grumbling. |
 | **Clerk Boris Tkach** | Administration; keeps the stamp; will stamp anything as long as he did not see where it came from. | Tired, procedural, quietly funny. |
-| **Foreman Tamara** | The Cannery. Meets you when the train runs out of coal. | Blunt, practical, expects you to keep up. |
 | **Mitya** | Lifeguard at the river beach; owns a very dignified whistle, currently missing. | Cheerful, earnest, mildly dramatic about water. |
 | **Dusya** | Bread kiosk, courtyard. | Chatty, knows every rumor, sells the best bread in town. |
 | **Gleb** | Cemetery caretaker. | Quiet. Believes all three headstones are correct. |
@@ -423,13 +421,13 @@ All locked until **First Departure**. After that, Pavel opens them one at a time
 - The **host's world owns the story**. Missions, cutscene history, chapter gates and relationship phases live in the host save.
 - Other players are **co-heirs**: the will says "to my relatives, and whoever else turns up." They arrive on the same stalled train and each gets a bed in Apartment 14.
 - A cutscene triggered by one player pauses the others (or lets them watch). Each cutscene plays **once per world**, not once per player.
-- Gates advance for the whole world. The blockade, the heist and the Wake apply to everyone.
+- Gates advance for the whole world. The blockade and the heist apply to everyone.
 - Shared missions count for everyone; personal items (wrench, valve, lantern) are per-player but can be handed off.
-- Wake eulogies: each player picks their own Grisha. NPCs may mention more than one. Housewarming gifts reflect each player's own pick.
+- Housewarming toasts: each player picks their own Grisha, and housewarming gifts reflect each player's own pick.
 
 ## 11. What comes after the housewarming (undecided)
 
-The story continues past Chapter 7; none of the following is decided. These are directions from earlier discussion, kept here so they are not lost.
+The story continues past Chapter 6; none of the following is decided. These are directions from earlier discussion, kept here so they are not lost.
 
 - **Dolgov's ladder.** His favors escalate and the player rises in his organization. Open: whether Madame Barbu works for him (it would make the home debt part of a larger ledger).
 - **Homecoming.** The heist makes the player wanted, and the heat follows them to Rîbniţa. The town covers for you, in a deadpan way.
@@ -437,26 +435,31 @@ The story continues past Chapter 7; none of the following is decided. These are 
 - **Through Service.** The 6:40 and the Express as an ongoing railway management loop.
 - **The railway as the "rest."** An earlier idea was that the final page left Grisha's share of the railway to the player. Parking space 14 replaced it for now.
 - **Inspector Voronina** (an auditor from Moscow). Cut from the main plan; could return.
-- **Seasonal events** (an annual Train Day, a second Wake), and **neighboring villages**.
+- **Seasonal events** (an annual Train Day), and **neighboring villages**.
 
 ## 12. Open questions and cleanup
 
 **Open questions**
 
-1. Is coal the right "thing that costs money" in Chapter 2?
-2. Does Madame Barbu work for Dolgov?
-3. Are the gate missions in Chapter 3 the right flavor (scrap, water, headstones, customs)?
-4. Should Pavel keep a visible "tolerance" meter?
-5. Is the one-way warning before boarding the Express acceptable, or should the player be able to go back and forth until the room is bought?
-6. How hard should the heist be, and what is the fail state if the player is overwhelmed in the bank?
-7. What is Dolgov's sum, and how much should the heist pay beyond it?
-8. Names for the boss and the lobby contact (both are placeholders).
-9. Is breaking into Barbu's safe the right mission for the stamp (Chapter 1, step 3)?
+1. Does Madame Barbu work for Dolgov?
+2. Should Pavel keep a visible "tolerance" meter?
+3. Is the one-way warning before boarding the Express acceptable, or should the player be able to go back and forth until the room is bought?
+4. How hard should the heist (and the aquarium fish-people waves) be, and what is the fail state if the player is overwhelmed in the bank?
+5. What is Dolgov's sum, and how much should the heist pay beyond it?
+6. Names for the boss and the lobby contact (both are placeholders).
+7. Is breaking into Barbu's safe the right mission for the stamp (Chapter 1, step 3)?
+
+**Resolved in v0.5**
+
+- Coal at the Cannery is confirmed as the Chapter 2 money gate, ending with Pavel finalizing the train and Peter/Tamara's Hinge date mix-up.
+- Chapter 3's four "The Line" gate missions (*Scrap Run*, *Water for the Boiler*, *Three Headstones*, *Customs Formalities*) are shelved as optional side quests and replaced in the main story by the Peter arc: Aquarium fish-people defense → Beach fishing (3 fish) → Hinge Premium / fish sale at Aquarium (\$50 short) → Administration reading/checking the will and discovering it cuts off and continues in Moscow.
+- **The Wake is cut.** Reading/checking the will at the Administration Building unlocks the Moscow Express directly, keeping the causal chain tight.
+- Grisha remains the player's **great-uncle** (Peter asks about your great-uncle's will).
+- Narrative causality rule adopted: beats connect by **"but then"** or **"therefore"**, seldom **"and then"**.
 
 **Resolved in v0.4**
 
 - The ticket kiosk is locked until First Departure.
-- The Wake is state-triggered, not tied to a day.
 - Pressworks is now the Cannery.
 - Tea debt is cut, and the stamp now has its own mission.
 - The spoon, ticket 640 and box 640 gags are cut.
@@ -464,5 +467,7 @@ The story continues past Chapter 7; none of the following is decided. These are 
 
 **Cleanup**
 
+- Existing dialogue in `receptionist_peter.json` and `foreman_tamara.json` still references Tamara unmatching Peter with `"okay diva"` — needs aligning with the planned Hinge date to the aquarium.
+- `content/data/stations.json` (and `docs/moscow.md`, `ExpressLineTests`) still gate the Moscow Express on `wake_done`, and Nina's closing line in `content/cutscenes/first_departure.json` still mentions Grisha's wake — update when implementing Chapter 3.
 - The flags in the code are still `epstein_*` while the character is Hopstein. Rename?
 - "Planned Parenthood" is a real organization's name. Consider a generic name.
