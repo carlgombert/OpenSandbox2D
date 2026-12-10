@@ -37,7 +37,7 @@ public partial class Game1
 
     private bool IsLanHost => _netHost is not null;
 
-    private bool IsLanGuest => _netClient is not null && _lanJoined;
+    public bool IsLanGuest => _netClient is not null && _lanJoined;
 
     private int LocalNetId { get; set; }
 
@@ -128,6 +128,8 @@ public partial class Game1
         _npcSync.Clear();
         _lanNpcShots.Clear();
         LocalNetId = 0;
+        _lanHostPolice = true;
+        SyncPoliceEnabled();
         if (_scenes.Current is WorldScene world)
             WireLanWorld(world);
     }
@@ -212,7 +214,7 @@ public partial class Game1
             }
         }
 
-        host.TickBeacon(dt, _clock.Day, _clock.Hour);
+        host.TickBeacon(dt, _clock.Day, _clock.Hour, PoliceEnabled);
         if (!host.GuestIds.Any())
             return;
 
@@ -232,7 +234,7 @@ public partial class Game1
         roster.AddRange(_remotes.Values.Select(r => new RosterEntry(r.NetId, r.Look)));
         host.Send(j.NetId, new WelcomeMessage(
             j.NetId, _clock.Day, _clock.Hour, FreeStartMap, FreeStartX, FreeStartY,
-            _npcWorld.All.Where(n => n.IsDead).Select(n => n.Id).ToList(), roster));
+            _npcWorld.All.Where(n => n.IsDead).Select(n => n.Id).ToList(), roster, PoliceEnabled));
         host.Send(j.NetId, NpcSync.Capture(_npcWorld.All, SirenOn));
         host.Broadcast(new PlayerJoinedMessage(j.NetId, j.Look), exceptNetId: j.NetId);
         _remotes[j.NetId] = new RemotePlayer(j.NetId, j.Look);
@@ -376,6 +378,9 @@ public partial class Game1
             case PoliceEventMessage pe when _lanJoined:
                 OnHostPoliceEvent(pe);
                 break;
+            case SessionRulesMessage rules when _lanJoined:
+                ApplyHostPoliceRule(rules.PoliceEnabled);
+                break;
             case ClockMessage c when _lanJoined:
                 if (c.Day != _clock.Day || MathF.Abs(c.Hour - _clock.Hour) > 0.05f)
                 {
@@ -404,6 +409,8 @@ public partial class Game1
         _npcWorld.SnapToSchedules(_clock.Hour);
         LocalNetId = w.NetId;
         _lanJoined = true;
+        _lanHostPolice = w.PoliceEnabled;
+        SyncPoliceEnabled();
         _remotes.Clear();
         foreach (var e in w.Roster.Where(e => e.NetId != w.NetId))
             _remotes[e.NetId] = new RemotePlayer(e.NetId, e.Look);
@@ -418,8 +425,10 @@ public partial class Game1
         _activeSlot = null;
         _playSeconds = 0;
         _playSecondsAtSave = _playSeconds;   // nothing to lose: guests never save
-        _gameHud.Toast(new HudToast($"Joined as {NetProtocol.PlayerLabel(w.NetId)}"));
-        _log.Info($"LAN: joined as {w.NetId} on {w.MapId}");
+        _gameHud.Toast(new HudToast(w.PoliceEnabled
+            ? $"Joined as {NetProtocol.PlayerLabel(w.NetId)}"
+            : $"Joined as {NetProtocol.PlayerLabel(w.NetId)} (police off)"));
+        _log.Info($"LAN: joined as {w.NetId} on {w.MapId} (police={(w.PoliceEnabled ? "on" : "off")})");
     }
 
     // ------------------------------------------------------------------ per-frame hooks used by Update

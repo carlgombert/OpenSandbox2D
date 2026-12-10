@@ -21,7 +21,8 @@ public static class NetCodec
         Wanted = 12,
         PoliceEvent = 13,
         PoliceRequest = 14,
-        DoorUsed = 15
+        DoorUsed = 15,
+        SessionRules = 16
     }
 
     private const int MaxListCount = 4096;
@@ -78,6 +79,7 @@ public static class NetCodec
                     w.Write(e.NetId);
                     WriteLook(w, e.Look);
                 }
+                w.Write(m.PoliceEnabled);
                 break;
             case RejectMessage m:
                 w.Write((byte)Tag.Reject);
@@ -213,6 +215,10 @@ public static class NetCodec
                 w.Write(m.ArriveX);
                 w.Write(m.ArriveY);
                 break;
+            case SessionRulesMessage m:
+                w.Write((byte)Tag.SessionRules);
+                w.Write(m.PoliceEnabled);
+                break;
             default:
                 throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
         }
@@ -241,7 +247,8 @@ public static class NetCodec
                 var rosterCount = ReadCount(r);
                 for (var i = 0; i < rosterCount; i++)
                     roster.Add(new RosterEntry(r.ReadInt32(), ReadLook(r)));
-                return new WelcomeMessage(netId, day, hour, map, sx, sy, dead, roster);
+                var policeEnabled = r.ReadBoolean();
+                return new WelcomeMessage(netId, day, hour, map, sx, sy, dead, roster, policeEnabled);
             }
             case Tag.Reject:
                 return new RejectMessage(r.ReadString());
@@ -310,6 +317,8 @@ public static class NetCodec
                 return new DoorUsedMessage(
                     r.ReadInt32(), r.ReadString(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadInt32(),
                     r.ReadInt32());
+            case Tag.SessionRules:
+                return new SessionRulesMessage(r.ReadBoolean());
             default:
                 throw new InvalidDataException($"Unknown message tag {(byte)tag}");
         }

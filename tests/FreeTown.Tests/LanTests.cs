@@ -29,7 +29,9 @@ public class LanTests
                 "town_center", 300f, 120f),
             new PoliceEventMessage(9, 3, "town_center", 1f, 2f, 0, "police_militsioner_4", "Wanted"),
             new PoliceRequestMessage(1, PoliceRequestKind.Surrender),
-            new DoorUsedMessage(2, "town_center", 10, 11, "interior_bar", 5, 6)
+            new DoorUsedMessage(2, "town_center", 10, 11, "interior_bar", 5, 6),
+            new SessionRulesMessage(false),
+            new SessionRulesMessage(true)
         };
 
         foreach (var m in messages)
@@ -40,7 +42,8 @@ public class LanTests
     public void Codec_RoundTrips_Welcome_WithLists()
     {
         var welcome = new WelcomeMessage(2, 4, 9.5f, "town_center", 40, 14,
-            new[] { "bg_a", "bg_b" }, new[] { new RosterEntry(0, Look), new RosterEntry(1, Look with { Skin = "olive" }) });
+            new[] { "bg_a", "bg_b" }, new[] { new RosterEntry(0, Look), new RosterEntry(1, Look with { Skin = "olive" }) },
+            PoliceEnabled: false);
 
         var back = Assert.IsType<WelcomeMessage>(NetCodec.Decode(NetCodec.Encode(welcome)));
 
@@ -51,6 +54,7 @@ public class LanTests
         Assert.Equal((40, 14), (back.SpawnTileX, back.SpawnTileY));
         Assert.Equal(welcome.DeadNpcs, back.DeadNpcs);
         Assert.Equal(welcome.Roster, back.Roster);
+        Assert.False(back.PoliceEnabled);
     }
 
     [Fact]
@@ -111,12 +115,18 @@ public class LanTests
     [Fact]
     public void Beacon_RoundTrips_AndIgnoresOtherTraffic()
     {
-        var beacon = new LanBeacon(NetProtocol.Version, 47611, 2, 4, 3, 14.5f);
+        var beacon = new LanBeacon(NetProtocol.Version, 47611, 2, 4, 3, 14.5f, PoliceEnabled: false);
         Assert.True(LanBeacon.TryParse(beacon.Encode(), out var back));
         Assert.Equal(beacon, back);
+        Assert.False(back.PoliceEnabled);
+
+        var beaconOn = new LanBeacon(NetProtocol.Version, 47611, 1, 4, 1, 8.0f, PoliceEnabled: true);
+        Assert.True(LanBeacon.TryParse(beaconOn.Encode(), out var backOn));
+        Assert.True(backOn.PoliceEnabled);
 
         Assert.False(LanBeacon.TryParse("M-SEARCH * HTTP/1.1"u8, out _));
-        Assert.False(LanBeacon.TryParse("KAFKA-LAN|1|99999|1|4|1|8.00"u8, out _));
+        Assert.False(LanBeacon.TryParse("KAFKA-LAN|1|99999|1|4|1|8.00|1"u8, out _));
+        Assert.False(LanBeacon.TryParse("KAFKA-LAN|4|47611|1|4|1|8.00|x"u8, out _));
     }
 
     // ------------------------------------------------------------------ replication helpers

@@ -40,6 +40,30 @@ public class ItemCatalogTests
         var def = catalog.GetOrFallback("mystery");
         Assert.Equal("mystery", def.Id);
         Assert.Equal("mystery", def.NameEn);
+        Assert.False(def.Droppable);
+    }
+
+    [Fact]
+    public void LoadFromFile_OnlyEasilyReacquiredItemsAreDroppable()
+    {
+        var repo = FindRepoRoot();
+        var catalog = ItemCatalog.LoadFromFile(Path.Combine(repo, "content", "data", "items.json"));
+        catalog.AddFurniture(FreeTown.Decor.FurnitureCatalog.LoadFromFile(Path.Combine(repo, "content", "data", "furniture.json")));
+
+        var expectedDroppable = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "bread", "kvass",
+            "sprat", "herring", "flounder", "mullet", "mackerel", "sea_bass", "eel", "sturgeon",
+            "old_boot", "seaweed"
+        };
+
+        foreach (var item in catalog.Items)
+        {
+            if (expectedDroppable.Contains(item.Id))
+                Assert.True(item.Droppable, $"Expected easily reacquired item '{item.Id}' to be droppable.");
+            else
+                Assert.False(item.Droppable, $"Expected weapon/mission/furniture item '{item.Id}' not to be droppable.");
+        }
     }
 
     private static string FindRepoRoot()

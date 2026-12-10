@@ -195,4 +195,60 @@ public class InventorySlotTests
         Assert.False(ShopPurchase.TryBuy(shop, furniture, wallet, inv, "crate"));
         Assert.Equal(500, wallet.Balance);
     }
+
+    [Fact]
+    public void ItemDrop_AllowsFoodAndJunk_BlocksWeaponsMissionItemsAndFurniture()
+    {
+        var items = new ItemCatalog(new[]
+        {
+            new ItemDef("bread", "", "Bread", ItemCategory.Consumable, heal: 2),
+            new ItemDef("herring", "", "Herring", ItemCategory.Consumable, heal: 2),
+            new ItemDef("old_boot", "", "Old boot", ItemCategory.Misc, droppable: true),
+            new ItemDef("pistol", "", "Pistol", ItemCategory.Weapon, weaponId: "pistol"),
+            new ItemDef("key_apartment_14", "", "Key to Apartment 14", ItemCategory.Misc),
+            new ItemDef("bed", "", "Bed", ItemCategory.Furniture)
+        });
+        var inv = new Inventory(id => items.GetOrFallback(id).MaxStack);
+        inv.Set(0, new ItemStack("pistol", 1));
+        inv.Set(1, new ItemStack("key_apartment_14", 1));
+        inv.Set(2, new ItemStack("bed", 1));
+        inv.Set(3, new ItemStack("bread", 3));
+        inv.Set(4, new ItemStack("herring", 2));
+        inv.Set(5, new ItemStack("old_boot", 1));
+
+        Assert.Equal(ItemDropResult.NotDroppable, ItemDrop.TryDropFromSlot(inv, items, 0, 1, out _, out var weaponDef));
+        Assert.Equal("pistol", weaponDef!.Id);
+        Assert.Equal(1, inv.GetCount("pistol"));
+
+        Assert.Equal(ItemDropResult.NotDroppable, ItemDrop.TryDropFromSlot(inv, items, 1, 1, out _, out _));
+        Assert.Equal(1, inv.GetCount("key_apartment_14"));
+
+        Assert.Equal(ItemDropResult.NotDroppable, ItemDrop.TryDropFromSlot(inv, items, 2, 1, out _, out _));
+        Assert.Equal(1, inv.GetCount("bed"));
+
+        Assert.Equal(ItemDropResult.Dropped, ItemDrop.TryDropFromSlot(inv, items, 3, 1, out var droppedBread, out _));
+        Assert.Equal(new ItemStack("bread", 1), droppedBread);
+        Assert.Equal(2, inv.GetCount("bread"));
+
+        Assert.Equal(ItemDropResult.Dropped, ItemDrop.TryDropFromSlot(inv, items, 4, 1, out var droppedFish, out _));
+        Assert.Equal(new ItemStack("herring", 1), droppedFish);
+        Assert.Equal(1, inv.GetCount("herring"));
+
+        Assert.Equal(ItemDropResult.Dropped, ItemDrop.TryDropFromSlot(inv, items, 5, 1, out var droppedBoot, out _));
+        Assert.Equal(new ItemStack("old_boot", 1), droppedBoot);
+        Assert.Equal(0, inv.GetCount("old_boot"));
+
+        // Cursor release follows the same policy
+        var cur = new InventoryCursor();
+        cur.LeftClick(inv, 0); // holding pistol
+        Assert.Equal(ItemDropResult.NotDroppable, ItemDrop.TryReleaseCursor(cur, items, out _, out _));
+        Assert.True(cur.IsHolding);
+        Assert.Null(cur.Return(inv));
+        Assert.Equal(new ItemStack("pistol", 1), inv[0]);
+
+        cur.LeftClick(inv, 3); // holding bread (2)
+        Assert.Equal(ItemDropResult.Dropped, ItemDrop.TryReleaseCursor(cur, items, out var released, out _));
+        Assert.Equal(new ItemStack("bread", 2), released);
+        Assert.False(cur.IsHolding);
+    }
 }

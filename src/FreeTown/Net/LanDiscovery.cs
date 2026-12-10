@@ -5,7 +5,7 @@ using System.Net.Sockets;
 namespace FreeTown.Net;
 
 /// <summary>A game heard on the LAN.</summary>
-public sealed record LanSessionInfo(string Address, int Port, int Players, int MaxPlayers, int Day, float Hour, bool SameVersion);
+public sealed record LanSessionInfo(string Address, int Port, int Players, int MaxPlayers, int Day, float Hour, bool SameVersion, bool PoliceEnabled = true);
 
 /// <summary>Listens for host beacons while the join screen is open.</summary>
 public sealed class LanDiscovery : IDisposable
@@ -74,7 +74,7 @@ public sealed class LanDiscovery : IDisposable
                 continue;
             var address = res.RemoteEndPoint.Address.ToString();
             var info = new LanSessionInfo(address, b.GamePort, b.Players, b.MaxPlayers, b.Day, b.Hour,
-                b.Version == NetProtocol.Version);
+                b.Version == NetProtocol.Version, b.PoliceEnabled);
             lock (_lock)
             {
                 // The loopback copy and the broadcast copy of one beacon are the same game: keep the LAN address.

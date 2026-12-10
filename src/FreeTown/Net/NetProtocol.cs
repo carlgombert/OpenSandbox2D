@@ -3,7 +3,7 @@ namespace FreeTown.Net;
 /// <summary>Fixed numbers of the LAN protocol. Bump <see cref="Version"/> whenever a message layout changes.</summary>
 public static class NetProtocol
 {
-    public const int Version = 3;
+    public const int Version = 4;
 
     /// <summary>TCP game channel (host listens).</summary>
     public const int GamePort = 47611;

@@ -638,4 +638,75 @@ public class PoliceSystemTests
         Assert.Equal(0f, police.GetState(0).ArrestProgress);
         Assert.True(shotsFired > 0, "Expected Star 2 officer to engage armed suspect with gunfire.");
     }
+
+    [Fact]
+    public void DisabledPolice_IgnoresCrimesWitnessesAndTick()
+    {
+        var map = MakeOpenMap("town_center", 36, 24);
+        var witness = new Npc("civ_1", "", "Civilian", "town_center", 12, 10, 16, "", "fog", PanicKind.Flee, isBackground: true);
+        var officer = new Npc("sergeant_kovalyov", "", "Sgt. Kovalyov", "town_center", 11, 10, 16, "", "slate", PanicKind.Fight);
+        var npcWorld = new NpcWorld([witness, officer], _ => map);
+        var police = new PoliceSystem(PoliceConfig.Default());
+        police.SetEnabled(false, npcWorld);
+
+        var px = 10 * 16f;
+        var py = 10 * 16f;
+        Assert.False(police.ReportCrime(0, CrimeKind.MurderOfficer, "town_center", px, py, npcWorld, _ => map, forceDirect: true));
+        police.AddHeat(0, 150f, "town_center", px, py, npcWorld);
+        police.SetWantedStars(0, 4, "town_center", px, py, npcWorld);
+        Assert.False(police.NotifyAppearanceChanged(0));
+        Assert.False(police.TrySurrender(0, npcWorld, out _));
+
+        var players = new[] { new PlayerObservation(0, "town_center", px, py, GunDrawn: true, WeaponEquipped: true) };
+        var frame = WorldPerceptionFrame.Create(12f, players);
+        police.Tick(in frame, npcWorld, _ => map, 1f);
+
+        Assert.False(police.IsWanted(0));
+        Assert.Equal(0, police.GetState(0).Stars);
+        Assert.Equal(0, police.GetState(0).PendingWitnessCount);
+        Assert.Empty(police.Units);
+        Assert.Empty(police.DrainEvents());
+    }
+
+    [Fact]
+    public void DisablingPoliceMidChase_ClearsAllPlayersDespawnsOfficersAndCalmsExisting()
+    {
+        var map = MakeOpenMap("town_center", 40, 30);
+        var witness = new Npc("civ_w", "", "Civilian", "town_center", 14, 10, 16, "", "fog", PanicKind.Flee, isBackground: true);
+        var officer = new Npc("sergeant_kovalyov", "", "Sgt. Kovalyov", "town_center", 11, 10, 16, "", "slate", PanicKind.Fight);
+        var npcWorld = new NpcWorld([witness, officer], _ => map);
+        var police = new PoliceSystem(PoliceConfig.Default());
+
+        var px = 10 * 16f;
+        var py = 10 * 16f;
+        police.SetWantedStars(0, 3, "town_center", px, py, npcWorld);
+        police.SetWantedStars(101, 2, "town_center", px + 32f, py, npcWorld);
+        npcWorld.GetAgent("civ_w")!.Brain.WitnessReportTimer = 2f;
+        npcWorld.GetAgent("civ_w")!.Brain.WitnessedCrimePlayerId = 0;
+
+        var players = new[]
+        {
+            new PlayerObservation(0, "town_center", px, py, WeaponEquipped: true),
+            new PlayerObservation(101, "town_center", px + 32f, py, WeaponEquipped: true)
+        };
+        for (var i = 0; i < 25; i++)
+        {
+            var f = WorldPerceptionFrame.Create(12f, players);
+            police.Tick(in f, npcWorld, _ => map, 0.05f);
+        }
+
+        Assert.True(police.Units.Count >= 1);
+        Assert.True(officer.Alerted);
+
+        police.SetEnabled(false, npcWorld);
+
+        Assert.False(police.Enabled);
+        Assert.False(police.IsWanted(0));
+        Assert.False(police.IsWanted(101));
+        Assert.Empty(police.Units);
+        Assert.DoesNotContain(npcWorld.All, n => n.IsDynamic && n.IsPolice);
+        Assert.Equal(0f, npcWorld.GetAgent("civ_w")!.Brain.WitnessReportTimer);
+        Assert.False(officer.Alerted);
+        Assert.False(npcWorld.GetAgent("sergeant_kovalyov")!.Brain.IsPoliceOfficer);
+    }
 }

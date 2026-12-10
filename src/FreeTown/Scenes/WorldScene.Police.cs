@@ -84,7 +84,7 @@ public sealed partial class WorldScene
 
     private bool TrySurrenderToPolice()
     {
-        if (_police is null)
+        if (_police is null || !_police.Enabled)
             return false;
         if (_netGuest)
             return RequestGuestSurrender();
@@ -93,7 +93,7 @@ public sealed partial class WorldScene
 
     private void ReportCombatCrime(in CombatEvent e, float px, float py)
     {
-        if (_police is null || _mapLookup is null)
+        if (_police is null || !_police.Enabled || _mapLookup is null)
             return;
         if (IsAquariumDefenseActive || e.Npc is { IsMissionEnemy: true } or { IsMissionAlly: true })
             return;
@@ -136,7 +136,7 @@ public sealed partial class WorldScene
 
     private void NotifyPoliceDoorUsed(Door door)
     {
-        if (_police is null)
+        if (_police is null || !_police.Enabled)
             return;
         if (_netGuest)
         {
@@ -158,7 +158,7 @@ public sealed partial class WorldScene
     private bool CheckSleepBlockedByPolice(out string notice)
     {
         notice = "";
-        if (_police is null)
+        if (_police is null || !_police.Enabled)
             return false;
         var st = _police.GetState(_player.PlayerId);
         if (!st.IsWanted)
@@ -176,7 +176,7 @@ public sealed partial class WorldScene
     private bool CheckTrainBlockedByPolice(out string notice)
     {
         notice = "";
-        if (_police is null)
+        if (_police is null || !_police.Enabled)
             return false;
         var st = _police.GetState(_player.PlayerId);
         if (!st.IsWanted)
@@ -192,7 +192,7 @@ public sealed partial class WorldScene
 
     private void OnPlayerDeathPolicePenalty()
     {
-        if (_police is null)
+        if (_police is null || !_police.Enabled)
             return;
         var st = _police.GetState(_player.PlayerId);
         if (!st.IsWanted)
@@ -220,7 +220,7 @@ public sealed partial class WorldScene
 
     private HudState WithPoliceHud(HudState state, List<HudHint>? hints = null)
     {
-        if (_police is null)
+        if (_police is null || !_police.Enabled)
             return state;
 
         var st = _police.GetState(_player.PlayerId);
@@ -247,7 +247,7 @@ public sealed partial class WorldScene
     /// <summary>Dynamic flashing red/blue lights emitted by siren-equipped officers (3+ stars).</summary>
     private void CollectPoliceLights(List<LightDef> into)
     {
-        if (_police is null)
+        if (_police is null || !_police.Enabled)
             return;
 
         foreach (var npc in _npcs)
@@ -269,7 +269,7 @@ public sealed partial class WorldScene
     /// <summary>Subtle red/blue screen-edge siren pulse during high-heat active chases (3+ stars).</summary>
     private void DrawPoliceGlow(SpriteBatch sb)
     {
-        if (_police is null || OverviewPass)
+        if (_police is null || !_police.Enabled || OverviewPass)
             return;
 
         var px = _sprites.WhitePixel;

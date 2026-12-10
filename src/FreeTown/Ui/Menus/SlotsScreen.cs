@@ -128,10 +128,10 @@ public sealed class SlotsScreen : IMenuScreen
                 break;
             case SlotsMode.NewGame:
                 if (info.IsEmpty)
-                    fe.Push(new GameModeScreen(slot));
+                    fe.Push(new GameModeScreen(slot, fe.Host.Settings.FreePlayPolice));
                 else
                     fe.Push(new ConfirmScreen("Start over here?", $"The game in slot {slot} will be replaced by a new one.",
-                        "Start", "Cancel", () => fe.Push(new GameModeScreen(slot)), danger: true));
+                        "Start", "Cancel", () => fe.Push(new GameModeScreen(slot, fe.Host.Settings.FreePlayPolice)), danger: true));
                 break;
         }
     }

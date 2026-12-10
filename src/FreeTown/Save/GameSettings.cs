@@ -13,6 +13,8 @@ public sealed class GameSettings
     /// <summary>Sound volume in tenths, 0..10.</summary>
     public int Volume { get; set; } = 8;
     public bool AutosaveOnSleep { get; set; } = true;
+    /// <summary>Whether the militia/wanted system runs in free play (story mode always keeps police off).</summary>
+    public bool FreePlayPolice { get; set; } = true;
 
     public float VolumeLevel => Volume / 10f;
 

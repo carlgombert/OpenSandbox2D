@@ -75,11 +75,13 @@ public partial class Game1 : IFrontEndHost
         }
     }
 
-    public void NewGame(int slot, GameMode mode)
+    public void NewGame(int slot, GameMode mode, bool? freePlayPolice = null)
     {
         LeaveLan();
         ResetSession(fresh: true);
         _mode = mode;
+        _freePlayPolice = freePlayPolice ?? _settings.FreePlayPolice;
+        SyncPoliceEnabled();
         _saveStore.ClearSession();
         var story = mode == GameMode.Story;
         _clock.Restore(1, story ? StoryStartHour : FreeStartHour);
@@ -106,6 +108,8 @@ public partial class Game1 : IFrontEndHost
 
         ResetSession(fresh: false);
         _mode = GameModes.Parse(data.Mode);
+        _freePlayPolice = data.PoliceEnabled ?? _settings.FreePlayPolice;
+        SyncPoliceEnabled();
         _wallet.Set(data.Wallet);
         foreach (var st in data.Inventory)
         {
@@ -163,6 +167,8 @@ public partial class Game1 : IFrontEndHost
         _saveStore = new SaveStore(root);
         _settingsPath = Path.Combine(_savesDir, "settings.json");
         _settings = GameSettings.Load(_settingsPath);
+        _freePlayPolice = _settings.FreePlayPolice;
+        SyncPoliceEnabled();
         _locationNames = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
         _titleData = TitleSceneData.LoadFromFile(Path.Combine(_dataDir, "title_scene.json"));
         _frontEnd = new FrontEnd(this, _uiPainter, _sfx);
@@ -297,6 +303,7 @@ public partial class Game1 : IFrontEndHost
             TileY = tile.Y,
             LocationName = _locationNames.For(world.Map.Id),
             Mode = GameModes.ToId(_mode),
+            PoliceEnabled = _mode == GameMode.FreePlay ? _freePlayPolice : false,
             Health = world.Player.Health.Current,
             Wallet = _wallet.Balance,
             SelectedHotbar = _inventory.SelectedHotbar,
@@ -339,6 +346,8 @@ public partial class Game1 : IFrontEndHost
     private void ApplySettings()
     {
         var s = _settings.Clamped();
+        if (!InGame)
+            _freePlayPolice = s.FreePlayPolice;
         if (_sfx is not null)
             _sfx.MasterVolume = 0.875f * s.VolumeLevel;
         if (_ambient is not null)

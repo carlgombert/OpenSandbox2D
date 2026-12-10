@@ -30,6 +30,8 @@ public sealed class SaveStoreTests : IDisposable
         Flags = { "will_read", "heard_bet" },
         Stats = { ["intimidation"] = 2 },
         DeadNpcs = { "bg_cemetery_mourner" },
+        Mode = "free",
+        PoliceEnabled = false,
         Appearance = new SavedAppearance { Haircut = "crop", HairColor = "auburn", Outfit = "coat", Skin = "skinmid" }
     };
 
@@ -53,6 +55,8 @@ public sealed class SaveStoreTests : IDisposable
         Assert.Contains("heard_bet", back.Flags);
         Assert.Equal(2, back.Stats["intimidation"]);
         Assert.Equal(new[] { "bg_cemetery_mourner" }, back.DeadNpcs);
+        Assert.Equal("free", back.Mode);
+        Assert.False(back.PoliceEnabled);
         Assert.Equal("auburn", back.Appearance!.HairColor);
         Assert.False(File.Exists(Path.Combine(store.SlotDir(2), "save.json.tmp")));
     }
@@ -133,13 +137,15 @@ public sealed class SaveStoreTests : IDisposable
     {
         var path = Path.Combine(_root, "settings.json");
         Assert.True(GameSettings.Load(path).AutosaveOnSleep);
+        Assert.True(GameSettings.Load(path).FreePlayPolice);
 
-        new GameSettings { Fullscreen = true, WindowScale = 9, Volume = -3, AutosaveOnSleep = false }.Save(path);
+        new GameSettings { Fullscreen = true, WindowScale = 9, Volume = -3, AutosaveOnSleep = false, FreePlayPolice = false }.Save(path);
         var s = GameSettings.Load(path);
         Assert.True(s.Fullscreen);
         Assert.Equal(GameSettings.MaxScale, s.WindowScale);
         Assert.Equal(0, s.Volume);
         Assert.False(s.AutosaveOnSleep);
+        Assert.False(s.FreePlayPolice);
 
         File.WriteAllText(path, "garbage");
         Assert.Equal(3, GameSettings.Load(path).WindowScale);

@@ -86,6 +86,7 @@ public sealed class LanJoinScreen : IMenuScreen
         var tail = !s.SameVersion ? "different version"
             : s.Players >= s.MaxPlayers ? "full"
             : $"{s.Players}/{s.MaxPlayers} players";
-        return $"{s.Address}  -  Day {s.Day}, {SaveFormat.Clock(s.Hour)}  -  {tail}";
+        var police = s.SameVersion && !s.PoliceEnabled ? "  -  No police" : "";
+        return $"{s.Address}  -  Day {s.Day}, {SaveFormat.Clock(s.Hour)}  -  {tail}{police}";
     }
 }

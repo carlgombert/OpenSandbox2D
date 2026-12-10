@@ -29,6 +29,8 @@ public sealed class SaveData
     // story
     /// <summary>"story" or "free" (free play). Saves from before modes existed have none and load as free play.</summary>
     public string Mode { get; set; } = "";
+    /// <summary>Free play only: whether police are enabled for this save (null on older saves).</summary>
+    public bool? PoliceEnabled { get; set; }
     public List<string> Flags { get; set; } = new();
     public Dictionary<string, int> Stats { get; set; } = new();
     public List<string> DeadNpcs { get; set; } = new();

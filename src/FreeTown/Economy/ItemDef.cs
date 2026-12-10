@@ -24,6 +24,8 @@ public sealed class ItemDef
     public string? WeaponId { get; }
     /// <summary>HP restored when used (consumables).</summary>
     public int Heal { get; }
+    /// <summary>True only for easily reacquired items (food, fish, fishing junk) that players may drop.</summary>
+    public bool Droppable { get; }
 
     public ItemDef(
         string id,
@@ -34,7 +36,8 @@ public sealed class ItemDef
         string? descriptionEn = null,
         int maxStack = 0,
         string? weaponId = null,
-        int heal = 0)
+        int heal = 0,
+        bool? droppable = null)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Item id required.", nameof(id));
@@ -56,6 +59,7 @@ public sealed class ItemDef
             _ => DefaultMaxStack
         };
         Heal = Math.Max(0, heal);
+        Droppable = droppable ?? (category == ItemCategory.Consumable);
     }
 
     public bool IsUsable => Category == ItemCategory.Consumable && Heal > 0;

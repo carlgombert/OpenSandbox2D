@@ -431,6 +431,9 @@ public partial class Game1 : Game
         }
         else if (ui == "wanted")
         {
+            _mode = GameMode.FreePlay;
+            _freePlayPolice = true;
+            SyncPoliceEnabled();
             world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
             _police.SetWantedStars(0, 4, world.Map.Id, _harness.CenterX, _harness.CenterY, _npcWorld);
             var st = _police.GetState(0);
@@ -750,7 +753,15 @@ public partial class Game1 : Game
 
     private void DropFromBag(ItemStack? stack)
     {
-        if (stack is { } st && _scenes.Current is WorldScene world)
+        if (stack is not { } st)
+            return;
+        if (!ItemDrop.CanDrop(_items, st.Id))
+        {
+            _inventory.GiveSilently(st.Id, st.Count);
+            return;
+        }
+
+        if (_scenes.Current is WorldScene world)
             world.DropItem(st);
     }
 

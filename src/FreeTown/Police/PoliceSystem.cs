@@ -20,6 +20,9 @@ public sealed class PoliceSystem
     private readonly Random _rng;
     private int _nextUnitSeq = 1;
 
+    /// <summary>When false (Story mode, or disabled in Free Play), no crimes, witnesses, or officers run.</summary>
+    public bool Enabled { get; set; } = true;
+
     public PoliceConfig Config => _config;
     public IReadOnlyList<PoliceUnit> Units => _units;
 
@@ -27,6 +30,21 @@ public sealed class PoliceSystem
     {
         _config = config ?? PoliceConfig.Default();
         _rng = new Random(seed);
+    }
+
+    /// <summary>
+    /// Enables or disables the police simulation. Disabling immediately clears all active warrants,
+    /// witness call-ins, officer alerts, and dynamically dispatched militia units.
+    /// </summary>
+    public void SetEnabled(bool enabled, NpcWorld npcWorld)
+    {
+        Enabled = enabled;
+        if (!enabled)
+        {
+            foreach (var playerId in _states.Keys.ToList())
+                CalmExistingOfficersForPlayer(playerId, npcWorld);
+            ResetAll(npcWorld);
+        }
     }
 
     public WantedState GetState(int playerId)
@@ -79,7 +97,7 @@ public sealed class PoliceSystem
         bool forceDirect = false,
         string? victimNpcId = null)
     {
-        if (kind == CrimeKind.None || _config.IsMapExempt(mapId))
+        if (!Enabled || kind == CrimeKind.None || _config.IsMapExempt(mapId))
             return false;
 
         var state = GetState(playerId);
@@ -166,6 +184,9 @@ public sealed class PoliceSystem
         int arriveTileY,
         NpcWorld npcWorld)
     {
+        if (!Enabled)
+            return;
+
         var state = GetState(playerId);
         if (!state.IsWanted)
             return;
@@ -217,6 +238,9 @@ public sealed class PoliceSystem
     /// <summary>Changing appearance in the wardrobe while unseen confuses the militia and trims heat.</summary>
     public bool NotifyAppearanceChanged(int playerId)
     {
+        if (!Enabled)
+            return false;
+
         var state = GetState(playerId);
         if (!state.IsWanted || state.Phase != WantedPhase.Evading || state.DisguiseUsedThisChase)
             return false;
@@ -247,6 +271,9 @@ public sealed class PoliceSystem
     public bool TrySurrender(int playerId, NpcWorld npcWorld, out int fine)
     {
         fine = 0;
+        if (!Enabled)
+            return false;
+
         var state = GetState(playerId);
         if (!state.IsWanted || !state.CanSurrender)
             return false;
@@ -284,6 +311,8 @@ public sealed class PoliceSystem
         NpcWorld npcWorld)
     {
         stars = Math.Clamp(stars, 0, PoliceConfig.MaxStars);
+        if (!Enabled && stars > 0)
+            return;
         var state = GetState(playerId);
 
         if (stars == 0)
@@ -321,7 +350,7 @@ public sealed class PoliceSystem
     /// <summary>Console/test helper: add raw heat directly.</summary>
     public void AddHeat(int playerId, float amount, string mapId, float x, float y, NpcWorld npcWorld)
     {
-        if (amount <= 0f || _config.IsMapExempt(mapId))
+        if (!Enabled || amount <= 0f || _config.IsMapExempt(mapId))
             return;
         var state = GetState(playerId);
         var prevStars = state.Stars;
@@ -364,6 +393,7 @@ public sealed class PoliceSystem
         {
             agent.Brain.WitnessReportTimer = 0f;
             agent.Brain.WitnessedCrimePlayerId = null;
+            agent.Brain.IsPoliceOfficer = false;
             agent.Brain.PoliceArrestOnly = false;
             agent.Brain.PoliceTargetArmed = false;
             agent.Brain.PoliceStandingDown = false;
@@ -377,7 +407,7 @@ public sealed class PoliceSystem
         Func<string, TileMap?> mapLookup,
         float dt)
     {
-        if (dt < 0f)
+        if (!Enabled || dt < 0f)
             return;
 
         // Tick unit-level cooldowns and pending door breaches

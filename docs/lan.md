@@ -33,6 +33,7 @@ While a LAN session is open, the pause menu does not stop the world, because tha
 
 The host's police system keeps every player's warrant, keyed by simulation id. Its officers chase, shoot at and arrest guests the same way they do the host.
 
+- **Toggling police:** the host can turn police on or off before or during a LAN session (from New Game, Pause, or Settings). The setting rides in `Welcome` and `SessionRules`; disabling police immediately clears every player's warrant and despawns active officers.
 - **Crimes:** the host reports a guest's crimes from what the guest already sends. A `Shot` counts as a public gunshot, or as resisting arrest while wanted. An applied `NpcHit` counts as assault, or murder if the NPC died. Brandishing and witnesses work from the guest's position in the NPC perception frame.
 - **Officers:** officers are NPCs the host spawns at runtime. Snapshots carry an `NpcSpawn` for each dynamic NPC, so guests create the officer and remove it when it drops out of the snapshot. A `Siren` flag per NPC turns on the red and blue lights, which the guest animates at the host's rate.
 - **Warrant mirror:** each guest gets `Wanted` (5 Hz) with their own warrant. The guest copies it into its player-0 slot, so stars, the surrender prompt, the radar search zone and the sleep and train locks all work unchanged.
@@ -45,7 +46,7 @@ The host's police system keeps every player's warrant, keyed by simulation id. I
 ## Wire format
 
 - **Game channel:** TCP on port 47611, length-prefixed frames, binary messages (`Net/NetCodec.cs`). Bump `NetProtocol.Version` whenever a layout changes. Hosts refuse other versions.
-- **Discovery:** a UDP broadcast beacon on port 47612 every second, as plain text: `KAFKA-LAN|version|port|players|max|day|hour`.
+- **Discovery:** a UDP broadcast beacon on port 47612 every second, as plain text: `KAFKA-LAN|version|port|players|max|day|hour|police`.
 
 ## Not in this slice
 

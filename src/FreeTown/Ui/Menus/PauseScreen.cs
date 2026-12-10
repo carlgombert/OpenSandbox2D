@@ -8,29 +8,42 @@ namespace FreeTown.Ui.Menus;
 /// <summary>Esc in the world: a column of actions and a card about the game in progress.</summary>
 public sealed class PauseScreen : IMenuScreen
 {
-    private const int W = 300, H = 199;
+    private const int W = 300, H = 208;
     private readonly ButtonSet _buttons = new();
     private readonly Rectangle _win = MenuArt.Centered(W, H);
     private readonly FrontEnd _fe;
+    private bool _shownPolice;
+    private bool _shownHosting;
 
     public PauseScreen(FrontEnd fe)
     {
         _fe = fe;
+        RebuildButtons();
+    }
+
+    private void RebuildButtons()
+    {
+        var focus = _buttons.Focus;
+        _shownPolice = _fe.Host.PoliceEnabled;
+        _shownHosting = _fe.Host.HostingLan;
         var items = new[]
         {
             new MenuButton("resume", "Resume"),
-            new MenuButton("save", "Save Game", fe.Host.CanSave),
-            new MenuButton("load", "Load Game", fe.Host.Saves.List().Any(s => s.Data is not null)),
+            new MenuButton("save", "Save Game", _fe.Host.CanSave),
+            new MenuButton("load", "Load Game", _fe.Host.Saves.List().Any(s => s.Data is not null)),
             new MenuButton("settings", "Settings"),
-            fe.Host.HostingLan
+            _shownHosting
                 ? new MenuButton("lan", "Close LAN Game")
-                : new MenuButton("lan", "Open to LAN", fe.Host.CanHostLan),
+                : new MenuButton("lan", "Open to LAN", _fe.Host.CanHostLan),
+            new MenuButton("police", _shownPolice ? "Police: On" : "Police: Off", _fe.Host.CanTogglePolice),
             new MenuButton("title", "Quit to Title"),
             new MenuButton("quit", "Quit Game")
         };
         var x = _win.X + 12;
         var y0 = _win.Y + 24;
-        _buttons.Set(items, items.Select((_, i) => new Rectangle(x, y0 + i * 23, 112, 18)));
+        _buttons.Set(items, items.Select((_, i) => new Rectangle(x, y0 + i * 22, 112, 18)));
+        if (focus >= 0 && focus < items.Length && items[focus].Enabled)
+            _buttons.Focus = focus;
     }
 
     public bool Dims => true;
@@ -39,6 +52,9 @@ public sealed class PauseScreen : IMenuScreen
 
     public void Update(in UiInput ui, FrontEnd fe)
     {
+        if (fe.Host.PoliceEnabled != _shownPolice || fe.Host.HostingLan != _shownHosting)
+            RebuildButtons();
+
         if (ui.Cancel || ui.Clicked(MenuArt.CloseRect(_win)))
         {
             fe.Host.Resume();
@@ -64,6 +80,10 @@ public sealed class PauseScreen : IMenuScreen
                 break;
             case "lan":
                 fe.Host.HostLan();
+                break;
+            case "police":
+                fe.Host.SetFreePlayPolice(!fe.Host.PoliceEnabled);
+                RebuildButtons();
                 break;
             case "title":
                 Leave(fe, "Quit to the title screen?", fe.Host.QuitToTitle);

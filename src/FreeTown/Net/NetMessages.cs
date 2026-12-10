@@ -21,7 +21,8 @@ public sealed record WelcomeMessage(
     int SpawnTileX,
     int SpawnTileY,
     IReadOnlyList<string> DeadNpcs,
-    IReadOnlyList<RosterEntry> Roster) : NetMessage;
+    IReadOnlyList<RosterEntry> Roster,
+    bool PoliceEnabled = true) : NetMessage;
 
 public sealed record RosterEntry(int NetId, NetLook Look);
 
@@ -155,3 +156,6 @@ public sealed record DoorUsedMessage(
     string ToMapId,
     int ArriveX,
     int ArriveY) : NetMessage;
+
+/// <summary>Host → everyone: session rules changed (e.g. police turned on or off).</summary>
+public sealed record SessionRulesMessage(bool PoliceEnabled) : NetMessage;

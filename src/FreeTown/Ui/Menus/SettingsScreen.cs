@@ -9,7 +9,7 @@ namespace FreeTown.Ui.Menus;
 public sealed class SettingsScreen : IMenuScreen
 {
     private const int W = 260, RowH = 20;
-    private static readonly string[] Rows = { "fullscreen", "scale", "volume", "autosave", "controls", "back" };
+    private static readonly string[] Rows = { "fullscreen", "scale", "volume", "autosave", "police", "controls", "back" };
     private readonly FrontEnd _fe;
     private readonly ButtonSet _rows = new();
     private readonly Rectangle _win = MenuArt.Centered(W, 24 + Rows.Length * RowH + 14);
@@ -24,6 +24,8 @@ public sealed class SettingsScreen : IMenuScreen
 
     private GameSettings S => _fe.Host.Settings;
 
+    private bool PoliceValue => _fe.Host.CanTogglePolice || _fe.Host.IsLanGuest ? _fe.Host.PoliceEnabled : S.FreePlayPolice;
+
     private Rectangle RowRect(int i) => new(_win.X + 10, _win.Y + 22 + i * RowH, W - 20, RowH - 3);
     private Rectangle Control(int i) { var r = RowRect(i); return new Rectangle(r.Right - 96, r.Y + 1, 92, r.Height - 2); }
     private Rectangle LeftArrow(int i) { var c = Control(i); return new Rectangle(c.X, c.Y, 13, c.Height); }
@@ -31,7 +33,10 @@ public sealed class SettingsScreen : IMenuScreen
 
     private void Layout()
     {
-        var buttons = Rows.Select(id => new MenuButton(id, "", id != "scale" || !S.Fullscreen));
+        var buttons = Rows.Select(id => new MenuButton(id, "",
+            id == "scale" ? !S.Fullscreen
+            : id == "police" ? !_fe.Host.IsLanGuest
+            : true));
         _rows.Set(buttons, Rows.Select((_, i) => RowRect(i)));
     }
 
@@ -52,11 +57,11 @@ public sealed class SettingsScreen : IMenuScreen
             if (ui.Clicked(RightArrow(i))) { Adjust(Rows[i], +1); return; }
         }
 
-        if (ui.NavX != 0 && _rows.Focused is { } f)
+        if (ui.NavX != 0 && _rows.Focused is { Enabled: true } f)
         {
             if (f.Id is "scale" or "volume")
                 Adjust(f.Id, ui.NavX);
-            else if (f.Id is "fullscreen" or "autosave")
+            else if (f.Id is "fullscreen" or "autosave" or "police")
                 Toggle(f.Id);
         }
 
@@ -64,6 +69,7 @@ public sealed class SettingsScreen : IMenuScreen
         {
             case "fullscreen":
             case "autosave":
+            case "police":
                 Toggle(_rows.Focused!.Id);
                 break;
             case "controls":
@@ -78,10 +84,30 @@ public sealed class SettingsScreen : IMenuScreen
     private void Toggle(string id)
     {
         if (id == "fullscreen")
+        {
             S.Fullscreen = !S.Fullscreen;
-        else
+            Changed();
+        }
+        else if (id == "autosave")
+        {
             S.AutosaveOnSleep = !S.AutosaveOnSleep;
-        Changed();
+            Changed();
+        }
+        else if (id == "police")
+        {
+            if (_fe.Host.CanTogglePolice)
+            {
+                _fe.Host.SetFreePlayPolice(!_fe.Host.PoliceEnabled);
+                var focus = _rows.Focus;
+                Layout();
+                _rows.Focus = focus;
+            }
+            else if (!_fe.Host.IsLanGuest)
+            {
+                S.FreePlayPolice = !S.FreePlayPolice;
+                Changed();
+            }
+        }
     }
 
     private void Adjust(string id, int d)
@@ -130,8 +156,9 @@ public sealed class SettingsScreen : IMenuScreen
             {
                 case "fullscreen":
                 case "autosave":
-                    var on = id == "fullscreen" ? S.Fullscreen : S.AutosaveOnSleep;
-                    Switch(sb, p, new Rectangle(c.Right - 30, c.Y + 2, 30, c.Height - 4), on);
+                case "police":
+                    var on = id == "fullscreen" ? S.Fullscreen : id == "autosave" ? S.AutosaveOnSleep : PoliceValue;
+                    Switch(sb, p, new Rectangle(c.Right - 30, c.Y + 2, 30, c.Height - 4), on, enabled);
                     break;
                 case "scale":
                 case "volume":
@@ -151,15 +178,16 @@ public sealed class SettingsScreen : IMenuScreen
         }
     }
 
-    private static void Switch(SpriteBatch sb, UiPainter p, Rectangle r, bool on)
+    private static void Switch(SpriteBatch sb, UiPainter p, Rectangle r, bool on, bool enabled = true)
     {
         p.Rect(sb, r, Palette.Named("void"));
         var inner = UiPainter.Inset(r, 1);
-        p.Rect(sb, inner, on ? Palette.Named("emerald") : Palette.Named("graphite"));
+        var track = !enabled ? Palette.Named("soot") : on ? Palette.Named("emerald") : Palette.Named("graphite");
+        p.Rect(sb, inner, track);
         var knob = new Rectangle(on ? inner.Right - inner.Height : inner.X, inner.Y, inner.Height, inner.Height);
-        p.Rect(sb, knob, Palette.Named("cream"));
-        p.Rect(sb, knob.X, knob.Y, knob.Width, 1, Palette.Named("ivory"));
-        p.Rect(sb, knob.X, knob.Bottom - 1, knob.Width, 1, Palette.Named("tan"));
+        p.Rect(sb, knob, enabled ? Palette.Named("cream") : Palette.Named("pebble"));
+        p.Rect(sb, knob.X, knob.Y, knob.Width, 1, enabled ? Palette.Named("ivory") : Palette.Named("fog"));
+        p.Rect(sb, knob.X, knob.Bottom - 1, knob.Width, 1, enabled ? Palette.Named("tan") : Palette.Named("slate"));
     }
 
     public void DrawText(in UiText t)
@@ -183,16 +211,20 @@ public sealed class SettingsScreen : IMenuScreen
                 "fullscreen" => "Fullscreen",
                 "scale" => "Window size",
                 "volume" => "Sound volume",
-                _ => "Autosave when sleeping"
+                "autosave" => "Autosave when sleeping",
+                _ => "Free play police"
             };
             t.Draw(label, r.X + 6, ty, HudLayout.Body, enabled ? Palette.Named("paper") : Palette.Named("pebble"));
             var c = Control(i);
             if (id == "scale")
                 t.Draw(S.Fullscreen ? "Fullscreen" : $"{S.WindowScale}x", c.Center.X, ty, HudLayout.Body,
                     enabled ? Palette.Named("gold") : Palette.Named("pebble"), TextAlign.Center);
-            else if (id is "fullscreen" or "autosave")
-                t.Draw((id == "fullscreen" ? S.Fullscreen : S.AutosaveOnSleep) ? "On" : "Off", c.Right - 36, ty, HudLayout.Small,
-                    Palette.Named("tan"), TextAlign.Right);
+            else if (id is "fullscreen" or "autosave" or "police")
+            {
+                var on = id == "fullscreen" ? S.Fullscreen : id == "autosave" ? S.AutosaveOnSleep : PoliceValue;
+                t.Draw(on ? "On" : "Off", c.Right - 36, ty, HudLayout.Small,
+                    enabled ? Palette.Named("tan") : Palette.Named("pebble"), TextAlign.Right);
+            }
         }
     }
 }

@@ -20,12 +20,19 @@ public interface IFrontEndHost
     bool HasUnsavedProgress { get; }
     SessionInfo Info { get; }
     void Resume();
-    void NewGame(int slot, Story.GameMode mode);
+    void NewGame(int slot, Story.GameMode mode, bool? freePlayPolice = null);
     void LoadGame(int slot);
     bool SaveGame(int slot);
     void QuitToTitle();
     void QuitGame();
     void SettingsChanged();
+
+    // ---- Police
+    /// <summary>Whether police are currently enabled (always false in Story mode; host-owned in LAN).</summary>
+    bool PoliceEnabled { get; }
+    /// <summary>True in solo or LAN-host Free Play, where the player can toggle police live.</summary>
+    bool CanTogglePolice { get; }
+    void SetFreePlayPolice(bool enabled);
 
     // ---- LAN (docs/lan.md)
     /// <summary>False for a LAN guest: the world is the host's, so there is nothing of yours to save.</summary>
@@ -33,6 +40,7 @@ public interface IFrontEndHost
     /// <summary>A free-play game is running and no LAN session is open.</summary>
     bool CanHostLan { get; }
     bool HostingLan { get; }
+    bool IsLanGuest { get; }
     void HostLan();
     void StopHostingLan();
     /// <summary>Join screen open: listen for games on the LAN.</summary>

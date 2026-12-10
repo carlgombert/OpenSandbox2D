@@ -114,12 +114,14 @@
     "id": "old_boot",
     "name": { "en": "Old boot" },
     "category": "misc",
+    "droppable": true,
     "description": { "en": "A waterlogged boot. Its owner is long gone." }
   },
   {
     "id": "seaweed",
     "name": { "en": "Seaweed" },
     "category": "misc",
+    "droppable": true,
     "description": { "en": "A slimy green tangle off the end of the pier." }
   },
   {

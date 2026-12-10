@@ -58,7 +58,7 @@ public sealed class GameHud
         _toasts = new ToastFeed(paint, _measure);
         _objective = new ObjectiveView(paint, _measure);
         _prompt = new PromptView(paint, locations, _measure);
-        _bag = new InventoryScreen(paint, inv, items, _measure, sfx);
+        _bag = new InventoryScreen(paint, inv, items, _measure, sfx, Toast);
         _list = new ListPanel(paint, items);
         _shop = new ShopScreen(paint, items, props, _measure);
         _tray = new DecorTray(paint, items, _measure);
@@ -228,7 +228,7 @@ public sealed class GameHud
             new(_measure, "J", "Journal") { Action = MenuVerb.OpenJournal },
             new(_measure, "M", "Map") { Action = MenuVerb.OpenMap }
         };
-        if (_inv.SelectedStack is not null)
+        if (_inv.SelectedStack is { } st && ItemDrop.CanDrop(_items, st.Id))
             list.Add(new KeyHint(_measure, "Q", "Drop"));
         return list;
     }

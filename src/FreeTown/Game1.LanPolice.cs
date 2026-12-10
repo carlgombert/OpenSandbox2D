@@ -35,6 +35,8 @@ public partial class Game1
     /// <summary>A guest fired: the same crime the host's own shot would be.</summary>
     private void ReportGuestShot(ShotMessage shot)
     {
+        if (!_police.Enabled)
+            return;
         var simId = NetProtocol.SimIdFor(shot.NetId);
         var state = _police.GetState(simId);
         var kind = state.IsWanted && (!state.LethalAuthorized || state.ArrestProgress > 0.05f)
@@ -46,6 +48,8 @@ public partial class Game1
     /// <summary>A guest's hit was applied to <paramref name="npc"/>: assault, or murder if it died.</summary>
     private void ReportGuestNpcHit(int netId, Npc npc)
     {
+        if (!_police.Enabled)
+            return;
         var officer = _police.IsLawEnforcement(npc);
         var kind = npc.IsDead
             ? officer ? CrimeKind.MurderOfficer : CrimeKind.MurderCivilian
@@ -56,6 +60,8 @@ public partial class Game1
 
     private void OnGuestPoliceRequest(int netId, PoliceRequestMessage req)
     {
+        if (!_police.Enabled)
+            return;
         var simId = NetProtocol.SimIdFor(netId);
         switch (req.Kind)
         {
@@ -90,7 +96,7 @@ public partial class Game1
 
     private void SendGuestWarrants(float dt)
     {
-        if (_netHost is null || !Tick(ref _lanWantedTimer, dt, NetProtocol.WantedInterval))
+        if (_netHost is null || !_police.Enabled || !Tick(ref _lanWantedTimer, dt, NetProtocol.WantedInterval))
             return;
         foreach (var netId in _netHost.GuestIds)
         {
@@ -102,10 +108,27 @@ public partial class Game1
         }
     }
 
+    /// <summary>Host toggled police in a live LAN session: tell all guests and flush cleared state right away.</summary>
+    private void BroadcastPoliceRule()
+    {
+        if (_netHost is null)
+            return;
+        var enabled = PoliceEnabled;
+        _netHost.Broadcast(new SessionRulesMessage(enabled));
+        if (!enabled)
+        {
+            var clean = new WantedMessage(0, (byte)WantedPhase.Clean, "", false, 0f, 0f, 0f, 0, 0f, 0f, false, 0, false, "", 0f, 0f);
+            _netHost.Broadcast(clean);
+            _netHost.Broadcast(NpcSync.Capture(_npcWorld.All, SirenOn));
+        }
+    }
+
     // ------------------------------------------------------------------ guest
     /// <summary>The host's view of this guest's warrant, copied into the local player's slot.</summary>
     private void ApplyWantedMirror(WantedMessage m)
     {
+        if (!_lanHostPolice && (m.Stars > 0 || m.WitnessCount > 0))
+            return;
         var s = _police.GetState(0);
         s.Stars = m.Stars;
         s.Phase = Enum.IsDefined(typeof(WantedPhase), (int)m.Phase) ? (WantedPhase)m.Phase : WantedPhase.Clean;
@@ -127,11 +150,20 @@ public partial class Game1
 
     private void OnHostPoliceEvent(PoliceEventMessage m)
     {
-        if (_scenes.Current is not WorldScene world || !Enum.IsDefined(typeof(PoliceEventKind), (int)m.Kind))
+        if (!_lanHostPolice || _scenes.Current is not WorldScene world || !Enum.IsDefined(typeof(PoliceEventKind), (int)m.Kind))
             return;
         var ev = new PoliceEvent((PoliceEventKind)m.Kind, 0, m.Stars, m.MapId, m.X, m.Y, m.Fine,
             string.IsNullOrEmpty(m.NpcId) ? null : m.NpcId, string.IsNullOrEmpty(m.TextEn) ? null : m.TextEn);
         HandlePoliceEvent(ev, world, _police.GetState(0));
+    }
+
+    private void ApplyHostPoliceRule(bool enabled)
+    {
+        var changed = _lanHostPolice != enabled;
+        _lanHostPolice = enabled;
+        SyncPoliceEnabled();
+        if (changed)
+            _gameHud.Toast(new Core.HudToast(enabled ? "Host enabled police" : "Host disabled police", "ui_badge"));
     }
 
     /// <summary>Guest: the sound cooldowns the host's police tick would otherwise run down.</summary>

@@ -137,13 +137,13 @@ public sealed class NetHost : IDisposable
         }
     }
 
-    public void TickBeacon(float dt, int day, float hour)
+    public void TickBeacon(float dt, int day, float hour, bool policeEnabled = true)
     {
         _beaconTimer -= dt;
         if (_beaconTimer > 0f)
             return;
         _beaconTimer = NetProtocol.BeaconInterval;
-        var bytes = new LanBeacon(NetProtocol.Version, Port, PlayerCount, NetProtocol.MaxPlayers, day, hour).Encode();
+        var bytes = new LanBeacon(NetProtocol.Version, Port, PlayerCount, NetProtocol.MaxPlayers, day, hour, policeEnabled).Encode();
         foreach (var target in _beaconTargets)
         {
             try

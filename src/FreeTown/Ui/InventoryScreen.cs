@@ -30,6 +30,7 @@ public sealed class InventoryScreen
     private readonly KeyHint[] _help;
     private readonly UiText _measure;
     private readonly ISfxSink? _sfx;
+    private readonly Action<HudToast>? _toast;
     private int _kbdSlot;
     private bool _keyboard;
     private int _hover = -1;
@@ -37,13 +38,20 @@ public sealed class InventoryScreen
     private float _px, _py;
     private bool _pointer;
 
-    public InventoryScreen(UiPainter paint, Inventory inv, ItemCatalog items, UiText measure, ISfxSink? sfx = null)
+    public InventoryScreen(
+        UiPainter paint,
+        Inventory inv,
+        ItemCatalog items,
+        UiText measure,
+        ISfxSink? sfx = null,
+        Action<HudToast>? toast = null)
     {
         _paint = paint;
         _inv = inv;
         _items = items;
         _measure = measure;
         _sfx = sfx;
+        _toast = toast;
         _help = new[]
         {
             new KeyHint(measure, "Shift", "Move"),
@@ -154,7 +162,15 @@ public sealed class InventoryScreen
             }
             else if (!Window.Contains((int)_px, (int)_py) && _cursor.IsHolding)
             {
-                return _cursor.Release();
+                switch (ItemDrop.TryReleaseCursor(_cursor, _items, out var released, out var def))
+                {
+                    case ItemDropResult.Dropped:
+                        return released;
+                    case ItemDropResult.NotDroppable:
+                        _sfx?.Play(WorldSfx.UiError);
+                        _toast?.Invoke(new HudToast($"Can't drop {def!.NameEn}", def.Icon));
+                        break;
+                }
             }
         }
 
@@ -179,8 +195,18 @@ public sealed class InventoryScreen
             _sfx?.Play(WorldSfx.UiClick);
         }
 
-        if (intent.Drop && Focus >= 0 && _inv.TakeFromSlot(Focus, 1) is { } one)
-            return one;
+        if (intent.Drop && Focus >= 0)
+        {
+            switch (ItemDrop.TryDropFromSlot(_inv, _items, Focus, 1, out var one, out var def))
+            {
+                case ItemDropResult.Dropped:
+                    return one;
+                case ItemDropResult.NotDroppable:
+                    _sfx?.Play(WorldSfx.UiError);
+                    _toast?.Invoke(new HudToast($"Can't drop {def!.NameEn}", def.Icon));
+                    break;
+            }
+        }
 
         return null;
     }

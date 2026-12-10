@@ -4,6 +4,7 @@ using FreeTown.Entities;
 using FreeTown.NpcAi;
 using FreeTown.Police;
 using FreeTown.Scenes;
+using FreeTown.Story;
 using FreeTown.Ui;
 
 namespace FreeTown;
@@ -16,6 +17,51 @@ public partial class Game1
 {
     private PoliceConfig _policeConfig = PoliceConfig.Default();
     private PoliceSystem _police = new();
+    private bool _freePlayPolice = true;
+    private bool _lanHostPolice = true;
+
+    /// <summary>Whether police are active right now (always off in Story mode; host-owned in LAN).</summary>
+    public bool PoliceEnabled =>
+        IsLanGuest ? _lanHostPolice : _mode == GameMode.FreePlay && _freePlayPolice;
+
+    /// <summary>Only solo or LAN-host Free Play sessions can toggle police live.</summary>
+    public bool CanTogglePolice => InGame && _mode == GameMode.FreePlay && !IsLanGuest;
+
+    private void SyncPoliceEnabled()
+    {
+        if (_npcWorld is not null)
+            _police.SetEnabled(PoliceEnabled, _npcWorld);
+        else
+            _police.Enabled = PoliceEnabled;
+    }
+
+    public void SetFreePlayPolice(bool enabled)
+    {
+        if (IsLanGuest)
+            return;
+
+        var changed = _freePlayPolice != enabled || _police.Enabled != (_mode == GameMode.FreePlay && enabled);
+        _freePlayPolice = enabled;
+        _settings.FreePlayPolice = enabled;
+        try
+        {
+            _settings.Save(_settingsPath);
+        }
+        catch (IOException ex)
+        {
+            _log.Error($"Settings save failed: {ex.Message}");
+        }
+
+        if (_mode != GameMode.FreePlay)
+            return;
+
+        SyncPoliceEnabled();
+        if (IsLanHost)
+            BroadcastPoliceRule();
+        if (changed && _scenes.Current is WorldScene)
+            _gameHud.Toast(new HudToast(enabled ? "Police enabled" : "Police disabled", "ui_badge"));
+        _log.Info($"Police: {(enabled ? "enabled" : "disabled")} in free play");
+    }
 
     private void LoadPolice()
     {
@@ -28,7 +74,7 @@ public partial class Game1
 
     private void TickPolice(in WorldPerceptionFrame frame, float dt)
     {
-        if (_scenes.Current is not WorldScene world)
+        if (!_police.Enabled || _scenes.Current is not WorldScene world)
             return;
         // Solo: the militia waits while you're in a cutscene or being detained. A LAN host keeps it running for the
         // guests' chases; the host is left out of the perception frame meanwhile, so its own chase waits.
@@ -177,6 +223,8 @@ public partial class Game1
 
     private void OnWardrobeLookChanged(int playerId)
     {
+        if (!_police.Enabled)
+            return;
         if (IsLanGuest)
         {
             _netClient?.Send(new Net.PoliceRequestMessage(LocalNetId, Net.PoliceRequestKind.LookChanged));
@@ -189,6 +237,8 @@ public partial class Game1
     private void PopulateMapPoliceRadar(WorldScene world, List<MapPoliceBlip> blips, out MapSearchZone? searchZone)
     {
         searchZone = null;
+        if (!_police.Enabled)
+            return;
         var map = world.Map;
         var ts = map.TileSize;
         var st = _police.GetState(world.Player.PlayerId);
@@ -218,6 +268,8 @@ public partial class Game1
 
     private string? FormatWantedDebugLine()
     {
+        if (!_police.Enabled)
+            return null;
         var st = _police.GetState(0);
         if (!st.IsWanted && st.PendingWitnessCount == 0)
             return null;
@@ -232,6 +284,27 @@ public partial class Game1
             return "wanted: enter a world first";
         if (IsLanGuest)
             return "wanted: the host runs the militia in a LAN game";
+
+        if (args.Length >= 1 && args[0].Equals("enable", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_mode != GameMode.FreePlay)
+                return "wanted: police are always off in story mode";
+            SetFreePlayPolice(true);
+            return "police enabled";
+        }
+
+        if (args.Length >= 1 && args[0].Equals("disable", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_mode != GameMode.FreePlay)
+                return "wanted: police are already off in story mode";
+            SetFreePlayPolice(false);
+            return "police disabled";
+        }
+
+        if (!_police.Enabled)
+            return _mode == GameMode.Story
+                ? "wanted: police are off in story mode"
+                : "wanted: police are disabled (enable them in Pause, Settings, or 'wanted enable')";
 
         var pid = world.Player.PlayerId;
         var px = world.Player.X + Player.BodyWidth * 0.5f;
@@ -273,6 +346,6 @@ public partial class Game1
             return $"wanted set to {s.Stars}* ({s.TitleEn})";
         }
 
-        return "usage: wanted [0..5 | clear | heat <n> | bust]";
+        return "usage: wanted [0..5 | clear | heat <n> | bust | enable | disable]";
     }
 }

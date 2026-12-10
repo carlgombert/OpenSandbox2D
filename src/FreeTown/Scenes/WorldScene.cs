@@ -2393,8 +2393,16 @@ public sealed partial class WorldScene : IScene
 
     private void DropSelected()
     {
-        if (_inventory.TakeFromSlot(_inventory.SelectedHotbar, 1) is { } one)
-            DropItem(one);
+        switch (ItemDrop.TryDropFromSlot(_inventory, _items, _inventory.SelectedHotbar, 1, out var one, out var def))
+        {
+            case ItemDropResult.Dropped:
+                DropItem(one);
+                break;
+            case ItemDropResult.NotDroppable:
+                _sfx?.Play(WorldSfx.UiError);
+                _events.Publish(new HudToast($"Can't drop {def!.NameEn}", def.Icon));
+                break;
+        }
     }
 
     /// <summary>Put a stack on the ground in front of the player (also used by the inventory screen).</summary>
