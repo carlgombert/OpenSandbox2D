@@ -1,5 +1,6 @@
 using FreeTown.Core;
 using FreeTown.Entities;
+using FreeTown.NpcAi;
 using FreeTown.Rendering;
 using FreeTown.Scenes;
 using Microsoft.Xna.Framework;
@@ -11,16 +12,24 @@ public sealed class DebugOverlay
 {
     private readonly PixelFont _font;
     private readonly SceneManager _scenes;
+    private readonly Func<string, NpcAgent?>? _agentLookup;
+    private readonly Func<string?>? _inspectedNpcId;
     private float _fps;
     private float _fpsTimer;
     private int _frames;
 
     public bool Visible { get; set; }
 
-    public DebugOverlay(PixelFont font, SceneManager scenes)
+    public DebugOverlay(
+        PixelFont font,
+        SceneManager scenes,
+        Func<string, NpcAgent?>? agentLookup = null,
+        Func<string?>? inspectedNpcId = null)
     {
         _font = font;
         _scenes = scenes;
+        _agentLookup = agentLookup;
+        _inspectedNpcId = inspectedNpcId;
     }
 
     public void Update(GameTime gameTime)
@@ -51,8 +60,27 @@ public sealed class DebugOverlay
             "F1 OVERLAY  F2 SHOT  ` CONSOLE"
         };
 
-        if (_scenes.Current is WorldScene world && world.OverlayNpc is { } npc)
-            lines.Add($"NPC:{npc.Id} {npc.Mode}/{npc.Activity} {npc.SchedulePlaceId}");
+        var pinnedId = _inspectedNpcId?.Invoke();
+        Npc? npc = null;
+        if (!string.IsNullOrWhiteSpace(pinnedId) && _agentLookup?.Invoke(pinnedId) is { } pinned)
+            npc = pinned.Entity;
+        else if (_scenes.Current is WorldScene world)
+            npc = world.OverlayNpc;
+
+        if (npc is not null)
+        {
+            var agent = _agentLookup?.Invoke(npc.Id);
+            if (agent is not null)
+            {
+                var b = agent.Brain;
+                lines.Add($"NPC:{npc.Id} {b.ActiveGoal}({b.Alert}) {npc.MapId}:{npc.SchedulePlaceId}");
+                lines.Add($"AI:{b.DebugReason} PATH:{npc.Path.Count} MEM:{b.Threats.Count}");
+            }
+            else
+            {
+                lines.Add($"NPC:{npc.Id} {npc.Mode}/{npc.Activity} {npc.SchedulePlaceId}");
+            }
+        }
 
         var y = 4;
         foreach (var line in lines)

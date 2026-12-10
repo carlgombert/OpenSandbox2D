@@ -1,0 +1,61 @@
+{
+  "id": "cash_cart",
+  "width": 26,
+  "height": 28,
+  "anchorX": 13,
+  "anchorY": 27,
+  "hitbox": {
+    "x": 2,
+    "y": 17,
+    "w": 22,
+    "h": 9
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.8
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "tire",
+    "c": "bark",
+    "d": "irondark",
+    "e": "lead",
+    "f": "signalred",
+    "g": "khaki",
+    "h": "canvas",
+    "i": "sand",
+    "j": "chrome",
+    "k": "white"
+  },
+  "pixels": [
+    "..........................",
+    "..........................",
+    "..........................",
+    "............aaaaaa........",
+    "...........aiccccca.......",
+    "....aaaaaa.aiiiiiia.......",
+    "...aicccccaiiiiiiiha......",
+    "...aiiiiiiaiiiiiihhaaa....",
+    "..aiiiiiiihiiiificcccca...",
+    "..aiiiiiihhiiiihiiiiiia...",
+    "..aiiiifhhhaiihiiiiiiiha..",
+    "..aiiiihhhhaihhiiiiiihha..",
+    "..aaiihhhhaaaaaiiiifhhha..",
+    ".aaaihhhhgaaaaaiiiihhhhaa.",
+    "aajjjjjjjjjjjjjjiihhhhjjaa",
+    "aajjjjjjjjjjjjjjihhhhgjjaa",
+    "aakkkkkkkkkkkkkkkkkkkkkkaa",
+    "aaeeeeeeeeeeeeeeeeeeeeedaa",
+    "aaeeeeeeeeeeeeeeeeeeeeedaa",
+    "aaeeeeeeeeeeeeeeeeeeeeedaa",
+    "aaeeeeeeeeeeeeeeeeeeeeedaa",
+    "aaeeeeeeeeeeeeeeeeeeeeedaa",
+    "aaedededededededededededaa",
+    "aadebbdededededededebbddaa",
+    "aaebbbbdedededededebbbbdaa",
+    ".aabbbbaaaaaaaaaaaabbbbaa.",
+    "..aabbaaaaaaaaaaaaaabbaa..",
+    "....aa..............aa...."
+  ]
+}

@@ -4,6 +4,7 @@ using FreeTown.Entities;
 using FreeTown.NpcAi;
 using FreeTown.Save;
 using FreeTown.Scenes;
+using FreeTown.Story;
 using FreeTown.Ui.Menus;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
@@ -17,11 +18,16 @@ namespace FreeTown;
 /// </summary>
 public partial class Game1 : IFrontEndHost
 {
-    // A new game starts where the prologue ends (the Administration hall). The first save lands here,
+    // A story game starts where the prologue ends (the Administration hall). The first save lands here,
     // before the prologue beat fires, so quitting mid-prologue replays it on Continue.
-    private const string NewGameMap = "interior_admin";
-    private const int NewGameX = 11, NewGameY = 10;
-    private const float NewGameHour = 6.6f;
+    private const string StoryStartMap = "interior_admin";
+    private const int StoryStartX = 11, StoryStartY = 10;
+    private const float StoryStartHour = 6.6f;
+
+    // Free play starts outside the station in the morning, like the sandbox always did.
+    private const string FreeStartMap = "town_center";
+    private const int FreeStartX = 40, FreeStartY = 14;
+    private const float FreeStartHour = 8f;
     private const int StartingCash = 250;
 
     private SaveStore _saveStore = null!;
@@ -69,20 +75,23 @@ public partial class Game1 : IFrontEndHost
         }
     }
 
-    public void NewGame(int slot)
+    public void NewGame(int slot, GameMode mode)
     {
         ResetSession(fresh: true);
+        _mode = mode;
         _saveStore.ClearSession();
-        _clock.Restore(1, NewGameHour);
+        var story = mode == GameMode.Story;
+        _clock.Restore(1, story ? StoryStartHour : FreeStartHour);
         _npcWorld.TickAll(_clock.Hour, 0f, null, null, null);
-        if (!EnterWorld(NewGameMap, NewGameX, NewGameY))
+        if (!EnterWorld(story ? StoryStartMap : FreeStartMap, story ? StoryStartX : FreeStartX, story ? StoryStartY : FreeStartY))
             return;
         _activeSlot = slot;
         _playSeconds = 0;
-        _dialogueContext.SetFlag("prologue_pending");   // only new games get the prologue, never old saves
+        if (story)
+            _dialogueContext.SetFlag(StoryFlags.ProloguePending);   // only new story games get the prologue
         SaveGame(slot);                     // so Continue works from the first minute
-        _log.Info($"New game in slot {slot}");
-        RunStory(seamless: false);          // the prologue beat: the train breaks down
+        _log.Info($"New {GameModes.ToId(mode)} game in slot {slot}");
+        RunStory(seamless: false);          // story: the prologue beat, the train breaks down
     }
 
     public void LoadGame(int slot)
@@ -94,6 +103,7 @@ public partial class Game1 : IFrontEndHost
         }
 
         ResetSession(fresh: false);
+        _mode = GameModes.Parse(data.Mode);
         _wallet.Set(data.Wallet);
         foreach (var st in data.Inventory)
         {
@@ -236,7 +246,7 @@ public partial class Game1 : IFrontEndHost
         _dialogueContext.Restore(Array.Empty<string>(), new Dictionary<string, int> { ["intimidation"] = 0 });
 
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_dataDir, "npcs.json"));
-        _npcWorld = new NpcWorld(_npcs, LookupMap);
+        _npcWorld = new NpcWorld(_npcs, LookupMap, _stations, _social);
         _mapCache.Clear();
         _story.ResetFocus();
         _playSecondsAtSave = -1;
@@ -277,6 +287,7 @@ public partial class Game1 : IFrontEndHost
             TileX = tile.X,
             TileY = tile.Y,
             LocationName = _locationNames.For(world.Map.Id),
+            Mode = GameModes.ToId(_mode),
             Health = world.Player.Health.Current,
             Wallet = _wallet.Balance,
             SelectedHotbar = _inventory.SelectedHotbar,

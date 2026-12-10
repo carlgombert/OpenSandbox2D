@@ -139,5 +139,68 @@
     "name": { "en": "Lost-property ticket 640" },
     "category": "misc",
     "description": { "en": "A claim ticket from the depot's lost-property office. Number 640, like the train." }
+  },
+  {
+    "id": "governor_valve",
+    "name": { "en": "Governor valve" },
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "A cast-iron governor valve, model GV-1, off the tractor on the square. Never used. Still greased from 1978." }
+  },
+  {
+    "id": "deed_donation",
+    "name": { "en": "Deed of Temporary Donation" },
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "Gruzin's deed lending the tractor on the square to the railway. Typed, stamped, and waiting for the tractor's signature." }
+  },
+  {
+    "id": "deed_signed",
+    "name": { "en": "Deed of Temporary Donation (signed)" },
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "Signed by the tractor: one fat black tyre print across the signature line. Gruzin said that would do." }
+  },
+  {
+    "id": "key_lost_property",
+    "name": { "en": "Lost Property key" },
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "Lena's key to the depot's lost-property office. The tag says 'LOST PROPERTY' and, under it, 'DON'T RING THE BELL'." }
+  },
+  {
+    "id": "signal_lantern",
+    "name": { "en": "Signal lantern (empty)" },
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "A railway signal lantern with a red lens, logged on shelf six as 'small red umbrella, glows.' The tank is bone dry." }
+  },
+  {
+    "id": "signal_lantern_full",
+    "name": { "en": "Signal lantern" },
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "A railway signal lantern, filled with Nina's Tuesday kerosene. The wick is trimmed. It smells like a power cut." }
+  },
+  {
+    "id": "timetable",
+    "name": { "en": "Official timetable" },
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "The last official timetable of the Rîbniţa line, with Grisha's staple holes in the corner. Not valid until it is stamped." }
+  },
+  {
+    "id": "timetable_stamped",
+    "name": { "en": "Official timetable (stamped)" },
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "The timetable, stamped in blue municipal ink by Clerk Boris. Pavel says customs at the Terminus will want to see it." }
+  },
+  {
+    "id": "municipal_stamp",
+    "name": { "en": "Boris's municipal stamp" },
+    "category": "misc",
+    "maxStack": 1,
+    "description": { "en": "The official blue-ink stamp of the Rîbniţa 2 Administration. It smells of vodka, and Olga's lipstick is on the handle." }
   }
 ]

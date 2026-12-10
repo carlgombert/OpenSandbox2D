@@ -1,0 +1,30 @@
+{
+  "id": "icon_deed_donation",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "sepia",
+    "b": "paper",
+    "c": "ash",
+    "d": "signalred"
+  },
+  "pixels": [
+    "................",
+    "...aaaaaaaaa....",
+    "...abbbbbbbaa...",
+    "...abccccbbbaa..",
+    "...abbbbbbbbba..",
+    "...abcccccccba..",
+    "...abbbbbbbbba..",
+    "...abcccccccba..",
+    "...abbbbbbbbba..",
+    "...abccccbbbba..",
+    "...abbbbbbbbba..",
+    "...abbbbbddbba..",
+    "...abcccbddbba..",
+    "...abbbbbbbbba..",
+    "...aaaaaaaaaaa..",
+    "................"
+  ]
+}

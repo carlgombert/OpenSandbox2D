@@ -37,7 +37,9 @@ public enum HudPrompt
     /// <summary>Next to a work station (factory sorting line).</summary>
     Work,
     /// <summary>At an aquarium exhibit's glass.</summary>
-    Watch
+    Watch,
+    /// <summary>A story spot: the target is the whole prompt ("Search shelf six").</summary>
+    Use
 }
 
 /// <summary>A key and what it does, shown as a keycap hint.</summary>
@@ -88,6 +90,13 @@ public sealed record HudState
     public string? TrackerTitleEn { get; init; }
     /// <summary>The tracked mission's current objective.</summary>
     public string? TrackerObjectiveEn { get; init; }
+
+    /// <summary>Where the tracked objective's marker stands, in virtual pixels (ground point); null for none.</summary>
+    public float? MarkerX { get; init; }
+    public float? MarkerY { get; init; }
+    /// <summary>How far above the ground point the pin floats (over a head, over a door).</summary>
+    public float MarkerLift { get; init; } = 12f;
+    public string? MarkerLabelEn { get; init; }
 
     /// <summary>Furniture in the bag, for the decorate tray.</summary>
     public IReadOnlyList<HudShopLine> DecorLines { get; init; } = Array.Empty<HudShopLine>();

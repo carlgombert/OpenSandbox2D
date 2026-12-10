@@ -58,6 +58,9 @@ public sealed partial class WorldScene : IScene
     private readonly FactoryScreen? _factoryScreen;
     private readonly string? _factoryProp;
     private readonly StationCatalog? _stations;
+
+    /// <summary>Which train lines sell tickets right now (story gating); null means all of them.</summary>
+    public Func<TrainLine, bool>? LineOpen { get; set; }
     private readonly DecorLayout? _decor;
     private readonly string? _decorSavePath;
     private readonly bool[]? _baseCollision;
@@ -109,12 +112,23 @@ public sealed partial class WorldScene : IScene
     public Player Player => _player;
     public Camera Camera => _camera;
     public TileMap Map => _map;
+    public IReadOnlyList<Npc> VisibleNpcs => _npcs;
     public Npc? OverlayNpc => _nearbyNpc ?? _overlayNpc;
     public string? EquippedWeaponId => _combat.System.Gun?.Weapon.Id;
     public WorldCombat Combat => _combat;
     public Point PlayerTile => new(_player.TileX(_map.TileSize), _player.TileY(_map.TileSize));
     /// <summary>When false, skip prompts/HP bar (screenshot harness).</summary>
     public bool ShowHud { get; set; } = true;
+
+    /// <summary>Whether the ticket kiosk sells tickets. Story mode keeps it shut until First Departure.</summary>
+    public Func<bool> TrainsRunning { get; set; } = () => true;
+
+    /// <summary>Map-tab bake: draw only the map (ground, buildings, props), no people, pickups or effects.</summary>
+    public bool OverviewPass { get; set; }
+
+    /// <summary>World pixel to virtual-screen pixel, with the same snapping the world draw uses.</summary>
+    public Vector2 WorldToVirtual(float worldX, float worldY) =>
+        new(worldX - PixelSnap.SnapCamera(_camera.X), worldY - PixelSnap.SnapCamera(_camera.Y));
 
     private readonly List<Action> _frameDraws = new();
     private readonly HashSet<Action> _emissiveDraws = new();
@@ -468,6 +482,7 @@ public sealed partial class WorldScene : IScene
         _nearbyNpc = _npcs.FirstOrDefault(n => n.IsAdjacentTo(tile.X, tile.Y, _map.TileSize));
         _nearbyStation = _stations?.FindAdjacent(_map.Id, tile.X, tile.Y);
         _nearbyReadable = FindNearbyReadable();
+        _nearbySpot = FindNearbySpot();
         _nearbyBed = _decor is not null && _furniture is not null
             ? FurnitureUseProbe.FindAdjacent(_decor, _furniture, tile.X, tile.Y, "sleep")
             : null;
@@ -489,14 +504,28 @@ public sealed partial class WorldScene : IScene
                 _nearbyNpc.NameRu,
                 _nearbyNpc.NameEn,
                 _nearbyNpc.ColorKey,
-                _nearbyNpc.PortraitStem));
+                _nearbyNpc.PortraitStem,
+                _nearbyNpc.Id,
+                _player.PlayerId));
             return;
         }
 
         if (_onDoor)
         {
+            if (DoorLockText?.Invoke(door.X, door.Y) is { } locked)
+            {
+                ShowNotice(locked);
+                return;
+            }
+
             _sfx?.Play(WorldSfx.DoorOpen);
             _events.Publish(new MapChangeRequest(door.Target, door.SpawnX, door.SpawnY));
+            return;
+        }
+
+        if (_nearbySpot is not null)
+        {
+            _events.Publish(new StorySpotRequest(_nearbySpot.Id));
             return;
         }
 
@@ -539,6 +568,15 @@ public sealed partial class WorldScene : IScene
         if (_nearbyFishingSpot is not null)
         {
             _fishing.Start(_nearbyFishingSpot);
+            return;
+        }
+
+        if (_nearbyStation is not null && !TrainsRunning())
+        {
+            // In-world lock: the kiosk is shuttered, with Pavel's card in the window.
+            _vendorClosedNotice = "Kiosk shut. Card in the window: NO DEPARTURES UNTIL THE 6:40 IS REPAIRED. - P.";
+            _vendorClosedTimer = 3.5f;
+            _sfx?.Play(WorldSfx.UiError);
             return;
         }
 
@@ -973,10 +1011,11 @@ public sealed partial class WorldScene : IScene
         return (0, 0, 0);
     }
 
-    private void OpenRead(MapProp prop)
+    private void OpenRead(MapProp? prop)
     {
         _readMode = true;
         _readProp = prop;
+        _readSpotText = null;
         _ticketMode = false;
         _slotsMode = false;
         _rouletteMode = false;
@@ -993,6 +1032,7 @@ public sealed partial class WorldScene : IScene
             return;
         _readMode = false;
         _readProp = null;
+        _readSpotText = null;
         _sfx?.Play(WorldSfx.PaperClose);
     }
 
@@ -1006,9 +1046,11 @@ public sealed partial class WorldScene : IScene
         _nearbyStation = null;
         _nearbyReadable = FindNearbyReadable();
 
-        var stillNear = _readProp is not null &&
-                        _nearbyReadable is not null &&
-                        ReferenceEquals(_nearbyReadable, _readProp);
+        var stillNear = _readSpotText is not null
+            ? StillNearSpotReading()
+            : _readProp is not null &&
+              _nearbyReadable is not null &&
+              ReferenceEquals(_nearbyReadable, _readProp);
         if (!stillNear || intent.Confirm || intent.DecorRemove)
             CloseRead();
     }
@@ -1080,7 +1122,8 @@ public sealed partial class WorldScene : IScene
             DrawShadows(spriteBatch);
 
         // Blood, pools, resting brass, bullet shadows — under everyone's feet.
-        _combat.DrawGround(spriteBatch, camX, camY, _npcs);
+        if (!OverviewPass)
+            _combat.DrawGround(spriteBatch, camX, camY, _npcs);
 
         // Y-sort: buildings + props + actors.
         var drawables = new List<(float sortY, Action draw)>();
@@ -1126,7 +1169,7 @@ public sealed partial class WorldScene : IScene
 
         foreach (var npc in _npcs)
         {
-            if (npc.IsDead)
+            if (npc.IsDead || OverviewPass || IsPlayedByActor(npc.Id))
                 continue;
             var captured = npc;
             var footY = npc.Y + Npc.BodyHeight;
@@ -1140,6 +1183,12 @@ public sealed partial class WorldScene : IScene
                 captured.Facing,
                 captured.AnimFrame,
                 captured)));
+        }
+
+        if (OverviewPass)
+        {
+            DrawSorted(drawables);
+            return;
         }
 
         if (_cutscene is not { Active: true, PlayerHidden: true })
@@ -1186,11 +1235,7 @@ public sealed partial class WorldScene : IScene
 
         _combat.AddDrawables(drawables, spriteBatch, _player, _npcs);
 
-        // Stable: equal feet lines keep insertion order, so overlapping props never swap frame to frame.
-        _frameDraws.Clear();
-        _frameDraws.AddRange(drawables.OrderBy(d => d.sortY).Select(d => d.draw));
-        foreach (var draw in _frameDraws)
-            draw();
+        DrawSorted(drawables);
 
         _fishing.DrawWorld(spriteBatch, _player, _camera.X, _camera.Y);
 
@@ -1200,6 +1245,15 @@ public sealed partial class WorldScene : IScene
         // Droplets, chips, smoke and brass in the air.
         _combat.DrawAir(spriteBatch);
         DrawCutsceneSmoke(spriteBatch);
+    }
+
+    private void DrawSorted(List<(float sortY, Action draw)> drawables)
+    {
+        // Stable: equal feet lines keep insertion order, so overlapping props never swap frame to frame.
+        _frameDraws.Clear();
+        _frameDraws.AddRange(drawables.OrderBy(d => d.sortY).Select(d => d.draw));
+        foreach (var draw in _frameDraws)
+            draw();
     }
 
     /// <summary>Legacy virtual-res HUD — screen-space <see cref="GameHud"/> owns drawing now.</summary>
@@ -1220,7 +1274,7 @@ public sealed partial class WorldScene : IScene
             mode = HudMode.Factory;
         else if (_aquariumMode && _aquariumScreen is not null)
             mode = HudMode.Aquarium;
-        else if (_readMode && _readProp is not null)
+        else if (_readMode && (_readProp is not null || _readSpotText is not null))
             mode = HudMode.Read;
         else if (_vendorMode && _activeVendor is not null)
             mode = HudMode.Vendor;
@@ -1256,7 +1310,7 @@ public sealed partial class WorldScene : IScene
         return mode switch
         {
             HudMode.None => CaptureFreeRoam(state),
-            HudMode.Read => state with { ReadTextEn = _readProp!.TextEn },
+            HudMode.Read => state with { ReadTextEn = _readSpotText ?? _readProp!.TextEn },
             HudMode.Decorate => CaptureDecor(state),
             HudMode.Shop => CaptureShop(state),
             HudMode.Vendor => CaptureVendor(state),
@@ -1294,6 +1348,8 @@ public sealed partial class WorldScene : IScene
             (prompt, target) = (HudPrompt.Talk, _nearbyNpc.NameEn);
         else if (_onDoor)
             (prompt, target) = (HudPrompt.Enter, _doorTarget);
+        else if (_nearbySpot is not null)
+            (prompt, target) = (HudPrompt.Use, _nearbySpot.PromptEn);
         else if (_nearbyExhibit is not null)
             (prompt, target) = (HudPrompt.Watch, _nearbyExhibit.NameEn);
         else if (_nearbyReadable is not null)
@@ -1350,17 +1406,22 @@ public sealed partial class WorldScene : IScene
 
     private HudState CaptureTicket(HudState state)
     {
-        var dests = _stations!.DestinationsFrom(_ticketFrom!.Id);
+        var dests = _stations!.DestinationsFrom(_ticketFrom!.Id, LineOpen);
         var selected = Math.Clamp(_ticketDestIndex, 0, Math.Max(0, dests.Count - 1));
         var lines = new List<HudShopLine>();
         for (var i = 0; i < dests.Count; i++)
         {
+            var line = _stations.LineBetween(_ticketFrom, dests[i], LineOpen);
+            // Name the train only off the local line ("Moscow · Capital Express").
+            var name = line is null || string.Equals(line.Id, TrainLine.DefaultId, StringComparison.OrdinalIgnoreCase)
+                ? dests[i].NameEn
+                : $"{dests[i].NameEn} · {line.NameEn}";
             lines.Add(new HudShopLine
             {
                 Index = i + 1,
                 Key = dests[i].Id,
-                NameEn = dests[i].NameEn,
-                Price = _stations.TicketPrice,
+                NameEn = name,
+                Price = _stations.FareBetween(_ticketFrom, dests[i]),
                 Selected = i == selected
             });
         }
@@ -1633,7 +1694,7 @@ public sealed partial class WorldScene : IScene
 
         foreach (var npc in _npcs)
         {
-            if (npc.IsDead)
+            if (npc.IsDead || IsPlayedByActor(npc.Id))
                 continue;
             DrawActorBlob(spriteBatch, npc.X, npc.Y, Npc.BodyWidth, Npc.BodyHeight, tint);
         }
@@ -2042,7 +2103,7 @@ public sealed partial class WorldScene : IScene
     {
         if (_stations is null || _ticketFrom is null)
             return;
-        var dest = _stations.DestinationsFrom(_ticketFrom.Id).FirstOrDefault(d => d.Id == destId);
+        var dest = _stations.DestinationsFrom(_ticketFrom.Id, LineOpen).FirstOrDefault(d => d.Id == destId);
         if (dest is null)
             return;
         if (!TicketPurchase.TryBuy(_stations, _wallet, _ticketFrom.Id, dest.Id, out _))
@@ -2083,6 +2144,7 @@ public sealed partial class WorldScene : IScene
         if (_decor is null || _baseCollision is null)
             return;
         _decor.StampSolidCollision(_map.Collision, _map.Width, _map.Height, _baseCollision);
+        _npcWorld.InvalidateMapNav(_map.Id);
     }
 
     private bool BaseBlocked(int tx, int ty)
@@ -2203,13 +2265,35 @@ public sealed partial class WorldScene : IScene
     public void AbsorbNpcShots()
     {
         var shots = _npcWorld.DrainPendingShots();
-        if (IsCasinoOpen || _decorateMode || _shopMode || _vendorMode || _slotsMode || _ticketMode || _readMode || _sleep.Active)
-            return;
-        foreach (var shot in shots)
+        if (!IsCasinoOpen && !_decorateMode && !_shopMode && !_vendorMode && !_slotsMode && !_ticketMode && !_readMode && !_sleep.Active)
         {
-            var npc = _npcs.FirstOrDefault(n => string.Equals(n.Id, shot.NpcId, StringComparison.OrdinalIgnoreCase));
-            if (npc is not null)
-                _combat.FireNpc(npc, shot);
+            foreach (var shot in shots)
+            {
+                var npc = _npcs.FirstOrDefault(n => string.Equals(n.Id, shot.NpcId, StringComparison.OrdinalIgnoreCase));
+                if (npc is not null)
+                    _combat.FireNpc(npc, shot);
+            }
+        }
+
+        // Subtle door SFX when an NPC uses a door nearby on this map
+        var doors = _npcWorld.DrainDoorEvents();
+        if (_sfx is not null && doors.Count > 0)
+        {
+            var pcx = _player.X + Player.BodyWidth * 0.5f;
+            var pcy = _player.Y + Player.BodyHeight * 0.5f;
+            foreach (var d in doors)
+            {
+                if (!string.Equals(d.FromMapId, _map.Id, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var dx = d.DoorX * _map.TileSize + _map.TileSize * 0.5f - pcx;
+                var dy = d.DoorY * _map.TileSize + _map.TileSize * 0.5f - pcy;
+                var dist = MathF.Sqrt(dx * dx + dy * dy);
+                if (dist <= 180f)
+                {
+                    var vol = Math.Clamp(1f - dist / 180f, 0.15f, 0.65f);
+                    _sfx.Play(WorldSfx.DoorOpen, vol, pan: PanForWorldX(d.DoorX * _map.TileSize));
+                }
+            }
         }
     }
 
@@ -2272,23 +2356,62 @@ public sealed partial class WorldScene : IScene
         return true;
     }
 
-    /// <summary>World consequences of gunfire: panic and dropped cash. (Effects are WorldCombat's.)</summary>
+    /// <summary>World consequences of gunfire: sensory stimuli, panic, and dropped cash. (Effects are WorldCombat's.)</summary>
     private void HandleCombatEvents()
     {
+        var px = _player.X + Player.BodyWidth * 0.5f;
+        var py = _player.Y + Player.BodyHeight * 0.5f;
         foreach (var e in _combat.Events)
         {
             switch (e.Kind)
             {
                 case CombatEventKind.Shot when e.FromPlayer:
-                    _npcWorld.AlertNearbyOnMap(_map.Id, e.X, e.Y, _combat.Config.AlertRadius);
+                {
+                    var loudness = e.WeaponId switch
+                    {
+                        "rifle" => _combat.Config.AlertRadius * 1.45f,
+                        "shotgun" => _combat.Config.AlertRadius * 1.3f,
+                        _ => _combat.Config.AlertRadius
+                    };
+                    _npcWorld.PushStimulus(new WorldStimulus(
+                        WorldStimulusKind.Gunshot,
+                        _map.Id,
+                        px,
+                        py,
+                        loudness,
+                        SourcePlayerId: _player.PlayerId,
+                        DirX: e.DirX,
+                        DirY: e.DirY));
                     break;
+                }
+                case CombatEventKind.WallImpact when e.FromPlayer:
+                {
+                    _npcWorld.PushStimulus(new WorldStimulus(
+                        WorldStimulusKind.BulletNearMiss,
+                        _map.Id,
+                        e.X,
+                        e.Y,
+                        Radius: 72f,
+                        SourcePlayerId: _player.PlayerId,
+                        DirX: e.DirX,
+                        DirY: e.DirY));
+                    break;
+                }
                 case CombatEventKind.NpcHit:
                 case CombatEventKind.NpcKilled:
                 {
                     var npc = e.Npc!;
                     var cx = npc.X + Npc.BodyWidth / 2f;
                     var cy = npc.Y + Npc.BodyHeight / 2f;
-                    _npcWorld.AlertNearbyOnMap(_map.Id, cx, cy);
+                    _npcWorld.NotifyDirectHit(npc.Id, _player.PlayerId, px, py, _map.Id);
+                    _npcWorld.PushStimulus(new WorldStimulus(
+                        e.Kind == CombatEventKind.NpcKilled ? WorldStimulusKind.NpcKilled : WorldStimulusKind.NpcDamaged,
+                        _map.Id,
+                        cx,
+                        cy,
+                        Radius: 135f,
+                        SourcePlayerId: _player.PlayerId,
+                        SourceNpcId: npc.Id));
                     if (e.Kind == CombatEventKind.NpcKilled)
                         SprayCoins(cx, npc.Y + Npc.BodyHeight - 2f, e.DirX, e.DirY);
                     break;

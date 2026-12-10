@@ -28,6 +28,20 @@ public sealed partial class WorldScene
 
     public bool IsCutsceneActive => _cutscene is { Active: true };
 
+    /// <summary>A cutscene actor is standing in for this NPC, so the real one is not drawn.</summary>
+    private bool IsPlayedByActor(string npcId)
+    {
+        if (_cutscene is not { Active: true })
+            return false;
+        foreach (var actor in _cutscene.Actors)
+        {
+            if (string.Equals(actor.NpcId, npcId, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
     public void BindCutscene(CutsceneRunner? runner)
     {
         _cutscene = runner;

@@ -5,181 +5,217 @@
   "nodes": {
     "greet": {
       "portrait": "neutral",
-      "ru": "О, явился. Хлеб принёс?",
-      "en": "Oh, there you are. Did you bring any bread?",
+      "en": "Oh, it's you. Grisha's kid. Did you bring bread or are you just gonna stand in front of me blocking the sun?",
       "choices": [
-        {
-          "ru": "Вот, возьмите.",
-          "en": "Here, take the bread.",
-          "requires": { "item": "bread" },
-          "effects": [{ "takeItem": "bread" }, { "setFlag": "fed_nina" }],
-          "next": "thanks"
-        },
-        {
-          "ru": "Я же уже приносил.",
-          "en": "I already brought some.",
-          "requires": { "flag": "fed_nina" },
-          "next": "remembered"
-        },
-        {
-          "ru": "Давайте просто поговорим.",
-          "en": "Let's just talk.",
-          "next": "hub"
-        },
-        {
-          "ru": "Отстань, бабка.",
-          "en": "Leave me alone, old woman.",
-          "requires": { "stat": "intimidation", "min": 3 },
-          "next": "scared"
-        },
-        {
-          "ru": "До свидания.",
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Here. Bread.", "requires": { "item": "bread" }, "effects": [{ "takeItem": "bread" }, { "setFlag": "fed_nina" }], "next": "thanks" },
+        { "en": "I already brought you bread.", "requires": { "flag": "fed_nina" }, "next": "remembered" },
+        { "en": "Do you have any kerosene?", "requires": { "item": "signal_lantern" }, "next": "kerosene" },
+        { "en": "I just wanted to talk.", "next": "hub" },
+        { "en": "Leave me alone, old woman.", "requires": { "stat": "intimidation", "min": 3 }, "next": "scared" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "thanks": {
       "portrait": "happy",
-      "ru": "Ну вот, другое дело. Держи монетку. На троллейбус не хватит, но хоть что-то.",
-      "en": "Well, that's more like it. Here, take a coin. It won't cover the trolleybus, but it's something.",
+      "en": "Rye. Good, at least it's not that soft white garbage they eat in the West. Here, take a coin. Shut up and take it, don't argue with your elders. Back under Brezhnev this bought a loaf, a ticket, and change left over. Now it's worthless.",
       "choices": [
-        {
-          "ru": "Спасибо.",
-          "en": "Thanks.",
-          "effects": [{ "giveItem": "coin" }],
-          "next": "hub"
-        },
-        {
-          "ru": "Пока.",
-          "en": "Bye.",
-          "effects": [{ "giveItem": "coin" }],
-          "next": null
-        }
+        { "en": "Thank you, Babushka.", "effects": [{ "giveItem": "coin" }], "next": "hub" },
+        { "en": "Bye.", "effects": [{ "giveItem": "coin" }], "next": null }
       ]
     },
     "remembered": {
       "portrait": "happy",
-      "ru": "Помню, приносил. Не все такие. Садись... хотя нет, скамейка мокрая. Стой.",
-      "en": "I remember, you did. Not everyone does. Sit down... actually no, the bench is wet. Stand.",
+      "en": "I remember, I'm not losing my mind yet. You've got some manners, I'll give you that. Don't sit down, the bench is damp, you'll freeze your kidneys off. Stand.",
       "choices": [
-        { "ru": "Давайте поговорим.", "en": "Let's talk.", "next": "hub" },
-        { "ru": "Мне пора.", "en": "I should go.", "next": null }
+        { "en": "Can we talk?", "next": "hub" },
+        { "en": "I should go.", "next": null }
       ]
     },
     "hub": {
       "portrait": "neutral",
-      "ru": "Ну, спрашивай. Я тут всё равно весь день.",
-      "en": "Go on, ask. I'm here all day anyway.",
+      "en": "Well? Talk, then. My knees aren't letting me go anywhere.",
       "choices": [
-        { "ru": "Как во дворе дела?", "en": "How's the courtyard?", "next": "courtyard" },
-        { "ru": "Что про соседей слышно?", "en": "Any news about the neighbors?", "next": "gossip" },
-        { "ru": "Где тут можно поесть?", "en": "Where can I get food?", "next": "food" },
-        { "ru": "Вы Ивана знаете?", "en": "Do you know Ivan?", "next": "about_ivan" },
-        { "ru": "А Ольга из бара?", "en": "What about Olga at the bar?", "next": "about_olga" },
-        {
-          "ru": "Лена просила потише.",
-          "en": "Lena asked me to keep it down.",
-          "requires": { "flag": "lena_quiet" },
-          "next": "about_lena"
-        },
-        { "ru": "Мне пора.", "en": "I should go.", "next": "bye" }
+        { "en": "How's the courtyard?", "next": "courtyard" },
+        { "en": "Any news about the neighbors?", "next": "gossip" },
+        { "en": "Where can I get food?", "next": "food" },
+        { "en": "Do you know Ivan, at the furniture shop?", "next": "about_ivan" },
+        { "en": "What about Olga at the bar?", "next": "about_olga" },
+        { "en": "Lena asked me to keep it down.", "requires": { "flag": "lena_quiet" }, "next": "about_lena" },
+        { "en": "What's that clinic across the street?", "next": "clinic" },
+        { "en": "Did you know my uncle well?", "next": "grisha" },
+        { "en": "I should go.", "next": "bye" }
       ]
     },
     "courtyard": {
       "portrait": "neutral",
-      "ru": "Всё по-старому. В подъезде на третьем лампочка с весны не горит, никто не меняет. Голуби вот хорошо живут.",
-      "en": "Same as ever. The bulb on the third floor has been out since spring and nobody changes it. The pigeons are doing well, at least.",
+      "en": "Falling to shit. Third-floor lightbulb's been blown since Easter and nobody lifts a finger. Under the Soviets the housing office sent a man the same afternoon. Now you call them and some girl chewing gum tells you to fill out a form.",
       "choices": [
-        { "ru": "Понятно.", "en": "Got it.", "next": "hub" },
-        { "ru": "Вы тут давно живёте?", "en": "Have you lived here long?", "next": "how_long" }
+        { "en": "Was it really that much better back then?", "next": "soviet" },
+        { "en": "Have you lived here long?", "next": "how_long" },
+        { "en": "Right.", "next": "hub" }
+      ]
+    },
+    "soviet": {
+      "portrait": "neutral",
+      "en": "What the hell do you know, you weren't even alive. Everybody had a job. Nobody was starving in the street. Men worked at the factory and kept their mouths shut, women cooked and raised kids, and nobody walked around looking like a freak.",
+      "choices": [
+        { "en": "Didn't people wait in line for hours for sausage?", "next": "soviet_argue" },
+        { "en": "Mm.", "next": "hub" }
+      ]
+    },
+    "soviet_argue": {
+      "portrait": "worried",
+      "en": "Yeah, and it was real meat, not soy and sawdust from Romania! Don't lecture me about my own life with that American garbage off your phone.",
+      "choices": [
+        { "en": "Alright, sorry.", "next": "hub" }
       ]
     },
     "how_long": {
       "portrait": "neutral",
-      "ru": "Сорок один год. Памятник при мне ставили. Помню, как мужики его везли, чуть не уронили.",
-      "en": "Forty-one years. They put that monument up while I was living here. I remember the men hauling it in. They nearly dropped it.",
+      "en": "Forty-one years in this block. My Kolya carried me over the threshold in '85, God rest his soul. They dragged that tractor onto the square the same summer. Every man on the crew was piss drunk, Kolya worst of all.",
       "choices": [
-        { "ru": "Ого.", "en": "Wow.", "next": "hub" }
+        { "en": "I'm sorry about your husband.", "next": "kolya" },
+        { "en": "Huh.", "next": "hub" }
+      ]
+    },
+    "kolya": {
+      "portrait": "neutral",
+      "en": "Nothing to be sorry for, he lived a proper life. Yeah, he drank, so what? He never missed Easter service and he never once let me haul a bucket of coal. Try finding a real man like that now. Half the boys here wear earrings and cry.",
+      "choices": [
+        { "en": "Okay.", "next": "hub" }
       ]
     },
     "gossip": {
       "portrait": "neutral",
-      "ru": "Иван за стулья дерёт, как за дворцовую мебель. Ольга в баре людей до последней копейки обирает, ещё и чаем поит. А Павел на станции орёт на всех, кто на минуту опоздал.",
-      "en": "Ivan charges palace prices for a chair. Olga cleans people out at the bar down to the last kopek, then serves them tea. And Pavel at the station yells at anybody who's a minute late.",
+      "en": "Ivan sits in his dark shop all night on that computer instead of finding a wife. Olga's drunk by noon. And Sergei dumped her for Dusya—that shameless bitch at the bread kiosk batting her eyes at every man with a wallet.",
       "choices": [
-        {
-          "ru": "Запомню.",
-          "en": "I'll remember that.",
-          "effects": [{ "setFlag": "nina_gossip" }],
-          "next": "hub"
-        }
+        { "en": "I'll remember that.", "effects": [{ "setFlag": "nina_gossip" }], "next": "hub" },
+        { "en": "Anyone else?", "effects": [{ "setFlag": "nina_gossip" }], "next": "gossip_more" }
+      ]
+    },
+    "gossip_more": {
+      "portrait": "worried",
+      "en": "That Turk boy over at the clinic with the stupid red hat and little hoop earrings—what is he even doing in our town? And that rich foreigner on the east side handing out candy to kids. I tell the mothers, keep your children indoors, God knows what he is.",
+      "choices": [
+        { "en": "Noted.", "next": "hub" }
       ]
     },
     "food": {
       "portrait": "neutral",
-      "ru": "Хлеб ко мне. Остальное сам найдёшь. Я тебе не столовая.",
-      "en": "The bread comes to me. The rest you find yourself. I'm not a canteen.",
+      "en": "Bread comes to me, I don't chase after it. Go to Dusya's kiosk if you can stomach looking at her smug face. What, you thought I was gonna cook you dinner? I cooked for one man for forty years, I'm retired.",
       "choices": [
-        { "ru": "Суровая вы.", "en": "You're tough.", "next": "food_hard" },
-        { "ru": "Ладно.", "en": "Alright.", "next": "hub" }
+        { "en": "You're tough.", "next": "food_hard" },
+        { "en": "Alright.", "next": "hub" }
       ]
     },
     "food_hard": {
       "portrait": "neutral",
-      "ru": "Какая есть. У меня пенсия, а не буфет.",
-      "en": "That's how it is. I get a pension, I don't run a buffet.",
+      "en": "Oh, shut up. I waited three hours in February frost for a tin of sprats when I was your age. You've got a kiosk thirty paces away.",
       "choices": [
-        { "ru": "Принесу хлеба.", "en": "I'll bring bread.", "next": "hub" }
+        { "en": "I'll bring bread.", "next": "hub" }
       ]
     },
     "about_ivan": {
       "portrait": "neutral",
-      "ru": "Иван нормальный, пока платишь. А не платишь — слова от него не добьёшься.",
-      "en": "Ivan's fine as long as you pay. Don't, and you won't get a word out of him.",
+      "en": "Ivan's thirty years old, no wife, pale as lard, never leaves that shop. I asked him what he's always watching on that screen and he muttered something about 'red pills.' Whatever that is, he needs a haircut, a priest, and a kick in the ass.",
       "choices": [
-        { "ru": "Ясно.", "en": "Right.", "next": "hub" },
-        { "ru": "А драться он умеет?", "en": "Does he fight?", "next": "ivan_fight" }
+        { "en": "Fair.", "next": "hub" },
+        { "en": "Does he fight?", "next": "ivan_fight" }
       ]
     },
     "ivan_fight": {
       "portrait": "worried",
-      "ru": "Умеет. А я нет. У меня колени.",
-      "en": "He can. I can't. My knees.",
+      "en": "Him? He'd pass out if you yelled at him. Although, you watch out for the quiet ones—my husband's cousin never said two words in his life, then one winter he took a hatchet to his neighbor's fence.",
       "choices": [
-        { "ru": "Понял.", "en": "Understood.", "next": "hub" }
+        { "en": "Understood.", "next": "hub" }
       ]
     },
     "about_olga": {
       "portrait": "neutral",
-      "ru": "Ольга всякого навидалась и делает вид, что нет. Чай у неё хороший. А в карты я бы с ней не садилась.",
-      "en": "Olga's seen everything and acts like she hasn't. Her tea is good. I wouldn't sit down to cards with her.",
+      "en": "A drunken embarrassment. Divorced, pouring booze for degenerates in that filthy casino, owing money to that bloodsucker Barbu. Her poor mother died of shame before it even happened. At least she doesn't burn the tea, I'll give her that.",
       "choices": [
-        { "ru": "Учту.", "en": "Noted.", "next": "hub" }
+        { "en": "Noted.", "next": "hub" }
       ]
     },
     "about_lena": {
       "portrait": "neutral",
-      "ru": "Лена в шесть утра на смену встаёт. После десяти шуметь не надо, а то потом ходит по двору с таким лицом.",
-      "en": "Lena's up at six for her shift. Don't make noise after ten, or she'll go around the courtyard with that look on her face.",
+      "en": "Lena. Almost thirty, no husband, no children, stomping around in men's pants talking about moving to France. France! Full of Arabs and rainbow flags, God forgive me. Still, she wipes her feet and keeps quiet, so don't wake her up after ten.",
       "choices": [
-        { "ru": "Буду потише.", "en": "I'll keep it down.", "next": "hub" }
+        { "en": "I'll keep it down.", "next": "hub" }
+      ]
+    },
+    "clinic": {
+      "portrait": "worried",
+      "en": "Don't even point at that godforsaken building. 'Planned Parenthood.' Right across from Saint Nicholas Church! They murder babies in there and hand out condoms to schoolgirls like it's candy. Whole town's going straight to hell for letting it stay open.",
+      "choices": [
+        { "en": "It's just a health clinic, Nina.", "next": "clinic_argue" },
+        { "en": "Have you ever been inside?", "next": "clinic_inside" },
+        { "en": "Okay.", "next": "hub" }
+      ]
+    },
+    "clinic_argue": {
+      "portrait": "worried",
+      "en": "Lord have mercy, listen to you. Health! Killing unborn children is health now? Father Alexei says the West rotted everyone's brains and I'm looking right at the proof.",
+      "choices": [
+        { "en": "Okay, okay.", "next": "hub" }
+      ]
+    },
+    "clinic_inside": {
+      "portrait": "neutral",
+      "en": "Once, when my blood pressure spiked and the hospital didn't answer. That Turk behind the desk gave me tea in a little glass and called me 'auntie.' I'm not his damn auntie. I only went because I didn't want to die on the pavement.",
+      "choices": [
+        { "en": "Got it.", "next": "hub" }
+      ]
+    },
+    "grisha": {
+      "portrait": "happy",
+      "en": "Grisha... he came down every evening at seven, ate whatever I put on the table, never complained once. Forty years. A proper gentleman, not like the loudmouths around here. He served, you know. Never bragged about it either.",
+      "choices": [
+        { "en": "Sounds like you two were close.", "next": "grisha_close" },
+        { "en": "Thanks, Nina.", "next": "hub" }
+      ]
+    },
+    "grisha_close": {
+      "portrait": "worried",
+      "en": "Watch your filthy mind. I'm a decent Orthodox widow and he was a respectful man. We ate soup and talked about the radio, nothing the Blessed Virgin couldn't sit and watch.",
+      "choices": [
+        { "en": "I didn't mean anything by it.", "next": "hub" }
       ]
     },
     "scared": {
       "portrait": "worried",
-      "ru": "Ты чего... ладно, ладно, иди. Только хлеба потом всё равно принеси.",
-      "en": "What's got into you... fine, fine, go. Just bring the bread later anyway.",
+      "en": "Christ Almighty, what's wrong with you? Your uncle would've boxed your ears for talking to me like that. Get out of my face! ...And bring the bread next time anyway, you little bastard.",
       "choices": [
-        { "ru": "Ухожу.", "en": "I'm going.", "next": null }
+        { "en": "I'm going.", "next": null }
       ]
     },
     "bye": {
       "portrait": "neutral",
-      "ru": "Иди. И с пистолетом тут не бегай, голуби пугаются.",
-      "en": "Go on. And don't run around here with a gun, you'll scare the pigeons.",
+      "en": "Go on, then. And if you're carrying a gun like half the animals in this town, don't wave it near my pigeons.",
       "choices": [
-        { "ru": "Пока.", "en": "Bye.", "next": null }
+        { "en": "Bye.", "next": null }
+      ]
+    },
+    "kerosene": {
+      "portrait": "neutral",
+      "en": "Kerosene? What for, you want to burn the block down? Oh, a lantern. Yes, I have kerosene. In your kitchen, behind the stove, for when the power goes. Which is Tuesdays. Since 1991, Tuesdays.",
+      "choices": [
+        { "en": "Can I have some?", "next": "kerosene_price" }
+      ]
+    },
+    "kerosene_price": {
+      "portrait": "neutral",
+      "en": "Nothing is free in this world except the sun, and they'd charge for that if they could. A loaf of bread. Real bread, not the sweet garbage Dusya bakes for the men.",
+      "choices": [
+        { "en": "Here. Bread.", "requires": { "item": "bread" }, "effects": [{ "takeItem": "bread" }, { "takeItem": "signal_lantern" }, { "giveItem": "signal_lantern_full" }, { "setFlag": "lantern_filled" }], "next": "kerosene_done" },
+        { "en": "I'll come back.", "next": "hub" }
+      ]
+    },
+    "kerosene_done": {
+      "portrait": "happy",
+      "en": "Give that here, you'll spill it on your shoes. There. Wick trimmed, glass wiped. Kolya did this every night for the depot. Thirty years, and they gave him a clock that doesn't work.",
+      "choices": [
+        { "en": "Thank you, Nina.", "next": "hub" }
       ]
     }
   }

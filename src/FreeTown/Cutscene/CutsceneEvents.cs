@@ -15,7 +15,7 @@ public sealed record CutscenePlayerMoveEvent(float TileX, float TileY, string? F
 
 public sealed record CutsceneNpcMoveEvent(string NpcId, float TileX, float TileY, string? Facing, bool Moving) : CutsceneEvent;
 
-public sealed record CutsceneTimeEvent(float Hour, int? Day) : CutsceneEvent;
+public sealed record CutsceneTimeEvent(float Hour, int? Day, bool Next = false) : CutsceneEvent;
 
 public sealed record CutsceneDialogueEvent(string DialogueId, string NpcId) : CutsceneEvent;
 
@@ -28,6 +28,8 @@ public sealed class CutsceneActorState
     public float TileY { get; set; }
     public string Facing { get; set; }
     public bool Moving { get; set; }
+    /// <summary>The real NPC this actor plays; the world hides that NPC while the actor is on stage.</summary>
+    public string? NpcId { get; init; }
 
     public CutsceneActorState(string actorId, string spriteId, float tileX, float tileY, string facing)
     {

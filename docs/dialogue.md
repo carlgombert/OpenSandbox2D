@@ -1,972 +1,2269 @@
 # Free Town dialogue
 
-Dump of all player-facing dialogue from `content/dialogue/`. Source of truth is the JSON; this file is a reading copy.
+Reading copy generated from all `content/dialogue/*.json` files. Source of truth is the JSON.
 
-On-screen dialogue is **English only**. JSON may still contain legacy `ru` fields; the game does not display them. New writing should prioritize `en`.
+All player-facing dialogue is **English only** (`en` field; no `ru` fields). Voice profiles and cross-character links live in [characters.md](characters.md).
 
 | File | Graph id | Character |
 | --- | --- | --- |
 | `babushka_nina.json` | `nina_intro` | Babushka Nina |
-| `shopkeeper_ivan.json` | `ivan_shop` | Shopkeeper Ivan |
-| `bartender_olga.json` | `olga_bar` | Bartender Olga |
-| `conductor_pavel.json` | `conductor_pavel` | Conductor Pavel |
-| `neighbor_lena.json` | `neighbor_lena` | Neighbor Lena |
-| `mechanic_sergei.json` | `mechanic_sergei` | Mechanic Sergei |
-
-## Voice rules
-
-| Character | How they talk | Addresses the player as |
-| --- | --- | --- |
-| Nina | Gruff, repeats herself, complains about small concrete things (the stairwell bulb, her knees, the pigeons) | ты |
-| Ivan | Short and businesslike; talks about prices, stock, and what’s heavy | ты |
-| Olga | Dry and tired; treats gunfire and debts as chores | ты |
-| Pavel | Formal, by the book, always comes back to the timetable | вы |
-| Lena | Polite, worn out, complains quietly | ты |
-| Sergei | Blunt; talks about machines, not ideas | ты |
-
-The player says вы to Nina, Ivan, and Pavel, and ты to Olga, Lena, and Sergei.
-
-## What changed
-
-- Removed the aphorisms and stacked metaphors (Pavel yelling at minutes, mud forgiving, furniture as a person). Each line now says one plain thing, and only some lines are jokes.
-- Took key prompts (F, G, V) out of speech. Show those in the UI instead.
-- Replaced the tram with a trolleybus.
-- Gave each character a different rhythm and vocabulary, so they no longer all gossip in the same cadence.
-- UI and dialogue display are English-only; do not restore bilingual HUD.
+| `baker_dusya.json` | `baker_dusya` | Dusya |
+| `bartender_olga.json` | `olga_bar` | Olga |
+| `caretaker_gleb.json` | `caretaker_gleb` | Gleb |
+| `casino_barbu.json` | `casino_barbu` | Madame Barbu |
+| `clerk_boris.json` | `clerk_boris` | Clerk Boris |
+| `conductor_pavel.json` | `conductor_pavel` | Pavel |
+| `epstein_island.json` | `epstein_island` | Joffery Hopstein |
+| `foreman_tamara.json` | `foreman_tamara` | Foreman Tamara |
+| `guard_valera.json` | `guard_valera` | Valera |
+| `lifeguard_mitya.json` | `lifeguard_mitya` | Mitya |
+| `mechanic_sergei.json` | `mechanic_sergei` | Sergei |
+| `neighbor_lena.json` | `neighbor_lena` | Lena |
+| `notary_gruzin.json` | `notary_gruzin` | Notary Gruzin |
+| `reading_gruzin.json` | `reading_gruzin` | Notary Gruzin (The Reading cutscene) |
+| `receptionist_peter.json` | `receptionist_peter` | Peter |
+| `shopkeeper_ivan.json` | `ivan_shop` | Ivan |
 
 ## Babushka Nina (`nina_intro`)
 
-Start: `greet`
+File: `content/dialogue/babushka_nina.json` · Start: `greet`
 
 ### `greet` · neutral
 
-- **ru:** О, явился. Хлеб принёс?
-- **en:** Oh, there you are. Did you bring any bread?
+> Oh, it's you. Grisha's kid. Did you bring bread or are you just gonna stand in front of me blocking the sun?
 
-| Choice (en) | ru | requires | effects | next |
-| --- | --- | --- | --- | --- |
-| Here, take the bread. | Вот, возьмите. | item `bread` | takeItem `bread`, setFlag `fed_nina` | `thanks` |
-| I already brought some. | Я же уже приносил. | flag `fed_nina` | — | `remembered` |
-| Let’s just talk. | Давайте просто поговорим. | — | — | `hub` |
-| Leave me alone, old woman. | Отстань, бабка. | intimidation ≥ 3 | — | `scared` |
-| Goodbye. | До свидания. | — | — | end |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Here. Bread. | item `bread` | takeItem `bread`, setFlag `fed_nina` | `thanks` |
+| I already brought you bread. | flag `fed_nina` | — | `remembered` |
+| I just wanted to talk. | — | — | `hub` |
+| Leave me alone, old woman. | intimidation ≥ 3 | — | `scared` |
+| Goodbye. | — | — | end |
 
 ### `thanks` · happy
 
-- **ru:** Ну вот, другое дело. Держи монетку. На троллейбус не хватит, но хоть что-то.
-- **en:** Well, that’s more like it. Here, take a coin. It won’t cover the trolleybus, but it’s something.
+> Rye. Good, at least it's not that soft white garbage they eat in the West. Here, take a coin. Shut up and take it, don't argue with your elders. Back under Brezhnev this bought a loaf, a ticket, and change left over. Now it's worthless.
 
-| Choice (en) | ru | effects | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| Thanks. | Спасибо. | giveItem `coin` | `hub` |
-| Bye. | Пока. | giveItem `coin` | end |
+| Thank you, Babushka. | — | giveItem `coin` | `hub` |
+| Bye. | — | giveItem `coin` | end |
 
 ### `remembered` · happy
 
-- **ru:** Помню, приносил. Не все такие. Садись... хотя нет, скамейка мокрая. Стой.
-- **en:** I remember, you did. Not everyone does. Sit down... actually no, the bench is wet. Stand.
+> I remember, I'm not losing my mind yet. You've got some manners, I'll give you that. Don't sit down, the bench is damp, you'll freeze your kidneys off. Stand.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Let’s talk. | Давайте поговорим. | `hub` |
-| I should go. | Мне пора. | end |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Can we talk? | — | — | `hub` |
+| I should go. | — | — | end |
 
 ### `hub` · neutral
 
-- **ru:** Ну, спрашивай. Я тут всё равно весь день.
-- **en:** Go on, ask. I’m here all day anyway.
+> Well? Talk, then. My knees aren't letting me go anywhere.
 
-| Choice (en) | ru | requires | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| How’s the courtyard? | Как во дворе дела? | — | `courtyard` |
-| Any news about the neighbors? | Что про соседей слышно? | — | `gossip` |
-| Where can I get food? | Где тут можно поесть? | — | `food` |
-| Do you know Ivan? | Вы Ивана знаете? | — | `about_ivan` |
-| What about Olga at the bar? | А Ольга из бара? | — | `about_olga` |
-| Lena asked me to keep it down. | Лена просила потише. | flag `lena_quiet` | `about_lena` |
-| I should go. | Мне пора. | — | `bye` |
+| How's the courtyard? | — | — | `courtyard` |
+| Any news about the neighbors? | — | — | `gossip` |
+| Where can I get food? | — | — | `food` |
+| Do you know Ivan, at the furniture shop? | — | — | `about_ivan` |
+| What about Olga at the bar? | — | — | `about_olga` |
+| Lena asked me to keep it down. | flag `lena_quiet` | — | `about_lena` |
+| What's that clinic across the street? | — | — | `clinic` |
+| Did you know my uncle well? | — | — | `grisha` |
+| I should go. | — | — | `bye` |
 
 ### `courtyard` · neutral
 
-- **ru:** Всё по-старому. В подъезде на третьем лампочка с весны не горит, никто не меняет. Голуби вот хорошо живут.
-- **en:** Same as ever. The bulb on the third floor has been out since spring and nobody changes it. The pigeons are doing well, at least.
+> Falling to shit. Third-floor lightbulb's been blown since Easter and nobody lifts a finger. Under the Soviets the housing office sent a man the same afternoon. Now you call them and some girl chewing gum tells you to fill out a form.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Got it. | Понятно. | `hub` |
-| Have you lived here long? | Вы тут давно живёте? | `how_long` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Was it really that much better back then? | — | — | `soviet` |
+| Have you lived here long? | — | — | `how_long` |
+| Right. | — | — | `hub` |
+
+### `soviet` · neutral
+
+> What the hell do you know, you weren't even alive. Everybody had a job. Nobody was starving in the street. Men worked at the factory and kept their mouths shut, women cooked and raised kids, and nobody walked around looking like a freak.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Didn't people wait in line for hours for sausage? | — | — | `soviet_argue` |
+| Mm. | — | — | `hub` |
+
+### `soviet_argue` · worried
+
+> Yeah, and it was real meat, not soy and sawdust from Romania! Don't lecture me about my own life with that American garbage off your phone.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Alright, sorry. | — | — | `hub` |
 
 ### `how_long` · neutral
 
-- **ru:** Сорок один год. Памятник при мне ставили. Помню, как мужики его везли, чуть не уронили.
-- **en:** Forty-one years. They put that monument up while I was living here. I remember the men hauling it in. They nearly dropped it.
+> Forty-one years in this block. My Kolya carried me over the threshold in '85, God rest his soul. They dragged that tractor onto the square the same summer. Every man on the crew was piss drunk, Kolya worst of all.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Wow. | Ого. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'm sorry about your husband. | — | — | `kolya` |
+| Huh. | — | — | `hub` |
+
+### `kolya` · neutral
+
+> Nothing to be sorry for, he lived a proper life. Yeah, he drank, so what? He never missed Easter service and he never once let me haul a bucket of coal. Try finding a real man like that now. Half the boys here wear earrings and cry.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Okay. | — | — | `hub` |
 
 ### `gossip` · neutral
 
-- **ru:** Иван за стулья дерёт, как за дворцовую мебель. Ольга в баре людей до последней копейки обирает, ещё и чаем поит. А Павел на станции орёт на всех, кто на минуту опоздал.
-- **en:** Ivan charges palace prices for a chair. Olga cleans people out at the bar down to the last kopek, then serves them tea. And Pavel at the station yells at anybody who’s a minute late.
+> Ivan sits in his dark shop all night on that computer instead of finding a wife. Olga's drunk by noon. And Sergei dumped her for Dusya—that shameless bitch at the bread kiosk batting her eyes at every man with a wallet.
 
-| Choice (en) | ru | effects | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| I’ll remember that. | Запомню. | setFlag `nina_gossip` | `hub` |
+| I'll remember that. | — | setFlag `nina_gossip` | `hub` |
+| Anyone else? | — | setFlag `nina_gossip` | `gossip_more` |
+
+### `gossip_more` · worried
+
+> That Turk boy over at the clinic with the stupid red hat and little hoop earrings—what is he even doing in our town? And that rich foreigner on the east side handing out candy to kids. I tell the mothers, keep your children indoors, God knows what he is.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Noted. | — | — | `hub` |
 
 ### `food` · neutral
 
-- **ru:** Хлеб ко мне. Остальное сам найдёшь. Я тебе не столовая.
-- **en:** The bread comes to me. The rest you find yourself. I’m not a canteen.
+> Bread comes to me, I don't chase after it. Go to Dusya's kiosk if you can stomach looking at her smug face. What, you thought I was gonna cook you dinner? I cooked for one man for forty years, I'm retired.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| You’re tough. | Суровая вы. | `food_hard` |
-| Alright. | Ладно. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| You're tough. | — | — | `food_hard` |
+| Alright. | — | — | `hub` |
 
 ### `food_hard` · neutral
 
-- **ru:** Какая есть. У меня пенсия, а не буфет.
-- **en:** That’s how it is. I get a pension, I don’t run a buffet.
+> Oh, shut up. I waited three hours in February frost for a tin of sprats when I was your age. You've got a kiosk thirty paces away.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I’ll bring bread. | Принесу хлеба. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll bring bread. | — | — | `hub` |
 
 ### `about_ivan` · neutral
 
-- **ru:** Иван нормальный, пока платишь. А не платишь — слова от него не добьёшься.
-- **en:** Ivan’s fine as long as you pay. Don’t, and you won’t get a word out of him.
+> Ivan's thirty years old, no wife, pale as lard, never leaves that shop. I asked him what he's always watching on that screen and he muttered something about 'red pills.' Whatever that is, he needs a haircut, a priest, and a kick in the ass.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Right. | Ясно. | `hub` |
-| Does he fight? | А драться он умеет? | `ivan_fight` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Fair. | — | — | `hub` |
+| Does he fight? | — | — | `ivan_fight` |
 
 ### `ivan_fight` · worried
 
-- **ru:** Умеет. А я нет. У меня колени.
-- **en:** He can. I can’t. My knees.
+> Him? He'd pass out if you yelled at him. Although, you watch out for the quiet ones—my husband's cousin never said two words in his life, then one winter he took a hatchet to his neighbor's fence.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Understood. | Понял. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Understood. | — | — | `hub` |
 
 ### `about_olga` · neutral
 
-- **ru:** Ольга всякого навидалась и делает вид, что нет. Чай у неё хороший. А в карты я бы с ней не садилась.
-- **en:** Olga’s seen everything and acts like she hasn’t. Her tea is good. I wouldn’t sit down to cards with her.
+> A drunken embarrassment. Divorced, pouring booze for degenerates in that filthy casino, owing money to that bloodsucker Barbu. Her poor mother died of shame before it even happened. At least she doesn't burn the tea, I'll give her that.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Noted. | Учту. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Noted. | — | — | `hub` |
 
 ### `about_lena` · neutral
 
-- **ru:** Лена в шесть утра на смену встаёт. После десяти шуметь не надо, а то потом ходит по двору с таким лицом.
-- **en:** Lena’s up at six for her shift. Don’t make noise after ten, or she’ll go around the courtyard with that look on her face.
+> Lena. Almost thirty, no husband, no children, stomping around in men's pants talking about moving to France. France! Full of Arabs and rainbow flags, God forgive me. Still, she wipes her feet and keeps quiet, so don't wake her up after ten.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I’ll keep it down. | Буду потише. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll keep it down. | — | — | `hub` |
+
+### `clinic` · worried
+
+> Don't even point at that godforsaken building. 'Planned Parenthood.' Right across from Saint Nicholas Church! They murder babies in there and hand out condoms to schoolgirls like it's candy. Whole town's going straight to hell for letting it stay open.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| It's just a health clinic, Nina. | — | — | `clinic_argue` |
+| Have you ever been inside? | — | — | `clinic_inside` |
+| Okay. | — | — | `hub` |
+
+### `clinic_argue` · worried
+
+> Lord have mercy, listen to you. Health! Killing unborn children is health now? Father Alexei says the West rotted everyone's brains and I'm looking right at the proof.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Okay, okay. | — | — | `hub` |
+
+### `clinic_inside` · neutral
+
+> Once, when my blood pressure spiked and the hospital didn't answer. That Turk behind the desk gave me tea in a little glass and called me 'auntie.' I'm not his damn auntie. I only went because I didn't want to die on the pavement.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Got it. | — | — | `hub` |
+
+### `grisha` · happy
+
+> Grisha... he came down every evening at seven, ate whatever I put on the table, never complained once. Forty years. A proper gentleman, not like the loudmouths around here. He served, you know. Never bragged about it either.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Sounds like you two were close. | — | — | `grisha_close` |
+| Thanks, Nina. | — | — | `hub` |
+
+### `grisha_close` · worried
+
+> Watch your filthy mind. I'm a decent Orthodox widow and he was a respectful man. We ate soup and talked about the radio, nothing the Blessed Virgin couldn't sit and watch.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I didn't mean anything by it. | — | — | `hub` |
 
 ### `scared` · worried
 
-- **ru:** Ты чего... ладно, ладно, иди. Только хлеба потом всё равно принеси.
-- **en:** What’s got into you... fine, fine, go. Just bring the bread later anyway.
+> Christ Almighty, what's wrong with you? Your uncle would've boxed your ears for talking to me like that. Get out of my face! ...And bring the bread next time anyway, you little bastard.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I’m going. | Ухожу. | end |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'm going. | — | — | end |
 
 ### `bye` · neutral
 
-- **ru:** Иди. И с пистолетом тут не бегай, голуби пугаются.
-- **en:** Go on. And don’t run around here with a gun, you’ll scare the pigeons.
+> Go on, then. And if you're carrying a gun like half the animals in this town, don't wave it near my pigeons.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Bye. | Пока. | end |
-
-## Shopkeeper Ivan (`ivan_shop`)
-
-Start: `greet`
-
-### `greet` · neutral
-
-- **ru:** Мебель, за наличные. Смотри сколько хочешь, но ничего не ломай.
-- **en:** Furniture, cash only. Look as much as you like, but don’t break anything.
-
-| Choice (en) | ru | requires | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| What are you selling? | Что у вас есть? | — | `stock` |
-| How do I buy? | Как у вас покупать? | — | `how_buy` |
-| Let’s talk. | Давайте поговорим. | — | `hub` |
-| Sergei needs a wrench. | Сергею нужен гаечный ключ. | flag `sergei_needs_wrench` | `wrench_ask` |
-| I’ll come back later. | Зайду потом. | — | end |
+| Bye. | — | — | end |
 
-### `stock` · neutral
 
-- **ru:** Кровати, столы, ящики, прилавки. Всё тяжёлое. Сломаешь — твоя проблема, не моя.
-- **en:** Beds, tables, crates, counters. All heavy. If you break one, that’s your problem, not mine.
+## Dusya (`baker_dusya`)
 
-| Choice (en) | ru | effects | next |
+File: `content/dialogue/baker_dusya.json` · Start: `greet`
+
+### `greet` · happy
+
+> Well hello, sweetheart! Fresh rye right out of the oven—well, mostly fresh, don't tell Nina. Oh, you're Grisha's heir, aren't you? Come closer, let me see you, the whole courtyard's been buzzing since morning.
+
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| Convincing. | Убедили. | setFlag `ivan_pitch` | `hub` |
-| Expensive? | Дорого? | — | `price` |
+| One loaf, please. | item `coin` | takeItem `coin`, giveItem `bread` | `sold` |
+| What are people saying? | — | — | `gossip` |
+| Did you know Grisha? | — | — | `grisha` |
+| Tell me about the wake. | — | — | `wake` |
+| Goodbye. | — | — | end |
 
-### `price` · neutral
+### `sold` · happy
 
-- **ru:** Дороже, чем на рынке. Зато не развалится. Хочешь — бери, не хочешь — смотри дальше.
-- **en:** More than at the market. But it won’t fall apart. Take it or leave it.
+> Here you go, hon, nice dark crust. If Babushka Nina asks, tell her I just pulled it off the rack—she comes over here squeezing every loaf like she's inspecting grenades, bless her miserable little heart.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Clear. | Ясно. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
 
-### `how_buy` · neutral
+### `gossip` · neutral
 
-- **ru:** Подойди к прилавку, там каталог. Домой сам понесёшь, сам расставишь. Я не грузчик.
-- **en:** Come to the counter, there’s a catalog. You carry it home and set it up yourself. I’m not a mover.
+> Oh, I hate gossip, hon, really, but everyone's saying you're either flipping Apartment 14 tomorrow or you're a spy like Grisha. Sergei swears you're undercover. Speaking of Sergei, you haven't been talking to Olga at the bar, have you?
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Got it. | Понял. | `hub` |
-| Thanks. | Спасибо. | end |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Why? What's going on with you and Sergei? | — | — | `sergei` |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `sergei` · happy
+
+> Oh, honey, don't listen to that bitter drunk. Poor Olga really needs help, drinking on shift like that. Sergei was miserable. He walked right up to my window, looked me dead in the eyes, and asked me out. Only guy here who even washes his face!
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Nina says you stole him. | — | — | `sergei_nina` |
+| Something else. | — | — | `hub` |
+
+### `sergei_nina` · worried
+
+> Nina hasn't had a man look twice at her since 1978, sweetheart, and she still buys her bread from me every Tuesday. If Olga wanted to keep a man who takes care of his jawline, maybe she shouldn't have smelled like cheap vodka by noon.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Fair enough. | — | — | `hub` |
+
+### `grisha` · neutral
+
+> Sweetest old customer I ever had, bless him. Bought two loaves every single morning—one dark rye, one white—for forty years, never argued over change once. Funny thing is, I never once saw him take a bite of bread.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Then who ate it? | — | — | `who` |
+| Something else. | — | — | `hub` |
+
+### `who` · neutral
+
+> No idea, hon! Probably Nina's fat pigeons, or maybe he was feeding half the strays behind the station. Either way, his money was always good.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `wake` · neutral
+
+> Day seven, seven o'clock right out in the courtyard. Nina's making soup and glaring at everybody, Ivan's dragging out his heavy chairs, and I'm baking the rolls, obviously. You're the heir, hon, people are gonna expect you to say a few words.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What am I even supposed to say? | — | — | `say` |
+| Something else. | — | — | `hub` |
+
+### `say` · happy
+
+> Oh, just smile and say he was a good man, sweetheart. Half the block thinks he was KGB and the other half thinks he ran numbers, so nobody's gonna fact-check you.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
 
 ### `hub` · neutral
 
-- **ru:** Ну? Давай быстрее, у меня тут дел полно.
-- **en:** Well? Make it quick, I’ve got work to do.
+> Need anything else, sweetheart? Fresh rolls are coming out in ten.
 
-| Choice (en) | ru | requires | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| Where’s the furniture from? | Откуда мебель? | — | `origin` |
-| Do you know Nina? | Вы Нину знаете? | — | `about_nina` |
-| What about the bar? | Что там с баром? | — | `about_olga` |
-| Got any tools? | Инструмент есть? | — | `tools` |
-| About the wrench for Sergei. | Про ключ для Сергея. | flag `sergei_needs_wrench` | `wrench_ask` |
-| The wrench helped. | Ключ пригодился. | flag `helped_sergei` | `wrench_done` |
-| I should go. | Мне пора. | — | `bye` |
+| One loaf, please. | item `coin` | takeItem `coin`, giveItem `bread` | `sold` |
+| What's the gossip? | — | — | `gossip` |
+| About you and Sergei. | — | — | `sergei` |
+| Grisha. | — | — | `grisha` |
+| The wake. | — | — | `wake` |
+| Goodbye. | — | — | end |
 
-### `origin` · neutral
 
-- **ru:** Беру из старых мастерских, привожу в порядок. Скрипит — это нормально, дерево старое.
-- **en:** I pick it up from old workshops and fix it up. A bit of creaking is normal, the wood is old.
+## Olga (`olga_bar`)
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I can live with that. | Ничего, переживу. | `hub` |
+File: `content/dialogue/bartender_olga.json` · Start: `greet`
 
-### `about_nina` · neutral
+### `greet` · happy
 
-- **ru:** Нина хорошая. Но я мебель продаю, а не хлеб меняю.
-- **en:** Nina’s nice. But I sell furniture, I don’t trade for bread.
+> Oooooh, well hey there! Fresh meat! C'mere, let me get a look at you—yeah, not bad at all, baby. Tables are in the back, blackjack, roulette, slots. Or pull up a stool with me and I'll pour you a 'tea.'
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Fair. | Справедливо. | `hub` |
-
-### `about_olga` · neutral
-
-- **ru:** Чай у Ольги хороший. А вот в карты у неё садиться не советую. Лучше стул купи, он хотя бы у тебя останется.
-- **en:** Olga’s tea is good. I wouldn’t sit down to cards with her, though. Buy a chair instead. At least you get to keep it.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Is that an ad? | Это реклама? | `hub` |
-
-### `tools` · neutral
-
-- **ru:** Стулья продаю, не гайки. Хотя пара ключей у меня где-то валяется.
-- **en:** I sell chairs, not hardware. Though I might have a couple of wrenches lying around somewhere.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I’ll take the hint. | Намёк понял. | `hub` |
-
-### `wrench_ask` · neutral
-
-- **ru:** Сергей опять без ключа? Вот ведь. Держи, только верни. А то я знаю, где его ферма.
-- **en:** Sergei’s out of wrenches again? Typical. Take this one, but bring it back. I know where his farm is.
-
-| Choice (en) | ru | requires | effects | next |
-| --- | --- | --- | --- | --- |
-| I’ll take it. | Возьму. | — | giveItem `wrench` | `wrench_given` |
-| I already have one. | У меня уже есть. | item `wrench` | — | `wrench_have` |
-| Later. | Потом. | — | — | `hub` |
-
-### `wrench_given` · neutral
-
-- **ru:** Под поезд только не урони. Павел потом всем мозг вынесет.
-- **en:** Just don’t drop it under a train. Pavel will never shut up about it.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I’ll deliver it. | Отнесу. | `hub` |
-| Bye. | Пока. | end |
-
-### `wrench_have` · neutral
-
-- **ru:** Так чего пристаёшь? Неси Сергею.
-- **en:** Then why are you bothering me? Take it to Sergei.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| On my way. | Уже иду. | end |
-
-### `wrench_done` · happy
-
-- **ru:** Выходит, ферма ещё жива. Хорошо. Мне меньше жалоб, ему меньше нытья.
-- **en:** So the farm’s still running. Good. Fewer complaints for me, less moaning from him.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Glad to help. | Рад помочь. | `hub` |
-
-### `bye` · neutral
-
-- **ru:** Дверь за собой закрой.
-- **en:** Close the door behind you.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Leaving. | Ухожу. | end |
-
-## Bartender Olga (`olga_bar`)
-
-Start: `greet`
-
-### `greet` · neutral
-
-- **ru:** Блэкджек, рулетка и автоматы — в зале. Чай тоже есть, если хочешь.
-- **en:** Blackjack, roulette and slots are in the main room. There’s tea too, if you want some.
-
-| Choice (en) | ru | requires | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| Tea, please. | Чаю, пожалуйста. | — | `tea` |
-| How do I play? | Как тут играть? | — | `games_help` |
-| Let’s talk. | Поговорим? | — | `hub` |
-| I already had tea. | Я уже пил чай. | flag `olga_tea` | `tea_again` |
-| I’ll come by later. | Зайду позже. | — | end |
+| Tea, please. | — | — | `tea` |
+| How do I play? | — | — | `games_help` |
+| Let's talk. | — | — | `hub` |
+| I already had tea. | flag `olga_tea` | — | `tea_again` |
+| I'll come by later. | — | — | end |
 
 ### `tea` · happy
 
-- **ru:** Держи, горячий. Только не ставь чашку на стол с рулеткой, мне потом оттирать.
-- **en:** Here. It’s hot. Don’t put the cup down on the roulette table, I’m the one who has to wipe it.
+> Here you go, sweetheart, careful, it's hot. Threw a splash of vodka in there on the house—shut up, don't let that dried-up bitch in the back hear. And don't set it on the roulette felt or I gotta scrub it at two in the morning.
 
-| Choice (en) | ru | effects | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| Thanks. | Спасибо. | setFlag `olga_tea` | `hub` |
-| Going to play. | Пойду сыграю. | setFlag `olga_tea` | end |
+| Thanks, Olga. | — | setFlag `olga_tea` | `hub` |
+| Going to play. | — | setFlag `olga_tea` | end |
 
 ### `tea_again` · neutral
 
-- **ru:** Второй чай — за деньги. Здесь не санаторий.
-- **en:** A second tea costs money. This isn’t a sanatorium.
+> Second one costs money, honey, what do I look like, your mom? ...Ah fuck it, you're cute, I'll pour half a glass. Just don't tell anybody.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Let me think. | Подумаю. | `hub` |
-| Alright. | Ладно. | end |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Let me think. | — | — | `hub` |
+| Alright. | — | — | end |
 
 ### `games_help` · neutral
 
-- **ru:** Правила на столах написаны. Выиграть можно, но редко. Проиграешь — сам виноват. Утешать не буду.
-- **en:** The rules are posted at the tables. You can win, but not often. If you lose, that’s on you. I won’t comfort you.
+> Rules are tacked up by the tables. Blackjack you try to hit twenty-one, roulette you throw your cash on a number and pray to Jesus. I had a system on red once, won four nights in a row. Then I lost my rent and my gold earrings.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Fair enough. | Честно. | `hub` |
-| What about limits? | А лимиты? | `limits` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Fair enough. | — | — | `hub` |
+| What about limits? | — | — | `limits` |
 
 ### `limits` · neutral
 
-- **ru:** Какие лимиты? Ставишь, сколько в кармане. А за столом лимит мой.
-- **en:** Limits? You bet what’s in your pocket. The table limit is mine.
+> Limits? Shit, Madame'll take your shirt, your boots, and your dead uncle's teeth if you'll bet 'em. Seriously, babe, know when to walk away. Look at me.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Got it. | Понял. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Got it. | — | — | `hub` |
+| What happened to you? | — | — | `debt` |
+
+### `debt` · worried
+
+> Got stupid on the slots after the divorce, ran up eleven grand with Madame Barbu. Now I'm pouring drinks here till I drop dead just to pay the fucking interest. Don't give me that sad face, honey, pour yourself another and lean closer.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| That's rough, Olga. | — | — | `hub` |
 
 ### `hub` · neutral
 
-- **ru:** Слушаю. Только покороче, у меня раздача.
-- **en:** I’m listening. Keep it short, I’ve got a deal going.
+> What's on your mind, sugar? Talk fast, my glass is empty and my feet are killing me.
 
-| Choice (en) | ru | requires | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| Who comes here? | Кто сюда ходит? | — | `regulars` |
-| Do you know Pavel? | Ты Павла знаешь? | — | `about_pavel` |
-| Nina told me about your tea. | Нина про твой чай рассказывала. | flag `nina_gossip` | `nina_tea` |
-| Ivan keeps praising his chairs. | Иван свои стулья нахваливал. | flag `ivan_pitch` | `ivan_chairs` |
-| What if someone starts shooting? | А если кто-то начнёт стрелять? | — | `violence` |
-| I should go. | Мне пора. | — | `bye` |
+| Who comes here? | — | — | `regulars` |
+| Do you know Pavel? | — | — | `about_pavel` |
+| Nina told me about your tea. | flag `nina_gossip` | — | `nina_tea` |
+| Ivan keeps talking up his chairs. | flag `ivan_pitch` | — | `ivan_chairs` |
+| What if someone starts shooting? | — | — | `violence` |
+| Do you know Sergei, the mechanic? | — | — | `sergei` |
+| I should go. | — | — | `bye` |
 
 ### `regulars` · neutral
 
-- **ru:** Кто платит, тот и ходит. Кто должен — тоже ходит, только в углу сидит. Лица я запоминаю, имена не очень.
-- **en:** People who pay. People who owe, too, but they sit in the corner. I remember faces. Names, not so much.
+> Factory guys, drunks, Boris hiding from his desk after five—oh, and the idiots who owe Madame money, sitting in the dark corner sweating. I don't bother with names anymore. You I'll remember though, cutie.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| A bit creepy. | Жутковато. | `regulars_eerie` |
-| Convenient. | Удобно. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| That's a little creepy. | — | — | `regulars_eerie` |
+| Good to know. | — | — | `hub` |
 
-### `regulars_eerie` · neutral
+### `regulars_eerie` · happy
 
-- **ru:** Это бар, а не церковь. Всякие сидят.
-- **en:** It’s a bar, not a church. All kinds sit here.
+> Aw, lighten up, baby, it's a dive casino in Rîbniţa, not a monastery. Take a shot and loosen up.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Noted. | Учту. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Fair. | — | — | `hub` |
 
-### `about_pavel` · neutral
+### `about_pavel` · happy
 
-- **ru:** Павел? Зашёл один раз, спросил, во сколько закрываемся, и ушёл. Живёт по расписанию.
-- **en:** Pavel? Came in once, asked what time we close, and left. He lives by the timetable.
+> Hahaha, Pavel! Walked in once, asked our closing hour, wrote it down, left. I said 'stay, baby, have a drink,' and he goes 'Alcohol impairs reaction time.' Total weirdo. Pretty broad shoulders though.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Sounds like him. | Похоже на него. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Sounds like him. | — | — | `hub` |
 
-### `nina_tea` · happy
+### `nina_tea` · neutral
 
-- **ru:** Нина права, чай у меня хороший. Она бы и в блэкджек выиграла, если б ей хлебом разрешили ставить. Не разрешаю.
-- **en:** Nina’s right, the tea is good. She’d win at blackjack, too, if I let her bet bread. I don’t.
+> That old hag actually said something nice about me? Probably right after she told the whole block I'm a washed-up lush. Look, I'm drunk, yeah, mind your own damn business, Nina.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Shame. | Жаль. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Her words, not mine. | — | — | `hub` |
 
-### `ivan_chairs` · neutral
+### `ivan_chairs` · happy
 
-- **ru:** Стулья у Ивана крепкие, я три взяла. Один пьяный уже швырнул свой об пол — целый.
-- **en:** Ivan’s chairs are solid. I bought three. A drunk already threw one on the floor, and it survived.
+> Oh yeah, his chairs are tanks, some drunk chucked one across the room last month and barely scuffed it. Poor Ivan though, guy's strung way too tight. I asked if he had a girlfriend and I swear he nearly pissed himself.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Good advertising. | Хорошая реклама. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Good advertising. | — | — | `hub` |
 
 ### `violence` · neutral
 
-- **ru:** Пригибаюсь. Потом вытираю стойку. Потом звоню в уборку.
-- **en:** I duck. Then I wipe the counter. Then I call the cleaners.
+> Somebody pulls a gun, I hit the floor behind the counter, grab the good bottle so it doesn't break, and wait till they leave. Happened twice last summer. Doesn't even ruin my buzz anymore.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Cool-headed. | Хладнокровно. | `hub` |
-| Understood. | Понял. | end |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Cool-headed. | — | — | `hub` |
+| Understood. | — | — | end |
 
-### `bye` · neutral
+### `sergei` · worried
 
-- **ru:** Удачи. Хотя удача сюда заходит редко.
-- **en:** Good luck. Though luck doesn’t come in here much.
+> Oh, fuck Sergei. Fifteen years I cooked for that asshole, washed the tractor grease out of his pants, and a year ago he drops me for Dusya! That dough-faced bitch from the bread kiosk! Told me I was 'holding back his looks' or some shit. Unbelievable.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Bye. | Пока. | end |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'm sorry, Olga. | — | — | `sergei_sorry` |
+| He sounds like a piece of shit. | — | — | `sergei_ass` |
 
-## Conductor Pavel (`conductor_pavel`)
+### `sergei_sorry` · neutral
 
-Start: `greet`
+> Ah, screw him, I don't need pity, I need another drink. ...Hey, you're kinda sweet, you know that? You seeing anybody? Because I get off shift at eleven.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Let's talk about something else. | — | — | `hub` |
+
+### `sergei_ass` · happy
+
+> Ha! Damn right he is! Forty-year-old grease monkey walking around like he's a movie star! Hey, I like you, baby. Next splash is free, just keep your voice down before Barbu docks me again.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Cheers. | — | — | `hub` |
+
+### `bye` · happy
+
+> Aw, leaving me already? Come back tonight, handsome, I get bored behind this counter.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Bye. | — | — | end |
+
+
+## Gleb (`caretaker_gleb`)
+
+File: `content/dialogue/caretaker_gleb.json` · Start: `greet`
 
 ### `greet` · neutral
 
-- **ru:** Станция. Если по делу — слушаю. Если просто стоите, отойдите от путей.
-- **en:** This is a station. If you have business, I’m listening. If you’re just standing around, step away from the tracks.
+> Hmph. Somebody actually climbed up the hill. Scrape your boots off before you track clay onto my porch, I just swept. What do you want?
 
-| Choice (en) | ru | requires | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| How do I ride? | Как проехать? | — | `how_ride` |
-| Where does the train go? | Куда идёт поезд? | — | `destinations` |
-| Can we talk? | Можно поговорить? | — | `hub` |
-| Lena says hello. | Вам привет от Лены. | flag `lena_quiet` | `lena_hello` |
-| Sorry, I’m leaving. | Извините, ухожу. | — | end |
+| I'm looking for Grisha Valkov's grave. | — | — | `grave` |
+| Do you live out here? | — | — | `live` |
+| Can I see the chapel? | — | — | `chapel` |
+| Goodbye. | — | — | end |
+
+### `grave` · neutral
+
+> Which damn one? Guy's got three stones up here. One says 'magician' by my shed, one says 'chess master' over by the wall, and some little plain concrete slab down by the hedge. Three different flatbed trucks dumped 'em here last week.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Which one is actually him? | — | — | `which` |
+| Something else. | — | — | `hub` |
+
+### `which` · neutral
+
+> Hell if I know, I didn't dig 'em back up to check. Those granite slabs weigh two hundred kilos apiece, busted my back moving 'em off the gravel. They all stay. I sweep around all three and call it a day.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| That doesn't make any sense. | — | — | `sense` |
+| Something else. | — | — | `hub` |
+
+### `sense` · happy
+
+> Yeah, well, neither does half the bullshit going on down in town. At least up here nobody's yelling at me about permits or trying to sell me anything.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `live` · neutral
+
+> Thirty years in that wooden shack. Pay's shit, roof leaks in November, nobody comes up here unless somebody died. Suits me fine. Got a woodstove and a jug of plum brandy, what else do I need.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `chapel` · neutral
+
+> Padlocked. Key's on my belt. I unlock it for funerals, weddings, and when hail's big enough to crack a skull. You don't look dead or married, so it stays shut.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hub` · neutral
+
+> Still standing there? What else.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Grisha's graves. | — | — | `grave` |
+| Your shack. | — | — | `live` |
+| The chapel. | — | — | `chapel` |
+| Goodbye. | — | — | end |
+
+
+## Madame Barbu (`casino_barbu`)
+
+File: `content/dialogue/casino_barbu.json` · Start: `greet`
+
+### `greet` · happy
+
+> Shut the door behind you, I don't pay to heat the hallway. Ah—Grisha's heir. Same cheap coat, same lost look on your face. Stand there, don't lean on my desk. What do you want?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What ledger? | — | — | `ledger` |
+| You knew Grisha? | — | — | `grisha` |
+| Anything I can do for you? | — | — | `rules` |
+| About the bet. I'd like to pay. | flag `heard_bet` | — | `pay` |
+| I'll be going. | — | — | end |
+
+### `ledger` · neutral
+
+> Read it yourself. 'Valkov, G. Wager: the 6:40 arrives on time once in his lifetime. Collateral: Apartment 14.' Witnessed, stamped, signed in ink. Then the old fool died before the train ever made it. Now the flat belongs to my balance sheet.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| That's absurd. | — | setFlag `heard_bet` | `absurd` |
+| So the flat is yours? | — | setFlag `heard_bet` | `flat` |
+
+### `absurd` · neutral
+
+> Spare me. Broke people always start whining about fairness the second it's time to pay up. Nobody put a gun to his head to sign my book. Pay what's owed or get out of my office.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| So the flat is yours? | — | — | `flat` |
+| Something else. | — | — | `hub` |
+
+### `flat` · neutral
+
+> I hold the lien. You want the deed clear, you've got three options: bring me the cash, win it off my tables—good luck with that—or somehow get that rusted-out train to the terminus on schedule. Until then, you're just keeping my wallpaper warm.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| The train doesn't even run. | — | — | `no_train` |
+| Something else. | — | — | `hub` |
+
+### `no_train` · happy
+
+> Sounds like a you problem. Go work a shift at the cannery if you're desperate—there's money out there for anyone who isn't lazy. Half this town just wants to sit on their ass and complain they've got nothing.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `pay` · neutral
+
+> Cash only, clean bills, counted before you step in here. I'm not sitting around watching you fish crumpled coins out of your pockets like a beggar.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `grisha` · neutral
+
+> Grisha? Paid his losses without crying, I'll give him that. Completely zero ambition though. Lived forty years in a concrete box and didn't even try to own the building. Pathetic way to waste a life.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `rules` · neutral
+
+> Maybe. Some idiot at roulette is screaming that the ball dropped on a color that doesn't exist. Normally I'd have him thrown in the alley, except he loses four hundred lei a week here. Go smooth it over so I don't lose a whale.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll look into it. | — | setFlag `house_rules_active` | `rules_yes` |
+| Not today. | — | — | `hub` |
+
+### `rules_yes` · happy
+
+> Talk to the dealer, talk to Olga, and pull the house rulebook from Administration. That sweaty little rat Boris has it, he'll probably beg you for a form. And don't buy Olga a drink—she steals enough of my vodka already.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Of course. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hub` · neutral
+
+> Make it quick. Unless you're putting money on my desk, you're wasting my afternoon.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Tell me about the ledger. | — | — | `ledger` |
+| Tell me about Grisha. | — | — | `grisha` |
+| Any work? | — | — | `rules` |
+| What's going on with Olga? | — | — | `olga` |
+| How did you end up owning this place? | — | — | `bootstraps` |
+| Goodbye. | — | — | end |
+
+### `olga` · neutral
+
+> Olga? She pissed away eleven thousand lei on my slots because she has the self-control of a stray dog. Now she works it off behind my bar for pennies. People act like I'm a monster—excuse me, did I force her to pull the lever?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| That's pretty cold. | — | — | `hub` |
+| Something else. | — | — | `hub` |
+
+### `bootstraps` · happy
+
+> One folding table and a rigged deck in a damp basement in '96. No husband, no rich daddy, no handouts. Everybody in town stood in the exact same mud—difference is I worked while they got drunk crying about the USSR.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Not everybody gets the same breaks. | — | — | `bootstraps_poor` |
+| Impressive. | — | — | `hub` |
+
+### `bootstraps_poor` · neutral
+
+> Oh, god, save the socialist bullshit for Lena. People are poor because they're weak, lazy, and stupid with their money. Look out the window if you don't believe me. Now get out unless you brought cash.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+
+
+## Clerk Boris (`clerk_boris`)
+
+File: `content/dialogue/clerk_boris.json` · Start: `greet`
+
+### `greet` · worried
+
+> Oh—god, please tell me you took a ticket. Did you take a number? Okay, good, great, please hold onto it—not that I can stamp anything right now, I'm so sorry, please don't file a complaint with the ministry, I'm trying to fix it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Why can't you stamp anything? | — | — | `why` |
+| I need a timetable stamped. | — | — | `stamp` |
+| Did you know Grisha Valkov? | — | — | `grisha` |
+| I'll leave you to it. | — | — | end |
+
+### `why` · worried
+
+> Keep your voice down, please, if Gruzin hears me I'm dead. I don't have the municipal stamp. Olga at the casino bar took it off me last Thursday as collateral for my... my tea tab.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| A tea tab? | — | — | `tea` |
+| Something else. | — | — | `hub` |
+
+### `tea` · worried
+
+> Yes! Forty cups of 'tea,' on paper, because if HR sees a bar tab on my record I lose my pension! Look, Madame Barbu yells at me, Pavel yells at me, I go in there after five to calm my nerves and Olga took my stamp till I pay!
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll sort it out with Olga. | — | setFlag `tea_debt_active` | `tea_yes` |
+| That's your problem. | — | — | `hub` |
+
+### `tea_yes` · happy
+
+> Wait, seriously?! Oh, thank god—thank you so much! Please don't tell Madame Barbu it was missing, she'll have my ass in a sling. Just bring it back in a paper bag, okay? Nobody needs to know!
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| You're welcome. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `stamp` · worried
+
+> Oh Jesus, another timetable? Pavel already came in here screaming about Form 9-A! Look, I literally cannot validate anything without the official blue ink stamp—if I just sign it in pen they'll audit me and dock three months' pay!
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Where is the stamp? | — | — | `why` |
+| Something else. | — | — | `hub` |
+
+### `grisha` · neutral
+
+> Grisha Valkov? Honestly, best citizen in this whole town. Never yelled, always had exact change, filled out Form 12-B in neat block letters without missing a single box. I kept a photocopy in my desk drawer just to remind myself normal people exist.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hub` · worried
+
+> Yeah? What else? Please make it quick, my stomach is killing me.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| About the stamp. | — | — | `why` |
+| About Grisha. | — | — | `grisha` |
+| Goodbye. | — | — | end |
+
+
+## Pavel (`conductor_pavel`)
+
+File: `content/dialogue/conductor_pavel.json` · Start: `greet`
+
+### `breakdown` · worried
+
+> It did not break down. The governor valve cracked at kilometer four. That cast-iron valve cracks every spring between April fourth and April nineteenth due to thermal fatigue. The replacement has been backordered since 1981. Therefore the 6:40 cannot move.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Can it be fixed? | — | — | `breakdown_fix` |
+| Never mind. | — | — | `greet` |
+
+### `breakdown_fix` · neutral
+
+> Yes. I am a conductor, not a mechanic, although I can operate a torque wrench if necessary. I will write a list of the three required parts. Return when you are prepared to work.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Fair enough. | — | — | `greet` |
+
+### `greet` · neutral
+
+> This is the station. State your business. If you are not purchasing transit or reporting an obstruction, stand behind the yellow line.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Your train broke down this morning. | flag `prologue_done` | setFlag `asked_pavel_train` | `breakdown` |
+| How do I ride? | — | — | `how_ride` |
+| Where does the train go? | — | — | `destinations` |
+| Can we talk? | — | — | `hub` |
+| Lena says hello. | flag `lena_quiet` | — | `lena_hello` |
+| Sorry, I'm leaving. | — | — | end |
 
 ### `how_ride` · neutral
 
-- **ru:** Билет берёте в киоске на улице, потом на посадку. На рельсах не стоять.
-- **en:** You buy a ticket at the kiosk outside, then you board. Don’t stand on the rails.
+> Purchase a ticket at the exterior kiosk. Board only when the locomotive has reached zero kilometers per hour. Do not stand on the rails. A passenger stood on the rails in October 2023. I pulled him off by his collar. He was crying.
 
-| Choice (en) | ru | effects | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| Got it. | Понятно. | setFlag `pavel_rules` | `hub` |
-| How much? | Сколько стоит? | — | `price` |
+| Got it. | — | setFlag `pavel_rules` | `hub` |
+| How much? | — | — | `price` |
 
 ### `price` · neutral
 
-- **ru:** Пятнадцать. Скидок нет.
-- **en:** Fifteen. No discounts.
+> Fifteen lei. No discounts for students, pensioners, or relatives of railway employees. People make jokes about bargaining. I do not understand why they do that. The fare is printed on the sign.
 
-| Choice (en) | ru | effects | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| Okay. | Ясно. | setFlag `pavel_rules` | `hub` |
+| Okay. | — | setFlag `pavel_rules` | `hub` |
 
 ### `destinations` · neutral
 
-- **ru:** Город, пляж, ферма. Больше никуда. Между станциями ничего интересного нет.
-- **en:** Town, beach, farm. That’s all. There’s nothing interesting between stations.
+> Six stops. Central, Pressworks, Beach, Farm, Hillside Cemetery, Terminus. Forty-one minutes end to end at standard operating speed. Currently the speed is zero.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| What’s at the farm? | А на ферме что? | `why_farm` |
-| The beach in winter? | Пляж зимой? | `beach` |
-| Clear. | Ясно. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What's at the farm? | — | — | `why_farm` |
+| The beach, this time of year? | — | — | `beach` |
+| What's at Pressworks? | — | — | `pressworks` |
+| Clear. | — | — | `hub` |
 
-### `why_farm` · neutral
+### `why_farm` · happy
 
-- **ru:** Там Сергей, механик. Что в городе ломается, везут к нему. Грязи там много, но поезд из-за неё опаздывать не должен.
-- **en:** Sergei the mechanic is out there. Whatever breaks in town gets taken to him. It’s muddy, but that’s no reason for the train to run late.
+> The collective farm. Sergei works there. He is a very impressive mechanic. He can lift a tractor alternator with one hand and he never wears gloves. I bought the same steel-toe boots he wears. They give me blisters, which I do not mention to anyone.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Understood. | Понял. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| You really look up to him. | — | — | `sergei_fan` |
+| Understood. | — | — | `hub` |
+
+### `sergei_fan` · neutral
+
+> He has strong posture and high confidence. Last Tuesday he walked up to a woman at the bread kiosk and spoke to her with zero hesitation. I observed from twelve meters away to study his shoulder alignment. He is a very cool man.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Okay, Pavel. | — | — | `hub` |
 
 ### `beach` · neutral
 
-- **ru:** Пляж никуда не делся. Купаться или нет — ваше дело. Поезд ходит по расписанию.
-- **en:** The beach hasn’t gone anywhere. Swim or don’t, that’s up to you. The train runs on schedule.
+> The Dniester riverfront. In winter the water temperature is four degrees Celsius. I enter the water every Sunday at 07:00 for six minutes. Cold exposure increases masculine resilience. My lips turn blue, which is normal.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Okay. | Ясно. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Okay. | — | — | `hub` |
+
+### `pressworks` · neutral
+
+> Can-pressing plant. Two hydraulic presses and three cranes. Eleven worker fingers have been amputated there since 1990. The foreman Tamara stares at her phone during operation. That is a safety violation. I have logged it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Good to know. | — | — | `hub` |
 
 ### `hub` · neutral
 
-- **ru:** Что-то ещё? Время идёт.
-- **en:** Anything else? Time’s passing.
+> Do you have another question? I need to inspect the switches at the top of the hour.
 
-| Choice (en) | ru | requires | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| Why are you so strict? | Почему вы такой строгий? | — | `strict` |
-| What about Lena? | Что скажете про Лену? | — | `about_lena` |
-| And Olga? | А про Ольгу? | — | `about_olga` |
-| Sergei asked for a wrench. | Сергей просил ключ. | flag `sergei_needs_wrench` | `about_sergei` |
-| I already know the rules. | Правила я уже знаю. | flag `pavel_rules` | `knows_rules` |
-| I should go. | Мне пора. | — | `bye` |
+| Why are you so strict? | — | — | `strict` |
+| What about Lena? | — | — | `about_lena` |
+| And Olga, at the bar? | — | — | `about_olga` |
+| Sergei asked for a wrench. | flag `sergei_needs_wrench` | — | `about_sergei` |
+| I already know the rules. | flag `pavel_rules` | — | `knows_rules` |
+| Do you ever take a day off? | — | — | `day_off` |
+| I should go. | — | — | `bye` |
 
 ### `strict` · neutral
 
-- **ru:** Работа такая. Поезд опозданий не прощает, значит, и я не должен.
-- **en:** It’s the job. A train doesn’t forgive delays, so I can’t either.
+> I am not strict. If departure is 06:40 and the train departs at 06:41, that is an error of sixty seconds. Calling it 'strict' is inaccurate. It is arithmetic.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| That makes sense. | Понимаю. | `hub` |
-| That’s a bit much. | Это чересчур. | `strict_hard` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| That makes sense. | — | — | `hub` |
+| That's a bit much. | — | — | `strict_hard` |
 
 ### `strict_hard` · neutral
 
-- **ru:** Лучше строго, чем опоздать. Опоздание бьёт по всем.
-- **en:** Better strict than late. A delay costs everybody.
+> Sixty seconds across six stations equals six minutes. Multiplied by three hundred sixty-five days, that is thirty-six point five hours of wasted time per year. A serious man does not tolerate thirty-six point five hours of sloppiness.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Alright. | Ладно. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Alright. | — | — | `hub` |
 
 ### `about_lena` · neutral
 
-- **ru:** Лена работает аккуратно. Раз в месяц опаздывает на минуту и каждый раз делает такое лицо, будто это не её вина.
-- **en:** Lena’s a careful worker. Once a month she’s a minute late, and every time she makes a face like it isn’t her fault.
+> Lena Moraru. Ticket clerk. Her handwriting is legible and her cash drawer always balances. However, she was late four times this year: one minute, one minute, two minutes, and one minute. I documented all four instances.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I won’t tell her. | Я ей не скажу. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I won't tell her. | — | — | `hub` |
 
 ### `lena_hello` · neutral
 
-- **ru:** Передайте, что привет принят. И что на работу лучше приходить вовремя, чем присылать приветы.
-- **en:** Tell her the greeting is received. And that she’d do better arriving on time than sending hellos.
+> Acknowledged. That is inefficient. She was in this building at 05:00 this morning and sat four meters from my desk. Why did she route a greeting through a third party?
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I’ll tell her. | Передам. | `hub` |
-| You could be nicer. | Могли бы и помягче. | `lena_cruel` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll tell her you got it. | — | — | `hub` |
+| It's just a friendly gesture, Pavel. | — | — | `lena_cruel` |
 
-### `lena_cruel` · neutral
+### `lena_cruel` · worried
 
-- **ru:** Расписание не я составлял. Я его просто читаю.
-- **en:** I didn’t write the timetable. I just read it.
+> I am not being unfriendly. I said 'acknowledged.' People keep telling me I missed a joke or a tone. There was no joke. She said hello and I confirmed receipt.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Understood. | Понял. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Understood. | — | — | `hub` |
 
 ### `about_olga` · neutral
 
-- **ru:** В бар не хожу. Мне вставать в пять.
-- **en:** I don’t go to the bar. I get up at five.
+> I went in once to log their closing hour for noise complaints. She told me to sit and have a drink. I stated that alcohol lowers testosterone and slows reflexes, then left. She laughed. I did not tell a joke.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Fair. | Логично. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Fair. | — | — | `hub` |
 
-### `about_sergei` · neutral
+### `about_sergei` · happy
 
-- **ru:** Пусть чинит. Только ключи на путях пусть не оставляет. Я один раз уже вытаскивал оттуда чужой инструмент.
-- **en:** Let him fix things. Just tell him not to leave tools on the tracks. I’ve already pulled someone else’s tool out of there once.
+> Tell Sergei hello from me. Also remind him not to leave tools on the trackbed. In 2019 the 6:40 flattened his wrench. I kept it in lost property. Even crushed flat, you can tell he chooses heavy, manly tools. Unlike Ivan.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I’ll warn him. | Предупрежу. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll warn him. | — | — | `hub` |
 
 ### `knows_rules` · happy
 
-- **ru:** Хорошо. Значит, объявления кто-то читает. Редкость.
-- **en:** Good. So someone actually reads the notices. That’s rare.
+> Good. Ninety-four percent of passengers do not read the posted regulations. You are in the remaining six percent. I respect discipline.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I try. | Стараюсь. | `hub` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I try. | — | — | `hub` |
+
+### `day_off` · neutral
+
+> No. I have not taken a sick day in eleven years. My father ran this depot for thirty-two years and only stayed home when he broke his collarbone. Real men do not complain about exhaustion. I drink black tea and stand straight.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Doesn't that get lonely? | — | — | `day_off_lonely` |
+| Respect. | — | — | `hub` |
+
+### `day_off_lonely` · worried
+
+> No. Sometimes Sergei nods at me when he comes in from the farm. That is sufficient social contact for a man.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Okay, Pavel. | — | — | `hub` |
 
 ### `bye` · neutral
 
-- **ru:** В дверях не стойте. Проходите.
-- **en:** Don’t stand in the doorway. Move along.
+> Do not obstruct the threshold. Move along.
 
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Leaving. | Ухожу. | end |
-
-## Neighbor Lena (`neighbor_lena`)
-
-Start: `greet`
-
-### `greet` · neutral
-
-- **ru:** А, сосед. Если шуметь пришёл — не надо. Если по делу, говори потише.
-- **en:** Oh, hi, neighbor. If you’re here to make noise, don’t. If it’s something else, keep your voice down.
-
-| Choice (en) | ru | requires | next |
+| Choice | requires | effects | next |
 | --- | --- | --- | --- |
-| I’ll be quieter after ten. | После десяти буду потише. | — | `quiet_deal` |
-| How are you? | Как дела? | — | `how_are` |
-| Let’s talk. | Поговорим? | — | `hub` |
-| Pavel’s yelling again. | Павел опять кричит. | flag `pavel_rules` | `pavel_yell` |
-| Alright, I’m off. | Ладно, пойду. | — | end |
+| Leaving. | — | — | end |
 
-### `quiet_deal` · happy
-
-- **ru:** Вот и договорились. Я не вредная, просто мне в шесть утра на смену.
-- **en:** There, that’s settled. I’m not being difficult, I just have a six a.m. shift.
-
-| Choice (en) | ru | effects | next |
-| --- | --- | --- | --- |
-| Got it. | Понял. | setFlag `lena_quiet` | `hub` |
-| Have a good shift. | Хорошей смены. | setFlag `lena_quiet` | end |
-
-### `how_are` · neutral
-
-- **ru:** Устала, если честно. Сплю плохо, на работе нервы. Приду домой — чай, и всё.
-- **en:** Tired, honestly. I sleep badly and work wears me out. I get home, have some tea, and that’s it.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I can lend you some sugar. | Могу сахар одолжить. | `sugar` |
-| Sounds rough. | Тяжело. | `hub` |
-
-### `sugar` · happy
-
-- **ru:** Спасибо, это мило. Но после десяти всё равно не греми.
-- **en:** Thanks, that’s kind. But still, no banging around after ten.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Fair. | Справедливо. | `hub` |
-
-### `hub` · neutral
-
-- **ru:** Ну что? Только тихо, стены тонкие.
-- **en:** So? Quietly, please. The walls are thin.
-
-| Choice (en) | ru | requires | next |
-| --- | --- | --- | --- |
-| Where do you work? | Где ты работаешь? | — | `job` |
-| What’s Pavel like? | Что за человек Павел? | — | `about_pavel` |
-| What about Nina in the courtyard? | А Нина во дворе? | — | `about_nina` |
-| What’s the deal with my apartment? | Что за квартира мне досталась? | — | `apartment` |
-| I promised quiet. | Я же обещал тишину. | flag `lena_quiet` | `quiet_ok` |
-| I should go. | Мне пора. | — | `bye` |
-
-### `job` · neutral
-
-- **ru:** На станции, в кассе. Бумаги, люди, свистки. Павел кричит, если на минуту опоздаешь. Иногда мне самой хочется на него наорать.
-- **en:** At the station, in the ticket office. Paperwork, people, whistles. Pavel yells if you’re a minute late. Sometimes I’d like to yell right back.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I sympathize. | Сочувствую. | `hub` |
-| Want me to tell him anything? | Что-нибудь ему передать? | `message` |
-
-### `message` · neutral
-
-- **ru:** Скажи ему, что минута — это не преступление. Он не послушает, но мне станет легче.
-- **en:** Tell him a minute isn’t a crime. He won’t listen, but I’ll feel better.
-
-| Choice (en) | ru | effects | next |
-| --- | --- | --- | --- |
-| I’ll tell him. | Передам. | setFlag `lena_quiet` | `hub` |
-
-### `about_pavel` · neutral
-
-- **ru:** Нормальный мужик, пока вовремя приходишь. Опоздаешь — запишет в журнал и два дня будет припоминать.
-- **en:** He’s fine as long as you show up on time. Be late and he writes it in the logbook and brings it up for two days.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Sounds right. | Точно. | `hub` |
-
-### `pavel_yell` · neutral
-
-- **ru:** Знаю. На станции его и в кассе слышно. У меня потом весь вечер звон в ушах.
-- **en:** I know. You can hear him all the way in the ticket office. My ears ring the rest of the evening.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Hang in there. | Держись. | `hub` |
-| Maybe tea at Olga’s? | Может, чаю у Ольги? | `olga_suggest` |
-
-### `olga_suggest` · neutral
-
-- **ru:** Можно. Ольга нальёт и ничего не спросит. После смены это то, что надо.
-- **en:** Could be. Olga will pour it and not ask questions. That’s what you want after a shift.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Got it. | Понял. | `hub` |
-
-### `about_nina` · neutral
-
-- **ru:** Нина голубей кормит. Принесёшь ей хлеба — будет к тебе добрая. А будешь шуметь — весь двор запомнит.
-- **en:** Nina feeds the pigeons. Bring her bread and she’ll like you. Make noise and the whole courtyard will remember it.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I’ll remember. | Запомню. | `hub` |
-
-### `apartment` · neutral
-
-- **ru:** Жить можно. Обставить можно, у Ивана мебель есть. Только не собирай ничего в три часа ночи, у меня смена, а не концерт.
-- **en:** It’s livable. You can furnish it, Ivan sells furniture. Just don’t put anything together at three in the morning. I have a shift, not a concert.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Is Ivan’s furniture any good? | А у Ивана мебель нормальная? | `ivan_quiet` |
-| Okay. | Ладно. | `hub` |
-
-### `ivan_quiet` · neutral
-
-- **ru:** Нормальная. Только тяжёлая. Уронишь на лестнице — весь дом услышит.
-- **en:** Decent. Heavy, though. Drop it on the stairs and the whole building will hear.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I won’t. | Не уроню. | `hub` |
-
-### `quiet_ok` · happy
-
-- **ru:** Вот видишь, можно быть нормальным соседом. Редко, но можно.
-- **en:** See? You can be a decent neighbor. It doesn’t happen often, but it can.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I’m trying. | Стараюсь. | `hub` |
-
-### `bye` · neutral
-
-- **ru:** Иди, только дверью не хлопай.
-- **en:** Go on. Just don’t slam the door.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Bye. | Пока. | end |
-
-## Mechanic Sergei (`mechanic_sergei`)
-
-Start: `greet`
-
-### `greet` · neutral
-
-- **ru:** Чего надо? Если помочь — давай. Если просто смотреть, отойди, тут трактор разобран.
-- **en:** What do you need? If you want to help, fine. If you’re just looking, step back, there’s a tractor in pieces here.
-
-| Choice (en) | ru | requires | effects | next |
-| --- | --- | --- | --- | --- |
-| I can help. | Могу помочь. | — | — | `help` |
-| Just walking around. | Просто гуляю. | — | — | `walking` |
-| Let’s talk. | Поговорим? | — | — | `hub` |
-| I brought a wrench. | Я ключ принёс. | item `wrench` | takeItem `wrench`, setFlag `helped_sergei` | `wrench_thanks` |
-| I already brought you a wrench. | Я тебе ключ уже приносил. | flag `helped_sergei` | — | `already_helped` |
-| I’ll go. | Пойду. | — | — | end |
-
-### `help` · neutral
-
-- **ru:** Мне нужен гаечный ключ. Мой пропал, а пальцами много не открутишь.
-- **en:** I need a wrench. Mine’s gone missing, and you can’t turn much with your fingers.
-
-| Choice (en) | ru | requires | effects | next |
-| --- | --- | --- | --- | --- |
-| I’ll look for one. | Поищу. | — | setFlag `sergei_needs_wrench` | `help_hint` |
-| Here you go. | Вот, держи. | item `wrench` | takeItem `wrench`, setFlag `helped_sergei` | `wrench_thanks` |
-| Not now. | Не сейчас. | — | — | `hub` |
-
-### `help_hint` · neutral
-
-- **ru:** У Ивана в магазине спроси. Он говорит, что торгует одной мебелью, но железки у него где-то водятся.
-- **en:** Ask Ivan at the shop. He says he only sells furniture, but he’s got hardware somewhere.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I’ll go. | Схожу. | end |
-| One more question. | Ещё вопрос. | `hub` |
-
-### `walking` · neutral
-
-- **ru:** Гуляй. Только по грядкам не ходи и под ноги смотри, тут болты валяются.
-- **en:** Walk around. Just stay off the beds and watch your step, there are bolts all over the ground.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I’ll be careful. | Буду осторожен. | `hub` |
-| Alright. | Ладно. | end |
-
-### `wrench_thanks` · happy
-
-- **ru:** Вот это дело. Теперь работа пойдёт. Держи монету, это не зарплата, просто спасибо.
-- **en:** Now we’re talking. Work can actually get done. Here’s a coin. Not wages, just thanks.
-
-| Choice (en) | ru | effects | next |
-| --- | --- | --- | --- |
-| Thanks. | Спасибо. | giveItem `coin` | `hub` |
-| I don’t need money. | Деньги не нужны. | — | `no_coin` |
-
-### `no_coin` · neutral
-
-- **ru:** Как знаешь. Тогда заходи просто так, поболтаем.
-- **en:** Suit yourself. Come by anytime, then, we can talk.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I will. | Зайду. | `hub` |
-
-### `already_helped` · happy
-
-- **ru:** Помню. С тех пор ключ у меня. Обычно люди приходят только когда им что-то нужно.
-- **en:** I remember. I’ve had the wrench ever since. Usually people only show up when they want something.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Glad to hear it. | Рад. | `hub` |
-| Bye. | Пока. | end |
-
-### `hub` · neutral
-
-- **ru:** Говори. Только без бумажек, у меня руки заняты.
-- **en:** Go ahead. Just no paperwork, my hands are full.
-
-| Choice (en) | ru | requires | next |
-| --- | --- | --- | --- |
-| What are you fixing? | Что чинишь? | — | `fixing` |
-| About the train. | Про поезд. | — | `train` |
-| About Pavel. | Про Павла. | — | `about_pavel` |
-| What’s going on in town? | Что там в городе? | — | `town` |
-| Where do I get a wrench? | Где взять ключ? | flag `sergei_needs_wrench` | `help_hint` |
-| I already gave you the wrench. | Я ж тебе ключ отдал. | flag `helped_sergei` | `already_helped` |
-| I should go. | Мне пора. | — | `bye` |
-
-### `fixing` · neutral
-
-- **ru:** Что сломалось, то и чиню. Трактор, прицеп, иногда у соседей насос. Вчера вот сцепку менял.
-- **en:** Whatever’s broken. Tractor, trailer, sometimes a neighbor’s pump. Yesterday I replaced a hitch.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I see. | Понятно. | `hub` |
-| Does it break often? | Часто ломается? | `breaks` |
-
-### `breaks` · neutral
-
-- **ru:** Постоянно. Чем люди больше торопятся, тем больше ломают. Мне это на руку.
-- **en:** All the time. The more people rush, the more they break. Works out fine for me.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Makes sense. | Логично. | `hub` |
-
-### `train` · neutral
-
-- **ru:** Поезд понятный: едет или не едет. С людьми сложнее. Поэтому я больше по железу.
-- **en:** A train’s straightforward. It runs or it doesn’t. People are harder. That’s why I stick to machines.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I get it. | Понимаю. | `hub` |
-
-### `about_pavel` · neutral
-
-- **ru:** Павел орёт на опоздавших, я на ржавчину. Оба правы, обоим не до шуток.
-- **en:** Pavel yells at latecomers, I yell at rust. We’re both right, and neither of us is any fun.
-
-| Choice (en) | ru | requires | next |
-| --- | --- | --- | --- |
-| He told me about tools left on the tracks. | Он говорил про ключи на путях. | flag `pavel_rules` | `pavel_track` |
-| Fair. | Ясно. | — | `hub` |
-
-### `pavel_track` · neutral
-
-- **ru:** Было один раз. Оставил ключ на путях, поезд проехал, и ключа не стало. С тех пор не оставляю.
-- **en:** It happened once. I left a wrench on the tracks, a train ran over it, and that was the end of the wrench. I don’t do that anymore.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Lesson learned. | Урок усвоен. | `hub` |
-
-### `town` · neutral
-
-- **ru:** В городе асфальт и суета. Здесь грязь, но тихо. Мне так больше нравится.
-- **en:** In town it’s pavement and noise. Out here it’s mud, but it’s quiet. I like it better.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Same here. | Мне тоже. | `hub` |
-| Sometimes you need the town. | Иногда город нужен. | `need_town` |
-
-### `need_town` · neutral
-
-- **ru:** Нужен, конечно. Ивану за мебелью, Ольге за чаем. Но потом возвращайся.
-- **en:** Sure you do. Ivan for furniture, Olga for tea. Then come back.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| I will. | Вернусь. | `hub` |
-
-### `bye` · neutral
-
-- **ru:** Давай. Если услышишь скрежет, это я без ключа.
-- **en:** See you. If you hear grinding, that’s me without a wrench.
-
-| Choice (en) | ru | next |
-| --- | --- | --- |
-| Will do. | Услышу. | end |
 
 ## Joffery Hopstein (`epstein_island`)
 
-Start: `greet`. Graph: [content/dialogue/epstein_island.json](../content/dialogue/epstein_island.json).
+File: `content/dialogue/epstein_island.json` · Start: `greet`
 
-The authored tree in JSON matches the polished draft: Moldova backstory, music branch, Trump and Musk branches, island line, and the delivery job. The only implementation-specific addition is two return choices on `greet` so the current dialogue runner can actually reach `job_done` and `job_opened` after the player leaves with the parcel.
+### `greet` · neutral
 
-Job wiring in the shipped graph:
+> Hey, hello. Nobody wanders all the way over to the east side by accident, so I figure you're either lost or you're curious. I love curious people—curiosity's the best thing a young person can have. Can I get you water, tea, anything?
 
-| Choice / node | Effects / note |
-| --- | --- |
-| `job_offer` -> `I'll do it.` | `setFlag epstein_job_active`, `giveItem sealed_parcel` |
-| `job_contents` -> `Understood.` | `setFlag epstein_job_active`, `giveItem sealed_parcel` |
-| `job_pay` -> `I'll take the coin.` | `setFlag epstein_job_active`, `giveItem sealed_parcel`, `giveItem coin` |
-| `job_pay` -> `Favor is fine.` | `setFlag epstein_job_active`, `giveItem sealed_parcel` |
-| `job_accept` | Concrete line filled in as station kiosk -> courtyard bench |
-| `greet` -> `I left it where you said.` | `takeItem sealed_parcel`, `giveItem coin`, `setFlag epstein_job_complete` -> `job_done` |
-| `greet` -> `I opened it.` | `takeItem sealed_parcel`, `setFlag epstein_job_failed` -> `job_opened` |
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What can you help with? | — | — | `offer` |
+| Who are you? | — | — | `who` |
+| Let's talk. | — | — | `hub` |
+| I left it where you said. | item `sealed_parcel` | takeItem `sealed_parcel`, giveItem `coin`, setFlag `epstein_job_complete` | `job_done` |
+| I opened it. | item `sealed_parcel` | takeItem `sealed_parcel`, setFlag `epstein_job_failed` | `job_opened` |
+| Goodbye. | — | — | end |
 
-`job_done` uses portrait `happy`.
+### `offer` · happy
+
+> Look, I put people in rooms together. Money, science, introductions, whatever gets somebody ahead. I've mentored tons of bright young kids, paid tuition, flew 'em places. People love twisting that stuff, it's exhausting.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'm interested. | — | setFlag `epstein_pitch` | `hub` |
+| That's pretty vague. | — | — | `vague` |
+
+### `vague` · neutral
+
+> Well, yeah, you don't put everything in an email, right? That's how idiots get indicted. Tell me what you actually want and we'll figure something out, no big deal.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Alright. | — | — | `hub` |
+
+### `who` · neutral
+
+> Retired financier, former philanthropist—everybody got real uptight about taking my checks. Used to split time between 71st Street, Palm Beach, New Mexico, the island. Now I've got a porch in Moldova. Worse weather, zero paparazzi.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| People say you died in prison. | — | — | `faked_death` |
+| Why Moldova? | — | — | `moldova` |
+| Got it. | — | — | `hub` |
+
+### `faked_death` · happy
+
+> Haha, yeah, sure, both guards fell asleep at the exact same minute and both hallway cameras broke on the same night. Come on. Use your head. A lot of very nervous billionaires wanted that trial cancelled, so we worked something out.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| How did that work? | — | — | `how_escape` |
+| So you're hiding out here. | — | — | `hiding` |
+| I see. | — | — | `hub` |
+
+### `how_escape` · neutral
+
+> You have enough photos of enough important guys in bad situations, doors just magically unlock. Some paperwork, a private charter out of Teterboro, a car from Chişinău. Honestly wasn't even that stressful once we cleared customs.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| And now Moldova. | — | — | `moldova` |
+| Understood. | — | — | `hub` |
+
+### `hiding` · neutral
+
+> I wouldn't say hiding. I'm taking a break. Half the people here don't read English and the other half think the FBI's a hoax anyway. Very relaxing.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Fair enough. | — | — | `hub` |
+
+### `moldova` · neutral
+
+> Zero extradition headaches, cheap real estate, nobody's digging through your trash looking for flight logs. Only downside is trying to find a decent massage therapist out here. People are so weirdly suspicious.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What do you do for fun? | — | — | `music` |
+| You could have gone anywhere. | — | — | `anywhere` |
+| Makes sense. | — | — | `hub` |
+
+### `anywhere` · neutral
+
+> Sure, Dubai, Tel Aviv, whatever—too many journalists hanging around hotel lobbies. Nobody's sending a New York Times reporter to Rîbniţa, Moldova. Place isn't even on half the maps.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Got it. | — | — | `hub` |
+
+### `music` · happy
+
+> Been listening to a lot of music lately. Drake, some sombr. Nice vibe, chill, nothing too aggressive. Put it on in the evening when I have people stop by—keeps the mood relaxed.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Drake? | — | — | `drake` |
+| Sombr? | — | — | `sombr` |
+| Not what I pictured. | — | — | `music_unexpected` |
+
+### `drake` · happy
+
+> Yeah, huge Drake guy. Honestly I feel for him—you text one or two younger people giving career advice and suddenly the whole internet acts like you're a monster. Total witch hunt.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Right. | — | — | `hub` |
+
+### `sombr` · happy
+
+> Oh yeah, super talented kid. Very young, very fresh energy. I always try to stay plugged into what the younger crowd is listening to, keeps you sharp.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Okay. | — | — | `hub` |
+
+### `music_unexpected` · neutral
+
+> Everybody assumes rich guys just sit around listening to Mozart. No, man, you gotta play what your guests actually like, otherwise it gets stiff.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Got it. | — | — | `hub` |
+
+### `hub` · neutral
+
+> What else? Don't rush off, I've got nothing on the calendar all week.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Who did you used to know? | — | — | `important_people` |
+| About that job. | flag `epstein_pitch` | — | `job_offer` |
+| What's on the island? | flag `epstein_pitch` | — | `island` |
+| I should go. | — | — | `bye` |
+
+### `island` · happy
+
+> Little Saint James? Beautiful spot, man. Sun, turquoise water, private dock, Harvard physicists debating string theory over lunch, a couple royals, terrific massages. People made up all this wild crap about it—really it was just a very exclusive salon.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I see. | — | — | `hub` |
+
+### `important_people` · neutral
+
+> Presidents, hedge fund guys, Nobel laureates, princes—you name it, they were eating at my dining table and asking me for tax advice. Hilarious watching all of 'em go on CNN pretending they barely met me at one cocktail party.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Trump? | — | — | `trump` |
+| Musk? | — | — | `musk` |
+| Never mind. | — | — | `hub` |
+
+### `trump` · neutral
+
+> Donald? We were inseparable for ten years in Palm Beach. Loud guy, nightmare to do real estate with. We blew up over a mansion bid and stopped talking. Now he tells press he kicked me out of Mar-a-Lago on principle, yeah right.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| That's all? | — | — | `trump_more` |
+| Alright. | — | — | `hub` |
+
+### `trump_more` · neutral
+
+> Look, I'm not getting into details, I like breathing. Just funny how short his memory gets when a camera's on.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Got it. | — | — | `hub` |
+
+### `musk` · happy
+
+> Hahaha, Elon. Jesus, that guy was pathetic. Emailing me every three months begging to come to the island—'which night is the wildest party?'—like some dorky transfer student trying to get into a frat. I kept blowing him off.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Why not? | — | — | `musk_why` |
+| He was that desperate? | — | — | `musk_desperate` |
+| I saw the files. | — | — | `musk_files` |
+| Understood. | — | — | `hub` |
+
+### `musk_why` · neutral
+
+> Bad vibe, man. Total try-hard. You bring a guy like that to a private dinner and he kills the whole room talking about Mars for two hours.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Clear. | — | — | `hub` |
+
+### `musk_desperate` · neutral
+
+> Oh, nonstop. 'Can I fly down Thursday?' 'Who's gonna be there?' 'Is there room on the jet?' Honestly gave me secondhand embarrassment. Guy's worth two hundred billion and still couldn't get on my guest list.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Got it. | — | — | `hub` |
+
+### `musk_files` · neutral
+
+> Then you saw the emails yourself! Everybody's in those files, man, half of Manhattan is in my Rolodex. Doesn't prove shit unless somebody was dumb enough to take pictures.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Alright. | — | — | `hub` |
+
+### `job_offer` · neutral
+
+> Super simple errand. I need a sealed parcel moved from point A to point B. Don't peek inside, don't chat about it at the bar. You handle it clean and you'll see I take very good care of people who help me out.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What's inside? | — | — | `job_contents` |
+| How much? | — | — | `job_pay` |
+| I'll do it. | — | setFlag `epstein_job_active`, giveItem `sealed_parcel` | `job_accept` |
+| No thanks. | — | — | `hub` |
+
+### `job_contents` · neutral
+
+> Documents. Maybe a thumb drive. Point is, it's none of your business and you're way better off not knowing. Break the seal and we're done—and trust me, you want to stay on my good side.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Understood. | — | setFlag `epstein_job_active`, giveItem `sealed_parcel` | `job_accept` |
+| Then no. | — | — | `hub` |
+
+### `job_pay` · neutral
+
+> One coin up front, second coin when you get back. Or owe me a favor instead—honestly, my favors are worth way more than pocket change.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll take the coin. | — | setFlag `epstein_job_active`, giveItem `sealed_parcel`, giveItem `coin` | `job_accept` |
+| A favor is fine. | — | setFlag `epstein_job_active`, giveItem `sealed_parcel` | `job_accept` |
+
+### `job_accept` · neutral
+
+> Great. Pick it up by the station kiosk, drop it on the courtyard bench, and just keep walking—don't rubberneck to see who grabs it. Then come back here.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll be back. | — | — | end |
+
+### `job_done` · happy
+
+> Clean job, seal's untouched—knew I liked your face. Here's your second coin. Stop by anytime, seriously, I'm always looking for reliable people who know how to keep quiet.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Thanks. | — | — | end |
+
+### `job_opened` · worried
+
+> You broke the seal? Jesus, I thought you were smarter than that. Get off my porch and forget we ever talked. Whatever you think you saw, keep your fucking mouth shut—I still have attorneys on retainer in four countries.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Alright. | — | — | end |
+
+### `bye` · neutral
+
+> See you around. Swing back whenever—bring friends if you want.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Bye. | — | — | end |
+
+
+## Foreman Tamara (`foreman_tamara`)
+
+File: `content/dialogue/foreman_tamara.json` · Start: `greet`
+
+### `greet` · neutral
+
+> Hey, no hard hat, stay behind the yellow line. Sorry, give me one second... okay, yeah, what do you need?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| The 6:40 runs on a tractor valve now. | — | — | `valve` |
+| Did you know Grisha Valkov? | — | — | `grisha` |
+| Any work going? | — | — | `work` |
+| Slow day? | — | — | `phone` |
+| Goodbye. | — | — | end |
+
+### `valve` · happy
+
+> Wait, a tractor valve? On the actual train? Okay diva, I love that for you. If it cracks, bring it down here and I'll stamp a real one on Press Two—honestly better than letting Sergei touch it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `work` · neutral
+
+> Shifts start at six, wear heavy boots, keep your hands out of the crimper. It's easy once you get the rhythm, just dead boring. Half the guys on the line are basically NPCs, nobody talks, I just keep an earbud in till five.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `grisha` · happy
+
+> Oh, Grisha? Yeah, he wandered onto the floor once, didn't say a word, jammed a teaspoon into the belt gearbox, and somehow fixed it. Weird old guy, honestly kinda respected it. Way more interesting than anybody else around here.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| You don't like the crowd in town? | — | — | `hinge` |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `phone` · happy
+
+> No because literally what else is there to look at in here, gray walls and fish cans? Just trying to find this old archive jacket on Pinterest—actual ballhog stuff, not mall crap. Once a brand hits TikTok it's ruined anyway.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What's the dating scene like out here? | — | — | `hinge` |
+| Something else. | — | — | `hub` |
+
+### `hinge` · worried
+
+> Bleak, honestly. Every guy on Hinge out here is holding a fish or flexing in a dirty bathroom mirror, completely botted. That clinic guy Peter popped up in a red fez with a climbing prompt—I sent him 'okay diva' and unmatched. Like, be serious.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Rough scene. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hub` · neutral
+
+> Yeah? Anything else? Press Two's about to cycle.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| The valve. | — | — | `valve` |
+| Work. | — | — | `work` |
+| Grisha. | — | — | `grisha` |
+| Slow day? | — | — | `phone` |
+| Hinge. | — | — | `hinge` |
+| Goodbye. | — | — | end |
+
+
+## Valera (`guard_valera`)
+
+File: `content/dialogue/guard_valera.json` · Start: `greet`
+
+### `greet` · neutral
+
+> Whoa, whoa, hold up, man! Stop right there! Papers! You got documents on you? No? Look, here's the thing, bro, I don't even want to hassle you, just pull something out of your pocket so I can say I checked.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Show you what? | — | — | `present` |
+| What are you guarding out here? | — | — | `guarding` |
+| Did you know Grisha Valkov? | — | — | `grisha` |
+| I'll head back. | — | — | end |
+
+### `present` · neutral
+
+> Literally anything, dude. A ticket, a spoon, a knife, I don't give a fuck. Some soft desk jockey in Chişinău wrote I have to 'inspect an item.' I don't make the rules, I just sit here hoping somebody tries me so I can throw hands.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I have a spoon, actually. | — | — | `spoon` |
+| Something else. | — | — | `hub` |
+
+### `spoon` · happy
+
+> A fucking spoon? Haha, alright, man, I can respect that. Your crazy old uncle used to flash a spoon at me every Sunday just to bust my balls. Go on, walk past. Ain't shit out there except weeds and stray dogs anyway.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `guarding` · worried
+
+> Here's the thing, man, this used to be the border, then the politicians moved it twice and didn't tell anybody because politicians are spineless parasites. Now I guard empty dirt. Gate goes up by itself at night, probably government drone shit.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `grisha` · happy
+
+> Grisha? Crazy old bastard, I liked him. Everybody in this town is soft as baby shit, crying on their phones. Grisha walked up every Sunday, told me to my face he was a spy, and dared me to arrest him. Dude had balls, man.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `pigeons` · neutral
+
+> Yeah, that crazy babushka's pigeons land on my booth with little notes on their legs. I read 'em out loud cuz I'm bored out of my mind out here. Half of it's her raging about modern men being pussies. Honestly, she's got a point.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hub` · neutral
+
+> What else, bro? Spit it out, I've been staring at this rusted gate for nine hours and I'm about ready to spar a tree.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What are you guarding? | — | — | `guarding` |
+| About Grisha. | — | — | `grisha` |
+| Those pigeons. | — | — | `pigeons` |
+| Goodbye. | — | — | end |
+
+
+## Mitya (`lifeguard_mitya`)
+
+File: `content/dialogue/lifeguard_mitya.json` · Start: `greet`
+
+### `greet` · worried
+
+> HEY! Back away from the bank! Oh—okay, sorry, sorry, thought your ankle rolled. You'd be amazed how fast someone goes headfirst into cold shallow water and blacks out. Did you eat within the last thirty minutes?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| You look stressed out. | — | — | `lantern` |
+| Did you know Grisha Valkov? | — | — | `grisha` |
+| How's the water today? | — | — | `water` |
+| Goodbye. | — | — | end |
+
+### `lantern` · worried
+
+> I'm losing my shit here! A massive goddamn seagull swooped right off the railing, yanked my regulation whistle off my lanyard, and flew to the pier! How do I keep beach discipline without a whistle?! My voice cracks when I yell!
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll get it back for you. | — | setFlag `mitya_whistle_lost` | `lantern_yes` |
+| Something else. | — | — | `hub` |
+
+### `lantern_yes` · happy
+
+> Oh thank god, seriously, watch your footing on the wet planks, don't run! If you pull that whistle off that feathery bastard I swear I will write you a personal commendation for the municipal safety log!
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `water` · neutral
+
+> Fourteen degrees, mean current off the sandbar, zero visibility. Everybody treats the Dniester like a kiddie pool till they cramp up and go under. Only lunatic swimming now is Pavel on Sundays, and he won't wear a float.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `grisha` · worried
+
+> Don't get me started on Grisha, gave me gray hairs! Showed up at 6:40 every morning, swam straight past the safety buoy, waved at me like a maniac, and vanished before I could untie the rowboat. Drove me insane!
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hub` · neutral
+
+> Yeah, talk to me, just don't block my sightline to the pier! Eyes on the water, always!
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| The whistle. | — | — | `lantern` |
+| The water. | — | — | `water` |
+| Grisha. | — | — | `grisha` |
+| Goodbye. | — | — | end |
+
+
+## Sergei (`mechanic_sergei`)
+
+File: `content/dialogue/mechanic_sergei.json` · Start: `greet`
+
+### `greet` · neutral
+
+> Yeah? Watch where you're stepping, I've got a whole Belarus tractor torn down here. Don't stand in my light either, I'm working. You here to help or just staring?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I can help. | — | — | `help` |
+| Just walking around. | — | — | `walking` |
+| Let's talk. | — | — | `hub` |
+| I brought a wrench. | item `wrench` | takeItem `wrench`, setFlag `helped_sergei` | `wrench_thanks` |
+| I already brought you a wrench. | flag `helped_sergei` | — | `already_helped` |
+| I'll go. | — | — | end |
+
+### `help` · neutral
+
+> Good, finally somebody useful. I need a heavy adjustable wrench. Mine disappeared—some jealous bastard probably stole it. Grip strength only gets you so far on a rusted bolt.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll find one. | — | setFlag `sergei_needs_wrench` | `help_hint` |
+| Here you go. | item `wrench` | takeItem `wrench`, setFlag `helped_sergei` | `wrench_thanks` |
+| Not now. | — | — | `hub` |
+
+### `help_hint` · neutral
+
+> Hit up Ivan at the furniture shop. He'll whine that he doesn't sell tools, don't buy it, he's got a whole drawer in back. Poor kid's completely non-NT, sits in the dark all day with zero frame and wonders why women cross the street when he walks by.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll go. | — | — | end |
+| One more thing. | — | — | `hub` |
+
+### `walking` · neutral
+
+> Walk wherever you want, just stay off my parts tarp. Step on a bolt and bust your ass, I'm not carrying you back to town.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll be careful. | — | — | `hub` |
+| Alright. | — | — | end |
+
+### `wrench_thanks` · happy
+
+> Fuck yeah, that's what I'm talking about. Watch, I'll have this diesel purring in ten minutes—any other clown in this oblast would burn half a day on it. Here, take a coin. Go buy yourself some decent skincare or whatever.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Thanks. | — | giveItem `coin` | `hub` |
+| Keep the money. | — | — | `no_coin` |
+
+### `no_coin` · neutral
+
+> Alright, high-trust move, I respect it. Swing by whenever you want. Most guys in this town don't have the nerve to hang around me—makes 'em look bad by comparison.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I will. | — | — | `hub` |
+
+### `already_helped` · happy
+
+> Yeah, I remember, I've got it right on the bench. Good steel. You actually come through, unlike half the jestering losers in town.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Glad to hear it. | — | — | `hub` |
+| Bye. | — | — | end |
+
+### `hub` · neutral
+
+> Yeah, go ahead, talk while I wrench. And stop slouching, man, fix your neck posture or you're gonna ruin your jawline.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What are you fixing? | — | — | `fixing` |
+| About the train. | — | — | `train` |
+| What do you think of Pavel? | — | — | `about_pavel` |
+| Why live out here and not in town? | — | — | `town` |
+| Where do I get a wrench? | flag `sergei_needs_wrench` | — | `help_hint` |
+| I already gave you the wrench. | flag `helped_sergei` | — | `already_helped` |
+| I heard about you and Olga. | — | — | `olga` |
+| I should go. | — | — | `bye` |
+
+### `fixing` · neutral
+
+> Everything in Rîbniţa that runs on fuel or steel. Tractors, pumps, half the Ladas in the courtyard. Swapped a whole hitch yesterday in twenty minutes without even sweating. Guys call me when they can't hack it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I see. | — | — | `hub` |
+| Does stuff break a lot? | — | — | `breaks` |
+
+### `breaks` · neutral
+
+> Every damn day. Nobody maintains shit—machines or their own bodies. Look at the men around here, beer guts at thirty, mouths hanging open. Me? Hard chew gum two hours a day, cold water on the face, heavy lifting. Built different.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Right. | — | — | `hub` |
+
+### `train` · neutral
+
+> The 6:40? Hand me the keys for forty-eight hours and that thing'd run like a Swiss watch. Pavel's all wrapped up in 'certified parts' and paperwork. Dude, I could machine a governor valve out of scrap iron before breakfast.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I get it. | — | — | `hub` |
+
+### `about_pavel` · happy
+
+> Pavel's totally non-NT, obviously, guy's got zero game and talks like a manual, but hey—he knows a real man when he sees one. Always watching how I stand, bought the same boots as me. Kinda weird, honestly, but I don't blame him.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| He told me about a wrench on the tracks. | flag `pavel_rules` | — | `pavel_track` |
+| Fair. | — | — | `hub` |
+
+### `pavel_track` · worried
+
+> Jesus, he's still talking about that? One time! I set a wrench down for thirty seconds to go cold approach some girl waiting for the bus, train rolled over it. Guy's got autism-level memory for the wrong shit.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Lesson learned. | — | — | `hub` |
+
+### `town` · neutral
+
+> Town's full of broke gossips and low-energy guys standing around drinking kvass. Out here I've got space, iron, fresh air. Only time I head in is for parts or to see Dusya.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Same here. | — | — | `hub` |
+| So you still go into town sometimes. | — | — | `need_town` |
+
+### `need_town` · happy
+
+> Yeah, gotta hit the bread kiosk. Straight cold approached Dusya right through the service window—no jestering, no pathetic small talk, just eye contact and confidence. Worked instantly. Guys like Ivan could study me for ten years and still strike out.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Got it. | — | — | `hub` |
+
+### `olga` · neutral
+
+> Olga? Come on, look at her and look at me. Hammered by lunchtime, dumping her pay into slots, completely let herself go. I'm ascending every year and she's tanking my looksmatch. Dusya actually respects a guy who puts in the work.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| You cheated on her. | — | — | `olga_cheat` |
+| Okay. | — | — | `hub` |
+
+### `olga_cheat` · worried
+
+> Oh, don't start that moralizing shit. Things overlapped by a couple months, big fucking deal. When a guy levels up and his wife turns into a barfly, what's he supposed to do, stay miserable to be polite? Be real.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I doubt that's how she sees it. | — | — | `hub` |
+| Whatever you say. | — | — | `hub` |
+
+### `bye` · neutral
+
+> Later. Keep your tongue on the roof of your mouth, man, trust me on that one.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Will do. | — | — | end |
+
+
+## Lena (`neighbor_lena`)
+
+File: `content/dialogue/neighbor_lena.json` · Start: `greet`
+
+### `greet` · neutral
+
+> Oh, hey. You're the new neighbor, right? Sorry, I just dragged myself off shift, I'm dead on my feet. What's up? Keep your voice down a little if you can, these walls don't block shit.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll keep it quiet after ten. | — | — | `quiet_deal` |
+| How are you holding up? | — | — | `how_are` |
+| Got a minute? | — | — | `hub` |
+| Pavel's yelling again? | flag `pavel_rules` | — | `pavel_yell` |
+| I'll let you rest. | — | — | end |
+
+### `quiet_deal` · happy
+
+> God, thank you. Seriously. I hate being the nagging neighbor, I just have to be up at four-thirty every morning and if I lose another hour of sleep I'm actually gonna lose my mind.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Got it. | — | setFlag `lena_quiet` | `hub` |
+| Have a good shift. | — | setFlag `lena_quiet` | end |
+
+### `how_are` · worried
+
+> Honestly? Like shit. People have been screaming at me through the ticket glass all week because the train's dead, like I went out to the field and broke the valve myself. I just want to lie face down on the rug.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Can I bring you anything? Sugar? | — | — | `sugar` |
+| That sounds rough. | — | — | `hub` |
+
+### `sugar` · happy
+
+> Aw, really? Thanks, that's actually really nice of you. Wait—still no hammering furniture at midnight though, okay? I'm serious.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Deal. | — | — | `hub` |
+
+### `hub` · neutral
+
+> Yeah, what's up? Sorry if I zone out, I had two coffees and zero actual food today.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Where do you work? | — | — | `job` |
+| What's Pavel like? | — | — | `about_pavel` |
+| What's the deal with Nina? | — | — | `about_nina` |
+| What's the deal with my apartment? | — | — | `apartment` |
+| I've been keeping it quiet. | flag `lena_quiet` | — | `quiet_ok` |
+| You don't seem like you love it here. | — | — | `france` |
+| Do you know Ivan, from the furniture shop? | — | — | `ivan` |
+| I should go. | — | — | `bye` |
+
+### `job` · neutral
+
+> Ticket window at the station. Seven fucking years of handing out paper stubs, getting yelled at by commuters, and listening to Pavel recite regulations. I got a literature degree for this. Awesome.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| That's rough. | — | — | `hub` |
+| Want me to pass anything on to him? | — | — | `message` |
+
+### `message` · neutral
+
+> Tell him showing up at 5:01 isn't a felony. He won't get it, he'll just blink at you and quote page twelve of the manual, but at least I'll know somebody said it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll tell him. | — | setFlag `lena_quiet` | `hub` |
+
+### `about_pavel` · neutral
+
+> Pavel's weird, man. I don't think he's cruel, his brain just runs on train timetables. Writes me up for being sixty seconds late, then holds an umbrella over me in the rain without saying a word. Drives me nuts.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Sounds right. | — | — | `hub` |
+
+### `pavel_yell` · worried
+
+> Yeah, I can hear him through the plexiglass all morning. He doesn't even curse, he just barks out exact times at maximum volume. My head's still pounding.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Hang in there. | — | — | `hub` |
+| Maybe get a drink at Olga's? | — | — | `olga_suggest` |
+
+### `olga_suggest` · happy
+
+> God, maybe. Olga pours way too heavy and she'll rant about Sergei for forty minutes, but honestly? After today, getting half-drunk in a dark room sounds amazing.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Go for it. | — | — | `hub` |
+
+### `about_nina` · worried
+
+> Nina's exhausting. Every day it's 'why aren't you married' or some rant about immigrants or the clinic. She called Peter 'the Turk' right in front of me yesterday. Bring her bread if you want peace, just don't engage.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll remember. | — | — | `hub` |
+
+### `apartment` · neutral
+
+> It's fine, honestly, better than half the block. Grisha kept it tidy. You can buy furniture from Ivan if you want—just please don't drag a dresser across the floorboards at three a.m.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Is Ivan's stuff any good? | — | — | `ivan_quiet` |
+| Okay. | — | — | `hub` |
+
+### `ivan_quiet` · neutral
+
+> The furniture's solid, just heavy as hell. You drop a table on the stairwell and the whole building shakes.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll be careful. | — | — | `hub` |
+
+### `quiet_ok` · happy
+
+> Yeah, I noticed! Seriously, thank you. First time I've slept through the night in months.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I try. | — | — | `hub` |
+
+### `france` · worried
+
+> I hate this town. Sorry, I know you just got here, I'm just so fucking done with Rîbniţa. I've been studying French for two years and putting every spare lei in a jar so I can get to Lyon. Every time I get close, the boiler dies or rent jumps.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Why Lyon? | — | — | `france_why` |
+| You'll make it out. | — | — | `hub` |
+
+### `france_why` · happy
+
+> I don't know, a college friend moved there and says you can just walk around, sit at a cafe, read a book, and nobody's up your ass about church or marriage or 1983. Just somewhere normal, you know?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I hope you get there. | — | — | `hub` |
+
+### `ivan` · worried
+
+> Ugh, Ivan. I try not to judge, he's probably just lonely, right? Except he stares at me through his shop window every day when I walk home. He knows my shift times and I never told him. I take the back alley now, creeps me the fuck out.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Don't blame you. | — | — | `hub` |
+
+### `bye` · neutral
+
+> Alright, see you around. Don't slam the door, the latch is busted.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Bye. | — | — | end |
+
+
+## Notary Gruzin (`notary_gruzin`)
+
+File: `content/dialogue/notary_gruzin.json` · Start: `greet`
+
+### `greet` · neutral
+
+> Eh? Who's standing there? Step closer into the light, dammit, I can't see a face past three feet without my spectacles—and don't tell me they're on my nose, my prescription's from 1998 anyway! Ah. Valkov's heir. What do you need?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| The will? | — | — | `will` |
+| What was Grisha like? | — | — | `grisha` |
+| Can I help you with anything? | — | — | `glasses` |
+| Goodbye. | — | — | end |
+
+### `will` · neutral
+
+> Same mess I read before! 'To my great-nephew or great-niece: Apartment 14, Block 7, and its debts. To everyone else: the rest.' Plus one rusty teaspoon and lost-property ticket 640 in the envelope. Don't ask me why he stuffed cutlery in a file.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Why a spoon? | — | setFlag `will_read` | `spoon` |
+| What debts? | — | setFlag `will_read` | `debts` |
+
+### `spoon` · neutral
+
+> I yelled at him about it when he sealed it! He just grinned and told me every man ought to leave behind something that annoys the lawyers. Then the old crook walked out with my good fountain pen.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What debts? | — | — | `debts` |
+| Something else. | — | — | `hub` |
+
+### `debts` · worried
+
+> Madame Barbu, back of the casino bar. Stupid wager over whether the 6:40 train would arrive on time. Normally I'd laugh a bar bet out of probate, except he had it notarized by me! I was too drunk at the '99 Christmas party to read the fine print!
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `grisha` · neutral
+
+> Stubborn old pain in the ass, God rest him. Showed up on the dot every spring pretending he wanted to rewrite his will, wasted forty minutes of my morning, changed nothing, and stole a pen off my desk.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `glasses` · neutral
+
+> Unless you've got a pair of reading glasses with lenses thick as jam jars, no. My spares vanished somewhere between my desk and Boris's filing cabinet. Don't bother looking, Boris drops into a panic attack if anyone touches his folders.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| You're wearing glasses right now. | — | — | `on_face` |
+| I'll keep an eye out. | — | — | `hub` |
+
+### `on_face` · happy
+
+> These are my distance lenses, smartass! Half-scratched to hell and crooked besides. Everybody in this building thinks they're a comedian.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hub` · neutral
+
+> Anything else on the estate? Speak up, my left ear's been ringing since Thursday.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Read the will again. | — | — | `will` |
+| About Grisha. | — | — | `grisha` |
+| Goodbye. | — | — | end |
+
+
+## Notary Gruzin (The Reading cutscene) (`reading_gruzin`)
+
+File: `content/dialogue/reading_gruzin.json` · Start: `ask`
+
+### `ask` · neutral
+
+> Alright, before I hand over the keys—any questions? Spit it out, usually the relatives start yelling about money right about now.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What debt? | — | — | `debt` |
+| Can I sell the flat? | — | setFlag `heard_stamp_lost` | `sell` |
+| What was Grisha to you? | — | — | `grisha` |
+| No questions. Go on. | — | — | end |
+
+### `more` · neutral
+
+> Anything else? My knees are stiffening up standing here.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What debt? | — | — | `debt` |
+| Can I sell the flat? | — | setFlag `heard_stamp_lost` | `sell` |
+| What was Grisha to you? | — | — | `grisha` |
+| That's all. Go on. | — | — | end |
+
+### `debt` · worried
+
+> Let that shark Barbu tell you herself, she's practically salivating over there. Go see her in the back of the casino bar, she'll slap the ledger in your face soon enough.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `more` |
+| Go on with the will. | — | — | end |
+
+### `sell` · neutral
+
+> Hah! Sure, once you clear Barbu's lien, find some lunatic willing to buy property in Rîbniţa, and get the deed stamped by Boris over there—assuming the idiot ever gets his municipal stamp back from the bar.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `more` |
+| Go on with the will. | — | — | end |
+
+### `grisha` · happy
+
+> Client of mine for forty years. Came in every April threatening to cut everybody out of his will, drank my tea, changed nothing, and stole a fountain pen off my desk in '87. Still annoyed about that pen.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `more` |
+| Go on with the will. | — | — | end |
+
+
+## Peter (`receptionist_peter`)
+
+File: `content/dialogue/receptionist_peter.json` · Start: `greet`
+
+### `greet` · happy
+
+> Yo, what's up! Come on in, take a seat wherever. Tea's free, nurse is backed up like twenty minutes, and obviously nobody here's gonna ask why you stopped in. You just move into Block 7?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Some tea, please. | — | — | `tea` |
+| What is this place? | — | — | `clinic` |
+| Did you know Grisha Valkov? | — | — | `grisha` |
+| Nice hat. | — | — | `fez` |
+| You look busy. | — | — | `kettle` |
+| Goodbye. | — | — | end |
+
+### `hub` · neutral
+
+> What else is going on, man? Need a refill or anything?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Some tea, please. | — | — | `tea` |
+| What is this place? | — | — | `clinic` |
+| Did you know Grisha Valkov? | — | — | `grisha` |
+| Nice hat. | — | — | `fez` |
+| You look busy. | — | — | `kettle` |
+| Not everyone in town loves this place. | — | — | `nina` |
+| What do you do outside of work? | — | — | `fun` |
+| Any luck on Hinge out here? | — | — | `hinge` |
+| Goodbye. | — | — | end |
+
+### `tea` · happy
+
+> Got you, bro. Grab it by the rim, the tulip glass gets hot as hell. Two sugars? Yeah, you definitely look like a two-sugar guy. Drink up.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Thanks, Peter. | — | setFlag `peter_tea` | `hub` |
+| Goodbye. | — | setFlag `peter_tea` | end |
+
+### `clinic` · neutral
+
+> Planned Parenthood. Check-ups, STI tests, birth control, prescriptions, all free and confidential. I just run the front desk between university classes—super chill gig, pays for beer and chalk, and I can swipe on Hinge when it's slow.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Any luck on Hinge out here? | — | — | `hinge` |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `hinge` · happy
+
+> Dude, slim pickings in Rîbniţa, I have to set my radius to like fifty kilometers just to see college girls. Matched with that factory foreman Tamara last week—she replied 'okay diva' to my climbing pic and unmatched me. That is sooo funny.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Brutal. | — | — | `hub` |
+
+### `nina` · happy
+
+> Hahaha, oh man, Babushka Nina! That is sooo funny. She literally crosses herself and spits every time she walks by the window. Still marched in here last month for her blood pressure, called me 'the Turk' right to my face, and downed two glasses of tea.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Doesn't that annoy you? | — | — | `nina_bother` |
+| Something else. | — | — | `hub` |
+
+### `nina_bother` · neutral
+
+> Nah, whatever, she's like eighty-five and mad at literally everything. Plus I am wearing a fez and a Turkey jersey right now, so I'm kinda walking into it. Long as she takes her blood pressure meds, I don't care.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Fair. | — | — | `hub` |
+
+### `fun` · happy
+
+> Bouldering up at the limestone cliffs by the Dniester, mostly, plus pickup hoops with my buddies after class. And Friday nights we get absolutely hammered at Olga's—you should totally pull up with us this weekend, man.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| You play a lot of basketball? | — | — | `basketball` |
+| Rock climbing sounds intense. | — | — | `climb` |
+| Maybe I will. | — | — | `hub` |
+
+### `basketball` · happy
+
+> Hell yeah, rec league every Wednesday. No disrespect to women's hoops, they're super fundamental, but I genuinely think I could cook the worst player on a pro women's roster one-on-one. I'm quick and I've got a nasty step-back.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Bold claim, Peter. | — | — | `basketball_bold` |
+| Something else. | — | — | `hub` |
+
+### `basketball_bold` · happy
+
+> No, seriously! I'm not saying the starters, I'd get cooked by the starters, I'm talking the twelfth woman off the bench! My friends roasted me for two hours over that, it was hilarious.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Sure, man. | — | — | `hub` |
+
+### `climb` · happy
+
+> Dude, it's the best thing ever. You forget about exams, hangovers, Hinge ghosts, all of it, because you're fifty feet up a rock face. Come out Saturday, I've got extra climbing shoes in my trunk.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll think about it. | — | — | `hub` |
+
+### `grisha` · neutral
+
+> Oh, Grisha! Legend. Came in every Thursday at ten for his blood pressure, then sat on that bench drinking three glasses of tea. Swore up and down he invented the tulip tea glass in 1962. I was like, 'That is sooo funny, Grisha,' and kept refilling it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `fez` · happy
+
+> Ayy, appreciate it! Found it in my grandpa's closet along with the old Turkey match jersey. Wore it to a party as a bit once, got like eight matches on Hinge with it in my main photo, so now it's just my whole look.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `kettle` · worried
+
+> Bro, the electric kettle crapped out Monday, so I've been boiling the tea water in the medical autoclave. Please do not rat me out to the nurse. She will actually murder me.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Your secret's safe. | — | — | `kettle_ok` |
+| I'm telling the nurse. | — | — | `kettle_no` |
+
+### `kettle_ok` · happy
+
+> My man! Doctor-patient confidentiality, baby, it's right there on the poster. I owe you a beer Friday.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+### `kettle_no` · worried
+
+> Whoa, chill, dude! Don't be a narc! She'll lecture me for six months straight. I'll buy your first two rounds at Olga's Friday, seriously, shut up about the autoclave.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Something else. | — | — | `hub` |
+| Goodbye. | — | — | end |
+
+
+## Ivan (`ivan_shop`)
+
+File: `content/dialogue/shopkeeper_ivan.json` · Start: `greet`
+
+### `greet` · neutral
+
+> Oh. Um. Hey. Yeah, I'm open. Furniture, cash only, the card reader's been broken since like... yeah. Look around if you want. Just please don't sit on anything.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What are you selling? | — | — | `stock` |
+| How do I buy? | — | — | `how_buy` |
+| Got a minute to talk? | — | — | `hub` |
+| Sergei needs a wrench. | flag `sergei_needs_wrench` | — | `wrench_ask` |
+| I'll come back later. | — | — | end |
+
+### `stock` · neutral
+
+> Beds, tables, crates, counters. Old Soviet hardwood, mostly. Not that IKEA particleboard shit. They actually engineer that stuff to break after two years so you keep paying them. There's a three-hour video about it. I watched it twice.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Sounds solid. | — | setFlag `ivan_pitch` | `hub` |
+| Is it expensive? | — | — | `price` |
+
+### `price` · neutral
+
+> More than the outdoor market, yeah. Because the market stuff is cheap Chinese junk that splits in a week. ...Sorry, that's not like a racist thing, it's literally just manufacturing standards.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Right. | — | — | `hub` |
+
+### `how_buy` · neutral
+
+> Catalog's right there on the counter. You pick it, pay cash, haul it home yourself. I don't do delivery. I don't really... leave the shop much.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Got it. | — | — | `hub` |
+| Thanks. | — | — | end |
+
+### `hub` · neutral
+
+> Um. Yeah? Did you need something else, or...
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Where's the furniture from? | — | — | `origin` |
+| Do you know Nina? | — | — | `about_nina` |
+| What about Olga at the bar? | — | — | `about_olga` |
+| Got any tools? | — | — | `tools` |
+| About the wrench for Sergei. | flag `sergei_needs_wrench` | — | `wrench_ask` |
+| The wrench helped. | flag `helped_sergei` | — | `wrench_done` |
+| Do you know Lena? She lives next to me. | — | — | `lena` |
+| What's playing on your computer? | — | — | `screen` |
+| I should go. | — | — | `bye` |
+
+### `origin` · neutral
+
+> Estate cleanouts. Old people die and their kids just want the flat cleared out so they can move to Germany or whatever. I sand it down, reglue the joints, oil it. Gives me something to do with my hands while I listen to streams.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I can live with that. | — | — | `hub` |
+
+### `about_nina` · neutral
+
+> Nina's actually pretty based, honestly. She says shit nobody else has the balls to say anymore. Annoying though—she tried to trade me half a loaf of rye for a stool last month.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Fair. | — | — | `hub` |
+
+### `about_olga` · worried
+
+> Ugh. Olga. Went in once for a soda and she called me 'sweetheart' and asked if I'd ever kissed a girl, right in front of everybody. Typical drunk foid shit—sorry, whatever, she's obnoxious. Don't play cards there, house edge is rigged.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Noted. | — | — | `hub` |
+
+### `tools` · neutral
+
+> I sell furniture, man, not hardware. ...Okay, I do have a few wrenches in the back. I'm just not like a public lending library.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Good to know. | — | — | `hub` |
+
+### `wrench_ask` · worried
+
+> Sergei. Of fucking course. Dude acts like he's God's gift to women and can't even keep track of his own tools. Always strutting in here calling me 'little bro.' Take this one, fine. Bring it back. I scratched my initials into the handle.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll take it. | — | giveItem `wrench` | `wrench_given` |
+| I already have one. | item `wrench` | — | `wrench_have` |
+| Later. | — | — | `hub` |
+
+### `wrench_given` · neutral
+
+> Just don't drop it on the train tracks. Sergei did that once and Pavel came in here and lectured me about rail safety for forty minutes straight.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'll deliver it. | — | — | `hub` |
+| Bye. | — | — | end |
+
+### `wrench_have` · neutral
+
+> Oh. Then why'd you... okay. Just take that one out to him, then.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| On my way. | — | — | end |
+
+### `wrench_done` · happy
+
+> Oh, sick, it worked? Cool. Did he say anything? Like, about me? ...No, never mind, I don't even care what that guy thinks.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Glad to help. | — | — | `hub` |
+
+### `lena` · happy
+
+> Lena? Yeah, I know who she is. Her shift ends at two, she passes my window at like 2:09, 2:10—not that I'm timing it, my workbench just faces the street, dude. She's not like the other girls here. She actually reads. Has she... ever said anything about me?
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Not that I've heard. | — | — | `lena_no` |
+| That's kinda creepy, Ivan. | — | — | `lena_creepy` |
+| Never mind. | — | — | `hub` |
+
+### `lena_no` · worried
+
+> Yeah. Figures. Why would she look at a guy who fixes chairs when she's busy dreaming about some six-foot French guy in Lyon. Fucking feminoids, man—all of 'em have their brains fried by Instagram. Not her specifically, I just mean statistically.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Okay... | — | — | `hub` |
+
+### `lena_creepy` · worried
+
+> How is it creepy?! I've literally never even spoken to her! That's the exact opposite of harassing someone! God, you can't even notice a woman exists anymore without some normie calling you a creep. Just drop it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Sure. | — | — | `hub` |
+
+### `screen` · neutral
+
+> Just this guy on Rumble. He breaks down why Western civilization is collapsing and why guys can't get dates anymore. It's not even politics, it's just evolutionary biology and data. I can send you a clip if you're not gonna be weird about it.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| What's his main point? | — | — | `screen_what` |
+| No thanks. | — | — | `screen_no` |
+
+### `screen_what` · neutral
+
+> Birth rates, man. Microplastics in the water, that abortion clinic across the courtyard, the banks—I mean, look up who runs the banks. I'm not saying anything crazy, I'm just saying nobody talks about it on TV.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| I'm gonna stop you right there. | — | — | `hub` |
+
+### `screen_no` · neutral
+
+> Yeah, whatever. Most people just want to stay asleep. Took me a couple years to take the blackpill too.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Mm. | — | — | `hub` |
+
+### `bye` · neutral
+
+> Okay. Um. Pull the door shut hard, the latch sticks. Thanks. Bye.
+
+| Choice | requires | effects | next |
+| --- | --- | --- | --- |
+| Leaving. | — | — | end |

@@ -1,0 +1,9 @@
+{
+  "locks": [
+    {
+      "map": "town_center", "x": 123, "y": 15,
+      "open": { "any": [ { "item": "key_lost_property" }, { "flag": "lantern_found" } ] },
+      "locked": "LOST PROPERTY. Open Tuesdays 10:00 to 10:15. Enquire at the ticket window."
+    }
+  ]
+}

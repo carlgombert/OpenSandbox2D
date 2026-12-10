@@ -11,7 +11,7 @@
       "speakerId": "clerk_boris",
       "speakerName": "Clerk Boris",
       "portrait": "boris_neutral",
-      "en": "Take a number."
+      "en": "Oh—uh, please take a number! Right there on the counter!"
     },
     { "type": "move_player", "toTileX": 8.4, "toTileY": 10.0, "duration": 0.6 },
     { "type": "move_player", "toTileX": 8.6, "toTileY": 4.9, "duration": 1.2, "facing": "north" },
@@ -22,7 +22,7 @@
       "speakerId": "clerk_boris",
       "speakerName": "Clerk Boris",
       "portrait": "boris_neutral",
-      "en": "Number one."
+      "en": "Number one! Wait—you're number one, right?"
     },
     { "type": "wait", "duration": 0.8 },
     {
@@ -30,7 +30,7 @@
       "speakerId": "clerk_boris",
       "speakerName": "Clerk Boris",
       "portrait": "boris_worried",
-      "en": "Number one, please. ...Not me. I only do stamps. The notary is through there."
+      "en": "Please don't come to my window, I can't stamp anything right now—the notary's right over there, please talk to him, not me!"
     },
     { "type": "face_player", "facing": "east" },
     { "type": "move_npc", "npcId": "notary_gruzin", "toTileX": 18.0, "toTileY": 9.0, "duration": 0.8 },
@@ -42,22 +42,22 @@
       "speakerId": "notary_gruzin",
       "speakerName": "Notary Gruzin",
       "portrait": "gruzin_neutral",
-      "en": "The heir. Or an heir. Forgive me, I have lost my glasses. I am told they are on my face.",
+      "en": "Eh? The heir? Step into the light, dammit, I can't see your face with these scratched lenses. Right. Valkov's great-nephew or niece—whatever, stand still.",
       "fallbackSpeakerId": "clerk_boris",
       "fallbackSpeakerName": "Clerk Boris",
       "fallbackPortrait": "boris_worried",
-      "fallbackEn": "The notary is... unavailable. I have a photocopy of the will. It is mostly legible."
+      "fallbackEn": "Uh, Gruzin is... dead, apparently, oh god, I shouldn't even be touching his desk—I found a photocopy of the will, I'll just read it real quick."
     },
     {
       "type": "say",
       "speakerId": "notary_gruzin",
       "speakerName": "Notary Gruzin",
       "portrait": "gruzin_neutral",
-      "en": "Valkov, Grigory. The will is short. He asked for it to be read aloud, in the presence of whoever turns up.",
+      "en": "Estate of Grigory Valkov. Short will, thank god. He insisted it be read out loud in front of whoever actually bothered showing up.",
       "fallbackSpeakerId": "clerk_boris",
       "fallbackSpeakerName": "Clerk Boris",
       "fallbackPortrait": "boris_neutral",
-      "fallbackEn": "Valkov, Grigory. Read aloud, as requested, by the person holding the photocopy."
+      "fallbackEn": "Estate of Grigory Valkov. I'm supposed to read this aloud—please don't report me to the ministry, I'm not even licensed for probate."
     },
     { "type": "sfx", "sfx": "paper_open", "volume": 0.6 },
     {
@@ -65,40 +65,40 @@
       "speakerId": "notary_gruzin",
       "speakerName": "Notary Gruzin",
       "portrait": "gruzin_neutral",
-      "en": "'To my great-nephew or great-niece, whichever turns up: Apartment 14, Block 7, and the debts thereof.'",
+      "en": "'To my great-nephew or great-niece, whichever shows up: Apartment 14, Block 7, along with any outstanding debts.'",
       "fallbackSpeakerId": "clerk_boris",
       "fallbackSpeakerName": "Clerk Boris",
       "fallbackPortrait": "boris_neutral",
-      "fallbackEn": "'To my great-nephew or great-niece, whichever turns up: Apartment 14, Block 7, and the debts thereof.'"
+      "fallbackEn": "'To my great-nephew or great-niece, whichever shows up: Apartment 14, Block 7, along with any outstanding debts.'"
     },
     {
       "type": "say",
       "speakerId": "notary_gruzin",
       "speakerName": "Notary Gruzin",
       "portrait": "gruzin_neutral",
-      "en": "'To my relatives, and whoever else turns up: the rest.'",
+      "en": "'To the rest of my family, and whoever else turns up: the rest.'",
       "fallbackSpeakerId": "clerk_boris",
       "fallbackSpeakerName": "Clerk Boris",
       "fallbackPortrait": "boris_neutral",
-      "fallbackEn": "'To my relatives, and whoever else turns up: the rest.'"
+      "fallbackEn": "'To the rest of my family, and whoever else turns up: the rest.'"
     },
     {
       "type": "say",
       "speakerId": "notary_gruzin",
       "speakerName": "Notary Gruzin",
       "portrait": "gruzin_worried",
-      "en": "There is no rest. I have checked twice.",
+      "en": "There is no 'rest.' Not a single ruble. I checked the folder twice.",
       "fallbackSpeakerId": "clerk_boris",
       "fallbackSpeakerName": "Clerk Boris",
       "fallbackPortrait": "boris_worried",
-      "fallbackEn": "There is no rest. The photocopy is quite clear about that."
+      "fallbackEn": "There's nothing else listed, I swear I didn't lose page two, please look at the photocopy!"
     },
     {
       "type": "say",
       "speakerId": "casino_barbu",
       "speakerName": "Madame Barbu",
       "portrait": "barbu_neutral",
-      "en": "There is a debt."
+      "en": "There's a debt, Anatoly. Don't skip the important part."
     },
     { "type": "face_player", "facing": "south" },
     { "type": "move_npc", "npcId": "notary_gruzin", "toTileX": 10.2, "toTileY": 5.0, "duration": 0.0, "facing": "south" },
@@ -107,18 +107,18 @@
       "speakerId": "notary_gruzin",
       "speakerName": "Notary Gruzin",
       "portrait": "gruzin_worried",
-      "en": "Madame Barbu. A creditor of the estate. She was not invited. She is never invited. She is always here.",
+      "en": "Ugh. Madame Barbu. From the casino. Nobody invited her in here—she just barges past Boris like she owns the ministry.",
       "fallbackSpeakerId": "clerk_boris",
       "fallbackSpeakerName": "Clerk Boris",
       "fallbackPortrait": "boris_worried",
-      "fallbackEn": "Madame Barbu. She was not invited. She is never invited. She is always here."
+      "fallbackEn": "Oh god, Madame Barbu—I tried to tell her to take a number, I swear I did!"
     },
     {
       "type": "say",
       "speakerId": "casino_barbu",
       "speakerName": "Madame Barbu",
       "portrait": "barbu_happy",
-      "en": "Please, continue, Anatoly. I am only taking notes."
+      "en": "Keep reading, Anatoly. I'm just making sure my money doesn't walk out the door."
     },
     { "type": "face_player", "facing": "east" },
     { "type": "move_npc", "npcId": "notary_gruzin", "toTileX": 10.2, "toTileY": 5.0, "duration": 0.0, "facing": "west" },
@@ -128,11 +128,11 @@
       "speakerId": "notary_gruzin",
       "speakerName": "Notary Gruzin",
       "portrait": "gruzin_neutral",
-      "en": "Now. The key.",
+      "en": "Right. Here's your key to Apartment 14.",
       "fallbackSpeakerId": "clerk_boris",
       "fallbackSpeakerName": "Clerk Boris",
       "fallbackPortrait": "boris_neutral",
-      "fallbackEn": "Now. The key. It was in the notary's drawer. I will need that signed for."
+      "fallbackEn": "Here's the key—it was in Gruzin's drawer, please don't make me sign for it."
     },
     { "type": "give_item", "item": "key_apartment_14" },
     { "type": "sfx", "sfx": "item_pickup", "volume": 0.8 },
@@ -141,11 +141,11 @@
       "speakerId": "notary_gruzin",
       "speakerName": "Notary Gruzin",
       "portrait": "gruzin_neutral",
-      "en": "And the envelope. Inside: one spoon, and one lost-property ticket, number 640.",
+      "en": "And the envelope he left with me. Inside: one tarnished teaspoon, and lost-property claim ticket number 640.",
       "fallbackSpeakerId": "clerk_boris",
       "fallbackSpeakerName": "Clerk Boris",
       "fallbackPortrait": "boris_neutral",
-      "fallbackEn": "And the envelope. One spoon. One lost-property ticket, number 640."
+      "fallbackEn": "And his envelope—one old spoon and lost-property ticket 640. I didn't touch anything inside, I promise."
     },
     { "type": "give_item", "item": "spoon" },
     { "type": "give_item", "item": "ticket_640" },
@@ -155,11 +155,11 @@
       "speakerId": "notary_gruzin",
       "speakerName": "Notary Gruzin",
       "portrait": "gruzin_worried",
-      "en": "The spoon is not in the will. It is in the envelope. I would like that on the record.",
+      "en": "The spoon is not legally part of the will, he just stuffed it in the envelope. Boris, write that down before I get audited.",
       "fallbackSpeakerId": "clerk_boris",
       "fallbackSpeakerName": "Clerk Boris",
       "fallbackPortrait": "boris_worried",
-      "fallbackEn": "The spoon is not in the will. It is in the envelope. I would like that on the record."
+      "fallbackEn": "The spoon isn't even itemized on the form—oh god, I'm putting a sticky note on the file just in case."
     },
     { "type": "sfx", "sfx": "impact", "volume": 0.45, "pitch": 0.4 },
     {
@@ -167,7 +167,7 @@
       "speakerId": "clerk_boris",
       "speakerName": "Clerk Boris",
       "portrait": "boris_neutral",
-      "en": "On the record."
+      "en": "Writing it down right now! Both copies!"
     },
 
     { "type": "move_actor", "actorId": "barbu", "toTileX": 7.4, "toTileY": 9.3, "duration": 0.7 },
@@ -178,21 +178,21 @@
       "speakerId": "casino_barbu",
       "speakerName": "Madame Barbu",
       "portrait": "barbu_neutral",
-      "en": "Zoya Barbu. My condolences, and my card."
+      "en": "Zoya Barbu. Spare me the pleasantries, take my card."
     },
     {
       "type": "say",
       "speakerId": "casino_barbu",
       "speakerName": "Madame Barbu",
       "portrait": "barbu_happy",
-      "en": "Your great-uncle made a wager with my house, and lost it in the most punctual way available. Come and see me at the back of the bar when you are settled."
+      "en": "Your great-uncle bet Apartment 14 in my ledger that the 6:40 would arrive on time once before he died. He's dead, so I hold the claim. Come to my office behind the casino bar once you drop your bags."
     },
     {
       "type": "say",
       "speakerId": "casino_barbu",
       "speakerName": "Madame Barbu",
       "portrait": "barbu_neutral",
-      "en": "Not urgently. The ledger is very patient."
+      "en": "And don't waste my afternoon with sob stories. Bring cash or bring a plan."
     },
     {
       "type": "parallel",
@@ -214,22 +214,22 @@
       "speakerId": "notary_gruzin",
       "speakerName": "Notary Gruzin",
       "portrait": "gruzin_neutral",
-      "en": "She is right about the patience. Block 7 is in the courtyard, south-west of the station. Babushka Nina will already know you are coming.",
+      "en": "Watch yourself with that woman, she'd charge her own mother rent. Block 7 is in the courtyard southwest of the station. Old Nina downstairs is probably already peeking out her curtains.",
       "fallbackSpeakerId": "clerk_boris",
       "fallbackSpeakerName": "Clerk Boris",
       "fallbackPortrait": "boris_neutral",
-      "fallbackEn": "Block 7 is in the courtyard, south-west of the station. Next."
+      "fallbackEn": "Block 7 is southwest of the station... okay, you're all set, please go before Madame Barbu comes back."
     },
     {
       "type": "say",
       "speakerId": "notary_gruzin",
       "speakerName": "Notary Gruzin",
       "portrait": "gruzin_happy",
-      "en": "Everyone already knows. It is a small town, and I have a loud voice.",
+      "en": "Whole town already knows you're here anyway. Walls in this dump are thin and I've got a loud voice.",
       "fallbackSpeakerId": "clerk_boris",
       "fallbackSpeakerName": "Clerk Boris",
       "fallbackPortrait": "boris_neutral",
-      "fallbackEn": "Next. ...There is no next. Good."
+      "fallbackEn": "Okay, next number! ...Nobody's here. Thank god."
     },
     { "type": "set_flag", "flag": "will_read" },
     { "type": "set_flag", "flag": "met_barbu" },

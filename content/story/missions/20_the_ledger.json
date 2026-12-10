@@ -9,7 +9,8 @@
     {
       "id": "see_barbu",
       "en": "See Madame Barbu in her office at the back of the bar, and ask about the ledger.",
-      "done": { "flag": "heard_bet" }
+      "done": { "flag": "heard_bet" },
+      "target": { "npc": "casino_barbu" }
     }
   ]
 }

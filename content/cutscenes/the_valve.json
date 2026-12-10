@@ -1,0 +1,26 @@
+{
+  "id": "the_valve",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "camera", "tileX": 103, "tileY": 16.4, "duration": 0.8, "ease": "smooth" },
+    { "type": "move_player", "toTileX": 102.2, "toTileY": 18.0, "duration": 0.7, "facing": "north" },
+    { "type": "wait", "duration": 0.6 },
+    { "type": "sfx", "sfx": "reload_out", "volume": 0.5, "pitch": -0.6 },
+    { "type": "wait", "duration": 0.8 },
+    { "type": "sfx", "sfx": "impact", "volume": 0.3, "pitch": -0.3 },
+    { "type": "wait", "duration": 1.0 },
+    { "type": "sfx", "sfx": "impact", "volume": 0.45, "pitch": -0.6 },
+    { "type": "wait", "duration": 0.4 },
+    { "type": "sfx", "sfx": "impact", "volume": 0.5, "pitch": -0.7 },
+    { "type": "wait", "duration": 1.1 },
+    { "type": "face_player", "facing": "south" },
+    { "type": "wait", "duration": 0.9 },
+    { "type": "face_player", "facing": "north" },
+    { "type": "sfx", "sfx": "reload_in", "volume": 0.5, "pitch": -0.7 },
+    { "type": "wait", "duration": 0.7 },
+    { "type": "sfx", "sfx": "item_pickup", "volume": 0.7, "pitch": -0.3 },
+    { "type": "wait", "duration": 0.8 },
+    { "type": "release_camera" }
+  ]
+}

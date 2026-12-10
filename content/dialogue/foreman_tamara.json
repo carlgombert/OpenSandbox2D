@@ -5,88 +5,66 @@
   "nodes": {
     "greet": {
       "portrait": "neutral",
-      "en": "Hard hat. No? Then stand behind the yellow line and talk fast. The presses don't stop for visitors.",
+      "en": "Hey, no hard hat, stay behind the yellow line. Sorry, give me one second... okay, yeah, what do you need?",
       "choices": [
-        {
-          "en": "The 6:40 runs on a tractor valve now.",
-          "next": "valve"
-        },
-        {
-          "en": "Did you know Grisha Valkov?",
-          "next": "grisha"
-        },
-        {
-          "en": "Any work going?",
-          "next": "work"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "The 6:40 runs on a tractor valve now.", "next": "valve" },
+        { "en": "Did you know Grisha Valkov?", "next": "grisha" },
+        { "en": "Any work going?", "next": "work" },
+        { "en": "Slow day?", "next": "phone" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "valve": {
-      "portrait": "neutral",
-      "en": "A tractor valve. In a locomotive. ...It will hold. Things in this country hold out of spite. If it cracks, bring it here and I'll put a proper one through Press Two. A valve is a can with ambition.",
+      "portrait": "happy",
+      "en": "Wait, a tractor valve? On the actual train? Okay diva, I love that for you. If it cracks, bring it down here and I'll stamp a real one on Press Two—honestly better than letting Sergei touch it.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "work": {
       "portrait": "neutral",
-      "en": "Shifts start at six. Wear boots. Don't put your hand where the cans go. If you hear the horn, you are either late or in the wrong place.",
+      "en": "Shifts start at six, wear heavy boots, keep your hands out of the crimper. It's easy once you get the rhythm, just dead boring. Half the guys on the line are basically NPCs, nobody talks, I just keep an earbud in till five.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "grisha": {
-      "portrait": "neutral",
-      "en": "He came for a tour once and stayed three days. Fixed the conveyor with a spoon. I still don't know how. I still don't know where he slept.",
+      "portrait": "happy",
+      "en": "Oh, Grisha? Yeah, he wandered onto the floor once, didn't say a word, jammed a teaspoon into the belt gearbox, and somehow fixed it. Weird old guy, honestly kinda respected it. Way more interesting than anybody else around here.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "You don't like the crowd in town?", "next": "hinge" },
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
+      ]
+    },
+    "phone": {
+      "portrait": "happy",
+      "en": "No because literally what else is there to look at in here, gray walls and fish cans? Just trying to find this old archive jacket on Pinterest—actual ballhog stuff, not mall crap. Once a brand hits TikTok it's ruined anyway.",
+      "choices": [
+        { "en": "What's the dating scene like out here?", "next": "hinge" },
+        { "en": "Something else.", "next": "hub" }
+      ]
+    },
+    "hinge": {
+      "portrait": "worried",
+      "en": "Bleak, honestly. Every guy on Hinge out here is holding a fish or flexing in a dirty bathroom mirror, completely botted. That clinic guy Peter popped up in a red fez with a climbing prompt—I sent him 'okay diva' and unmatched. Like, be serious.",
+      "choices": [
+        { "en": "Rough scene.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "hub": {
       "portrait": "neutral",
-      "en": "What else.",
+      "en": "Yeah? Anything else? Press Two's about to cycle.",
       "choices": [
-        {
-          "en": "The valve.",
-          "next": "valve"
-        },
-        {
-          "en": "Work.",
-          "next": "work"
-        },
-        {
-          "en": "Grisha.",
-          "next": "grisha"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "The valve.", "next": "valve" },
+        { "en": "Work.", "next": "work" },
+        { "en": "Grisha.", "next": "grisha" },
+        { "en": "Slow day?", "next": "phone" },
+        { "en": "Hinge.", "next": "hinge" },
+        { "en": "Goodbye.", "next": null }
       ]
     }
   }

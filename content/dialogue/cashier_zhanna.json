@@ -1,0 +1,143 @@
+{
+  "id": "cashier_zhanna",
+  "character": "cashier_zhanna",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Tickets are window two. This is window one, enquiries. Yes? What is it?",
+      "choices": [
+        {
+          "en": "When's the next train to Rîbniţa?",
+          "next": "times"
+        },
+        {
+          "en": "Do you get many people from Rîbniţa?",
+          "next": "provincials"
+        },
+        {
+          "en": "How long have you worked here?",
+          "next": "years"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "times": {
+      "portrait": "neutral",
+      "en": "Eight ten, fourteen forty, twenty-one oh five. It is written on the board behind you. In letters this big. Turn around.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "provincials": {
+      "portrait": "neutral",
+      "en": "From Rîbniţa? Every day. You come up with one suitcase and a cousin's address on a cigarette packet, and you ask me where the Kremlin is. Out the door, down the street. It's red.",
+      "choices": [
+        {
+          "en": "There's a conductor at Central, Pavel...",
+          "next": "pavel"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "pavel": {
+      "portrait": "worried",
+      "en": "Pavel. Oh, God. He writes to me. Every Monday, typed. 'Dear Comrade Cashier, on the fourth the Express arrived at the Terminus four minutes behind the timetable.' I sell tickets. What do I do with that?",
+      "choices": [
+        {
+          "en": "Do you write back?",
+          "next": "pavel_back"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "pavel_back": {
+      "portrait": "neutral",
+      "en": "No. They go in the drawer. Two hundred, maybe more. My sister says he's sweet on me. If he ever comes up here in person I'm calling the militia.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "years": {
+      "portrait": "neutral",
+      "en": "Nineteen years. It's temporary. I have an application in at the Ministry across the square, second floor, the office with the plants. They told me any month now.",
+      "choices": [
+        {
+          "en": "Any month now?",
+          "next": "file"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "file": {
+      "portrait": "worried",
+      "en": "Don't look at me like that. My file is on the desk, I've seen it. It has a paperclip on it now. It didn't have one before. That means somebody touched it.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "What else? I don't have all day.",
+      "choices": [
+        {
+          "en": "When's the next train?",
+          "next": "times"
+        },
+        {
+          "en": "Do you get many people from Rîbniţa?",
+          "next": "provincials"
+        },
+        {
+          "en": "How long have you worked here?",
+          "next": "years"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

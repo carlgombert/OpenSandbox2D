@@ -1,0 +1,48 @@
+{
+  "id": "bench_park",
+  "width": 30,
+  "height": 20,
+  "anchorX": 15,
+  "anchorY": 19,
+  "hitbox": {
+    "x": 2,
+    "y": 11,
+    "w": 26,
+    "h": 8
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "irondark",
+    "d": "mossdark",
+    "e": "leaf",
+    "f": "leaflight"
+  },
+  "pixels": [
+    ".acaaaaaaaaaaaaaaaaaaaaaacaaa.",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "adddddddddddddddddddddddddddda",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "adddddddddddddddddddddddddddda",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "adddddddddddddddddddddddddddda",
+    ".aabaaaaaaaaaaaaaaaaaaaaaabaa.",
+    ".aabaaaaaaaaaaaaaaaaaaaaaabaa.",
+    "affffffffffffffffffffffffffffa",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "affffffffffffffffffffffffffffa",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "adddddddddddddddddddddddddddda",
+    ".abaaabbbbbbbbbbbbbbbbbbbbaaa.",
+    ".acaaaaaaaaaaaaaaaaaaaaaacaaa.",
+    ".abaaa..................abaaa.",
+    ".abaaa..................abaaa.",
+    "aaaaaaa................aaaaaaa",
+    ".aaaaa..................aaaaa."
+  ]
+}

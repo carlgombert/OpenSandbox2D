@@ -1,0 +1,183 @@
+{
+  "id": "teller_kostya",
+  "character": "teller_kostya",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "Hi, hello, welcome to the State Bank! I'm Konstantin. Kostya. Are you here to open a deposit? Please say yes, I'm two deposits off my quarter.",
+      "choices": [
+        {
+          "en": "What's a deposit?",
+          "next": "deposit"
+        },
+        {
+          "en": "I'd like to open one.",
+          "next": "open"
+        },
+        {
+          "en": "Who banks here?",
+          "next": "who"
+        },
+        {
+          "en": "What were you looking at under the desk?",
+          "next": "charts"
+        },
+        {
+          "en": "Do you know Boris? A clerk in Rîbniţa.",
+          "next": "boris"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "boris": {
+      "portrait": "happy",
+      "en": "Borya? Borya's my cousin! Mum's side. Is he still sweating through his shirts? He sent me a card at New Year. Well, it was a form. But he signed it.",
+      "choices": [
+        {
+          "en": "Do you work near the vault?",
+          "next": "vault"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "vault": {
+      "portrait": "worried",
+      "en": "Me? No. Well, I do the vault forms. Anything over a hundred thousand needs a form in triplicate, and I check the triplicates, because nobody else can read Galina Petrovna's handwriting. Why?",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "deposit": {
+      "portrait": "happy",
+      "en": "Okay, so basically, the Patriot Deposit. You put money in, the state holds it, and at the end of the term you get it back plus nine percent. Or seven. Depends on the term. And on the state, honestly.",
+      "choices": [
+        {
+          "en": "I'd like to open one.",
+          "next": "open"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "open": {
+      "portrait": "happy",
+      "en": "Amazing. Okay. I need your passport, your Moscow registration, a salary certificate, and a letter from your employer. You have Moscow registration, right?",
+      "choices": [
+        {
+          "en": "No. I'm from Rîbniţa.",
+          "next": "nonres"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "nonres": {
+      "portrait": "worried",
+      "en": "Rîbniţa. Okay. Okay, hold on. So that's a non-resident account, which is a different form, which is counter four, and counter four has been closed since March. I'm so sorry. It's a really good product.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "who": {
+      "portrait": "neutral",
+      "en": "Pensioners, mostly. Pensioners, and one lady from your way, actually. Madame Barbu? She wires money in every month like clockwork. Big amounts. Honestly she's kind of my role model.",
+      "choices": [
+        {
+          "en": "What's she like?",
+          "next": "barbu"
+        },
+        {
+          "en": "Something else.",
+          "next": "hub"
+        }
+      ]
+    },
+    "barbu": {
+      "portrait": "happy",
+      "en": "I've never met her. I've seen her signature, though. You can tell a lot from a signature. Hers goes up at the end, like this. That's confidence. That's someone who's never been told no.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "charts": {
+      "portrait": "worried",
+      "en": "Nothing. Charts. Personal charts, on my lunch. I eat at the desk, it's allowed. Do you know anything about Dogecoin? No? Okay. Forget I asked. Please don't tell Galina Petrovna.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "happy",
+      "en": "What else can I help you with today?",
+      "choices": [
+        {
+          "en": "What's a deposit?",
+          "next": "deposit"
+        },
+        {
+          "en": "Who banks here?",
+          "next": "who"
+        },
+        {
+          "en": "What were you looking at under the desk?",
+          "next": "charts"
+        },
+        {
+          "en": "Do you know Boris? A clerk in Rîbniţa.",
+          "next": "boris"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

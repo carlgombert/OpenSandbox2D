@@ -119,7 +119,10 @@ public sealed record PlaySfxStep(
 public sealed record SetFlagStep(string Flag, bool Value = true) : CutsceneStep;
 
 /// <summary>Jumps the world clock (and the light) so each shot can have its own time of day.</summary>
-public sealed record SetTimeStep(float Hour, int? Day = null) : CutsceneStep;
+/// <summary>
+/// Jumps the clock. <c>Next</c>: the next time the clock reads <c>Hour</c> (tomorrow, if that hour has passed today).
+/// </summary>
+public sealed record SetTimeStep(float Hour, int? Day = null, bool Next = false) : CutsceneStep;
 
 /// <summary>Turns the player in place.</summary>
 public sealed record FacePlayerStep(string Facing) : CutsceneStep;
@@ -136,7 +139,8 @@ public sealed record SpawnActorStep(
     string SpriteId,
     float TileX,
     float TileY,
-    string Facing = "south") : CutsceneStep;
+    string Facing = "south",
+    string? StandsInFor = null) : CutsceneStep;
 
 public sealed record MoveActorStep(
     string ActorId,

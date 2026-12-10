@@ -20,7 +20,7 @@ public interface IFrontEndHost
     bool HasUnsavedProgress { get; }
     SessionInfo Info { get; }
     void Resume();
-    void NewGame(int slot);
+    void NewGame(int slot, Story.GameMode mode);
     void LoadGame(int slot);
     bool SaveGame(int slot);
     void QuitToTitle();

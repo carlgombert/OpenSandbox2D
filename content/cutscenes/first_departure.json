@@ -1,0 +1,233 @@
+{
+  "id": "first_departure",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "fade", "alpha": 1.0, "duration": 0.8 },
+    { "type": "set_time", "hour": 6.62, "next": true },
+    { "type": "load_map", "map": "town_center", "spawnX": 54, "spawnY": 9 },
+    { "type": "camera", "tileX": 54, "tileY": 6.8 },
+    { "type": "spawn_prop", "actorId": "loco", "sprite": "train_loco_east", "tileX": 58.625, "tileY": 5.75, "emitSmoke": true, "smokeOffsetX": -12, "smokeOffsetY": -44, "headlightDir": 1 },
+    { "type": "spawn_prop", "actorId": "coach_1", "sprite": "train_coach", "tileX": 52.0, "tileY": 5.75 },
+    { "type": "spawn_prop", "actorId": "coach_2", "sprite": "train_coach", "tileX": 45.625, "tileY": 5.75 },
+    { "type": "spawn_actor", "actorId": "pavel", "sprite": "npc_pavel", "npc": "conductor_pavel", "tileX": 58.4, "tileY": 7.0, "facing": "west" },
+    { "type": "spawn_actor", "actorId": "lena", "sprite": "npc_lena", "npc": "neighbor_lena", "tileX": 49.0, "tileY": 7.1, "facing": "north" },
+    { "type": "spawn_actor", "actorId": "nina", "sprite": "npc_nina", "npc": "babushka_nina", "tileX": 51.4, "tileY": 7.0, "facing": "north" },
+    { "type": "spawn_actor", "actorId": "ivan", "sprite": "npc_ivan", "npc": "shopkeeper_ivan", "tileX": 48.8, "tileY": 8.9, "facing": "north" },
+    { "type": "spawn_actor", "actorId": "dusya", "sprite": "npc_dusya", "npc": "baker_dusya", "tileX": 51.8, "tileY": 8.7, "facing": "north" },
+    { "type": "spawn_actor", "actorId": "olga", "sprite": "npc_olga", "npc": "bartender_olga", "tileX": 53.0, "tileY": 8.0, "facing": "north" },
+    { "type": "spawn_actor", "actorId": "boris", "sprite": "npc_boris", "npc": "clerk_boris", "tileX": 54.7, "tileY": 8.5, "facing": "north" },
+    { "type": "spawn_actor", "actorId": "gruzin", "sprite": "npc_gruzin", "npc": "notary_gruzin", "tileX": 56.3, "tileY": 8.1, "facing": "north" },
+    { "type": "spawn_actor", "actorId": "barbu", "sprite": "npc_barbu", "npc": "casino_barbu", "tileX": 61.0, "tileY": 8.2, "facing": "north" },
+    { "type": "move_player", "toTileX": 54.0, "toTileY": 9.4, "duration": 0.0, "facing": "north" },
+    { "type": "banner", "title": "FIRST DEPARTURE", "subtitle": "RÎBNIŢA 2 STATION, 06:38" },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "fade", "alpha": 0.0, "duration": 1.2 },
+        { "type": "move_actor", "actorId": "pavel", "toTileX": 55.6, "toTileY": 7.1, "duration": 1.6, "facing": "south" }
+      ]
+    },
+    { "type": "banner", "title": "" },
+    { "type": "wait", "duration": 0.3 },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "It is 06:38. Governor valve, installed. Signal lantern, lit. Timetable, stamped and posted. Stand behind the yellow line. That includes you, Olga.",
+      "fallbackSpeakerId": "neighbor_lena",
+      "fallbackSpeakerName": "Lena",
+      "fallbackPortrait": "lena_worried",
+      "fallbackEn": "Pavel should be doing this. It's 6:38. Everybody behind the yellow line, I guess."
+    },
+    {
+      "type": "say",
+      "speakerId": "bartender_olga",
+      "speakerName": "Olga",
+      "portrait": "olga_happy",
+      "en": "I'm behind it, baby! I'm behind it in spirit!",
+      "fallbackSpeakerId": "baker_dusya",
+      "fallbackSpeakerName": "Dusya",
+      "fallbackPortrait": "dusya_happy",
+      "fallbackEn": "Look at everybody out in their slippers, sweetheart. Isn't it lovely?"
+    },
+    {
+      "type": "say",
+      "speakerId": "babushka_nina",
+      "speakerName": "Babushka Nina",
+      "portrait": "nina_neutral",
+      "en": "Forty years I've lived on this square and I never once saw it leave on time. Not under Brezhnev, not under anybody.",
+      "fallbackSpeakerId": "neighbor_lena",
+      "fallbackSpeakerName": "Lena",
+      "fallbackPortrait": "lena_neutral",
+      "fallbackEn": "Seven years at that window and I've never once seen it leave on time. Not once."
+    },
+    { "type": "move_actor", "actorId": "pavel", "toTileX": 58.6, "toTileY": 6.5, "duration": 1.2, "despawnAtEnd": true },
+    { "type": "wait", "duration": 0.5 },
+    { "type": "sfx", "sfx": "train_horn", "volume": 0.9 },
+    { "type": "wait", "duration": 0.4 },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "move_prop", "actorId": "loco", "toTileX": 60.225, "toTileY": 5.75, "duration": 1.8, "ease": "ease_in" },
+        { "type": "move_prop", "actorId": "coach_1", "toTileX": 53.6, "toTileY": 5.75, "duration": 1.8, "ease": "ease_in" },
+        { "type": "move_prop", "actorId": "coach_2", "toTileX": 47.225, "toTileY": 5.75, "duration": 1.8, "ease": "ease_in" },
+        {
+          "type": "sequence",
+          "steps": [
+            { "type": "wait", "duration": 0.2 },
+            { "type": "sfx", "sfx": "train_chug", "volume": 0.6, "pitch": -0.2 },
+            { "type": "wait", "duration": 0.9 },
+            { "type": "sfx", "sfx": "train_chug", "volume": 0.5, "pitch": -0.4 }
+          ]
+        }
+      ]
+    },
+    { "type": "sfx", "sfx": "impact", "volume": 0.5, "pitch": -0.7 },
+    { "type": "set_prop", "actorId": "loco", "emitSmoke": false },
+    { "type": "sfx", "sfx": "train_brake", "volume": 0.5, "pitch": -0.4 },
+    { "type": "wait", "duration": 1.4 },
+    {
+      "type": "say",
+      "speakerId": "clerk_boris",
+      "speakerName": "Clerk Boris",
+      "portrait": "boris_worried",
+      "en": "Is that bad? That's bad. Is it the stamp? Please tell me it's not the stamp.",
+      "fallbackSpeakerId": "baker_dusya",
+      "fallbackSpeakerName": "Dusya",
+      "fallbackPortrait": "dusya_worried",
+      "fallbackEn": "Oh dear. Well. It was a nice try, wasn't it, hon?"
+    },
+    {
+      "type": "say",
+      "speakerId": "neighbor_lena",
+      "speakerName": "Lena",
+      "portrait": "lena_worried",
+      "en": "Oh, come on. Come on.",
+      "fallbackSpeakerId": "bartender_olga",
+      "fallbackSpeakerName": "Olga",
+      "fallbackPortrait": "olga_worried",
+      "fallbackEn": "Oh, for fuck's sake."
+    },
+    { "type": "spawn_actor", "actorId": "pavel", "sprite": "npc_pavel", "npc": "conductor_pavel", "tileX": 61.6, "tileY": 6.5, "facing": "south" },
+    { "type": "move_actor", "actorId": "pavel", "toTileX": 61.6, "toTileY": 7.0, "duration": 0.4, "facing": "north" },
+    { "type": "wait", "duration": 0.4 },
+    { "type": "sfx", "sfx": "impact", "volume": 0.45, "pitch": 0.2 },
+    { "type": "wait", "duration": 0.35 },
+    { "type": "sfx", "sfx": "impact", "volume": 0.45, "pitch": 0.1 },
+    { "type": "wait", "duration": 0.5 },
+    { "type": "set_prop", "actorId": "loco", "emitSmoke": true },
+    { "type": "face_actor", "actorId": "pavel", "facing": "south" },
+    { "type": "wait", "duration": 0.4 },
+    {
+      "type": "say",
+      "speakerId": "notary_gruzin",
+      "speakerName": "Notary Gruzin",
+      "portrait": "gruzin_neutral",
+      "en": "Is it moving? Somebody tell me when it's moving. All I can see is a big green smear.",
+      "fallbackSpeakerId": "clerk_boris",
+      "fallbackSpeakerName": "Clerk Boris",
+      "fallbackPortrait": "boris_worried",
+      "fallbackEn": "Is it moving? I can't look. Somebody tell me when it's moving."
+    },
+    { "type": "face_actor", "actorId": "barbu", "facing": "west" },
+    {
+      "type": "say",
+      "speakerId": "casino_barbu",
+      "speakerName": "Madame Barbu",
+      "portrait": "barbu_neutral",
+      "en": "Six forty-one.",
+      "fallbackSpeakerId": "shopkeeper_ivan",
+      "fallbackSpeakerName": "Ivan",
+      "fallbackPortrait": "ivan_worried",
+      "fallbackEn": "Um. It's like, 6:41 now. Just saying."
+    },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "One minute is within the tolerance.",
+      "fallbackSpeakerId": "neighbor_lena",
+      "fallbackSpeakerName": "Lena",
+      "fallbackPortrait": "lena_neutral",
+      "fallbackEn": "One minute late. That's fine. That's within... whatever it's within."
+    },
+    {
+      "type": "say",
+      "speakerId": "bartender_olga",
+      "speakerName": "Olga",
+      "portrait": "olga_neutral",
+      "en": "Of what?",
+      "fallbackSpeakerId": "neighbor_lena",
+      "fallbackSpeakerName": "Lena",
+      "fallbackPortrait": "lena_neutral",
+      "fallbackEn": "Within what, though?"
+    },
+    {
+      "type": "say",
+      "speakerId": "conductor_pavel",
+      "speakerName": "Pavel",
+      "portrait": "pavel_neutral",
+      "en": "Of the tolerance.",
+      "fallbackSpeakerId": "neighbor_lena",
+      "fallbackSpeakerName": "Lena",
+      "fallbackPortrait": "lena_neutral",
+      "fallbackEn": "Don't ask me. Ask Pavel's binder."
+    },
+    { "type": "move_actor", "actorId": "pavel", "toTileX": 61.6, "toTileY": 6.5, "duration": 0.4, "despawnAtEnd": true },
+    { "type": "wait", "duration": 0.3 },
+    { "type": "sfx", "sfx": "train_horn", "volume": 0.9 },
+    {
+      "type": "parallel",
+      "branches": [
+        { "type": "move_prop", "actorId": "loco", "toTileX": 86.225, "toTileY": 5.75, "duration": 5.0, "ease": "ease_in" },
+        { "type": "move_prop", "actorId": "coach_1", "toTileX": 79.6, "toTileY": 5.75, "duration": 5.0, "ease": "ease_in" },
+        { "type": "move_prop", "actorId": "coach_2", "toTileX": 73.225, "toTileY": 5.75, "duration": 5.0, "ease": "ease_in" },
+        {
+          "type": "sequence",
+          "steps": [
+            { "type": "wait", "duration": 0.3 },
+            { "type": "sfx", "sfx": "train_chug", "volume": 0.6, "pitch": -0.2 },
+            { "type": "wait", "duration": 1.0 },
+            { "type": "sfx", "sfx": "train_chug", "volume": 0.72, "pitch": -0.1 },
+            { "type": "wait", "duration": 0.8 },
+            { "type": "sfx", "sfx": "train_chug", "volume": 0.8, "pitch": 0.0 },
+            { "type": "wait", "duration": 0.7 },
+            { "type": "sfx", "sfx": "train_chug", "volume": 0.7, "pitch": 0.05 },
+            { "type": "wait", "duration": 0.6 },
+            { "type": "sfx", "sfx": "train_chug", "volume": 0.5, "pitch": 0.08 }
+          ]
+        }
+      ]
+    },
+    { "type": "wait", "duration": 0.6 },
+    {
+      "type": "say",
+      "speakerId": "babushka_nina",
+      "speakerName": "Babushka Nina",
+      "portrait": "nina_neutral",
+      "en": "There. Now nobody has an excuse. Grisha's wake is when the line is open, and I am not cooking twice.",
+      "fallbackSpeakerId": "baker_dusya",
+      "fallbackSpeakerName": "Dusya",
+      "fallbackPortrait": "dusya_happy",
+      "fallbackEn": "Well! Now we can finally do Grisha's wake, sweetheart. Everybody always said, when the line is open."
+    },
+    { "type": "set_flag", "flag": "first_departure_done" },
+    { "type": "fade", "alpha": 1.0, "duration": 0.8 },
+    { "type": "despawn_actor", "actorId": "lena" },
+    { "type": "despawn_actor", "actorId": "nina" },
+    { "type": "despawn_actor", "actorId": "ivan" },
+    { "type": "despawn_actor", "actorId": "dusya" },
+    { "type": "despawn_actor", "actorId": "olga" },
+    { "type": "despawn_actor", "actorId": "boris" },
+    { "type": "despawn_actor", "actorId": "gruzin" },
+    { "type": "despawn_actor", "actorId": "barbu" },
+    { "type": "despawn_prop", "actorId": "loco" },
+    { "type": "despawn_prop", "actorId": "coach_1" },
+    { "type": "despawn_prop", "actorId": "coach_2" },
+    { "type": "release_camera" },
+    { "type": "fade", "alpha": 0.0, "duration": 0.8 }
+  ]
+}

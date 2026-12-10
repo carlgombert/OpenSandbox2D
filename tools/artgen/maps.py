@@ -541,6 +541,8 @@ def generate():
     built += [home(), shop(), bar(), station_hall(), factory_floor(), pressworks(), beach(), farm()]
     import maps_story
     built += maps_story.generate(DOORS)
+    import maps_moscow
+    built += maps_moscow.generate()
     for mb in built:
         mb.write()
     return built

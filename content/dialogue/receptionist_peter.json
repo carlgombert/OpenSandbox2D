@@ -5,170 +5,139 @@
   "nodes": {
     "greet": {
       "portrait": "happy",
-      "en": "Welcome, welcome! Sit anywhere you like. The tea is free, the wait is about twenty minutes, and nobody here will ask why you came.",
+      "en": "Yo, what's up! Come on in, take a seat wherever. Tea's free, nurse is backed up like twenty minutes, and obviously nobody here's gonna ask why you stopped in. You just move into Block 7?",
       "choices": [
-        {
-          "en": "Some tea, please.",
-          "next": "tea"
-        },
-        {
-          "en": "What is this place?",
-          "next": "clinic"
-        },
-        {
-          "en": "Did you know Grisha Valkov?",
-          "next": "grisha"
-        },
-        {
-          "en": "Nice hat.",
-          "next": "fez"
-        },
-        {
-          "en": "You look busy.",
-          "next": "kettle"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Some tea, please.", "next": "tea" },
+        { "en": "What is this place?", "next": "clinic" },
+        { "en": "Did you know Grisha Valkov?", "next": "grisha" },
+        { "en": "Nice hat.", "next": "fez" },
+        { "en": "You look busy.", "next": "kettle" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "hub": {
       "portrait": "neutral",
-      "en": "What else can I do for you? Besides more tea. There is always more tea.",
+      "en": "What else is going on, man? Need a refill or anything?",
       "choices": [
-        {
-          "en": "Some tea, please.",
-          "next": "tea"
-        },
-        {
-          "en": "What is this place?",
-          "next": "clinic"
-        },
-        {
-          "en": "Did you know Grisha Valkov?",
-          "next": "grisha"
-        },
-        {
-          "en": "Nice hat.",
-          "next": "fez"
-        },
-        {
-          "en": "You look busy.",
-          "next": "kettle"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Some tea, please.", "next": "tea" },
+        { "en": "What is this place?", "next": "clinic" },
+        { "en": "Did you know Grisha Valkov?", "next": "grisha" },
+        { "en": "Nice hat.", "next": "fez" },
+        { "en": "You look busy.", "next": "kettle" },
+        { "en": "Not everyone in town loves this place.", "next": "nina" },
+        { "en": "What do you do outside of work?", "next": "fun" },
+        { "en": "Any luck on Hinge out here?", "next": "hinge" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "tea": {
       "portrait": "happy",
-      "en": "Here. Hold it by the rim, not the middle, or you'll burn your fingers. Two sugars. You look like a two-sugar person.",
+      "en": "Got you, bro. Grab it by the rim, the tulip glass gets hot as hell. Two sugars? Yeah, you definitely look like a two-sugar guy. Drink up.",
       "choices": [
-        {
-          "en": "Thank you, Peter.",
-          "effects": [
-            {
-              "setFlag": "peter_tea"
-            }
-          ],
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "effects": [
-            {
-              "setFlag": "peter_tea"
-            }
-          ],
-          "next": null
-        }
+        { "en": "Thanks, Peter.", "effects": [{ "setFlag": "peter_tea" }], "next": "hub" },
+        { "en": "Goodbye.", "effects": [{ "setFlag": "peter_tea" }], "next": null }
       ]
     },
     "clinic": {
       "portrait": "neutral",
-      "en": "Planned Parenthood. Check-ups, advice, prescriptions, and the nurse's tractor jokes. Free and confidential. I do the front desk, the forms and the tea.",
+      "en": "Planned Parenthood. Check-ups, STI tests, birth control, prescriptions, all free and confidential. I just run the front desk between university classes—super chill gig, pays for beer and chalk, and I can swipe on Hinge when it's slow.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Any luck on Hinge out here?", "next": "hinge" },
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
+      ]
+    },
+    "hinge": {
+      "portrait": "happy",
+      "en": "Dude, slim pickings in Rîbniţa, I have to set my radius to like fifty kilometers just to see college girls. Matched with that factory foreman Tamara last week—she replied 'okay diva' to my climbing pic and unmatched me. That is sooo funny.",
+      "choices": [
+        { "en": "Brutal.", "next": "hub" }
+      ]
+    },
+    "nina": {
+      "portrait": "happy",
+      "en": "Hahaha, oh man, Babushka Nina! That is sooo funny. She literally crosses herself and spits every time she walks by the window. Still marched in here last month for her blood pressure, called me 'the Turk' right to my face, and downed two glasses of tea.",
+      "choices": [
+        { "en": "Doesn't that annoy you?", "next": "nina_bother" },
+        { "en": "Something else.", "next": "hub" }
+      ]
+    },
+    "nina_bother": {
+      "portrait": "neutral",
+      "en": "Nah, whatever, she's like eighty-five and mad at literally everything. Plus I am wearing a fez and a Turkey jersey right now, so I'm kinda walking into it. Long as she takes her blood pressure meds, I don't care.",
+      "choices": [
+        { "en": "Fair.", "next": "hub" }
+      ]
+    },
+    "fun": {
+      "portrait": "happy",
+      "en": "Bouldering up at the limestone cliffs by the Dniester, mostly, plus pickup hoops with my buddies after class. And Friday nights we get absolutely hammered at Olga's—you should totally pull up with us this weekend, man.",
+      "choices": [
+        { "en": "You play a lot of basketball?", "next": "basketball" },
+        { "en": "Rock climbing sounds intense.", "next": "climb" },
+        { "en": "Maybe I will.", "next": "hub" }
+      ]
+    },
+    "basketball": {
+      "portrait": "happy",
+      "en": "Hell yeah, rec league every Wednesday. No disrespect to women's hoops, they're super fundamental, but I genuinely think I could cook the worst player on a pro women's roster one-on-one. I'm quick and I've got a nasty step-back.",
+      "choices": [
+        { "en": "Bold claim, Peter.", "next": "basketball_bold" },
+        { "en": "Something else.", "next": "hub" }
+      ]
+    },
+    "basketball_bold": {
+      "portrait": "happy",
+      "en": "No, seriously! I'm not saying the starters, I'd get cooked by the starters, I'm talking the twelfth woman off the bench! My friends roasted me for two hours over that, it was hilarious.",
+      "choices": [
+        { "en": "Sure, man.", "next": "hub" }
+      ]
+    },
+    "climb": {
+      "portrait": "happy",
+      "en": "Dude, it's the best thing ever. You forget about exams, hangovers, Hinge ghosts, all of it, because you're fifty feet up a rock face. Come out Saturday, I've got extra climbing shoes in my trunk.",
+      "choices": [
+        { "en": "I'll think about it.", "next": "hub" }
       ]
     },
     "grisha": {
       "portrait": "neutral",
-      "en": "Every Thursday at ten. Blood pressure, then three glasses of tea on that bench. He told me he invented this glass. I didn't argue. He looked like he had.",
+      "en": "Oh, Grisha! Legend. Came in every Thursday at ten for his blood pressure, then sat on that bench drinking three glasses of tea. Swore up and down he invented the tulip tea glass in 1962. I was like, 'That is sooo funny, Grisha,' and kept refilling it.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "fez": {
       "portrait": "happy",
-      "en": "Thank you! It was my grandfather's. He wore it to every football match for forty years. We lost most of them. Not because of the hat.",
+      "en": "Ayy, appreciate it! Found it in my grandpa's closet along with the old Turkey match jersey. Wore it to a party as a bit once, got like eight matches on Hinge with it in my main photo, so now it's just my whole look.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "kettle": {
       "portrait": "worried",
-      "en": "The kettle broke on Monday. Since then I've been boiling the tea water in the sterilizer. The nurse doesn't know. Please don't tell the nurse.",
+      "en": "Bro, the electric kettle crapped out Monday, so I've been boiling the tea water in the medical autoclave. Please do not rat me out to the nurse. She will actually murder me.",
       "choices": [
-        {
-          "en": "Your secret's safe.",
-          "next": "kettle_ok"
-        },
-        {
-          "en": "I'm telling the nurse.",
-          "next": "kettle_no"
-        }
+        { "en": "Your secret's safe.", "next": "kettle_ok" },
+        { "en": "I'm telling the nurse.", "next": "kettle_no" }
       ]
     },
     "kettle_ok": {
       "portrait": "happy",
-      "en": "Everything said in this building stays in this building. It's on the sign. I'm very glad it's on the sign.",
+      "en": "My man! Doctor-patient confidentiality, baby, it's right there on the poster. I owe you a beer Friday.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "kettle_no": {
       "portrait": "worried",
-      "en": "She'll make a joke about it. She'll make it every day for a year. Please. I'll give you the good glass.",
+      "en": "Whoa, chill, dude! Don't be a narc! She'll lecture me for six months straight. I'll buy your first two rounds at Olga's Friday, seriously, shut up about the autoclave.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     }
   }

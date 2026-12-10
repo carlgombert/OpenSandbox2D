@@ -33,7 +33,13 @@ public sealed class GameHud
     private readonly ReadPanel _read;
     private readonly ISfxSink? _sfx;
     private readonly WardrobeScreen _wardrobe;
+    private readonly MenuTabs _tabs;
+    private readonly JournalScreen _journal;
+    private readonly MapScreen _mapTab;
+    private readonly ObjectiveMarkerView _marker;
     private HudMode _lastMode = HudMode.None;
+    private bool _menuOpen;
+    private string? _trackRequest;
 
     public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations, PropAtlas props,
         LookCatalog looks, ISfxSink? sfx = null)
@@ -54,6 +60,10 @@ public sealed class GameHud
         _tray = new DecorTray(paint, items, _measure);
         _read = new ReadPanel(paint, _measure);
         _wardrobe = new WardrobeScreen(paint, looks);
+        _tabs = new MenuTabs(paint, _measure);
+        _journal = new JournalScreen(paint, _measure, sfx);
+        _mapTab = new MapScreen(paint, _measure, sfx);
+        _marker = new ObjectiveMarkerView(paint, _measure);
 
         inv.ItemAdded += (id, amount) =>
         {
@@ -62,14 +72,107 @@ public sealed class GameHud
         };
     }
 
-    public bool IsBagOpen => _bag.IsOpen;
+    /// <summary>The player menu (bag, journal or map tab) is open.</summary>
+    public bool IsBagOpen => _menuOpen;
 
-    public void OpenBag() => _bag.Open();
+    public MenuTab ActiveTab { get; private set; } = MenuTab.Bag;
 
-    /// <summary>Close the bag; returns a stack that no longer fits (drop it in the world).</summary>
-    public ItemStack? CloseBag() => _bag.IsOpen ? _bag.Close() : null;
+    /// <summary>What the journal and map tabs show; the game refreshes it while the menu is open.</summary>
+    public MenuContext Menu { get; set; } = new();
 
-    public ItemStack? UpdateBag(in PlayerIntent intent) => _bag.Update(intent);
+    public void OpenBag() => OpenMenu(MenuTab.Bag);
+
+    /// <summary>Open the menu on <paramref name="tab"/>, or switch to it. Returns a stack the bag could not take back.</summary>
+    public ItemStack? OpenMenu(MenuTab tab)
+    {
+        if (_menuOpen)
+            return SwitchTab(tab);
+
+        // A fresh open: the journal starts on the tracked mission, the map on the player.
+        _sfx?.Play(WorldSfx.UiOpen);
+        _journal.Select(null);
+        _mapTab.Open();
+        if (tab == MenuTab.Bag)
+            _bag.OpenQuiet();
+        ActiveTab = tab;
+        _menuOpen = true;
+        return null;
+    }
+
+    /// <summary>I / J / M: open on that tab, switch to it, or close when it is already showing.</summary>
+    public ItemStack? ToggleMenu(MenuTab tab) =>
+        _menuOpen && ActiveTab == tab ? CloseBag() : OpenMenu(tab);
+
+    private ItemStack? SwitchTab(MenuTab tab)
+    {
+        ItemStack? dropped = null;
+        if (tab != MenuTab.Bag && _bag.IsOpen)
+            dropped = _bag.CloseQuiet();
+        if (tab == MenuTab.Bag && !_bag.IsOpen)
+            _bag.OpenQuiet();
+        if (tab == MenuTab.Journal && ActiveTab != MenuTab.Journal)
+            _journal.Select(null);
+        if (tab == MenuTab.Map && ActiveTab != MenuTab.Map)
+            _mapTab.Open();
+        if (tab != ActiveTab && _menuOpen)
+            _sfx?.Play(WorldSfx.PaperOpen, 0.6f);
+        ActiveTab = tab;
+        return dropped;
+    }
+
+    /// <summary>Close the menu; returns a stack that no longer fits (drop it in the world).</summary>
+    public ItemStack? CloseBag()
+    {
+        if (!_menuOpen)
+            return null;
+        _menuOpen = false;
+        _sfx?.Play(WorldSfx.UiClose);
+        return _bag.IsOpen ? _bag.CloseQuiet() : null;
+    }
+
+    /// <summary>One frame of the open menu. Returns a stack to drop in the world, if any.</summary>
+    public ItemStack? UpdateBag(in PlayerIntent intent, float dt = 0f)
+    {
+        var ui = UiInput.From(intent);
+        ItemStack? dropped = null;
+        if (_tabs.Update(ui) is { } clicked && clicked != ActiveTab)
+            return SwitchTab(clicked);
+        if (intent.MenuTab)
+            return SwitchTab(MenuTabs.Next(ActiveTab));
+        if (_tabs.Over(ui))
+            ui = ui with { Click = false };
+
+        switch (ActiveTab)
+        {
+            case MenuTab.Bag:
+                dropped = _bag.Update(intent);
+                break;
+            case MenuTab.Journal:
+                var action = _journal.Update(ui, Menu);
+                if (action.Verb == JournalVerb.Track)
+                    _trackRequest = action.MissionId;
+                else if (action.Verb == JournalVerb.ShowOnMap)
+                {
+                    SwitchTab(MenuTab.Map);
+                    _mapTab.Focus(action.MissionId);
+                }
+
+                break;
+            case MenuTab.Map:
+                _mapTab.Update(ui, intent.Hold, Menu, dt);
+                break;
+        }
+
+        return dropped;
+    }
+
+    /// <summary>A mission the journal asked to track (the HUD tracker and marker follow it).</summary>
+    public string? TakeTrackRequest()
+    {
+        var r = _trackRequest;
+        _trackRequest = null;
+        return r;
+    }
 
     /// <summary>Offer the bag's "Change look" button (off while a menu owns the screen).</summary>
     public bool BagLookEnabled { set => _bag.LookEnabled = value; }
@@ -92,6 +195,7 @@ public sealed class GameHud
     {
         _hotbar.Update(dt);
         _toasts.Update(dt);
+        _marker.Update(dt);
         _list.Tick(dt);
         _shop.Tick(dt);
         if (_wardrobe.IsOpen)
@@ -109,6 +213,8 @@ public sealed class GameHud
         var list = new List<KeyHint>
         {
             new(_measure, "I", "Bag") { Action = MenuVerb.OpenBag },
+            new(_measure, "J", "Journal") { Action = MenuVerb.OpenJournal },
+            new(_measure, "M", "Map") { Action = MenuVerb.OpenMap },
             new(_measure, "C", "Look") { Action = MenuVerb.OpenWardrobe }
         };
         if (_inv.SelectedStack is not null)
@@ -139,7 +245,7 @@ public sealed class GameHud
             _lastMode = s.Mode;
         }
 
-        if (Hidden(s) || _bag.IsOpen || _wardrobe.IsOpen)
+        if (Hidden(s) || _menuOpen || _wardrobe.IsOpen)
             return MenuResult.None;
 
         return s.Mode switch
@@ -198,7 +304,7 @@ public sealed class GameHud
         ActionLabel: "Buy", ActionVerb: MenuVerb.Buy);
 
     private static ListSpec TicketSpec(HudState s) => new(
-        "Train Tickets", $"From {s.TicketFromEn} · one way ${s.TicketPrice}", s.TicketLines,
+        "Train Tickets", $"From {s.TicketFromEn} · one way", s.TicketLines,
         Icons: false, Prices: true, Owned: false, X: 130, Y: 46, Width: 220, ShowWallet: true,
         ActionLabel: "Buy ticket", ActionVerb: MenuVerb.Board);
 
@@ -216,9 +322,22 @@ public sealed class GameHud
             return;
         }
 
-        if (_bag.IsOpen)
+        if (_menuOpen)
         {
-            _bag.DrawPixels(sb, s);
+            switch (ActiveTab)
+            {
+                case MenuTab.Bag:
+                    _bag.DrawPixels(sb, s);
+                    break;
+                case MenuTab.Journal:
+                    _journal.DrawPixels(sb, Menu);
+                    break;
+                case MenuTab.Map:
+                    _mapTab.DrawPixels(sb, Menu);
+                    break;
+            }
+
+            _tabs.DrawPixels(sb, ActiveTab);
             _toasts.DrawPixels(sb);
             return;
         }
@@ -239,6 +358,7 @@ public sealed class GameHud
                 _hotbar.DrawPixels(sb, s, LeftHints(), RightHints(s));
             if (s.Mode == HudMode.None)
             {
+                _marker.DrawPixels(sb, s);
                 _prompt.DrawPixels(sb, s, s.Mode == HudMode.None ? _hotbar.Pointer : default);
                 _objective.DrawPixels(sb, s);
             }
@@ -278,9 +398,22 @@ public sealed class GameHud
             return;
         }
 
-        if (_bag.IsOpen)
+        if (_menuOpen)
         {
-            _bag.DrawText(t, s);
+            switch (ActiveTab)
+            {
+                case MenuTab.Bag:
+                    _bag.DrawText(t, s);
+                    break;
+                case MenuTab.Journal:
+                    _journal.DrawText(t, Menu);
+                    break;
+                case MenuTab.Map:
+                    _mapTab.DrawText(t, Menu);
+                    break;
+            }
+
+            _tabs.DrawText(t, ActiveTab);
             _toasts.DrawText(t);
             return;
         }
@@ -301,6 +434,7 @@ public sealed class GameHud
                 _hotbar.DrawText(t, s, LeftHints(), RightHints(s));
             if (s.Mode == HudMode.None)
             {
+                _marker.DrawText(t, s);
                 _prompt.DrawText(t, s);
                 _objective.DrawText(t, s);
             }

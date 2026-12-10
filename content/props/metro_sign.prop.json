@@ -1,0 +1,97 @@
+{
+  "id": "metro_sign",
+  "width": 18,
+  "height": 48,
+  "anchorX": 9,
+  "anchorY": 47,
+  "hitbox": {
+    "x": 6,
+    "y": 44,
+    "w": 6,
+    "h": 3
+  },
+  "emissive": true,
+  "emissiveHours": [
+    18,
+    6
+  ],
+  "lights": [
+    {
+      "offset": [
+        0,
+        -40
+      ],
+      "radius": 34,
+      "color": [
+        1.0,
+        0.3,
+        0.3
+      ],
+      "intensity": 0.8,
+      "nightOnly": true
+    }
+  ],
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "crimson",
+    "c": "signalred",
+    "d": "steel",
+    "e": "chrome",
+    "f": "white"
+  },
+  "pixels": [
+    "......bbbbbb......",
+    "....bbccccccbb....",
+    "...bbccccccccbb...",
+    "..bbccccccccccbb..",
+    "..bcfffccccfffcb..",
+    ".bccfffccccfffccb.",
+    ".bccffcfccfcffccb.",
+    ".bccffcfccfcffccb.",
+    ".bccffccffccffccb.",
+    ".bccffccccccffccb.",
+    ".bccffccccccffccb.",
+    "..bcffccccccffcb..",
+    "..bbffccccccffbb..",
+    "...bbccccccccbb...",
+    "....bbccccccbb....",
+    "......bbbbbb......",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "........ed........",
+    "......aaaaaa......",
+    "......aaaaaa......",
+    "......aaaaaa......"
+  ]
+}

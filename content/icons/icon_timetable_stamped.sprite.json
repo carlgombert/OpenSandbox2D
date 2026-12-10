@@ -1,0 +1,32 @@
+{
+  "id": "icon_timetable_stamped",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "sepia",
+    "b": "paper",
+    "c": "ink",
+    "d": "crimson",
+    "e": "navy",
+    "f": "neonblue"
+  },
+  "pixels": [
+    "................",
+    "..aaaaaaaaaaaa..",
+    "..adddddddddda..",
+    "..abbbbbbbbbba..",
+    "..abcbccbcccba..",
+    "..abbbbbbbbbba..",
+    "..abcbccbcccba..",
+    "..abbbbbbbbbba..",
+    "..abcbccbceeba..",
+    "..abbbbbbeffea..",
+    "..abcbcceffffe..",
+    "..abbbbbeffffe..",
+    "..abcbccbeffea..",
+    "..abbbbbbbeeba..",
+    "..aaaaaaaaaaaa..",
+    "................"
+  ]
+}

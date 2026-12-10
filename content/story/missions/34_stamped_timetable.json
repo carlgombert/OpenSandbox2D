@@ -1,0 +1,48 @@
+{
+  "id": "stamped_timetable",
+  "title": "The Stamped Timetable",
+  "group": "main",
+  "giver": "conductor_pavel",
+  "summary": "A timetable is not valid until Clerk Boris stamps it. The last official copy is stapled into Madame Barbu's ledger, as part of Grisha's bet.",
+  "start": { "flag": "mission_the_640_done" },
+  "objectives": [
+    {
+      "id": "ask_barbu",
+      "en": "Ask Madame Barbu for the timetable in her ledger.",
+      "done": { "any": [ { "flag": "barbu_refused_timetable" }, { "npcDead": "casino_barbu" } ] },
+      "target": { "npc": "casino_barbu" }
+    },
+    {
+      "id": "take",
+      "en": "The ledger is in Barbu's safe. Open it while she works the casino floor, after 20:00.",
+      "done": { "flag": "took_timetable" },
+      "target": { "map": "interior_bar", "x": 21, "y": 7, "label": "Barbu's safe" }
+    },
+    {
+      "id": "ask_boris",
+      "en": "Take the timetable to Clerk Boris at Administration.",
+      "done": { "any": [ { "flag": "tea_debt_active" }, { "flag": "got_stamp" }, { "npcDead": "clerk_boris" } ] },
+      "target": { "npc": "clerk_boris" }
+    },
+    {
+      "id": "get_stamp",
+      "en": "Olga at the bar is holding Boris's stamp against his 'tea' tab. Get it back.",
+      "hint": "Olga keeps what she confiscates behind the bar.",
+      "done": { "flag": "got_stamp" },
+      "target": { "npc": "bartender_olga" }
+    },
+    {
+      "id": "stamp",
+      "en": "Bring Boris his stamp and the timetable.",
+      "hint": "Boris works 8 to 17. If he can't, the stamp desk is by the window.",
+      "done": { "flag": "timetable_stamped" },
+      "target": { "map": "interior_admin", "x": 5, "y": 6, "label": "Boris's window" }
+    },
+    {
+      "id": "deliver",
+      "en": "Show the stamped timetable to Pavel.",
+      "done": { "flag": "timetable_filed" },
+      "target": { "npc": "conductor_pavel" }
+    }
+  ]
+}

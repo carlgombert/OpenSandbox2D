@@ -1,0 +1,94 @@
+{
+  "id": "eternal_flame",
+  "width": 40,
+  "height": 30,
+  "anchorX": 20,
+  "anchorY": 29,
+  "hitbox": {
+    "x": 3,
+    "y": 14,
+    "w": 34,
+    "h": 14
+  },
+  "emissive": true,
+  "emissiveHours": [
+    0,
+    24
+  ],
+  "lights": [
+    {
+      "offset": [
+        0,
+        -18
+      ],
+      "radius": 46,
+      "color": [
+        1.0,
+        0.6,
+        0.3
+      ],
+      "intensity": 1.0,
+      "nightOnly": false,
+      "flicker": {
+        "amp": 0.15,
+        "speed": 7.0
+      }
+    }
+  ],
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "void",
+    "b": "coal",
+    "c": "oxblood",
+    "d": "burgundy",
+    "e": "crimson",
+    "f": "seagreen",
+    "g": "brickmid",
+    "h": "signalred",
+    "i": "verdigris",
+    "j": "burntorange",
+    "k": "golddark",
+    "l": "coral",
+    "m": "amber",
+    "n": "honey",
+    "o": "lamplight",
+    "p": "cream",
+    "q": "white"
+  },
+  "pixels": [
+    "........................................",
+    "........................................",
+    "....................jj..................",
+    "...................jj...................",
+    "....................jj..................",
+    "...................jj...................",
+    "...................jjmj.................",
+    "..................jjmj..................",
+    "..................jmnm..................",
+    "..................jmnm..................",
+    "..................mnon..................",
+    "..bbbbbbbbbbbbbbbjmnonmbbbbbbbbbbbbbbb..",
+    ".bdddddddddddddddmnopondddddddddddddddb.",
+    ".bdddddddddddddddmnopondddddddddddddddb.",
+    ".bdddddddddkkkkkknopqpokkkkkkkddddddddb.",
+    ".bddddddddddkllllnopqponhhhdkdddddddddb.",
+    ".bdddddddddddkkllllhhhhhhhkkddddddddddb.",
+    ".bdddddddddddddkiiiiiffffkddddddddddddb.",
+    ".bddddddddddddddkiiiifffkdddddddddddddb.",
+    ".bddddddddddddddkiiiifffkdddddddddddddb.",
+    ".bddddddddddddddkiiiifffkdddddddddddddb.",
+    ".bgggggggggggggikiigkffffkggggggggggggb.",
+    ".bccccccccccccckhhkkckkeekcccccccccccab.",
+    ".bccccccccccccckkkccccckkkcccccccccccab.",
+    ".bccccccccccccckccccccccckcccccccccccab.",
+    ".bcccccccccccccccccccccccccccccccccccab.",
+    ".bacacacacacacacacacacacacacacacacacaab.",
+    ".bcacacacacacacacacacacacacacacacacacab.",
+    "..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..",
+    "........................................"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "signal_lantern",
+  "title": "The Signal Lantern",
+  "group": "main",
+  "giver": "conductor_pavel",
+  "summary": "The line has had no working signal since 2004. Grisha's envelope held lost-property ticket 640, and Lost Property is technically Lena's desk.",
+  "start": { "flag": "mission_the_640_done" },
+  "objectives": [
+    {
+      "id": "ask_lena",
+      "en": "Lost Property in the depot is never open. Ask Lena about it.",
+      "done": { "any": [ { "flag": "lena_key_promised" }, { "npcDead": "neighbor_lena" } ] },
+      "target": { "npc": "neighbor_lena" }
+    },
+    {
+      "id": "get_key",
+      "en": "Take the key off the coat rack inside Lena's door. She has it at the station until 14:00.",
+      "done": { "any": [ { "item": "key_lost_property" }, { "flag": "lantern_found" } ] },
+      "target": { "map": "interior_lena", "x": 12, "y": 9, "label": "Lena's coat rack" }
+    },
+    {
+      "id": "search",
+      "en": "Open Lost Property, east of the station, and find shelf six. Bring ticket 640.",
+      "hint": "Gruzin can read you the ticket number again if you lose it.",
+      "done": { "flag": "lantern_found" },
+      "target": { "map": "interior_lost_property", "x": 12, "y": 8, "label": "Shelf six" }
+    },
+    {
+      "id": "fuel",
+      "en": "The lantern is dry. Nina will know who has kerosene.",
+      "hint": "Nina keeps a can in the kitchen of Apartment 14, for when the power goes.",
+      "done": { "flag": "lantern_filled" },
+      "target": { "npc": "babushka_nina" }
+    },
+    {
+      "id": "deliver",
+      "en": "Take the lantern to Pavel.",
+      "done": { "flag": "lantern_fitted" },
+      "target": { "npc": "conductor_pavel" }
+    }
+  ]
+}

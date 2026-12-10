@@ -5,160 +5,107 @@
   "nodes": {
     "greet": {
       "portrait": "happy",
-      "en": "Bread! Fresh this morning, or this afternoon, depending when you're asking. You're Grisha's heir, aren't you. Everybody's talking.",
+      "en": "Well hello, sweetheart! Fresh rye right out of the oven—well, mostly fresh, don't tell Nina. Oh, you're Grisha's heir, aren't you? Come closer, let me see you, the whole courtyard's been buzzing since morning.",
       "choices": [
         {
           "en": "One loaf, please.",
-          "requires": {
-            "item": "coin"
-          },
-          "effects": [
-            {
-              "takeItem": "coin"
-            },
-            {
-              "giveItem": "bread"
-            }
-          ],
+          "requires": { "item": "coin" },
+          "effects": [{ "takeItem": "coin" }, { "giveItem": "bread" }],
           "next": "sold"
         },
-        {
-          "en": "What are they saying?",
-          "next": "gossip"
-        },
-        {
-          "en": "Did you know Grisha?",
-          "next": "grisha"
-        },
-        {
-          "en": "Tell me about the wake.",
-          "next": "wake"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Anything new on the square?", "requires": { "flag": "valve_taken", "notFlag": "first_departure_done" }, "next": "tractor_gossip" },
+        { "en": "What are people saying?", "next": "gossip" },
+        { "en": "Did you know Grisha?", "next": "grisha" },
+        { "en": "Tell me about the wake.", "next": "wake" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "sold": {
       "portrait": "happy",
-      "en": "There you are. If Nina asks, it's from yesterday, and I said it was from today. She likes to catch me out.",
+      "en": "Here you go, hon, nice dark crust. If Babushka Nina asks, tell her I just pulled it off the rack—she comes over here squeezing every loaf like she's inspecting grenades, bless her miserable little heart.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "gossip": {
       "portrait": "neutral",
-      "en": "That you're selling the flat. That you're keeping it. That you're a spy, like him. Sergei started that one. I'm keeping an open mind.",
+      "en": "Oh, I hate gossip, hon, really, but everyone's saying you're either flipping Apartment 14 tomorrow or you're a spy like Grisha. Sergei swears you're undercover. Speaking of Sergei, you haven't been talking to Olga at the bar, have you?",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Why? What's going on with you and Sergei?", "next": "sergei" },
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
+      ]
+    },
+    "sergei": {
+      "portrait": "happy",
+      "en": "Oh, honey, don't listen to that bitter drunk. Poor Olga really needs help, drinking on shift like that. Sergei was miserable. He walked right up to my window, looked me dead in the eyes, and asked me out. Only guy here who even washes his face!",
+      "choices": [
+        { "en": "Nina says you stole him.", "next": "sergei_nina" },
+        { "en": "Something else.", "next": "hub" }
+      ]
+    },
+    "sergei_nina": {
+      "portrait": "worried",
+      "en": "Nina hasn't had a man look twice at her since 1978, sweetheart, and she still buys her bread from me every Tuesday. If Olga wanted to keep a man who takes care of his jawline, maybe she shouldn't have smelled like cheap vodka by noon.",
+      "choices": [
+        { "en": "Fair enough.", "next": "hub" }
       ]
     },
     "grisha": {
       "portrait": "neutral",
-      "en": "A very good customer. Two loaves a day, one black, one white, for forty years. I never once saw him eat bread.",
+      "en": "Sweetest old customer I ever had, bless him. Bought two loaves every single morning—one dark rye, one white—for forty years, never argued over change once. Funny thing is, I never once saw him take a bite of bread.",
       "choices": [
-        {
-          "en": "Then who ate it?",
-          "next": "who"
-        },
-        {
-          "en": "Something else.",
-          "next": "hub"
-        }
+        { "en": "Then who ate it?", "next": "who" },
+        { "en": "Something else.", "next": "hub" }
       ]
     },
     "who": {
       "portrait": "neutral",
-      "en": "That's the question, isn't it. The pigeons are very well fed in this courtyard. I'm just saying.",
+      "en": "No idea, hon! Probably Nina's fat pigeons, or maybe he was feeding half the strays behind the station. Either way, his money was always good.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "wake": {
       "portrait": "neutral",
-      "en": "Day seven, seven in the evening, here in the courtyard. Nina's cooking. Ivan is renting the chairs. I'm doing the bread, obviously. You should say a few words.",
+      "en": "Day seven, seven o'clock right out in the courtyard. Nina's making soup and glaring at everybody, Ivan's dragging out his heavy chairs, and I'm baking the rolls, obviously. You're the heir, hon, people are gonna expect you to say a few words.",
       "choices": [
-        {
-          "en": "What do I say?",
-          "next": "say"
-        },
-        {
-          "en": "Something else.",
-          "next": "hub"
-        }
+        { "en": "What am I even supposed to say?", "next": "say" },
+        { "en": "Something else.", "next": "hub" }
       ]
     },
     "say": {
       "portrait": "happy",
-      "en": "Something true, if you have it. Something nice, if you don't. Everyone else is going to describe a different man, so you can't really be wrong.",
+      "en": "Oh, just smile and say he was a good man, sweetheart. Half the block thinks he was KGB and the other half thinks he ran numbers, so nobody's gonna fact-check you.",
       "choices": [
-        {
-          "en": "Something else.",
-          "next": "hub"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "Something else.", "next": "hub" },
+        { "en": "Goodbye.", "next": null }
       ]
     },
     "hub": {
       "portrait": "neutral",
-      "en": "Anything else, love?",
+      "en": "Need anything else, sweetheart? Fresh rolls are coming out in ten.",
       "choices": [
         {
           "en": "One loaf, please.",
-          "requires": {
-            "item": "coin"
-          },
-          "effects": [
-            {
-              "takeItem": "coin"
-            },
-            {
-              "giveItem": "bread"
-            }
-          ],
+          "requires": { "item": "coin" },
+          "effects": [{ "takeItem": "coin" }, { "giveItem": "bread" }],
           "next": "sold"
         },
-        {
-          "en": "Gossip.",
-          "next": "gossip"
-        },
-        {
-          "en": "Grisha.",
-          "next": "grisha"
-        },
-        {
-          "en": "The wake.",
-          "next": "wake"
-        },
-        {
-          "en": "Goodbye.",
-          "next": null
-        }
+        { "en": "What's the gossip?", "next": "gossip" },
+        { "en": "About you and Sergei.", "next": "sergei" },
+        { "en": "Grisha.", "next": "grisha" },
+        { "en": "The wake.", "next": "wake" },
+        { "en": "Goodbye.", "next": null }
+      ]
+    },
+    "tractor_gossip": {
+      "portrait": "happy",
+      "en": "Oh, sweetheart, you missed it! Somebody took a piece off the tractor in the night. Nina says it was Ivan. I said, hon, Ivan can't lift a chair. Anyway, I didn't see a thing. I'm asleep by ten.",
+      "choices": [
+        { "en": "Huh.", "next": "hub" }
       ]
     }
   }

@@ -14,21 +14,21 @@
       "speakerId": "neighbor_lena",
       "speakerName": "Lena",
       "portrait": "lena_neutral",
-      "en": "You're the heir. I'm Lena, Apartment 15, through the wall. I heard the key."
+      "en": "Oh—hey, you must be the new neighbor. I'm Lena, Apartment 15, right through that wall. Heard the key turn."
     },
     {
       "type": "say",
       "speakerId": "neighbor_lena",
       "speakerName": "Lena",
       "portrait": "lena_worried",
-      "en": "Nina used to sit in this kitchen and wait for your uncle. The soup is still on. Nobody has the heart to turn it off."
+      "en": "Look, I don't know if anyone told you about Nina yet, it's... honestly still super fucked up. She used to sit in this kitchen waiting for Grisha, and the soup pot's still on the stove. I didn't know what to do with it."
     },
     {
       "type": "say",
       "speakerId": "neighbor_lena",
       "speakerName": "Lena",
       "portrait": "lena_neutral",
-      "en": "I work at the station until two. Knock quietly, or not at all."
+      "en": "Anyway, welcome to Block 7. I'm on the five a.m. shift at the station, so please try not to bang around after ten, okay? Knock if you need anything."
     },
     { "type": "move_actor", "actorId": "lena", "toTileX": 7.6, "toTileY": 9.2, "duration": 0.9 },
     { "type": "move_actor", "actorId": "lena", "toTileX": 7.4, "toTileY": 10.6, "duration": 0.5, "despawnAtEnd": true },

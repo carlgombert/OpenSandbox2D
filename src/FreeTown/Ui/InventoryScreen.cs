@@ -81,6 +81,21 @@ public sealed class InventoryScreen
             _sfx?.Play(WorldSfx.UiOpen);
     }
 
+    /// <summary>Open without the sound (switching tabs inside the player menu).</summary>
+    public void OpenQuiet()
+    {
+        IsOpen = true;
+        _kbdSlot = _inv.SelectedHotbar;
+        _keyboard = false;
+    }
+
+    /// <summary>Close without the sound; returns what did not fit back in the bag.</summary>
+    public ItemStack? CloseQuiet()
+    {
+        IsOpen = false;
+        return _cursor.Return(_inv);
+    }
+
     /// <summary>Close and put the held stack back. Returns what did not fit (drop it).</summary>
     public ItemStack? Close()
     {

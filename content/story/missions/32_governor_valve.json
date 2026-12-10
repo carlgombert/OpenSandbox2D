@@ -1,0 +1,42 @@
+{
+  "id": "governor_valve",
+  "title": "The Governor Valve",
+  "group": "main",
+  "giver": "conductor_pavel",
+  "summary": "The 6:40's governor valve cracked. The spare has been on order since 1981. Ivan at the furniture shop owns wrenches.",
+  "start": { "flag": "mission_the_640_done" },
+  "objectives": [
+    {
+      "id": "ask_ivan",
+      "en": "Ask Ivan at the furniture shop about the valve.",
+      "done": { "any": [ { "flag": "ivan_valve_tip" }, { "npcDead": "shopkeeper_ivan" } ] },
+      "target": { "npc": "shopkeeper_ivan" }
+    },
+    {
+      "id": "get_deed",
+      "en": "The tractor on Monument Square has the same valve, and it is town property. Ask Notary Gruzin at Administration.",
+      "hint": "Gruzin works 9 to 17. If he can't help, his desk might.",
+      "done": { "flag": "deed_drafted" },
+      "target": { "npc": "notary_gruzin" }
+    },
+    {
+      "id": "sign",
+      "en": "Get the tractor to sign the deed: ink a tyre and press the deed to it.",
+      "done": { "flag": "tractor_signed" },
+      "target": { "map": "town_center", "x": 103, "y": 18, "label": "The tractor" }
+    },
+    {
+      "id": "unbolt",
+      "en": "Unbolt the valve with a wrench, after dark. By day Dusya watches the square from her kiosk.",
+      "hint": "Dark means 22:00 to 06:00. Sleep in your flat to pass the time. Ivan keeps spare wrenches in the crates at the back of his shop.",
+      "done": { "flag": "valve_taken" },
+      "target": { "map": "town_center", "x": 103, "y": 18, "label": "The tractor" }
+    },
+    {
+      "id": "deliver",
+      "en": "Take the valve to Pavel.",
+      "done": { "flag": "valve_fitted" },
+      "target": { "npc": "conductor_pavel" }
+    }
+  ]
+}

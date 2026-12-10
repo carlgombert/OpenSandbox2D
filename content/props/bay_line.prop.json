@@ -1,0 +1,49 @@
+{
+  "id": "bay_line",
+  "width": 4,
+  "height": 32,
+  "anchorX": 2,
+  "anchorY": 31,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "fog",
+    "b": "silver"
+  },
+  "pixels": [
+    ".aa.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".aa.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".aa.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".ba.",
+    ".aa.",
+    ".ba.",
+    ".ba.",
+    ".ba."
+  ]
+}

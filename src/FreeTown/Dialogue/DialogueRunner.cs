@@ -79,6 +79,12 @@ public sealed class DialogueRunner
         if (!string.IsNullOrEmpty(requires.Flag) && !context.HasFlag(requires.Flag))
             return false;
 
+        if (!string.IsNullOrEmpty(requires.NotFlag) && context.HasFlag(requires.NotFlag))
+            return false;
+
+        if (!string.IsNullOrEmpty(requires.NotItem) && context.HasItem(requires.NotItem))
+            return false;
+
         if (!string.IsNullOrEmpty(requires.Stat) &&
             context.GetStat(requires.Stat) < requires.MinStat)
             return false;

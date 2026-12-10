@@ -5,159 +5,202 @@
   "nodes": {
     "greet": {
       "portrait": "neutral",
-      "ru": "Мебель, за наличные. Смотри сколько хочешь, но ничего не ломай.",
-      "en": "Furniture, cash only. Look as much as you like, but don't break anything.",
+      "en": "Oh. Um. Hey. Yeah, I'm open. Furniture, cash only, the card reader's been broken since like... yeah. Look around if you want. Just please don't sit on anything.",
       "choices": [
-        { "ru": "Что у вас есть?", "en": "What are you selling?", "next": "stock" },
-        { "ru": "Как у вас покупать?", "en": "How do I buy?", "next": "how_buy" },
-        { "ru": "Давайте поговорим.", "en": "Let's talk.", "next": "hub" },
-        {
-          "ru": "Сергею нужен гаечный ключ.",
-          "en": "Sergei needs a wrench.",
-          "requires": { "flag": "sergei_needs_wrench" },
-          "next": "wrench_ask"
-        },
-        { "ru": "Зайду потом.", "en": "I'll come back later.", "next": null }
+        { "en": "What are you selling?", "next": "stock" },
+        { "en": "How do I buy?", "next": "how_buy" },
+        { "en": "Got a minute to talk?", "next": "hub" },
+        { "en": "Sergei needs a wrench.", "requires": { "flag": "sergei_needs_wrench" }, "next": "wrench_ask" },
+        { "en": "Pavel's train needs a governor valve.", "requires": { "flag": "mission_governor_valve_active", "notFlag": "ivan_valve_tip" }, "effects": [{ "setFlag": "ivan_valve_tip" }], "next": "valve" },
+        { "en": "About the tractor valve.", "requires": { "flag": "ivan_valve_tip", "notFlag": "valve_taken" }, "next": "valve_again" },
+        { "en": "Here's your wrench back.", "requires": { "item": "wrench", "flag": "valve_taken", "notFlag": "ivan_wrench_back" }, "effects": [{ "takeItem": "wrench" }, { "setFlag": "ivan_wrench_back" }], "next": "wrench_back" },
+        { "en": "I'll come back later.", "next": null }
       ]
     },
     "stock": {
       "portrait": "neutral",
-      "ru": "Кровати, столы, ящики, прилавки. Всё тяжёлое. Сломаешь — твоя проблема, не моя.",
-      "en": "Beds, tables, crates, counters. All heavy. If you break one, that's your problem, not mine.",
+      "en": "Beds, tables, crates, counters. Old Soviet hardwood, mostly. Not that IKEA particleboard shit. They actually engineer that stuff to break after two years so you keep paying them. There's a three-hour video about it. I watched it twice.",
       "choices": [
-        {
-          "ru": "Убедили.",
-          "en": "Convincing.",
-          "effects": [{ "setFlag": "ivan_pitch" }],
-          "next": "hub"
-        },
-        { "ru": "Дорого?", "en": "Expensive?", "next": "price" }
+        { "en": "Sounds solid.", "effects": [{ "setFlag": "ivan_pitch" }], "next": "hub" },
+        { "en": "Is it expensive?", "next": "price" }
       ]
     },
     "price": {
       "portrait": "neutral",
-      "ru": "Дороже, чем на рынке. Зато не развалится. Хочешь — бери, не хочешь — смотри дальше.",
-      "en": "More than at the market. But it won't fall apart. Take it or leave it.",
+      "en": "More than the outdoor market, yeah. Because the market stuff is cheap Chinese junk that splits in a week. ...Sorry, that's not like a racist thing, it's literally just manufacturing standards.",
       "choices": [
-        { "ru": "Ясно.", "en": "Clear.", "next": "hub" }
+        { "en": "Right.", "next": "hub" }
       ]
     },
     "how_buy": {
       "portrait": "neutral",
-      "ru": "Подойди к прилавку, там каталог. Домой сам понесёшь, сам расставишь. Я не грузчик.",
-      "en": "Come to the counter, there's a catalog. You carry it home and set it up yourself. I'm not a mover.",
+      "en": "Catalog's right there on the counter. You pick it, pay cash, haul it home yourself. I don't do delivery. I don't really... leave the shop much.",
       "choices": [
-        { "ru": "Понял.", "en": "Got it.", "next": "hub" },
-        { "ru": "Спасибо.", "en": "Thanks.", "next": null }
+        { "en": "Got it.", "next": "hub" },
+        { "en": "Thanks.", "next": null }
       ]
     },
     "hub": {
       "portrait": "neutral",
-      "ru": "Ну? Давай быстрее, у меня тут дел полно.",
-      "en": "Well? Make it quick, I've got work to do.",
+      "en": "Um. Yeah? Did you need something else, or...",
       "choices": [
-        { "ru": "Откуда мебель?", "en": "Where's the furniture from?", "next": "origin" },
-        { "ru": "Вы Нину знаете?", "en": "Do you know Nina?", "next": "about_nina" },
-        { "ru": "Что там с баром?", "en": "What about the bar?", "next": "about_olga" },
-        { "ru": "Инструмент есть?", "en": "Got any tools?", "next": "tools" },
-        {
-          "ru": "Про ключ для Сергея.",
-          "en": "About the wrench for Sergei.",
-          "requires": { "flag": "sergei_needs_wrench" },
-          "next": "wrench_ask"
-        },
-        {
-          "ru": "Ключ пригодился.",
-          "en": "The wrench helped.",
-          "requires": { "flag": "helped_sergei" },
-          "next": "wrench_done"
-        },
-        { "ru": "Мне пора.", "en": "I should go.", "next": "bye" }
+        { "en": "Where's the furniture from?", "next": "origin" },
+        { "en": "Do you know Nina?", "next": "about_nina" },
+        { "en": "What about Olga at the bar?", "next": "about_olga" },
+        { "en": "Got any tools?", "next": "tools" },
+        { "en": "About the wrench for Sergei.", "requires": { "flag": "sergei_needs_wrench" }, "next": "wrench_ask" },
+        { "en": "The wrench helped.", "requires": { "flag": "helped_sergei" }, "next": "wrench_done" },
+        { "en": "Do you know Lena? She lives next to me.", "next": "lena" },
+        { "en": "What's playing on your computer?", "next": "screen" },
+        { "en": "I should go.", "next": "bye" }
       ]
     },
     "origin": {
       "portrait": "neutral",
-      "ru": "Беру из старых мастерских, привожу в порядок. Скрипит — это нормально, дерево старое.",
-      "en": "I pick it up from old workshops and fix it up. A bit of creaking is normal, the wood is old.",
+      "en": "Estate cleanouts. Old people die and their kids just want the flat cleared out so they can move to Germany or whatever. I sand it down, reglue the joints, oil it. Gives me something to do with my hands while I listen to streams.",
       "choices": [
-        { "ru": "Ничего, переживу.", "en": "I can live with that.", "next": "hub" }
+        { "en": "I can live with that.", "next": "hub" }
       ]
     },
     "about_nina": {
       "portrait": "neutral",
-      "ru": "Нина хорошая. Но я мебель продаю, а не хлеб меняю.",
-      "en": "Nina's nice. But I sell furniture, I don't trade for bread.",
+      "en": "Nina's actually pretty based, honestly. She says shit nobody else has the balls to say anymore. Annoying though—she tried to trade me half a loaf of rye for a stool last month.",
       "choices": [
-        { "ru": "Справедливо.", "en": "Fair.", "next": "hub" }
+        { "en": "Fair.", "next": "hub" }
       ]
     },
     "about_olga": {
-      "portrait": "neutral",
-      "ru": "Чай у Ольги хороший. А вот в карты у неё садиться не советую. Лучше стул купи, он хотя бы у тебя останется.",
-      "en": "Olga's tea is good. I wouldn't sit down to cards with her, though. Buy a chair instead. At least you get to keep it.",
+      "portrait": "worried",
+      "en": "Ugh. Olga. Went in once for a soda and she called me 'sweetheart' and asked if I'd ever kissed a girl, right in front of everybody. Typical drunk foid shit—sorry, whatever, she's obnoxious. Don't play cards there, house edge is rigged.",
       "choices": [
-        { "ru": "Это реклама?", "en": "Is that an ad?", "next": "hub" }
+        { "en": "Noted.", "next": "hub" }
       ]
     },
     "tools": {
       "portrait": "neutral",
-      "ru": "Стулья продаю, не гайки. Хотя пара ключей у меня где-то валяется.",
-      "en": "I sell chairs, not hardware. Though I might have a couple of wrenches lying around somewhere.",
+      "en": "I sell furniture, man, not hardware. ...Okay, I do have a few wrenches in the back. I'm just not like a public lending library.",
       "choices": [
-        { "ru": "Намёк понял.", "en": "I'll take the hint.", "next": "hub" }
+        { "en": "Good to know.", "next": "hub" }
       ]
     },
     "wrench_ask": {
-      "portrait": "neutral",
-      "ru": "Сергей опять без ключа? Вот ведь. Держи, только верни. А то я знаю, где его ферма.",
-      "en": "Sergei's out of wrenches again? Typical. Take this one, but bring it back. I know where his farm is.",
+      "portrait": "worried",
+      "en": "Sergei. Of fucking course. Dude acts like he's God's gift to women and can't even keep track of his own tools. Always strutting in here calling me 'little bro.' Take this one, fine. Bring it back. I scratched my initials into the handle.",
       "choices": [
-        {
-          "ru": "Возьму.",
-          "en": "I'll take it.",
-          "effects": [{ "giveItem": "wrench" }],
-          "next": "wrench_given"
-        },
-        {
-          "ru": "У меня уже есть.",
-          "en": "I already have one.",
-          "requires": { "item": "wrench" },
-          "next": "wrench_have"
-        },
-        { "ru": "Потом.", "en": "Later.", "next": "hub" }
+        { "en": "I'll take it.", "effects": [{ "giveItem": "wrench" }], "next": "wrench_given" },
+        { "en": "I already have one.", "requires": { "item": "wrench" }, "next": "wrench_have" },
+        { "en": "Later.", "next": "hub" }
       ]
     },
     "wrench_given": {
       "portrait": "neutral",
-      "ru": "Под поезд только не урони. Павел потом всем мозг вынесет.",
-      "en": "Just don't drop it under a train. Pavel will never shut up about it.",
+      "en": "Just don't drop it on the train tracks. Sergei did that once and Pavel came in here and lectured me about rail safety for forty minutes straight.",
       "choices": [
-        { "ru": "Отнесу.", "en": "I'll deliver it.", "next": "hub" },
-        { "ru": "Пока.", "en": "Bye.", "next": null }
+        { "en": "I'll deliver it.", "next": "hub" },
+        { "en": "Bye.", "next": null }
       ]
     },
     "wrench_have": {
       "portrait": "neutral",
-      "ru": "Так чего пристаёшь? Неси Сергею.",
-      "en": "Then why are you bothering me? Take it to Sergei.",
+      "en": "Oh. Then why'd you... okay. Just take that one out to him, then.",
       "choices": [
-        { "ru": "Уже иду.", "en": "On my way.", "next": null }
+        { "en": "On my way.", "next": null }
       ]
     },
     "wrench_done": {
       "portrait": "happy",
-      "ru": "Выходит, ферма ещё жива. Хорошо. Мне меньше жалоб, ему меньше нытья.",
-      "en": "So the farm's still running. Good. Fewer complaints for me, less moaning from him.",
+      "en": "Oh, sick, it worked? Cool. Did he say anything? Like, about me? ...No, never mind, I don't even care what that guy thinks.",
       "choices": [
-        { "ru": "Рад помочь.", "en": "Glad to help.", "next": "hub" }
+        { "en": "Glad to help.", "next": "hub" }
+      ]
+    },
+    "lena": {
+      "portrait": "happy",
+      "en": "Lena? Yeah, I know who she is. Her shift ends at two, she passes my window at like 2:09, 2:10—not that I'm timing it, my workbench just faces the street, dude. She's not like the other girls here. She actually reads. Has she... ever said anything about me?",
+      "choices": [
+        { "en": "Not that I've heard.", "next": "lena_no" },
+        { "en": "That's kinda creepy, Ivan.", "next": "lena_creepy" },
+        { "en": "Never mind.", "next": "hub" }
+      ]
+    },
+    "lena_no": {
+      "portrait": "worried",
+      "en": "Yeah. Figures. Why would she look at a guy who fixes chairs when she's busy dreaming about some six-foot French guy in Lyon. Fucking feminoids, man—all of 'em have their brains fried by Instagram. Not her specifically, I just mean statistically.",
+      "choices": [
+        { "en": "Okay...", "next": "hub" }
+      ]
+    },
+    "lena_creepy": {
+      "portrait": "worried",
+      "en": "How is it creepy?! I've literally never even spoken to her! That's the exact opposite of harassing someone! God, you can't even notice a woman exists anymore without some normie calling you a creep. Just drop it.",
+      "choices": [
+        { "en": "Sure.", "next": "hub" }
+      ]
+    },
+    "screen": {
+      "portrait": "neutral",
+      "en": "Just this guy on Rumble. He breaks down why Western civilization is collapsing and why guys can't get dates anymore. It's not even politics, it's just evolutionary biology and data. I can send you a clip if you're not gonna be weird about it.",
+      "choices": [
+        { "en": "What's his main point?", "next": "screen_what" },
+        { "en": "No thanks.", "next": "screen_no" }
+      ]
+    },
+    "screen_what": {
+      "portrait": "neutral",
+      "en": "Birth rates, man. Microplastics in the water, that abortion clinic across the courtyard, the banks—I mean, look up who runs the banks. I'm not saying anything crazy, I'm just saying nobody talks about it on TV.",
+      "choices": [
+        { "en": "I'm gonna stop you right there.", "next": "hub" }
+      ]
+    },
+    "screen_no": {
+      "portrait": "neutral",
+      "en": "Yeah, whatever. Most people just want to stay asleep. Took me a couple years to take the blackpill too.",
+      "choices": [
+        { "en": "Mm.", "next": "hub" }
       ]
     },
     "bye": {
       "portrait": "neutral",
-      "ru": "Дверь за собой закрой.",
-      "en": "Close the door behind you.",
+      "en": "Okay. Um. Pull the door shut hard, the latch sticks. Thanks. Bye.",
       "choices": [
-        { "ru": "Ухожу.", "en": "Leaving.", "next": null }
+        { "en": "Leaving.", "next": null }
+      ]
+    },
+    "valve": {
+      "portrait": "worried",
+      "en": "Wait, a governor valve? The cast-iron one? Dude. That's the same factory as the tractor on the square. Same mistake. It's been sitting on that plinth since like '85 with the exact same valve in it. Nobody ever drove it.",
+      "choices": [
+        { "en": "Could I take it off the tractor?", "next": "valve_tractor" }
+      ]
+    },
+    "valve_tractor": {
+      "portrait": "neutral",
+      "en": "I mean, um, it's town property? It's a monument. Gruzin has like a whole folder on it. If you just go and unbolt it, some normie films you and it's on the courtyard chat in five minutes.",
+      "choices": [
+        { "en": "I'll talk to Gruzin.", "next": "valve_wrench" }
+      ]
+    },
+    "valve_wrench": {
+      "portrait": "neutral",
+      "en": "You'll need a seventeen either way. It's literally my good one, so bring it back. And, um, do it at night. Dusya sees everything from that kiosk. She told Lena about my, like, window thing.",
+      "choices": [
+        { "en": "I'll take it.", "requires": { "notItem": "wrench" }, "effects": [{ "giveItem": "wrench" }], "next": "hub" },
+        { "en": "I've got a wrench.", "requires": { "item": "wrench" }, "next": "hub" }
+      ]
+    },
+    "valve_again": {
+      "portrait": "neutral",
+      "en": "Did you get it off yet? At night, dude. Seventeen-mil bolts. Lefty-loosey. ...Sorry. You probably know that.",
+      "choices": [
+        { "en": "Can I borrow the wrench again?", "requires": { "notItem": "wrench" }, "effects": [{ "giveItem": "wrench" }], "next": "hub" },
+        { "en": "Thanks.", "next": "hub" }
+      ]
+    },
+    "wrench_back": {
+      "portrait": "happy",
+      "en": "Oh. You actually brought it back. Huh. Nobody brings stuff back. Sergei's had my socket set since like 2021. Cool. Thanks, I guess.",
+      "choices": [
+        { "en": "Sure.", "next": "hub" }
       ]
     }
   }

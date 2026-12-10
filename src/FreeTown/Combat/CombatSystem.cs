@@ -120,10 +120,11 @@ public sealed class CombatSystem
         return tick;
     }
 
-    /// <summary>An NPC fires its sidearm at a ground point.</summary>
-    public void FireNpc(Npc npc, float targetX, float targetY, TileMap map)
+    /// <summary>An NPC fires its equipped weapon (or default sidearm) at a ground point.</summary>
+    public void FireNpc(Npc npc, float targetX, float targetY, TileMap map, string? weaponId = null)
     {
-        if (npc.IsDead || !_weapons.TryGetValue(_config.NpcWeapon, out var weapon))
+        var chosenId = string.IsNullOrWhiteSpace(weaponId) ? _config.NpcWeapon : weaponId;
+        if (npc.IsDead || (!_weapons.TryGetValue(chosenId, out var weapon) && !_weapons.TryGetValue(_config.NpcWeapon, out weapon)))
             return;
         var footX = npc.X + Npc.BodyWidth / 2f;
         var footY = npc.Y + Npc.BodyHeight;
@@ -336,7 +337,7 @@ public sealed class CombatSystem
 
     private void HitNpc(Npc npc, Projectile p, float x, float y, float dirX, float dirY)
     {
-        npc.Health.Damage(p.Damage);
+        npc.Health.Damage(p.Damage, minHealth: npc.CanBeKilled ? 0 : 1);
         var killed = npc.IsDead;
         var push = p.Knockback * (killed ? _config.DeathKnockbackScale : 1f);
         AddKnock(npc, dirX * push, dirY * push);

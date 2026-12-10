@@ -24,7 +24,9 @@ public static class NpcBrain
         float? threatY,
         string? threatMapId,
         Random rng,
-        List<ShotRequest> pendingShots)
+        List<ShotRequest> pendingShots,
+        NavGridCache? navCache = null,
+        IReadOnlyList<Entities.Npc>? peersOnMap = null)
     {
         if (npc.IsDead)
         {
@@ -37,25 +39,30 @@ public static class NpcBrain
             npc.Mode = NpcMode.Panic;
 
         var map = mapLookup(npc.MapId);
+        var nav = map is not null ? (navCache is not null ? navCache.GetOrBuild(map) : new NavGrid(map)) : null;
+        var scratch = navCache?.Scratch ?? new NavScratch();
 
         if (npc.Mode == NpcMode.Panic)
         {
-            TickPanic(npc, map, dt, threatX, threatY, threatMapId, pendingShots);
+            TickPanic(npc, map, nav, scratch, dt, threatX, threatY, threatMapId, pendingShots, peersOnMap);
             return;
         }
 
         npc.Mode = NpcMode.Schedule;
-        TickSchedule(npc, hour, dt, mapLookup, rng);
+        TickSchedule(npc, hour, dt, mapLookup, navCache, scratch, rng, peersOnMap);
     }
 
     private static void TickPanic(
         Entities.Npc npc,
         TileMap? map,
+        NavGrid? nav,
+        NavScratch scratch,
         float dt,
         float? threatX,
         float? threatY,
         string? threatMapId,
-        List<ShotRequest> pendingShots)
+        List<ShotRequest> pendingShots,
+        IReadOnlyList<Entities.Npc>? peersOnMap)
     {
         var sameMap = threatMapId is not null &&
                       string.Equals(npc.MapId, threatMapId, StringComparison.OrdinalIgnoreCase);
@@ -88,12 +95,12 @@ public static class NpcBrain
             return;
         }
 
-        if (map is null || !string.Equals(map.Id, npc.MapId, StringComparison.OrdinalIgnoreCase))
+        if (map is null || nav is null || !string.Equals(map.Id, npc.MapId, StringComparison.OrdinalIgnoreCase))
             return;
 
         if (npc.Panic == PanicKind.Flee && hasThreat)
         {
-            TickFlee(npc, map, threatX!.Value, threatY!.Value, dt);
+            TickFlee(npc, map, nav, scratch, threatX!.Value, threatY!.Value, dt, peersOnMap);
             return;
         }
 
@@ -101,7 +108,7 @@ public static class NpcBrain
         {
             NpcPanic.FaceToward(npc, threatX!.Value, threatY!.Value);
             NpcPanic.TickIdleAnim(npc, dt);
-            if (TryFightShot(npc, map, threatX.Value, threatY.Value, dt, out var shot))
+            if (TryFightShot(npc, nav, threatX.Value, threatY.Value, dt, out var shot))
                 pendingShots.Add(shot);
             return;
         }
@@ -109,9 +116,16 @@ public static class NpcBrain
         NpcPanic.TickIdleAnim(npc, dt);
     }
 
-    private static void TickFlee(Entities.Npc npc, TileMap map, float threatX, float threatY, float dt)
+    private static void TickFlee(
+        Entities.Npc npc,
+        TileMap map,
+        NavGrid nav,
+        NavScratch scratch,
+        float threatX,
+        float threatY,
+        float dt,
+        IReadOnlyList<Entities.Npc>? peersOnMap)
     {
-        var grid = new TileMapWalkGrid(map);
         var ts = map.TileSize;
         var tileX = npc.TileX(ts);
         var tileY = npc.TileY(ts);
@@ -119,9 +133,30 @@ public static class NpcBrain
         if (npc.Path.Count == 0 || npc.StuckFrames >= StuckRepathFrames || npc.NeedsRepath)
         {
             npc.NeedsRepath = false;
-            if (GridPathfinder.TryFleeGoal(grid, tileX, tileY, threatX, threatY, ts, FleeSearchRadius, out var gx, out var gy))
+            var reachable = new List<ReachableTile>(FleeSearchRadius * FleeSearchRadius * 2);
+            TacticalField.Flood(nav, scratch, tileX, tileY, FleeSearchRadius, reachable);
+            var bestIdx = -1;
+            var bestScore = float.NegativeInfinity;
+            for (var i = 1; i < reachable.Count; i++)
             {
-                var path = GridPathfinder.FindPath(grid, tileX, tileY, gx, gy);
+                var r = reachable[i];
+                var (wx, wy) = nav.TileCenter(r.X, r.Y);
+                var ddx = wx - threatX;
+                var ddy = wy - threatY;
+                var score = ddx * ddx + ddy * ddy;
+                if (!nav.HasClearSight(threatX, threatY, wx, wy))
+                    score += 64f * 64f;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestIdx = i;
+                }
+            }
+
+            if (bestIdx > 0)
+            {
+                var path = new List<(int X, int Y)>();
+                TacticalField.ReconstructPath(reachable, bestIdx, path);
                 NpcMover.SetPath(npc, path);
             }
             else
@@ -132,14 +167,16 @@ public static class NpcBrain
             }
         }
 
-        NpcMover.Step(npc, map, dt);
+        var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Sprint, peersOnMap);
+        if (stuck)
+            npc.NeedsRepath = true;
         if (npc.Path.Count == 0)
             NpcPanic.UpdateFlee(npc, threatX, threatY, map, dt);
     }
 
     private static bool TryFightShot(
         Entities.Npc npc,
-        TileMap map,
+        NavGrid nav,
         float targetX,
         float targetY,
         float dt,
@@ -161,10 +198,7 @@ public static class NpcBrain
         if (len < 0.001f || len > FightRange)
             return false;
 
-        var ts = map.TileSize;
-        var grid = new TileMapWalkGrid(map);
-        if (!TileLos.HasClearLos(grid, npc.TileX(ts), npc.TileY(ts),
-                (int)(targetX / ts), (int)(targetY / ts)))
+        if (!nav.HasClearSight(ox, oy, targetX, targetY))
             return false;
 
         shot = new ShotRequest(npc.Id, targetX, targetY);
@@ -177,7 +211,10 @@ public static class NpcBrain
         float hour,
         float dt,
         Func<string, TileMap?> mapLookup,
-        Random rng)
+        NavGridCache? navCache,
+        NavScratch scratch,
+        Random rng,
+        IReadOnlyList<Entities.Npc>? peersOnMap)
     {
         var map = mapLookup(npc.MapId);
         if (!ScheduleResolver.TryResolve(npc.Schedule, hour, out var block))
@@ -199,18 +236,19 @@ public static class NpcBrain
         npc.SchedulePlaceId = block.PlaceId;
         npc.Activity = block.Activity;
 
-        // Cross-map teleport
+        // Cross-map teleport (replaced by real commuting in Slice 2)
         if (!string.Equals(npc.MapId, place.MapId, StringComparison.OrdinalIgnoreCase))
         {
-            TeleportToPlace(npc, place, mapLookup(place.MapId));
+            TeleportToPlace(npc, place, mapLookup(place.MapId), navCache);
             return;
         }
 
         if (map is null)
             return;
 
+        var nav = navCache is not null ? navCache.GetOrBuild(map) : new NavGrid(map);
         var ts = map.TileSize;
-        var (goalX, goalY) = Collision.ResolveWalkableSpawn(map, place.X, place.Y);
+        var (goalX, goalY) = nav.ResolveWalkable(place.X, place.Y);
         var atGoal = npc.TileX(ts) == goalX && npc.TileY(ts) == goalY;
 
         if (placeChanged || npc.NeedsRepath)
@@ -218,10 +256,16 @@ public static class NpcBrain
             npc.NeedsRepath = false;
             if (!atGoal)
             {
-                var path = GridPathfinder.FindPath(new TileMapWalkGrid(map), npc.TileX(ts), npc.TileY(ts), goalX, goalY);
-                NpcMover.SetPath(npc, path);
-                if (path.Count == 0)
-                    TeleportToPlace(npc, new NpcPlace(place.MapId, goalX, goalY), map);
+                var path = new List<(int X, int Y)>();
+                if (AStarPathfinder.FindPath(nav, scratch, npc.TileX(ts), npc.TileY(ts), goalX, goalY, path, useTerrainCosts: true))
+                {
+                    AStarPathfinder.SmoothTilePath(nav, npc.TileX(ts), npc.TileY(ts), path);
+                    NpcMover.SetPath(npc, path);
+                }
+                else
+                {
+                    TeleportToPlace(npc, new NpcPlace(place.MapId, goalX, goalY), map, navCache);
+                }
             }
             else
             {
@@ -231,8 +275,9 @@ public static class NpcBrain
 
         if (npc.Path.Count > 0)
         {
-            NpcMover.Step(npc, map, dt);
-            if (npc.StuckFrames >= StuckRepathFrames)
+            var pace = npc.Activity == NpcActivity.Wander ? MovePace.Stroll : MovePace.Walk;
+            var stuck = NpcLocomotion.StepPath(npc, map, dt, pace, peersOnMap);
+            if (stuck)
             {
                 npc.NeedsRepath = true;
                 npc.StuckFrames = 0;
@@ -245,7 +290,7 @@ public static class NpcBrain
         switch (npc.Activity)
         {
             case NpcActivity.Wander:
-                TickWander(npc, map, dt, rng);
+                TickWander(npc, map, nav, scratch, dt, rng);
                 break;
             default:
                 npc.IsMoving = false;
@@ -254,7 +299,7 @@ public static class NpcBrain
         }
     }
 
-    private static void TickWander(Entities.Npc npc, TileMap map, float dt, Random rng)
+    private static void TickWander(Entities.Npc npc, TileMap map, NavGrid nav, NavScratch scratch, float dt, Random rng)
     {
         npc.WanderCooldown = Math.Max(0f, npc.WanderCooldown - dt);
         if (npc.WanderCooldown > 0f)
@@ -265,35 +310,20 @@ public static class NpcBrain
         }
 
         var ts = map.TileSize;
-        var grid = new TileMapWalkGrid(map);
         var sx = npc.TileX(ts);
         var sy = npc.TileY(ts);
-        var candidates = new List<(int x, int y)>();
-        for (var dy = -WanderRadius; dy <= WanderRadius; dy++)
-        {
-            for (var dx = -WanderRadius; dx <= WanderRadius; dx++)
-            {
-                if (dx == 0 && dy == 0)
-                    continue;
-                var tx = sx + dx;
-                var ty = sy + dy;
-                if (tx < 0 || ty < 0 || tx >= map.Width || ty >= map.Height)
-                    continue;
-                if (map.IsBlocked(tx, ty))
-                    continue;
-                candidates.Add((tx, ty));
-            }
-        }
-
-        if (candidates.Count == 0)
+        var reachable = new List<ReachableTile>(WanderRadius * WanderRadius * 2);
+        TacticalField.Flood(nav, scratch, sx, sy, WanderRadius, reachable);
+        if (reachable.Count <= 1)
         {
             npc.WanderCooldown = WanderPauseMin;
             NpcPanic.TickIdleAnim(npc, dt);
             return;
         }
 
-        var pick = candidates[rng.Next(candidates.Count)];
-        var path = GridPathfinder.FindPath(grid, sx, sy, pick.x, pick.y);
+        var pickIdx = 1 + rng.Next(reachable.Count - 1);
+        var path = new List<(int X, int Y)>();
+        TacticalField.ReconstructPath(reachable, pickIdx, path);
         if (path.Count == 0)
         {
             npc.WanderCooldown = WanderPauseMin;
@@ -301,11 +331,12 @@ public static class NpcBrain
             return;
         }
 
+        AStarPathfinder.SmoothTilePath(nav, sx, sy, path);
         NpcMover.SetPath(npc, path);
         npc.WanderCooldown = WanderPauseMin + (float)rng.NextDouble() * (WanderPauseMax - WanderPauseMin);
     }
 
-    public static void TeleportToPlace(Entities.Npc npc, NpcPlace place, TileMap? mapIfSame)
+    public static void TeleportToPlace(Entities.Npc npc, NpcPlace place, TileMap? mapIfSame, NavGridCache? navCache = null)
     {
         NpcMover.ClearPath(npc);
         npc.MapId = place.MapId;
@@ -315,7 +346,8 @@ public static class NpcBrain
         if (mapIfSame is not null &&
             string.Equals(mapIfSame.Id, place.MapId, StringComparison.OrdinalIgnoreCase))
         {
-            (tx, ty) = Collision.ResolveWalkableSpawn(mapIfSame, place.X, place.Y);
+            var nav = navCache is not null ? navCache.GetOrBuild(mapIfSame) : new NavGrid(mapIfSame);
+            (tx, ty) = nav.ResolveWalkable(place.X, place.Y);
             tileSize = mapIfSame.TileSize;
         }
 

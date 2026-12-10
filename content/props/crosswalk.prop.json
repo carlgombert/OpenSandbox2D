@@ -1,0 +1,33 @@
+{
+  "id": "crosswalk",
+  "width": 32,
+  "height": 16,
+  "anchorX": 16,
+  "anchorY": 15,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "fog",
+    "b": "white"
+  },
+  "pixels": [
+    ".bbbbbbbbbabbbabbbabbbabbbbbbbb.",
+    ".bbbbbabbbbbbabbaabbbbbbababbbb.",
+    ".babbabbbbbbbbbbbbabbbabbbbbbba.",
+    ".bbbbbbbabbbbabbbbabbbbbbbbbbbb.",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    ".bbbbbbabbbabbbabbbbbaabbbbbbbb.",
+    ".bababbbbbbabbbbbabbbbbbbbabbbb.",
+    ".aabbbbbbbbbbbabbbbbbbbabbbbbbb.",
+    ".abbbbbbabababbbabbbbbbbbbbbbbb.",
+    "................................",
+    "................................",
+    "................................",
+    "................................"
+  ]
+}

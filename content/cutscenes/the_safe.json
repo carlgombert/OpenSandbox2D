@@ -1,0 +1,32 @@
+{
+  "id": "the_safe",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "camera", "tileX": 19.5, "tileY": 6.2, "duration": 0.6, "ease": "smooth" },
+    { "type": "move_player", "toTileX": 19.2, "toTileY": 7.0, "duration": 0.6, "facing": "east" },
+    { "type": "wait", "duration": 0.6 },
+    { "type": "sfx", "sfx": "roulette_tick", "volume": 0.6, "pitch": -0.4 },
+    { "type": "banner", "title": "1" },
+    { "type": "wait", "duration": 0.7 },
+    { "type": "sfx", "sfx": "roulette_tick", "volume": 0.6, "pitch": -0.4 },
+    { "type": "banner", "title": "1 - 9" },
+    { "type": "wait", "duration": 0.7 },
+    { "type": "sfx", "sfx": "roulette_tick", "volume": 0.6, "pitch": -0.4 },
+    { "type": "banner", "title": "1 - 9 - 9" },
+    { "type": "wait", "duration": 0.7 },
+    { "type": "sfx", "sfx": "roulette_tick", "volume": 0.6, "pitch": -0.4 },
+    { "type": "banner", "title": "1 - 9 - 9 - 7" },
+    { "type": "wait", "duration": 0.9 },
+    { "type": "sfx", "sfx": "door_open", "volume": 0.7, "pitch": -0.7 },
+    { "type": "banner", "title": "" },
+    { "type": "wait", "duration": 0.8 },
+    { "type": "sfx", "sfx": "paper_open", "volume": 0.8 },
+    { "type": "wait", "duration": 0.6 },
+    { "type": "sfx", "sfx": "paper_close", "volume": 0.7, "pitch": 0.3 },
+    { "type": "wait", "duration": 0.5 },
+    { "type": "sfx", "sfx": "door_open", "volume": 0.6, "pitch": -0.8 },
+    { "type": "wait", "duration": 0.6 },
+    { "type": "release_camera" }
+  ]
+}

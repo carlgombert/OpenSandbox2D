@@ -11,7 +11,7 @@
       "speakerId": "babushka_nina",
       "speakerName": "Babushka Nina",
       "portrait": "nina_neutral",
-      "en": "Close the door. The heat is for the soup, not for the stairwell."
+      "en": "Shut the damn door! Were you raised in a barn? Letting all the draft right into the kitchen!"
     },
     { "type": "face_actor", "actorId": "nina", "facing": "west" },
     { "type": "face_player", "facing": "east" },
@@ -20,21 +20,21 @@
       "speakerId": "babushka_nina",
       "speakerName": "Babushka Nina",
       "portrait": "nina_neutral",
-      "en": "You're late. Your uncle said you would be late. He said it in 1998."
+      "en": "You're late. I've been watching the courtyard since eight. God, look how skinny you are—don't they feed people where you came from?"
     },
     {
       "type": "say",
       "speakerId": "babushka_nina",
       "speakerName": "Babushka Nina",
       "portrait": "nina_happy",
-      "en": "Sit. There is soup. It isn't yours and it isn't mine. It belongs to the flat."
+      "en": "Sit down and eat some soup before it gets cold. I cooked for your uncle in this kitchen for forty years, I wasn't gonna let the stove sit dead."
     },
     {
       "type": "say",
       "speakerId": "babushka_nina",
       "speakerName": "Babushka Nina",
       "portrait": "nina_neutral",
-      "en": "I am Nina. Downstairs, upstairs, and the bench in the courtyard. Bread comes from Dusya's kiosk. Gossip comes from me. Bring bread."
+      "en": "I'm Nina. Downstairs, or out on the courtyard bench when my knees let me. If you stop by the bread kiosk, bring me a dark rye—don't let that hussy Dusya palm off yesterday's loaf on you."
     },
     { "type": "move_actor", "actorId": "nina", "toTileX": 8.9, "toTileY": 8.8, "duration": 1.1 },
     { "type": "move_actor", "actorId": "nina", "toTileX": 7.6, "toTileY": 9.4, "duration": 0.5 },

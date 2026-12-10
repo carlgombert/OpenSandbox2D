@@ -45,7 +45,7 @@ public sealed class MainMenuScreen : IMenuScreen
                 break;
             case "new":
                 if (fe.Host.Saves.FirstEmptySlot() is { } empty && !fe.Host.Saves.List().Any(x => x.Data is not null))
-                    fe.Host.NewGame(empty);                       // first game ever: no need to pick a slot
+                    fe.Push(new GameModeScreen(empty));          // first game ever: no need to pick a slot
                 else
                     fe.Push(new SlotsScreen(SlotsMode.NewGame, fe));
                 break;

@@ -1,0 +1,56 @@
+{
+  "id": "flowerbed_long",
+  "width": 64,
+  "height": 20,
+  "anchorX": 32,
+  "anchorY": 19,
+  "hitbox": {
+    "x": 2,
+    "y": 2,
+    "w": 60,
+    "h": 16
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.4
+  },
+  "chars": {
+    ".": "",
+    "a": "mud",
+    "b": "soil",
+    "c": "crimson",
+    "d": "gunsmoke",
+    "e": "signalred",
+    "f": "stone",
+    "g": "leaf",
+    "h": "coral",
+    "i": "stonelight",
+    "j": "salmon",
+    "k": "honey",
+    "l": "signalyellow",
+    "m": "bone",
+    "n": "ivory"
+  },
+  "pixels": [
+    "................................................................",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "iiaaaaeelllkaaaaaanaaaaaaahahahaeaeeeaaaaaalkaaaaaaaaaaahjjhaaii",
+    "iibeecgggggabablbagabnmabaghjaghjaggcabebabglabababababaggbgbaii",
+    "iiaggbeeaggalkaganmanmaahbhjabagabageeagabaagbllannnmnaahhjaabii",
+    "iibebegglglagablbgnngabahhgabhbaeabaggcabablblglbgggbgbnggbabaii",
+    "iiagagaagagaaallagggnaaaggaaagaagaaecgeaaaagagagaagaagagghhhjaii",
+    "iibabaecgalkbaggbnmngnbnmhhababababgbagabalkbalkbabababnbgggbaii",
+    "iiaaeecaablalbaaaggganagaggjhbahjbeceecaabgaalgaabanmbanaggaabii",
+    "iibeggbabagagabananabgbabagagahjbaeeggballbabglabangbnngbhhabaii",
+    "iiagaaaaaaalklkagagnmnnaaaaahagaeaggaececllalagkaaganggaaggaaaii",
+    "iibababebalklglkkabgbggabhbaghjagababgbebggallgababagannbgbabaii",
+    "iiaaabagabgagbggabaaabaaagaaagaaabaaagagabaaggaaabaaabggabaaabii",
+    "iibabababababababababababababababababababababababababababababaii",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  ]
+}

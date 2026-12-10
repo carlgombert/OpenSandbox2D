@@ -17,18 +17,34 @@ public partial class Game1
     private StoryDirector _story = new(Array.Empty<MissionDef>(), Array.Empty<StoryBeat>());
     private StoryState _storyState = null!;
 
+    /// <summary>Story or free play, chosen at New game and kept in the save. Free play runs no story at all.</summary>
+    private GameMode _mode = GameMode.Story;
+
+    /// <summary>Story spots and door locks (content/story/spots.json, locks.json). Ignored in free play.</summary>
+    private StoryWorld _storyWorld = StoryWorld.Empty;
+
     private void LoadStory()
     {
         _storyState = new StoryState(this);
         _cutscene.IsDialogueOpen = () => _dialogue.IsActive;
-        _story = StoryLoader.LoadFromDirectory(Path.Combine(_repoRoot, "content", "story"));
+        var storyDir = Path.Combine(_repoRoot, "content", "story");
+        _story = StoryLoader.LoadFromDirectory(storyDir);
+        _storyWorld = StoryWorld.LoadFromDirectory(storyDir);
+        _events.Subscribe<StorySpotRequest>(OnStorySpot);
+        foreach (var spot in _storyWorld.Spots)
+        {
+            if (spot.Cutscene is { } cut && !_cutscenes.TryGet(cut, out _))
+                _log.Error($"Story spot '{spot.Id}' names a missing cutscene '{cut}'");
+        }
+
         foreach (var beat in _story.Beats)
         {
             if (beat.Cutscene is { } id && !_cutscenes.TryGet(id, out _))
                 _log.Error($"Story beat '{beat.Id}' names a missing cutscene '{id}'");
         }
 
-        _log.Info($"Story: {_story.Missions.Count} missions, {_story.Beats.Count} beats");
+        _log.Info($"Story: {_story.Missions.Count} missions, {_story.Beats.Count} beats, " +
+                  $"{_storyWorld.Spots.Count} spots, {_storyWorld.Locks.Count} locks");
     }
 
     /// <summary>Per-frame check while the player is free to walk around.</summary>
@@ -47,7 +63,7 @@ public partial class Game1
     /// </summary>
     private void RunStory(bool seamless)
     {
-        if (_scenes.Current is not WorldScene || _cutscene.Active || _dialogue.IsActive)
+        if (_mode != GameMode.Story || _scenes.Current is not WorldScene || _cutscene.Active || _dialogue.IsActive)
             return;
 
         var update = _story.Update(_storyState);
@@ -64,6 +80,41 @@ public partial class Game1
         ApplyStoryEffects(effects, seamless);
         if (beat.Cutscene is { } id && !_cutscene.Active)
             StartStoryCutscene(id, seamless);
+    }
+
+    /// <summary>Hooks a new world scene up to the story: its spots and its locked doors (story mode only).</summary>
+    private void WireStoryWorld(WorldScene world)
+    {
+        var mapId = world.Map.Id;
+        world.StorySpots = () => _mode != GameMode.Story
+            ? Array.Empty<WorldSpot>()
+            : _storyWorld.Shown(_storyState).Select(s => new WorldSpot(s.Id, s.X, s.Y, s.Radius, s.PromptEn)).ToList();
+        world.DoorLockText = (x, y) => _mode == GameMode.Story ? _storyWorld.LockedText(mapId, x, y, _storyState) : null;
+    }
+
+    private void OnStorySpot(StorySpotRequest request)
+    {
+        if (_mode != GameMode.Story || _cutscene.Active || _dialogue.IsActive)
+            return;
+        var spot = _storyWorld.Spots.FirstOrDefault(s => s.Id == request.SpotId);
+        if (spot is null || !spot.IsShown(_storyState))
+            return;
+
+        if (StoryWorld.Use(spot, _storyState, out var effects) is { } blocked)
+        {
+            if (_scenes.Current is WorldScene world)
+                world.ShowNotice(blocked);
+            _log.Info($"Story spot {spot.Id}: blocked");
+            return;
+        }
+
+        _log.Info($"Story spot {spot.Id}: used");
+        // A spot with a cutscene shows its text after the scene would be lost, so text is for spots without one.
+        if (spot.TextEn.Length > 0 && spot.Cutscene is null && _scenes.Current is WorldScene reader)
+            reader.ShowReading(spot.TextEn);
+        else
+            _sfx?.Play(WorldSfx.PaperOpen, 0.7f);
+        ApplyStoryEffects(effects, seamless: false);
     }
 
     private void ApplyStoryEffects(IEnumerable<StoryEffect> effects, bool seamless)
@@ -119,12 +170,12 @@ public partial class Game1
     /// <summary>HUD tracker line for the mission the player last touched.</summary>
     private HudState WithMissionTracker(HudState state)
     {
-        if (!state.Visible || _storyState is null || _story.Tracked(_storyState) is not { } mission)
+        if (_mode != GameMode.Story || !state.Visible || _storyState is null || _story.Tracked(_storyState) is not { } mission)
             return state;
         var next = StoryDirector.OpenObjectives(mission, _storyState);
         return next.Count == 0
             ? state
-            : state with { TrackerTitleEn = mission.TitleEn, TrackerObjectiveEn = next[0].TextEn };
+            : WithObjectiveMarker(state with { TrackerTitleEn = mission.TitleEn, TrackerObjectiveEn = next[0].TextEn }, mission);
     }
 
     /// <summary>Cutscene events that reach outside the scene: clock jumps and in-cutscene dialogue.</summary>
@@ -133,7 +184,8 @@ public partial class Game1
         switch (ev)
         {
             case CutsceneTimeEvent time:
-                _clock.Restore(time.Day ?? _clock.Day, time.Hour);
+                var day = time.Day ?? (time.Next && time.Hour <= _clock.Hour ? _clock.Day + 1 : _clock.Day);
+                _clock.Restore(day, time.Hour);
                 _npcWorld.SnapToSchedules(_clock.Hour);
                 SyncLightingFromClock();
                 break;

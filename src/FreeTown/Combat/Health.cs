@@ -14,11 +14,12 @@ public sealed class Health
         Current = max;
     }
 
-    public void Damage(int amount)
+    public void Damage(int amount, int minHealth = 0)
     {
         if (amount <= 0 || IsDead)
             return;
-        Current = Math.Max(0, Current - amount);
+        var floor = Math.Clamp(minHealth, 0, Max);
+        Current = Math.Max(floor, Current - amount);
     }
 
     public void Heal(int amount)
