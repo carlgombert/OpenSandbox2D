@@ -1,0 +1,37 @@
+{
+  "id": "apartment_14_lena",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "move_player", "toTileX": 6.6, "toTileY": 6.7, "duration": 0.8, "facing": "north" },
+    { "type": "spawn_actor", "actorId": "lena", "sprite": "npc_lena", "tileX": 7.4, "tileY": 10.6, "facing": "north" },
+    { "type": "sfx", "sfx": "door_open", "volume": 0.5 },
+    { "type": "move_actor", "actorId": "lena", "toTileX": 7.6, "toTileY": 8.2, "duration": 0.7 },
+    { "type": "move_actor", "actorId": "lena", "toTileX": 8.4, "toTileY": 6.7, "duration": 0.6, "facing": "west" },
+    { "type": "face_player", "facing": "east" },
+    {
+      "type": "say",
+      "speakerId": "neighbor_lena",
+      "speakerName": "Lena",
+      "portrait": "lena_neutral",
+      "en": "You're the heir. I'm Lena, Apartment 15, through the wall. I heard the key."
+    },
+    {
+      "type": "say",
+      "speakerId": "neighbor_lena",
+      "speakerName": "Lena",
+      "portrait": "lena_worried",
+      "en": "Nina used to sit in this kitchen and wait for your uncle. The soup is still on. Nobody has the heart to turn it off."
+    },
+    {
+      "type": "say",
+      "speakerId": "neighbor_lena",
+      "speakerName": "Lena",
+      "portrait": "lena_neutral",
+      "en": "I work at the station until two. Knock quietly, or not at all."
+    },
+    { "type": "move_actor", "actorId": "lena", "toTileX": 7.6, "toTileY": 9.2, "duration": 0.9 },
+    { "type": "move_actor", "actorId": "lena", "toTileX": 7.4, "toTileY": 10.6, "duration": 0.5, "despawnAtEnd": true },
+    { "type": "set_flag", "flag": "apartment_14_seen" }
+  ]
+}

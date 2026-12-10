@@ -1,6 +1,6 @@
-# Free Town
+# Kafkaesque Adventures in Transnistria and the Greater Eastern Europe
 
-*Working title. Game concept document, v0.1*
+*Game concept document, v0.1*
 
 ## 1. One-line pitch
 

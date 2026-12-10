@@ -1,0 +1,175 @@
+{
+  "id": "receptionist_peter",
+  "character": "receptionist_peter",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "Welcome, welcome! Sit anywhere you like. The tea is free, the wait is about twenty minutes, and nobody here will ask why you came.",
+      "choices": [
+        {
+          "en": "Some tea, please.",
+          "next": "tea"
+        },
+        {
+          "en": "What is this place?",
+          "next": "clinic"
+        },
+        {
+          "en": "Did you know Grisha Valkov?",
+          "next": "grisha"
+        },
+        {
+          "en": "Nice hat.",
+          "next": "fez"
+        },
+        {
+          "en": "You look busy.",
+          "next": "kettle"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "What else can I do for you? Besides more tea. There is always more tea.",
+      "choices": [
+        {
+          "en": "Some tea, please.",
+          "next": "tea"
+        },
+        {
+          "en": "What is this place?",
+          "next": "clinic"
+        },
+        {
+          "en": "Did you know Grisha Valkov?",
+          "next": "grisha"
+        },
+        {
+          "en": "Nice hat.",
+          "next": "fez"
+        },
+        {
+          "en": "You look busy.",
+          "next": "kettle"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "tea": {
+      "portrait": "happy",
+      "en": "Here. Hold it by the rim, not the middle, or you'll burn your fingers. Two sugars. You look like a two-sugar person.",
+      "choices": [
+        {
+          "en": "Thank you, Peter.",
+          "effects": [
+            {
+              "setFlag": "peter_tea"
+            }
+          ],
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "effects": [
+            {
+              "setFlag": "peter_tea"
+            }
+          ],
+          "next": null
+        }
+      ]
+    },
+    "clinic": {
+      "portrait": "neutral",
+      "en": "Planned Parenthood. Check-ups, advice, prescriptions, and the nurse's tractor jokes. Free and confidential. I do the front desk, the forms and the tea.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "grisha": {
+      "portrait": "neutral",
+      "en": "Every Thursday at ten. Blood pressure, then three glasses of tea on that bench. He told me he invented this glass. I didn't argue. He looked like he had.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "fez": {
+      "portrait": "happy",
+      "en": "Thank you! It was my grandfather's. He wore it to every football match for forty years. We lost most of them. Not because of the hat.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "kettle": {
+      "portrait": "worried",
+      "en": "The kettle broke on Monday. Since then I've been boiling the tea water in the sterilizer. The nurse doesn't know. Please don't tell the nurse.",
+      "choices": [
+        {
+          "en": "Your secret's safe.",
+          "next": "kettle_ok"
+        },
+        {
+          "en": "I'm telling the nurse.",
+          "next": "kettle_no"
+        }
+      ]
+    },
+    "kettle_ok": {
+      "portrait": "happy",
+      "en": "Everything said in this building stays in this building. It's on the sign. I'm very glad it's on the sign.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    },
+    "kettle_no": {
+      "portrait": "worried",
+      "en": "She'll make a joke about it. She'll make it every day for a year. Please. I'll give you the good glass.",
+      "choices": [
+        {
+          "en": "Something else.",
+          "next": "hub"
+        },
+        {
+          "en": "Goodbye.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

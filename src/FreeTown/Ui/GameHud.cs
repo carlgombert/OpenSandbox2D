@@ -1,5 +1,7 @@
+using FreeTown.Audio;
 using FreeTown.Core;
 using FreeTown.Economy;
+using FreeTown.Looks;
 using FreeTown.Rendering;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
@@ -22,29 +24,36 @@ public sealed class GameHud
     private readonly StatusView _status;
     private readonly HotbarView _hotbar;
     private readonly ToastFeed _toasts;
+    private readonly ObjectiveView _objective;
     private readonly PromptView _prompt;
     private readonly InventoryScreen _bag;
     private readonly ListPanel _list;
     private readonly ShopScreen _shop;
     private readonly DecorTray _tray;
     private readonly ReadPanel _read;
+    private readonly ISfxSink? _sfx;
+    private readonly WardrobeScreen _wardrobe;
     private HudMode _lastMode = HudMode.None;
 
-    public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations, PropAtlas props)
+    public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations, PropAtlas props,
+        LookCatalog looks, ISfxSink? sfx = null)
     {
         _paint = paint;
         _inv = inv;
         _items = items;
+        _sfx = sfx;
         _measure = UiText.Measurer(font);
         _status = new StatusView(paint, locations, _measure);
         _hotbar = new HotbarView(paint, inv, items);
         _toasts = new ToastFeed(paint, _measure);
+        _objective = new ObjectiveView(paint, _measure);
         _prompt = new PromptView(paint, locations, _measure);
-        _bag = new InventoryScreen(paint, inv, items, _measure);
+        _bag = new InventoryScreen(paint, inv, items, _measure, sfx);
         _list = new ListPanel(paint, items);
         _shop = new ShopScreen(paint, items, props, _measure);
         _tray = new DecorTray(paint, items, _measure);
         _read = new ReadPanel(paint, _measure);
+        _wardrobe = new WardrobeScreen(paint, looks);
 
         inv.ItemAdded += (id, amount) =>
         {
@@ -62,6 +71,21 @@ public sealed class GameHud
 
     public ItemStack? UpdateBag(in PlayerIntent intent) => _bag.Update(intent);
 
+    /// <summary>Offer the bag's "Change look" button (off while a menu owns the screen).</summary>
+    public bool BagLookEnabled { set => _bag.LookEnabled = value; }
+
+    public bool TakeBagLookRequest() => _bag.TakeLookRequest();
+
+    public bool IsWardrobeOpen => _wardrobe.IsOpen;
+
+    public PlayerAppearance WardrobeLook => _wardrobe.Look;
+
+    public void OpenWardrobe(PlayerAppearance look, string spriteId) => _wardrobe.Open(look, spriteId);
+
+    public void CloseWardrobe() => _wardrobe.Close();
+
+    public WardrobeEvent UpdateWardrobe(in PlayerIntent intent) => _wardrobe.Update(UiInput.From(intent));
+
     public void Toast(HudToast toast) => _toasts.Push(toast.TextEn, toast.IconId);
 
     public void Update(float dt)
@@ -70,6 +94,8 @@ public sealed class GameHud
         _toasts.Update(dt);
         _list.Tick(dt);
         _shop.Tick(dt);
+        if (_wardrobe.IsOpen)
+            _wardrobe.Tick(dt);
     }
 
     private static bool Hidden(HudState s) =>
@@ -80,7 +106,11 @@ public sealed class GameHud
 
     private List<KeyHint> LeftHints()
     {
-        var list = new List<KeyHint> { new(_measure, "I", "Bag") { Action = MenuVerb.OpenBag } };
+        var list = new List<KeyHint>
+        {
+            new(_measure, "I", "Bag") { Action = MenuVerb.OpenBag },
+            new(_measure, "C", "Look") { Action = MenuVerb.OpenWardrobe }
+        };
         if (_inv.SelectedStack is not null)
             list.Add(new KeyHint(_measure, "Q", "Drop"));
         return list;
@@ -109,7 +139,7 @@ public sealed class GameHud
             _lastMode = s.Mode;
         }
 
-        if (Hidden(s) || _bag.IsOpen)
+        if (Hidden(s) || _bag.IsOpen || _wardrobe.IsOpen)
             return MenuResult.None;
 
         return s.Mode switch
@@ -130,7 +160,7 @@ public sealed class GameHud
 
         var left = LeftHints();
         for (var i = 0; i < left.Count; i++)
-            if (left[i].Action is { } verb && ui.Over(HotbarView.LeftHintRect(i, left[i])))
+            if (left[i].Action is { } verb && ui.Over(HotbarView.LeftHintRect(i, left)))
                 return ui.Click ? MenuResult.Do(new MenuAction(verb)) : MenuResult.Eat;
 
         var right = RightHints(s);
@@ -143,7 +173,15 @@ public sealed class GameHud
             if (!ui.Over(HudLayout.HotbarSlot(i)))
                 continue;
             if (ui.Click)
+            {
+                var before = _inv.SelectedHotbar;
                 _inv.SelectHotbar(i);
+                var isWeapon = _inv.SelectedStack is { } st &&
+                               _items.TryGet(st.Id, out var def) &&
+                               def.WeaponId is not null;
+                if (_inv.SelectedHotbar != before && !isWeapon)
+                    _sfx?.Play(WorldSfx.UiMove);
+            }
             return MenuResult.Eat;
         }
 
@@ -167,6 +205,13 @@ public sealed class GameHud
         if (Hidden(s))
             return;
 
+        if (_wardrobe.IsOpen)
+        {
+            _wardrobe.DrawPixels(sb);
+            _toasts.DrawPixels(sb);
+            return;
+        }
+
         if (_bag.IsOpen)
         {
             _bag.DrawPixels(sb, s);
@@ -189,7 +234,10 @@ public sealed class GameHud
             else
                 _hotbar.DrawPixels(sb, s, LeftHints(), RightHints(s));
             if (s.Mode == HudMode.None)
+            {
                 _prompt.DrawPixels(sb, s);
+                _objective.DrawPixels(sb, s);
+            }
             DrawModePixels(sb, s);
         }
 
@@ -219,6 +267,13 @@ public sealed class GameHud
         if (Hidden(s))
             return;
 
+        if (_wardrobe.IsOpen)
+        {
+            _wardrobe.DrawText(t);
+            _toasts.DrawText(t);
+            return;
+        }
+
         if (_bag.IsOpen)
         {
             _bag.DrawText(t, s);
@@ -241,7 +296,10 @@ public sealed class GameHud
             else
                 _hotbar.DrawText(t, s, LeftHints(), RightHints(s));
             if (s.Mode == HudMode.None)
+            {
                 _prompt.DrawText(t, s);
+                _objective.DrawText(t, s);
+            }
 
             switch (s.Mode)
             {

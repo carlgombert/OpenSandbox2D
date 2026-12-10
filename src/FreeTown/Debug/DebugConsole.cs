@@ -15,6 +15,8 @@ public sealed class DebugConsole
     private readonly WorldClock _clock;
     private readonly Action? _onFxChanged;
     private readonly Func<string, string, string>? _onNpcGoto;
+    private readonly Func<string[], string>? _onCutscene;
+    private readonly Func<string[], string>? _onStory;
     private readonly List<string> _history = new();
     private string _buffer = string.Empty;
     private RenderFxConfig _fx;
@@ -29,8 +31,11 @@ public sealed class DebugConsole
         RenderFxConfig fx,
         WorldClock clock,
         Action? onFxChanged = null,
-        Func<string, string, string>? onNpcGoto = null)
+        Func<string, string, string>? onNpcGoto = null,
+        Func<string[], string>? onCutscene = null,
+        Func<string[], string>? onStory = null)
     {
+        _onStory = onStory;
         _font = font;
         _pixel = pixel;
         _log = log;
@@ -39,6 +44,7 @@ public sealed class DebugConsole
         _clock = clock;
         _onFxChanged = onFxChanged;
         _onNpcGoto = onNpcGoto;
+        _onCutscene = onCutscene;
         _history.Add("Type help then Enter.");
     }
 
@@ -130,7 +136,16 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx hour|daylight|... npc_goto");
+                _history.Add("help echo set_time fx npc_goto cutscene story");
+                break;
+            case "story":
+                _history.Add(_onStory is null ? "story: unavailable" : _onStory(parts[1..]));
+                break;
+            case "cutscene":
+                if (parts.Length < 2 || _onCutscene is null)
+                    _history.Add("usage: cutscene <id> | cutscene train <from> <to>");
+                else
+                    _history.Add(_onCutscene(parts[1..]));
                 break;
             case "npc_goto":
                 if (parts.Length < 3 || _onNpcGoto is null)

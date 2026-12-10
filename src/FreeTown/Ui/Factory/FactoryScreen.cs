@@ -1,3 +1,4 @@
+using FreeTown.Audio;
 using FreeTown.Casino;
 using FreeTown.Core;
 using FreeTown.Economy;
@@ -30,8 +31,10 @@ public sealed class FactoryScreen
     private readonly SortLinePainter _line;
     private readonly MemoBoard _memo = new();
     private readonly FactoryPanels _panels;
+    private readonly FactoryChrome _chrome;
     private readonly SortFx _fx = new();
     private readonly CasinoPainter _paint;
+    private readonly ISfxSink? _sfx;
     private FactoryShift _shift;
     private ShiftLedger? _ledger;
     private Stage _stage;
@@ -42,21 +45,26 @@ public sealed class FactoryScreen
     private float _pointerX;
     private float _pointerY;
 
-    public FactoryScreen(FactoryJob job, Wallet wallet, CasinoPainter paint)
+    public FactoryScreen(FactoryJob job, Wallet wallet, CasinoPainter paint, UiPainter ui, ISfxSink? sfx = null)
     {
         _job = job;
         _wallet = wallet;
         _paint = paint;
+        _sfx = sfx;
         _text = job.Config.Text;
         _line = new SortLinePainter(paint);
-        _panels = new FactoryPanels(paint, _text);
+        _panels = new FactoryPanels(ui, _text);
+        _chrome = new FactoryChrome(ui, _text);
         _shift = _job.StartShift();
     }
+
+    public bool BeltRunning => _stage == Stage.Working && _shift.Phase == ShiftPhase.Running;
 
     public void Open()
     {
         if (_stage == Stage.Working || (_shift.Phase == ShiftPhase.Over && _stage != Stage.Ledger))
             NewShift();
+        _sfx?.Play(WorldSfx.UiOpen);
     }
 
     /// <summary>Returns false when the player leaves the console.</summary>
@@ -73,36 +81,61 @@ public sealed class FactoryScreen
         if (intent.Cancel || leave)
         {
             if (_stage != Stage.Working)
+            {
+                _sfx?.Play(WorldSfx.UiClose);
                 return false;
+            }
             _shift.WalkOff();
             FinishShift();
             return true;
         }
 
+        var ui = UiInput.From(intent);
         switch (_stage)
         {
             case Stage.Intro:
-                if (intent.Confirm || intent.Click)
-                    _stage = Stage.Working;
+                switch (_panels.IntroButtons.Update(in ui))
+                {
+                    case FactoryPanels.ClockIn:
+                        _stage = Stage.Working;
+                        _sfx?.Play(ActivitySfx.FactoryGate);
+                        break;
+                    case FactoryPanels.Leave:
+                        _sfx?.Play(WorldSfx.UiClose);
+                        return false;
+                }
+
                 break;
             case Stage.Working:
-                UpdateWorking(intent, dt);
+                UpdateWorking(intent, ui, dt);
                 break;
             case Stage.Ledger:
-                if (intent.Confirm)
-                    NewShift();
+                switch (_panels.LedgerButtons.Update(in ui))
+                {
+                    case FactoryPanels.Again:
+                        NewShift();
+                        _sfx?.Play(WorldSfx.UiClick);
+                        break;
+                    case FactoryPanels.Leave:
+                        _sfx?.Play(WorldSfx.UiClose);
+                        return false;
+                }
+
                 break;
         }
 
         return true;
     }
 
-    private void UpdateWorking(in PlayerIntent intent, float dt)
+    private void UpdateWorking(in PlayerIntent intent, in UiInput ui, float dt)
     {
         SteerGate(intent);
 
-        if (_shift.Phase == ShiftPhase.Amendment && (intent.Confirm || intent.Click))
+        if (_shift.Phase == ShiftPhase.Amendment && _panels.AmendButtons.Update(in ui) == FactoryPanels.Back)
+        {
             _shift.SkipAmendment();
+            _sfx?.Play(WorldSfx.UiClick);
+        }
 
         var wasRunning = _shift.Phase == ShiftPhase.Running;
         var speed = _shift.Speed;
@@ -117,6 +150,7 @@ public sealed class FactoryScreen
 
     private void SteerGate(in PlayerIntent intent)
     {
+        var before = _shift.Gate;
         if (intent.NavY != 0)
             _shift.Gate = SortBins.Step(_shift.Gate, intent.NavY);
         if (intent.WeaponSlot is >= 1 and <= SortBins.Count)
@@ -129,6 +163,9 @@ public sealed class FactoryScreen
                     _shift.Gate = (SortBin)b;
             }
         }
+
+        if (_shift.Gate != before)
+            _sfx?.Play(ActivitySfx.FactoryGate, pitch: ((int)_shift.Gate - 1) * 0.07f);
     }
 
     private void Handle(in ShiftEvent e)
@@ -143,10 +180,13 @@ public sealed class FactoryScreen
                 const float popY = BeltTop - 34;
                 if (e.Correct)
                 {
+                    var pitch = Math.Clamp((_shift.Streak - 1) * 0.025f, 0f, 0.25f);
+                    _sfx?.Play(ActivitySfx.FactorySortOk, pitch: pitch);
                     _fx.AddPopup($"+${e.Pay}", popX, popY, Palette.Named("lamplight"));
                 }
                 else
                 {
+                    _sfx?.Play(ActivitySfx.FactorySortBad);
                     _fx.AddPopup($"-${-e.Pay}", popX, popY, Palette.Named("signalred"));
                     var where = _text.En(BinTextId(e.Expected));
                     _fx.Mistake(e.Rule?.Id ?? "", _text.EnFormat("reprimand", e.Item.Def.En, where));
@@ -154,7 +194,11 @@ public sealed class FactoryScreen
 
                 break;
             }
+            case ShiftEventKind.Amendment:
+                _sfx?.Play(ActivitySfx.FactoryAmendment);
+                break;
             case ShiftEventKind.MultiplierUp:
+                _sfx?.Play(ActivitySfx.FactoryMultUp);
                 _fx.PulseMultiplier();
                 _fx.AddPopup(_text.EnFormat("productivity", _shift.Multiplier), (BeltX0 + BeltX1) / 2f - 20, BeltTop - 52, Palette.Named("lamplight"));
                 break;
@@ -174,6 +218,7 @@ public sealed class FactoryScreen
     {
         _ledger = _job.Settle(_shift, _wallet);
         _stage = Stage.Ledger;
+        _sfx?.Play(ActivitySfx.FactoryWhistle);
     }
 
     // ---------------- Drawing ----------------
@@ -183,7 +228,7 @@ public sealed class FactoryScreen
         _line.Draw(sb, _shift, _fx, _beltScroll, _flapPos, _time, _stage == Stage.Working && _shift.Phase == ShiftPhase.Running);
         _memo.DrawPixels(sb, _paint, _fx, _time);
         var hoverLeave = _pointerActive && LeaveRect.Contains((int)_pointerX, (int)_pointerY);
-        _panels.TopBarPixels(sb, _shift, _fx, hoverLeave);
+        _chrome.DrawPixels(sb, _shift, _fx, hoverLeave, _stage == Stage.Working);
 
         switch (_stage)
         {
@@ -191,7 +236,7 @@ public sealed class FactoryScreen
                 _panels.IntroPixels(sb);
                 break;
             case Stage.Working when _shift.Phase == ShiftPhase.Amendment:
-                _panels.AmendPixels(sb, _shift, _shift.AmendmentPause);
+                _panels.AmendPixels(sb, _shift);
                 break;
             case Stage.Ledger when _ledger is not null:
                 _panels.LedgerPixels(sb, _ledger);
@@ -201,16 +246,8 @@ public sealed class FactoryScreen
 
     public void DrawText(in UiText t)
     {
-        _panels.TopBarText(t, _shift, _wallet.Balance);
+        _chrome.DrawText(t, _shift, _wallet.Balance, _fx, _stage == Stage.Working);
         _memo.DrawText(t, _shift.Memo, _text, _fx);
-
-        for (var b = 0; b < SortBins.Count; b++)
-        {
-            var bin = (SortBin)b;
-            var r = BinRect(bin);
-            t.Draw(_text.En(BinTextId(bin)), r.Center.X, r.Y + 1.5f, 6.5f, BinSignText(bin), TextAlign.Center, shadow: false);
-            t.Draw((b + 1).ToString(), r.X - 3, r.Y + 1.5f, 5.5f, Palette.Named("tan"), TextAlign.Right);
-        }
 
         // Popups would sit on top of the panels, so they only show while the belt runs.
         var panelUp = _stage != Stage.Working || _shift.Phase == ShiftPhase.Amendment;
@@ -222,22 +259,10 @@ public sealed class FactoryScreen
             t.Draw(p.Text, p.X, p.Y - k * 14f, 8f, p.Color * Math.Clamp(1.6f - k * 1.6f, 0f, 1f), TextAlign.Center);
         }
 
-        var hintX = 196f;
-        t.Draw(_text.En("intro_controls"), hintX, ControlY + 6, 5.5f, Palette.Named("tan"));
-        if (_fx.MessageTime > 0f && _fx.Message is not null)
-        {
-            var a = Math.Clamp(_fx.MessageTime / 0.3f, 0f, 1f);
-            t.Draw(_fx.Message, hintX, ControlY + 16, 6.5f, Palette.Named("pinklight") * a);
-        }
-        else if (_stage == Stage.Working)
-        {
-            t.Draw(_text.En("walk_off"), hintX, ControlY + 16, 5.5f, Palette.Named("ash"));
-        }
-
         switch (_stage)
         {
             case Stage.Intro:
-                _panels.IntroText(t, _shift, _job.BestPlan, _time);
+                _panels.IntroText(t, _shift, _job.BestPlan);
                 break;
             case Stage.Working when _shift.Phase == ShiftPhase.Amendment:
                 _panels.AmendText(t, _shift);

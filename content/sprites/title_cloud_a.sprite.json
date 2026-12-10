@@ -1,0 +1,27 @@
+{
+  "id": "title_cloud_a",
+  "width": 150,
+  "height": 14,
+  "chars": {
+    ".": "",
+    "a": "mauve",
+    "b": "salmon",
+    "c": "afterglow"
+  },
+  "pixels": [
+    "......................................................................................................................................................",
+    "......................................................................................................................................................",
+    "......................................................................................................................................................",
+    "...............................................c...c.c.c.c.c.c.c.c.c.c.c.c.c..........................................................................",
+    "............b.b.b.b.b.b.b.b.b.b.b.c.c.c.ccc.ccccccccccccccccccccccccccccccccccccccc.ccc.ccc.ccccccccccc.ccc.c.c.c.c.c.c...............................",
+    ".........b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.c.c.ccccccccccccccccccccccccccccccccccc.ccc.ccccccccccccccccccc.c.c.c.c.c.c...c............................",
+    "......b.b.b.b.bbb.bbb.b.b.b.b.b.b.bbb.bbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.c.c.c.c.c.c.c.c.c...................",
+    ".......a.a.a.a.b.b.b.b.b.b.b.b.b.b.b.bbb.bbb.bbbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccc.ccc.c.c.c.c.c.c......................",
+    "a.a.a.a.aaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc.c.c.c.c.c.................",
+    ".a.a.a.a.a.a.a.a.a.a.a.a.a.aaa.aaa.bbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccc.c.c.c........................",
+    "..........a.a.a.a.a.a.a.a.a.a.aaa.aaa.aaa.abb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccc.c...........................",
+    "...........................................a...a...........b.b.b.bbbbbbbbbbb.b.b.b.b...b.b.b.b.b.b.b.c.c.c.c.c.c.c.c..................................",
+    "................................................................b.b.bbbbbbb.b...................b.b...................................................",
+    "......................................................................................................................................................"
+  ]
+}

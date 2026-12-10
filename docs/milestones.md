@@ -1,4 +1,4 @@
-# Free Town milestones
+# Kafkaesque Adventures in Transnistria and the Greater Eastern Europe — milestones
 
 **Current: 6 — Ride** (station building + rails + beach/farm maps)
 

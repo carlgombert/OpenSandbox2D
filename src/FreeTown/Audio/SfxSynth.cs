@@ -7,6 +7,9 @@ public static class SfxSynth
 
     public static short[] Render(SfxRecipe r, int sampleRate = SampleRate)
     {
+        if (!string.IsNullOrWhiteSpace(r.Foley) && FoleySynth.TryRender(r, sampleRate, out var foleyMix))
+            return Finish(foleyMix, r, sampleRate);
+
         var hits = 1 + Math.Max(0, r.Repeats);
         var total = r.Delay + r.Duration + (hits - 1) * r.RepeatDelay;
         var n = Math.Max(1, (int)(total * sampleRate));
@@ -16,13 +19,14 @@ public static class SfxSynth
         {
             var offset = (int)((r.Delay + h * r.RepeatDelay) * sampleRate);
             var gain = MathF.Pow(r.RepeatGain, h);
-            RenderHit(r, mix, offset, gain, sampleRate, r.Seed + h * 7919);
+            var pitchScale = r.RepeatPitchStep > 0f ? MathF.Pow(r.RepeatPitchStep, h) : 1f;
+            RenderHit(r, mix, offset, gain, pitchScale, sampleRate, r.Seed + h * 7919);
         }
 
         return Finish(mix, r, sampleRate);
     }
 
-    private static void RenderHit(SfxRecipe r, float[] mix, int offset, float gain, int sr, int seed)
+    private static void RenderHit(SfxRecipe r, float[] mix, int offset, float gain, float pitchScale, int sr, int seed)
     {
         var len = Math.Min(mix.Length - offset, (int)(r.Duration * sr));
         if (len <= 0)
@@ -30,6 +34,11 @@ public static class SfxSynth
 
         var rng = (uint)(seed * 2654435761u) | 1u;
         var dt = 1f / sr;
+        var attackTime = MathF.Max(0.0001f, r.Attack);
+        var toneStart = r.ToneStart * pitchScale;
+        var toneEnd = r.ToneEnd * pitchScale;
+        var ringFreq = r.RingFreq * pitchScale;
+        var ringFreq2 = r.RingFreq2 * pitchScale;
         float lp1 = 0f, lp2 = 0f, hpPrevIn = 0f, hpOut = 0f;
         float tailLp1 = 0f, tailLp2 = 0f;
         var tonePhase = 0f;
@@ -41,7 +50,7 @@ public static class SfxSynth
         for (var i = 0; i < len; i++)
         {
             var t = i * dt;
-            var attack = MathF.Min(1f, t / 0.0008f);
+            var attack = MathF.Min(1f, t / attackTime);
             var white = NextNoise(ref rng);
             var sample = 0f;
 
@@ -64,7 +73,7 @@ public static class SfxSynth
 
             if (r.ToneAmp > 0f)
             {
-                var f = r.ToneEnd + (r.ToneStart - r.ToneEnd) * MathF.Exp(-r.ToneSweep * t);
+                var f = toneEnd + (toneStart - toneEnd) * MathF.Exp(-r.ToneSweep * t);
                 tonePhase += 2f * MathF.PI * f * dt;
                 sample += MathF.Sin(tonePhase) * r.ToneAmp * MathF.Exp(-r.ToneDecay * t);
             }
@@ -74,11 +83,11 @@ public static class SfxSynth
 
             if (r.RingAmp > 0f)
             {
-                ringPhase += 2f * MathF.PI * r.RingFreq * dt;
+                ringPhase += 2f * MathF.PI * ringFreq * dt;
                 var ring = MathF.Sin(ringPhase);
-                if (r.RingFreq2 > 0f)
+                if (ringFreq2 > 0f)
                 {
-                    ringPhase2 += 2f * MathF.PI * r.RingFreq2 * dt;
+                    ringPhase2 += 2f * MathF.PI * ringFreq2 * dt;
                     ring = ring * 0.6f + MathF.Sin(ringPhase2) * 0.4f;
                 }
 

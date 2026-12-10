@@ -1,0 +1,66 @@
+namespace FreeTown.Save;
+
+/// <summary>Everything one save slot remembers about a game. Pure C#; serialized as JSON by <see cref="SaveStore"/>.</summary>
+public sealed class SaveData
+{
+    public const int CurrentVersion = 1;
+
+    public int Version { get; set; } = CurrentVersion;
+    public DateTime SavedAtUtc { get; set; }
+    public double PlaySeconds { get; set; }
+
+    // clock
+    public int Day { get; set; } = 1;
+    public float Hour { get; set; } = 7f;
+
+    // where the player stands
+    public string MapId { get; set; } = "town_center";
+    public int TileX { get; set; }
+    public int TileY { get; set; }
+    /// <summary>Display name of the map when saved, for the slot card.</summary>
+    public string LocationName { get; set; } = "";
+
+    // player
+    public int Health { get; set; }
+    public int Wallet { get; set; }
+    public int SelectedHotbar { get; set; }
+    public List<SavedStack> Inventory { get; set; } = new();
+
+    // story
+    public List<string> Flags { get; set; } = new();
+    public Dictionary<string, int> Stats { get; set; } = new();
+    public List<string> DeadNpcs { get; set; } = new();
+
+    /// <summary>Player look (haircut, hair colour, outfit, skin ids); null until the wardrobe lands.</summary>
+    public SavedAppearance? Appearance { get; set; }
+
+    /// <summary>Small screenshot for the slot card, as palette indices (may be null).</summary>
+    public SavedThumbnail? Thumbnail { get; set; }
+}
+
+public sealed class SavedStack
+{
+    public int Slot { get; set; }
+    public string Id { get; set; } = "";
+    public int Count { get; set; }
+}
+
+public sealed class SavedAppearance
+{
+    public string Haircut { get; set; } = "";
+    public string HairColor { get; set; } = "";
+    public string Outfit { get; set; } = "";
+    public string Skin { get; set; } = "";
+}
+
+/// <summary>A palette-index image: two hex digits per pixel, row-major.</summary>
+public sealed class SavedThumbnail
+{
+    public int Width { get; set; }
+    public int Height { get; set; }
+    public string Indices { get; set; } = "";
+
+    public bool IsValid => Width > 0 && Height > 0 && Indices.Length == Width * Height * 2;
+
+    public int IndexAt(int i) => Convert.ToInt32(Indices.Substring(i * 2, 2), 16);
+}

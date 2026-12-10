@@ -1,0 +1,451 @@
+using FreeTown.Debug;
+using FreeTown.Economy;
+using FreeTown.Entities;
+using FreeTown.NpcAi;
+using FreeTown.Save;
+using FreeTown.Scenes;
+using FreeTown.Ui.Menus;
+using FreeTown.World;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace FreeTown;
+
+/// <summary>
+/// Title screen, pause menu and saving: the session lifecycle (new, load, save, autosave on sleep, quit)
+/// and the settings the menus change. The menus themselves live in Ui/Menus.
+/// </summary>
+public partial class Game1 : IFrontEndHost
+{
+    // A new game starts where the prologue ends (the Administration hall). The first save lands here,
+    // before the prologue beat fires, so quitting mid-prologue replays it on Continue.
+    private const string NewGameMap = "interior_admin";
+    private const int NewGameX = 11, NewGameY = 10;
+    private const float NewGameHour = 6.6f;
+    private const int StartingCash = 250;
+
+    private SaveStore _saveStore = null!;
+    private GameSettings _settings = new();
+    private string _settingsPath = "";
+    private FrontEnd _frontEnd = null!;
+    private TitleSceneData _titleData = new();
+    private LocationNames _locationNames = null!;
+    private int? _activeSlot;
+    private double _playSeconds;
+    private double _playSecondsAtSave = -1;
+    private bool _thumbPass;
+    private SavedThumbnail? _pendingThumb;
+    private float _fade;
+
+    // ------------------------------------------------------------------ IFrontEndHost
+    public SaveStore Saves => _saveStore;
+    public GameSettings Settings => _settings;
+    public bool InGame => _scenes.Current is WorldScene;
+    public int? ActiveSlot => _activeSlot;
+
+    public bool HasUnsavedProgress =>
+        InGame && (_playSecondsAtSave < 0 || _playSeconds - _playSecondsAtSave > 3.0);
+
+    public SessionInfo Info => _scenes.Current is WorldScene w
+        ? new SessionInfo(_locationNames.For(w.Map.Id), _clock.Day, _clock.Hour, _wallet.Balance, _playSeconds)
+        : new SessionInfo("", _clock.Day, _clock.Hour, _wallet.Balance, _playSeconds);
+
+    public void Resume() => _frontEnd.Close();
+
+    public void QuitToTitle() => ShowTitle();
+
+    public void QuitGame() => Exit();
+
+    public void SettingsChanged()
+    {
+        ApplySettings();
+        try
+        {
+            _settings.Save(_settingsPath);
+        }
+        catch (IOException ex)
+        {
+            _log.Error($"Settings save failed: {ex.Message}");
+        }
+    }
+
+    public void NewGame(int slot)
+    {
+        ResetSession(fresh: true);
+        _saveStore.ClearSession();
+        _clock.Restore(1, NewGameHour);
+        _npcWorld.TickAll(_clock.Hour, 0f, null, null, null);
+        if (!EnterWorld(NewGameMap, NewGameX, NewGameY))
+            return;
+        _activeSlot = slot;
+        _playSeconds = 0;
+        _dialogueContext.SetFlag("prologue_pending");   // only new games get the prologue, never old saves
+        SaveGame(slot);                     // so Continue works from the first minute
+        _log.Info($"New game in slot {slot}");
+        RunStory(seamless: false);          // the prologue beat: the train breaks down
+    }
+
+    public void LoadGame(int slot)
+    {
+        if (_saveStore.TryRead(slot) is not { } data)
+        {
+            _frontEnd.Flash("That save can't be read");
+            return;
+        }
+
+        ResetSession(fresh: false);
+        _wallet.Set(data.Wallet);
+        foreach (var st in data.Inventory)
+        {
+            if (Inventory.InRange(st.Slot) && st.Count > 0 && !string.IsNullOrWhiteSpace(st.Id))
+                _inventory.Set(st.Slot, new ItemStack(st.Id, st.Count));
+        }
+
+        _inventory.SelectHotbar(data.SelectedHotbar);
+        _dialogueContext.Restore(data.Flags, data.Stats);
+        _clock.Restore(data.Day, data.Hour);
+        foreach (var id in data.DeadNpcs)
+        {
+            if (_npcWorld.Find(id) is { } npc)
+                npc.Health.Damage(npc.Health.Max);
+        }
+
+        _npcWorld.SnapToSchedules(_clock.Hour);
+        _saveStore.LoadSessionFrom(slot);
+        if (!EnterWorld(data.MapId, data.TileX, data.TileY))
+            return;
+        _activeSlot = slot;
+        _playSeconds = data.PlaySeconds;
+        _playSecondsAtSave = _playSeconds;
+        _log.Info($"Loaded slot {slot}: {data.MapId} day {data.Day} {data.Hour:0.0}");
+    }
+
+    public bool SaveGame(int slot)
+    {
+        if (_scenes.Current is not WorldScene world)
+            return false;
+        try
+        {
+            var data = CaptureSave(world);
+            data.Thumbnail = _pendingThumb ?? CaptureThumbnail();
+            _saveStore.Write(slot, data);
+            _activeSlot = slot;
+            _playSecondsAtSave = _playSeconds;
+            _log.Info($"Saved slot {slot}");
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Error($"Save failed (slot {slot}): {ex.Message}");
+            return false;
+        }
+    }
+
+    // ------------------------------------------------------------------ lifecycle
+    private void InitFrontEnd()
+    {
+        // The harness writes into its own folder so screenshots never touch real saves.
+        var root = _harness.RunMode == HarnessArgs.Mode.Interactive ? _savesDir : Path.Combine(_savesDir, "harness");
+        _saveStore = new SaveStore(root);
+        _settingsPath = Path.Combine(_savesDir, "settings.json");
+        _settings = GameSettings.Load(_settingsPath);
+        _locationNames = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
+        _titleData = TitleSceneData.LoadFromFile(Path.Combine(_dataDir, "title_scene.json"));
+        _frontEnd = new FrontEnd(this, _uiPainter, _sfx);
+        if (_harness.RunMode == HarnessArgs.Mode.Interactive)
+            ApplySettings();
+    }
+
+    private void ShowTitle()
+    {
+        _dialogue.Stop();
+        if (_cutscene.Active)
+            _cutscene.Skip();
+        if (_gameHud.IsBagOpen)
+            _gameHud.CloseBag();
+        if (_wardrobe.IsOpen)
+            _wardrobe.Close();
+        _activeSlot = null;
+        _scenes.ChangeScene(new TitleScene(_sprites, _lightTextures, _titleData));
+        _scenes.ApplyPending();
+        _frontEnd.Open(new MainMenuScreen(_frontEnd));
+        SyncCursorVisibility(forceSdl: true);
+    }
+
+    private void OpenPause()
+    {
+        if (_scenes.Current is not WorldScene || _frontEnd.IsOpen)
+            return;
+        _pendingThumb = CaptureThumbnail();
+        _frontEnd.Open(new PauseScreen(_frontEnd));
+        _sfx?.Play(Audio.WorldSfx.UiOpen, 0.7f);
+    }
+
+    /// <summary>Runs the title scene or the open pause menu. Returns true when the world must not update this frame.</summary>
+    private bool UpdateFrontEnd(GameTime gameTime)
+    {
+        var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        _fade = Math.Max(0f, _fade - dt * 1.4f);
+        if (!_frontEnd.IsOpen)
+        {
+            if (_scenes.Current is WorldScene && !_cutscene.Active)
+                _playSeconds += dt;
+            _pendingThumb = null;
+            return false;
+        }
+
+        SyncCursorVisibility();
+        var pointer = TryPointerVirtual(out var vx, out var vy);
+        if (_scenes.Current is WorldScene world)
+            world.CrosshairSuppressed = true;
+        if (_scenes.Current is TitleScene title)
+        {
+            title.Pointer = pointer ? new Vector2(vx, vy) : null;
+            _scenes.Update(gameTime, new Core.FrameInput(Core.PlayerIntent.None(0)));
+        }
+
+        _frontEnd.Update(MenuInput.From(_input, pointer, vx, vy), dt);
+        return true;
+    }
+
+    private void AutosaveAfterSleep()
+    {
+        if (!_settings.AutosaveOnSleep || _activeSlot is not { } slot || _scenes.Current is not WorldScene)
+            return;
+        _pendingThumb = null;
+        if (SaveGame(slot))
+            _gameHud.Toast(new Core.HudToast("Game saved", "ui_moon"));
+    }
+
+    /// <summary>Back to a blank slate: cash, bag, flags, NPCs, open menus. The caller fills in a save or the starter kit.</summary>
+    private void ResetSession(bool fresh)
+    {
+        _dialogue.Stop();
+        if (_cutscene.Active)
+            _cutscene.Skip();
+        if (_gameHud.IsBagOpen)
+            _gameHud.CloseBag();
+        _frontEnd.Close();
+
+        _wallet.Set(StartingCash);
+        for (var i = 0; i < Inventory.Size; i++)
+            _inventory.Set(i, null);
+        _inventory.SelectHotbar(0);
+        if (fresh)
+            StarterKit.GiveTo(_inventory, StarterKit.LoadFromFile(Path.Combine(_dataDir, "starter_kit.json")));
+        _dialogueContext.Restore(Array.Empty<string>(), new Dictionary<string, int> { ["intimidation"] = 0 });
+
+        _npcs = NpcCatalog.LoadFromFile(Path.Combine(_dataDir, "npcs.json"));
+        _npcWorld = new NpcWorld(_npcs, LookupMap);
+        _mapCache.Clear();
+        _story.ResetFocus();
+        _playSecondsAtSave = -1;
+        _pendingThumb = null;
+    }
+
+    private bool EnterWorld(string mapId, int tileX, int tileY)
+    {
+        try
+        {
+            var map = MapLoader.LoadFromFile(Path.Combine(_mapsDir, $"{mapId}.json"), _props.Defs);
+            _scenes.ChangeScene(CreateWorldScene(map, tileX, tileY));
+            _scenes.ApplyPending();
+            SyncLightingFromClock();
+            _frontEnd.Close();
+            _fade = 1f;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _log.Error($"Enter world failed ({mapId}): {ex.Message}");
+            _frontEnd.Flash("Could not open that place");
+            ShowTitle();
+            return false;
+        }
+    }
+
+    private SaveData CaptureSave(WorldScene world)
+    {
+        var tile = world.PlayerTile;
+        var data = new SaveData
+        {
+            SavedAtUtc = DateTime.UtcNow,
+            PlaySeconds = _playSeconds,
+            Day = _clock.Day,
+            Hour = _clock.Hour,
+            MapId = world.Map.Id,
+            TileX = tile.X,
+            TileY = tile.Y,
+            LocationName = _locationNames.For(world.Map.Id),
+            Health = world.Player.Health.Current,
+            Wallet = _wallet.Balance,
+            SelectedHotbar = _inventory.SelectedHotbar,
+            Flags = _dialogueContext.Flags.OrderBy(f => f, StringComparer.Ordinal).ToList(),
+            Stats = new Dictionary<string, int>(_dialogueContext.Stats),
+            DeadNpcs = _npcs.Where(n => n.IsDead).Select(n => n.Id).ToList()
+        };
+        for (var i = 0; i < Inventory.Size; i++)
+        {
+            if (_inventory[i] is { } st)
+                data.Inventory.Add(new SavedStack { Slot = i, Id = st.Id, Count = st.Count });
+        }
+
+        return data;
+    }
+
+    /// <summary>Renders the world alone (no HUD, menus or sleep fade) and shrinks it to a palette thumbnail.</summary>
+    private SavedThumbnail? CaptureThumbnail()
+    {
+        if (_scenes.Current is not WorldScene)
+            return null;
+        var hud = _hudState;
+        _thumbPass = true;
+        _hudState = null;
+        try
+        {
+            DrawFrameToSceneTarget(includeHud: false);
+            var px = new Color[VirtualWidth * VirtualHeight];
+            _sceneTarget.GetData(px);
+            return SaveThumbnail.FromFrame(px, VirtualWidth, VirtualHeight);
+        }
+        finally
+        {
+            _thumbPass = false;
+            _hudState = hud;
+        }
+    }
+
+    private void ApplySettings()
+    {
+        var s = _settings.Clamped();
+        if (_sfx is not null)
+            _sfx.MasterVolume = 0.875f * s.VolumeLevel;
+        if (_ambient is not null)
+            _ambient.MasterVolume = 0.875f * s.VolumeLevel;
+        if (s.Fullscreen)
+        {
+            var mode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+            _graphics.HardwareModeSwitch = false;
+            _graphics.PreferredBackBufferWidth = mode.Width;
+            _graphics.PreferredBackBufferHeight = mode.Height;
+            _graphics.IsFullScreen = true;
+        }
+        else
+        {
+            _graphics.IsFullScreen = false;
+            _graphics.PreferredBackBufferWidth = VirtualWidth * s.WindowScale;
+            _graphics.PreferredBackBufferHeight = VirtualHeight * s.WindowScale;
+        }
+
+        _graphics.ApplyChanges();
+        var client = Window.ClientBounds;
+        var pp = GraphicsDevice.PresentationParameters;
+        _log.Info($"Display: fullscreen={s.Fullscreen} client={client.Width}x{client.Height} backbuffer={pp.BackBufferWidth}x{pp.BackBufferHeight}");
+        SyncCursorVisibility(forceSdl: true);
+    }
+
+    // ------------------------------------------------------------------ drawing
+    private void DrawFrontEndPixels()
+    {
+        if (_fade <= 0f && !_frontEnd.IsOpen)
+            return;
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
+        if (_fade > 0f)
+            _spriteBatch.Draw(_sprites.WhitePixel, new Rectangle(0, 0, VirtualWidth, VirtualHeight), Rendering.Palette.Black * _fade);
+        if (_frontEnd.IsOpen)
+            _frontEnd.DrawPixels(_spriteBatch);
+        _spriteBatch.End();
+    }
+
+    private void DrawFrontEndText(in Ui.UiText text)
+    {
+        if (_frontEnd.IsOpen)
+            _frontEnd.DrawText(in text);
+    }
+
+    // ------------------------------------------------------------------ harness
+    /// <summary><c>--menu title[:load|new|settings]</c>: stage the title screen instead of a map.</summary>
+    private bool StageHarnessTitle()
+    {
+        if (_harness.Menu is not { } m || !m.StartsWith("title", StringComparison.Ordinal))
+            return false;
+        SeedHarnessSaves();
+        ShowTitle();
+        (_scenes.Current as TitleScene)?.SkipIntro();
+        _fade = 0f;
+        PushHarnessSub(m);
+        return true;
+    }
+
+    /// <summary><c>--menu pause[:save|load|settings|controls]</c>: open the pause menu over the staged map.</summary>
+    private void StageHarnessPause()
+    {
+        if (_harness.Menu is not { } m || !m.StartsWith("pause", StringComparison.Ordinal))
+            return;
+        _playSeconds = 2 * 3600 + 13 * 60;
+        SeedHarnessSaves();
+        _activeSlot = 1;
+        _playSecondsAtSave = _playSeconds - 60;
+        OpenPause();
+        PushHarnessSub(m);
+    }
+
+    private void PushHarnessSub(string menu)
+    {
+        var sub = menu.Contains(':') ? menu[(menu.IndexOf(':') + 1)..] : "";
+        switch (sub)
+        {
+            case "load": _frontEnd.Push(new SlotsScreen(SlotsMode.Load, _frontEnd)); break;
+            case "save": _frontEnd.Push(new SlotsScreen(SlotsMode.Save, _frontEnd)); break;
+            case "new": _frontEnd.Push(new SlotsScreen(SlotsMode.NewGame, _frontEnd)); break;
+            case "settings": _frontEnd.Push(new SettingsScreen(_frontEnd)); break;
+            case "controls":
+                _frontEnd.Push(new SettingsScreen(_frontEnd));
+                _frontEnd.Push(new ControlsScreen());
+                break;
+            case "confirm":
+                _frontEnd.Push(new ConfirmScreen("Quit to the title screen?",
+                    "Anything you did since your last save will be lost. Sleeping in a bed saves too.", "Quit", "Stay", () => { }, danger: true));
+                break;
+        }
+    }
+
+    /// <summary>Two sample saves with real thumbnails of the town and the flat, so slot screens have something to show.</summary>
+    private void SeedHarnessSaves()
+    {
+        if (_saveStore.TryRead(1) is not null)
+            return;
+        var keep = _scenes.Current;
+        foreach (var (slot, map, x, y, day, hour, cash) in new[]
+                 {
+                     (1, "town_center", 40, 16, 3, 14.4f, 1240),
+                     (2, "interior_home", 6, 6, 7, 18.9f, 85)
+                 })
+        {
+            if (!TryLoadWorld(map, out var w))
+                continue;
+            w.CenterCamera(x * 16, y * 16);
+            _clock.Restore(day, hour);
+            SyncLightingFromClock();
+            var data = CaptureSave(w);
+            data.TileX = x;
+            data.TileY = y;
+            data.Wallet = cash;
+            data.PlaySeconds = day * 1500;
+            data.SavedAtUtc = DateTime.UtcNow.AddHours(slot == 1 ? -2 : -26);
+            data.Thumbnail = CaptureThumbnail();
+            _saveStore.Write(slot, data);
+        }
+
+        _clock.Restore(1, _harness.Hour ?? 12f);
+        if (_harness.Hour is { } h)
+            _clock.SetHour(h);
+        if (keep is not null)
+        {
+            _scenes.ChangeScene(keep);
+            _scenes.ApplyPending();
+        }
+
+        SyncLightingFromClock();
+    }
+}

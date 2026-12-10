@@ -1,0 +1,23 @@
+{
+  "id": "title_cloud_b",
+  "width": 110,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "twilight",
+    "b": "dusk",
+    "c": "mauve"
+  },
+  "pixels": [
+    "..............................................................................................................",
+    "..............................................................................................................",
+    "........................c.c.c.c.c.c.c...........c.c.c.ccc.ccc.c.c.c.c.c.c.c.c.c.c.c...........................",
+    ".......................b.bbbbbbbbbbb.b.b...b.b.b.bbbbbbbbbbbbbbbbbbccccccccccccc.c.c.c.c...c..................",
+    "................b.b.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b.b...........",
+    ".............b.b.b.b.b.bbbbbbbbbbbbbbb.bbb.bbb.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.b................",
+    "..........b.b.b.b.bbbbbbbbbbbbbbbbbbbbbbb.bbb.bbbbbbbbbbbbbbbbbbbbbbb.bbb.bbbbbbbbbbbbbbbbbbb.b...........b.b.",
+    "...................a.a.b.b.b.bbb.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.b.bbbbbbbbbbb.b.b..................",
+    "....................a.a.a.a.aaa.aaa.a.a.a.a.a.a.a.a...........a.a.b.b.b.b.b.b.b.b.b.b.b.......................",
+    ".............................................................................................................."
+  ]
+}

@@ -26,5 +26,22 @@ public sealed class PlayerDialogueContext : IDialogueContext
 
     public void SetFlag(string flag) => _flags.Add(flag);
 
+    public void ClearFlag(string flag) => _flags.Remove(flag);
+
     public void SetStat(string statId, int value) => _stats[statId] = value;
+
+    public IReadOnlyCollection<string> Flags => _flags;
+
+    public IReadOnlyDictionary<string, int> Stats => _stats;
+
+    /// <summary>Replace all flags and stats (new game, loading a save).</summary>
+    public void Restore(IEnumerable<string> flags, IReadOnlyDictionary<string, int> stats)
+    {
+        _flags.Clear();
+        foreach (var f in flags)
+            _flags.Add(f);
+        _stats.Clear();
+        foreach (var (k, v) in stats)
+            _stats[k] = v;
+    }
 }

@@ -10,12 +10,18 @@ namespace FreeTown.Audio;
 public sealed class SfxRecipe
 {
     public string Id { get; init; } = "";
+    /// <summary>Optional specialized physical-modeling Foley generator name (see <see cref="FoleySynth"/>).</summary>
+    public string? Foley { get; init; }
+    /// <summary>Number of seeded sound variations to bake in <see cref="SfxBank"/> (1 = single buffer).</summary>
+    public int Variants { get; init; } = 1;
     public float Duration { get; init; } = 0.4f;
     /// <summary>Peak level after normalization, 0..1.</summary>
     public float Volume { get; init; } = 0.8f;
     public int Seed { get; init; } = 1;
     /// <summary>Soft-clip drive; higher = punchier and more compressed.</summary>
     public float Drive { get; init; } = 1.5f;
+    /// <summary>Fade-in time per hit, seconds. Longer values soften rustles and swells.</summary>
+    public float Attack { get; init; } = 0.0008f;
 
     public float NoiseAmp { get; init; }
     public float NoiseDecay { get; init; } = 25f;
@@ -47,8 +53,47 @@ public sealed class SfxRecipe
     public int Repeats { get; init; }
     public float RepeatDelay { get; init; } = 0.1f;
     public float RepeatGain { get; init; } = 0.8f;
+    /// <summary>Frequency multiplier applied to tone and ring layers on each repeat (1 = unchanged).</summary>
+    public float RepeatPitchStep { get; init; } = 1f;
     /// <summary>Delay before the first hit, seconds.</summary>
     public float Delay { get; init; }
+
+    public SfxRecipe WithSeed(int seed) => new()
+    {
+        Id = Id,
+        Foley = Foley,
+        Variants = Variants,
+        Duration = Duration,
+        Volume = Volume,
+        Seed = seed,
+        Drive = Drive,
+        Attack = Attack,
+        NoiseAmp = NoiseAmp,
+        NoiseDecay = NoiseDecay,
+        NoiseCutoffStart = NoiseCutoffStart,
+        NoiseCutoffEnd = NoiseCutoffEnd,
+        NoiseSweep = NoiseSweep,
+        NoiseHighpass = NoiseHighpass,
+        ToneAmp = ToneAmp,
+        ToneStart = ToneStart,
+        ToneEnd = ToneEnd,
+        ToneSweep = ToneSweep,
+        ToneDecay = ToneDecay,
+        ClickAmp = ClickAmp,
+        ClickTime = ClickTime,
+        RingAmp = RingAmp,
+        RingFreq = RingFreq,
+        RingFreq2 = RingFreq2,
+        RingDecay = RingDecay,
+        TailAmp = TailAmp,
+        TailDecay = TailDecay,
+        TailCutoff = TailCutoff,
+        Repeats = Repeats,
+        RepeatDelay = RepeatDelay,
+        RepeatGain = RepeatGain,
+        RepeatPitchStep = RepeatPitchStep,
+        Delay = Delay
+    };
 
     public static IReadOnlyDictionary<string, SfxRecipe> LoadFromFile(string path)
     {

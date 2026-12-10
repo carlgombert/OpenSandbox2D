@@ -8,3 +8,8 @@ saves/*.json
 src/FreeTown/Content/bin/
 src/FreeTown/Content/obj/
 __pycache__/
+
+# save slots, the play session and harness saves
+saves/slot*/
+saves/session/
+saves/harness/

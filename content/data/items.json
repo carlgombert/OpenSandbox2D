@@ -121,5 +121,23 @@
     "name": { "en": "Seaweed" },
     "category": "misc",
     "description": { "en": "A slimy green tangle off the end of the pier." }
+  },
+  {
+    "id": "key_apartment_14",
+    "name": { "en": "Key to Apartment 14" },
+    "category": "misc",
+    "description": { "en": "Brass and heavy, with a paper tag in Grisha's hand: '14. Lift the door a little.'" }
+  },
+  {
+    "id": "spoon",
+    "name": { "en": "Grisha's spoon" },
+    "category": "misc",
+    "description": { "en": "A tarnished teaspoon. Not in the will. In the envelope. Everyone who sees it recognises it differently." }
+  },
+  {
+    "id": "ticket_640",
+    "name": { "en": "Lost-property ticket 640" },
+    "category": "misc",
+    "description": { "en": "A claim ticket from the depot's lost-property office. Number 640, like the train." }
   }
 ]

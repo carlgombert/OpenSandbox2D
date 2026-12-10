@@ -1,3 +1,4 @@
+using FreeTown.Audio;
 using FreeTown.Core;
 using FreeTown.Decor;
 using FreeTown.Entities;
@@ -61,6 +62,7 @@ public sealed partial class WorldScene
 
     private void SetDecorate(bool on)
     {
+        var changed = _decorateMode != on;
         if (!on)
         {
             _decorEditor?.Cancel();
@@ -70,6 +72,8 @@ public sealed partial class WorldScene
         _decorateMode = on;
         _decorTarget = null;
         _decorHover = -1;
+        if (changed)
+            _sfx?.Play(on ? WorldSfx.UiOpen : WorldSfx.UiClose);
     }
 
     private void PersistIfDirty()
@@ -161,29 +165,53 @@ public sealed partial class WorldScene
         if (intent.Cancel)
         {
             if (_decorEditor.Held is not null)
+            {
                 _decorEditor.Cancel();
+                _sfx?.Play(WorldSfx.UiClose);
+            }
             else
+            {
                 SetDecorate(false);
+            }
         }
         else if (intent.DecorRotate || intent.Undo)
         {
             if (_decorEditor.Held is not null)
+            {
                 _decorEditor.Rotate();
+                _sfx?.Play(WorldSfx.DecorRotate);
+            }
             else if (_decorHover >= 0)
-                _decorEditor.RotatePlaced(_decorHover, room);
+            {
+                var check = _decorEditor.RotatePlaced(_decorHover, room);
+                _sfx?.Play(check == PlaceCheck.Ok ? WorldSfx.DecorRotate : WorldSfx.UiError);
+            }
         }
         else if (intent.DecorRemove && _decorEditor.Held is null && _decorHover >= 0)
         {
             _decorEditor.Lift(_decorHover);
-            if (!_decorEditor.Store())
+            if (_decorEditor.Store())
+            {
+                _sfx?.Play(WorldSfx.DecorStore);
+            }
+            else
+            {
+                _sfx?.Play(WorldSfx.UiError);
                 _events.Publish(new HudToast("Bag is full", "ui_bag"));
+            }
         }
         else if (intent.Click || intent.Confirm)
         {
             if (_decorEditor.Held is not null && _decorTarget is { } t)
-                _decorEditor.Drop(t.X, t.Y, room);
+            {
+                var check = _decorEditor.Drop(t.X, t.Y, room);
+                _sfx?.Play(check == PlaceCheck.Ok ? WorldSfx.DecorPlace : WorldSfx.UiError);
+            }
             else if (_decorEditor.Held is null && _decorHover >= 0)
-                _decorEditor.Lift(_decorHover);
+            {
+                if (_decorEditor.Lift(_decorHover))
+                    _sfx?.Play(WorldSfx.DecorLift);
+            }
         }
 
         Refresh(room, wx, wy);

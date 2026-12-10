@@ -44,7 +44,7 @@ def town() -> MapBuilder:
         mb.prop("planter_concrete", x, y)
     for (x, y) in ((22.5, 13.5), (57, 13.5), (22.5, 21), (57, 21)):
         mb.prop("tree_poplar", x, y)
-    mb.readable("sign_municipal", 46, 13, "Free Town Central Station. Trains to Beach, Farm and Pressworks.")
+    mb.readable("sign_municipal", 46, 13, "Rîbniţa Central Station. Trains to Beach, Farm and Pressworks.")
     mb.prop("phone_booth", 31, 13)
     mb.prop("kvass_barrel", 36, 20.5, solid=True)
 

@@ -382,11 +382,11 @@ public class FactoryTests
         {
             "leave", "title", "memo_header", "memo_to", "memo_re", "memo_priority", "standing", "signed", "bank",
             "bin_export", "bin_press", "bin_scrap", "time", "plan", "wages", "multiplier", "reprimands",
-            "intro_title", "intro_body", "intro_controls", "intro_pay", "intro_start", "intro_best",
-            "amend_title", "amend_note", "amend_continue", "reprimand", "productivity", "ledger_title",
+            "intro_title", "intro_body", "hint_diverter", "hint_click", "intro_pay", "btn_clock_in", "intro_best",
+            "amend_title", "amend_note", "btn_back", "reprimand", "productivity", "ledger_title",
             "ledger_sorted", "ledger_mistakes", "ledger_streak", "ledger_plan", "ledger_wages", "ledger_fines",
             "ledger_bonus", "ledger_total", "end_timeup", "end_senthome", "end_walkedoff", "no_medal", "record",
-            "ledger_again", "ledger_leave", "walk_off"
+            "btn_again", "btn_leave", "walk_off"
         };
         foreach (var id in ids)
             Assert.True(config.Text.Has(id), $"factory.json text.{id} missing");

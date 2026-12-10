@@ -38,8 +38,23 @@ public sealed class HotbarView
         _nameTimer = Math.Max(0f, _nameTimer - dt);
     }
 
-    public static Rectangle LeftHintRect(int i, KeyHint h) =>
-        new(HudLayout.HotbarX - 10 - h.Width, HudLayout.HotbarY + 1 + i * (KeyHint.CapH + 2), h.Width, KeyHint.CapH);
+    /// <summary>Rows that fit beside the hotbar; further left hints wrap into another column.</summary>
+    private const int HintRows = 2;
+
+    public static Rectangle LeftHintRect(int i, IReadOnlyList<KeyHint> hints)
+    {
+        var right = HudLayout.HotbarX - 10;
+        for (var col = 0; col < i / HintRows; col++)
+        {
+            var widest = 0;
+            for (var j = col * HintRows; j < Math.Min(hints.Count, (col + 1) * HintRows); j++)
+                widest = Math.Max(widest, hints[j].Width);
+            right -= widest + 8;
+        }
+
+        var h = hints[i];
+        return new Rectangle(right - h.Width, HudLayout.HotbarY + 1 + i % HintRows * (KeyHint.CapH + 2), h.Width, KeyHint.CapH);
+    }
 
     public static Rectangle RightHintRect(int i, KeyHint h) =>
         new(HudLayout.HotbarX + HudLayout.HotbarWidth + 10, HudLayout.HotbarY + 1 + i * (KeyHint.CapH + 2), h.Width, KeyHint.CapH);
@@ -61,7 +76,7 @@ public sealed class HotbarView
         }
 
         for (var i = 0; i < leftHints.Count; i++)
-            DrawHint(sb, leftHints[i], LeftHintRect(i, leftHints[i]));
+            DrawHint(sb, leftHints[i], LeftHintRect(i, leftHints));
         for (var i = 0; i < rightHints.Count; i++)
             DrawHint(sb, rightHints[i], RightHintRect(i, rightHints[i]));
     }
@@ -91,15 +106,13 @@ public sealed class HotbarView
             t.Draw(name, HudLayout.W / 2f, HudLayout.ItemNameY, HudLayout.Body, Palette.Gold * NameAlpha, TextAlign.Center);
         }
 
-        var lx = HudLayout.HotbarX - 10;
-        var y = HudLayout.HotbarY + 1;
-        foreach (var h in leftHints)
+        for (var i = 0; i < leftHints.Count; i++)
         {
-            h.DrawText(t, lx - h.Width, y, Palette.Paper);
-            y += KeyHint.CapH + 2;
+            var r = LeftHintRect(i, leftHints);
+            leftHints[i].DrawText(t, r.X, r.Y, Palette.Paper);
         }
 
-        y = HudLayout.HotbarY + 1;
+        var y = HudLayout.HotbarY + 1;
         foreach (var h in rightHints)
         {
             h.DrawText(t, HudLayout.HotbarX + HudLayout.HotbarWidth + 10, y, Palette.Paper);

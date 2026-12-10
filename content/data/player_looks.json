@@ -1,0 +1,271 @@
+{
+  "default": {
+    "haircut": "short",
+    "hairColor": "brown",
+    "outfit": "jacket",
+    "skin": "light"
+  },
+  "haircuts": [
+    {
+      "id": "short",
+      "name": {
+        "en": "Short"
+      },
+      "sprite": "player_hair_short",
+      "edge": "player_hair_short_edge"
+    },
+    {
+      "id": "long",
+      "name": {
+        "en": "Long"
+      },
+      "sprite": "player_hair_long",
+      "edge": "player_hair_long_edge"
+    },
+    {
+      "id": "bun",
+      "name": {
+        "en": "Bun"
+      },
+      "sprite": "player_hair_bun",
+      "edge": "player_hair_bun_edge"
+    },
+    {
+      "id": "perm",
+      "name": {
+        "en": "Curly"
+      },
+      "sprite": "player_hair_perm",
+      "edge": "player_hair_perm_edge"
+    },
+    {
+      "id": "wild",
+      "name": {
+        "en": "Wild"
+      },
+      "sprite": "player_hair_wild",
+      "edge": "player_hair_wild_edge"
+    },
+    {
+      "id": "bald",
+      "name": {
+        "en": "Bald"
+      },
+      "sprite": "player_hair_bald",
+      "edge": "player_hair_bald_edge"
+    }
+  ],
+  "hairColors": [
+    {
+      "id": "brown",
+      "name": {
+        "en": "Brown"
+      },
+      "swatch": "hair",
+      "remap": {
+        "roofshadow": "hairdark",
+        "roofmid": "hair",
+        "brick": "barkmid",
+        "soil": "hairdark",
+        "soildark": "coal",
+        "mud": "soot",
+        "brickdark": "trunkshadow"
+      }
+    },
+    {
+      "id": "black",
+      "name": {
+        "en": "Black"
+      },
+      "swatch": "raven",
+      "remap": {
+        "roofshadow": "coal",
+        "roofmid": "raven",
+        "brick": "charcoal",
+        "soil": "coal",
+        "soildark": "coal",
+        "mud": "coal",
+        "brickdark": "graphite"
+      }
+    },
+    {
+      "id": "blonde",
+      "name": {
+        "en": "Blonde"
+      },
+      "swatch": "blonde",
+      "remap": {
+        "roofshadow": "claydull",
+        "roofmid": "blonde",
+        "brick": "cream",
+        "soil": "toast",
+        "soildark": "umber",
+        "mud": "umber",
+        "brickdark": "sand"
+      }
+    },
+    {
+      "id": "ginger",
+      "name": {
+        "en": "Ginger"
+      },
+      "swatch": "auburn",
+      "remap": {
+        "roofshadow": "bark",
+        "roofmid": "auburn",
+        "brick": "ginger",
+        "soil": "sienna",
+        "soildark": "oxblood",
+        "mud": "brickdeep",
+        "brickdark": "auburn"
+      }
+    },
+    {
+      "id": "grey",
+      "name": {
+        "en": "Grey"
+      },
+      "swatch": "hairgrey",
+      "remap": {
+        "roofshadow": "pebble",
+        "roofmid": "hairgrey",
+        "brick": "fog",
+        "soil": "ash",
+        "soildark": "slate",
+        "mud": "slate",
+        "brickdark": "cement"
+      }
+    }
+  ],
+  "outfits": [
+    {
+      "id": "jacket",
+      "name": {
+        "en": "Work jacket"
+      },
+      "sprite": "player_body_jacket"
+    },
+    {
+      "id": "tracksuit",
+      "name": {
+        "en": "Tracksuit"
+      },
+      "sprite": "player_body_tracksuit"
+    },
+    {
+      "id": "overalls",
+      "name": {
+        "en": "Overalls"
+      },
+      "sprite": "player_body_overalls"
+    },
+    {
+      "id": "sweater",
+      "name": {
+        "en": "Sweater"
+      },
+      "sprite": "player_body_sweater"
+    },
+    {
+      "id": "suit",
+      "name": {
+        "en": "Suit"
+      },
+      "sprite": "player_body_suit"
+    },
+    {
+      "id": "dress",
+      "name": {
+        "en": "Dress"
+      },
+      "sprite": "player_body_dress"
+    }
+  ],
+  "skins": [
+    {
+      "id": "light",
+      "name": {
+        "en": "Light"
+      },
+      "swatch": "skin",
+      "remap": {
+        "moon": "skinpale",
+        "coatlight": "skinmid"
+      }
+    },
+    {
+      "id": "pale",
+      "name": {
+        "en": "Pale"
+      },
+      "swatch": "skinpale",
+      "remap": {
+        "skin": "skinpale",
+        "skinshadow": "skinmid",
+        "moon": "skinfair",
+        "skindeep": "skinshadow",
+        "skinmid": "skin",
+        "coatlight": "skin"
+      }
+    },
+    {
+      "id": "olive",
+      "name": {
+        "en": "Olive"
+      },
+      "swatch": "skinolive",
+      "remap": {
+        "skin": "skinolive",
+        "skinshadow": "barklight",
+        "moon": "skintan",
+        "skinmid": "skinshadow",
+        "coatlight": "corduroy"
+      }
+    },
+    {
+      "id": "tan",
+      "name": {
+        "en": "Tan"
+      },
+      "swatch": "skintan",
+      "remap": {
+        "skin": "skintan",
+        "skinshadow": "corduroy",
+        "moon": "skinwarm",
+        "skindeep": "skindark",
+        "skinmid": "skinbrown",
+        "coatlight": "clay"
+      }
+    },
+    {
+      "id": "brown",
+      "name": {
+        "en": "Brown"
+      },
+      "swatch": "skinbrown",
+      "remap": {
+        "skin": "skinbrown",
+        "skinshadow": "skindark",
+        "moon": "skinshadow",
+        "skindeep": "peat",
+        "skinmid": "skindark",
+        "coatlight": "skindeep"
+      }
+    },
+    {
+      "id": "deep",
+      "name": {
+        "en": "Deep"
+      },
+      "swatch": "skindark",
+      "remap": {
+        "skin": "skindark",
+        "skinshadow": "peat",
+        "moon": "skinbrown",
+        "skindeep": "trunkshadow",
+        "skinmid": "bark",
+        "coatlight": "skindark"
+      }
+    }
+  ]
+}

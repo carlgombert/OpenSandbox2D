@@ -1,0 +1,261 @@
+using FreeTown.Rendering;
+using FreeTown.Save;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace FreeTown.Ui.Menus;
+
+/// <summary>Options that apply at once and are kept in settings.json: display, sound, autosave; plus a controls page.</summary>
+public sealed class SettingsScreen : IMenuScreen
+{
+    private const int W = 260, RowH = 20;
+    private static readonly string[] Rows = { "fullscreen", "scale", "volume", "autosave", "controls", "back" };
+    private readonly FrontEnd _fe;
+    private readonly ButtonSet _rows = new();
+    private readonly Rectangle _win = MenuArt.Centered(W, 24 + Rows.Length * RowH + 14);
+
+    public SettingsScreen(FrontEnd fe)
+    {
+        _fe = fe;
+        Layout();
+    }
+
+    public bool Dims => true;
+
+    private GameSettings S => _fe.Host.Settings;
+
+    private Rectangle RowRect(int i) => new(_win.X + 10, _win.Y + 22 + i * RowH, W - 20, RowH - 3);
+    private Rectangle Control(int i) { var r = RowRect(i); return new Rectangle(r.Right - 96, r.Y + 1, 92, r.Height - 2); }
+    private Rectangle LeftArrow(int i) { var c = Control(i); return new Rectangle(c.X, c.Y, 13, c.Height); }
+    private Rectangle RightArrow(int i) { var c = Control(i); return new Rectangle(c.Right - 13, c.Y, 13, c.Height); }
+
+    private void Layout()
+    {
+        var buttons = Rows.Select(id => new MenuButton(id, "", id != "scale" || !S.Fullscreen));
+        _rows.Set(buttons, Rows.Select((_, i) => RowRect(i)));
+    }
+
+    public void Update(in UiInput ui, FrontEnd fe)
+    {
+        if (ui.Cancel || ui.Clicked(MenuArt.CloseRect(_win)))
+        {
+            Close(fe);
+            return;
+        }
+
+        // arrows (mouse) and left/right (keys) adjust stepped values
+        for (var i = 0; i < Rows.Length; i++)
+        {
+            if (Rows[i] is not ("scale" or "volume") || !_rows.Buttons[i].Enabled)
+                continue;
+            if (ui.Clicked(LeftArrow(i))) { Adjust(Rows[i], -1); return; }
+            if (ui.Clicked(RightArrow(i))) { Adjust(Rows[i], +1); return; }
+        }
+
+        if (ui.NavX != 0 && _rows.Focused is { } f)
+        {
+            if (f.Id is "scale" or "volume")
+                Adjust(f.Id, ui.NavX);
+            else if (f.Id is "fullscreen" or "autosave")
+                Toggle(f.Id);
+        }
+
+        switch (_rows.Update(in ui))
+        {
+            case "fullscreen":
+            case "autosave":
+                Toggle(_rows.Focused!.Id);
+                break;
+            case "controls":
+                fe.Push(new ControlsScreen());
+                break;
+            case "back":
+                Close(fe);
+                break;
+        }
+    }
+
+    private void Toggle(string id)
+    {
+        if (id == "fullscreen")
+            S.Fullscreen = !S.Fullscreen;
+        else
+            S.AutosaveOnSleep = !S.AutosaveOnSleep;
+        Changed();
+    }
+
+    private void Adjust(string id, int d)
+    {
+        if (id == "scale")
+            S.WindowScale = Math.Clamp(S.WindowScale + d, GameSettings.MinScale, GameSettings.MaxScale);
+        else
+            S.Volume = Math.Clamp(S.Volume + d, 0, 10);
+        Changed();
+    }
+
+    private void Changed()
+    {
+        _fe.Host.SettingsChanged();
+        var focus = _rows.Focus;
+        Layout();
+        _rows.Focus = focus;
+    }
+
+    private static void Close(FrontEnd fe) => fe.Pop();
+
+    public void DrawPixels(SpriteBatch sb, UiPainter p)
+    {
+        MenuArt.Window(sb, p, _win);
+        p.CloseButton(sb, MenuArt.CloseRect(_win), false);
+        for (var i = 0; i < Rows.Length; i++)
+        {
+            var r = RowRect(i);
+            var id = Rows[i];
+            var focused = _rows.Focus == i;
+            if (id is "controls" or "back")
+            {
+                var b = new Rectangle(r.X + (r.Width - 110) / 2, r.Y, 110, r.Height);
+                p.Button(sb, b, true, focused);
+                if (focused)
+                    MenuArt.FocusTicks(sb, p, b);
+                continue;
+            }
+
+            if (focused)
+                p.Rect(sb, r, Palette.Named("soot"));
+            p.Divider(sb, r.X, r.Bottom + 1, r.Width);
+            var enabled = _rows.Buttons[i].Enabled;
+            var c = Control(i);
+            switch (id)
+            {
+                case "fullscreen":
+                case "autosave":
+                    var on = id == "fullscreen" ? S.Fullscreen : S.AutosaveOnSleep;
+                    Switch(sb, p, new Rectangle(c.Right - 30, c.Y + 2, 30, c.Height - 4), on);
+                    break;
+                case "scale":
+                case "volume":
+                    p.ArrowButton(sb, LeftArrow(i), true, enabled, false);
+                    p.ArrowButton(sb, RightArrow(i), false, enabled, false);
+                    if (id == "volume")
+                    {
+                        var bar = new Rectangle(c.X + 17, c.Y + c.Height / 2 - 2, c.Width - 34, 5);
+                        p.Rect(sb, bar, Palette.Named("void"));
+                        var fill = (bar.Width - 2) * S.Volume / 10;
+                        p.Rect(sb, bar.X + 1, bar.Y + 1, fill, 3, Palette.Named("gold"));
+                        p.Rect(sb, bar.X + 1, bar.Y + 1, fill, 1, Palette.Named("lamplight"));
+                    }
+
+                    break;
+            }
+        }
+    }
+
+    private static void Switch(SpriteBatch sb, UiPainter p, Rectangle r, bool on)
+    {
+        p.Rect(sb, r, Palette.Named("void"));
+        var inner = UiPainter.Inset(r, 1);
+        p.Rect(sb, inner, on ? Palette.Named("emerald") : Palette.Named("graphite"));
+        var knob = new Rectangle(on ? inner.Right - inner.Height : inner.X, inner.Y, inner.Height, inner.Height);
+        p.Rect(sb, knob, Palette.Named("cream"));
+        p.Rect(sb, knob.X, knob.Y, knob.Width, 1, Palette.Named("ivory"));
+        p.Rect(sb, knob.X, knob.Bottom - 1, knob.Width, 1, Palette.Named("tan"));
+    }
+
+    public void DrawText(in UiText t)
+    {
+        t.Draw("Settings", _win.X + 16, _win.Y + 5f, HudLayout.Body, Palette.Named("cream"));
+        for (var i = 0; i < Rows.Length; i++)
+        {
+            var r = RowRect(i);
+            var id = Rows[i];
+            var ty = r.Y + (r.Height - HudLayout.Body) / 2f - 0.5f;
+            if (id is "controls" or "back")
+            {
+                t.Draw(id == "controls" ? "Controls" : "Back", r.Center.X, ty, HudLayout.Body,
+                    _rows.Focus == i ? Palette.Named("ivory") : Palette.Named("cream"), TextAlign.Center);
+                continue;
+            }
+
+            var enabled = _rows.Buttons[i].Enabled;
+            var label = id switch
+            {
+                "fullscreen" => "Fullscreen",
+                "scale" => "Window size",
+                "volume" => "Sound volume",
+                _ => "Autosave when sleeping"
+            };
+            t.Draw(label, r.X + 6, ty, HudLayout.Body, enabled ? Palette.Named("paper") : Palette.Named("pebble"));
+            var c = Control(i);
+            if (id == "scale")
+                t.Draw(S.Fullscreen ? "Fullscreen" : $"{S.WindowScale}x", c.Center.X, ty, HudLayout.Body,
+                    enabled ? Palette.Named("gold") : Palette.Named("pebble"), TextAlign.Center);
+            else if (id is "fullscreen" or "autosave")
+                t.Draw((id == "fullscreen" ? S.Fullscreen : S.AutosaveOnSleep) ? "On" : "Off", c.Right - 36, ty, HudLayout.Small,
+                    Palette.Named("tan"), TextAlign.Right);
+        }
+    }
+}
+
+/// <summary>Read-only list of the keys.</summary>
+public sealed class ControlsScreen : IMenuScreen
+{
+    private static readonly (string Key, string What)[] Keys =
+    {
+        ("WASD / Arrows", "Walk"),
+        ("Enter / Space", "Talk, use, open doors"),
+        ("Left mouse", "Shoot, click menus"),
+        ("1 - 9 / Wheel", "Pick a hotbar slot"),
+        ("R", "Reload"),
+        ("I", "Bag"),
+        ("Q", "Drop the held item"),
+        ("F", "Decorate your room"),
+        ("H", "Hit (blackjack)"),
+        ("Esc", "Close a menu, pause"),
+        ("F2", "Screenshot")
+    };
+
+    private const int W = 260;
+    private readonly Rectangle _win = MenuArt.Centered(W, 30 + Keys.Length * 12 + 28);
+    private readonly ButtonSet _back = new();
+
+    public ControlsScreen()
+    {
+        _back.Set(new[] { new MenuButton("back", "Back") },
+            new[] { new Rectangle(_win.X + (W - 80) / 2, _win.Bottom - 24, 80, 18) });
+    }
+
+    public bool Dims => true;
+
+    public void Update(in UiInput ui, FrontEnd fe)
+    {
+        if (ui.Cancel || ui.Clicked(MenuArt.CloseRect(_win)) || _back.Update(in ui) == "back")
+            fe.Pop();
+    }
+
+    public void DrawPixels(SpriteBatch sb, UiPainter p)
+    {
+        MenuArt.Window(sb, p, _win);
+        p.CloseButton(sb, MenuArt.CloseRect(_win), false);
+        for (var i = 0; i < Keys.Length; i++)
+        {
+            if (i % 2 == 0)
+                p.Rect(sb, _win.X + 8, _win.Y + 22 + i * 12, W - 16, 12, Palette.Named("soot") * 0.8f);
+        }
+
+        _back.DrawPixels(sb, p);
+    }
+
+    public void DrawText(in UiText t)
+    {
+        t.Draw("Controls", _win.X + 16, _win.Y + 5f, HudLayout.Body, Palette.Named("cream"));
+        for (var i = 0; i < Keys.Length; i++)
+        {
+            var y = _win.Y + 24.5f + i * 12;
+            t.Draw(Keys[i].Key, _win.X + 14, y, HudLayout.Small, Palette.Named("gold"));
+            t.Draw(Keys[i].What, _win.X + 110, y, HudLayout.Small, Palette.Named("paper"));
+        }
+
+        _back.DrawText(in t);
+    }
+}

@@ -1,3 +1,4 @@
+using FreeTown.Audio;
 using FreeTown.Casino;
 using FreeTown.Core;
 using FreeTown.Economy;
@@ -28,6 +29,7 @@ public sealed class SlotScreen
     private readonly CasinoText _text;
     private readonly CasinoChrome _chrome;
     private readonly SlotPanels _panels;
+    private readonly ISfxSink? _sfx;
     private readonly SlotReelSpin[] _reels = new SlotReelSpin[SlotReels.Count];
     private readonly SlotCoinShower _shower = new();
     private List<CasinoButton> _buttons = new();
@@ -38,13 +40,16 @@ public sealed class SlotScreen
     private float _leverT = 99f;
     private float _winT = 99f;
     private bool _spunHere;
+    private float _tickTimer;
+    private float _coinTickTimer;
 
-    public SlotScreen(SlotMachine machine, Wallet wallet, CasinoPainter paint, CasinoText text, IReadOnlyList<int> coins)
+    public SlotScreen(SlotMachine machine, Wallet wallet, CasinoPainter paint, CasinoText text, IReadOnlyList<int> coins, ISfxSink? sfx = null)
     {
         _machine = machine;
         _wallet = wallet;
         _paint = paint;
         _text = text;
+        _sfx = sfx;
         _chrome = new CasinoChrome(paint, text, coins);
         _panels = new SlotPanels(paint, text);
         for (var r = 0; r < SlotReels.Count; r++)
@@ -72,6 +77,7 @@ public sealed class SlotScreen
     {
         _round = _machine.Round;
         Snap();
+        _sfx?.Play(WorldSfx.UiOpen);
     }
 
     /// <summary>Finish every animation (reopening the machine, screenshot harness).</summary>
@@ -120,6 +126,7 @@ public sealed class SlotScreen
         if (intent.Cancel || _chrome.LeaveClicked(intent))
         {
             Snap();
+            _sfx?.Play(WorldSfx.UiClose);
             return false;
         }
 
@@ -131,13 +138,19 @@ public sealed class SlotScreen
             var chip = _chrome.ClickedChip(intent);
             if (chip < 0 && intent.WeaponSlot >= 1 && intent.WeaponSlot <= _chrome.Chips.Count)
                 chip = intent.WeaponSlot - 1;
-            if (chip >= 0)
+            if (chip >= 0 && chip != _chrome.SelectedChip)
+            {
                 _chrome.SelectedChip = chip;
+                _sfx?.Play(ActivitySfx.CasinoChip, 0.85f);
+            }
 
+            var prevLines = _lines;
             if (intent.NavY != 0)
                 _lines = SlotReels.StepLines(_lines, -intent.NavY);
             else if (action == "lines")
                 _lines = SlotReels.StepLines(_lines, 1);
+            if (_lines != prevLines)
+                _sfx?.Play(WorldSfx.UiClick);
 
             if (intent.DecorRotate || action == "max")
                 MaxBet();
@@ -168,14 +181,18 @@ public sealed class SlotScreen
         {
             case SlotSpinError.NoMoney:
                 _chrome.Flash("no_money");
+                _sfx?.Play(WorldSfx.UiError);
                 return;
             case SlotSpinError.BelowMin:
                 _chrome.Flash("min_bet", _machine.MinBet);
+                _sfx?.Play(WorldSfx.UiError);
                 return;
             case SlotSpinError.AboveMax:
                 _chrome.Flash("max_bet", _machine.MaxBet);
+                _sfx?.Play(WorldSfx.UiError);
                 return;
             case SlotSpinError.InvalidBet:
+                _sfx?.Play(WorldSfx.UiError);
                 return;
         }
 
@@ -196,9 +213,15 @@ public sealed class SlotScreen
 
         _lines = lines;
         if (best >= 0)
+        {
             _chrome.SelectedChip = best;
+            _sfx?.Play(ActivitySfx.CasinoChip);
+        }
         else
+        {
             _chrome.Flash("no_money");
+            _sfx?.Play(WorldSfx.UiError);
+        }
     }
 
     private void StartReels()
@@ -207,8 +230,11 @@ public sealed class SlotScreen
             _reels[r].Start(_machine.Stops[r], FirstStop + r * StopGap);
         _leverT = 0f;
         _winT = -1f;
+        _tickTimer = 0f;
+        _coinTickTimer = 0f;
         _shower.Clear();
         _spunHere = true;
+        _sfx?.Play(ActivitySfx.SlotLever);
     }
 
     /// <summary>Second press while spinning: stop the reels in quick succession.</summary>
@@ -216,6 +242,7 @@ public sealed class SlotScreen
     {
         for (var r = 0; r < SlotReels.Count; r++)
             _reels[r].Hurry(0.12f + r * 0.1f);
+        _sfx?.Play(WorldSfx.UiClick);
     }
 
     private List<CasinoButton> BuildButtons()
@@ -236,18 +263,51 @@ public sealed class SlotScreen
     {
         _time += dt;
         _leverT += dt;
-        foreach (var reel in _reels)
-            reel.Update(dt);
+        var anySpinning = false;
+        for (var r = 0; r < _reels.Length; r++)
+        {
+            var wasLanded = _reels[r].Landed;
+            _reels[r].Update(dt);
+            if (!wasLanded && _reels[r].Landed)
+                _sfx?.Play(ActivitySfx.SlotStop, pitch: (r - 1) * 0.06f);
+            if (!_reels[r].Landed)
+                anySpinning = true;
+        }
+
+        if (anySpinning)
+        {
+            _tickTimer -= dt;
+            if (_tickTimer <= 0f)
+            {
+                _tickTimer = 0.085f;
+                _sfx?.Play(ActivitySfx.SlotTick);
+            }
+        }
 
         if (_winT < 0f && !Spinning && _machine.Phase == SlotPhase.Settled)
         {
             _winT = 0f;
-            if (_machine.LastPayout > 0 && BigWin)
-                _shower.Burst(Jackpot ? 3f : 1.6f, Jackpot ? 45f : 28f, _machine.Round);
+            _coinTickTimer = 0f;
+            if (_machine.LastPayout > 0)
+            {
+                _sfx?.Play(BigWin ? ActivitySfx.CasinoBigWin : ActivitySfx.CasinoWin);
+                if (BigWin)
+                    _shower.Burst(Jackpot ? 3f : 1.6f, Jackpot ? 45f : 28f, _machine.Round);
+            }
         }
         else if (_winT >= 0f)
         {
             _winT += dt;
+            if (HasWin && _winT < CountTime)
+            {
+                _coinTickTimer -= dt;
+                if (_coinTickTimer <= 0f)
+                {
+                    _coinTickTimer = 0.075f;
+                    var prog = Math.Clamp(_winT / CountTime, 0f, 1f);
+                    _sfx?.Play(ActivitySfx.SlotCoinTick, pitch: prog * 0.22f);
+                }
+            }
         }
 
         _shower.Update(dt);

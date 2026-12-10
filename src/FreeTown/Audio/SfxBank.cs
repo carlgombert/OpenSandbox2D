@@ -9,7 +9,8 @@ public sealed class SfxBank : ISfxSink, IDisposable
     /// <summary>Same sound retriggered faster than this is skipped (full-auto casings, pellet impacts).</summary>
     private const float MinRetrigger = 0.03f;
 
-    private readonly Dictionary<string, SoundEffect> _effects = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, SoundEffect[]> _effects = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, int> _lastVariant = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, double> _lastPlayed = new(StringComparer.OrdinalIgnoreCase);
     private readonly Random _rng = new(11);
     private readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
@@ -29,8 +30,16 @@ public sealed class SfxBank : ISfxSink, IDisposable
             var bank = new SfxBank();
             foreach (var (id, recipe) in recipes)
             {
-                var pcm = SfxSynth.Render(recipe);
-                bank._effects[id] = new SoundEffect(SfxSynth.ToBytes(pcm), SfxSynth.SampleRate, AudioChannels.Mono);
+                var count = Math.Clamp(recipe.Variants, 1, 8);
+                var list = new SoundEffect[count];
+                for (var v = 0; v < count; v++)
+                {
+                    var variant = v == 0 ? recipe : recipe.WithSeed(recipe.Seed + v * 131);
+                    var pcm = SfxSynth.Render(variant);
+                    list[v] = new SoundEffect(SfxSynth.ToBytes(pcm), SfxSynth.SampleRate, AudioChannels.Mono);
+                }
+
+                bank._effects[id] = list;
             }
 
             return bank;
@@ -44,7 +53,7 @@ public sealed class SfxBank : ISfxSink, IDisposable
 
     public void Play(string id, float volume = 1f, float pan = 0f, float pitch = 0f)
     {
-        if (string.IsNullOrEmpty(id) || !_effects.TryGetValue(id, out var effect))
+        if (string.IsNullOrEmpty(id) || !_effects.TryGetValue(id, out var variants) || variants.Length == 0)
             return;
 
         var now = _clock.Elapsed.TotalSeconds;
@@ -55,10 +64,11 @@ public sealed class SfxBank : ISfxSink, IDisposable
         var v = Math.Clamp(volume * MasterVolume, 0f, 1f);
         if (v <= 0.005f)
             return;
+        var idx = PickVariant(id, variants.Length);
         var p = Math.Clamp(pitch + ((float)_rng.NextDouble() * 2f - 1f) * PitchVariation, -1f, 1f);
         try
         {
-            effect.Play(v, p, Math.Clamp(pan, -1f, 1f));
+            variants[idx].Play(v, p, Math.Clamp(pan, -1f, 1f));
         }
         catch (Exception)
         {
@@ -66,10 +76,23 @@ public sealed class SfxBank : ISfxSink, IDisposable
         }
     }
 
+    private int PickVariant(string id, int count)
+    {
+        if (count <= 1)
+            return 0;
+        var prev = _lastVariant.TryGetValue(id, out var last) ? last : -1;
+        var pick = _rng.Next(count - 1);
+        if (pick >= prev && prev >= 0)
+            pick++;
+        _lastVariant[id] = pick;
+        return pick;
+    }
+
     public void Dispose()
     {
-        foreach (var e in _effects.Values)
-            e.Dispose();
+        foreach (var list in _effects.Values)
+            foreach (var e in list)
+                e.Dispose();
         _effects.Clear();
     }
 }

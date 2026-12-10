@@ -1,3 +1,4 @@
+using FreeTown.Audio;
 using FreeTown.Core;
 using FreeTown.Economy;
 using FreeTown.Rendering;
@@ -20,6 +21,7 @@ public sealed class InventoryScreen
     private const int BagY = 60;
     private const int HotbarRowY = 138;
     private static readonly Rectangle SortButton = new(354, 56, 78, 16);
+    private static readonly Rectangle LookButton = new(354, 150, 78, 16);
     private static readonly Rectangle Details = new(48, 170, 384, 64);
 
     private readonly UiPainter _paint;
@@ -28,19 +30,22 @@ public sealed class InventoryScreen
     private readonly InventoryCursor _cursor = new();
     private readonly KeyHint[] _help;
     private readonly UiText _measure;
+    private readonly ISfxSink? _sfx;
     private int _kbdSlot;
     private bool _keyboard;
     private int _hover = -1;
     private bool _hoverSort;
+    private bool _hoverLook;
     private float _px, _py;
     private bool _pointer;
 
-    public InventoryScreen(UiPainter paint, Inventory inv, ItemCatalog items, UiText measure)
+    public InventoryScreen(UiPainter paint, Inventory inv, ItemCatalog items, UiText measure, ISfxSink? sfx = null)
     {
         _paint = paint;
         _inv = inv;
         _items = items;
         _measure = measure;
+        _sfx = sfx;
         _help = new[]
         {
             new KeyHint(measure, "Shift", "Move"),
@@ -53,16 +58,34 @@ public sealed class InventoryScreen
 
     public bool IsOpen { get; private set; }
 
+    /// <summary>Whether the wardrobe exists, so the "Change look" button is shown.</summary>
+    public bool LookEnabled { get; set; }
+
+    /// <summary>Set when "Change look" was clicked; the owner closes the bag and opens the wardrobe.</summary>
+    public bool LookRequested { get; private set; }
+
+    public bool TakeLookRequest()
+    {
+        var r = LookRequested;
+        LookRequested = false;
+        return r;
+    }
+
     public void Open()
     {
+        var wasOpen = IsOpen;
         IsOpen = true;
         _kbdSlot = _inv.SelectedHotbar;
         _keyboard = false;
+        if (!wasOpen)
+            _sfx?.Play(WorldSfx.UiOpen);
     }
 
     /// <summary>Close and put the held stack back. Returns what did not fit (drop it).</summary>
     public ItemStack? Close()
     {
+        if (IsOpen)
+            _sfx?.Play(WorldSfx.UiClose);
         IsOpen = false;
         return _cursor.Return(_inv);
     }
@@ -102,13 +125,17 @@ public sealed class InventoryScreen
         _py = intent.PointerY;
         _hover = _pointer && !_keyboard ? SlotAt(_px, _py) : -1;
         _hoverSort = _pointer && SortButton.Contains((int)_px, (int)_py);
+        _hoverLook = LookEnabled && _pointer && LookButton.Contains((int)_px, (int)_py);
         if (_hover >= 0)
             _kbdSlot = _hover;
 
         if (intent.NavX != 0 || intent.NavY != 0)
         {
             _keyboard = true;
-            _kbdSlot = Step(_kbdSlot, intent.NavX, intent.NavY);
+            var next = Step(_kbdSlot, intent.NavX, intent.NavY);
+            if (next != _kbdSlot)
+                _sfx?.Play(WorldSfx.UiMove);
+            _kbdSlot = next;
         }
 
         if (intent.Click)
@@ -119,10 +146,16 @@ public sealed class InventoryScreen
                     InventoryCursor.QuickMove(_inv, _hover);
                 else
                     _cursor.LeftClick(_inv, _hover);
+                _sfx?.Play(WorldSfx.UiClick);
             }
             else if (_hoverSort)
             {
                 _inv.SortBag(SortRank);
+                _sfx?.Play(WorldSfx.UiOpen, 0.8f);
+            }
+            else if (_hoverLook)
+            {
+                LookRequested = true;
             }
             else if (!Window.Contains((int)_px, (int)_py) && _cursor.IsHolding)
             {
@@ -131,7 +164,10 @@ public sealed class InventoryScreen
         }
 
         if (intent.Undo && Focus >= 0)
+        {
             _cursor.RightClick(_inv, Focus);
+            _sfx?.Play(WorldSfx.UiClick, 0.85f, pitch: 0.08f);
+        }
 
         if (intent.Confirm && _keyboard)
         {
@@ -139,10 +175,14 @@ public sealed class InventoryScreen
                 InventoryCursor.QuickMove(_inv, _kbdSlot);
             else
                 _cursor.LeftClick(_inv, _kbdSlot);
+            _sfx?.Play(WorldSfx.UiClick);
         }
 
         if (intent.WeaponSlot is >= 1 and <= Inventory.HotbarSize && Focus >= 0 && !_cursor.IsHolding)
+        {
             SwapWithHotbar(Focus, intent.WeaponSlot - 1);
+            _sfx?.Play(WorldSfx.UiClick);
+        }
 
         if (intent.Drop && Focus >= 0 && _inv.TakeFromSlot(Focus, 1) is { } one)
             return one;
@@ -203,6 +243,8 @@ public sealed class InventoryScreen
 
         _paint.Divider(sb, GridX, HotbarRowY - 12, Inventory.HotbarSize * UiPainter.SlotPitch - 2);
         _paint.Button(sb, SortButton, true, _hoverSort);
+        if (LookEnabled)
+            _paint.Button(sb, LookButton, true, _hoverLook);
 
         var y = SortButton.Bottom + 10;
         foreach (var h in _help)
@@ -306,6 +348,8 @@ public sealed class InventoryScreen
         t.Draw($"{s.HpCurrent} / {s.HpMax}", Card.Center.X, Card.Y + 105.5f, HudLayout.Small, Palette.Paper, TextAlign.Center);
 
         t.Draw("Sort bag", SortButton.Center.X, SortButton.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
+        if (LookEnabled)
+            t.Draw("Change look", LookButton.Center.X, LookButton.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
         var y = SortButton.Bottom + 10;
         foreach (var h in _help)
         {

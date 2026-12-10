@@ -1,4 +1,4 @@
-# Free Town: agent rules
+# Kafkaesque Adventures in Transnistria and the Greater Eastern Europe: agent rules
 
 ## Project
 
@@ -7,6 +7,7 @@ Sandbox: no story, no reputation system. Supports LAN co-op (listen-server, 2–
 
 - Design: [docs/concept.md](docs/concept.md)
 - Milestones and git policy: [docs/milestones.md](docs/milestones.md)
+- Story, missions and cutscenes: [docs/story.md](docs/story.md), [docs/missions.md](docs/missions.md)
 
 ## Commands
 

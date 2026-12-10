@@ -19,6 +19,9 @@ public sealed class Wallet
         Balance = checked(Balance + amount);
     }
 
+    /// <summary>Replace the balance (new game, loading a save).</summary>
+    public void Set(int balance) => Balance = Math.Max(0, balance);
+
     public bool CanAfford(int amount) => amount <= 0 || Balance >= amount;
 
     public bool TrySpend(int amount)
