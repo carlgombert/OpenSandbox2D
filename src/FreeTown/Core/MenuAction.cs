@@ -16,7 +16,9 @@ public enum MenuVerb
     DecorStore,
     /// <summary>Enter or leave decorate mode.</summary>
     ToggleDecorate,
-    OpenBag
+    OpenBag,
+    /// <summary>Open the wardrobe to change the player's haircut, hair colour, outfit and skin.</summary>
+    OpenWardrobe
 }
 
 public readonly record struct MenuAction(MenuVerb Verb, string? Id = null, int Index = -1);

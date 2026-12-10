@@ -22,7 +22,7 @@ Ramp3 = tuple[str, str, str]  # dark, base, light
 @dataclass
 class Look:
     hair: Ramp3 = ("hairdark", "hair", "barkmid")
-    hair_style: str = "short"        # short, bald, long, bun, perm, wild, scarf, cap, peaked, fez (curls + fez)
+    hair_style: str = "short"        # short, bald, long, bun, perm, wild, scarf, cap, peaked, fez (curls + fez); none = bare head, no brows
     hat: Optional[tuple[str, str, str, str]] = None  # dark, base, light, band/accent
     skin: tuple[str, str, str] = ("skinmid", "skin", "skinpale")
     top: Ramp3 = ("coatdark", "coat", "coatlight")
@@ -390,8 +390,9 @@ def head_front(cv: Canvas, lk: Look, back: bool) -> None:
     put(cv, 3, 7, s0); put(cv, 12, 7, s0)
     if not back:
         put(cv, 6, 6, lk.eye); put(cv, 9, 6, lk.eye)
-        put(cv, 6, 5, darker(lk.hair[0]) if lk.hair_style != "bald" else s0)
-        put(cv, 9, 5, darker(lk.hair[0]) if lk.hair_style != "bald" else s0)
+        if lk.hair_style != "none":
+            put(cv, 6, 5, darker(lk.hair[0]) if lk.hair_style != "bald" else s0)
+            put(cv, 9, 5, darker(lk.hair[0]) if lk.hair_style != "bald" else s0)
         put(cv, 7, 7, s0)
         hrow(cv, 7, 8, 8, "lips" if lk.blush else s0)
         if lk.blush:
@@ -550,7 +551,8 @@ def head_side(cv: Canvas, lk: Look) -> None:
     hrow(cv, 7, 10, 9, s0)
     put(cv, 11, 9, None)
     put(cv, 10, 6, lk.eye)
-    put(cv, 10, 5, darker(hd) if lk.hair_style != "bald" else s0)
+    if lk.hair_style != "none":
+        put(cv, 10, 5, darker(hd) if lk.hair_style != "bald" else s0)
     put(cv, 11, 8, "lips" if lk.blush else s0)
     put(cv, 7, 6, s0); put(cv, 7, 7, s0)            # ear
     put(cv, 8, 6, s1)
@@ -631,7 +633,7 @@ def head_side(cv: Canvas, lk: Look) -> None:
 
 
 # ---------------------------------------------------------------- frames
-def frame(lk: Look, direction: str, f: int) -> Canvas:
+def frame(lk: Look, direction: str, f: int, outline: bool = True) -> Canvas:
     cv = Canvas(FW, FH)
     if direction in ("south", "north"):
         back = direction == "north"
@@ -653,7 +655,8 @@ def frame(lk: Look, direction: str, f: int) -> Canvas:
                 c = cv.get(x, y)
                 if c in to_skin:
                     cv.set(x, y, to_skin[c])
-    cv.outline(None, darken=2)
+    if outline:
+        cv.outline(None, darken=2)
     if direction == "west":
         m = Canvas(FW, FH)
         m.blit(cv, 0, 0, flipx=True)

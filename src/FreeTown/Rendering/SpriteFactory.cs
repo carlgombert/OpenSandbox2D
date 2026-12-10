@@ -67,11 +67,12 @@ public sealed class SpriteFactory
     public void Register(CharacterDef def)
     {
         _characters[def.Id] = def;
-        if (_characterTextures.TryGetValue(def.Id, out var old))
-        {
+        if (_characterTextures.Remove(def.Id, out var old))
             old.Dispose();
-            _characterTextures.Remove(def.Id);
-        }
+        // the sheet and its hit-flash silhouette are also cached by name; drop both so they rebake
+        _cache.Remove(def.Id);
+        if (_cache.Remove(def.Id + "#silhouette", out var silhouette))
+            silhouette.Dispose();
     }
 
     public void LoadDirectory(string directory, string searchPattern)

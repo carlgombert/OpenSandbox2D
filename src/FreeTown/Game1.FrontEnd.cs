@@ -159,6 +159,8 @@ public partial class Game1 : IFrontEndHost
             _cutscene.Skip();
         if (_gameHud.IsBagOpen)
             _gameHud.CloseBag();
+        if (_wardrobe.IsOpen)
+            _wardrobe.Close();
         _activeSlot = null;
         _scenes.ChangeScene(new TitleScene(_sprites, _lightTextures, _titleData));
         _scenes.ApplyPending();

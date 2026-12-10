@@ -8,6 +8,7 @@ using FreeTown.Decor;
 using FreeTown.Dialogue;
 using FreeTown.Economy;
 using FreeTown.Fishing;
+using FreeTown.Looks;
 using FreeTown.Entities;
 using FreeTown.Factory;
 using FreeTown.NpcAi;
@@ -69,6 +70,7 @@ public partial class Game1 : Game
     private GameFont _gameFont = null!;
     private DialogueUi _dialogueUi = null!;
     private GameHud _gameHud = null!;
+    private WardrobeFlow _wardrobe = null!;
     private UiPainter _uiPainter = null!;
     private HudState? _hudState;
     private Point _lastMouse;
@@ -246,7 +248,10 @@ public partial class Game1 : Game
         _cutscene.GetNpcTile = id => _scenes.Current is WorldScene w ? w.GetNpcTilePosition(id) : null;
         _log.Info($"Cutscenes: {_cutscenes.Count}");
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
-        _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations, _props, _sfx);
+        var looks = LookCatalog.LoadFromFile(Path.Combine(_dataDir, "player_looks.json"));
+        _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations, _props, looks, _sfx);
+        _wardrobe = new WardrobeFlow(_gameHud, new PlayerLookComposer(_sprites, looks), looks, _savesDir, 0, _log.Error);
+        _gameHud.BagLookEnabled = true;
         if (!_weapons.ContainsKey("pistol") || !_weapons.ContainsKey("shotgun") || !_weapons.ContainsKey("rifle"))
             throw new InvalidDataException("weapons.json must define pistol, shotgun, and rifle.");
 
@@ -356,6 +361,11 @@ public partial class Game1 : Game
                 _inventory.Give(id, 1, notify: false);
             _gameHud.OpenBag();
         }
+        else if (ui == "wardrobe")
+        {
+            world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
+            _wardrobe.Open();
+        }
         else if (ui != "hud" && !world.DebugOpenMode(ui, _harness.CenterX, _harness.CenterY))
         {
             _log.Error($"Harness: cannot stage ui '{ui}' on {_harness.MapId}");
@@ -423,7 +433,9 @@ public partial class Game1 : Game
 
             if (_input.WasPressed(Keys.Escape))
             {
-                if (_gameHud.IsBagOpen)
+                if (_wardrobe.IsOpen)
+                    _wardrobe.Close();
+                else if (_gameHud.IsBagOpen)
                     DropFromBag(_gameHud.CloseBag());
                 else if (_cutscene.Active)
                 {
@@ -489,7 +501,21 @@ public partial class Game1 : Game
                 ? PlayerIntent.None(0)
                 : BuildGameplayIntent();
 
-            if (!_console.IsOpen && intent.InventoryToggle && _scenes.Current is WorldScene { IsCasinoOpen: false })
+            if (_wardrobe.IsOpen)
+            {
+                if (intent.WardrobeToggle)
+                    _wardrobe.Close();
+                else
+                    _wardrobe.Update(intent);
+                intent = PlayerIntent.None(intent.PlayerId);
+            }
+            else if (!_console.IsOpen && intent.WardrobeToggle && _scenes.Current is WorldScene { IsCasinoOpen: false, HasEscapeModal: false })
+            {
+                DropFromBag(_gameHud.CloseBag());
+                _wardrobe.Open();
+                intent = PlayerIntent.None(intent.PlayerId);
+            }
+            else if (!_console.IsOpen && intent.InventoryToggle && _scenes.Current is WorldScene { IsCasinoOpen: false })
             {
                 if (_gameHud.IsBagOpen)
                     DropFromBag(_gameHud.CloseBag());
@@ -500,16 +526,24 @@ public partial class Game1 : Game
             else if (_gameHud.IsBagOpen)
             {
                 DropFromBag(_gameHud.UpdateBag(intent));
+                if (_gameHud.TakeBagLookRequest())
+                {
+                    DropFromBag(_gameHud.CloseBag());
+                    _wardrobe.Open();
+                }
+
                 intent = PlayerIntent.None(intent.PlayerId);
             }
 
             var overHud = false;
-            if (!_console.IsOpen && !_gameHud.IsBagOpen && _hudState is { } menuState &&
+            if (!_console.IsOpen && !_gameHud.IsBagOpen && !_wardrobe.IsOpen && _hudState is { } menuState &&
                 _scenes.Current is WorldScene menuWorld)
             {
                 var menu = _gameHud.UpdateMenu(intent, menuState);
                 if (menu.Action is { Verb: MenuVerb.OpenBag })
                     _gameHud.OpenBag();
+                else if (menu.Action is { Verb: MenuVerb.OpenWardrobe })
+                    _wardrobe.Open();
                 else if (menu.Action is { } action)
                     menuWorld.ApplyMenu(action);
                 if (menu.Consumed)
@@ -521,7 +555,7 @@ public partial class Game1 : Game
 
             if (_scenes.Current is WorldScene aimWorld)
             {
-                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || overHud;
+                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || _wardrobe.IsOpen || overHud;
                 IsMouseVisible = !aimWorld.ShowCrosshair;
             }
             else
