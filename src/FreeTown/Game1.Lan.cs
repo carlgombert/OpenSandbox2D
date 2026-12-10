@@ -1,0 +1,517 @@
+using System.Net.Sockets;
+using FreeTown.Combat;
+using FreeTown.Core;
+using FreeTown.Entities;
+using FreeTown.Looks;
+using FreeTown.Net;
+using FreeTown.NpcAi;
+using FreeTown.Rendering;
+using FreeTown.Scenes;
+using FreeTown.Story;
+
+namespace FreeTown;
+
+/// <summary>
+/// LAN co-op for free play (docs/lan.md). The host opens a running free-play game from the pause menu; guests
+/// join from the title screen. The host owns NPCs, world time and NPC damage. Each machine owns its own player's
+/// movement and health. Shots are broadcast and replayed everywhere on that map.
+/// </summary>
+public partial class Game1
+{
+    private NetHost? _netHost;
+    private NetClient? _netClient;
+    private bool _lanJoined;
+    private LanDiscovery? _lanBrowse;
+    private string? _lanStatus;
+    private readonly Dictionary<int, RemotePlayer> _remotes = new();
+    private readonly NpcSync _npcSync = new();
+    private readonly List<ShotRequest> _lanNpcShots = new();
+    private readonly List<PlayerObservation> _lanObs = new();
+    private PlayerLookComposer _lookComposer = null!;
+    private float _lanStateTimer;
+    private float _lanNpcTimer;
+    private float _lanClockTimer;
+
+    /// <summary>A session is running and this machine is part of it.</summary>
+    private bool LanActive => _netHost is not null || (_netClient is not null && _lanJoined);
+
+    private bool IsLanHost => _netHost is not null;
+
+    private bool IsLanGuest => _netClient is not null && _lanJoined;
+
+    private int LocalNetId { get; set; }
+
+    // ------------------------------------------------------------------ IFrontEndHost (LAN)
+    public bool CanSave => !IsLanGuest;
+
+    public bool CanHostLan => InGame && _mode == GameMode.FreePlay && !LanActive;
+
+    public bool HostingLan => IsLanHost;
+
+    public string? LanStatus => _lanStatus;
+
+    public IReadOnlyList<LanSessionInfo> LanSessions => _lanBrowse?.Sessions ?? Array.Empty<LanSessionInfo>();
+
+    public string? LanBrowseError => _lanBrowse?.Error;
+
+    public void HostLan()
+    {
+        if (!CanHostLan)
+            return;
+        try
+        {
+            _netHost = NetHost.Start();
+        }
+        catch (SocketException ex)
+        {
+            _frontEnd.Flash("Can't open the game to LAN");
+            _log.Error($"LAN host failed: {ex.SocketErrorCode} {ex.Message}");
+            return;
+        }
+
+        LocalNetId = NetProtocol.HostNetId;
+        var address = NetHost.LocalAddressHint();
+        _log.Info($"LAN: hosting on {address}:{_netHost.Port}");
+        _gameHud.Toast(new HudToast($"Open to LAN at {address}"));
+        _frontEnd.Close();
+    }
+
+    public void StopHostingLan()
+    {
+        if (!IsLanHost)
+            return;
+        LeaveLan();
+        _gameHud.Toast(new HudToast("LAN game closed"));
+        _frontEnd.Close();
+    }
+
+    public void StartLanBrowse()
+    {
+        _lanBrowse ??= new LanDiscovery();
+        if (_netClient is { Status: ClientStatus.Failed or ClientStatus.Closed })
+            DropClient();
+    }
+
+    public void StopLanBrowse()
+    {
+        _lanBrowse?.Dispose();
+        _lanBrowse = null;
+        if (_netClient is not null && !_lanJoined)
+            DropClient();
+        _lanStatus = null;
+    }
+
+    public void JoinLan(string address, int port = NetProtocol.GamePort)
+    {
+        if (LanActive)
+            LeaveLan();
+        DropClient();
+        _netClient = new NetClient(address, port, ToNetLook(_wardrobe.Look));
+        _lanStatus = $"Connecting to {address}...";
+        _log.Info($"LAN: joining {address}:{port}");
+    }
+
+    // ------------------------------------------------------------------ lifecycle
+    private void InitLan(PlayerLookComposer composer)
+    {
+        _lookComposer = composer;
+        _console.OnLan = OnConsoleLan;
+    }
+
+    /// <summary>Ends any session: closes sockets, forgets other players. Safe to call when none is running.</summary>
+    private void LeaveLan()
+    {
+        _netHost?.Dispose();
+        _netHost = null;
+        DropClient();
+        _remotes.Clear();
+        _npcSync.Clear();
+        _lanNpcShots.Clear();
+        LocalNetId = 0;
+        if (_scenes.Current is WorldScene world)
+            WireLanWorld(world);
+    }
+
+    private void DropClient()
+    {
+        _netClient?.Dispose();
+        _netClient = null;
+        _lanJoined = false;
+    }
+
+    /// <summary>Once per frame, before the world updates (also while menus are open, so nobody times out).</summary>
+    private void UpdateLan(float dt)
+    {
+        if (_netHost is not null)
+            UpdateHost(dt);
+        else if (_netClient is not null)
+            UpdateGuest(dt);
+
+        foreach (var rp in _remotes.Values)
+        {
+            rp.Update(dt);
+            if (rp.LookDirty)
+            {
+                rp.LookDirty = false;
+                _lookComposer.Apply(rp.SimId, FromNetLook(rp.Look));
+            }
+        }
+
+        if (_scenes.Current is WorldScene world)
+        {
+            WireLanWorld(world);
+            FlushOutbox(world);
+        }
+    }
+
+    private void WireLanWorld(WorldScene world)
+    {
+        world.NetActive = LanActive;
+        world.NetId = LocalNetId;
+        world.NetGuest = IsLanGuest;
+        world.RemotePlayers = _remotes.Values;
+        if (!LanActive)
+            world.NetOutbox.Clear();
+    }
+
+    private void FlushOutbox(WorldScene world)
+    {
+        foreach (var msg in world.NetOutbox)
+        {
+            if (_netHost is not null)
+                _netHost.Broadcast(msg);
+            else
+                _netClient?.Send(msg);
+        }
+
+        world.NetOutbox.Clear();
+    }
+
+    // ------------------------------------------------------------------ host
+    private void UpdateHost(float dt)
+    {
+        var host = _netHost!;
+        foreach (var ev in host.Poll())
+        {
+            switch (ev)
+            {
+                case GuestJoined j:
+                    OnGuestJoined(j);
+                    break;
+                case GuestLeft l:
+                    _remotes.Remove(l.NetId);
+                    host.Broadcast(new PlayerLeftMessage(l.NetId));
+                    _gameHud.Toast(new HudToast($"{NetProtocol.PlayerLabel(l.NetId)} left"));
+                    _log.Info($"LAN: guest {l.NetId} left ({l.Reason})");
+                    break;
+                case GuestMessage m:
+                    OnGuestMessage(m.NetId, m.Message);
+                    break;
+            }
+        }
+
+        host.TickBeacon(dt, _clock.Day, _clock.Hour);
+        if (!host.GuestIds.Any())
+            return;
+
+        if (Tick(ref _lanStateTimer, dt, NetProtocol.PlayerStateInterval) && LocalState() is { } state)
+            host.Broadcast(state);
+        if (Tick(ref _lanNpcTimer, dt, NetProtocol.NpcSnapshotInterval))
+            host.Broadcast(NpcSync.Capture(_npcWorld.All));
+        if (Tick(ref _lanClockTimer, dt, NetProtocol.ClockInterval))
+            host.Broadcast(new ClockMessage(_clock.Day, _clock.Hour));
+    }
+
+    private void OnGuestJoined(GuestJoined j)
+    {
+        var host = _netHost!;
+        var roster = new List<RosterEntry> { new(NetProtocol.HostNetId, ToNetLook(_wardrobe.Look)) };
+        roster.AddRange(_remotes.Values.Select(r => new RosterEntry(r.NetId, r.Look)));
+        host.Send(j.NetId, new WelcomeMessage(
+            j.NetId, _clock.Day, _clock.Hour, FreeStartMap, FreeStartX, FreeStartY,
+            _npcWorld.All.Where(n => n.IsDead).Select(n => n.Id).ToList(), roster));
+        host.Send(j.NetId, NpcSync.Capture(_npcWorld.All));
+        host.Broadcast(new PlayerJoinedMessage(j.NetId, j.Look), exceptNetId: j.NetId);
+        _remotes[j.NetId] = new RemotePlayer(j.NetId, j.Look);
+        _gameHud.Toast(new HudToast($"{NetProtocol.PlayerLabel(j.NetId)} joined"));
+        _log.Info($"LAN: guest {j.NetId} joined");
+    }
+
+    private void OnGuestMessage(int netId, NetMessage message)
+    {
+        var host = _netHost!;
+        var world = _scenes.Current as WorldScene;
+        switch (message)
+        {
+            // A guest can only speak for itself: the net id is always the seat the message arrived on.
+            case PlayerStateMessage s:
+                s = s with { NetId = netId };
+                if (_remotes.TryGetValue(netId, out var rp))
+                    rp.Apply(s);
+                host.Broadcast(s, exceptNetId: netId);
+                break;
+            case ShotMessage shot:
+                shot = shot with { NetId = netId };
+                world?.ReplayRemoteShot(shot);
+                host.Broadcast(shot, exceptNetId: netId);
+                break;
+            case NpcHitMessage hit:
+                ApplyGuestNpcHit(hit with { NetId = netId }, world);
+                break;
+        }
+    }
+
+    private void ApplyGuestNpcHit(NpcHitMessage hit, WorldScene? world)
+    {
+        if (_npcWorld.Find(hit.NpcId) is not { IsDead: false } npc || hit.Damage <= 0)
+            return;
+        var damage = Math.Min(hit.Damage, 50);   // a sanity cap; no gun in weapons.json comes close
+        hit = hit with { Damage = damage };
+        if (world is not null && string.Equals(world.Map.Id, npc.MapId, StringComparison.OrdinalIgnoreCase))
+        {
+            world.ApplyRemoteNpcHit(npc, hit);   // knockback, blood and the usual NPC reaction
+            return;
+        }
+
+        // The host is elsewhere: same damage rule, and the NPC still learns who shot it.
+        npc.Health.Damage(damage, minHealth: npc.CanBeKilled ? 0 : 1);
+        if (_remotes.TryGetValue(hit.NetId, out var shooter))
+            _npcWorld.NotifyDirectHit(npc.Id, shooter.SimId, shooter.X, shooter.Y, npc.MapId);
+    }
+
+    // ------------------------------------------------------------------ guest
+    private void UpdateGuest(float dt)
+    {
+        var client = _netClient!;
+        foreach (var msg in client.Poll())
+        {
+            OnHostMessage(msg);
+            if (_netClient is null)
+                return;   // rejected or left while handling
+        }
+
+        if (client.Status == ClientStatus.Failed)
+        {
+            _lanStatus = client.Error ?? "Could not connect.";
+            DropClient();
+            return;
+        }
+
+        if (client.Status == ClientStatus.Closed)
+        {
+            var wasJoined = _lanJoined;
+            _log.Info($"LAN: connection closed ({client.Error})");
+            DropClient();
+            if (wasJoined)
+            {
+                ShowTitle();
+                _frontEnd.Flash("Lost the connection to the host");
+            }
+            else
+            {
+                _lanStatus = client.Error ?? "The host closed the connection.";
+            }
+
+            return;
+        }
+
+        if (!_lanJoined)
+            return;
+        _npcSync.Update(_npcWorld.All, dt);
+        if (Tick(ref _lanStateTimer, dt, NetProtocol.PlayerStateInterval) && LocalState() is { } state)
+            client.Send(state);
+    }
+
+    private void OnHostMessage(NetMessage message)
+    {
+        var world = _scenes.Current as WorldScene;
+        switch (message)
+        {
+            case WelcomeMessage w:
+                OnWelcome(w);
+                break;
+            case RejectMessage r:
+                _lanStatus = r.Reason;
+                DropClient();
+                break;
+            case PlayerJoinedMessage j when j.NetId != LocalNetId:
+                _remotes[j.NetId] = new RemotePlayer(j.NetId, j.Look);
+                _gameHud.Toast(new HudToast($"{NetProtocol.PlayerLabel(j.NetId)} joined"));
+                break;
+            case PlayerLeftMessage l:
+                if (_remotes.Remove(l.NetId))
+                    _gameHud.Toast(new HudToast($"{NetProtocol.PlayerLabel(l.NetId)} left"));
+                break;
+            case PlayerStateMessage s when s.NetId != LocalNetId:
+                if (_remotes.TryGetValue(s.NetId, out var rp))
+                    rp.Apply(s);
+                break;
+            case ShotMessage shot when shot.NetId != LocalNetId:
+                world?.ReplayRemoteShot(shot);
+                break;
+            case NpcSnapshotMessage snap when _lanJoined:
+                _npcSync.Apply(snap, _npcWorld.Find);
+                break;
+            case NpcShotMessage ns when _lanJoined:
+                _lanNpcShots.Add(new ShotRequest(ns.NpcId, ns.TargetX, ns.TargetY,
+                    string.IsNullOrEmpty(ns.WeaponId) ? null : ns.WeaponId));
+                break;
+            case ClockMessage c when _lanJoined:
+                if (c.Day != _clock.Day || MathF.Abs(c.Hour - _clock.Hour) > 0.05f)
+                {
+                    _clock.Restore(c.Day, c.Hour);
+                    SyncLightingFromClock();
+                }
+                break;
+        }
+    }
+
+    /// <summary>The host let us in: start a fresh free-play session (nothing is saved) where the host's guests spawn.</summary>
+    private void OnWelcome(WelcomeMessage w)
+    {
+        var client = _netClient;
+        ResetSession(fresh: true);
+        _netClient = client;   // ResetSession does not touch the link, but keep it explicit
+        _mode = GameMode.FreePlay;
+        _saveStore.ClearSession();
+        _clock.Restore(w.Day, w.Hour);
+        foreach (var id in w.DeadNpcs)
+        {
+            if (_npcWorld.Find(id) is { } npc)
+                npc.Health.Damage(npc.Health.Max);
+        }
+
+        _npcWorld.SnapToSchedules(_clock.Hour);
+        LocalNetId = w.NetId;
+        _lanJoined = true;
+        _remotes.Clear();
+        foreach (var e in w.Roster.Where(e => e.NetId != w.NetId))
+            _remotes[e.NetId] = new RemotePlayer(e.NetId, e.Look);
+
+        StopLanBrowse();
+        if (!EnterWorld(w.MapId, w.SpawnTileX, w.SpawnTileY))
+        {
+            LeaveLan();
+            return;
+        }
+
+        _activeSlot = null;
+        _playSeconds = 0;
+        _playSecondsAtSave = _playSeconds;   // nothing to lose: guests never save
+        _gameHud.Toast(new HudToast($"Joined as {NetProtocol.PlayerLabel(w.NetId)}"));
+        _log.Info($"LAN: joined as {w.NetId} on {w.MapId}");
+    }
+
+    // ------------------------------------------------------------------ per-frame hooks used by Update
+    /// <summary>NPC gunfire this frame: the host's own AI (also sent to guests), or what the host sent a guest.</summary>
+    private IReadOnlyList<ShotRequest> TakeNpcShots()
+    {
+        if (IsLanGuest)
+        {
+            var replay = _lanNpcShots.ToList();
+            _lanNpcShots.Clear();
+            return replay;
+        }
+
+        var shots = _npcWorld.DrainPendingShots();
+        if (_netHost is not null)
+        {
+            foreach (var s in shots)
+                _netHost.Broadcast(new NpcShotMessage(s.NpcId, s.TargetX, s.TargetY, s.WeaponId ?? ""));
+        }
+
+        return shots;
+    }
+
+    /// <summary>Host: guests are players too, so the town's NPCs can see and react to them.</summary>
+    private IReadOnlyList<PlayerObservation> WithRemoteObservations(IReadOnlyList<PlayerObservation> local)
+    {
+        if (!IsLanHost || _remotes.Count == 0)
+            return local;
+        _lanObs.Clear();
+        _lanObs.AddRange(local);
+        foreach (var rp in _remotes.Values)
+        {
+            if (rp.State is not { Health: > 0 } s)
+                continue;
+            _lanObs.Add(new PlayerObservation(
+                PlayerId: rp.SimId,
+                MapId: s.MapId,
+                X: rp.X,
+                Y: rp.Y,
+                Facing: Enum.IsDefined(typeof(Facing), (int)s.Facing) ? (Facing)s.Facing : Facing.South,
+                GunDrawn: s.GunDrawn,
+                AimX: s.AimX,
+                AimY: s.AimY,
+                TalkingToNpcId: string.IsNullOrEmpty(s.TalkingToNpcId) ? null : s.TalkingToNpcId));
+        }
+
+        return _lanObs;
+    }
+
+    private PlayerStateMessage? LocalState()
+    {
+        if (_scenes.Current is not WorldScene world)
+            return null;
+        var p = world.Player;
+        var combat = world.Combat;
+        return new PlayerStateMessage(
+            LocalNetId,
+            world.Map.Id,
+            p.X,
+            p.Y,
+            (byte)p.Facing,
+            (byte)Math.Clamp(p.AnimFrame, 0, 255),
+            p.IsMoving,
+            combat.GunDrawn && combat.HasAim,
+            world.EquippedWeaponId ?? "",
+            combat.AimX,
+            combat.AimY,
+            p.Health.Current,
+            _dialogue.IsActive ? _talkingNpcId ?? "" : "");
+    }
+
+    private static bool Tick(ref float timer, float dt, float interval)
+    {
+        timer -= dt;
+        if (timer > 0f)
+            return false;
+        timer += interval;
+        if (timer < 0f)
+            timer = interval;
+        return true;
+    }
+
+    private static NetLook ToNetLook(PlayerAppearance a) => new(a.Haircut, a.HairColor, a.Outfit, a.Skin);
+
+    private static PlayerAppearance FromNetLook(NetLook l) => new(l.Haircut, l.HairColor, l.Outfit, l.Skin);
+
+    private string OnConsoleLan(string[] args)
+    {
+        switch (args.FirstOrDefault())
+        {
+            case "host":
+                if (!CanHostLan)
+                    return "lan host: needs a free-play game in progress and no session running";
+                HostLan();
+                return IsLanHost ? $"hosting on {NetHost.LocalAddressHint()}:{NetProtocol.GamePort}" : "lan host failed (see log)";
+            case "join" when args.Length >= 2:
+                JoinLan(args[1], args.Length >= 3 && int.TryParse(args[2], out var port) ? port : NetProtocol.GamePort);
+                return $"joining {args[1]}...";
+            case "leave":
+                if (!LanActive && _netClient is null)
+                    return "no LAN session";
+                if (IsLanGuest)
+                    ShowTitle();
+                else
+                    LeaveLan();
+                return "left the LAN session";
+            case "status":
+                return IsLanHost ? $"host, {_netHost!.PlayerCount} player(s)"
+                    : IsLanGuest ? $"guest {LocalNetId}, {_remotes.Count} other player(s)"
+                    : _lanStatus ?? "no LAN session";
+            default:
+                return "usage: lan host | lan join <address> [port] | lan leave | lan status";
+        }
+    }
+}

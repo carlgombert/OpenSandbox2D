@@ -119,6 +119,9 @@ public sealed class CombatFx
             case CombatEventKind.PlayerKilled:
                 OnPlayerHit(e, e.Kind == CombatEventKind.PlayerKilled);
                 break;
+            case CombatEventKind.RemotePlayerHit:
+                OnRemotePlayerHit(e);
+                break;
             case CombatEventKind.DryFire:
                 Play("dry", 0.8f);
                 break;
@@ -404,6 +407,15 @@ public sealed class CombatFx
         }
 
         Blood(e.X, e.Y, e.Height, e.DirX, e.DirY, killed ? 22 : (w?.PelletCount > 1 ? 4 : 8), killed ? 1.4f : 1f);
+        if (!e.FromPlayer)
+        {
+            // Another player's hit (LAN): blood and a thud, but no hit marker or hit-stop on this screen.
+            Play("hit", 0.6f, e.X, e.Y);
+            if (killed)
+                Play("kill", 0.8f, e.X, e.Y);
+            return;
+        }
+
         HitMarker = killed ? 0.28f : 0.14f;
         HitMarkerKill = killed || (HitMarkerKill && HitMarker > 0f);
         HitStop = MathF.Max(HitStop, killed ? w?.KillHitStop ?? 0.06f : w?.HitStop ?? 0.02f);
@@ -411,6 +423,15 @@ public sealed class CombatFx
         Play("hit", 0.9f, e.X, e.Y);
         if (killed)
             Play("kill", 1f, e.X, e.Y);
+    }
+
+    /// <summary>A bullet struck another player's avatar (LAN). Their own machine takes the damage.</summary>
+    private void OnRemotePlayerHit(in CombatEvent e)
+    {
+        Blood(e.X, e.Y, e.Height, e.DirX, e.DirY, 6, 1f);
+        Play("hit", e.FromPlayer ? 0.9f : 0.6f, e.X, e.Y);
+        if (e.FromPlayer)
+            HitMarker = 0.14f;
     }
 
     private void OnPlayerHit(in CombatEvent e, bool killed)

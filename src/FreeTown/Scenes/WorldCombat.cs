@@ -202,6 +202,18 @@ public sealed class WorldCombat
         }
     }
 
+    /// <summary>Another player's drawn gun (LAN), posed from their foot point toward their crosshair.</summary>
+    public void AddRemoteGun(List<(float SortY, Action Draw)> into, SpriteBatch sb, string weaponId, float footX, float footY, float aimX, float aimY)
+    {
+        if (!_weapons.TryGetValue(weaponId, out var weapon))
+            return;
+        var sy = footY - _config.BulletHeight;
+        var angle = MathF.Atan2(aimY - sy, aimX - footX);
+        var pose = CombatPainter.Pose(weapon, footX, sy, angle, 0f, 0f, 1f);
+        var behind = MathF.Sin(angle) < -0.4f;
+        into.Add((footY + (behind ? -0.01f : 0.01f), () => _painter.DrawGun(sb, weapon, pose)));
+    }
+
     /// <summary>Hit flash over a standing body drawn at <paramref name="dest"/>.</summary>
     public void DrawBodyFlash(SpriteBatch sb, string spriteId, Rectangle dest, Rectangle src, Npc? npc)
     {

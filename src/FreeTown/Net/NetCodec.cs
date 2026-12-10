@@ -1,0 +1,243 @@
+using System.Text;
+
+namespace FreeTown.Net;
+
+/// <summary>Binary encoding of <see cref="NetMessage"/>s: one tag byte, then the fields in order. Pure.</summary>
+public static class NetCodec
+{
+    private enum Tag : byte
+    {
+        Hello = 1,
+        Welcome = 2,
+        Reject = 3,
+        PlayerJoined = 4,
+        PlayerLeft = 5,
+        PlayerState = 6,
+        Shot = 7,
+        NpcHit = 8,
+        NpcShot = 9,
+        NpcSnapshot = 10,
+        Clock = 11
+    }
+
+    private const int MaxListCount = 4096;
+
+    public static byte[] Encode(NetMessage message)
+    {
+        using var ms = new MemoryStream();
+        using (var w = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true))
+            Write(w, message);
+        return ms.ToArray();
+    }
+
+    /// <summary>Decodes one message; throws <see cref="InvalidDataException"/> on anything malformed.</summary>
+    public static NetMessage Decode(byte[] payload)
+    {
+        try
+        {
+            using var ms = new MemoryStream(payload, writable: false);
+            using var r = new BinaryReader(ms, Encoding.UTF8);
+            var msg = Read(r);
+            if (ms.Position != ms.Length)
+                throw new InvalidDataException("Trailing bytes after message");
+            return msg;
+        }
+        catch (EndOfStreamException ex)
+        {
+            throw new InvalidDataException("Message cut short", ex);
+        }
+    }
+
+    private static void Write(BinaryWriter w, NetMessage message)
+    {
+        switch (message)
+        {
+            case HelloMessage m:
+                w.Write((byte)Tag.Hello);
+                w.Write(m.Version);
+                WriteLook(w, m.Look);
+                break;
+            case WelcomeMessage m:
+                w.Write((byte)Tag.Welcome);
+                w.Write(m.NetId);
+                w.Write(m.Day);
+                w.Write(m.Hour);
+                w.Write(m.MapId);
+                w.Write(m.SpawnTileX);
+                w.Write(m.SpawnTileY);
+                w.Write(m.DeadNpcs.Count);
+                foreach (var id in m.DeadNpcs)
+                    w.Write(id);
+                w.Write(m.Roster.Count);
+                foreach (var e in m.Roster)
+                {
+                    w.Write(e.NetId);
+                    WriteLook(w, e.Look);
+                }
+                break;
+            case RejectMessage m:
+                w.Write((byte)Tag.Reject);
+                w.Write(m.Reason);
+                break;
+            case PlayerJoinedMessage m:
+                w.Write((byte)Tag.PlayerJoined);
+                w.Write(m.NetId);
+                WriteLook(w, m.Look);
+                break;
+            case PlayerLeftMessage m:
+                w.Write((byte)Tag.PlayerLeft);
+                w.Write(m.NetId);
+                break;
+            case PlayerStateMessage m:
+                w.Write((byte)Tag.PlayerState);
+                w.Write(m.NetId);
+                w.Write(m.MapId);
+                w.Write(m.X);
+                w.Write(m.Y);
+                w.Write(m.Facing);
+                w.Write(m.AnimFrame);
+                w.Write(m.Moving);
+                w.Write(m.GunDrawn);
+                w.Write(m.WeaponId);
+                w.Write(m.AimX);
+                w.Write(m.AimY);
+                w.Write(m.Health);
+                w.Write(m.TalkingToNpcId);
+                break;
+            case ShotMessage m:
+                w.Write((byte)Tag.Shot);
+                w.Write(m.NetId);
+                w.Write(m.MapId);
+                w.Write(m.FootX);
+                w.Write(m.FootY);
+                w.Write(m.DirX);
+                w.Write(m.DirY);
+                w.Write(m.WeaponId);
+                break;
+            case NpcHitMessage m:
+                w.Write((byte)Tag.NpcHit);
+                w.Write(m.NetId);
+                w.Write(m.NpcId);
+                w.Write(m.Damage);
+                w.Write(m.Knockback);
+                w.Write(m.DirX);
+                w.Write(m.DirY);
+                w.Write(m.WeaponId);
+                break;
+            case NpcShotMessage m:
+                w.Write((byte)Tag.NpcShot);
+                w.Write(m.NpcId);
+                w.Write(m.TargetX);
+                w.Write(m.TargetY);
+                w.Write(m.WeaponId);
+                break;
+            case NpcSnapshotMessage m:
+                w.Write((byte)Tag.NpcSnapshot);
+                w.Write(m.Npcs.Count);
+                foreach (var n in m.Npcs)
+                {
+                    w.Write(n.Id);
+                    w.Write(n.MapId);
+                    w.Write(n.X);
+                    w.Write(n.Y);
+                    w.Write(n.Facing);
+                    w.Write(n.AnimFrame);
+                    w.Write(n.Moving);
+                    w.Write(n.Alerted);
+                    w.Write(n.Health);
+                }
+                break;
+            case ClockMessage m:
+                w.Write((byte)Tag.Clock);
+                w.Write(m.Day);
+                w.Write(m.Hour);
+                break;
+            default:
+                throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
+        }
+    }
+
+    private static NetMessage Read(BinaryReader r)
+    {
+        var tag = (Tag)r.ReadByte();
+        switch (tag)
+        {
+            case Tag.Hello:
+                return new HelloMessage(r.ReadInt32(), ReadLook(r));
+            case Tag.Welcome:
+            {
+                var netId = r.ReadInt32();
+                var day = r.ReadInt32();
+                var hour = r.ReadSingle();
+                var map = r.ReadString();
+                var sx = r.ReadInt32();
+                var sy = r.ReadInt32();
+                var dead = new List<string>();
+                var deadCount = ReadCount(r);
+                for (var i = 0; i < deadCount; i++)
+                    dead.Add(r.ReadString());
+                var roster = new List<RosterEntry>();
+                var rosterCount = ReadCount(r);
+                for (var i = 0; i < rosterCount; i++)
+                    roster.Add(new RosterEntry(r.ReadInt32(), ReadLook(r)));
+                return new WelcomeMessage(netId, day, hour, map, sx, sy, dead, roster);
+            }
+            case Tag.Reject:
+                return new RejectMessage(r.ReadString());
+            case Tag.PlayerJoined:
+                return new PlayerJoinedMessage(r.ReadInt32(), ReadLook(r));
+            case Tag.PlayerLeft:
+                return new PlayerLeftMessage(r.ReadInt32());
+            case Tag.PlayerState:
+                return new PlayerStateMessage(
+                    r.ReadInt32(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadByte(), r.ReadByte(),
+                    r.ReadBoolean(), r.ReadBoolean(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadInt32(),
+                    r.ReadString());
+            case Tag.Shot:
+                return new ShotMessage(
+                    r.ReadInt32(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
+                    r.ReadString());
+            case Tag.NpcHit:
+                return new NpcHitMessage(
+                    r.ReadInt32(), r.ReadString(), r.ReadInt32(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
+                    r.ReadString());
+            case Tag.NpcShot:
+                return new NpcShotMessage(r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadString());
+            case Tag.NpcSnapshot:
+            {
+                var count = ReadCount(r);
+                var npcs = new List<NpcState>(count);
+                for (var i = 0; i < count; i++)
+                {
+                    npcs.Add(new NpcState(
+                        r.ReadString(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadByte(), r.ReadByte(),
+                        r.ReadBoolean(), r.ReadBoolean(), r.ReadInt32()));
+                }
+
+                return new NpcSnapshotMessage(npcs);
+            }
+            case Tag.Clock:
+                return new ClockMessage(r.ReadInt32(), r.ReadSingle());
+            default:
+                throw new InvalidDataException($"Unknown message tag {(byte)tag}");
+        }
+    }
+
+    private static int ReadCount(BinaryReader r)
+    {
+        var n = r.ReadInt32();
+        if (n < 0 || n > MaxListCount)
+            throw new InvalidDataException($"List length {n} out of range");
+        return n;
+    }
+
+    private static void WriteLook(BinaryWriter w, NetLook look)
+    {
+        w.Write(look.Haircut);
+        w.Write(look.HairColor);
+        w.Write(look.Outfit);
+        w.Write(look.Skin);
+    }
+
+    private static NetLook ReadLook(BinaryReader r) => new(r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString());
+}

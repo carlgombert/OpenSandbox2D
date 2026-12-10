@@ -50,7 +50,7 @@ public partial class Game1 : IFrontEndHost
     public int? ActiveSlot => _activeSlot;
 
     public bool HasUnsavedProgress =>
-        InGame && (_playSecondsAtSave < 0 || _playSeconds - _playSecondsAtSave > 3.0);
+        InGame && !IsLanGuest && (_playSecondsAtSave < 0 || _playSeconds - _playSecondsAtSave > 3.0);
 
     public SessionInfo Info => _scenes.Current is WorldScene w
         ? new SessionInfo(_locationNames.For(w.Map.Id), _clock.Day, _clock.Hour, _wallet.Balance, _playSeconds)
@@ -77,6 +77,7 @@ public partial class Game1 : IFrontEndHost
 
     public void NewGame(int slot, GameMode mode)
     {
+        LeaveLan();
         ResetSession(fresh: true);
         _mode = mode;
         _saveStore.ClearSession();
@@ -96,6 +97,7 @@ public partial class Game1 : IFrontEndHost
 
     public void LoadGame(int slot)
     {
+        LeaveLan();
         if (_saveStore.TryRead(slot) is not { } data)
         {
             _frontEnd.Flash("That save can't be read");
@@ -132,7 +134,7 @@ public partial class Game1 : IFrontEndHost
 
     public bool SaveGame(int slot)
     {
-        if (_scenes.Current is not WorldScene world)
+        if (IsLanGuest || _scenes.Current is not WorldScene world)
             return false;
         try
         {
@@ -168,6 +170,7 @@ public partial class Game1 : IFrontEndHost
 
     private void ShowTitle()
     {
+        LeaveLan();
         _dialogue.Stop();
         if (_cutscene.Active)
             _cutscene.Skip();

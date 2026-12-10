@@ -8,7 +8,7 @@ namespace FreeTown.Ui.Menus;
 /// <summary>Title screen buttons along the platform: Continue, New Game, Load Game, Settings, Quit.</summary>
 public sealed class MainMenuScreen : IMenuScreen
 {
-    private const int BtnW = 80, BtnH = 18, Gap = 6, Y = 240;
+    private const int BtnW = 70, BtnH = 18, Gap = 6, Y = 240;
     private readonly ButtonSet _buttons = new() { Horizontal = true };
     private SaveSlotInfo? _latest;
 
@@ -27,6 +27,7 @@ public sealed class MainMenuScreen : IMenuScreen
             new MenuButton("continue", "Continue", recent is not null),
             new MenuButton("new", "New Game"),
             new MenuButton("load", "Load Game", anySave),
+            new MenuButton("lan", "Join LAN"),
             new MenuButton("settings", "Settings"),
             new MenuButton("quit", "Quit")
         };
@@ -51,6 +52,9 @@ public sealed class MainMenuScreen : IMenuScreen
                 break;
             case "load":
                 fe.Push(new SlotsScreen(SlotsMode.Load, fe));
+                break;
+            case "lan":
+                fe.Push(new LanJoinScreen(fe));
                 break;
             case "settings":
                 fe.Push(new SettingsScreen(fe));

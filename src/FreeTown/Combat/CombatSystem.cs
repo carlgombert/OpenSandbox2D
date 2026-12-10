@@ -31,6 +31,14 @@ public sealed class CombatSystem
     public float PlayerInvulnerable => _playerInvulnerable;
     public float BulletHeight => _config.BulletHeight;
 
+    /// <summary>
+    /// False on a LAN guest: the host owns NPC health, so the guest's bullets report hits instead of dealing them.
+    /// </summary>
+    public bool AppliesNpcDamage { get; set; } = true;
+
+    /// <summary>Other players' avatars on this map (LAN), refreshed by the scene every frame. Bullets stop on them.</summary>
+    public List<RemoteBody> RemoteBodies { get; } = new();
+
     public CombatSystem(
         CombatConfig config,
         IReadOnlyDictionary<string, Weapon> weapons,
@@ -136,6 +144,43 @@ public sealed class CombatSystem
         Fire(footX, footY, dx / len, dy / len, weapon, weapon.SpreadMin, -1, npc, map);
     }
 
+    /// <summary>LAN: replay another player's shot from their foot point. Owner is their simulation id.</summary>
+    public void FireRemote(int ownerSimId, float footX, float footY, float dirX, float dirY, string weaponId, TileMap map)
+    {
+        if (!_weapons.TryGetValue(weaponId, out var weapon))
+            return;
+        var len = MathF.Sqrt(dirX * dirX + dirY * dirY);
+        if (len < 0.001f)
+            return;
+        Fire(footX, footY, dirX / len, dirY / len, weapon, weapon.SpreadMin, ownerSimId, null, map);
+    }
+
+    /// <summary>LAN host: a guest's bullet struck <paramref name="npc"/>. Same damage rule as a local hit.</summary>
+    public void ApplyNpcHit(Npc npc, int damage, float knockback, float dirX, float dirY, string weaponId, int ownerSimId)
+    {
+        if (npc.IsDead)
+            return;
+        npc.Health.Damage(damage, minHealth: npc.CanBeKilled ? 0 : 1);
+        var killed = npc.IsDead;
+        var push = knockback * (killed ? _config.DeathKnockbackScale : 1f);
+        AddKnock(npc, dirX * push, dirY * push);
+        var box = Hurtbox.ForNpc(npc, _config.BulletHeight);
+        _events.Add(new CombatEvent
+        {
+            Kind = killed ? CombatEventKind.NpcKilled : CombatEventKind.NpcHit,
+            X = box.CenterX,
+            Y = box.CenterY,
+            Height = _config.BulletHeight,
+            DirX = dirX,
+            DirY = dirY,
+            WeaponId = weaponId,
+            Npc = npc,
+            Damage = damage,
+            OwnerPlayerId = ownerSimId,
+            Remote = true
+        });
+    }
+
     public void Step(float dt, TileMap map, IReadOnlyList<Npc> npcs, Player player)
     {
         _playerInvulnerable = MathF.Max(0f, _playerInvulnerable - dt);
@@ -196,7 +241,7 @@ public sealed class CombatSystem
         var reach = weapon.HoldDistance + weapon.MuzzleLength;
         var muzzleX = footX + dirX * reach;
         var muzzleY = footY + dirY * reach;
-        var fromPlayer = ownerPlayerId >= 0;
+        var fromPlayer = IsLocalOwner(ownerPlayerId);
 
         _events.Add(new CombatEvent
         {
@@ -208,13 +253,15 @@ public sealed class CombatSystem
             DirY = dirY,
             WeaponId = weapon.Id,
             FromPlayer = fromPlayer,
-            Npc = shooter
+            Npc = shooter,
+            OwnerPlayerId = ownerPlayerId,
+            Remote = Net.NetProtocol.IsRemoteSimId(ownerPlayerId)
         });
 
         // Gun barrel poking through a wall: the shot hits the wall right there.
         if (FirstWall(map, footX, footY, muzzleX, muzzleY, out var wt, out var wnx, out var wny, out var tileId))
         {
-            AddWallImpact(footX + (muzzleX - footX) * wt, footY + (muzzleY - footY) * wt, dirX, dirY, wnx, wny, tileId, weapon.Id, fromPlayer);
+            AddWallImpact(footX + (muzzleX - footX) * wt, footY + (muzzleY - footY) * wt, dirX, dirY, wnx, wny, tileId, weapon.Id, ownerPlayerId);
             return;
         }
 
@@ -251,8 +298,9 @@ public sealed class CombatSystem
         }
 
         var bestT = float.MaxValue;
-        var hitKind = 0; // 1 wall, 2 npc, 3 player
+        var hitKind = 0; // 1 wall, 2 npc, 3 player, 4 remote player
         Npc? hitNpc = null;
+        var hitBody = default(RemoteBody);
         int nx = 0, ny = 0, tileId = -1;
 
         if (FirstWall(map, p.PrevX, p.PrevY, p.X, p.Y, out var wt, out var wnx, out var wny, out var wTile))
@@ -280,7 +328,9 @@ public sealed class CombatSystem
                 }
             }
         }
-        else if (_playerInvulnerable <= 0f && !player.Health.IsDead)
+
+        // Anyone's bullet but your own can hit you: NPC shots, and other players' replayed shots (LAN).
+        if (p.OwnerPlayerId != player.PlayerId && _playerInvulnerable <= 0f && !player.Health.IsDead)
         {
             var box = Hurtbox.ForPlayer(player, p.Height);
             if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
@@ -288,6 +338,20 @@ public sealed class CombatSystem
             {
                 bestT = t;
                 hitKind = 3;
+            }
+        }
+
+        foreach (var body in RemoteBodies)
+        {
+            if (body.SimId == p.OwnerPlayerId)
+                continue;
+            var box = Hurtbox.ForPlayerFoot(body.FootX, body.FootY, p.Height);
+            if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
+                t < bestT)
+            {
+                bestT = t;
+                hitKind = 4;
+                hitBody = body;
             }
         }
 
@@ -305,13 +369,30 @@ public sealed class CombatSystem
             switch (hitKind)
             {
                 case 1:
-                    AddWallImpact(hx, hy, dirX, dirY, nx, ny, tileId, p.WeaponId, p.FromPlayer);
+                    AddWallImpact(hx, hy, dirX, dirY, nx, ny, tileId, p.WeaponId, p.OwnerPlayerId);
                     break;
                 case 2:
                     HitNpc(hitNpc!, p, hx, hy, dirX, dirY);
                     break;
                 case 3:
                     HitPlayer(player, p, hx, hy, dirX, dirY);
+                    break;
+                case 4:
+                    _events.Add(new CombatEvent
+                    {
+                        Kind = CombatEventKind.RemotePlayerHit,
+                        X = hx,
+                        Y = hy,
+                        Height = p.Height,
+                        DirX = dirX,
+                        DirY = dirY,
+                        WeaponId = p.WeaponId,
+                        FromPlayer = p.FromLocalPlayer,
+                        Damage = p.Damage,
+                        OwnerPlayerId = p.OwnerPlayerId,
+                        Remote = p.IsRemote,
+                        TileId = hitBody.SimId
+                    });
                     break;
             }
 
@@ -330,17 +411,26 @@ public sealed class CombatSystem
                 DirX = dirX,
                 DirY = dirY,
                 WeaponId = p.WeaponId,
-                FromPlayer = p.FromPlayer
+                FromPlayer = p.FromLocalPlayer,
+                OwnerPlayerId = p.OwnerPlayerId,
+                Remote = p.IsRemote
             });
         }
     }
 
     private void HitNpc(Npc npc, Projectile p, float x, float y, float dirX, float dirY)
     {
-        npc.Health.Damage(p.Damage, minHealth: npc.CanBeKilled ? 0 : 1);
-        var killed = npc.IsDead;
-        var push = p.Knockback * (killed ? _config.DeathKnockbackScale : 1f);
-        AddKnock(npc, dirX * push, dirY * push);
+        // Only the NPCs' owner deals damage: the host for its own bullets. A guest's hit is reported to the host;
+        // a replayed remote bullet is just a show (its owner already reported it).
+        var deals = AppliesNpcDamage && !p.IsRemote;
+        if (deals)
+        {
+            npc.Health.Damage(p.Damage, minHealth: npc.CanBeKilled ? 0 : 1);
+            var push = p.Knockback * (npc.IsDead ? _config.DeathKnockbackScale : 1f);
+            AddKnock(npc, dirX * push, dirY * push);
+        }
+
+        var killed = deals && npc.IsDead;
         _events.Add(new CombatEvent
         {
             Kind = killed ? CombatEventKind.NpcKilled : CombatEventKind.NpcHit,
@@ -351,8 +441,11 @@ public sealed class CombatSystem
             DirY = dirY,
             WeaponId = p.WeaponId,
             Npc = npc,
-            FromPlayer = true,
-            Damage = p.Damage
+            FromPlayer = p.FromLocalPlayer,
+            // A replayed remote bullet is only a show: zero damage marks it so nobody acts on it twice.
+            Damage = p.IsRemote ? 0 : p.Damage,
+            OwnerPlayerId = p.OwnerPlayerId,
+            Remote = p.IsRemote
         });
     }
 
@@ -371,11 +464,13 @@ public sealed class CombatSystem
             DirY = dirY,
             WeaponId = p.WeaponId,
             FromPlayer = false,
-            Damage = p.Damage
+            Damage = p.Damage,
+            OwnerPlayerId = p.OwnerPlayerId,
+            Remote = p.IsRemote
         });
     }
 
-    private void AddWallImpact(float x, float y, float dirX, float dirY, int nx, int ny, int tileId, string weaponId, bool fromPlayer) =>
+    private void AddWallImpact(float x, float y, float dirX, float dirY, int nx, int ny, int tileId, string weaponId, int ownerPlayerId) =>
         _events.Add(new CombatEvent
         {
             Kind = CombatEventKind.WallImpact,
@@ -388,7 +483,9 @@ public sealed class CombatSystem
             NormalY = ny,
             TileId = tileId,
             WeaponId = weaponId,
-            FromPlayer = fromPlayer
+            FromPlayer = IsLocalOwner(ownerPlayerId),
+            OwnerPlayerId = ownerPlayerId,
+            Remote = Net.NetProtocol.IsRemoteSimId(ownerPlayerId)
         });
 
     private CombatEvent PlayerGunEvent(CombatEventKind kind, float x, float y, string weaponId) => new()
@@ -398,8 +495,11 @@ public sealed class CombatSystem
         Y = y,
         Height = _config.BulletHeight,
         WeaponId = weaponId,
-        FromPlayer = true
+        FromPlayer = true,
+        OwnerPlayerId = 0
     };
+
+    private static bool IsLocalOwner(int ownerPlayerId) => ownerPlayerId >= 0 && !Net.NetProtocol.IsRemoteSimId(ownerPlayerId);
 
     private bool FirstWall(TileMap map, float x0, float y0, float x1, float y1, out float t, out int nx, out int ny, out int tileId)
     {
@@ -476,3 +576,6 @@ public sealed class CombatSystem
 
     private readonly record struct Knock(Npc? Npc, float Vx, float Vy);
 }
+
+/// <summary>Another player's avatar as a bullet target: their simulation id and foot point (LAN).</summary>
+public readonly record struct RemoteBody(int SimId, float FootX, float FootY);

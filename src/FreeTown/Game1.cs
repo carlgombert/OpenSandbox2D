@@ -266,7 +266,8 @@ public partial class Game1 : Game
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
         var looks = LookCatalog.LoadFromFile(Path.Combine(_dataDir, "player_looks.json"));
         _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations, _props, looks, _sfx);
-        _wardrobe = new WardrobeFlow(_gameHud, new PlayerLookComposer(_sprites, looks), looks, _savesDir, 0, _log.Error);
+        var lookComposer = new PlayerLookComposer(_sprites, looks);
+        _wardrobe = new WardrobeFlow(_gameHud, lookComposer, looks, _savesDir, 0, _log.Error);
         _gameHud.BagLookEnabled = true;
         if (!_weapons.ContainsKey("pistol") || !_weapons.ContainsKey("shotgun") || !_weapons.ContainsKey("rifle"))
             throw new InvalidDataException("weapons.json must define pistol, shotgun, and rifle.");
@@ -296,6 +297,7 @@ public partial class Game1 : Game
         _events.Subscribe<HudToast>(_gameHud.Toast);
 
         InitFrontEnd();
+        InitLan(lookComposer);
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
         {
             ShowTitle();
@@ -445,8 +447,12 @@ public partial class Game1 : Game
         if (_input.WasPressed(Keys.OemTilde) || _input.WasPressed(Keys.Oem8))
             _console.Toggle();
 
-        // Title screen and pause menu: the world stands still while they are open.
-        if (!_console.IsOpen && UpdateFrontEnd(gameTime))
+        UpdateLan((float)gameTime.ElapsedGameTime.TotalSeconds);
+
+        // Title screen and pause menu: the world stands still while they are open, except in a LAN game,
+        // where pausing would freeze everyone else's town too. Then the menu just takes the input.
+        var menuWasOpen = _frontEnd.IsOpen;
+        if (!_console.IsOpen && UpdateFrontEnd(gameTime) && !(LanActive && InGame))
         {
             SyncCursorVisibility();
             UpdateAmbient((float)gameTime.ElapsedGameTime.TotalSeconds, paused: _scenes.Current is WorldScene);
@@ -454,7 +460,7 @@ public partial class Game1 : Game
             return;
         }
 
-        if (!_console.IsOpen)
+        if (!_console.IsOpen && !menuWasOpen)
         {
             if (_input.WasPressed(Keys.F1))
                 _overlay.Visible = !_overlay.Visible;
@@ -528,7 +534,7 @@ public partial class Game1 : Game
                 AimX: threatWorld.Combat.AimX,
                 AimY: threatWorld.Combat.AimY,
                 TalkingToNpcId: _dialogue.IsActive ? _talkingNpcId : null);
-            playerObs = _playerObsBuf;
+            playerObs = WithRemoteObservations(_playerObsBuf);
             trainsRunning = threatWorld.TrainsRunning();
             _mapCache[threatWorld.Map.Id] = threatWorld.Map;
         }
@@ -541,12 +547,14 @@ public partial class Game1 : Game
             daylight: _renderFx.Daylight,
             trainsRunning: trainsRunning,
             story: _storyState);
-        _npcWorld.TickAll(in perceptionFrame, npcDt);
+        // A LAN guest's NPCs are the host's: they move by snapshot (Game1.Lan), not by local AI.
+        if (!IsLanGuest)
+            _npcWorld.TickAll(in perceptionFrame, npcDt);
+        var npcShots = TakeNpcShots();
         if (_scenes.Current is WorldScene shotWorld)
-            shotWorld.AbsorbNpcShots();
+            shotWorld.AbsorbNpcShots(npcShots);
         else
         {
-            _ = _npcWorld.DrainPendingShots();
             _ = _npcWorld.DrainDoorEvents();
         }
 
@@ -570,7 +578,7 @@ public partial class Game1 : Game
         }
         else
         {
-            var intent = _console.IsOpen
+            var intent = _console.IsOpen || menuWasOpen
                 ? PlayerIntent.None(0)
                 : BuildGameplayIntent();
 
@@ -626,7 +634,7 @@ public partial class Game1 : Game
             }
 
             if (_scenes.Current is WorldScene aimWorld)
-                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || _wardrobe.IsOpen;
+                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || _wardrobe.IsOpen || _frontEnd.IsOpen;
 
             var frame = new FrameInput(intent);
 
@@ -1102,6 +1110,8 @@ public partial class Game1 : Game
 
     protected override void UnloadContent()
     {
+        LeaveLan();
+        StopLanBrowse();
         _events.Unsubscribe<MapChangeRequest>(OnMapChangeRequest);
         _events.Unsubscribe<StartRideRequest>(OnStartRide);
         _events.Unsubscribe<StartCutsceneRequest>(OnStartCutscene);
@@ -1441,6 +1451,13 @@ public partial class Game1 : Game
 
     private void OnSleep(SleepRequest request)
     {
+        if (IsLanGuest)
+        {
+            // World time is the host's: a guest's nap would be undone by the next clock sync.
+            _gameHud.Toast(new HudToast("Only the host can sleep through the night"));
+            return;
+        }
+
         _clock.AdvanceTo(request.WakeHour);
         _npcWorld.SnapToSchedules(_clock.Hour);
         SyncLightingFromClock();
@@ -1486,6 +1503,7 @@ public partial class Game1 : Game
             LineOpen = line => _mode == GameMode.FreePlay || _storyState is null || line.Requires.Evaluate(_storyState),
         };
         WireStoryWorld(world);
+        WireLanWorld(world);
         return world;
     }
 

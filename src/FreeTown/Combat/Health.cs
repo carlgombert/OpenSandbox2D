@@ -30,4 +30,7 @@ public sealed class Health
     }
 
     public void ReviveFull() => Current = Max;
+
+    /// <summary>Overwrite from an authority (a LAN host's snapshot). Clamped to 0..Max.</summary>
+    public void Set(int current) => Current = Math.Clamp(current, 0, Max);
 }
