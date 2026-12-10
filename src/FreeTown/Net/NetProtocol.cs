@@ -3,7 +3,7 @@ namespace FreeTown.Net;
 /// <summary>Fixed numbers of the LAN protocol. Bump <see cref="Version"/> whenever a message layout changes.</summary>
 public static class NetProtocol
 {
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary>TCP game channel (host listens).</summary>
     public const int GamePort = 47611;
@@ -26,6 +26,7 @@ public static class NetProtocol
     public const float PlayerStateInterval = 1f / 20f;
     public const float NpcSnapshotInterval = 1f / 10f;
     public const float ClockInterval = 1f;
+    public const float WantedInterval = 1f / 5f;
     public const float BeaconInterval = 1f;
 
     /// <summary>A beacon not heard again within this time drops off the browser list.</summary>

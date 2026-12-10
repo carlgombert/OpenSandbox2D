@@ -35,6 +35,22 @@ public sealed partial class WorldScene
     /// <summary>Everyone else in the session (all maps; only those on this map are drawn and hittable).</summary>
     public IReadOnlyCollection<RemotePlayer> RemotePlayers { get; set; } = Array.Empty<RemotePlayer>();
 
+    /// <summary>Guest: officers whose siren lights are on, with their light phase (the host's police units aren't here).</summary>
+    public IReadOnlyDictionary<string, float>? NetSirens { get; set; }
+
+    /// <summary>Red/blue light phase for an officer with sirens on: the host's own unit, or a guest's replicated copy.</summary>
+    private bool TrySirenPhase(Npc npc, out float phase)
+    {
+        if (_police?.GetUnit(npc.Id) is { StandingDown: false, SirenLights: true } unit)
+        {
+            phase = unit.LightPhase;
+            return true;
+        }
+
+        phase = 0f;
+        return NetSirens is not null && NetSirens.TryGetValue(npc.Id, out phase);
+    }
+
     /// <summary>Drained by the game every frame and sent to the host (or broadcast by the host).</summary>
     public List<NetMessage> NetOutbox { get; } = new();
 
@@ -112,6 +128,25 @@ public sealed partial class WorldScene
                 NetOutbox.Add(new NpcHitMessage(NetId, npc.Id, e.Damage, knock, e.DirX, e.DirY, e.WeaponId));
                 break;
         }
+    }
+
+    /// <summary>Guest: the host's militia decides; the request goes out and the Surrendered event comes back.</summary>
+    private bool RequestGuestSurrender()
+    {
+        if (_police is null || !_police.GetState(_player.PlayerId).CanSurrender)
+            return false;
+        NetOutbox.Add(new PoliceRequestMessage(NetId, PoliceRequestKind.Surrender));
+        return true;
+    }
+
+    private void ReportGuestDoor(World.Door door) =>
+        NetOutbox.Add(new DoorUsedMessage(NetId, _map.Id, door.X, door.Y, door.Target, door.SpawnX, door.SpawnY));
+
+    /// <summary>Guest died while wanted: drop the local copy now and tell the host to clear the real warrant.</summary>
+    private void ReportGuestDied(Police.WantedState local)
+    {
+        local.Clear();
+        NetOutbox.Add(new PoliceRequestMessage(NetId, PoliceRequestKind.Died));
     }
 
     private bool OnThisMap(RemotePlayer rp) =>

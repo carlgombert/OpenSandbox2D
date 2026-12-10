@@ -24,7 +24,12 @@ public class LanTests
             new ShotMessage(1, "town_center", 10f, 20f, 0.6f, -0.8f, "shotgun"),
             new NpcHitMessage(2, "bg_courtyard_a", 2, 50f, 1f, 0f, "pistol"),
             new NpcShotMessage("guard_a", 100f, 200f, "npc_pistol"),
-            new ClockMessage(3, 14.25f)
+            new ClockMessage(3, 14.25f),
+            new WantedMessage(2, 1, "Disturbing the peace", true, 0.4f, 12f, 30f, 1, 0.5f, 0.2f, true, 75, true,
+                "town_center", 300f, 120f),
+            new PoliceEventMessage(9, 3, "town_center", 1f, 2f, 0, "police_militsioner_4", "Wanted"),
+            new PoliceRequestMessage(1, PoliceRequestKind.Surrender),
+            new DoorUsedMessage(2, "town_center", 10, 11, "interior_bar", 5, 6)
         };
 
         foreach (var m in messages)
@@ -54,7 +59,9 @@ public class LanTests
         var snap = new NpcSnapshotMessage(new[]
         {
             new NpcState("a", "town_center", 1f, 2f, 1, 2, true, false, 3),
-            new NpcState("b", "interior_bar", 5f, 6f, 0, 0, false, true, 0)
+            new NpcState("b", "interior_bar", 5f, 6f, 0, 0, false, true, 0),
+            new NpcState("police_x_1", "town_center", 7f, 8f, 2, 1, true, true, 4,
+                new NpcSpawn("Militsioner", "npc_police", "navy", 4, true, "npc_pistol"), Siren: true)
         });
 
         var back = Assert.IsType<NpcSnapshotMessage>(NetCodec.Decode(NetCodec.Encode(snap)));
@@ -135,7 +142,7 @@ public class LanTests
         sync.Apply(new NpcSnapshotMessage(new[]
         {
             new NpcState("a", "town_center", startX + 10f, npc.Y, 1, 2, true, true, 1)
-        }), id => id == "a" ? npc : null);
+        }), new FakeRoster(npc));
 
         Assert.Equal(startX, npc.X);        // small move: glide, don't jump
         Assert.Equal(1, npc.Health.Current);
@@ -147,10 +154,66 @@ public class LanTests
         sync.Apply(new NpcSnapshotMessage(new[]
         {
             new NpcState("a", "interior_bar", 3f, 4f, 0, 0, false, false, 0)
-        }), id => id == "a" ? npc : null);
+        }), new FakeRoster(npc));
         Assert.Equal("interior_bar", npc.MapId);   // a new map snaps
         Assert.Equal(3f, npc.X);
         Assert.True(npc.IsDead);
+    }
+
+    [Fact]
+    public void NpcSync_CreatesHostSpawnedOfficers_AndRemovesThemWhenGone()
+    {
+        var roster = new FakeRoster();
+        var sync = new NpcSync();
+        var officer = new NpcState("police_x_1", "town_center", 40f, 50f, 0, 0, false, true, 4,
+            new NpcSpawn("Militsioner", "npc_police", "navy", 4, true, "npc_pistol"));
+
+        sync.Apply(new NpcSnapshotMessage(new[] { officer }), roster);
+
+        var npc = Assert.Single(roster.Dynamic);
+        Assert.True(npc.IsPolice);
+        Assert.True(npc.IsDynamic);
+        Assert.Equal(PanicKind.Fight, npc.Panic);
+        Assert.Equal("npc_pistol", npc.CombatConfig?.WeaponId);
+        Assert.Equal((40f, 50f), (npc.X, npc.Y));
+
+        sync.Apply(new NpcSnapshotMessage(Array.Empty<NpcState>()), roster);
+        Assert.Empty(roster.Dynamic);
+    }
+
+    [Fact]
+    public void NpcSync_Sirens_FollowTheHostFlag_AndFlash()
+    {
+        var roster = new FakeRoster();
+        var sync = new NpcSync();
+        var spawn = new NpcSpawn("Militsioner", "npc_police", "navy", 4, true, "npc_pistol");
+
+        sync.Apply(new NpcSnapshotMessage(new[] { new NpcState("p1", "m", 0, 0, 0, 0, false, true, 4, spawn, Siren: true) }), roster);
+        Assert.True(sync.Sirens.TryGetValue("p1", out var before));
+        sync.Update(roster.Dynamic, 0.1f);
+        Assert.NotEqual(before, sync.Sirens["p1"]);   // the lights animate on the guest
+
+        sync.Apply(new NpcSnapshotMessage(new[] { new NpcState("p1", "m", 0, 0, 0, 0, false, true, 4, spawn) }), roster);
+        Assert.False(sync.Sirens.ContainsKey("p1"));  // standing down: lights off
+    }
+
+    [Fact]
+    public void NpcSync_Capture_DescribesOnlyDynamicNpcs()
+    {
+        var regular = new Npc("a", "A", "A", "m", 1, 1, 16, "", "fog");
+        var officer = new Npc("p", "", "Militsioner", "m", 2, 2, 16, "", "navy", PanicKind.Fight, maxHealth: 4,
+            spriteId: "npc_police", combatConfig: new NpcAi.CombatProfile { WeaponId = "npc_pistol" })
+        {
+            IsPolice = true,
+            IsDynamic = true
+        };
+
+        var snap = NpcSync.Capture(new[] { regular, officer }, n => n.IsPolice);
+
+        Assert.Null(snap.Npcs[0].Spawn);
+        Assert.False(snap.Npcs[0].Siren);
+        Assert.True(snap.Npcs[1].Siren);
+        Assert.Equal(new NpcSpawn("Militsioner", "npc_police", "navy", 4, true, "npc_pistol"), snap.Npcs[1].Spawn);
     }
 
     [Fact]
@@ -303,6 +366,18 @@ public class LanTests
         client.Dispose();
         Until(() => host.Poll().OfType<GuestLeft>().Any());
         Assert.Equal(1, host.PlayerCount);
+    }
+
+    private sealed class FakeRoster : INpcRoster
+    {
+        private readonly List<Npc> _npcs;
+
+        public FakeRoster(params Npc[] npcs) => _npcs = npcs.ToList();
+
+        public Npc? Find(string id) => _npcs.FirstOrDefault(n => n.Id == id);
+        public IEnumerable<Npc> Dynamic => _npcs.Where(n => n.IsDynamic).ToList();
+        public void AddDynamic(Npc npc) => _npcs.Add(npc);
+        public void RemoveDynamic(string id) => _npcs.RemoveAll(n => n.Id == id);
     }
 
     private static void Until(Func<bool> done)

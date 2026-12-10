@@ -575,12 +575,18 @@ public partial class Game1 : Game
                 AimX: threatWorld.Combat.AimX,
                 AimY: threatWorld.Combat.AimY,
                 TalkingToNpcId: _dialogue.IsActive ? _talkingNpcId : null);
-            playerObs = WithRemoteObservations(_playerObsBuf);
+            // LAN host away (train ride, detention): the town keeps running for the guests, but nobody can see,
+            // chase or arrest a host who isn't there.
+            var hostAway = IsLanHost && (_cutscene.Active || threatWorld.IsDetained);
+            playerObs = WithRemoteObservations(hostAway ? Array.Empty<PlayerObservation>() : _playerObsBuf);
             trainsRunning = threatWorld.TrainsRunning();
             _mapCache[threatWorld.Map.Id] = threatWorld.Map;
         }
 
-        var npcDt = _cutscene.Active || _scenes.Current is WorldScene { Combat.Frozen: true } or WorldScene { IsDetained: true } ? 0f : dt;
+        // Solo: cutscenes, hit-stop and detention freeze the town. In a LAN game that would freeze every guest too.
+        var npcDt = !LanActive && (_cutscene.Active || _scenes.Current is WorldScene { Combat.Frozen: true } or WorldScene { IsDetained: true })
+            ? 0f
+            : dt;
         var perceptionFrame = WorldPerceptionFrame.Create(
             hour: _clock.Hour,
             players: playerObs,
@@ -1533,7 +1539,7 @@ public partial class Game1 : Game
             return;
         }
 
-        _police.ResetAll(_npcWorld);
+        ResetLocalWarrant(request.PlayerId);
         _clock.AdvanceTo(request.WakeHour);
         _npcWorld.SnapToSchedules(_clock.Hour);
         SyncLightingFromClock();

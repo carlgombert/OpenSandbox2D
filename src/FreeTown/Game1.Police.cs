@@ -28,7 +28,11 @@ public partial class Game1
 
     private void TickPolice(in WorldPerceptionFrame frame, float dt)
     {
-        if (_scenes.Current is not WorldScene world || _cutscene.Active || world.IsDetained)
+        if (_scenes.Current is not WorldScene world)
+            return;
+        // Solo: the militia waits while you're in a cutscene or being detained. A LAN host keeps it running for the
+        // guests' chases; the host is left out of the perception frame meanwhile, so its own chase waits.
+        if ((_cutscene.Active || world.IsDetained) && !IsLanHost)
             return;
 
         _police.Tick(in frame, _npcWorld, LookupMap, dt);
@@ -39,87 +43,100 @@ public partial class Game1
         var st = _police.GetState(world.Player.PlayerId);
         foreach (var ev in events)
         {
-            switch (ev.Kind)
+            // LAN: an event about a guest is that guest's to hear and act on (an arrest must not detain the host).
+            if (ev.PlayerId != world.Player.PlayerId)
             {
-                case PoliceEventKind.WitnessStarted:
-                    _sfx?.Play(WorldSfx.UiError, 0.55f);
-                    _log.Info($"Police: witness {ev.NpcId} reporting crime on {ev.MapId}");
-                    break;
-
-                case PoliceEventKind.StarRaised:
-                    _sfx?.Play(WorldSfx.WantedUp, 0.85f);
-                    if (ev.Stars >= 3)
-                        _sfx?.Play(WorldSfx.PoliceSiren, 0.55f);
-                    else if (ev.Stars == 1)
-                        _sfx?.Play(WorldSfx.PoliceWhistle, 0.72f);
-                    var starWord = ev.Stars == 1 ? "1 star" : $"{ev.Stars} stars";
-                    _gameHud.Toast(new HudToast($"Wanted ({starWord}) · {ev.TextEn}", "ui_badge"));
-                    _log.Info($"Police: player {ev.PlayerId} wanted {ev.Stars}* ({ev.TextEn}) on {ev.MapId}");
-                    break;
-
-                case PoliceEventKind.StarDropped:
-                    _sfx?.Play(WorldSfx.WantedClear, 0.6f);
-                    _log.Info($"Police: player {ev.PlayerId} dropped to {ev.Stars}★");
-                    break;
-
-                case PoliceEventKind.EvadeStarted:
-                    _sfx?.Play(WorldSfx.PoliceRadio, 0.5f);
-                    break;
-
-                case PoliceEventKind.SpottedAgain:
-                    _sfx?.Play(ev.Stars >= 3 ? WorldSfx.PoliceSiren : WorldSfx.PoliceWhistle, 0.62f);
-                    break;
-
-                case PoliceEventKind.Escaped:
-                    _sfx?.Play(WorldSfx.WantedClear, 0.85f);
-                    if (!string.IsNullOrWhiteSpace(ev.TextEn))
-                        _gameHud.Toast(new HudToast(ev.TextEn, "ui_badge"));
-                    _log.Info($"Police: player {ev.PlayerId} evaded pursuit");
-                    break;
-
-                case PoliceEventKind.OfficerDispatched:
-                    if (ev.Stars >= 3 && st.SirenTimer <= 0f)
-                    {
-                        _sfx?.Play(WorldSfx.PoliceSiren, 0.45f);
-                        st.SirenTimer = 11f;
-                    }
-                    else if (st.RadioChatterTimer <= 0f)
-                    {
-                        _sfx?.Play(WorldSfx.PoliceRadio, 0.48f);
-                        st.RadioChatterTimer = 6f;
-                    }
-                    _log.Info($"Police: dispatched {ev.NpcId} on {ev.MapId}");
-                    break;
-
-                case PoliceEventKind.OfficerBreached:
-                    _sfx?.Play(WorldSfx.DoorOpen, 0.8f);
-                    _sfx?.Play(WorldSfx.PoliceWhistle, 0.68f);
-                    _log.Info($"Police: {ev.NpcId} breached into {ev.MapId}");
-                    break;
-
-                case PoliceEventKind.ArrestWarning:
-                    _sfx?.Play(WorldSfx.PoliceWhistle, 0.8f);
-                    break;
-
-                case PoliceEventKind.Arrested:
-                case PoliceEventKind.Surrendered:
-                    if (_dialogue.IsActive)
-                        _dialogue.Stop();
-                    if (_gameHud.IsBagOpen)
-                        DropFromBag(_gameHud.CloseBag());
-                    if (_wardrobe.IsOpen)
-                        _wardrobe.Close();
-                    _sfx?.Play(WorldSfx.PoliceCuffs, 0.9f);
-                    world.StartDetention(ev.Stars, ev.Fine, surrendered: ev.Kind == PoliceEventKind.Surrendered);
-                    _log.Info($"Police: player {ev.PlayerId} {(ev.Kind == PoliceEventKind.Surrendered ? "surrendered" : "arrested")} ({ev.Stars}*, fine ${ev.Fine})");
-                    break;
-
-                case PoliceEventKind.DisguiseHelped:
-                    _sfx?.Play(WorldSfx.WantedClear, 0.7f);
-                    if (!string.IsNullOrWhiteSpace(ev.TextEn))
-                        _gameHud.Toast(new HudToast(ev.TextEn, "ui_badge"));
-                    break;
+                ForwardPoliceEvent(ev);
+                continue;
             }
+
+            HandlePoliceEvent(ev, world, st);
+        }
+    }
+
+    /// <summary>Sound, toast and detention for one police event about the player at this keyboard.</summary>
+    private void HandlePoliceEvent(PoliceEvent ev, WorldScene world, WantedState st)
+    {
+        switch (ev.Kind)
+        {
+            case PoliceEventKind.WitnessStarted:
+                _sfx?.Play(WorldSfx.UiError, 0.55f);
+                _log.Info($"Police: witness {ev.NpcId} reporting crime on {ev.MapId}");
+                break;
+
+            case PoliceEventKind.StarRaised:
+                _sfx?.Play(WorldSfx.WantedUp, 0.85f);
+                if (ev.Stars >= 3)
+                    _sfx?.Play(WorldSfx.PoliceSiren, 0.55f);
+                else if (ev.Stars == 1)
+                    _sfx?.Play(WorldSfx.PoliceWhistle, 0.72f);
+                var starWord = ev.Stars == 1 ? "1 star" : $"{ev.Stars} stars";
+                _gameHud.Toast(new HudToast($"Wanted ({starWord}) · {ev.TextEn}", "ui_badge"));
+                _log.Info($"Police: player {ev.PlayerId} wanted {ev.Stars}* ({ev.TextEn}) on {ev.MapId}");
+                break;
+
+            case PoliceEventKind.StarDropped:
+                _sfx?.Play(WorldSfx.WantedClear, 0.6f);
+                _log.Info($"Police: player {ev.PlayerId} dropped to {ev.Stars}★");
+                break;
+
+            case PoliceEventKind.EvadeStarted:
+                _sfx?.Play(WorldSfx.PoliceRadio, 0.5f);
+                break;
+
+            case PoliceEventKind.SpottedAgain:
+                _sfx?.Play(ev.Stars >= 3 ? WorldSfx.PoliceSiren : WorldSfx.PoliceWhistle, 0.62f);
+                break;
+
+            case PoliceEventKind.Escaped:
+                _sfx?.Play(WorldSfx.WantedClear, 0.85f);
+                if (!string.IsNullOrWhiteSpace(ev.TextEn))
+                    _gameHud.Toast(new HudToast(ev.TextEn, "ui_badge"));
+                _log.Info($"Police: player {ev.PlayerId} evaded pursuit");
+                break;
+
+            case PoliceEventKind.OfficerDispatched:
+                if (ev.Stars >= 3 && st.SirenTimer <= 0f)
+                {
+                    _sfx?.Play(WorldSfx.PoliceSiren, 0.45f);
+                    st.SirenTimer = 11f;
+                }
+                else if (st.RadioChatterTimer <= 0f)
+                {
+                    _sfx?.Play(WorldSfx.PoliceRadio, 0.48f);
+                    st.RadioChatterTimer = 6f;
+                }
+                _log.Info($"Police: dispatched {ev.NpcId} on {ev.MapId}");
+                break;
+
+            case PoliceEventKind.OfficerBreached:
+                _sfx?.Play(WorldSfx.DoorOpen, 0.8f);
+                _sfx?.Play(WorldSfx.PoliceWhistle, 0.68f);
+                _log.Info($"Police: {ev.NpcId} breached into {ev.MapId}");
+                break;
+
+            case PoliceEventKind.ArrestWarning:
+                _sfx?.Play(WorldSfx.PoliceWhistle, 0.8f);
+                break;
+
+            case PoliceEventKind.Arrested:
+            case PoliceEventKind.Surrendered:
+                if (_dialogue.IsActive)
+                    _dialogue.Stop();
+                if (_gameHud.IsBagOpen)
+                    DropFromBag(_gameHud.CloseBag());
+                if (_wardrobe.IsOpen)
+                    _wardrobe.Close();
+                _sfx?.Play(WorldSfx.PoliceCuffs, 0.9f);
+                world.StartDetention(ev.Stars, ev.Fine, surrendered: ev.Kind == PoliceEventKind.Surrendered);
+                _log.Info($"Police: player {ev.PlayerId} {(ev.Kind == PoliceEventKind.Surrendered ? "surrendered" : "arrested")} ({ev.Stars}*, fine ${ev.Fine})");
+                break;
+
+            case PoliceEventKind.DisguiseHelped:
+                _sfx?.Play(WorldSfx.WantedClear, 0.7f);
+                if (!string.IsNullOrWhiteSpace(ev.TextEn))
+                    _gameHud.Toast(new HudToast(ev.TextEn, "ui_badge"));
+                break;
         }
     }
 
@@ -132,12 +149,19 @@ public partial class Game1
         if (paid > 0)
             _wallet.TrySpend(paid);
 
-        var hoursSpent = 2f + Math.Min(3, Math.Max(1, req.Stars));
-        _clock.AdvanceTo(_clock.Hour + hoursSpent);
-
-        _police.ResetAll(_npcWorld);
-        _npcWorld.SnapToSchedules(_clock.Hour, _storyState);
-        SyncLightingFromClock();
+        if (IsLanGuest)
+        {
+            // World time and the town's NPCs are the host's: the guest just loses its own copy of the warrant.
+            _police.ResetAll(_npcWorld);
+        }
+        else
+        {
+            var hoursSpent = 2f + Math.Min(3, Math.Max(1, req.Stars));
+            _clock.AdvanceTo(_clock.Hour + hoursSpent);
+            ResetLocalWarrant(req.PlayerId);
+            _npcWorld.SnapToSchedules(_clock.Hour, _storyState);
+            SyncLightingFromClock();
+        }
 
         var spot = _policeConfig.ReleaseSpotFor(req.FromMapId);
         _fade = 1f;
@@ -153,6 +177,12 @@ public partial class Game1
 
     private void OnWardrobeLookChanged(int playerId)
     {
+        if (IsLanGuest)
+        {
+            _netClient?.Send(new Net.PoliceRequestMessage(LocalNetId, Net.PoliceRequestKind.LookChanged));
+            return;
+        }
+
         _police.NotifyAppearanceChanged(playerId);
     }
 
@@ -200,6 +230,8 @@ public partial class Game1
     {
         if (_scenes.Current is not WorldScene world)
             return "wanted: enter a world first";
+        if (IsLanGuest)
+            return "wanted: the host runs the militia in a LAN game";
 
         var pid = world.Player.PlayerId;
         var px = world.Player.X + Player.BodyWidth * 0.5f;

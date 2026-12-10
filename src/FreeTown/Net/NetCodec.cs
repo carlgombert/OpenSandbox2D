@@ -17,7 +17,11 @@ public static class NetCodec
         NpcHit = 8,
         NpcShot = 9,
         NpcSnapshot = 10,
-        Clock = 11
+        Clock = 11,
+        Wanted = 12,
+        PoliceEvent = 13,
+        PoliceRequest = 14,
+        DoorUsed = 15
     }
 
     private const int MaxListCount = 4096;
@@ -145,12 +149,68 @@ public static class NetCodec
                     w.Write(n.Moving);
                     w.Write(n.Alerted);
                     w.Write(n.Health);
+                    w.Write(n.Siren);
+                    w.Write(n.Spawn is not null);
+                    if (n.Spawn is { } sp)
+                    {
+                        w.Write(sp.NameEn);
+                        w.Write(sp.SpriteId);
+                        w.Write(sp.ColorKey);
+                        w.Write(sp.MaxHealth);
+                        w.Write(sp.IsPolice);
+                        w.Write(sp.WeaponId);
+                    }
                 }
                 break;
             case ClockMessage m:
                 w.Write((byte)Tag.Clock);
                 w.Write(m.Day);
                 w.Write(m.Hour);
+                break;
+            case WantedMessage m:
+                w.Write((byte)Tag.Wanted);
+                w.Write(m.Stars);
+                w.Write(m.Phase);
+                w.Write(m.TitleEn);
+                w.Write(m.Lethal);
+                w.Write(m.StarFlash);
+                w.Write(m.EvadeRemaining);
+                w.Write(m.EvadeDuration);
+                w.Write(m.WitnessCount);
+                w.Write(m.WitnessProgress);
+                w.Write(m.ArrestProgress);
+                w.Write(m.CanSurrender);
+                w.Write(m.Fine);
+                w.Write(m.AnyOfficerHasLos);
+                w.Write(m.LastKnownMapId);
+                w.Write(m.LastKnownX);
+                w.Write(m.LastKnownY);
+                break;
+            case PoliceEventMessage m:
+                w.Write((byte)Tag.PoliceEvent);
+                w.Write(m.Kind);
+                w.Write(m.Stars);
+                w.Write(m.MapId);
+                w.Write(m.X);
+                w.Write(m.Y);
+                w.Write(m.Fine);
+                w.Write(m.NpcId);
+                w.Write(m.TextEn);
+                break;
+            case PoliceRequestMessage m:
+                w.Write((byte)Tag.PoliceRequest);
+                w.Write(m.NetId);
+                w.Write((byte)m.Kind);
+                break;
+            case DoorUsedMessage m:
+                w.Write((byte)Tag.DoorUsed);
+                w.Write(m.NetId);
+                w.Write(m.FromMapId);
+                w.Write(m.DoorX);
+                w.Write(m.DoorY);
+                w.Write(m.ToMapId);
+                w.Write(m.ArriveX);
+                w.Write(m.ArriveY);
                 break;
             default:
                 throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
@@ -209,15 +269,46 @@ public static class NetCodec
                 var npcs = new List<NpcState>(count);
                 for (var i = 0; i < count; i++)
                 {
-                    npcs.Add(new NpcState(
+                    var state = new NpcState(
                         r.ReadString(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadByte(), r.ReadByte(),
-                        r.ReadBoolean(), r.ReadBoolean(), r.ReadInt32()));
+                        r.ReadBoolean(), r.ReadBoolean(), r.ReadInt32()) { Siren = r.ReadBoolean() };
+                    if (r.ReadBoolean())
+                    {
+                        state = state with
+                        {
+                            Spawn = new NpcSpawn(r.ReadString(), r.ReadString(), r.ReadString(), r.ReadInt32(),
+                                r.ReadBoolean(), r.ReadString())
+                        };
+                    }
+
+                    npcs.Add(state);
                 }
 
                 return new NpcSnapshotMessage(npcs);
             }
             case Tag.Clock:
                 return new ClockMessage(r.ReadInt32(), r.ReadSingle());
+            case Tag.Wanted:
+                return new WantedMessage(
+                    r.ReadInt32(), r.ReadByte(), r.ReadString(), r.ReadBoolean(), r.ReadSingle(), r.ReadSingle(),
+                    r.ReadSingle(), r.ReadInt32(), r.ReadSingle(), r.ReadSingle(), r.ReadBoolean(), r.ReadInt32(),
+                    r.ReadBoolean(), r.ReadString(), r.ReadSingle(), r.ReadSingle());
+            case Tag.PoliceEvent:
+                return new PoliceEventMessage(
+                    r.ReadByte(), r.ReadInt32(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadInt32(),
+                    r.ReadString(), r.ReadString());
+            case Tag.PoliceRequest:
+            {
+                var netId = r.ReadInt32();
+                var kind = r.ReadByte();
+                if (!Enum.IsDefined(typeof(PoliceRequestKind), kind))
+                    throw new InvalidDataException($"Unknown police request {kind}");
+                return new PoliceRequestMessage(netId, (PoliceRequestKind)kind);
+            }
+            case Tag.DoorUsed:
+                return new DoorUsedMessage(
+                    r.ReadInt32(), r.ReadString(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadInt32(),
+                    r.ReadInt32());
             default:
                 throw new InvalidDataException($"Unknown message tag {(byte)tag}");
         }

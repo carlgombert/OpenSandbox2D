@@ -170,6 +170,7 @@ public partial class Game1
         world.NetId = LocalNetId;
         world.NetGuest = IsLanGuest;
         world.RemotePlayers = _remotes.Values;
+        world.NetSirens = IsLanGuest ? _npcSync.Sirens : null;
         if (!LanActive)
             world.NetOutbox.Clear();
     }
@@ -200,6 +201,7 @@ public partial class Game1
                     break;
                 case GuestLeft l:
                     _remotes.Remove(l.NetId);
+                    ClearGuestWarrant(l.NetId);
                     host.Broadcast(new PlayerLeftMessage(l.NetId));
                     _gameHud.Toast(new HudToast($"{NetProtocol.PlayerLabel(l.NetId)} left"));
                     _log.Info($"LAN: guest {l.NetId} left ({l.Reason})");
@@ -214,10 +216,11 @@ public partial class Game1
         if (!host.GuestIds.Any())
             return;
 
+        SendGuestWarrants(dt);
         if (Tick(ref _lanStateTimer, dt, NetProtocol.PlayerStateInterval) && LocalState() is { } state)
             host.Broadcast(state);
         if (Tick(ref _lanNpcTimer, dt, NetProtocol.NpcSnapshotInterval))
-            host.Broadcast(NpcSync.Capture(_npcWorld.All));
+            host.Broadcast(NpcSync.Capture(_npcWorld.All, SirenOn));
         if (Tick(ref _lanClockTimer, dt, NetProtocol.ClockInterval))
             host.Broadcast(new ClockMessage(_clock.Day, _clock.Hour));
     }
@@ -230,7 +233,7 @@ public partial class Game1
         host.Send(j.NetId, new WelcomeMessage(
             j.NetId, _clock.Day, _clock.Hour, FreeStartMap, FreeStartX, FreeStartY,
             _npcWorld.All.Where(n => n.IsDead).Select(n => n.Id).ToList(), roster));
-        host.Send(j.NetId, NpcSync.Capture(_npcWorld.All));
+        host.Send(j.NetId, NpcSync.Capture(_npcWorld.All, SirenOn));
         host.Broadcast(new PlayerJoinedMessage(j.NetId, j.Look), exceptNetId: j.NetId);
         _remotes[j.NetId] = new RemotePlayer(j.NetId, j.Look);
         _gameHud.Toast(new HudToast($"{NetProtocol.PlayerLabel(j.NetId)} joined"));
@@ -254,9 +257,16 @@ public partial class Game1
                 shot = shot with { NetId = netId };
                 world?.ReplayRemoteShot(shot);
                 host.Broadcast(shot, exceptNetId: netId);
+                ReportGuestShot(shot);
                 break;
             case NpcHitMessage hit:
                 ApplyGuestNpcHit(hit with { NetId = netId }, world);
+                break;
+            case PoliceRequestMessage req:
+                OnGuestPoliceRequest(netId, req);
+                break;
+            case DoorUsedMessage door:
+                OnGuestDoorUsed(netId, door);
                 break;
         }
     }
@@ -270,13 +280,16 @@ public partial class Game1
         if (world is not null && string.Equals(world.Map.Id, npc.MapId, StringComparison.OrdinalIgnoreCase))
         {
             world.ApplyRemoteNpcHit(npc, hit);   // knockback, blood and the usual NPC reaction
-            return;
+        }
+        else
+        {
+            // The host is elsewhere: same damage rule, and the NPC still learns who shot it.
+            npc.Health.Damage(damage, minHealth: npc.CanBeKilled ? 0 : 1);
+            if (_remotes.TryGetValue(hit.NetId, out var shooter))
+                _npcWorld.NotifyDirectHit(npc.Id, shooter.SimId, shooter.X, shooter.Y, npc.MapId);
         }
 
-        // The host is elsewhere: same damage rule, and the NPC still learns who shot it.
-        npc.Health.Damage(damage, minHealth: npc.CanBeKilled ? 0 : 1);
-        if (_remotes.TryGetValue(hit.NetId, out var shooter))
-            _npcWorld.NotifyDirectHit(npc.Id, shooter.SimId, shooter.X, shooter.Y, npc.MapId);
+        ReportGuestNpcHit(hit.NetId, npc);
     }
 
     // ------------------------------------------------------------------ guest
@@ -318,6 +331,7 @@ public partial class Game1
         if (!_lanJoined)
             return;
         _npcSync.Update(_npcWorld.All, dt);
+        TickGuestPoliceTimers(dt);
         if (Tick(ref _lanStateTimer, dt, NetProtocol.PlayerStateInterval) && LocalState() is { } state)
             client.Send(state);
     }
@@ -350,11 +364,17 @@ public partial class Game1
                 world?.ReplayRemoteShot(shot);
                 break;
             case NpcSnapshotMessage snap when _lanJoined:
-                _npcSync.Apply(snap, _npcWorld.Find);
+                _npcSync.Apply(snap, new NpcWorldRoster(_npcWorld));
                 break;
             case NpcShotMessage ns when _lanJoined:
                 _lanNpcShots.Add(new ShotRequest(ns.NpcId, ns.TargetX, ns.TargetY,
                     string.IsNullOrEmpty(ns.WeaponId) ? null : ns.WeaponId));
+                break;
+            case WantedMessage wanted when _lanJoined:
+                ApplyWantedMirror(wanted);
+                break;
+            case PoliceEventMessage pe when _lanJoined:
+                OnHostPoliceEvent(pe);
                 break;
             case ClockMessage c when _lanJoined:
                 if (c.Day != _clock.Day || MathF.Abs(c.Hour - _clock.Hour) > 0.05f)
