@@ -177,7 +177,7 @@ public sealed class CutsceneRunner
         }
 
         if (lastTime is not null)
-            _events.Add(new CutsceneTimeEvent(lastTime.Hour, lastTime.Day));
+            _events.Add(new CutsceneTimeEvent(lastTime.Hour, lastTime.Day, lastTime.Next));
         if (lastMap is not null)
             _events.Add(new CutsceneMapEvent(lastMap.MapId, lastMap.SpawnX, lastMap.SpawnY));
         if (lastPlayerMove is not null)
@@ -256,7 +256,7 @@ public sealed class CutsceneRunner
         PlaySfxStep sfx => new InstantRuntime(() => _events.Add(new CutsceneSfxEvent(sfx.SfxId, sfx.Volume, sfx.Pitch))),
         SetFlagStep flag => new InstantRuntime(() => _events.Add(new CutsceneFlagEvent(flag.Flag, flag.Value))),
         GiveItemStep item => new InstantRuntime(() => _events.Add(new CutsceneItemEvent(item.ItemId, item.Count))),
-        SetTimeStep time => new InstantRuntime(() => _events.Add(new CutsceneTimeEvent(time.Hour, time.Day))),
+        SetTimeStep time => new InstantRuntime(() => _events.Add(new CutsceneTimeEvent(time.Hour, time.Day, time.Next))),
         FacePlayerStep face => new InstantRuntime(() => FacePlayer(face.Facing)),
         SetPropStep set => new InstantRuntime(() => SetProp(set)),
         SpawnActorStep spawn => new InstantRuntime(() => SpawnActor(spawn)),
@@ -308,7 +308,13 @@ public sealed class CutsceneRunner
     private void SpawnActor(SpawnActorStep step)
     {
         DespawnActor(step.ActorId);
-        var actor = new CutsceneActorState(step.ActorId, step.SpriteId, step.TileX, step.TileY, step.Facing);
+        // Standing in for a real person who has died: they are not there, and later steps on this actor do nothing.
+        if (step.StandsInFor is { } npcId && IsNpcDead is not null && IsNpcDead(npcId))
+            return;
+        var actor = new CutsceneActorState(step.ActorId, step.SpriteId, step.TileX, step.TileY, step.Facing)
+        {
+            NpcId = step.StandsInFor
+        };
         _actors[step.ActorId] = actor;
         _actorOrder.Add(actor);
     }

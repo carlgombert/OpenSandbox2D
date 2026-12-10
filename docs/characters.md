@@ -70,3 +70,15 @@ Background wanderers: `bg_courtyard_a/b` (town), `bg_farm_a`, `bg_beach_a`, `bg_
 | `wrench` | Misc; Sergei's ask, lent by Ivan |
 | `coin` | Misc; occasional dialogue reward / currency for Dusya's bread |
 | `sealed_parcel` | Misc; Hopstein's delivery, given when the job is accepted |
+| `pavel_list` | Told Pavel you're ready to work; starts Fix the 6:40 |
+| `ivan_valve_tip` | Ivan matched the governor valve to the tractor and lent his wrench |
+| `ivan_wrench_back` | Returned Ivan's wrench after the valve |
+| `deed_drafted` | Gruzin gave the Deed of Temporary Donation |
+| `tractor_signed` / `valve_taken` / `valve_fitted` | Tractor signed the deed / valve unbolted at night / valve handed to Pavel |
+| `lena_key_promised` | Promised Lena not to ring the Lost Property bell |
+| `lantern_found` / `lantern_filled` / `lantern_fitted` | Shelf six searched / Nina filled it / handed to Pavel |
+| `barbu_refused_timetable` / `took_timetable` | Barbu refused / the safe was opened |
+| `got_stamp` / `boris_stamp_back` | Olga returned Boris's stamp / Boris has it again |
+| `timetable_stamped` / `timetable_filed` | Boris stamped it / Pavel saw it |
+| `first_departure_done` | First Departure played; trains run |
+| `governor_valve`, `deed_donation`, `deed_signed`, `key_lost_property`, `signal_lantern`, `signal_lantern_full`, `timetable`, `timetable_stamped`, `municipal_stamp` | Fix the 6:40 story items |

@@ -43,6 +43,29 @@ public class DialogueRunnerTests
         """;
 
     [Fact]
+    public void NotFlag_AndNotItem_HideAChoice()
+    {
+        var graph = DialogueLoader.LoadFromJson("""
+            { "id": "t", "start": "a", "nodes": { "a": { "en": "Hi.", "choices": [
+              { "en": "Hand it in.", "requires": { "item": "valve", "notFlag": "valve_fitted" }, "effects": [{ "setFlag": "valve_fitted" }] },
+              { "en": "Lend me a wrench.", "requires": { "notItem": "wrench" } },
+              { "en": "Bye." } ] } } }
+            """);
+        var inv = new Inventory();
+        var ctx = new PlayerDialogueContext(inv);
+        var runner = new DialogueRunner();
+        runner.Start(graph, ctx);
+        Assert.Equal(new[] { "Lend me a wrench.", "Bye." }, runner.VisibleChoices.Select(c => c.En));
+
+        inv.Give("valve");
+        inv.Give("wrench");
+        Assert.Equal(new[] { "Hand it in.", "Bye." }, runner.VisibleChoices.Select(c => c.En));
+
+        ctx.SetFlag("valve_fitted");
+        Assert.Equal(new[] { "Bye." }, runner.VisibleChoices.Select(c => c.En));
+    }
+
+    [Fact]
     public void GatedChoice_HiddenWithoutBread()
     {
         var graph = DialogueLoader.LoadFromJson(NinaJson);

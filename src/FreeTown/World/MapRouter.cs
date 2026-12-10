@@ -70,6 +70,34 @@ public sealed class MapRouter
         return null;
     }
 
+    /// <summary>Every door in content/maps (cutscene sets excluded) plus a train link between every pair of stations.</summary>
+    public static MapRouter Load(string mapsDir, IEnumerable<FreeTown.Travel.StationDef> stations)
+    {
+        var links = new List<MapLink>();
+        foreach (var path in Directory.EnumerateFiles(mapsDir, "*.json"))
+        {
+            var id = Path.GetFileNameWithoutExtension(path);
+            if (id.StartsWith("set_", StringComparison.Ordinal))
+                continue;
+            links.AddRange(DoorsFromMapJson(id, File.ReadAllText(path)));
+        }
+
+        links.AddRange(TrainLinks(stations));
+        return new MapRouter(links);
+    }
+
+    /// <summary>From each ticket kiosk to every other station's arrival map.</summary>
+    public static IEnumerable<MapLink> TrainLinks(IEnumerable<FreeTown.Travel.StationDef> stations)
+    {
+        var list = stations.ToList();
+        foreach (var from in list)
+        foreach (var to in list)
+        {
+            if (!ReferenceEquals(from, to) && !string.Equals(from.ArriveMapId, to.ArriveMapId, StringComparison.OrdinalIgnoreCase))
+                yield return new MapLink(from.MapId, from.TileX, from.TileY, to.ArriveMapId, MapLinkKind.Train, to.NameEn);
+        }
+    }
+
     /// <summary>Door links from a map file's <c>doors</c> array.</summary>
     public static IEnumerable<MapLink> DoorsFromMapJson(string mapId, string json)
     {

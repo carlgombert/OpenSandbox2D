@@ -13,6 +13,7 @@
           "effects": [{ "takeItem": "coin" }, { "giveItem": "bread" }],
           "next": "sold"
         },
+        { "en": "Anything new on the square?", "requires": { "flag": "valve_taken", "notFlag": "first_departure_done" }, "next": "tractor_gossip" },
         { "en": "What are people saying?", "next": "gossip" },
         { "en": "Did you know Grisha?", "next": "grisha" },
         { "en": "Tell me about the wake.", "next": "wake" },
@@ -98,6 +99,13 @@
         { "en": "Grisha.", "next": "grisha" },
         { "en": "The wake.", "next": "wake" },
         { "en": "Goodbye.", "next": null }
+      ]
+    },
+    "tractor_gossip": {
+      "portrait": "happy",
+      "en": "Oh, sweetheart, you missed it! Somebody took a piece off the tractor in the night. Nina says it was Ivan. I said, hon, Ivan can't lift a chair. Anyway, I didn't see a thing. I'm asleep by ten.",
+      "choices": [
+        { "en": "Huh.", "next": "hub" }
       ]
     }
   }

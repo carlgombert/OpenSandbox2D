@@ -1,3 +1,5 @@
+using FreeTown.Story;
+
 namespace FreeTown.NpcAi;
 
 public static class ScheduleResolver
@@ -5,7 +7,8 @@ public static class ScheduleResolver
     public static bool TryResolve(
         IReadOnlyList<ScheduleBlock> schedule,
         float hour,
-        out ScheduleBlock block)
+        out ScheduleBlock block,
+        IStoryState? story = null)
     {
         if (schedule.Count == 0)
         {
@@ -13,13 +16,28 @@ public static class ScheduleResolver
             return false;
         }
 
-        foreach (var entry in schedule)
+        ScheduleBlock? best = null;
+        var bestRank = int.MinValue;
+
+        for (var i = 0; i < schedule.Count; i++)
         {
-            if (entry.Contains(hour))
+            var entry = schedule[i];
+            if (!entry.Matches(hour, story))
+                continue;
+
+            // Conditional blocks beat unconditional defaults at equal priority.
+            var rank = entry.Priority * 2 + (entry.When is not null ? 1 : 0);
+            if (best is null || rank > bestRank)
             {
-                block = entry;
-                return true;
+                best = entry;
+                bestRank = rank;
             }
+        }
+
+        if (best is not null)
+        {
+            block = best;
+            return true;
         }
 
         block = null!;

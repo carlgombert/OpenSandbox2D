@@ -259,6 +259,83 @@ public class StoryTests
 
     // ------------------------------------------------------------------ content integrity
 
+    /// <summary>
+    /// Plays Chapter 1's gate on the real content: dialogue choices become flags and items here, spots are
+    /// used through <see cref="StoryWorld.Use"/>. It must end with the First Departure beat.
+    /// </summary>
+    [Fact]
+    public void Content_FixThe640_PlaysThroughToFirstDeparture()
+    {
+        var storyDir = Path.Combine(CutsceneRunnerTests.FindRepoRoot(), "content", "story");
+        var story = StoryLoader.LoadFromDirectory(storyDir);
+        var world = StoryWorld.LoadFromDirectory(storyDir);
+        var s = new FakeState();
+        void Give(string id) => s.Items[id] = s.Items.GetValueOrDefault(id) + 1;
+        void Take(string id) => s.Items[id] = Math.Max(0, s.Items.GetValueOrDefault(id) - 1);
+        void Use(string spotId, string map, float hour)
+        {
+            s.MapId = map;
+            s.Hour = hour;
+            var spot = world.Shown(s).SingleOrDefault(x => x.Id == spotId);
+            Assert.True(spot is not null, $"spot {spotId} not shown");
+            Assert.Null(StoryWorld.Use(spot!, s, out var effects));
+            foreach (var e in effects)
+            {
+                if (e is GiveItemEffect g) Give(g.ItemId);
+                if (e is TakeItemEffect t) Take(t.ItemId);
+            }
+
+            story.Update(s);
+        }
+
+        void Say(params string[] flags)
+        {
+            foreach (var f in flags) s.SetFlag(f);
+            story.Update(s);
+        }
+
+        Give("ticket_640");
+        Give("bread");
+        Say("prologue_done", "reading_done", "asked_pavel_train", "pavel_list");
+        var fix = story.Find("fix_the_640")!;
+        Assert.True(StoryDirector.IsActive(fix, s));
+
+        // Valve: Ivan, Gruzin, the tractor (refused by day), Pavel.
+        Say("ivan_valve_tip"); Give("wrench");
+        Say("deed_drafted"); Give("deed_donation");
+        Use("tractor_sign", "town_center", 12f);
+        s.Hour = 12f;
+        var valve = world.Shown(s).Single(x => x.Id == "tractor_valve");
+        Assert.NotNull(StoryWorld.Use(valve, s, out _));      // Dusya is watching
+        Use("tractor_valve", "town_center", 23f);
+        Assert.True(s.HasItem("governor_valve"));
+        Take("governor_valve"); Say("valve_fitted");
+
+        // Lantern: Lena, her coat rack after her shift, the locked door, shelf six, Nina.
+        Say("lena_key_promised");
+        Assert.NotNull(world.LockedText("town_center", 123, 15, s));
+        Use("lena_key", "interior_lena", 15f);
+        Assert.Null(world.LockedText("town_center", 123, 15, s));
+        Use("shelf_six", "interior_lost_property", 15f);
+        Assert.True(s.HasItem("signal_lantern"));
+        Take("bread"); Take("signal_lantern"); Give("signal_lantern_full"); Say("lantern_filled");
+        Take("signal_lantern_full"); Say("lantern_fitted");
+
+        // Timetable: Barbu, her safe at night, Boris, Olga, Boris, Pavel.
+        Say("barbu_refused_timetable");
+        Use("barbu_safe", "interior_bar", 21f);
+        Assert.True(s.HasItem("timetable"));
+        Say("tea_debt_active");
+        Say("got_stamp");
+        Say("timetable_stamped");
+        Say("timetable_filed");
+
+        Assert.True(StoryDirector.IsDone(fix, s));
+        foreach (var id in new[] { "the_640", "governor_valve", "signal_lantern", "stamped_timetable" })
+            Assert.True(StoryDirector.IsDone(story.Find(id)!, s), id);
+        Assert.Equal("first_departure", story.NextBeat(s, out _)?.Id);
+    }
+
     [Fact]
     public void Content_StoryReferencesResolve()
     {

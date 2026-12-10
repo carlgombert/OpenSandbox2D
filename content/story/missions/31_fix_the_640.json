@@ -1,0 +1,14 @@
+{
+  "id": "fix_the_640",
+  "title": "Fix the 6:40",
+  "group": "main",
+  "giver": "conductor_pavel",
+  "summary": "Pavel will not dispatch the train without three things: a governor valve, a signal lantern and a stamped timetable. Any order. Each one is its own task in the journal.",
+  "start": { "flag": "mission_the_640_done" },
+  "ordered": false,
+  "objectives": [
+    { "id": "valve", "en": "A governor valve for the engine.", "done": { "flag": "valve_fitted" } },
+    { "id": "lantern", "en": "A working signal lantern.", "done": { "flag": "lantern_fitted" } },
+    { "id": "timetable", "en": "An official timetable, stamped.", "done": { "flag": "timetable_filed" } }
+  ]
+}

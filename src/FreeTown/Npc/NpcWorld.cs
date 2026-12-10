@@ -1,31 +1,104 @@
 using FreeTown.Combat;
 using FreeTown.Entities;
+using FreeTown.Rendering;
+using FreeTown.Travel;
 using FreeTown.World;
 
 namespace FreeTown.NpcAi;
 
-/// <summary>Host-owned NPC simulation. Ticks every NPC every frame.</summary>
+/// <summary>
+/// Host-authoritative NPC simulation. Owns <see cref="NpcAgent"/> blackboards, cached <see cref="NavGrid"/>s,
+/// cross-map <see cref="WorldNavGraph"/>, tactical cover/flank reservations, POI reservations, and social links.
+/// Pure C# (no MonoGame types); keyed by <c>PlayerId</c> so solo and LAN share one simulation path.
+/// </summary>
 public sealed class NpcWorld
 {
+    private const float OffMapLodStep = 0.25f;
+
     private readonly List<Entities.Npc> _npcs;
+    private readonly List<NpcAgent> _agents;
+    private readonly Dictionary<string, NpcAgent> _agentsById;
     private readonly List<ShotRequest> _pendingShots = new();
+    private readonly List<NpcDoorEvent> _doorEvents = new();
+    private readonly List<WorldStimulus> _queuedStimuli = new();
+    private readonly List<WorldStimulus> _frameStimuli = new();
+    private readonly List<WorldStimulus> _contagionNext = new();
     private readonly Random _rng = new(7);
     private readonly Func<string, TileMap?> _mapLookup;
+    private readonly NavGridCache _navCache = new();
+    private readonly WorldNavGraph _worldGraph;
+    private readonly TacticalReservations _reservations = new();
+    private readonly PoiRegistry _pois = new();
+    private readonly SocialCatalog _social;
+    private readonly SocialDirector _socialDirector = new();
+    private readonly Dictionary<string, List<Entities.Npc>> _livingByMap = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, List<Entities.Npc>> _allByMap = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _activePlayerMaps = new(StringComparer.OrdinalIgnoreCase);
 
     public IReadOnlyList<Entities.Npc> All => _npcs;
+    public IReadOnlyList<NpcAgent> Agents => _agents;
+    public NavGridCache NavCache => _navCache;
+    public WorldNavGraph WorldGraph => _worldGraph;
+    public PoiRegistry Pois => _pois;
+    public SocialCatalog Social => _social;
 
-    public NpcWorld(IEnumerable<Entities.Npc> npcs, Func<string, TileMap?> mapLookup)
+    public NpcWorld(
+        IEnumerable<Entities.Npc> npcs,
+        Func<string, TileMap?> mapLookup,
+        StationCatalog? stations = null,
+        SocialCatalog? social = null)
     {
         _npcs = npcs.ToList();
         _mapLookup = mapLookup;
+        _worldGraph = new WorldNavGraph(stations);
+        _social = social ?? SocialCatalog.Empty;
+        _agents = new List<NpcAgent>(_npcs.Count);
+        _agentsById = new Dictionary<string, NpcAgent>(_npcs.Count, StringComparer.OrdinalIgnoreCase);
+        foreach (var npc in _npcs)
+        {
+            var agent = new NpcAgent(npc, npc.PerceptionConfig, npc.CombatConfig);
+            _agents.Add(agent);
+            _agentsById[npc.Id] = agent;
+        }
     }
+
+    public NpcAgent? GetAgent(string npcId) =>
+        _agentsById.TryGetValue(npcId, out var agent) ? agent : null;
 
     public IEnumerable<Entities.Npc> OnMap(string mapId) =>
         _npcs.Where(n => string.Equals(n.MapId, mapId, StringComparison.OrdinalIgnoreCase));
 
     public Entities.Npc? Find(string id) =>
-        _npcs.FirstOrDefault(n => string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase));
+        _agentsById.TryGetValue(id, out var agent) ? agent.Entity : null;
 
+    public bool IsBusyWithOtherPlayer(string npcId, int playerId) =>
+        _agentsById.TryGetValue(npcId, out var a) &&
+        a.Brain.BusyWithPlayerId is { } holder &&
+        holder != playerId;
+
+    /// <summary>Invalidates cached navigation grid and POIs for <paramref name="mapId"/> (e.g. after decor edits).</summary>
+    public void InvalidateMapNav(string mapId)
+    {
+        _navCache.Invalidate(mapId);
+        _pois.Invalidate(mapId);
+        foreach (var npc in _npcs)
+        {
+            if (string.Equals(npc.MapId, mapId, StringComparison.OrdinalIgnoreCase))
+                npc.NeedsRepath = true;
+        }
+    }
+
+    /// <summary>Queues a sensory event (gunshot, near miss, witness, door) to be processed on the next tick.</summary>
+    public void PushStimulus(in WorldStimulus stimulus) => _queuedStimuli.Add(stimulus);
+
+    /// <summary>Directly alerts the hit NPC and logs a witness stimulus on that map.</summary>
+    public void NotifyDirectHit(string npcId, int attackerPlayerId, float threatX, float threatY, string mapId)
+    {
+        if (_agentsById.TryGetValue(npcId, out var agent))
+            PerceptionSystem.NotifyDirectHit(agent, attackerPlayerId, threatX, threatY, mapId, _social, _rng);
+    }
+
+    /// <summary>Legacy single-player overload kept for compatibility with existing callers and tests.</summary>
     public void TickAll(
         float hour,
         float dt,
@@ -33,30 +106,742 @@ public sealed class NpcWorld
         float? threatY,
         string? threatMapId)
     {
-        _pendingShots.Clear();
-        foreach (var npc in _npcs)
+        PlayerObservation[] players;
+        if (threatMapId is not null && threatX is not null && threatY is not null)
         {
-            NpcBrain.Tick(npc, hour, dt, _mapLookup, threatX, threatY, threatMapId, _rng, _pendingShots);
+            players =
+            [
+                new PlayerObservation(
+                    PlayerId: 0,
+                    MapId: threatMapId,
+                    X: threatX.Value - Player.BodyWidth * 0.5f,
+                    Y: threatY.Value - Player.BodyHeight * 0.5f)
+            ];
+        }
+        else
+        {
+            players = Array.Empty<PlayerObservation>();
+        }
+
+        var frame = WorldPerceptionFrame.Create(hour, players);
+        TickAll(in frame, dt);
+    }
+
+    /// <summary>Full multi-player, sensory, tactical, commuting, POI, and social host simulation step.</summary>
+    public void TickAll(in WorldPerceptionFrame frame, float dt)
+    {
+        _pendingShots.Clear();
+        _doorEvents.Clear();
+
+        // Combine caller-supplied frame stimuli, queued scene stimuli, and previous-frame contagion shouts.
+        _frameStimuli.Clear();
+        if (frame.Stimuli is not null)
+            _frameStimuli.AddRange(frame.Stimuli);
+        if (_queuedStimuli.Count > 0)
+        {
+            _frameStimuli.AddRange(_queuedStimuli);
+            _queuedStimuli.Clear();
+        }
+        if (_contagionNext.Count > 0)
+        {
+            _frameStimuli.AddRange(_contagionNext);
+            _contagionNext.Clear();
+        }
+
+        var combinedFrame = new WorldPerceptionFrame
+        {
+            Hour = frame.Hour,
+            Day = frame.Day,
+            Daylight = frame.Daylight,
+            TrainsRunning = frame.TrainsRunning,
+            Players = frame.Players ?? Array.Empty<PlayerObservation>(),
+            Stimuli = _frameStimuli,
+            Story = frame.Story
+        };
+
+        RebuildBuckets(combinedFrame.Players);
+
+        // Social exchanges run on active player maps before goal selection
+        if (dt > 0f)
+            _socialDirector.Update(_agents, _social, combinedFrame.Story, dt, _activePlayerMaps);
+
+        for (var i = 0; i < _agents.Count; i++)
+        {
+            TickAgent(_agents[i], in combinedFrame, dt);
         }
     }
 
-    /// <summary>
-    /// After a time skip (sleep): resolve each living NPC's schedule for <paramref name="hour"/>
-    /// and place them there, instead of having them walk across town in front of the player.
-    /// </summary>
-    public void SnapToSchedules(float hour)
+    private void TickAgent(NpcAgent agent, in WorldPerceptionFrame frame, float dt)
     {
-        TickAll(hour, 0f, null, null, null);
-        _pendingShots.Clear();
-        foreach (var npc in _npcs)
+        var npc = agent.Entity;
+        var brain = agent.Brain;
+
+        if (npc.IsDead)
         {
-            if (npc.IsDead || npc.Mode != NpcMode.Schedule || string.IsNullOrWhiteSpace(npc.SchedulePlaceId))
+            if (npc.Mode != NpcMode.Dead)
+            {
+                npc.Mode = NpcMode.Dead;
+                npc.Alerted = false;
+                NpcMover.ClearPath(npc);
+                _reservations.ReleaseAllFor(npc.Id);
+                _pois.ReleaseAllFor(npc.Id);
+                brain.ResetTransientMemory();
+                brain.ActiveGoal = NpcGoalKind.Dead;
+                brain.DebugReason = "dead";
+            }
+
+            return;
+        }
+
+        // Sync dialogue lock from any player currently talking to this NPC
+        int? talkingPlayer = null;
+        PlayerObservation? speakerObs = null;
+        for (var i = 0; i < frame.Players.Count; i++)
+        {
+            var p = frame.Players[i];
+            if (string.Equals(p.TalkingToNpcId, npc.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                talkingPlayer = p.PlayerId;
+                speakerObs = p;
+                break;
+            }
+        }
+        brain.BusyWithPlayerId = talkingPlayer;
+
+        var onActiveMap = _activePlayerMaps.Contains(npc.MapId);
+        // Off-map Abstract LOD: accumulate small dt ticks into 4Hz coarse steps (except on dt == 0 snap-syncs)
+        var stepDt = dt;
+        if (!onActiveMap && dt > 0f && brain.Alert == AlertState.Unaware)
+        {
+            brain.LodAccumDt += dt;
+            if (brain.LodAccumDt < OffMapLodStep)
+                return;
+            stepDt = brain.LodAccumDt;
+            brain.LodAccumDt = 0f;
+        }
+        else
+        {
+            brain.LodAccumDt = 0f;
+        }
+
+        var map = _mapLookup(npc.MapId);
+        var nav = map is not null ? _navCache.GetOrBuild(map) : null;
+        _livingByMap.TryGetValue(npc.MapId, out var livingPeers);
+        _allByMap.TryGetValue(npc.MapId, out var allPeers);
+
+        // 1. Perception & fast-decay memory update
+        if (stepDt > 0f || npc.Alerted)
+        {
+            PerceptionSystem.Update(agent, in frame, stepDt, nav, livingPeers, allPeers, _contagionNext, _social, _rng);
+        }
+
+        // 2. Resolve schedule block (supports StoryCondition, with optional console `npc walk` override)
+        var manualWalk = !string.IsNullOrWhiteSpace(brain.ManualWalkPlaceId) &&
+                         npc.Places.TryGetValue(brain.ManualWalkPlaceId, out _);
+        ScheduleBlock block = null!;
+        NpcPlace scheduledPlace = default;
+        var hasSchedule = false;
+        if (manualWalk)
+        {
+            scheduledPlace = npc.Places[brain.ManualWalkPlaceId!];
+            block = new ScheduleBlock(0, 24, brain.ManualWalkPlaceId!, NpcActivity.Idle, facing: scheduledPlace.Facing);
+            hasSchedule = true;
+        }
+        else if (ScheduleResolver.TryResolve(npc.Schedule, frame.Hour, out block, frame.Story) &&
+                 npc.Places.TryGetValue(block.PlaceId, out scheduledPlace))
+        {
+            hasSchedule = true;
+        }
+
+        var atScheduledPlace = false;
+        if (hasSchedule)
+        {
+            var placeOrActChanged =
+                !string.Equals(npc.SchedulePlaceId, block.PlaceId, StringComparison.OrdinalIgnoreCase) ||
+                npc.Activity != block.Activity;
+            npc.SchedulePlaceId = block.PlaceId;
+            npc.Activity = block.Activity;
+            brain.DesiredIdleFacing = block.Facing ?? scheduledPlace.Facing;
+
+            if (placeOrActChanged)
+            {
+                ReleasePoi(agent);
+                npc.NeedsRepath = true;
+            }
+
+            if (string.Equals(npc.MapId, scheduledPlace.MapId, StringComparison.OrdinalIgnoreCase) && map is not null && nav is not null)
+            {
+                var (gx, gy) = nav.ResolveWalkable(scheduledPlace.X, scheduledPlace.Y);
+                var ts = map.TileSize;
+                var distTiles = Math.Abs(npc.TileX(ts) - gx) + Math.Abs(npc.TileY(ts) - gy);
+                atScheduledPlace = !manualWalk && block.Activity is NpcActivity.Wander or NpcActivity.Socialize or NpcActivity.Patrol
+                    ? distTiles <= NpcBrain.WanderRadius + 2
+                    : distTiles == 0;
+                if (manualWalk && atScheduledPlace)
+                    brain.ManualWalkPlaceId = null;
+            }
+        }
+
+        // 3. Goal Arbitration
+        var decision = GoalSelector.Select(agent, hasSchedule, atScheduledPlace,
+            hasSchedule ? block.Activity : NpcActivity.Idle);
+
+        if (decision.Goal != brain.ActiveGoal)
+        {
+            OnGoalExit(agent, brain.ActiveGoal, decision.Goal);
+            brain.ActiveGoal = decision.Goal;
+            brain.GoalAge = 0f;
+        }
+        else
+        {
+            brain.GoalAge += stepDt;
+        }
+
+        brain.ActiveGoalScore = decision.Score;
+        brain.DebugReason = decision.Reason;
+
+        // Mirror high-level NpcMode for HUD / ShopHours / VendorPurchase / existing tests
+        npc.Mode = decision.Goal switch
+        {
+            NpcGoalKind.Dead => NpcMode.Dead,
+            NpcGoalKind.Flee or NpcGoalKind.Cower or NpcGoalKind.Combat => NpcMode.Panic,
+            _ => NpcMode.Schedule
+        };
+
+        // Nearest player on same map for polite avoidance during calm movement
+        var avoidPlayer = FindNearestPlayerCenter(frame.Players, npc.MapId, npc.X, npc.Y);
+
+        // 4. Execute chosen goal
+        switch (decision.Goal)
+        {
+            case NpcGoalKind.DialogueLock:
+                NpcMover.ClearPath(npc);
+                brain.StatusIcon = NpcStatusIcon.None;
+                if (speakerObs is { } sp)
+                    NpcPanic.FaceToward(npc, sp.X + Player.BodyWidth * 0.5f, sp.Y + Player.BodyHeight * 0.5f);
+                NpcLocomotion.StepAnim(npc, false, stepDt);
+                break;
+
+            case NpcGoalKind.Flee:
+            case NpcGoalKind.Cower:
+                if (map is not null && nav is not null)
+                {
+                    var threat = brain.PrimaryThreat;
+                    var tx = threat?.LastSeenX ?? (npc.X + 32f);
+                    var ty = threat?.LastSeenY ?? npc.Y;
+                    FleeTactics.TickFlee(agent, map, nav, _navCache.Scratch, _worldGraph, tx, ty, stepDt,
+                        livingPeers, _mapLookup, _navCache, _doorEvents, _social, _rng);
+                }
+                break;
+
+            case NpcGoalKind.Combat:
+                if (map is not null && nav is not null && brain.PrimaryThreat is { } ct)
+                {
+                    CombatTactics.TickCombat(agent, ct, map, nav, _navCache.Scratch, _reservations, stepDt,
+                        livingPeers, _pendingShots, _mapLookup, _navCache, _worldGraph, _doorEvents, _social, _rng);
+                }
+                else
+                {
+                    NpcLocomotion.StepAnim(npc, false, stepDt);
+                }
+                break;
+
+            case NpcGoalKind.SearchLkp:
+                if (map is not null && nav is not null && brain.PrimaryThreat is { } st)
+                {
+                    CombatTactics.TickSearch(agent, st, map, nav, _navCache.Scratch, stepDt, livingPeers);
+                }
+                else
+                {
+                    NpcLocomotion.StepAnim(npc, false, stepDt);
+                }
+                break;
+
+            case NpcGoalKind.StoicReact:
+                if (map is not null)
+                {
+                    var sx = brain.HasInvestigateTarget ? brain.InvestigateX : (brain.PrimaryThreat?.LastSeenX ?? npc.X);
+                    var sy = brain.HasInvestigateTarget ? brain.InvestigateY : (brain.PrimaryThreat?.LastSeenY ?? npc.Y);
+                    CombatTactics.TickStoicReact(agent, map, sx, sy, stepDt);
+                }
+                break;
+
+            case NpcGoalKind.WarnAim:
+                brain.StatusIcon = NpcStatusIcon.Question;
+                NpcMover.ClearPath(npc);
+                if (brain.PrimaryThreat is { } aimT)
+                {
+                    // Cowards step slightly back while nervously facing the gun; fighters stand their ground facing it.
+                    if (agent.Combat.Style == CombatStyle.Coward && map is not null)
+                    {
+                        var cx = npc.X + Entities.Npc.BodyWidth * 0.5f;
+                        var cy = npc.Y + Entities.Npc.BodyHeight * 0.5f;
+                        NpcLocomotion.StepDirection(npc, map, cx - aimT.LastSeenX, cy - aimT.LastSeenY,
+                            stepDt, MovePace.Stroll, faceMovement: false);
+                    }
+                    NpcPanic.FaceToward(npc, aimT.LastSeenX, aimT.LastSeenY);
+                }
+                NpcLocomotion.StepAnim(npc, false, stepDt);
+                break;
+
+            case NpcGoalKind.ReactToCorpse:
+            case NpcGoalKind.Investigate:
+                TickInvestigate(agent, map, nav, stepDt, livingPeers);
+                break;
+
+            case NpcGoalKind.SocialChat:
+                TickSocialChat(agent, stepDt);
+                break;
+
+            case NpcGoalKind.Commute:
+                brain.StatusIcon = brain.Alert == AlertState.Cautious ? NpcStatusIcon.Question : NpcStatusIcon.None;
+                if (hasSchedule)
+                {
+                    var pace = _socialDirector.ShouldHurryPast(agent, _agents, _social)
+                        ? MovePace.Hurry
+                        : MovePace.Walk;
+                    var arrived = CommutePlanner.StepToward(agent, scheduledPlace, block.PlaceId, stepDt, onActiveMap,
+                        frame.TrainsRunning, _mapLookup, _navCache, _worldGraph, livingPeers, avoidPlayer, _doorEvents, pace);
+                    if (arrived && brain.DesiredIdleFacing is { } f)
+                        npc.Facing = f;
+                }
+                break;
+
+            case NpcGoalKind.Sleep:
+                NpcMover.ClearPath(npc);
+                if (brain.DesiredIdleFacing is { } sf)
+                    npc.Facing = sf;
+                brain.StatusIcon = NpcStatusIcon.Sleep;
+                NpcLocomotion.StepAnim(npc, false, stepDt);
+                break;
+
+            case NpcGoalKind.Work:
+            case NpcGoalKind.Observe:
+            case NpcGoalKind.Idle:
+                NpcMover.ClearPath(npc);
+                if (brain.DesiredIdleFacing is { } wf)
+                    npc.Facing = wf;
+                brain.StatusIcon = brain.Alert == AlertState.Cautious ? NpcStatusIcon.Question : NpcStatusIcon.None;
+                NpcLocomotion.StepAnim(npc, false, stepDt);
+                break;
+
+            case NpcGoalKind.Patrol:
+                brain.StatusIcon = NpcStatusIcon.None;
+                if (hasSchedule && map is not null && nav is not null)
+                    TickPatrol(agent, block, scheduledPlace, map, nav, stepDt, livingPeers, avoidPlayer);
+                break;
+
+            case NpcGoalKind.UsePoi:
+                brain.StatusIcon = NpcStatusIcon.None;
+                if (map is not null && nav is not null)
+                    TickUsePoi(agent, map, nav, stepDt, livingPeers, avoidPlayer);
+                break;
+
+            case NpcGoalKind.Wander:
+                brain.StatusIcon = NpcStatusIcon.None;
+                if (map is not null && nav is not null)
+                    TickWander(agent, map, nav, frame.Hour, stepDt, onActiveMap, livingPeers, avoidPlayer);
+                break;
+        }
+    }
+
+    private void OnGoalExit(NpcAgent agent, NpcGoalKind oldGoal, NpcGoalKind newGoal)
+    {
+        if (oldGoal == NpcGoalKind.UsePoi && newGoal != NpcGoalKind.UsePoi)
+            ReleasePoi(agent);
+        if (oldGoal == NpcGoalKind.Combat && newGoal != NpcGoalKind.Combat)
+        {
+            _reservations.ReleaseAllFor(agent.Entity.Id);
+            agent.Brain.ClaimedTile = null;
+        }
+    }
+
+    private void TickInvestigate(
+        NpcAgent agent,
+        TileMap? map,
+        NavGrid? nav,
+        float dt,
+        IReadOnlyList<Entities.Npc>? peers)
+    {
+        var npc = agent.Entity;
+        var brain = agent.Brain;
+        brain.StatusIcon = NpcStatusIcon.Question;
+
+        if (!brain.HasInvestigateTarget || map is null || nav is null ||
+            !string.Equals(brain.InvestigateMapId, npc.MapId, StringComparison.OrdinalIgnoreCase))
+        {
+            NpcMover.ClearPath(npc);
+            NpcLocomotion.StepAnim(npc, false, dt);
+            return;
+        }
+
+        var cx = npc.X + Entities.Npc.BodyWidth * 0.5f;
+        var cy = npc.Y + Entities.Npc.BodyHeight * 0.5f;
+        var dist = MathF.Sqrt((brain.InvestigateX - cx) * (brain.InvestigateX - cx) +
+                              (brain.InvestigateY - cy) * (brain.InvestigateY - cy));
+
+        // Cowards & corpse-reactors freeze and stare rather than walking into danger; fighters step closer to peek.
+        var shouldApproach = agent.Combat.Style is CombatStyle.Defensive or CombatStyle.Aggressive &&
+                             brain.ReactingCorpseId is null &&
+                             dist > 48f &&
+                             !nav.HasClearSight(cx, cy, brain.InvestigateX, brain.InvestigateY);
+
+        if (!shouldApproach)
+        {
+            NpcMover.ClearPath(npc);
+            NpcPanic.FaceToward(npc, brain.InvestigateX, brain.InvestigateY);
+            NpcLocomotion.StepAnim(npc, false, dt);
+            return;
+        }
+
+        var ts = map.TileSize;
+        if (npc.Path.Count == 0)
+        {
+            var (gx, gy) = nav.ResolveWalkable((int)(brain.InvestigateX / ts), (int)(brain.InvestigateY / ts));
+            var path = new List<(int X, int Y)>();
+            if (AStarPathfinder.FindPath(nav, _navCache.Scratch, npc.TileX(ts), npc.TileY(ts), gx, gy, path))
+            {
+                // Walk at most 4 tiles to peek — don't march across the map over a distant noise
+                if (path.Count > 4)
+                    path.RemoveRange(4, path.Count - 4);
+                NpcMover.SetPath(npc, path);
+            }
+        }
+
+        if (npc.Path.Count > 0)
+            NpcLocomotion.StepPath(npc, map, dt, MovePace.Walk, peers);
+        else
+        {
+            NpcPanic.FaceToward(npc, brain.InvestigateX, brain.InvestigateY);
+            NpcLocomotion.StepAnim(npc, false, dt);
+        }
+    }
+
+    private void TickSocialChat(NpcAgent agent, float dt)
+    {
+        var npc = agent.Entity;
+        var brain = agent.Brain;
+        NpcMover.ClearPath(npc);
+        brain.StatusIcon = NpcStatusIcon.Chat;
+
+        if (brain.SocialPartnerId is not null && _agentsById.TryGetValue(brain.SocialPartnerId, out var partner))
+        {
+            NpcPanic.FaceToward(npc, partner.Entity.X + Entities.Npc.BodyWidth * 0.5f,
+                partner.Entity.Y + Entities.Npc.BodyHeight * 0.5f);
+        }
+
+        NpcLocomotion.StepAnim(npc, false, dt);
+    }
+
+    private void TickPatrol(
+        NpcAgent agent,
+        ScheduleBlock block,
+        NpcPlace anchorPlace,
+        TileMap map,
+        NavGrid nav,
+        float dt,
+        IReadOnlyList<Entities.Npc>? peers,
+        (float X, float Y)? avoidPlayer)
+    {
+        var npc = agent.Entity;
+        var brain = agent.Brain;
+        var ts = map.TileSize;
+
+        if (npc.Path.Count > 0)
+        {
+            var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Walk, peers, avoidPlayer);
+            if (stuck)
+                NpcMover.ClearPath(npc);
+            return;
+        }
+
+        brain.PatrolPauseTimer -= dt;
+        if (brain.PatrolPauseTimer > 0f)
+        {
+            NpcLocomotion.StepAnim(npc, false, dt);
+            return;
+        }
+
+        int gx, gy;
+        if (block.PatrolPlaces.Count >= 2)
+        {
+            brain.PatrolIndex = (brain.PatrolIndex + 1) % block.PatrolPlaces.Count;
+            var nextKey = block.PatrolPlaces[brain.PatrolIndex];
+            if (npc.Places.TryGetValue(nextKey, out var nextPlace) &&
+                string.Equals(nextPlace.MapId, map.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                (gx, gy) = nav.ResolveWalkable(nextPlace.X, nextPlace.Y);
+            }
+            else
+            {
+                (gx, gy) = nav.ResolveWalkable(anchorPlace.X, anchorPlace.Y);
+            }
+        }
+        else
+        {
+            // Small deterministic back-and-forth patrol around anchor tile
+            brain.PatrolIndex = (brain.PatrolIndex + 1) % 3;
+            var offset = brain.PatrolIndex switch { 0 => (-3, 0), 1 => (3, 0), _ => (0, 2) };
+            (gx, gy) = nav.ResolveWalkable(anchorPlace.X + offset.Item1, anchorPlace.Y + offset.Item2);
+        }
+
+        var path = new List<(int X, int Y)>();
+        var sx = npc.TileX(ts);
+        var sy = npc.TileY(ts);
+        if (AStarPathfinder.FindPath(nav, _navCache.Scratch, sx, sy, gx, gy, path, useTerrainCosts: true))
+        {
+            AStarPathfinder.SmoothTilePath(nav, sx, sy, path);
+            NpcMover.SetPath(npc, path);
+        }
+
+        brain.PatrolPauseTimer = 2.2f + (float)_rng.NextDouble() * 2.0f;
+    }
+
+    private void TickUsePoi(
+        NpcAgent agent,
+        TileMap map,
+        NavGrid nav,
+        float dt,
+        IReadOnlyList<Entities.Npc>? peers,
+        (float X, float Y)? avoidPlayer)
+    {
+        var npc = agent.Entity;
+        var brain = agent.Brain;
+        var poi = brain.ActivePoiId is not null ? _pois.FindById(brain.ActivePoiId) : null;
+        if (poi is null || !string.Equals(poi.MapId, map.Id, StringComparison.OrdinalIgnoreCase))
+        {
+            ReleasePoi(agent);
+            return;
+        }
+
+        var ts = map.TileSize;
+        var atPoi = npc.TileX(ts) == poi.StandX && npc.TileY(ts) == poi.StandY;
+        if (!atPoi)
+        {
+            if (npc.Path.Count == 0)
+            {
+                var path = new List<(int X, int Y)>();
+                if (AStarPathfinder.FindPath(nav, _navCache.Scratch, npc.TileX(ts), npc.TileY(ts),
+                        poi.StandX, poi.StandY, path, useTerrainCosts: true))
+                {
+                    AStarPathfinder.SmoothTilePath(nav, npc.TileX(ts), npc.TileY(ts), path);
+                    NpcMover.SetPath(npc, path);
+                }
+                else
+                {
+                    ReleasePoi(agent);
+                    return;
+                }
+            }
+
+            var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Stroll, peers, avoidPlayer);
+            if (stuck)
+                ReleasePoi(agent);
+            return;
+        }
+
+        NpcMover.ClearPath(npc);
+        npc.Facing = poi.FaceProp;
+        NpcLocomotion.StepAnim(npc, false, dt);
+        brain.PoiTimer -= dt;
+        if (brain.PoiTimer <= 0f)
+        {
+            ReleasePoi(agent);
+            brain.PoiCooldown = 8f + (float)_rng.NextDouble() * 8f;
+        }
+    }
+
+    private void TickWander(
+        NpcAgent agent,
+        TileMap map,
+        NavGrid nav,
+        float hour,
+        float dt,
+        bool onActiveMap,
+        IReadOnlyList<Entities.Npc>? peers,
+        (float X, float Y)? avoidPlayer)
+    {
+        var npc = agent.Entity;
+        var brain = agent.Brain;
+
+        brain.PoiCooldown = MathF.Max(0f, brain.PoiCooldown - dt);
+
+        if (npc.Path.Count > 0)
+        {
+            var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Stroll, peers, avoidPlayer);
+            if (stuck)
+                NpcMover.ClearPath(npc);
+            return;
+        }
+
+        npc.WanderCooldown = MathF.Max(0f, npc.WanderCooldown - dt);
+        if (npc.WanderCooldown > 0f)
+        {
+            npc.IsMoving = false;
+            NpcLocomotion.StepAnim(npc, false, dt);
+            return;
+        }
+
+        var ts = map.TileSize;
+        var sx = npc.TileX(ts);
+        var sy = npc.TileY(ts);
+
+        // Opportunistically visit a nearby free POI (bench, kiosk, notice board, slot machine, grave)
+        if (onActiveMap && brain.PoiCooldown <= 0f && _rng.NextDouble() < 0.55 &&
+            _pois.TryReserveNearby(npc.Id, map, nav, sx, sy, hour, maxTileDist: 10, _rng, out var poi) && poi is not null)
+        {
+            brain.ActivePoiId = poi.Id;
+            brain.PoiTimer = 4.5f + (float)_rng.NextDouble() * 5.0f;
+            npc.WanderCooldown = NpcBrain.WanderPauseMin;
+            return;
+        }
+
+        var reachable = new List<ReachableTile>(NpcBrain.WanderRadius * NpcBrain.WanderRadius * 2);
+        TacticalField.Flood(nav, _navCache.Scratch, sx, sy, NpcBrain.WanderRadius, reachable);
+        if (reachable.Count <= 1)
+        {
+            npc.WanderCooldown = NpcBrain.WanderPauseMin;
+            NpcLocomotion.StepAnim(npc, false, dt);
+            return;
+        }
+
+        // Prefer low-cost walking tiles (sidewalks/plazas) when picking a stroll destination
+        var bestIdx = 1 + _rng.Next(reachable.Count - 1);
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            var cand = 1 + _rng.Next(reachable.Count - 1);
+            if (nav.MoveCost(reachable[cand].X, reachable[cand].Y) < nav.MoveCost(reachable[bestIdx].X, reachable[bestIdx].Y))
+                bestIdx = cand;
+        }
+
+        var path = new List<(int X, int Y)>();
+        TacticalField.ReconstructPath(reachable, bestIdx, path);
+        if (path.Count > 0)
+        {
+            AStarPathfinder.SmoothTilePath(nav, sx, sy, path);
+            NpcMover.SetPath(npc, path);
+        }
+
+        npc.WanderCooldown = NpcBrain.WanderPauseMin + (float)_rng.NextDouble() * (NpcBrain.WanderPauseMax - NpcBrain.WanderPauseMin);
+    }
+
+    private void ReleasePoi(NpcAgent agent)
+    {
+        if (agent.Brain.ActivePoiId is not null)
+        {
+            _pois.ReleaseAllFor(agent.Entity.Id);
+            agent.Brain.ActivePoiId = null;
+            agent.Brain.PoiTimer = 0f;
+        }
+    }
+
+    private void RebuildBuckets(IReadOnlyList<PlayerObservation> players)
+    {
+        _activePlayerMaps.Clear();
+        for (var i = 0; i < players.Count; i++)
+        {
+            if (!string.IsNullOrWhiteSpace(players[i].MapId))
+                _activePlayerMaps.Add(players[i].MapId);
+        }
+
+        foreach (var list in _livingByMap.Values)
+            list.Clear();
+        foreach (var list in _allByMap.Values)
+            list.Clear();
+
+        for (var i = 0; i < _npcs.Count; i++)
+        {
+            var npc = _npcs[i];
+            if (string.IsNullOrEmpty(npc.MapId))
                 continue;
-            if (!npc.Places.TryGetValue(npc.SchedulePlaceId, out var place))
+
+            if (!_allByMap.TryGetValue(npc.MapId, out var allList))
+            {
+                allList = new List<Entities.Npc>(8);
+                _allByMap[npc.MapId] = allList;
+            }
+            allList.Add(npc);
+
+            if (npc.IsDead)
                 continue;
-            var map = _mapLookup(place.MapId);
-            NpcBrain.TeleportToPlace(npc, place, map);
-            npc.NeedsRepath = false;
+
+            if (!_livingByMap.TryGetValue(npc.MapId, out var liveList))
+            {
+                liveList = new List<Entities.Npc>(8);
+                _livingByMap[npc.MapId] = liveList;
+            }
+            liveList.Add(npc);
+        }
+    }
+
+    private static (float X, float Y)? FindNearestPlayerCenter(
+        IReadOnlyList<PlayerObservation> players,
+        string mapId,
+        float npcX,
+        float npcY)
+    {
+        float bestD2 = float.MaxValue;
+        (float X, float Y)? best = null;
+        for (var i = 0; i < players.Count; i++)
+        {
+            var p = players[i];
+            if (!string.Equals(p.MapId, mapId, StringComparison.OrdinalIgnoreCase))
+                continue;
+            var px = p.X + Player.BodyWidth * 0.5f;
+            var py = p.Y + Player.BodyHeight * 0.5f;
+            var d2 = (px - npcX) * (px - npcX) + (py - npcY) * (py - npcY);
+            if (d2 < bestD2)
+            {
+                bestD2 = d2;
+                best = (px, py);
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>
+    /// After a time skip (sleep / clock jump / load): reset transient alertness, resolve each living
+    /// NPC's schedule for <paramref name="hour"/>, and snap them cleanly into place with proper facing.
+    /// </summary>
+    public void SnapToSchedules(float hour, Story.IStoryState? story = null)
+    {
+        _reservations.Clear();
+        _queuedStimuli.Clear();
+        _contagionNext.Clear();
+        _pendingShots.Clear();
+        _doorEvents.Clear();
+
+        for (var i = 0; i < _agents.Count; i++)
+        {
+            var agent = _agents[i];
+            var npc = agent.Entity;
+            agent.Brain.ResetTransientMemory();
+            ReleasePoi(agent);
+            if (npc.IsDead)
+                continue;
+            if (!npc.CanBeKilled)
+                npc.Health.ReviveFull();
+
+            npc.Alerted = false;
+            npc.CalmTimer = 0f;
+            npc.Mode = NpcMode.Schedule;
+
+            if (ScheduleResolver.TryResolve(npc.Schedule, hour, out var block, story) &&
+                npc.Places.TryGetValue(block.PlaceId, out var place))
+            {
+                npc.SchedulePlaceId = block.PlaceId;
+                npc.Activity = block.Activity;
+                var map = _mapLookup(place.MapId);
+                CommutePlanner.SnapToPlace(agent, place, map, _navCache);
+                if (block.Facing is { } bf)
+                    npc.Facing = bf;
+                agent.Brain.DesiredIdleFacing = block.Facing ?? place.Facing;
+                agent.Brain.CommuteTargetPlaceId = block.PlaceId;
+                agent.Brain.CommuteTargetMapId = place.MapId;
+                agent.Brain.CommuteTargetX = place.X;
+                agent.Brain.CommuteTargetY = place.Y;
+            }
         }
     }
 
@@ -69,34 +854,106 @@ public sealed class NpcWorld
         return copy;
     }
 
+    public IReadOnlyList<NpcDoorEvent> DrainDoorEvents()
+    {
+        if (_doorEvents.Count == 0)
+            return Array.Empty<NpcDoorEvent>();
+        var copy = _doorEvents.ToList();
+        _doorEvents.Clear();
+        return copy;
+    }
+
     public bool TryGotoPlace(string npcId, string placeId)
     {
-        var npc = Find(npcId);
-        if (npc is null || !npc.Places.TryGetValue(placeId, out var place))
+        if (!_agentsById.TryGetValue(npcId, out var agent))
+            return false;
+        var npc = agent.Entity;
+        if (!npc.Places.TryGetValue(placeId, out var place))
             return false;
         var map = _mapLookup(place.MapId);
-        NpcBrain.TeleportToPlace(npc, place, map);
+        CommutePlanner.SnapToPlace(agent, place, map, _navCache);
         npc.SchedulePlaceId = placeId;
         npc.NeedsRepath = false;
         return true;
     }
 
-    public void AlertNearbyOnMap(string mapId, float worldX, float worldY, float radius = NpcPanic.AlertRadius)
+    /// <summary>Console helper: trigger a real walk/cross-map commute toward a named place.</summary>
+    public bool TryWalkToPlace(string npcId, string placeId)
     {
-        var r2 = radius * radius;
-        foreach (var npc in OnMap(mapId))
+        if (!_agentsById.TryGetValue(npcId, out var agent))
+            return false;
+        var npc = agent.Entity;
+        if (npc.IsDead || !npc.Places.TryGetValue(placeId, out var place))
+            return false;
+        agent.Brain.ClearRoute();
+        agent.Brain.ManualWalkPlaceId = placeId;
+        agent.Brain.CommuteTargetPlaceId = placeId;
+        agent.Brain.CommuteTargetMapId = place.MapId;
+        agent.Brain.CommuteTargetX = place.X;
+        agent.Brain.CommuteTargetY = place.Y;
+        npc.SchedulePlaceId = placeId;
+        npc.NeedsRepath = true;
+        return true;
+    }
+
+    /// <summary>Console helper: force an NPC into alert/panic toward a point.</summary>
+    public bool ForceAlert(string npcId, int playerId, float threatX, float threatY, string mapId)
+    {
+        if (!_agentsById.TryGetValue(npcId, out var agent) || agent.Entity.IsDead)
+            return false;
+        PerceptionSystem.NotifyDirectHit(agent, playerId, threatX, threatY, mapId, _social, _rng);
+        return true;
+    }
+
+    /// <summary>Console helper: clear alertness/memory for all NPCs immediately.</summary>
+    public void CalmAll()
+    {
+        _reservations.Clear();
+        _queuedStimuli.Clear();
+        _contagionNext.Clear();
+        foreach (var agent in _agents)
         {
-            if (npc.IsDead || npc.Panic == PanicKind.Ignore)
+            if (!agent.Entity.IsDead)
+                PerceptionSystem.CalmDownTo(agent, AlertState.Unaware);
+        }
+    }
+
+    public void AlertNearbyOnMap(
+        string mapId,
+        float worldX,
+        float worldY,
+        float radius = NpcPanic.AlertRadius,
+        int sourcePlayerId = 0,
+        WorldStimulusKind kind = WorldStimulusKind.Gunshot)
+    {
+        // Queue a proper sensory stimulus AND immediately alert close witnesses for instant responsiveness
+        PushStimulus(new WorldStimulus(kind, mapId, worldX, worldY, radius, SourcePlayerId: sourcePlayerId));
+        var r2 = radius * radius;
+        foreach (var agent in _agents)
+        {
+            var npc = agent.Entity;
+            if (npc.IsDead || npc.Panic == PanicKind.Ignore ||
+                !string.Equals(npc.MapId, mapId, StringComparison.OrdinalIgnoreCase))
                 continue;
-            var cx = npc.X + Entities.Npc.BodyWidth / 2f;
-            var cy = npc.Y + Entities.Npc.BodyHeight / 2f;
+            var cx = npc.X + Entities.Npc.BodyWidth * 0.5f;
+            var cy = npc.Y + Entities.Npc.BodyHeight * 0.5f;
             var dx = cx - worldX;
             var dy = cy - worldY;
             if (dx * dx + dy * dy <= r2)
             {
+                var rec = agent.Brain.GetOrCreateThreat(sourcePlayerId);
+                rec.LastSeenMapId = mapId;
+                rec.LastSeenX = worldX;
+                rec.LastSeenY = worldY;
+                rec.TimeSinceSeen = 0f;
+                rec.ThreatScore = MathF.Max(rec.ThreatScore, 0.9f);
+                agent.Brain.Alert = AlertState.Alerted;
+                agent.Brain.AlertTimer = PerceptionSystem.MaxAlertWithoutRefresh;
+                agent.Brain.PrimaryThreatPlayerId = sourcePlayerId;
                 npc.Alerted = true;
                 npc.Mode = NpcMode.Panic;
                 npc.CalmTimer = 0f;
+                npc.NeedsRepath = true;
             }
         }
     }

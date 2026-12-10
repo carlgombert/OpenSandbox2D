@@ -1,6 +1,8 @@
 using System.Text.Json;
 using FreeTown.Combat;
 using FreeTown.NpcAi;
+using FreeTown.Rendering;
+using FreeTown.Story;
 
 namespace FreeTown.Entities;
 
@@ -33,6 +35,10 @@ public static class NpcCatalog
             if (string.Equals(d.Tier, "background", StringComparison.OrdinalIgnoreCase))
                 tier = NpcTier.Background;
 
+            var panic = PanicKindParser.Parse(d.Panic);
+            var perception = ParsePerception(d.Perception, tier, panic);
+            var combat = ParseCombat(d.Combat, panic, d.Id);
+
             list.Add(new Npc(
                 d.Id,
                 d.Name.Ru ?? "",
@@ -43,13 +49,15 @@ public static class NpcCatalog
                 tileSize,
                 d.Dialogue ?? "",
                 string.IsNullOrWhiteSpace(d.Color) ? "pink" : d.Color,
-                PanicKindParser.Parse(d.Panic),
+                panic,
                 isBackground: tier == NpcTier.Background,
                 spriteId: d.Sprite,
                 portraitStem: d.Portrait,
                 tier: tier,
                 places: places,
-                schedule: schedule));
+                schedule: schedule,
+                perceptionConfig: perception,
+                combatConfig: combat));
         }
 
         return list;
@@ -133,7 +141,7 @@ public static class NpcCatalog
         {
             if (string.IsNullOrWhiteSpace(dto.Map))
                 throw new InvalidDataException($"NPC {npcId} place '{key}' missing map.");
-            places[key] = new NpcPlace(dto.Map, dto.X, dto.Y);
+            places[key] = new NpcPlace(dto.Map, dto.X, dto.Y, ParseFacing(dto.Facing));
         }
 
         return places;
@@ -145,15 +153,72 @@ public static class NpcCatalog
         if (raw is null)
             return list;
 
-        foreach (var d in raw)
+        for (var i = 0; i < raw.Count; i++)
         {
+            var d = raw[i];
             if (string.IsNullOrWhiteSpace(d.Place))
                 throw new InvalidDataException($"NPC {npcId} schedule entry missing place.");
-            list.Add(new ScheduleBlock(d.From, d.To, d.Place, NpcActivityParser.Parse(d.Do)));
+            StoryCondition? when = d.When is { ValueKind: JsonValueKind.Object } el
+                ? StoryCondition.Parse(el, $"npcs.json:{npcId}.schedule[{i}].when")
+                : null;
+            list.Add(new ScheduleBlock(
+                d.From,
+                d.To,
+                d.Place,
+                NpcActivityParser.Parse(d.Do),
+                when: when,
+                facing: ParseFacing(d.Facing),
+                priority: d.Priority,
+                patrolPlaces: d.PatrolPlaces));
         }
 
         return list;
     }
+
+    private static PerceptionProfile? ParsePerception(PerceptionDto? dto, NpcTier tier, PanicKind panic)
+    {
+        if (dto is null)
+            return null;
+        var def = PerceptionProfile.DefaultFor(tier, panic);
+        return new PerceptionProfile
+        {
+            SightRange = dto.SightRange ?? def.SightRange,
+            SightFovDegrees = dto.SightFovDeg ?? def.SightFovDegrees,
+            PeripheralRange = dto.PeripheralRange ?? def.PeripheralRange,
+            HearingScale = dto.HearingScale ?? def.HearingScale,
+            AimReactRange = dto.AimReactRange ?? def.AimReactRange,
+            AimConeDegrees = dto.AimConeDeg ?? def.AimConeDegrees
+        };
+    }
+
+    private static CombatProfile? ParseCombat(CombatDto? dto, PanicKind panic, string npcId)
+    {
+        if (dto is null)
+            return null;
+        var def = CombatProfile.DefaultFor(panic, npcId);
+        return new CombatProfile
+        {
+            Style = string.IsNullOrWhiteSpace(dto.Style) ? def.Style : CombatProfile.ParseStyle(dto.Style, panic),
+            WeaponId = string.IsNullOrWhiteSpace(dto.Weapon) ? def.WeaponId : dto.Weapon.Trim(),
+            PreferredRangeMin = dto.PreferredRangeMin ?? def.PreferredRangeMin,
+            PreferredRangeMax = dto.PreferredRangeMax ?? def.PreferredRangeMax,
+            TelegraphSeconds = dto.TelegraphSeconds ?? def.TelegraphSeconds,
+            FireInterval = dto.FireInterval ?? def.FireInterval,
+            BurstMagSize = dto.BurstMagSize ?? def.BurstMagSize,
+            ReloadSeconds = dto.ReloadSeconds ?? def.ReloadSeconds,
+            FleeHealthRatio = dto.FleeHealthRatio ?? def.FleeHealthRatio,
+            FleeThroughDoors = dto.FleeThroughDoors ?? def.FleeThroughDoors
+        };
+    }
+
+    private static Facing? ParseFacing(string? raw) => (raw ?? "").Trim().ToLowerInvariant() switch
+    {
+        "north" or "up" => Facing.North,
+        "south" or "down" => Facing.South,
+        "east" or "right" => Facing.East,
+        "west" or "left" => Facing.West,
+        _ => null
+    };
 
     private sealed class NpcDto
     {
@@ -170,6 +235,8 @@ public static class NpcCatalog
         public string? Tier { get; set; }
         public Dictionary<string, PlaceDto>? Places { get; set; }
         public List<ScheduleDto>? Schedule { get; set; }
+        public PerceptionDto? Perception { get; set; }
+        public CombatDto? Combat { get; set; }
     }
 
     private sealed class PlaceDto
@@ -177,6 +244,7 @@ public static class NpcCatalog
         public string? Map { get; set; }
         public int X { get; set; }
         public int Y { get; set; }
+        public string? Facing { get; set; }
     }
 
     private sealed class ScheduleDto
@@ -185,6 +253,34 @@ public static class NpcCatalog
         public float To { get; set; }
         public string? Place { get; set; }
         public string? Do { get; set; }
+        public JsonElement? When { get; set; }
+        public string? Facing { get; set; }
+        public int Priority { get; set; }
+        public List<string>? PatrolPlaces { get; set; }
+    }
+
+    private sealed class PerceptionDto
+    {
+        public float? SightRange { get; set; }
+        public float? SightFovDeg { get; set; }
+        public float? PeripheralRange { get; set; }
+        public float? HearingScale { get; set; }
+        public float? AimReactRange { get; set; }
+        public float? AimConeDeg { get; set; }
+    }
+
+    private sealed class CombatDto
+    {
+        public string? Style { get; set; }
+        public string? Weapon { get; set; }
+        public float? PreferredRangeMin { get; set; }
+        public float? PreferredRangeMax { get; set; }
+        public float? TelegraphSeconds { get; set; }
+        public float? FireInterval { get; set; }
+        public int? BurstMagSize { get; set; }
+        public float? ReloadSeconds { get; set; }
+        public float? FleeHealthRatio { get; set; }
+        public bool? FleeThroughDoors { get; set; }
     }
 
     private sealed class NameDto

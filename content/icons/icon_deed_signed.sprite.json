@@ -1,0 +1,32 @@
+{
+  "id": "icon_deed_signed",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "sepia",
+    "b": "paper",
+    "c": "ash",
+    "d": "signalred",
+    "e": "tire",
+    "f": "soot"
+  },
+  "pixels": [
+    "................",
+    "...aaaaaaaaa....",
+    "...abbbbbbbaa...",
+    "...abccccbbbaa..",
+    "...abbbbbbbbba..",
+    "...abcccccccba..",
+    "...abbbbbbbbba..",
+    "...aefefefefea..",
+    "...aeeeeeeeeea..",
+    "...afefefefefa..",
+    "...aeeeeeeeeea..",
+    "...abbbbbddbba..",
+    "...abcccbddbba..",
+    "...abbbbbbbbba..",
+    "...aaaaaaaaaaa..",
+    "................"
+  ]
+}

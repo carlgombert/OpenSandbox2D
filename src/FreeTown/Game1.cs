@@ -14,6 +14,7 @@ using FreeTown.Factory;
 using FreeTown.NpcAi;
 using FreeTown.Rendering;
 using FreeTown.Scenes;
+using FreeTown.Story;
 using FreeTown.Travel;
 using FreeTown.Ui;
 using FreeTown.World;
@@ -84,6 +85,13 @@ public partial class Game1 : Game
     private float _lightAnimTime;
     private IReadOnlyList<Npc> _npcs = Array.Empty<Npc>();
     private NpcWorld _npcWorld = null!;
+    private SocialCatalog _social = SocialCatalog.Empty;
+    private readonly NpcDebugDrawer _npcDebug = new();
+    private string? _talkingNpcId;
+    private float _prevPlayerX;
+    private float _prevPlayerY;
+    private string _prevPlayerMap = "";
+    private readonly PlayerObservation[] _playerObsBuf = new PlayerObservation[1];
     private readonly Dictionary<string, TileMap> _mapCache = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyDictionary<string, Weapon> _weapons = new Dictionary<string, Weapon>();
     private CombatConfig _combatConfig = new();
@@ -226,7 +234,7 @@ public partial class Game1 : Game
         _dialogueContext.SetStat("intimidation", 0);
 
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "npcs.json"));
-        _npcWorld = new NpcWorld(_npcs, LookupMap);
+        _social = SocialCatalog.LoadFromFile(Path.Combine(_dataDir, "npc_social.json"));
         _weapons = WeaponCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "weapons.json"));
         _combatConfig = CombatConfig.LoadFromFile(Path.Combine(_dataDir, "combat.json"));
         _fishing = FishingCatalog.LoadFromFile(Path.Combine(_dataDir, "fishing.json"));
@@ -246,6 +254,7 @@ public partial class Game1 : Game
         _casino = CasinoConfig.LoadFromFile(Path.Combine(_dataDir, "casino.json"));
         _factory = new FactoryJob(FactoryConfig.LoadFromFile(Path.Combine(_dataDir, "factory.json")));
         _stations = StationCatalog.LoadFromFile(Path.Combine(_dataDir, "stations.json"));
+        _npcWorld = new NpcWorld(_npcs, LookupMap, _stations, _social);
         _cutscenes = CutsceneCatalog.LoadFromDirectory(Path.Combine(_repoRoot, "content", "cutscenes"));
         _cutsceneOverlay = new CutsceneOverlay(_sprites, _uiPainter, _gameFont);
         _cutscene.IsNpcDead = id => _npcs.Any(n => string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase) && n.IsDead);
@@ -253,6 +262,7 @@ public partial class Game1 : Game
         _cutscene.GetNpcTile = id => _scenes.Current is WorldScene w ? w.GetNpcTilePosition(id) : null;
         _log.Info($"Cutscenes: {_cutscenes.Count}");
         LoadStory();
+        LoadMenus();
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
         var looks = LookCatalog.LoadFromFile(Path.Combine(_dataDir, "player_looks.json"));
         _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations, _props, looks, _sfx);
@@ -263,7 +273,7 @@ public partial class Game1 : Game
 
         _npcWorld.TickAll(_clock.Hour, 0f, null, null, null);
 
-        _overlay = new DebugOverlay(_pixelFont, _scenes);
+        _overlay = new DebugOverlay(_pixelFont, _scenes, id => _npcWorld.GetAgent(id), () => _npcDebug.InspectedNpcId);
         _console = new DebugConsole(
             _pixelFont,
             _sprites.WhitePixel,
@@ -274,7 +284,8 @@ public partial class Game1 : Game
             OnRenderFxChanged,
             OnNpcGoto,
             OnConsoleCutscene,
-            OnConsoleStory);
+            OnConsoleStory,
+            OnConsoleNpc);
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
         _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
@@ -367,6 +378,20 @@ public partial class Game1 : Game
             foreach (var id in new[] { "table", "counter", "planter", "sealed_parcel", "bed" })
                 _inventory.Give(id, 1, notify: false);
             _gameHud.OpenBag();
+        }
+        else if (ui is "journal" or "map" or "tracker")
+        {
+            // A story game a little way in: two missions open, one finished.
+            _mode = GameMode.Story;
+            foreach (var flag in new[] { "prologue_done", "reading_done", "met_barbu", "heard_bet" })
+                _dialogueContext.SetFlag(flag);
+            _story.Update(_storyState);
+            _story.Update(_storyState);
+            world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
+            if (ui != "tracker")
+                OpenMenuTab(ui == "journal" ? MenuTab.Journal : MenuTab.Map);
+            if (ui == "map")
+                _gameHud.UpdateBag(PlayerIntent.None(0), 0.1f);
         }
         else if (ui == "wardrobe")
         {
@@ -472,23 +497,58 @@ public partial class Game1 : Game
         _lightAnimTime += dt;
         SyncLightingFromClock();
 
-        float? threatX = null;
-        float? threatY = null;
-        string? threatMapId = null;
+        if (!_dialogue.IsActive)
+            _talkingNpcId = null;
+
+        IReadOnlyList<PlayerObservation> playerObs = Array.Empty<PlayerObservation>();
+        var trainsRunning = true;
         if (_scenes.Current is WorldScene threatWorld)
         {
-            threatX = threatWorld.Player.X + Player.BodyWidth / 2f;
-            threatY = threatWorld.Player.Y + Player.BodyHeight / 2f;
-            threatMapId = threatWorld.Map.Id;
+            var p = threatWorld.Player;
+            var vx = 0f;
+            var vy = 0f;
+            if (dt > 0.0001f && string.Equals(_prevPlayerMap, threatWorld.Map.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                vx = (p.X - _prevPlayerX) / dt;
+                vy = (p.Y - _prevPlayerY) / dt;
+            }
+            _prevPlayerX = p.X;
+            _prevPlayerY = p.Y;
+            _prevPlayerMap = threatWorld.Map.Id;
+
+            _playerObsBuf[0] = new PlayerObservation(
+                PlayerId: p.PlayerId,
+                MapId: threatWorld.Map.Id,
+                X: p.X,
+                Y: p.Y,
+                VelocityX: vx,
+                VelocityY: vy,
+                Facing: p.Facing,
+                GunDrawn: threatWorld.Combat.GunDrawn && threatWorld.Combat.HasAim,
+                AimX: threatWorld.Combat.AimX,
+                AimY: threatWorld.Combat.AimY,
+                TalkingToNpcId: _dialogue.IsActive ? _talkingNpcId : null);
+            playerObs = _playerObsBuf;
+            trainsRunning = threatWorld.TrainsRunning();
             _mapCache[threatWorld.Map.Id] = threatWorld.Map;
         }
 
         var npcDt = _cutscene.Active || _scenes.Current is WorldScene { Combat.Frozen: true } ? 0f : dt;
-        _npcWorld.TickAll(_clock.Hour, npcDt, threatX, threatY, threatMapId);
+        var perceptionFrame = WorldPerceptionFrame.Create(
+            hour: _clock.Hour,
+            players: playerObs,
+            day: _clock.Day,
+            daylight: _renderFx.Daylight,
+            trainsRunning: trainsRunning,
+            story: _storyState);
+        _npcWorld.TickAll(in perceptionFrame, npcDt);
         if (_scenes.Current is WorldScene shotWorld)
             shotWorld.AbsorbNpcShots();
         else
+        {
             _ = _npcWorld.DrainPendingShots();
+            _ = _npcWorld.DrainDoorEvents();
+        }
 
         if (_cutscene.Active && !_console.IsOpen)
         {
@@ -528,17 +588,16 @@ public partial class Game1 : Game
                 _wardrobe.Open();
                 intent = PlayerIntent.None(intent.PlayerId);
             }
-            else if (!_console.IsOpen && intent.InventoryToggle && _scenes.Current is WorldScene { IsCasinoOpen: false })
+            else if (!_console.IsOpen && _scenes.Current is WorldScene { IsCasinoOpen: false } && ToggleMenuFromKeys(intent))
             {
-                if (_gameHud.IsBagOpen)
-                    DropFromBag(_gameHud.CloseBag());
-                else
-                    _gameHud.OpenBag();
                 intent = PlayerIntent.None(intent.PlayerId);
             }
             else if (_gameHud.IsBagOpen)
             {
-                DropFromBag(_gameHud.UpdateBag(intent));
+                RefreshMenuContext();
+                DropFromBag(_gameHud.UpdateBag(intent, dt));
+                if (_gameHud.TakeTrackRequest() is { } track)
+                    _story.Focus(track);
                 if (_gameHud.TakeBagLookRequest())
                 {
                     DropFromBag(_gameHud.CloseBag());
@@ -553,7 +612,11 @@ public partial class Game1 : Game
             {
                 var menu = _gameHud.UpdateMenu(intent, menuState);
                 if (menu.Action is { Verb: MenuVerb.OpenBag })
-                    _gameHud.OpenBag();
+                    OpenMenuTab(MenuTab.Bag);
+                else if (menu.Action is { Verb: MenuVerb.OpenJournal })
+                    OpenMenuTab(MenuTab.Journal);
+                else if (menu.Action is { Verb: MenuVerb.OpenMap })
+                    OpenMenuTab(MenuTab.Map);
                 else if (menu.Action is { Verb: MenuVerb.OpenWardrobe })
                     _wardrobe.Open();
                 else if (menu.Action is { } action)
@@ -626,6 +689,7 @@ public partial class Game1 : Game
         }
 
         CaptureHudState();
+        BakeMinimapIfNeeded();
         DrawFrameToSceneTarget(includeHud: _harness.RunMode == HarnessArgs.Mode.Interactive);
 
         GraphicsDevice.SetRenderTarget(null);
@@ -667,13 +731,36 @@ public partial class Game1 : Game
         if (_renderFx.Lights && _scenes.Current is WorldScene litWorld)
             ApplyLighting(litWorld);
 
-        // 2a) Combat glow: tracers, flashes, sparks and crosshair stay bright at night.
+        // 2a) Combat glow, overhead NPC status badges/barks, and AI debug gizmos (unlit).
         if (_scenes.Current is WorldScene glowWorld)
         {
             _spriteBatch.Begin(
                 samplerState: SamplerState.PointClamp,
                 blendState: BlendState.AlphaBlend);
             glowWorld.DrawGlow(_spriteBatch);
+            if (!_thumbPass && !_cutscene.Active && !glowWorld.IsCasinoOpen)
+            {
+                WorldBarkOverlay.DrawPixels(
+                    _spriteBatch,
+                    _sprites.WhitePixel,
+                    _pixelFont,
+                    _npcWorld,
+                    glowWorld.VisibleNpcs,
+                    glowWorld.Camera.X,
+                    glowWorld.Camera.Y,
+                    glowWorld.Player.X,
+                    glowWorld.Player.Y,
+                    UiText.Measurer(_gameFont));
+                _npcDebug.Draw(
+                    _spriteBatch,
+                    _sprites.WhitePixel,
+                    _pixelFont,
+                    _npcWorld,
+                    glowWorld.Map,
+                    glowWorld.VisibleNpcs,
+                    glowWorld.Camera.X,
+                    glowWorld.Camera.Y);
+            }
             if (!_thumbPass)
                 glowWorld.DrawSleepFade(_spriteBatch);
             _spriteBatch.End();
@@ -740,10 +827,21 @@ public partial class Game1 : Game
         _spriteBatch.End();
     }
 
-    /// <summary>Screen-space TTF over the upscaled frame: casino, HUD, dialogue, and cutscene text.</summary>
+    /// <summary>Screen-space TTF over the upscaled frame: casino, barks, HUD, dialogue, and cutscene text.</summary>
     private void DrawUiText(Rectangle dest)
     {
         var text = new UiText(_spriteBatch, _gameFont, dest);
+        if (_scenes.Current is WorldScene { IsCasinoOpen: false } barkWorld && !_cutscene.Active && !_frontEnd.IsOpen)
+        {
+            WorldBarkOverlay.DrawText(
+                in text,
+                _npcWorld,
+                barkWorld.VisibleNpcs,
+                barkWorld.Camera.X,
+                barkWorld.Camera.Y,
+                barkWorld.Player.X,
+                barkWorld.Player.Y);
+        }
         if (_scenes.Current is WorldScene { IsCasinoOpen: true } casinoWorld)
             casinoWorld.DrawCasinoText(_spriteBatch, _gameFont, dest);
         if (_hudState is { } state && !_cutscene.Active)
@@ -908,6 +1006,7 @@ public partial class Game1 : Game
     private void CaptureWorldShot(string outPath, int scale)
     {
         CaptureHudState();
+        BakeMinimapIfNeeded();
         DrawWorldToSceneTarget();
         if (_scenes.Current is WorldScene { IsCasinoOpen: true } || _hudState is not null || _dialogue.IsActive || _cutscene.Active ||
             _frontEnd.IsOpen)
@@ -1352,7 +1451,7 @@ public partial class Game1 : Game
     private WorldScene CreateWorldScene(TileMap map, int? spawnX = null, int? spawnY = null)
     {
         _mapCache[map.Id] = map;
-        return new(
+        var world = new WorldScene(
             _sprites,
             _tiles,
             _overlays,
@@ -1380,7 +1479,9 @@ public partial class Game1 : Game
             _sfx,
             _vendors,
             _fishing,
-            _factory);
+            _factory) { TrainsRunning = () => TrainsRun };
+        WireStoryWorld(world);
+        return world;
     }
 
     private TileMap? LookupMap(string mapId)
@@ -1414,6 +1515,52 @@ public partial class Game1 : Game
         if (_npcWorld.TryGotoPlace(npcId, placeId))
             return $"npc {npcId} -> {placeId}";
         return $"npc_goto failed ({npcId}, {placeId})";
+    }
+
+    private string OnConsoleNpc(string[] args)
+    {
+        if (args.Length == 0)
+            return "usage: npc debug [on|off] | inspect <id|off> | walk <id> <place> | alert <id> | calm";
+
+        var sub = args[0].ToLowerInvariant();
+        switch (sub)
+        {
+            case "debug":
+                _npcDebug.Enabled = args.Length < 2
+                    ? !_npcDebug.Enabled
+                    : string.Equals(args[1], "on", StringComparison.OrdinalIgnoreCase);
+                return $"npc debug {(_npcDebug.Enabled ? "on" : "off")}";
+            case "inspect":
+                if (args.Length < 2 || string.Equals(args[1], "off", StringComparison.OrdinalIgnoreCase))
+                {
+                    _npcDebug.InspectedNpcId = null;
+                    return "npc inspect off";
+                }
+                if (_npcWorld.GetAgent(args[1]) is not { } agent)
+                    return $"unknown npc: {args[1]}";
+                _npcDebug.InspectedNpcId = agent.Entity.Id;
+                _overlay.Visible = true;
+                var b = agent.Brain;
+                return $"{agent.Entity.Id} {b.ActiveGoal}({b.Alert}) @{agent.Entity.MapId} ({agent.Entity.TileX(16)},{agent.Entity.TileY(16)}) reason={b.DebugReason}";
+            case "walk":
+                if (args.Length < 3)
+                    return "usage: npc walk <id> <place>";
+                return _npcWorld.TryWalkToPlace(args[1], args[2])
+                    ? $"npc {args[1]} walking -> {args[2]}"
+                    : $"npc walk failed ({args[1]}, {args[2]})";
+            case "alert":
+                if (args.Length < 2 || _scenes.Current is not WorldScene aw)
+                    return "usage: npc alert <id>";
+                return _npcWorld.ForceAlert(args[1], aw.Player.PlayerId,
+                    aw.Player.X + Player.BodyWidth * 0.5f, aw.Player.Y + Player.BodyHeight * 0.5f, aw.Map.Id)
+                    ? $"alerted {args[1]}"
+                    : $"npc alert failed ({args[1]})";
+            case "calm":
+                _npcWorld.CalmAll();
+                return "all npcs calmed";
+            default:
+                return $"unknown npc subcommand: {sub}";
+        }
     }
 
     private void ReloadRenderFx()
@@ -1499,6 +1646,7 @@ public partial class Game1 : Game
             var file = ResolveDialogueFile(request.DialogueId);
             var graph = DialogueLoader.LoadFromFile(file);
             _dialogue.Start(graph, _dialogueContext);
+            _talkingNpcId = string.IsNullOrWhiteSpace(request.NpcId) ? null : request.NpcId;
             _dialogueUi.SpeakerEn = request.SpeakerEn;
             _dialogueUi.ColorKey = request.ColorKey;
             _dialogueUi.PortraitStem = request.PortraitStem;

@@ -1,0 +1,134 @@
+{
+  "spots": [
+    {
+      "id": "tractor_sign",
+      "map": "town_center", "x": 103, "y": 17, "radius": 2,
+      "prompt": "Ink a tyre, sign the deed",
+      "show": { "item": "deed_donation", "notFlag": "tractor_signed" },
+      "effects": [
+        { "takeItem": "deed_donation" },
+        { "giveItem": "deed_signed" },
+        { "setFlag": "tractor_signed" }
+      ],
+      "text": "You roll Gruzin's ink pad over the front tyre and press the deed against the tread. One fat black print, right across the line that says SIGNATURE OF DONOR."
+    },
+    {
+      "id": "tractor_valve",
+      "map": "town_center", "x": 103, "y": 17, "radius": 2,
+      "prompt": "Unbolt the governor valve",
+      "show": { "flag": "tractor_signed", "notFlag": "valve_taken" },
+      "require": {
+        "item": "wrench",
+        "any": [ { "hourFrom": 22, "hourTo": 6 }, { "npcDead": "baker_dusya" } ]
+      },
+      "blocked": "Dusya's kiosk looks straight at the plinth. Come back after dark, with a wrench.",
+      "effects": [
+        { "takeItem": "deed_signed" },
+        { "giveItem": "governor_valve" },
+        { "setFlag": "valve_taken" }
+      ],
+      "cutscene": "the_valve"
+    },
+    {
+      "id": "ivan_crates",
+      "map": "interior_shop", "x": 2, "y": 8,
+      "prompt": "Take a wrench from the crates",
+      "show": { "flag": "mission_governor_valve_active", "npcDead": "shopkeeper_ivan", "not": { "item": "wrench" } },
+      "effects": [ { "giveItem": "wrench" } ],
+      "repeat": true,
+      "text": "Three wrenches in the top crate, wrapped in a hoodie. Each one has IVAN scratched into the handle."
+    },
+    {
+      "id": "gruzin_desk",
+      "map": "interior_admin", "x": 18, "y": 5,
+      "prompt": "Search the notary's desk",
+      "show": { "flag": "mission_governor_valve_active", "npcDead": "notary_gruzin", "notFlag": "deed_drafted" },
+      "effects": [
+        { "giveItem": "deed_donation" },
+        { "setFlag": "deed_drafted" }
+      ],
+      "text": "Under a magnifying glass: a stack of blank Deeds of Temporary Donation, already stamped and signed by Gruzin. An ink pad sits on top. You take a deed and the pad."
+    },
+    {
+      "id": "lena_key",
+      "map": "interior_lena", "x": 12, "y": 9,
+      "prompt": "Take the key off the coat rack",
+      "show": {
+        "flag": "mission_signal_lantern_active",
+        "notFlag": "lantern_found",
+        "not": { "item": "key_lost_property" },
+        "any": [ { "flag": "lena_key_promised" }, { "npcDead": "neighbor_lena" } ]
+      },
+      "require": { "any": [ { "hourFrom": 14, "hourTo": 5 }, { "npcDead": "neighbor_lena" } ] },
+      "blocked": "Just a coat on the hook. Lena takes the key to work with her. After 14:00, then.",
+      "effects": [ { "giveItem": "key_lost_property" } ],
+      "repeat": true,
+      "text": "A long iron key on a loop of string, hanging under Lena's coat. The cardboard tag says LOST PROPERTY. Under that, in biro: DON'T RING THE BELL."
+    },
+    {
+      "id": "shelf_six",
+      "map": "interior_lost_property", "x": 12, "y": 8, "radius": 2,
+      "prompt": "Search shelf six",
+      "show": { "flag": "mission_signal_lantern_active", "notFlag": "lantern_found" },
+      "require": { "item": "ticket_640" },
+      "blocked": "Shelf six. About three hundred umbrellas. Without the claim ticket, you could be here all week.",
+      "effects": [
+        { "takeItem": "ticket_640" },
+        { "giveItem": "signal_lantern" },
+        { "setFlag": "lantern_found" }
+      ],
+      "text": "Under the umbrellas, a tag: No. 640. 'Small red umbrella, glows.' It is a railway signal lantern with a red lens. The tank is bone dry."
+    },
+    {
+      "id": "kitchen_kerosene",
+      "map": "interior_home", "x": 11, "y": 8,
+      "prompt": "Look behind the stove",
+      "show": { "item": "signal_lantern", "npcDead": "babushka_nina" },
+      "effects": [
+        { "takeItem": "signal_lantern" },
+        { "giveItem": "signal_lantern_full" },
+        { "setFlag": "lantern_filled" }
+      ],
+      "text": "Nina's kerosene can, behind the stove, with NINA painted on it in nail varnish. You fill the lantern and trim the wick. There is enough left for a lot of Tuesdays."
+    },
+    {
+      "id": "barbu_safe",
+      "map": "interior_bar", "x": 21, "y": 7, "radius": 2,
+      "prompt": "Try the safe",
+      "show": { "flag": "mission_stamped_timetable_active", "notFlag": "took_timetable" },
+      "require": { "any": [ { "hourFrom": 20, "hourTo": 24 }, { "npcDead": "casino_barbu" } ] },
+      "blocked": "Barbu's desk is three steps from the safe. She works the casino floor after 20:00.",
+      "effects": [
+        { "giveItem": "timetable" },
+        { "setFlag": "took_timetable" }
+      ],
+      "cutscene": "the_safe"
+    },
+    {
+      "id": "olga_bar",
+      "map": "interior_bar", "x": 4, "y": 4,
+      "prompt": "Look behind the bar",
+      "show": { "flag": "mission_stamped_timetable_active", "npcDead": "bartender_olga", "notFlag": "got_stamp" },
+      "effects": [
+        { "giveItem": "municipal_stamp" },
+        { "setFlag": "got_stamp" }
+      ],
+      "text": "Behind the bar, in the tip jar, wrapped in a napkin: a wooden stamp. RÎBNIŢA 2 ADMINISTRATION. A note in Olga's writing: 'BORIS. 40 TEAS.'"
+    },
+    {
+      "id": "boris_desk",
+      "map": "interior_admin", "x": 5, "y": 5,
+      "prompt": "Stamp the timetable yourself",
+      "show": { "item": "municipal_stamp", "npcDead": "clerk_boris", "notFlag": "timetable_stamped" },
+      "require": { "item": "timetable" },
+      "blocked": "The ink pad is right there. You still need something to stamp.",
+      "effects": [
+        { "takeItem": "timetable" },
+        { "takeItem": "municipal_stamp" },
+        { "giveItem": "timetable_stamped" },
+        { "setFlag": "timetable_stamped" }
+      ],
+      "text": "The ink is the right blue. You stamp the corner of the timetable, then leave the stamp on the desk, where it belongs."
+    }
+  ]
+}

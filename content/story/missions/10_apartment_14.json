@@ -9,7 +9,8 @@
     {
       "id": "find_flat",
       "en": "Find Apartment 14, Block 7, in the courtyard south-west of the station.",
-      "done": { "map": "interior_home" }
+      "done": { "map": "interior_home" },
+      "target": { "map": "interior_home", "label": "Block 7, No. 14" }
     },
     {
       "id": "meet_kitchen",

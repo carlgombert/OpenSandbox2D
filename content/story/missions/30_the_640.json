@@ -9,7 +9,15 @@
     {
       "id": "ask_pavel",
       "en": "Ask Pavel at the station why the 6:40 stopped.",
-      "done": { "flag": "asked_pavel_train" }
+      "done": { "flag": "asked_pavel_train" },
+      "target": { "npc": "conductor_pavel" }
+    },
+    {
+      "id": "ready",
+      "en": "Tell Pavel you are ready to work.",
+      "hint": "He said he would write a list of three parts.",
+      "done": { "flag": "pavel_list" },
+      "target": { "npc": "conductor_pavel" }
     }
   ]
 }

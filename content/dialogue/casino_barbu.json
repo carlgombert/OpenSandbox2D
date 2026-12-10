@@ -11,6 +11,7 @@
         { "en": "You knew Grisha?", "next": "grisha" },
         { "en": "Anything I can do for you?", "next": "rules" },
         { "en": "About the bet. I'd like to pay.", "requires": { "flag": "heard_bet" }, "next": "pay" },
+        { "en": "I need the timetable in your ledger.", "requires": { "flag": "mission_stamped_timetable_active", "notFlag": "barbu_refused_timetable" }, "effects": [{ "setFlag": "barbu_refused_timetable" }], "next": "timetable_no" },
         { "en": "I'll be going.", "next": null }
       ]
     },
@@ -111,6 +112,21 @@
       "en": "Oh, god, save the socialist bullshit for Lena. People are poor because they're weak, lazy, and stupid with their money. Look out the window if you don't believe me. Now get out unless you brought cash.",
       "choices": [
         { "en": "Something else.", "next": "hub" }
+      ]
+    },
+    "timetable_no": {
+      "portrait": "neutral",
+      "en": "That timetable is the terms of the wager. 'The 6:40 arrives on time.' On time according to what? According to that page. It stays stapled where Grisha put it. In my book, in my safe.",
+      "choices": [
+        { "en": "Pavel needs it to run the train.", "next": "timetable_pavel" },
+        { "en": "Fine.", "next": "hub" }
+      ]
+    },
+    "timetable_pavel": {
+      "portrait": "happy",
+      "en": "Then Pavel can draw one with a ruler, he'd enjoy that. You want to win your flat back with my own evidence? Get out. And shut the door, I'm not heating the hallway.",
+      "choices": [
+        { "en": "Goodbye.", "next": null }
       ]
     }
   }

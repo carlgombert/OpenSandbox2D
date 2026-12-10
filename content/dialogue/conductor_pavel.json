@@ -22,7 +22,13 @@
       "portrait": "neutral",
       "en": "This is the station. State your business. If you are not purchasing transit or reporting an obstruction, stand behind the yellow line.",
       "choices": [
-        { "en": "Your train broke down this morning.", "requires": { "flag": "prologue_done" }, "effects": [{ "setFlag": "asked_pavel_train" }], "next": "breakdown" },
+        { "en": "Your train broke down this morning.", "requires": { "flag": "prologue_done", "notFlag": "asked_pavel_train" }, "effects": [{ "setFlag": "asked_pavel_train" }], "next": "breakdown" },
+        { "en": "I'm ready to work.", "requires": { "flag": "asked_pavel_train", "notFlag": "pavel_list" }, "effects": [{ "setFlag": "pavel_list" }], "next": "the_list" },
+        { "en": "About the list.", "requires": { "flag": "pavel_list", "notFlag": "first_departure_done" }, "next": "the_list" },
+        { "en": "I brought a governor valve.", "requires": { "item": "governor_valve" }, "effects": [{ "takeItem": "governor_valve" }, { "setFlag": "valve_fitted" }], "next": "valve_in" },
+        { "en": "I found a signal lantern.", "requires": { "item": "signal_lantern" }, "next": "lantern_dry" },
+        { "en": "Here's the signal lantern.", "requires": { "item": "signal_lantern_full" }, "effects": [{ "takeItem": "signal_lantern_full" }, { "setFlag": "lantern_fitted" }], "next": "lantern_in" },
+        { "en": "A stamped timetable.", "requires": { "item": "timetable_stamped", "notFlag": "timetable_filed" }, "effects": [{ "setFlag": "timetable_filed" }], "next": "timetable_in" },
         { "en": "How do I ride?", "next": "how_ride" },
         { "en": "Where does the train go?", "next": "destinations" },
         { "en": "Can we talk?", "next": "hub" },
@@ -175,6 +181,84 @@
       "en": "Do not obstruct the threshold. Move along.",
       "choices": [
         { "en": "Leaving.", "next": null }
+      ]
+    },
+    "the_list": {
+      "portrait": "neutral",
+      "en": "Three items. One: a governor valve for the engine. Two: a signal lantern, because this line has had no working signal since 2004. Three: an official timetable, stamped. The 6:40 does not depart without all three.",
+      "choices": [
+        { "en": "Where do I get a valve?", "next": "list_valve" },
+        { "en": "A signal lantern?", "next": "list_lantern" },
+        { "en": "Which timetable?", "next": "list_timetable" },
+        { "en": "I'll get started.", "next": null }
+      ]
+    },
+    "list_valve": {
+      "portrait": "neutral",
+      "en": "The spare has been on order since 1981. I telephone the depot in Tiraspol on the first Monday of every month. Ivan at the furniture shop owns wrenches. He once told me he understands engines. I did not ask a follow-up question.",
+      "choices": [
+        { "en": "And the rest of the list?", "next": "the_list" },
+        { "en": "Got it.", "next": null }
+      ]
+    },
+    "list_lantern": {
+      "portrait": "neutral",
+      "en": "The last lantern was reported missing in March 2004. Everything left on this line goes to Lost Property in the depot. Lena is responsible for that office. She is never at it. I have documented this.",
+      "choices": [
+        { "en": "And the rest of the list?", "next": "the_list" },
+        { "en": "Got it.", "next": null }
+      ]
+    },
+    "list_timetable": {
+      "portrait": "worried",
+      "en": "One official copy remains. Grisha stapled it into Madame Barbu's ledger for his wager. I asked her for it three times. Form 9-A also requires Clerk Boris's blue stamp. Black ink is not accepted.",
+      "choices": [
+        { "en": "And the rest of the list?", "next": "the_list" },
+        { "en": "Got it.", "next": null }
+      ]
+    },
+    "valve_in": {
+      "portrait": "happy",
+      "en": "GV-1 governor valve. Cast iron. This is from the monument tractor. The tractor waited seven years for spare parts and never received any, so this valve has never been used. It is in excellent condition.",
+      "choices": [
+        { "en": "Will it fit?", "next": "valve_fit" },
+        { "en": "Good.", "next": "hub" }
+      ]
+    },
+    "valve_fit": {
+      "portrait": "neutral",
+      "en": "The bolt pattern is identical. I will install it tonight with a torque wrench. I have also logged that the railway owes the town one tractor valve, to be returned on receipt of the spare.",
+      "choices": [
+        { "en": "Good.", "next": "hub" }
+      ]
+    },
+    "lantern_dry": {
+      "portrait": "neutral",
+      "en": "The tank is empty. An empty lantern is not a signal. Fill it with kerosene. Not diesel. Diesel smokes, the smoke coats the lens, and a driver cannot tell a brown signal from a dirty window.",
+      "choices": [
+        { "en": "I'll find kerosene.", "next": "hub" }
+      ]
+    },
+    "lantern_in": {
+      "portrait": "happy",
+      "en": "Red lens, intact. Wick trimmed. Kerosene, not diesel. This is the first working signal on the Rîbniţa line since March 2004. I will hang it at the end of the platform at 06:00.",
+      "choices": [
+        { "en": "Good.", "next": "hub" }
+      ]
+    },
+    "timetable_in": {
+      "portrait": "neutral",
+      "en": "Blue stamp. Form 9-A. Valid. I will copy it by hand tonight and post the copy on the platform. Keep the original. Customs at the Terminus will ask to see it, and they do not accept copies.",
+      "choices": [
+        { "en": "Don't you want to know where it's from?", "next": "timetable_where" },
+        { "en": "Good.", "next": "hub" }
+      ]
+    },
+    "timetable_where": {
+      "portrait": "neutral",
+      "en": "No. It is stamped. Where a stamped document came from is the responsibility of the clerk who stamped it.",
+      "choices": [
+        { "en": "Fair enough.", "next": "hub" }
       ]
     }
   }

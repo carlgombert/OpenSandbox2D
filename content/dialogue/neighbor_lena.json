@@ -11,6 +11,7 @@
         { "en": "How are you holding up?", "next": "how_are" },
         { "en": "Got a minute?", "next": "hub" },
         { "en": "Pavel's yelling again?", "requires": { "flag": "pavel_rules" }, "next": "pavel_yell" },
+        { "en": "Is Lost Property your desk?", "requires": { "flag": "mission_signal_lantern_active", "notFlag": "lena_key_promised" }, "next": "lost_desk" },
         { "en": "I'll let you rest.", "next": null }
       ]
     },
@@ -144,6 +145,35 @@
       "en": "Alright, see you around. Don't slam the door, the latch is busted.",
       "choices": [
         { "en": "Bye.", "next": null }
+      ]
+    },
+    "lost_desk": {
+      "portrait": "worried",
+      "en": "Ugh. Technically, yes. Technically, I'm never at it. Pavel put it in my contract in 2019 and I just... didn't. There's a bell on the counter. If anyone rings it I'm supposed to run over from the ticket window.",
+      "choices": [
+        { "en": "I've got a claim ticket.", "next": "lost_key" }
+      ]
+    },
+    "lost_key": {
+      "portrait": "neutral",
+      "en": "Oh my god, someone actually has a ticket. Okay. The key's on my coat rack, inside my door. Grab it after my shift, I'm not walking it over at five a.m. Just promise me you won't ring that fucking bell.",
+      "choices": [
+        { "en": "I won't ring the bell.", "effects": [{ "setFlag": "lena_key_promised" }], "next": "lost_thanks" },
+        { "en": "No promises.", "next": "lost_bell" }
+      ]
+    },
+    "lost_bell": {
+      "portrait": "worried",
+      "en": "Seriously? Then no key. That bell goes straight through my skull, and Pavel times how long it takes me to get there. Okay?",
+      "choices": [
+        { "en": "Fine. I won't ring it.", "effects": [{ "setFlag": "lena_key_promised" }], "next": "lost_thanks" }
+      ]
+    },
+    "lost_thanks": {
+      "portrait": "happy",
+      "en": "Thank you. I'm home after two, the door's open, just take it. If Ivan asks where you got it, you found it. I don't want him knowing which hook my keys are on.",
+      "choices": [
+        { "en": "Got it.", "next": "hub" }
       ]
     }
   }

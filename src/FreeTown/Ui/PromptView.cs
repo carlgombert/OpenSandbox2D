@@ -26,9 +26,8 @@ public sealed class PromptView
         var target = s.Prompt == HudPrompt.Enter && s.PromptTarget is { } map
             ? _locations.For(map)
             : s.PromptTarget;
-        var label = string.IsNullOrEmpty(target)
-            ? HudFormat.PromptVerb(s.Prompt)
-            : $"{HudFormat.PromptVerb(s.Prompt)} {target}";
+        var verb = HudFormat.PromptVerb(s.Prompt);
+        var label = string.IsNullOrEmpty(target) ? verb : verb.Length == 0 ? target : $"{verb} {target}";
         return new KeyHint(_measure, "Space", label, HudLayout.Body);
     }
 

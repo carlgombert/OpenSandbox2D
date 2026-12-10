@@ -10,6 +10,8 @@
         { "en": "Why can't you stamp anything?", "next": "why" },
         { "en": "I need a timetable stamped.", "next": "stamp" },
         { "en": "Did you know Grisha Valkov?", "next": "grisha" },
+        { "en": "Your stamp. And a timetable.", "requires": { "item": "timetable", "flag": "got_stamp" }, "effects": [{ "takeItem": "municipal_stamp" }, { "takeItem": "timetable" }, { "giveItem": "timetable_stamped" }, { "setFlag": "timetable_stamped" }, { "setFlag": "boris_stamp_back" }], "next": "stamped" },
+        { "en": "I got your stamp back.", "requires": { "item": "municipal_stamp", "notItem": "timetable" }, "effects": [{ "takeItem": "municipal_stamp" }, { "setFlag": "boris_stamp_back" }], "next": "stamp_back" },
         { "en": "I'll leave you to it.", "next": null }
       ]
     },
@@ -64,6 +66,28 @@
         { "en": "About the stamp.", "next": "why" },
         { "en": "About Grisha.", "next": "grisha" },
         { "en": "Goodbye.", "next": null }
+      ]
+    },
+    "stamped": {
+      "portrait": "worried",
+      "en": "Oh thank god, oh my god. A paper bag would've been nice, but okay, give it here. There. Form 9-A, blue ink, valid. I did not see where it came from. I mean it. I didn't see anything.",
+      "choices": [
+        { "en": "Thanks, Boris.", "next": "hub" },
+        { "en": "It came from Barbu's safe.", "next": "stamped_no" }
+      ]
+    },
+    "stamped_no": {
+      "portrait": "worried",
+      "en": "No! No, no, no, don't tell me that, I can't know that, I have a pension! I stamped a timetable. People bring me timetables. Please leave before I remember your face.",
+      "choices": [
+        { "en": "Sorry.", "next": null }
+      ]
+    },
+    "stamp_back": {
+      "portrait": "happy",
+      "en": "My stamp! Oh, thank you, thank you, it even still has ink. Did she say anything? No, don't tell me. Bring me whatever needs stamping, I'll do it right now. No number.",
+      "choices": [
+        { "en": "I'll be back.", "next": "hub" }
       ]
     }
   }

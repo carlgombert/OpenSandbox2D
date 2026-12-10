@@ -11,6 +11,7 @@
         { "en": "How do I play?", "next": "games_help" },
         { "en": "Let's talk.", "next": "hub" },
         { "en": "I already had tea.", "requires": { "flag": "olga_tea" }, "next": "tea_again" },
+        { "en": "Boris wants his stamp back.", "requires": { "flag": "tea_debt_active", "notFlag": "got_stamp" }, "next": "boris_stamp" },
         { "en": "I'll come by later.", "next": null }
       ]
     },
@@ -137,6 +138,28 @@
       "en": "Aw, leaving me already? Come back tonight, handsome, I get bored behind this counter.",
       "choices": [
         { "en": "Bye.", "next": null }
+      ]
+    },
+    "boris_stamp": {
+      "portrait": "happy",
+      "en": "Boris! Forty teas, baby. Forty. He sits at the end of my bar sweating into his collar going 'one more tea, for the nerves.' I'm holding that stamp till his tab's paid, sweetheart.",
+      "choices": [
+        { "en": "He can't stamp anything without it.", "next": "boris_stamp_rant" },
+        { "en": "Fair enough.", "next": "hub" }
+      ]
+    },
+    "boris_stamp_rant": {
+      "portrait": "worried",
+      "en": "Yeah, well, I can't pay Barbu without his forty teas, can I? You know what she charges me in interest? You know what Sergei left me with? A slot habit and his mother's fucking sofa.",
+      "choices": [
+        { "en": "That's rough, Olga.", "next": "boris_stamp_give" }
+      ]
+    },
+    "boris_stamp_give": {
+      "portrait": "neutral",
+      "en": "...Ugh. Fine. Take the damn thing, it's in the tip jar. If Barbu finds it back there she'll sell it to him at double. Tell Boris he owes me forty teas and an apology.",
+      "choices": [
+        { "en": "I'll tell him.", "effects": [{ "giveItem": "municipal_stamp" }, { "setFlag": "got_stamp" }], "next": "hub" }
       ]
     }
   }

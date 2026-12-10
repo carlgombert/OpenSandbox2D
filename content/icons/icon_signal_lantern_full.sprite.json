@@ -1,0 +1,32 @@
+{
+  "id": "icon_signal_lantern_full",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "gunmetal",
+    "c": "steeldark",
+    "d": "crimson",
+    "e": "signalred",
+    "f": "lamplight"
+  },
+  "pixels": [
+    "......aaaa......",
+    ".....a....a.....",
+    ".....a....a.....",
+    "....aaaaaaaa....",
+    "....abbbbbba....",
+    "...abccccccba...",
+    "...abcddddcba...",
+    "...abdeeeedba...",
+    "...abdeffedba...",
+    "...abdeeeedba...",
+    "...abcddddcba...",
+    "...abccccccba...",
+    "....abbbbbba....",
+    "...aaaaaaaaaa...",
+    "...abbbbbbbba...",
+    "...aaaaaaaaaa..."
+  ]
+}

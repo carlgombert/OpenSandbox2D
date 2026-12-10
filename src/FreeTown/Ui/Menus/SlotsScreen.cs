@@ -128,10 +128,10 @@ public sealed class SlotsScreen : IMenuScreen
                 break;
             case SlotsMode.NewGame:
                 if (info.IsEmpty)
-                    fe.Host.NewGame(slot);
+                    fe.Push(new GameModeScreen(slot));
                 else
                     fe.Push(new ConfirmScreen("Start over here?", $"The game in slot {slot} will be replaced by a new one.",
-                        "Start", "Cancel", () => fe.Host.NewGame(slot), danger: true));
+                        "Start", "Cancel", () => fe.Push(new GameModeScreen(slot)), danger: true));
                 break;
         }
     }
@@ -194,6 +194,8 @@ public sealed class SlotsScreen : IMenuScreen
                 t.Draw($"${d.Wallet:N0}", c.Right - 10f, c.Y + 26f, HudLayout.Small, Palette.Named("gold"), TextAlign.Right);
                 t.Draw($"Played {SaveFormat.PlayTime(d.PlaySeconds)}", x, c.Y + 37f, HudLayout.Tiny + 0.5f, Palette.Named("tan"));
                 t.Draw($"Saved {SaveFormat.SavedAt(d.SavedAtUtc, DateTime.UtcNow)}", x, c.Y + 46f, HudLayout.Tiny + 0.5f, Palette.Named("tan"));
+                t.Draw(Story.GameModes.LabelEn(Story.GameModes.Parse(d.Mode)).ToUpperInvariant(), c.Right - 10f, c.Y + 5f, HudLayout.Tiny + 0.5f,
+                    Palette.Named("tan"), TextAlign.Right);
             }
             else if (s.Corrupt)
             {

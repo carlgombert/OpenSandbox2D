@@ -1,0 +1,22 @@
+{
+  "id": "barbu_notices",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    { "type": "wait", "duration": 0.4 },
+    {
+      "type": "say",
+      "speakerId": "casino_barbu",
+      "speakerName": "Madame Barbu",
+      "portrait": "barbu_neutral",
+      "en": "You. A moment. Someone opened my safe the other night. The cash is all there. The ledger is all there. One timetable is missing."
+    },
+    {
+      "type": "say",
+      "speakerId": "casino_barbu",
+      "speakerName": "Madame Barbu",
+      "portrait": "barbu_neutral",
+      "en": "If it comes back, I'll stop wondering who. And the 6:40 left at 6:41. I was on the platform with my watch. The bet stands. Enjoy your evening."
+    }
+  ]
+}

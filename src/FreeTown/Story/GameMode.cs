@@ -28,8 +28,8 @@ public static class GameModes
 /// <summary>Flags the engine itself checks (as opposed to flags only content reads).</summary>
 public static class StoryFlags
 {
-    /// <summary>Story mode: trains run once this is set (by First Departure, after Fix the 6:40).</summary>
-    public const string TrainRunning = "train_running";
+    /// <summary>Story mode: the ticket kiosk opens once First Departure has played (docs/story.md, chapter 1).</summary>
+    public const string TrainRunning = "first_departure_done";
 
     /// <summary>Set on a new story game; the prologue beat clears it.</summary>
     public const string ProloguePending = "prologue_pending";

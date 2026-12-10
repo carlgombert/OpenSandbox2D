@@ -1,60 +1,48 @@
 # NPC AI
 
-Host-authoritative brain: **schedules are the default layer; combat panic is a temporary interrupt.** Dead NPCs stop AI. Player-triggered panic only — no NPC-vs-NPC combat.
+Host-authoritative, pure-C# layered AI under `src/FreeTown/Npc/` (namespace `FreeTown.NpcAi`), keyed by `PlayerId` so solo play and LAN co-op share one simulation path. Dead NPCs stop AI.
 
-## Modes
+## Architecture Pipeline
 
-| Mode | Meaning |
-| --- | --- |
-| `Schedule` | Follow the current hour’s place + activity |
-| `Panic` | Flee or fight (from `panic` in data); overrides schedule |
-| `Dead` | No AI |
+1. **Spatial & Navigation (`Npc/Navigation/`)**
+   - `NavGrid` (cached per `TileMap` in `NavGridCache`, rebuilt on map load or `RestampDecorCollision`): bakes both `TileMap.Collision` and prop `SolidBoxes`, terrain traversal costs (sidewalks/plazas preferred over mud/grass/rail), 4-bit cover adjacency masks, and unified DDA + AABB line-of-sight (`HasClearSight`) matching `CombatSystem.FirstWall`.
+   - `AStarPathfinder` + `NavScratch`: zero-allocation generation-stamped weighted A* with safe body-width waypoint smoothing.
+   - `TacticalField`: single-pass bounded BFS flood for fleeing, cover, flanking, and wandering.
+   - `NpcLocomotion`: variable paces (`Stroll`, `Walk`, `Hurry`, `Sprint`), smooth vector steering, soft crowd separation, corner-slide assist, and delta-time stuck recovery.
+2. **Cross-Map Commuting (`Npc/Travel/`)**
+   - `WorldNavGraph` (door + `StationCatalog` graph) & `CommutePlanner`: NPCs walk through doors and across town in real time on active maps, and progress smoothly via lightweight Abstract LOD off-map.
+   - `Sleep`, `fx hour`, `npc_goto`, and save load still call `SnapToSchedules` for instant placement and facing.
+3. **Sensory Perception & Fast-Decay Memory (`Npc/Perception/`)**
+   - `WorldPerceptionFrame`: multi-player `PlayerObservation[]` + discrete `WorldStimulus[]` (`Gunshot`, `BulletNearMiss`, `NpcDamaged`, `NpcKilled`, `PanicShout`, `DoorUsed`).
+   - Vision cones (with night modulation and close peripheral awareness), gunshot/near-miss hearing, bounded panic contagion (depth ≤ 2), one-time corpse discovery, and **aimed-weapon reactivity** (only when `GunDrawn` is pointed directly at the NPC for ≥ 0.28 s).
+   - Per-`PlayerId` `ThreatRecord` memory decays quickly (`Unaware ↔ Suspicious ↔ Alerted ↔ Searching ↔ Cautious`); panic and pursuit naturally die out within seconds and reset on sleep/reload.
+4. **Tactical Combat & Door-Seeking Panic (`Npc/Combat/`)**
+   - `FleeTactics`: panicked civilians actively flee toward and **through nearby safe doors** into interiors, shelter briefly until panic dies out, or `Cower` when cornered.
+   - `CombatTactics` + `TacticalReservations`: defensive & aggressive archetypes claim non-overlapping cover/vantage tiles, **telegraph shots** before firing, pace magazines/reloads, sidestep allies in the line of fire, support per-NPC weapons (`ShotRequest.WeaponId`), and briefly sweep `LastSeenPos` when LOS breaks before letting pursuit die out.
+   - `Ignore` (`Stoic`) NPCs stay deadpan, glance toward gunfire/aim, and drop character barks.
+5. **Goal Arbitration, POIs & Social Town Life (`Npc/Decision/`, `Npc/Social/`)**
+   - `GoalSelector`: priority-banded utility arbiter with inertia (`Dead / DialogueLock` > `Combat / Flee / Cower / Search / Stoic` > `WarnAim / Corpse / Investigate` > `Commute / Schedule / SocialChat / UsePoi / Wander / Idle`).
+   - Dialogue pauses the speaking NPC, faces the player, and tracks `BusyWithPlayerId` for LAN.
+   - `PoiRegistry`: auto-discovers map benches, kiosks, slot machines, notice boards, and graves with exclusive reservations.
+   - `SocialCatalog` + `SocialDirector` (`content/data/npc_social.json`): English-only character barks and cast cross-link interactions (`chat`, `avoid`, `watch`, `rival`) rendered via `WorldBarkOverlay` (capped at 3 concurrent barks).
 
-Transitions: gunfire/hit → `Panic` (except `ignore`); calm → `Schedule`; health 0 → `Dead`.
+## Data (`content/data/npcs.json` & `content/data/npc_social.json`)
 
-## Data (`content/data/npcs.json`)
+All new fields in `npcs.json` are optional and backward-compatible:
 
-- `map` / `x` / `y` — boot spawn (fallback if schedule missing).
-- `tier` — `key` | `regular` | `background`.
-- `places` — named anchors `{ "map", "x", "y" }`.
-- `schedule` — list of `{ "from", "to", "place", "do" }` with wrap-aware half-open hours `[from,to)` in `[0,24)`.
-- `do` — `sleep` | `work` | `idle` | `wander`.
-- `panic` — `flee` | `fight` | `ignore`.
+- `places.<name>`: `{ "map", "x", "y", "facing"? }`
+- `schedule[]`: `{ "from", "to", "place", "do", "when"? (StoryCondition), "facing"?, "priority"?, "patrolPlaces"? }`
+- `do`: `sleep` | `work` | `idle` | `wander` | `patrol` | `observe` | `socialize`
+- `panic`: `flee` | `fight` | `ignore`
+- `combat` (optional): `{ "style": "coward|defensive|aggressive|stoic", "weapon", "preferredRangeMin", "preferredRangeMax", "telegraphSeconds", "fireInterval", "burstMagSize", "reloadSeconds", "fleeHealthRatio", "fleeThroughDoors" }`
+- `perception` (optional): `{ "sightRange", "sightFovDeg", "peripheralRange", "hearingScale", "aimReactRange", "aimConeDeg" }`
 
-Background NPCs: one place, usually `wander`, no dialogue.
+## Debug Tooling
 
-## Movement
-
-1. Resolve schedule block for `WorldClock.Hour`.
-2. Target place on **another map** → teleport to that tile (`Collision.ResolveWalkableSpawn`), clear path.
-3. Same map, not at tile → 4-dir BFS path; walk waypoints.
-4. On arrival: sleep/work/idle stand; wander picks a nearby walkable tile, pauses, repeats.
-5. `fx hour` / clock jump → re-resolve immediately (teleport if map differs).
-
-NPCs do not block each other (soft occupancy).
-
-## Panic
-
-- Alert radius from gunfire/hits.
-- Flee: path / axis push away from threat; unstick if jammed.
-- Fight: shoot only within range and clear tile LOS (Bresenham).
-- Calm: after enough time with the threat outside calm radius → resume schedule and repath.
-
-## Shop hours
-
-`shops.json` may include `owner` and `hours: { "open", "close" }`. Shop is open iff:
-
-1. Hour is in `[open, close)` (if hours set), and
-2. Owner is alive, on the shop map, with `Activity == Work` (if owner set).
-
-## Runtime
-
-- `NpcWorld` ticks **all** NPCs every frame (off-map included).
-- `WorldScene` draws / talks / hits only NPCs whose current `MapId` matches the open map.
-- Code lives in `src/FreeTown/Npc/` (namespace `FreeTown.NpcAi`, pure C#). Combat helpers stay in `Combat/NpcPanic.cs`.
-
-## Debug
-
-- F1 overlay: nearby NPC mode / activity / place when available.
-- Console: `npc_goto <id> <place>` teleports an NPC to a named place.
-- `fx hour <0..24>` jumps the clock (existing).
+- **F1 overlay**: shows nearest or inspected NPC's `Goal(Alert)`, map/place, reason, path length, and active threat count.
+- **Console (`~`)**:
+  - `npc debug [on|off]` — toggle world-space path polylines, vision cones, LOS rays, claimed cover tiles, and POI markers.
+  - `npc inspect <id|off>` — pin an NPC in F1 and print its brain summary.
+  - `npc walk <id> <place>` — trigger real A* / cross-map commute to a named place.
+  - `npc_goto <id> <place>` — instant teleport to a named place.
+  - `npc alert <id>` / `npc calm` — trigger or clear alert states for testing.

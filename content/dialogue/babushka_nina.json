@@ -9,6 +9,7 @@
       "choices": [
         { "en": "Here. Bread.", "requires": { "item": "bread" }, "effects": [{ "takeItem": "bread" }, { "setFlag": "fed_nina" }], "next": "thanks" },
         { "en": "I already brought you bread.", "requires": { "flag": "fed_nina" }, "next": "remembered" },
+        { "en": "Do you have any kerosene?", "requires": { "item": "signal_lantern" }, "next": "kerosene" },
         { "en": "I just wanted to talk.", "next": "hub" },
         { "en": "Leave me alone, old woman.", "requires": { "stat": "intimidation", "min": 3 }, "next": "scared" },
         { "en": "Goodbye.", "next": null }
@@ -193,6 +194,28 @@
       "en": "Go on, then. And if you're carrying a gun like half the animals in this town, don't wave it near my pigeons.",
       "choices": [
         { "en": "Bye.", "next": null }
+      ]
+    },
+    "kerosene": {
+      "portrait": "neutral",
+      "en": "Kerosene? What for, you want to burn the block down? Oh, a lantern. Yes, I have kerosene. In your kitchen, behind the stove, for when the power goes. Which is Tuesdays. Since 1991, Tuesdays.",
+      "choices": [
+        { "en": "Can I have some?", "next": "kerosene_price" }
+      ]
+    },
+    "kerosene_price": {
+      "portrait": "neutral",
+      "en": "Nothing is free in this world except the sun, and they'd charge for that if they could. A loaf of bread. Real bread, not the sweet garbage Dusya bakes for the men.",
+      "choices": [
+        { "en": "Here. Bread.", "requires": { "item": "bread" }, "effects": [{ "takeItem": "bread" }, { "takeItem": "signal_lantern" }, { "giveItem": "signal_lantern_full" }, { "setFlag": "lantern_filled" }], "next": "kerosene_done" },
+        { "en": "I'll come back.", "next": "hub" }
+      ]
+    },
+    "kerosene_done": {
+      "portrait": "happy",
+      "en": "Give that here, you'll spill it on your shoes. There. Wick trimmed, glass wiped. Kolya did this every night for the depot. Thirty years, and they gave him a clock that doesn't work.",
+      "choices": [
+        { "en": "Thank you, Nina.", "next": "hub" }
       ]
     }
   }

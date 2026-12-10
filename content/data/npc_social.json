@@ -1,0 +1,171 @@
+{
+  "barks": {
+    "default": {
+      "suspicious": ["What was that?", "Hey, who's there?", "Did you hear that?"],
+      "flee": ["Don't shoot!", "Get away from me!", "Run!"],
+      "cower": ["Please, stop!", "I didn't see anything!"],
+      "combat": ["Hold it right there!", "You asked for this!"],
+      "corpse": ["My God...", "Somebody call someone!", "Not here..."],
+      "aimedAt": ["Put that down!", "Watch where you point that!", "Are you crazy?"],
+      "stoicShot": ["Take that outside.", "Not in here."],
+      "stoicHit": ["Excuse me.", "Watch it."]
+    },
+    "babushka_nina": {
+      "suspicious": ["Hooligans again.", "No respect in this courtyard."],
+      "flee": ["Lord have mercy!", "Bandits!"],
+      "cower": ["Leave an old woman alone!"],
+      "corpse": ["Right in front of Block 7! Disgraceful."],
+      "aimedAt": ["Point that at your own mother, hooligan!"]
+    },
+    "shopkeeper_ivan": {
+      "suspicious": ["Uh—hello? Everything okay out there?"],
+      "combat": ["You think I'm a pushover?!", "Get out of my store!"],
+      "aimedAt": ["Whoa—easy, man, put it away!"]
+    },
+    "bartender_olga": {
+      "stoicShot": ["Take it outside, sweetheart.", "You break a glass, you're paying."],
+      "stoicHit": ["Hey! Watch the apron, baby."],
+      "aimedAt": ["Put the toy away before you hurt yourself, honey."],
+      "corpse": ["Great. Now I gotta mop around that."]
+    },
+    "conductor_pavel": {
+      "stoicShot": ["Discharge of firearms is prohibited on station property.", "Keep clear of the yellow line."],
+      "aimedAt": ["Pointing that at railway personnel is a violation."],
+      "corpse": ["This will delay the 6:40 by approximately four minutes."]
+    },
+    "neighbor_lena": {
+      "flee": ["Oh god—no!", "Leave me alone!"],
+      "aimedAt": ["Please don't—I just finished a double shift!"],
+      "corpse": ["I need to get out of this town..."]
+    },
+    "mechanic_sergei": {
+      "combat": ["Bad move, bro!", "Let's test your frame!"],
+      "aimedAt": ["Relax, man. Don't get weird."],
+      "suspicious": ["Who's messing around my shed?"]
+    },
+    "casino_barbu": {
+      "stoicShot": ["Not on my floor.", "Security is on break. Do not test me."],
+      "aimedAt": ["Lower it. You cannot afford the bullet."],
+      "corpse": ["Remove that from the carpet."]
+    },
+    "joffery_hopstein": {
+      "stoicShot": ["Let's all stay civilized here.", "Honestly, very tacky."],
+      "aimedAt": ["Now, now—no need for theatrics."]
+    },
+    "receptionist_peter": {
+      "flee": ["Whoa, okay, I'm out!", "Nope!"],
+      "aimedAt": ["Bro, chill! Put it away!"],
+      "corpse": ["Dude... what happened here?!"]
+    },
+    "foreman_tamara": {
+      "combat": ["No because you actually just tried that.", "Okay, bet."],
+      "aimedAt": ["Put that down, weirdo."],
+      "suspicious": ["Hello? Who's acting like an NPC out here?"]
+    },
+    "guard_valera": {
+      "combat": ["Here's the thing, pal—you're dead!", "Customs is CLOSED!"],
+      "aimedAt": ["Point that one more second and see what happens!"],
+      "suspicious": ["Who's creeping near my barrier?!"]
+    },
+    "baker_dusya": {
+      "flee": ["My pastries! Help!", "Don't shoot!"],
+      "aimedAt": ["Sweetheart, please put that away!"]
+    },
+    "clerk_boris": {
+      "flee": ["I have no stamp! Don't shoot!", "Audit! Wait—gun!"],
+      "cower": ["Please, I'm just a grade-four clerk!"],
+      "aimedAt": ["You need Form 12-B for that—please don't shoot!"]
+    },
+    "notary_gruzin": {
+      "flee": ["My glasses! Watch it!"],
+      "aimedAt": ["I can barely see that thing, put it down!"]
+    },
+    "caretaker_gleb": {
+      "stoicShot": ["Keep that up and I'm charging overtime."],
+      "aimedAt": ["Go ahead. Saves me walking back to the hut."],
+      "corpse": ["Great. More digging."]
+    },
+    "lifeguard_mitya": {
+      "flee": ["Code red! Clear the shoreline!", "No running—except me!"],
+      "aimedAt": ["That is NOT regulation beach equipment!"]
+    }
+  },
+  "links": [
+    {
+      "id": "olga_boris_bar",
+      "a": "bartender_olga",
+      "b": "clerk_boris",
+      "kind": "chat",
+      "map": "interior_bar",
+      "radiusTiles": 7,
+      "cooldownSeconds": 150,
+      "lines": [
+        { "speaker": "bartender_olga", "en": "Paying your tea tab tonight, Boris?" },
+        { "speaker": "clerk_boris", "en": "I—I filed a deferral request, Olga, please—" },
+        { "speaker": "bartender_olga", "en": "Sure you did, sweetheart. Stamp stays behind the bar." }
+      ]
+    },
+    {
+      "id": "nina_dusya_courtyard",
+      "a": "babushka_nina",
+      "b": "baker_dusya",
+      "kind": "chat",
+      "map": "town_center",
+      "radiusTiles": 10,
+      "cooldownSeconds": 160,
+      "lines": [
+        { "speaker": "baker_dusya", "en": "Fresh rye today, Nina dear—how are the knees?" },
+        { "speaker": "babushka_nina", "en": "Worse than your crust, Dusya. Still gossiping about Olga?" },
+        { "speaker": "baker_dusya", "en": "Oh hon, I never gossip. I just worry for her." }
+      ]
+    },
+    {
+      "id": "nina_gruzin_square",
+      "a": "babushka_nina",
+      "b": "notary_gruzin",
+      "kind": "chat",
+      "map": "town_center",
+      "radiusTiles": 8,
+      "cooldownSeconds": 180,
+      "lines": [
+        { "speaker": "babushka_nina", "en": "Still losing Grisha's papers, Gruzin?" },
+        { "speaker": "notary_gruzin", "en": "It is misfiled, Nina. There is a legal difference." }
+      ]
+    },
+    {
+      "id": "olga_barbu_floor",
+      "a": "casino_barbu",
+      "b": "bartender_olga",
+      "kind": "chat",
+      "map": "interior_bar",
+      "radiusTiles": 7,
+      "cooldownSeconds": 170,
+      "lines": [
+        { "speaker": "casino_barbu", "en": "You are pouring heavy again, Olga." },
+        { "speaker": "bartender_olga", "en": "Relax, Zoya, I'm working off eleven thousand lei here." }
+      ]
+    },
+    {
+      "id": "lena_avoids_ivan",
+      "a": "neighbor_lena",
+      "b": "shopkeeper_ivan",
+      "kind": "avoid",
+      "radiusTiles": 6,
+      "cooldownSeconds": 90,
+      "lines": [
+        { "speaker": "neighbor_lena", "en": "Ugh, don't make eye contact..." }
+      ]
+    },
+    {
+      "id": "ivan_watches_lena",
+      "a": "shopkeeper_ivan",
+      "b": "neighbor_lena",
+      "kind": "watch",
+      "radiusTiles": 7,
+      "cooldownSeconds": 120,
+      "lines": [
+        { "speaker": "shopkeeper_ivan", "en": "Right on time... 14:10..." }
+      ]
+    }
+  ]
+}

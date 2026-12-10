@@ -1,0 +1,33 @@
+{
+  "id": "icon_key_lost_property",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "steeldark",
+    "c": "steel",
+    "d": "steelight",
+    "g": "sepia",
+    "e": "paper",
+    "f": "signalred"
+  },
+  "pixels": [
+    "....aaaa........",
+    "...abccba.......",
+    "..aba..aba......",
+    "..ab....ba......",
+    "..aba..aba......",
+    "..gabbbbca......",
+    "..g.aaabbca.....",
+    ".gg....abbca....",
+    "geeeg...abbca...",
+    "efffe....abbca..",
+    "eeeee.....abbcaa",
+    "effee......abbba",
+    "geeeg.......abca",
+    "............abba",
+    ".............aa.",
+    "................"
+  ]
+}

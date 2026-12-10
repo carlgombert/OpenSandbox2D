@@ -78,6 +78,16 @@ Prologue and The Reading always play first. Then the sandbox window opens: Apart
 
 When all three are done, **First Departure** plays (section 6). The ticket kiosk opens.
 
+**As built** (missions `30`–`34`, `content/story/spots.json`, `locks.json`):
+
+- *The 6:40* now ends with Pavel's list ("I'm ready to work", flag `pavel_list`). That starts *Fix the 6:40* (three unordered steps) and its three sub-missions together. When all three are handed to Pavel, the `first_departure` beat plays at once. The cutscene cuts to the platform at 06:37 the next morning.
+- **Valve:** Ivan's tip and wrench (`ivan_valve_tip`), then Gruzin's deed (`deed_drafted`; he gives his 1987 ink pad with it). The tractor spot signs it (`tractor_signed`). The valve spot only works from 22:00 to 06:00 and needs the wrench (`valve_taken`, cutscene `the_valve`). Then hand it to Pavel (`valve_fitted`). Return the wrench to Ivan for a line.
+- **Lantern:** Lena promises the key (`lena_key_promised`). The coat-rack spot in her flat works outside her 05–14 shift. Lost Property's door (town center 123,15) stays shut without the key. Shelf six takes ticket 640 (`lantern_found`). Nina fills the lantern for a loaf of bread (`lantern_filled`). Pavel turns away a dry lantern (`lantern_fitted`).
+- **Timetable:** Barbu refuses (`barbu_refused_timetable`). The safe spot works 20:00–24:00 while she works the floor (`took_timetable`, cutscene `the_safe`: the combination is the year painted on the door, 1997). Boris cannot stamp without his stamp. Olga gives it back after her rant (`got_stamp`). This folds the old "Boris's stamp" thread into this step. Boris stamps it (`timetable_stamped`: "I did not see where it came from."). Pavel copies it and tells you to **keep the original for customs at the Terminus** (Chapter 3). The item `timetable_stamped` stays in the bag.
+- **Barbu notices:** after First Departure, the next visit to the bar while she is awake plays `barbu_notices`. It is polite, and it reminds you the 6:40 left at 6:41, so the bet stands.
+- **Fallbacks:** each step has a way through if its person is dead: Ivan's crates, Gruzin's pre-stamped deeds, Lena's key always on the rack, Nina's can behind the stove, Barbu's safe at any hour, Olga's tip jar, Boris's desk. **Pavel has none:** the whole gate assumes he is alive. That still needs a design decision.
+- First Departure ends with the train leaving and the player on the platform. The stop at the Cannery (Chapter 2's opening) is not built yet.
+
 ### Chapter 2: Money (the cannery)
 
 First Departure ends with the train rolling out at 6:41 ("within tolerance") and coughing to a stop at the **Cannery**. The boiler is out of coal. Pavel: "The coal budget was in the valve."

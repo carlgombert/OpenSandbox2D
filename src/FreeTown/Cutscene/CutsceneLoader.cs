@@ -157,7 +157,8 @@ public static class CutsceneLoader
                 GetInt(el, "count", 1)),
             "set_time" => new SetTimeStep(
                 RequireFloat(el, "hour", context),
-                GetNullableInt(el, "day")),
+                GetNullableInt(el, "day"),
+                GetBool(el, "next", false)),
             "face_player" => new FacePlayerStep(RequireString(el, "facing", context)),
             "set_prop" => new SetPropStep(
                 RequireString(el, "actorId", context),
@@ -168,7 +169,8 @@ public static class CutsceneLoader
                 RequireString(el, "sprite", context),
                 RequireFloat(el, "tileX", context),
                 RequireFloat(el, "tileY", context),
-                GetString(el, "facing") ?? "south"),
+                GetString(el, "facing") ?? "south",
+                GetString(el, "npc")),
             "move_actor" => new MoveActorStep(
                 RequireString(el, "actorId", context),
                 RequireFloat(el, "toTileX", context),

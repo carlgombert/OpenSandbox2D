@@ -133,6 +133,48 @@ public class GunplayTests
     }
 
     [Fact]
+    public void CombatSystem_PlayerShot_HitsTalkableCharacter_WithoutKilling()
+    {
+        var map = Map(20, 8);
+        var character = new Npc("babushka_nina", "", "Babushka Nina", "m", 8, 3, 16, "nina_intro", "pink", maxHealth: 2);
+        var randomNpc = new Npc("bg_courtyard_a", "", "Local", "m", 10, 3, 16, "", "fog", isBackground: true, maxHealth: 1);
+        Assert.False(character.CanBeKilled);
+        Assert.True(randomNpc.CanBeKilled);
+
+        var player = new Player(0, 2 * 16 + 2, 3 * 16 + 2);
+        var sys = System(map);
+        sys.Equip(new Weapon { Id = "p", Damage = 5, FireInterval = 0.05f, MagazineSize = 10, ProjectileSpeed = 900, Range = 400, Knockback = 50 });
+
+        // Shoot the talkable character multiple times with overkill damage
+        for (var shot = 0; shot < 3; shot++)
+        {
+            var aimX = character.X + Npc.BodyWidth / 2f;
+            var aimY = character.Y + Npc.BodyHeight - 10f;
+            sys.UpdatePlayerGun(player, map, aimX, aimY, true, false, 0.1f);
+            sys.UpdatePlayerGun(player, map, aimX, aimY, false, false, 0.1f);
+            for (var i = 0; i < 30; i++)
+                sys.Step(1 / 60f, map, new[] { character }, player);
+        }
+
+        Assert.False(character.IsDead);
+        Assert.Equal(1, character.Health.Current);
+        Assert.True(character.CanTalk);
+        Assert.Contains(sys.Events, e => e.Kind == CombatEventKind.NpcHit && e.Npc == character);
+        Assert.DoesNotContain(sys.Events, e => e.Kind == CombatEventKind.NpcKilled && e.Npc == character);
+
+        // Shoot the random non-talkable NPC — should die normally
+        sys.ClearEvents();
+        var rAimX = randomNpc.X + Npc.BodyWidth / 2f;
+        var rAimY = randomNpc.Y + Npc.BodyHeight - 10f;
+        sys.UpdatePlayerGun(player, map, rAimX, rAimY, true, false, 0.1f);
+        for (var i = 0; i < 30 && !randomNpc.IsDead; i++)
+            sys.Step(1 / 60f, map, new[] { randomNpc }, player);
+
+        Assert.True(randomNpc.IsDead);
+        Assert.Contains(sys.Events, e => e.Kind == CombatEventKind.NpcKilled && e.Npc == randomNpc);
+    }
+
+    [Fact]
     public void CombatSystem_Wall_StopsBullet_BeforeNpc()
     {
         var map = Map(20, 8, wallColumn: 6);

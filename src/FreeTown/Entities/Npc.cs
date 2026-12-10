@@ -41,9 +41,13 @@ public sealed class Npc
     public List<(int X, int Y)> Path { get; } = new();
     public IReadOnlyDictionary<string, NpcPlace> Places { get; }
     public IReadOnlyList<ScheduleBlock> Schedule { get; }
+    public PerceptionProfile? PerceptionConfig { get; }
+    public CombatProfile? CombatConfig { get; }
 
     public bool IsDead => Health.IsDead;
     public bool CanTalk => !IsDead && !IsBackground && !string.IsNullOrWhiteSpace(DialogueId);
+    /// <summary>Only random non-talkable NPCs can be killed; named talkable characters can be shot but not killed.</summary>
+    public bool CanBeKilled => IsBackground || string.IsNullOrWhiteSpace(DialogueId);
 
     public Npc(
         string id,
@@ -62,7 +66,9 @@ public sealed class Npc
         string? portraitStem = null,
         NpcTier tier = NpcTier.Regular,
         IReadOnlyDictionary<string, NpcPlace>? places = null,
-        IReadOnlyList<ScheduleBlock>? schedule = null)
+        IReadOnlyList<ScheduleBlock>? schedule = null,
+        PerceptionProfile? perceptionConfig = null,
+        CombatProfile? combatConfig = null)
     {
         Id = id;
         NameRu = nameRu;
@@ -79,6 +85,8 @@ public sealed class Npc
         Y = tileY * tileSize + (tileSize - BodyHeight) / 2f;
         Places = places ?? new Dictionary<string, NpcPlace>(StringComparer.OrdinalIgnoreCase);
         Schedule = schedule ?? Array.Empty<ScheduleBlock>();
+        PerceptionConfig = perceptionConfig;
+        CombatConfig = combatConfig;
     }
 
     public int TileX(int tileSize) => (int)((X + BodyWidth / 2f) / tileSize);

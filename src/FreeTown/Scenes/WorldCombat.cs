@@ -37,6 +37,9 @@ public sealed class WorldCombat
     public bool Frozen => Fx.Frozen;
     /// <summary>Gun out: body faces the crosshair, camera leans, full reticle.</summary>
     public bool GunDrawn => _stance > 0f && System.Gun is not null;
+    public bool HasAim => _hasAim;
+    public float AimX => _aimX;
+    public float AimY => _aimY;
     public float CameraOffsetX => Fx.Camera.OffsetX;
     public float CameraOffsetY => Fx.Camera.OffsetY;
     /// <summary>Scene sets false while a menu, shop or table is open.</summary>
@@ -107,9 +110,9 @@ public sealed class WorldCombat
         _stance = MathF.Max(0f, _stance - dt);
     }
 
-    /// <summary>NPC sidearm. Ignored while a menu has the world paused.</summary>
+    /// <summary>NPC weapon shot. Ignored while a menu has the world paused.</summary>
     public void FireNpc(Npc npc, ShotRequest request) =>
-        System.FireNpc(npc, request.TargetX, request.TargetY, _map);
+        System.FireNpc(npc, request.TargetX, request.TargetY, _map, request.WeaponId);
 
     /// <summary>After the scene has read <see cref="Events"/>: feed effects, advance them and the camera.</summary>
     public void FinishFrame(float dt, Player player)
@@ -169,7 +172,9 @@ public sealed class WorldCombat
                 continue;
             }
 
-            if (npc.Panic != PanicKind.Fight || !npc.Alerted || !_weapons.TryGetValue(_config.NpcWeapon, out var npcGun))
+            var npcWeaponId = npc.CombatConfig?.WeaponId ?? _config.NpcWeapon;
+            if (npc.Panic != PanicKind.Fight || !npc.Alerted ||
+                (!_weapons.TryGetValue(npcWeaponId, out var npcGun) && !_weapons.TryGetValue(_config.NpcWeapon, out npcGun)))
                 continue;
             var footX = npc.X + Npc.BodyWidth / 2f;
             var footY = npc.Y + Npc.BodyHeight;

@@ -11,6 +11,9 @@
         { "en": "How do I buy?", "next": "how_buy" },
         { "en": "Got a minute to talk?", "next": "hub" },
         { "en": "Sergei needs a wrench.", "requires": { "flag": "sergei_needs_wrench" }, "next": "wrench_ask" },
+        { "en": "Pavel's train needs a governor valve.", "requires": { "flag": "mission_governor_valve_active", "notFlag": "ivan_valve_tip" }, "effects": [{ "setFlag": "ivan_valve_tip" }], "next": "valve" },
+        { "en": "About the tractor valve.", "requires": { "flag": "ivan_valve_tip", "notFlag": "valve_taken" }, "next": "valve_again" },
+        { "en": "Here's your wrench back.", "requires": { "item": "wrench", "flag": "valve_taken", "notFlag": "ivan_wrench_back" }, "effects": [{ "takeItem": "wrench" }, { "setFlag": "ivan_wrench_back" }], "next": "wrench_back" },
         { "en": "I'll come back later.", "next": null }
       ]
     },
@@ -161,6 +164,43 @@
       "en": "Okay. Um. Pull the door shut hard, the latch sticks. Thanks. Bye.",
       "choices": [
         { "en": "Leaving.", "next": null }
+      ]
+    },
+    "valve": {
+      "portrait": "worried",
+      "en": "Wait, a governor valve? The cast-iron one? Dude. That's the same factory as the tractor on the square. Same mistake. It's been sitting on that plinth since like '85 with the exact same valve in it. Nobody ever drove it.",
+      "choices": [
+        { "en": "Could I take it off the tractor?", "next": "valve_tractor" }
+      ]
+    },
+    "valve_tractor": {
+      "portrait": "neutral",
+      "en": "I mean, um, it's town property? It's a monument. Gruzin has like a whole folder on it. If you just go and unbolt it, some normie films you and it's on the courtyard chat in five minutes.",
+      "choices": [
+        { "en": "I'll talk to Gruzin.", "next": "valve_wrench" }
+      ]
+    },
+    "valve_wrench": {
+      "portrait": "neutral",
+      "en": "You'll need a seventeen either way. It's literally my good one, so bring it back. And, um, do it at night. Dusya sees everything from that kiosk. She told Lena about my, like, window thing.",
+      "choices": [
+        { "en": "I'll take it.", "requires": { "notItem": "wrench" }, "effects": [{ "giveItem": "wrench" }], "next": "hub" },
+        { "en": "I've got a wrench.", "requires": { "item": "wrench" }, "next": "hub" }
+      ]
+    },
+    "valve_again": {
+      "portrait": "neutral",
+      "en": "Did you get it off yet? At night, dude. Seventeen-mil bolts. Lefty-loosey. ...Sorry. You probably know that.",
+      "choices": [
+        { "en": "Can I borrow the wrench again?", "requires": { "notItem": "wrench" }, "effects": [{ "giveItem": "wrench" }], "next": "hub" },
+        { "en": "Thanks.", "next": "hub" }
+      ]
+    },
+    "wrench_back": {
+      "portrait": "happy",
+      "en": "Oh. You actually brought it back. Huh. Nobody brings stuff back. Sergei's had my socket set since like 2021. Cool. Thanks, I guess.",
+      "choices": [
+        { "en": "Sure.", "next": "hub" }
       ]
     }
   }

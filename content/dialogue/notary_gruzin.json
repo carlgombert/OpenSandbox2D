@@ -9,6 +9,9 @@
       "choices": [
         { "en": "The will?", "next": "will" },
         { "en": "What was Grisha like?", "next": "grisha" },
+        { "en": "I need to borrow the tractor.", "requires": { "flag": "mission_governor_valve_active", "notFlag": "deed_drafted" }, "next": "tractor" },
+        { "en": "I lost the deed.", "requires": { "flag": "deed_drafted", "notFlag": "tractor_signed", "notItem": "deed_donation" }, "next": "deed_again" },
+        { "en": "I lost the claim ticket.", "requires": { "flag": "mission_signal_lantern_active", "notFlag": "lantern_found", "notItem": "ticket_640" }, "next": "ticket_again" },
         { "en": "Can I help you with anything?", "next": "glasses" },
         { "en": "Goodbye.", "next": null }
       ]
@@ -76,6 +79,41 @@
         { "en": "Read the will again.", "next": "will" },
         { "en": "About Grisha.", "next": "grisha" },
         { "en": "Goodbye.", "next": null }
+      ]
+    },
+    "tractor": {
+      "portrait": "neutral",
+      "en": "Borrow the... the monument? Ha! That tractor's been town property since they dragged it onto the square in '85. You can't just borrow a monument, there's paperwork. There's a form for everything, god help us.",
+      "choices": [
+        { "en": "What form?", "next": "tractor_deed" }
+      ]
+    },
+    "tractor_deed": {
+      "portrait": "neutral",
+      "en": "Deed of Temporary Donation. Town lends, railway borrows, the donor signs. The donor's the tractor, dammit, so the tractor signs. Don't look at me like that, I didn't write the law.",
+      "choices": [
+        { "en": "How does a tractor sign?", "next": "tractor_sign" }
+      ]
+    },
+    "tractor_sign": {
+      "portrait": "happy",
+      "en": "With its foot! Ink one of the tyres and press the deed on it. Here's the deed, here's my ink pad. That pad's from 1987, same as the pen they stole, so bring it back. Now get out of my light.",
+      "choices": [
+        { "en": "Thanks, Gruzin.", "effects": [{ "giveItem": "deed_donation" }, { "setFlag": "deed_drafted" }], "next": null }
+      ]
+    },
+    "deed_again": {
+      "portrait": "neutral",
+      "en": "Lost it? Christ. Fine, I keep a stack, already stamped. Don't tell the ministry. And don't lose this one, I'm not made of deeds.",
+      "choices": [
+        { "en": "I won't.", "effects": [{ "giveItem": "deed_donation" }], "next": "hub" }
+      ]
+    },
+    "ticket_again": {
+      "portrait": "neutral",
+      "en": "Lost the ticket? It's a number, not a relic. Six, four, zero. There. I wrote it on the back of a parking fine. Lost Property won't know the difference, nobody's been in there since Gorbachev.",
+      "choices": [
+        { "en": "Thanks.", "effects": [{ "giveItem": "ticket_640" }], "next": "hub" }
       ]
     }
   }

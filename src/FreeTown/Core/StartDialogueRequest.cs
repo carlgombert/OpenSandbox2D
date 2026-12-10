@@ -5,4 +5,6 @@ public readonly record struct StartDialogueRequest(
     string SpeakerRu,
     string SpeakerEn,
     string ColorKey,
-    string PortraitStem = "");
+    string PortraitStem = "",
+    string NpcId = "",
+    int PlayerId = 0);

@@ -66,6 +66,8 @@ public static class DialogueLoader
                             Item = c.Requires.Item,
                             MinCount = c.Requires.Min > 0 ? c.Requires.Min : 1,
                             Flag = c.Requires.Flag,
+                            NotFlag = c.Requires.NotFlag,
+                            NotItem = c.Requires.NotItem,
                             Stat = c.Requires.Stat,
                             MinStat = c.Requires.Min
                         };
@@ -144,6 +146,8 @@ public static class DialogueLoader
     {
         public string? Item { get; set; }
         public string? Flag { get; set; }
+        public string? NotFlag { get; set; }
+        public string? NotItem { get; set; }
         public string? Stat { get; set; }
         public int Min { get; set; }
     }

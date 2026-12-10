@@ -30,6 +30,10 @@ public sealed class DialogueRequires
     public string? Item { get; init; }
     public int MinCount { get; init; } = 1;
     public string? Flag { get; init; }
+    /// <summary>Hidden once this flag is set (a hand-in that has already happened).</summary>
+    public string? NotFlag { get; init; }
+    /// <summary>Hidden while the player carries this item (do not offer a second one).</summary>
+    public string? NotItem { get; init; }
     public string? Stat { get; init; }
     public int MinStat { get; init; }
 }

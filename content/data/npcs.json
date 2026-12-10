@@ -12,8 +12,8 @@
     "panic": "flee",
     "tier": "key",
     "places": {
-      "bench": {"map": "town_center", "x": 27, "y": 34},
-      "corner": {"map": "town_center", "x": 23, "y": 30}
+      "bench": {"map": "town_center", "x": 27, "y": 34, "facing": "south"},
+      "corner": {"map": "town_center", "x": 23, "y": 30, "facing": "east"}
     },
     "schedule": [
       {"from": 0, "to": 7, "place": "bench", "do": "sleep"},
@@ -34,9 +34,16 @@
     "portrait": "ivan",
     "panic": "fight",
     "tier": "key",
+    "combat": {
+      "style": "defensive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 68,
+      "preferredRangeMax": 135,
+      "telegraphSeconds": 0.34
+    },
     "places": {
-      "home": {"map": "interior_shop", "x": 11, "y": 6},
-      "work": {"map": "interior_shop", "x": 7, "y": 5}
+      "home": {"map": "interior_shop", "x": 11, "y": 6, "facing": "west"},
+      "work": {"map": "interior_shop", "x": 7, "y": 5, "facing": "south"}
     },
     "schedule": [
       {"from": 0, "to": 8, "place": "home", "do": "sleep"},
@@ -57,8 +64,8 @@
     "panic": "ignore",
     "tier": "key",
     "places": {
-      "bar": {"map": "interior_bar", "x": 7, "y": 4},
-      "side": {"map": "interior_bar", "x": 14, "y": 9}
+      "bar": {"map": "interior_bar", "x": 7, "y": 4, "facing": "south"},
+      "side": {"map": "interior_bar", "x": 14, "y": 9, "facing": "west"}
     },
     "schedule": [
       {"from": 0, "to": 10, "place": "side", "do": "sleep"},
@@ -79,8 +86,8 @@
     "panic": "ignore",
     "tier": "key",
     "places": {
-      "desk": {"map": "interior_station", "x": 9, "y": 4},
-      "platform": {"map": "town_center", "x": 56, "y": 7}
+      "desk": {"map": "interior_station", "x": 9, "y": 4, "facing": "south"},
+      "platform": {"map": "town_center", "x": 56, "y": 7, "facing": "north"}
     },
     "schedule": [
       {"from": 0, "to": 6, "place": "desk", "do": "sleep"},
@@ -125,9 +132,16 @@
     "portrait": "sergei",
     "panic": "fight",
     "tier": "key",
+    "combat": {
+      "style": "aggressive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 50,
+      "preferredRangeMax": 145,
+      "telegraphSeconds": 0.28
+    },
     "places": {
-      "shed": {"map": "farm", "x": 17, "y": 16},
-      "yard": {"map": "farm", "x": 13, "y": 19}
+      "shed": {"map": "farm", "x": 17, "y": 16, "facing": "south"},
+      "yard": {"map": "farm", "x": 13, "y": 19, "facing": "west"}
     },
     "schedule": [
       {"from": 0, "to": 7, "place": "shed", "do": "sleep"},
@@ -615,11 +629,20 @@
   "portrait": "valera",
   "panic": "fight",
   "tier": "key",
+  "combat": {
+   "style": "aggressive",
+   "weapon": "npc_pistol",
+   "preferredRangeMin": 48,
+   "preferredRangeMax": 155,
+   "telegraphSeconds": 0.25,
+   "fireInterval": 0.72
+  },
   "places": {
    "post": {
     "map": "terminus",
     "x": 34,
-    "y": 24
+    "y": 24,
+    "facing": "south"
    }
   },
   "schedule": [
@@ -633,7 +656,7 @@
     "from": 6,
     "to": 24,
     "place": "post",
-    "do": "work"
+    "do": "patrol"
    }
   ]
  },
@@ -655,12 +678,14 @@
    "desk": {
     "map": "interior_clinic",
     "x": 8,
-    "y": 3
+    "y": 3,
+    "facing": "south"
    },
    "waiting": {
     "map": "interior_clinic",
     "x": 5,
-    "y": 8
+    "y": 8,
+    "facing": "east"
    }
   },
   "schedule": [

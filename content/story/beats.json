@@ -19,6 +19,26 @@
       "id": "apartment_14_lena",
       "when": { "flag": "reading_done", "notFlag": "apartment_14_seen", "map": "interior_home", "npcDead": "babushka_nina" },
       "cutscene": "apartment_14_lena"
+    },
+    {
+      "id": "first_departure",
+      "when": { "flag": "mission_fix_the_640_done", "notFlag": "first_departure_done" },
+      "cutscene": "first_departure"
+    },
+    {
+      "id": "kiosk_open",
+      "when": { "flag": "first_departure_done" },
+      "effects": [ { "toast": "The ticket kiosk is open" } ]
+    },
+    {
+      "id": "barbu_notices",
+      "when": {
+        "flag": [ "took_timetable", "first_departure_done" ],
+        "map": "interior_bar",
+        "npcAlive": "casino_barbu",
+        "hourFrom": 11, "hourTo": 24
+      },
+      "cutscene": "barbu_notices"
     }
   ]
 }

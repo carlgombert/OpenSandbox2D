@@ -2,6 +2,10 @@ namespace FreeTown.NpcAi;
 
 public static class TileLos
 {
+    /// <summary>Unified raycast against bullet-blocking tiles and prop hitboxes.</summary>
+    public static bool HasClearLos(NavGrid grid, float x0, float y0, float x1, float y1) =>
+        grid.HasClearSight(x0, y0, x1, y1);
+
     /// <summary>Bresenham line of sight on the walk grid. Blocks if any intermediate tile is blocked.</summary>
     public static bool HasClearLos(IWalkGrid grid, int x0, int y0, int x1, int y1)
     {

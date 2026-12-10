@@ -17,6 +17,10 @@ public enum MenuVerb
     /// <summary>Enter or leave decorate mode.</summary>
     ToggleDecorate,
     OpenBag,
+    /// <summary>Open the player menu on the journal tab.</summary>
+    OpenJournal,
+    /// <summary>Open the player menu on the map tab.</summary>
+    OpenMap,
     /// <summary>Open the wardrobe to change the player's haircut, hair colour, outfit and skin.</summary>
     OpenWardrobe
 }

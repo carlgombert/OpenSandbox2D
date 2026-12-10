@@ -1,0 +1,31 @@
+{
+  "id": "icon_governor_valve",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "irondark",
+    "c": "iron",
+    "d": "steelight",
+    "e": "rust"
+  },
+  "pixels": [
+    "................",
+    "......aaaa......",
+    ".....acddca.....",
+    "......aaaa......",
+    ".......ab.......",
+    ".......ab.......",
+    "....aaaaaaaa....",
+    "...abccccccba...",
+    "aaabcdddddcbaaaa",
+    "acbbccccccccbbca",
+    "abbbcccecccbbbba",
+    "aaabbbbbbbbbaaaa",
+    "...abbbebbbba...",
+    "....abbbbbba....",
+    ".....aaaaaa.....",
+    "................"
+  ]
+}
