@@ -187,10 +187,10 @@
     },
     "morrie": {
       "portrait": "happy",
-      "en": "Morrie. Yeah, the hotdog suit, I know. We met at the bus stop. He's so warm and he says whatever he thinks, nobody here does that. He told me he loved me on the second day.",
+      "en": "It's not a thing. There's this guy, Morrie, the hotdog suit, yeah. We met at the bus stop. We're not dating. He just comes over sometimes. He said he loved me on the second day, which, okay.",
       "choices": [
         {
-          "en": "How's it going?",
+          "en": "So what is it?",
           "next": "morrie_laptop"
         },
         {
@@ -205,7 +205,7 @@
     },
     "morrie_laptop": {
       "portrait": "worried",
-      "en": "Good. Mostly. I threw his laptop off the balcony on Tuesday. He took four minutes to text me back and I could see he was online. He wasn't even mad. That's worse, right? Why wasn't he mad?",
+      "en": "I don't know. Nothing. I threw his laptop off my balcony on Tuesday because he took four minutes to text back. He wasn't even mad. You can't be mad if it's not a thing, right? That's what he said.",
       "choices": [
         {
           "en": "Four minutes isn't long.",
