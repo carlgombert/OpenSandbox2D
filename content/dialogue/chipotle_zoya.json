@@ -1,0 +1,87 @@
+{
+  "id": "chipotle_zoya",
+  "character": "chipotle_zoya",
+  "start": "greet",
+  "starts": [
+    { "requires": { "flag": "chicken_delivered", "notFlag": "chipotle_left" }, "node": "after" },
+    { "requires": { "flag": "chipotle_no_chicken", "notFlag": "chicken_delivered" }, "node": "no_chicken" }
+  ],
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Welcome to Chipotle. Line starts at the sign and ends at me. Rice, beans, a protein, salsas, toppings. What are we having today?",
+      "choices": [
+        { "en": "A burrito bowl.", "requires": { "notFlag": "chipotle_started", "minCash": 16 }, "effects": [{ "takeCash": 16 }, { "giveItem": "burrito_bowl" }], "next": "bowl" },
+        { "en": "A burrito bowl.", "requires": { "flag": "chicken_delivered", "minCash": 16 }, "effects": [{ "takeCash": 16 }, { "giveItem": "burrito_bowl" }], "next": "bowl" },
+        { "en": "How long have you worked here?", "next": "long" },
+        { "en": "Why is there a train in here?", "next": "station" },
+        { "en": "Bye.", "next": null }
+      ]
+    },
+    "bowl": {
+      "portrait": "neutral",
+      "en": "Bowl. Sixteen. Forks and napkins are by the drinks. Sit wherever you want, the train doesn't care if you're finished.",
+      "choices": [
+        { "en": "Thanks.", "next": null }
+      ]
+    },
+    "long": {
+      "portrait": "neutral",
+      "en": "Nine years. It was a freight shed when I started. They put the line in, kept the tracks, and the train still stops if somebody asks it to.",
+      "choices": [
+        { "en": "Why is there a train in here?", "next": "station" },
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "station": {
+      "portrait": "neutral",
+      "en": "Request stop. Tell the conductor Chipotle and he stops here. Most days it's people from the farm and one man who comes for carnitas on Sundays.",
+      "choices": [
+        { "en": "How long have you worked here?", "next": "long" },
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "no_chicken": {
+      "portrait": "worried",
+      "en": "Still no chicken. Bring me three of Sergei's hens and I'll cook them. Your friends won't order anything else, so it's on you.",
+      "choices": [
+        { "en": "Where's the farm?", "next": "farm" },
+        { "en": "How do I catch a hen?", "next": "catch" },
+        { "en": "Why didn't he come?", "next": "why" },
+        { "en": "On it.", "next": null }
+      ]
+    },
+    "farm": {
+      "portrait": "neutral",
+      "en": "Farm stop, on the local line. Sergei's the big one at the shed who will tell you about his jaw. The hens run loose in the yard by the coop.",
+      "choices": [
+        { "en": "How do I catch a hen?", "next": "catch" },
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "catch": {
+      "portrait": "neutral",
+      "en": "Run at them. They're quick for a few seconds and then they quit. Get one against a fence and pick it up. Don't shoot them, Sergei carries a pistol.",
+      "choices": [
+        { "en": "Where's the farm?", "next": "farm" },
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "why": {
+      "portrait": "neutral",
+      "en": "He says Thursday is his rest day, for his face. I don't know what that means. I know I have forty portions of steak and nobody here wants them.",
+      "choices": [
+        { "en": "Where's the farm?", "next": "farm" },
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "after": {
+      "portrait": "happy",
+      "en": "The hens came out good. Your table's under the bulbs. Tell Sergei he's back on Thursdays, or I start buying from the farm in Slobozia.",
+      "choices": [
+        { "en": "Another bowl.", "requires": { "minCash": 16 }, "effects": [{ "takeCash": 16 }, { "giveItem": "burrito_bowl" }], "next": "bowl" },
+        { "en": "Bye.", "next": null }
+      ]
+    }
+  }
+}

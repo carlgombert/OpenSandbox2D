@@ -106,6 +106,9 @@ public static class TileColors
         Add(32, "bar", "bark", "Bar top");
         Add(48, "carpet_sea", "navy", "Aquarium carpet");
         Add(49, "wall_como", "slateblue", "Slate bar wall");
+        Add(50, "wall_tin", "tin", "Corrugated tin wall");
+        Add(51, "polished", "coolgrey", "Polished concrete");
+        Add(52, "quarry", "brick", "Quarry tile");
     }
 
     private sealed class TileKindDto

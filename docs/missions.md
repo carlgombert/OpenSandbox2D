@@ -253,7 +253,13 @@ In the console (`~`):
 - `story beat <id>`: play a beat's cutscene again
 - `cutscene <id>`: play any cutscene
 
+Stuck in a wall or off the map? **Pause → Get Unstuck** puts you back where you came into the map (`WorldScene.RespawnPlayerAtEntry`). The game also nudges you clear of walls and props whenever a cutscene ends (`Collision.FindFreeSpot`), so a `move_player` that lands a pixel inside something can't throw you out of the room.
+
 Saves made before the story system have no `prologue_pending` flag, so they never get the prologue. To try the missions on an old save, use `story flag reading_done`.
+
+### Critters
+
+Flocks of catchable animals (`content/data/critters.json`, `World/Critters/`) roam an area of a map while their `when` holds. Press E next to one to put its `item` in your bag. Sprinting scatters them; a shot one is gone. Item Six's hens are the only flock. See [chipotle.md](chipotle.md#critters). Tests: `CritterTests`.
 
 ## Not built yet
 

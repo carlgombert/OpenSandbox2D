@@ -1,0 +1,42 @@
+{
+  "id": "feed_trough",
+  "width": 32,
+  "height": 12,
+  "anchorX": 16,
+  "anchorY": 11,
+  "hitbox": {
+    "x": 0,
+    "y": 6,
+    "w": 32,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.8
+  },
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "bark",
+    "c": "barkmid",
+    "d": "wood",
+    "e": "woodmid",
+    "f": "woodlight",
+    "g": "hay",
+    "h": "gold"
+  },
+  "pixels": [
+    "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "eeggghggghggghggghggghggghggghee",
+    "eehghghghghghghghghghghghghghgee",
+    "eeghggghggghggghggghggghggghggee",
+    "ffffffffffffffffffffffffffffffff",
+    "dddddddddddddddddddddddddddddddc",
+    "dddddddddddddddddddddddddddddddc",
+    "dddddddddddddddddddddddddddddddc",
+    "dddddddddddddddddddddddddddddddc",
+    "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcc",
+    "dcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdc",
+    "aabbaaaaaaaaaaaaaaaaaaaaaaaabbaa"
+  ]
+}

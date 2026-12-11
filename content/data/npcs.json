@@ -1611,9 +1611,45 @@
         "x": 15,
         "y": 8,
         "facing": "east"
+      },
+      "chipotle_line": {
+        "map": "interior_chipotle",
+        "x": 24,
+        "y": 13,
+        "facing": "north"
+      },
+      "chipotle_table": {
+        "map": "interior_chipotle",
+        "x": 8,
+        "y": 19,
+        "facing": "north"
       }
     },
     "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_line",
+        "do": "idle",
+        "facing": "north",
+        "priority": 11,
+        "when": {
+          "flag": "chipotle_started",
+          "notFlag": "chicken_delivered"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_table",
+        "do": "idle",
+        "facing": "north",
+        "priority": 11,
+        "when": {
+          "flag": "chicken_delivered",
+          "notFlag": "chipotle_left"
+        }
+      },
       {
         "from": 20,
         "to": 24,
@@ -5403,9 +5439,45 @@
         "x": 19,
         "y": 4,
         "facing": "south"
+      },
+      "chipotle_line": {
+        "map": "interior_chipotle",
+        "x": 22,
+        "y": 13,
+        "facing": "north"
+      },
+      "chipotle_table": {
+        "map": "interior_chipotle",
+        "x": 9,
+        "y": 19,
+        "facing": "north"
       }
     },
     "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_line",
+        "do": "idle",
+        "facing": "north",
+        "priority": 11,
+        "when": {
+          "flag": "chipotle_started",
+          "notFlag": "chicken_delivered"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_table",
+        "do": "idle",
+        "facing": "north",
+        "priority": 11,
+        "when": {
+          "flag": "chicken_delivered",
+          "notFlag": "chipotle_left"
+        }
+      },
       {
         "from": 0,
         "to": 24,
@@ -5435,9 +5507,45 @@
         "x": 26,
         "y": 4,
         "facing": "south"
+      },
+      "chipotle_line": {
+        "map": "interior_chipotle",
+        "x": 20,
+        "y": 13,
+        "facing": "north"
+      },
+      "chipotle_table": {
+        "map": "interior_chipotle",
+        "x": 13,
+        "y": 17,
+        "facing": "south"
       }
     },
     "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_line",
+        "do": "idle",
+        "facing": "north",
+        "priority": 11,
+        "when": {
+          "flag": "chipotle_started",
+          "notFlag": "chicken_delivered"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_table",
+        "do": "idle",
+        "facing": "south",
+        "priority": 11,
+        "when": {
+          "flag": "chicken_delivered",
+          "notFlag": "chipotle_left"
+        }
+      },
       {
         "from": 0,
         "to": 24,
@@ -5467,9 +5575,45 @@
         "x": 30,
         "y": 10,
         "facing": "south"
+      },
+      "chipotle_line": {
+        "map": "interior_chipotle",
+        "x": 18,
+        "y": 13,
+        "facing": "north"
+      },
+      "chipotle_table": {
+        "map": "interior_chipotle",
+        "x": 14,
+        "y": 17,
+        "facing": "south"
       }
     },
     "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_line",
+        "do": "idle",
+        "facing": "north",
+        "priority": 11,
+        "when": {
+          "flag": "chipotle_started",
+          "notFlag": "chicken_delivered"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_table",
+        "do": "idle",
+        "facing": "south",
+        "priority": 11,
+        "when": {
+          "flag": "chicken_delivered",
+          "notFlag": "chipotle_left"
+        }
+      },
       {
         "from": 0,
         "to": 24,
@@ -5505,9 +5649,45 @@
         "x": 17,
         "y": 4,
         "facing": "south"
+      },
+      "chipotle_line": {
+        "map": "interior_chipotle",
+        "x": 16,
+        "y": 13,
+        "facing": "north"
+      },
+      "chipotle_table": {
+        "map": "interior_chipotle",
+        "x": 13,
+        "y": 19,
+        "facing": "north"
       }
     },
     "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_line",
+        "do": "idle",
+        "facing": "north",
+        "priority": 11,
+        "when": {
+          "flag": "chipotle_started",
+          "notFlag": "chicken_delivered"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_table",
+        "do": "idle",
+        "facing": "north",
+        "priority": 11,
+        "when": {
+          "flag": "chicken_delivered",
+          "notFlag": "chipotle_left"
+        }
+      },
       {
         "from": 0,
         "to": 24,
@@ -5548,9 +5728,45 @@
         "x": 23,
         "y": 4,
         "facing": "south"
+      },
+      "chipotle_line": {
+        "map": "interior_chipotle",
+        "x": 14,
+        "y": 13,
+        "facing": "north"
+      },
+      "chipotle_table": {
+        "map": "interior_chipotle",
+        "x": 9,
+        "y": 17,
+        "facing": "south"
       }
     },
     "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_line",
+        "do": "idle",
+        "facing": "north",
+        "priority": 11,
+        "when": {
+          "flag": "chipotle_started",
+          "notFlag": "chicken_delivered"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "chipotle_table",
+        "do": "idle",
+        "facing": "south",
+        "priority": 11,
+        "when": {
+          "flag": "chicken_delivered",
+          "notFlag": "chipotle_left"
+        }
+      },
       {
         "from": 0,
         "to": 24,
@@ -5712,6 +5928,100 @@
         "place": "post",
         "do": "work",
         "facing": "north"
+      }
+    ]
+  },
+  {
+    "id": "chipotle_zoya",
+    "name": {
+      "en": "Zoya"
+    },
+    "map": "interior_chipotle",
+    "x": 27,
+    "y": 11,
+    "dialogue": "chipotle_zoya",
+    "color": "maroon",
+    "sprite": "npc_zoya",
+    "portrait": "zoya",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "register": {
+        "map": "interior_chipotle",
+        "x": 27,
+        "y": 11,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "register",
+        "do": "work",
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "bg_chipotle_grill",
+    "name": {
+      "en": "Grill cook"
+    },
+    "map": "interior_chipotle",
+    "x": 8,
+    "y": 11,
+    "dialogue": "",
+    "color": "soot",
+    "sprite": "bg_chipotle_grill",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "home": {
+        "map": "interior_chipotle",
+        "x": 8,
+        "y": 11,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "home",
+        "do": "work",
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "bg_chipotle_line",
+    "name": {
+      "en": "Line cook"
+    },
+    "map": "interior_chipotle",
+    "x": 16,
+    "y": 11,
+    "dialogue": "",
+    "color": "soot",
+    "sprite": "bg_chipotle_line",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "home": {
+        "map": "interior_chipotle",
+        "x": 16,
+        "y": 11,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "home",
+        "do": "work",
+        "facing": "south"
       }
     ]
   }

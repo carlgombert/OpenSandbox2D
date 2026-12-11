@@ -1,6 +1,7 @@
 using FreeTown.Combat.Encounters;
 using FreeTown.Cutscene;
 using FreeTown.Story;
+using FreeTown.World.Critters;
 using FreeTown.World.Stacks;
 
 namespace FreeTown.Tests;
@@ -807,6 +808,192 @@ public sealed class EndgameWalkthroughTests
                 Assert.Contains(c.GetProperty("effects").EnumerateArray(), e => e.TryGetProperty("takeItem", out var t) && t.GetString() == item);
             });
         }
+    }
+
+    // ------------------------------------------------------------------ Item Six (Chipotle, and Sergei's hens)
+    private FlockDef? Hens() =>
+        CritterCatalog.LoadFromFile(Path.Combine(_content, "data", "critters.json")).ActiveFor(_s.MapId, _s, storyMode: !_freePlay);
+
+    /// <summary>The story-prop rules on Chipotle's map that hold now (the empty chicken pan, the A-board).</summary>
+    private IReadOnlyList<string> ChipotleProps() =>
+        StoryProps.LoadFromFile(Path.Combine(_content, "story", "props.json")).Rules
+            .Where(r => r.Map == "interior_chipotle" && r.Holds(_s, story: !_freePlay))
+            .Select(r => r.Swap ?? r.Add ?? "").ToList();
+
+    /// <summary>After Item Four (or straight away in free play) Carl says "Let's go to Chipotle."</summary>
+    private void ItemSix_Start()
+    {
+        if (!_freePlay)
+            Choose("prologue_done", "train_finalized", "walter_after_seen", "carl_chipotle_next", "axo_chipotle_in");
+        At("town_center", 99, 21, 13f);
+        Choose("met_carl");
+        Assert.False(_s.HasFlag(_story.Find("item_six")!.ActiveFlag));
+        Choose("chipotle_started");                               // Carl: "Let's go."
+        Assert.True(_s.HasFlag(_story.Find("item_six")!.ActiveFlag));
+        Assert.DoesNotContain(_played, p => p.StartsWith("chipotle_", StringComparison.Ordinal));
+        Assert.Null(Hens());
+    }
+
+    /// <summary>Off the train at the farm: Sergei's hens scatter; catch three by hand.</summary>
+    private void ItemSix_CatchThree()
+    {
+        At("farm", 24, 9);
+        var hens = Hens();
+        Assert.NotNull(hens);
+        Assert.Equal("chicken", hens!.ItemId);
+        Assert.Equal(3, hens.Goal);
+        Give("chicken", 2);
+        Settle();
+        Assert.False(StoryDirector.IsObjectiveDone(_story.Find("item_six")!, _story.Find("item_six")!.Objectives[1], _s));
+        Give("chicken");
+        Settle();
+        Assert.True(StoryDirector.IsObjectiveDone(_story.Find("item_six")!, _story.Find("item_six")!.Objectives[1], _s));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ItemSix_OutOfChicken_HensFromTheFarm_BowlsAtTheRegister(bool freePlay)
+    {
+        if (freePlay)
+            AsFreePlay();
+        ItemSix_Start();
+
+        At("interior_chipotle", 20, 8);                           // off the train, on the platform
+        Assert.Contains("chipotle_arrive", _played);
+        Assert.DoesNotContain("chipotle_arrive_alone", _played);
+        Assert.True(_s.HasFlag("chipotle_no_chicken"));
+        Assert.Contains("chipotle_line_no_chicken", ChipotleProps());
+        Assert.Contains("chipotle_board_no_chicken", ChipotleProps());
+        Assert.Null(Hens());                                      // not here: at the farm
+
+        ItemSix_CatchThree();
+        Assert.Contains("farm_hens", _played);
+        Assert.True(_s.HasFlag("farm_hens_seen"));
+
+        At("interior_chipotle", 20, 8);                           // the platform is too far from the register
+        Assert.DoesNotContain("chipotle_bowls", _played);
+        At("interior_chipotle", 27, 13);
+        Assert.Contains("chipotle_bowls", _played);
+        Assert.Equal(0, _s.Items["chicken"]);
+        Assert.Equal(1, _s.Items["burrito_bowl"]);
+        Assert.True(_s.HasFlag("chicken_delivered"));
+        Assert.True(Done("item_six"));
+        Assert.Empty(ChipotleProps());                            // chicken back in the pan
+        At("farm", 24, 9);
+        Assert.Null(Hens());                                      // and Sergei's yard goes quiet again
+        Assert.True(_s.HasFlag("chipotle_left"));                 // the party goes home once you've gone
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ItemSix_TwoHensIsNotThree(bool freePlay)
+    {
+        if (freePlay)
+            AsFreePlay();
+        ItemSix_Start();
+        At("interior_chipotle", 20, 8);
+        At("farm", 24, 9);
+        Give("chicken", 2);
+        At("interior_chipotle", 27, 13);
+        Assert.DoesNotContain("chipotle_bowls", _played);
+        Assert.Equal(2, _s.Items["chicken"]);
+        Assert.False(Done("item_six"));
+        At("farm", 24, 9);
+        Assert.NotNull(Hens());                                   // the yard still has hens to catch
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ItemSix_CarlDies_TheChapterOrdersAnyway(bool freePlay)
+    {
+        if (freePlay)
+            AsFreePlay();
+        ItemSix_Start();
+        _s.Dead.Add("friend_carl");
+        At("interior_chipotle", 20, 8);
+        Assert.Contains("chipotle_arrive_alone", _played);
+        Assert.DoesNotContain("chipotle_arrive", _played);
+        ItemSix_CatchThree();
+        At("interior_chipotle", 27, 13);
+        Assert.Contains("chipotle_bowls_alone", _played);
+        Assert.DoesNotContain("chipotle_bowls", _played);
+        Assert.True(Done("item_six"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ItemSix_SergeiDead_TheHensAreStillInTheYard(bool freePlay)
+    {
+        if (freePlay)
+            AsFreePlay();
+        ItemSix_Start();
+        _s.Dead.Add("mechanic_sergei");
+        At("interior_chipotle", 20, 8);
+        ItemSix_CatchThree();
+        Assert.DoesNotContain("farm_hens", _played);
+        Assert.True(_s.HasFlag("beat_farm_hens_no_sergei"));
+        At("interior_chipotle", 27, 13);
+        Assert.True(Done("item_six"));
+    }
+
+    [Fact]
+    public void ItemSix_FreePlay_ReplayFromTheJournal_StartsOverAtTheTrain()
+    {
+        AsFreePlay();
+        ItemSix_Start();
+        At("interior_chipotle", 20, 8);
+        ItemSix_CatchThree();
+        At("interior_chipotle", 27, 13);
+        Assert.True(Done("item_six"));
+
+        var itemSix = _story.Find("item_six")!;
+        Assert.True(StoryDirector.CanReplay(itemSix, _s));
+        _played.Clear();
+        At("town_center", 99, 21);
+        Host(_story.Replay(itemSix, _s).HostEffects);
+        Settle();
+        Assert.True(StoryDirector.IsActive(itemSix, _s));
+        Assert.False(_s.HasFlag("chipotle_no_chicken"));
+        At("interior_chipotle", 20, 8);
+        Assert.Contains("chipotle_arrive", _played);             // out of chicken all over again
+        ItemSix_CatchThree();
+        At("interior_chipotle", 27, 13);
+        Assert.Contains("chipotle_bowls", _played);
+        Assert.True(Done("item_six"));
+    }
+
+    [Fact]
+    public void ItemSix_TheFlagsTheWalkthroughStandsInFor_AreSetByTheirDialogue()
+    {
+        static System.Text.Json.JsonDocument Load(string dialogue) => System.Text.Json.JsonDocument.Parse(File.ReadAllText(
+            Path.Combine(CutsceneRunnerTests.FindRepoRoot(), "content", "dialogue", $"{dialogue}.json")));
+
+        static IEnumerable<System.Text.Json.JsonElement> Choices(string dialogue) =>
+            Load(dialogue).RootElement.GetProperty("nodes").EnumerateObject().SelectMany(n => n.Value.GetProperty("choices").EnumerateArray());
+
+        static bool Has(System.Text.Json.JsonElement c, string effect, string value) =>
+            c.TryGetProperty("effects", out var fx) &&
+            fx.EnumerateArray().Any(e => e.TryGetProperty(effect, out var f) && f.ValueKind == System.Text.Json.JsonValueKind.String && f.GetString() == value);
+
+        Assert.Contains(Choices("friend_carl"), c => Has(c, "setFlag", "chipotle_started"));
+        // Zoya sells bowls, but not while there's no chicken
+        var buy = Choices("chipotle_zoya").Where(c => Has(c, "giveItem", "burrito_bowl")).ToList();
+        Assert.NotEmpty(buy);
+        Assert.All(buy, c =>
+        {
+            Assert.Equal(16, c.GetProperty("requires").GetProperty("minCash").GetInt32());
+            Assert.Contains(c.GetProperty("effects").EnumerateArray(), e => e.TryGetProperty("takeCash", out var t) && t.GetInt32() == 16);
+        });
+        var zoya = Load("chipotle_zoya").RootElement;
+        Assert.Equal("no_chicken", zoya.GetProperty("starts").EnumerateArray()
+            .First(st => st.GetProperty("requires").TryGetProperty("flag", out var f) && f.GetString() == "chipotle_no_chicken")
+            .GetProperty("node").GetString());
+        Assert.DoesNotContain(zoya.GetProperty("nodes").GetProperty("no_chicken").GetProperty("choices").EnumerateArray(),
+            c => Has(c, "giveItem", "burrito_bowl"));
     }
 
     private IEnumerable<CutsceneStep> Flatten(IEnumerable<CutsceneStep> steps)

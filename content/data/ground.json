@@ -42,7 +42,9 @@
     "hazard": { "textures": ["mat_hazard_a"], "height": 1, "border": ["soot"] },
     "foundation": { "textures": ["mat_foundation_a"], "height": 8 },
     "granite": { "textures": ["mat_granite_a", "mat_granite_b"], "patch": [0.6, 2.0], "patchScale": 72, "height": 4, "edgeLight": "ash", "edgeDark": "coal", "face": ["graphite", "soot"] },
-    "marble": { "textures": ["mat_marble_a"], "height": 1 }
+    "marble": { "textures": ["mat_marble_a"], "height": 1 },
+    "polished": { "textures": ["mat_polished_a", "mat_polished_b"], "patch": [0.6, 2.0], "patchScale": 96, "height": 1 },
+    "quarry": { "textures": ["mat_quarry_a"], "height": 1 }
   },
   "tiles": {
     "1": "grass", "2": "path", "3": "plaza", "4": "foundation", "5": "water",
@@ -54,13 +56,13 @@
     "28": "woodfloor", "29": "woodfloor", "30": "woodfloor", "31": "woodfloor", "32": "woodfloor",
     "33": "platform", "34": "foundation",
     "36": "parquet", "37": "linoleum", "38": "factory", "39": "hazard",
-    "45": "granite", "46": "marble", "48": "carpet_sea"
+    "45": "granite", "46": "marble", "48": "carpet_sea", "51": "polished", "52": "quarry"
   },
   "walls": {
     "6": "wallface_plaster", "35": "wallface_plaster",
     "40": "wallface_tile", "41": "wallface_brick", "42": "wallface_wood",
     "43": "wallface_panel", "44": "wallface_wallpaper", "47": "wallface_marble",
-    "49": "wallface_como"
+    "49": "wallface_como", "50": "wallface_tin"
   },
   "wallFaceRows": 3,
   "wallCap": { "fill": "soot", "edge": "graphite", "lip": "gunsmoke" },

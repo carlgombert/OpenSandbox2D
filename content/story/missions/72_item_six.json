@@ -1,0 +1,81 @@
+{
+  "id": "item_six",
+  "title": "Item Six",
+  "group": "side",
+  "giver": "friend_carl",
+  "freePlay": true,
+  "noPolice": ["farm"],
+  "summary": "Item six on the AXO agenda is Chipotle. There's one on the local line, a request stop the train runs straight into. Carl's paying.",
+  "start": {
+    "flag": "chipotle_started"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "ride_out",
+      "en": "Take the train to Chipotle.",
+      "hint": "Any ticket kiosk. Chipotle is the request stop at the end of the local line.",
+      "done": {
+        "flag": "chipotle_no_chicken"
+      },
+      "target": {
+        "map": "interior_chipotle",
+        "x": 20,
+        "y": 8,
+        "label": "Chipotle"
+      }
+    },
+    {
+      "id": "catch_hens",
+      "en": "Catch three of Sergei's hens.",
+      "hint": "Farm stop. Sprint at a hen: she runs hard for a few seconds, then she's out of breath. Pin her against the fence and grab her. Don't shoot in Sergei's yard.",
+      "done": {
+        "any": [
+          { "item": "chicken", "min": 3 },
+          { "flag": "chicken_delivered" }
+        ]
+      },
+      "target": {
+        "map": "farm",
+        "x": 11,
+        "y": 21,
+        "label": "The hen yard"
+      }
+    },
+    {
+      "id": "bring_back",
+      "en": "Bring the hens back to Chipotle.",
+      "hint": "Walk them up to the register.",
+      "done": {
+        "flag": "chipotle_done"
+      },
+      "target": {
+        "map": "interior_chipotle",
+        "x": 27,
+        "y": 13,
+        "label": "Register"
+      }
+    }
+  ],
+  "replay": {
+    "clear": [
+      "chipotle_started",
+      "chipotle_no_chicken",
+      "chicken_delivered",
+      "chipotle_done",
+      "chipotle_left",
+      "farm_hens_seen",
+      "beat_chipotle_arrive",
+      "beat_chipotle_arrive_alone",
+      "beat_farm_hens",
+      "beat_farm_hens_no_sergei",
+      "beat_chipotle_bowls",
+      "beat_chipotle_bowls_alone",
+      "beat_chipotle_left"
+    ],
+    "start": [
+      { "setFlag": "met_carl" },
+      { "setFlag": "chipotle_started" }
+    ]
+  }
+}

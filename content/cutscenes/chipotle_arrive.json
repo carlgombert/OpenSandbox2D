@@ -1,0 +1,29 @@
+{
+  "id": "chipotle_arrive",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "fade", "alpha": 1.0, "duration": 0.4},
+    {"type": "move_player", "toTileX": 24.0, "toTileY": 14.0, "duration": 0.0, "facing": "north"},
+    {"type": "camera", "tileX": 22.0, "tileY": 11.5},
+    {"type": "fade", "alpha": 0.0, "duration": 0.6},
+    {"type": "wait", "duration": 0.3},
+    {"type": "move_npc", "npcId": "friend_carl", "toTileX": 26.0, "toTileY": 13.0, "facing": "north"},
+    {"type": "say", "speakerId": "chipotle_zoya", "speakerName": "Zoya", "portrait": "zoya_neutral", "en": "Next. What are we having?", "fallbackSpeakerId": "", "fallbackSpeakerName": "Line cook", "fallbackEn": "Next. What are we having?"},
+    {"type": "say", "speakerId": "friend_carl", "speakerName": "Carl", "portrait": "carl_happy", "en": "Bowl bro. Double chicken, white rice, black beans, mild, corn, extra guac. Then six more of whatever they want. Item six. I'm paying."},
+    {"type": "say", "speakerId": "chipotle_zoya", "speakerName": "Zoya", "portrait": "zoya_neutral", "en": "No chicken.", "fallbackSpeakerId": "", "fallbackSpeakerName": "Line cook", "fallbackEn": "No chicken."},
+    {"type": "say", "speakerId": "friend_carl", "speakerName": "Carl", "portrait": "carl_worried", "en": "Like none?"},
+    {"type": "say", "speakerId": "chipotle_zoya", "speakerName": "Zoya", "portrait": "zoya_neutral", "en": "None. Sergei brings the hens from his farm on Thursdays, and he didn't come. We have steak, barbacoa, carnitas.", "fallbackSpeakerId": "", "fallbackSpeakerName": "Line cook", "fallbackEn": "None. Sergei brings the hens from his farm on Thursdays, and he didn't come. We have steak, barbacoa, carnitas."},
+    {"type": "say", "speakerId": "friend_carl", "speakerName": "Carl", "portrait": "carl_worried", "en": "Bro I didn't ride a train to eat steak. I've been thinking about double chicken since Walter."},
+    {"type": "say", "speakerId": "axo_sadie", "speakerName": "Sadie", "portrait": "sadie_neutral", "en": "Carl. Get the steak.", "fallbackSpeakerId": "axo_brooke", "fallbackSpeakerName": "Brooke", "fallbackEn": "Carl. Get the steak.", "fallbackPortrait": "brooke_neutral"},
+    {"type": "say", "speakerId": "friend_carl", "speakerName": "Carl", "portrait": "carl_worried", "en": "Can't do it, Sadie. It's double chicken or nothing. That's my whole macros."},
+    {"type": "say", "speakerId": "chipotle_zoya", "speakerName": "Zoya", "portrait": "zoya_neutral", "en": "Then get me chicken. Bring three hens from Sergei's farm and I'll cook them. The bowls you still pay for.", "fallbackSpeakerId": "", "fallbackSpeakerName": "Line cook", "fallbackEn": "Then get me chicken. Bring three hens from Sergei's farm and I'll cook them. The bowls you still pay for."},
+    {"type": "move_npc", "npcId": "friend_carl", "toTileX": 26.0, "toTileY": 13.0, "facing": "west"},
+    {"type": "face_player", "facing": "east"},
+    {"type": "say", "speakerId": "friend_carl", "speakerName": "Carl", "portrait": "carl_happy", "en": "Bro. You're fast. Three hens, the farm stop on the local line. I'll hold our spot."},
+    {"type": "say", "speakerId": "axo_kenzie", "speakerName": "Kenzie", "portrait": "kenzie_happy", "en": "I'm writing it down! Item six, part two: hens.", "fallbackSpeakerId": "axo_bea", "fallbackSpeakerName": "Bea", "fallbackEn": "Item six, part two, I guess. Hens.", "fallbackPortrait": "bea_neutral"},
+    {"type": "set_flag", "flag": "chipotle_no_chicken"},
+    {"type": "banner", "title": "OUT OF CHICKEN", "subtitle": "Three hens from Sergei's farm, by train.", "duration": 2.8},
+    {"type": "release_camera"}
+  ]
+}

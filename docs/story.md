@@ -188,7 +188,7 @@ Once Administration reveals the rest of the will is in Moscow, there is a Rîbni
 | **Shelved Line side quests** | *Shelved* | Sergei, Mitya, Gleb, Valera | The four former "Line" missions (*Scrap Run*, *Water for the Boiler*, *Three Headstones*, *Customs Formalities*) are kept as optional side-quest ideas, shelved for now. |
 | **Dolgov's Favors** | After the dacha | Dolgov | Section 5.3 |
 | **Leg Day** | After meeting Carl | Carl | Carl's first side quest. The RecWell is packed, so you clear it out, then squat. Leads to Item Four. See catalog |
-| **Item Four** | After Leg Day, or after agreeing to study with Carl | Carl, AXO | Carl's second side quest, at Walter Library. AXO has his study room and item four on their agenda is about him. You listen in through the vents from inside the rolling stacks. Item four turns out to be Hailey's library card. Leads to Chipotle (not built yet). See catalog |
+| **Item Four** | After Leg Day, or after agreeing to study with Carl | Carl, AXO | Carl's second side quest, at Walter Library. AXO has his study room and item four on their agenda is about him. You listen in through the vents from inside the rolling stacks. Item four turns out to be Hailey's library card. Leads to Item Six. See catalog |
 | **Instagram Notes** | After meeting Carl | Morrie | Karaoke night at the Como Tap. Darts with Peter, then Morrie talks to Vivian and loses his head. Survive her friends, swab the suit, fight through the clinic picket, clone Morrie in the STAFF ONLY room. See catalog |
 
 ### 5.2 Catalog
@@ -286,7 +286,14 @@ Each entry lists giver, trigger, steps, flags, and reward. Flags follow the exis
 - **Fallbacks:** every killable speaker in the cutscenes has a fallback line. If one of the girls is dead, her overheard lines come from an unnamed "voice through the vent". If Carl dies after the gate, there is no one to tell: the knock is next, `walter_reveal_alone` tells it without him, and `walter_after_alone` closes it ("Item five is off the agenda."). If Bea is dead, the vents open anyway. If Hailey dies after the reveal, `walter_after_no_hailey` ends the mission. A dead sentry stops watching. If the grad student is dead, the shelves only move when you crank them.
 - **Flags:** `carl_walter_started`, `walter_arrived`, `bea_talked`, `axo_vent_1`, `axo_vent_2`, `axo_vent_3`, `walter_listened`, `carl_told`, `walter_knocked`, `walter_reveal_seen`, `card_found`, `brita_found`, `card_returned`, `brita_returned`, `walter_after_seen`, `carl_chipotle_next`, `axo_chipotle_in`.
 - **Items:** `library_card_hailey`, `brita_pitcher` (both handed back).
-- **Reward:** the chapter likes you; Carl is on a payment plan (forty lei every Monday). **Next:** Chipotle, by train, with Carl and the chapter. The restaurant is out of chicken, so you hunt chickens at the farm and bring them back for the burrito bowls. Not built.
+- **Reward:** the chapter likes you; Carl is on a payment plan (forty lei every Monday). **Next:** Chipotle, by train, with Carl and the chapter. The restaurant is out of chicken, so you hunt chickens at the farm and bring them back for the burrito bowls. See Item Six below and [chipotle.md](chipotle.md).
+
+### Item Six: Chipotle
+
+- **Start:** Carl, after Item Four: "Let's go to Chipotle." In free play: "There's a Chipotle stop on the local line." Sets `chipotle_started`.
+- **Steps:** ride the local line to the Chipotle stop. Zoya at the register: no chicken, the supplier didn't come. Ride back to the farm, where Sergei's hens are loose in the yard (Sergei: sprint to scatter them, corner them on the fence, no guns). Catch three and bring them to the register. Carl's card is declined twice (Rimma took the forty), Hailey pays, everyone eats.
+- **Flags:** `chipotle_started`, `chipotle_no_chicken`, `farm_hens_seen`, `chicken_delivered`, `chipotle_done`, `chipotle_left`.
+- **Reward:** a burrito bowl; Zoya sells them afterwards for 16 lei.
 
 #### Instagram Notes
 

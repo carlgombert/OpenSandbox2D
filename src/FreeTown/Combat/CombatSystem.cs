@@ -47,6 +47,12 @@ public sealed class CombatSystem
     /// <summary>Other players' avatars on this map (LAN), refreshed by the scene every frame. Bullets stop on them.</summary>
     public List<RemoteBody> RemoteBodies { get; } = new();
 
+    /// <summary>
+    /// Small things on the ground a player's bullet can hit (chickens), refreshed by the scene every frame. A hit
+    /// stops the bullet and raises <see cref="CombatEventKind.SoftTargetHit"/>; the scene decides what that does.
+    /// </summary>
+    public List<SoftTarget> SoftTargets { get; } = new();
+
     public CombatSystem(
         CombatConfig config,
         IReadOnlyDictionary<string, Weapon> weapons,
@@ -429,9 +435,10 @@ public sealed class CombatSystem
         }
 
         var bestT = float.MaxValue;
-        var hitKind = 0; // 1 wall, 2 npc, 3 player, 4 remote player
+        var hitKind = 0; // 1 wall, 2 npc, 3 player, 4 remote player, 5 soft target
         Npc? hitNpc = null;
         var hitBody = default(RemoteBody);
+        var hitSoft = default(SoftTarget);
         int nx = 0, ny = 0, tileId = -1;
 
         if (FirstWall(map, p.PrevX, p.PrevY, p.X, p.Y, out var wt, out var wnx, out var wny, out var wTile))
@@ -509,6 +516,20 @@ public sealed class CombatSystem
             }
         }
 
+        if (p.FromPlayer && !p.Harmless)
+        {
+            foreach (var soft in SoftTargets)
+            {
+                if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, soft.X, soft.Y, soft.W, soft.H, out var t, out _, out _) &&
+                    t < bestT)
+                {
+                    bestT = t;
+                    hitKind = 5;
+                    hitSoft = soft;
+                }
+            }
+        }
+
         foreach (var body in RemoteBodies)
         {
             if (body.SimId == p.OwnerPlayerId || p.FromAlly)
@@ -560,6 +581,22 @@ public sealed class CombatSystem
                         OwnerPlayerId = p.OwnerPlayerId,
                         Remote = p.IsRemote,
                         TileId = hitBody.SimId
+                    });
+                    break;
+                case 5:
+                    _events.Add(new CombatEvent
+                    {
+                        Kind = CombatEventKind.SoftTargetHit,
+                        X = hx,
+                        Y = hy,
+                        Height = p.Height,
+                        DirX = dirX,
+                        DirY = dirY,
+                        WeaponId = p.WeaponId,
+                        FromPlayer = p.FromLocalPlayer,
+                        OwnerPlayerId = p.OwnerPlayerId,
+                        Remote = p.IsRemote,
+                        TargetId = hitSoft.Id
                     });
                     break;
             }
@@ -915,3 +952,6 @@ public sealed class CombatSystem
 
 /// <summary>Another player's avatar as a bullet target: their simulation id and foot point (LAN).</summary>
 public readonly record struct RemoteBody(int SimId, float FootX, float FootY);
+
+/// <summary>A small hittable box on the ground (pixels, ground coordinates): a chicken. <see cref="Id"/> is the scene's.</summary>
+public readonly record struct SoftTarget(int Id, float X, float Y, float W, float H);

@@ -2,6 +2,9 @@
   "id": "mechanic_sergei",
   "character": "mechanic_sergei",
   "start": "greet",
+  "starts": [
+    { "requires": { "flag": "chipotle_no_chicken", "notFlag": "chicken_delivered" }, "node": "hens" }
+  ],
   "nodes": {
     "greet": {
       "portrait": "neutral",
@@ -150,6 +153,32 @@
       "en": "Later. Keep your tongue on the roof of your mouth, man, trust me on that one.",
       "choices": [
         { "en": "Will do.", "next": null }
+      ]
+    },
+    "hens": {
+      "portrait": "neutral",
+      "en": "You're the Chipotle errand. Hens are down by the coop. Take three and catch them by hand. Gunfire in the yard and the rest stop laying for a week.",
+      "choices": [
+        { "en": "Why didn't you deliver?", "next": "hens_why" },
+        { "en": "Any tips?", "next": "hens_tip" },
+        { "en": "Let's talk about something else.", "next": "hub" },
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "hens_why": {
+      "portrait": "neutral",
+      "en": "Thursday's my rest day. Face, neck, posture. You drive two hours hunched over a wheel every week, your jawline's gone by forty. They can wait.",
+      "choices": [
+        { "en": "Any tips?", "next": "hens_tip" },
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "hens_tip": {
+      "portrait": "happy",
+      "en": "Sprint at them. They burn out in a few seconds, then they just stand there. Pin one on the fence. Don't stand there flapping your arms like Pavel would.",
+      "choices": [
+        { "en": "Why didn't you deliver?", "next": "hens_why" },
+        { "en": "Okay.", "next": null }
       ]
     }
   }

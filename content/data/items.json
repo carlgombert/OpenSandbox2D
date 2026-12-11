@@ -587,5 +587,28 @@
     "description": {
       "en": "A Brita with an H on the lid in pink nail polish. Something pale blue is soaking the filter. It is not water."
     }
+  },
+  {
+    "id": "chicken",
+    "name": {
+      "en": "Chicken"
+    },
+    "category": "misc",
+    "maxStack": 5,
+    "description": {
+      "en": "A hen from Sergei's yard, rolled up in a feed sack. The Chipotle line needs three before anyone gets a bowl."
+    }
+  },
+  {
+    "id": "burrito_bowl",
+    "name": {
+      "en": "Burrito bowl"
+    },
+    "category": "consumable",
+    "heal": 50,
+    "maxStack": 4,
+    "description": {
+      "en": "Rice, black beans, farm chicken, salsa, guac. Still warm in the foil. Restores 50 health."
+    }
   }
 ]

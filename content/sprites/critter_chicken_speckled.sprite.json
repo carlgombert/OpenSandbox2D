@@ -1,0 +1,39 @@
+{
+  "id": "critter_chicken_speckled",
+  "width": 144,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "steeldark",
+    "d": "slate",
+    "e": "signalred",
+    "f": "ash",
+    "g": "stone",
+    "h": "windowlight",
+    "i": "cement",
+    "j": "fog",
+    "k": "honey",
+    "l": "gold",
+    "m": "frost"
+  },
+  "pixels": [
+    ".................................................................cc..............cgc.............cccghmh...e.....cc........e....................",
+    ".c.........e.....cc..............c.........e.....cc.........e...cggc............cgggc...........cggggmmh..eee...cggc......eee...................",
+    "cgcc......eee...cggcc...........cgcc......eee...cggc......ieee..cgggc...........cggggc.......e..cgggggmmhijjjkk.cgggc....ijjakk..cc.............",
+    "cgggc....ijjai..cggggc..........cgggc.....ijji..cgggc....ijjaji.cggggc......e...cggggc......eee.cgggggmmhhjjai..cggggc...hjjji..cggc.......e....",
+    "cgggc....hjjjkk.cggggc..........cgggc....ijjakk.cggggc...hjjjjkk.cgggc.....eee...cgggchhi.hijaikcgggggmmimjjjk..cgggghhhimjjjk..cgggc.....eee...",
+    "cgggghhhimjjji...cgggc..........cgggghhhihjjji..cgggghhhimmjji...cggghhhibhjjakk.cggggmmjbmjjjji.cggggmmjbmme....cggmmmmjbmme...cgggc....hjjakk.",
+    ".cgggmmmjmmme....cggghhhibh......cgggmmmjmmme....cggmmmmjbmmhe...cgggmmmjbmjjjji.cggmmmmjbmmjjik.cgmmgmmmmbb.....cgmmmmbmmbi....cgggghhhimjjji..",
+    ".cgmmmmmmbmh.....cggmmmmjbmh.....cgmmmmmmbmmh....cgmmmmbmmbi.....cgggmmbjmbmjjk...cggggggmbmhie..cgjbggmmmmi.....ijjbjggjmjji....cgggmmmjbmjik..",
+    ".cgjjjjbmmbi......cjjjjbjmbeii...cgjjjjbmmbi.....ijjggggjmjji.....cggggggmmmhe....ijgggggjjji....ijbjjgjjbjji....ijbjgggjbjji....cgmmmmbmmbbe...",
+    ".ijjgggggjjji.....ijgggggmeejji..ijjgggggjjji....ijbgggggbjji.....bbgggggbjji.....bbjgggjbjji.....ijjbjbbjji......ifgggbbffd.....cgjbjbjjmmi....",
+    "..ibgggggbji......bbggggggmjaji...ibgggggbji......ifggggbffd......ijjbjbbjjji......bfbfbbffd......dffffffffd.......cgglflfd......ijbggggjbjji...",
+    "..dffbfbbffd......dffgggbfffffd...dffbfbbffd.......dfflflfd........ifffffffd........dflflfd........ddflfldd.......cgggldld........iggggggjji....",
+    "...ddflfldd........ddflflfddmkk....ddflfldd.........ddldld..........ddlfldd..........dldld...........dldl........cgggcl.l.........cggggggffd....",
+    ".....dldl............dldld..h........dldl.............l.l............ldddl.............l.............l..l.........cggcll.........cggcflfldd.....",
+    "......l.l.............l.l............l...l.............l.............l...l............l.l............ll.ll.........cc.lll........cgc.dldl.......",
+    ".....lllll...........lllll..........lll.lll...........lll..........lll...lll.........lllll........................................c..lllll......"
+  ]
+}

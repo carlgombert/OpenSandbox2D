@@ -273,6 +273,24 @@
       "solid": true,
       "freePlay": true,
       "when": { "flag": "morrie_dna_taken", "notFlag": "instagram_notes_done" }
+    },
+    {
+      "map": "interior_chipotle",
+      "x": 15.5,
+      "y": 12.0,
+      "prop": "chipotle_line",
+      "swap": "chipotle_line_no_chicken",
+      "when": { "flag": "chipotle_started", "notFlag": "chicken_delivered" },
+      "freePlay": true
+    },
+    {
+      "map": "interior_chipotle",
+      "x": 27.0,
+      "y": 8.0,
+      "add": "chipotle_board_no_chicken",
+      "solid": true,
+      "when": { "flag": "chipotle_started", "notFlag": "chicken_delivered" },
+      "freePlay": true
     }
   ]
 }

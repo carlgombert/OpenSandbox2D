@@ -1,0 +1,36 @@
+{
+  "id": "critter_chicken_white",
+  "width": 144,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "signalred",
+    "c": "windowlight",
+    "d": "smog",
+    "e": "honey",
+    "f": "gold",
+    "g": "silver",
+    "h": "frost",
+    "i": "ivory",
+    "j": "white"
+  },
+  "pixels": [
+    ".................................................................dd..............djd.............ddgidjd...b.....dd........b....................",
+    ".d.........b.....dd..............d.........b.....dd.........b...djjd............djjjd...........djjiijjd..bbb...djjd......bbb...................",
+    "djdd......bbb...djjdd...........djdd......bbb...djjd......dbbb..djjjd...........djjjjd.......b..djjiiijjddjjjee.djjjd....djjaee..dd.............",
+    "djjjd....djjad..djjjjd..........djjjd.....djjd..djjjd....djjajd.djjjjd......b...djjjjd......bbb.djjjiijjddjjad..djjjjd...djjjd..djjd.......b....",
+    "djjjd....djjjee.djjjjd..........djjjd....djjaee.djjjjd...djjjjee.djjjd.....bbb...djjjdddd.ddjadedjjjiijjdjjjje..djjjjddddjjjje..djjjd.....bbb...",
+    "djjjjddddjjjjd...djjjd..........djjjjdddddjjjd..djjjjddddjjjjd...djjjddddddjjaee.djjjjjjjdjjjjjd.djjiijjjjjjb....djjjjjjjjjjb...djjjd....djjaee.",
+    ".djjjjjjjjjjb....djjjdddddd......djjjjjjjjjjb....djjjjjjjjjjdb...djjjjjjjjjjjjjd.giijjjjjjjjjjde.djjjijjjjjd.....djjjjjjjjjd....djjjjddddjjjjd..",
+    ".djjjjjjjjjd.....djjjjjjjjjd.....djjjjjjjjjjd....djjjjjjjjjd.....giiijjjjjjjjje...giiiiiijjjddb..djjjiijjjjd.....djjjjiijjjjd....djjjjjjjjjjde..",
+    ".djjjjjjjjjd......djjjjjjjjbdd...djjjjjjjjjd.....djjiiiijjjjd.....giiiiiijjjdb....djiiiiijjjd....djjjjijjjjjd....djjjiiijjjjd....djjjjjjjjjdb...",
+    ".djjiiiiijjjd.....djiiiiijbbjjd..djjiiiiijjjd....djjiiiiijjjd.....djiiiiijjjd.....djjiiijjjjd.....djjjjjjjjd......dhiiihhhhc.....djjjjjjjjjd....",
+    "..djiiiiijjd......djiiiiiijjajd...djiiiiijjd......dhiiiihhhc......djjjjjjjjjd......dhhhhhhhc......chhhhhhhhc.......giifhfhc......djjiiiijjjjd...",
+    "..chhhhhhhhc......chhiiihhhhhhc...chhhhhhhhc.......chhfhfhc........dhhhhhhhc........chfhfhc........cchfhfcc.......giiifcfc........diiiiiijjd....",
+    "...cchfhfcc........cchfhfhcchee....cchfhfcc.........ccfcfc..........ccfhfcc..........cfcfc...........cfcf........giiigf.f.........giiiiiihhc....",
+    ".....cfcf............cfcfc..c........cfcf.............f.f............fcccf.............f.............f..f.........giigff.........giighfhfcc.....",
+    "......f.f.............f.f............f...f.............f.............f...f............f.f............ff.ff.........gg.fff........gig.cfcf.......",
+    ".....fffff...........fffff..........fff.fff...........fff..........fff...fff.........fffff........................................g..fffff......"
+  ]
+}

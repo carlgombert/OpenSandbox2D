@@ -3,12 +3,16 @@
   "character": "friend_carl",
   "start": "greet",
   "starts": [
+    { "requires": { "flag": "chicken_delivered", "notFlag": "chipotle_left" }, "node": "c_eat" },
+    { "requires": { "flag": "chipotle_no_chicken", "notFlag": "chicken_delivered" }, "node": "c_hens" },
+    { "requires": { "flag": "chipotle_started", "notFlag": "chipotle_no_chicken" }, "node": "c_ride" },
     { "requires": { "flag": "walter_reveal_seen", "notFlag": "walter_after_seen" }, "node": "w_room3" },
     { "requires": { "flag": "carl_told", "notFlag": "walter_reveal_seen" }, "node": "w_go_up" },
     { "requires": { "flag": "walter_listened", "notFlag": "carl_told" }, "node": "w_tell" },
     { "requires": { "flag": "walter_arrived", "notFlag": "walter_listened" }, "node": "w_waiting" },
     { "requires": { "flag": "encounter_recwell_done", "notFlag": "leg_day_done" }, "node": "at_rec" },
     { "requires": { "flag": "carl_lift_started", "notFlag": "encounter_recwell_done" }, "node": "mid_rec" },
+    { "requires": { "flag": "chipotle_done" }, "node": "c_after" },
     { "requires": { "flag": "walter_after_seen" }, "node": "post_walter" },
     { "requires": { "flag": "leg_day_after_seen" }, "node": "post_leg" },
     { "requires": { "flag": "met_carl" }, "node": "hub" }
@@ -101,6 +105,7 @@
         { "en": "Let's hit Walter.", "requires": { "flag": "carl_study_invite", "notFlags": ["carl_walter_started", "carl_lift_started"] }, "next": "w_go" },
         { "en": "Let's hit Walter.", "requires": { "flag": "leg_day_after_seen", "notFlag": "carl_walter_started" }, "next": "w_go" },
         { "en": "Want a drink?", "next": "vodka" },
+        { "en": "Chipotle?", "requires": { "flag": "walter_after_seen", "notFlag": "chipotle_started" }, "next": "c_go" },
         { "en": "You eat yet?", "next": "chipotle" },
         { "en": "How's school?", "next": "school" },
         { "en": "Where do you lift?", "next": "gym" },
@@ -127,7 +132,9 @@
       "portrait": "happy",
       "en": "Bro I'm always hungry. You know what I'd do for a Chipotle bowl right now? Double chicken, white rice, black beans, mild, corn, extra guac. I don't care that guac's extra.",
       "choices": [
-        { "en": "Is there a Chipotle here?", "next": "chipotle_none" },
+        { "en": "Is there a Chipotle here?", "requires": { "notFlags": ["walter_after_seen", "chipotle_started"] }, "next": "chipotle_none" },
+        { "en": "There's a Chipotle stop on the local line.", "requires": { "notFlags": ["chipotle_started", "walter_after_seen", "prologue_pending", "prologue_done"] }, "next": "c_found" },
+        { "en": "Chipotle again?", "requires": { "flag": "chipotle_done" }, "next": "c_again" },
         { "en": "Nice order.", "next": "hub" }
       ]
     },
@@ -366,6 +373,7 @@
       "portrait": "happy",
       "en": "Bro I can't stop thinking about Chipotle. There's one you can take the train to, it came up on the catalog at Walter. We're going. Bet?",
       "choices": [
+        { "en": "Let's go to Chipotle.", "requires": { "notFlag": "chipotle_started" }, "next": "c_go" },
         { "en": "Bet.", "next": "hub" },
         { "en": "How'd the apology go?", "next": "apology" },
         { "en": "What's good?", "next": "hub" }
@@ -383,6 +391,75 @@
       "en": "Bro AXO's actually cool. Sadie put Chipotle on the agenda and I'm on it. I've never been on an agenda bro. I'm paying though.",
       "choices": [
         { "en": "Nice.", "next": "hub" }
+      ]
+    },
+    "c_go": {
+      "portrait": "happy",
+      "en": "Bet bro. The girls are taking the next train, Sadie put it on the agenda. Chipotle's the last stop on the local line. I'm getting double chicken.",
+      "choices": [
+        { "en": "Let's go.", "effects": [{ "setFlag": "chipotle_started" }], "next": null },
+        { "en": "Not yet.", "next": "hub" }
+      ]
+    },
+    "c_found": {
+      "portrait": "happy",
+      "en": "Bro. On the train? Say less. Double chicken, white rice, black beans, the whole thing. Meet me on the platform, we're going right now.",
+      "choices": [
+        { "en": "Let's go.", "effects": [{ "setFlag": "chipotle_started" }], "next": null },
+        { "en": "Later.", "next": "hub" }
+      ]
+    },
+    "c_ride": {
+      "portrait": "happy",
+      "en": "Bro, the train. Chipotle's the last stop on the local line, everybody's headed there. Double chicken. I've been thinking about it all day.",
+      "choices": [
+        { "en": "On my way.", "next": null }
+      ]
+    },
+    "c_hens": {
+      "portrait": "worried",
+      "en": "Bro. Three hens. I'm holding our spot. Sergei's farm, on the local line. Don't let him start on his jaw, he'll go for an hour.",
+      "choices": [
+        { "en": "How do I catch them?", "next": "c_catch" },
+        { "en": "Why don't you come?", "next": "c_why" },
+        { "en": "On it.", "next": null }
+      ]
+    },
+    "c_catch": {
+      "portrait": "neutral",
+      "en": "Sprint bro. Chickens are all fast-twitch, no endurance. Three seconds and they're gassed, then you grab one. It's basically cardio.",
+      "choices": [
+        { "en": "Why don't you come?", "next": "c_why" },
+        { "en": "Got it.", "next": null }
+      ]
+    },
+    "c_why": {
+      "portrait": "worried",
+      "en": "Somebody's gotta hold the spot bro. If I leave, Sadie gives our place to whoever gets off the next train. She would actually do that.",
+      "choices": [
+        { "en": "Fair.", "next": null }
+      ]
+    },
+    "c_eat": {
+      "portrait": "happy",
+      "en": "Bro. Double chicken. Sergei's hens are elite, you can taste it. I'm paying everybody back Monday, after Rimma. Sit down, your bowl's getting cold.",
+      "choices": [
+        { "en": "Bet.", "next": null }
+      ]
+    },
+    "c_after": {
+      "portrait": "happy",
+      "en": "Bro I'm still thinking about that bowl. Zoya knows my order now. She said if I text before the train, it's ready when I walk in.",
+      "choices": [
+        { "en": "Nice.", "next": "hub" },
+        { "en": "What's good?", "next": "hub" }
+      ]
+    },
+    "c_again": {
+      "portrait": "happy",
+      "en": "Any time bro. Zoya knows my order now. Text her before the train and it's waiting when you walk in. Double chicken, extra guac.",
+      "choices": [
+        { "en": "Bet.", "next": "hub" }
       ]
     }
   }

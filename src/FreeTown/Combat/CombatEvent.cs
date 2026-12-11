@@ -21,7 +21,9 @@ public enum CombatEventKind
     ReloadFinished,
     WeaponSwitched,
     /// <summary>A bleeding actor dripped blood onto the ground.</summary>
-    BleedDrip
+    BleedDrip,
+    /// <summary>A player's bullet struck a soft target (a chicken). <see cref="CombatEvent.TargetId"/> says which.</summary>
+    SoftTargetHit
 }
 
 /// <summary>
@@ -63,6 +65,8 @@ public readonly record struct CombatEvent
     public byte WoundSeverity { get; init; }
     /// <summary>True when a follow-up pellet struck an already-falling corpse (adds gore without double-killing).</summary>
     public bool PostMortem { get; init; }
+    /// <summary>The <see cref="SoftTarget.Id"/> struck, for <see cref="CombatEventKind.SoftTargetHit"/>.</summary>
+    public int TargetId { get; init; }
 
     public CombatEvent()
     {

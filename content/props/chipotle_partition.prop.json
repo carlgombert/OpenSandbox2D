@@ -1,0 +1,52 @@
+{
+  "id": "chipotle_partition",
+  "width": 64,
+  "height": 24,
+  "anchorX": 32,
+  "anchorY": 23,
+  "hitbox": {
+    "x": 0,
+    "y": 9,
+    "w": 64,
+    "h": 14
+  },
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "steeldark",
+    "c": "lead",
+    "d": "iron",
+    "e": "steel",
+    "f": "steelight",
+    "g": "chrome"
+  },
+  "pixels": [
+    "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+    "ceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb",
+    "ceeeeeeeeeeeeeeeeeffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeb",
+    "ceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb",
+    "ceeeeeeeeffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb",
+    "ceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb",
+    "ceeeeeeeefffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb",
+    "ceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffeeeeeeeeeeeeeeeeeeb",
+    "ceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb",
+    "ceeeeeeeefffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefffffffffb",
+    "ceeeeeeeeeeeeeeeeeeeeeeeeeefffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeb",
+    "cffffffffedededededededededfffffffffdededededededededefffffffffb",
+    "cdededededededededededededededededededededededededededededededeb",
+    "cffffffffedededededededededededededededededededededededededededb",
+    "cffffffffdededededededededededededededededededededededededededeb",
+    "cededededfffffffffdededededededededefffffffffedededededededededb",
+    "cdededededededededededededededededededededededededededededededeb",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

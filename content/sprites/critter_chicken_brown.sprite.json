@@ -1,0 +1,37 @@
+{
+  "id": "critter_chicken_brown",
+  "width": 144,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "trunkshadow",
+    "c": "oxblood",
+    "d": "bark",
+    "e": "umber",
+    "f": "sepia",
+    "g": "sienna",
+    "h": "signalred",
+    "i": "tan",
+    "j": "honey",
+    "k": "gold"
+  },
+  "pixels": [
+    ".................................................................bb..............bdb.............bbeefif...h.....bb........h....................",
+    ".b.........h.....bb..............b.........h.....bb.........h...bddb............bdddb...........bddeeiif..hhh...bddb......hhh...................",
+    "bdbb......hhh...bddbb...........bdbb......hhh...bddb......chhh..bdddb...........bddddb.......h..bddeeeiifcgggjj.bdddb....cggajj..bb.............",
+    "bdddb....cggac..bddddb..........bdddb.....cggc..bdddb....cggagc.bddddb......h...bddddb......hhh.bdddeeiiffggac..bddddb...fgggc..bddb.......h....",
+    "bdddb....fgggjj.bddddb..........bdddb....cggajj.bddddb...fggggjj.bdddb.....hhh...bdddbffc.fcgacjbdddeeiicigggj..bddddfffcigggj..bdddb.....hhh...",
+    "bddddfffcigggc...bdddb..........bddddfffcfgggc..bddddfffciiggc...bdddfffcffggajj.bddddiigfiggggc.bddeeiigiiih....bddiiiigiiih...bdddb....fggajj.",
+    ".bdddiiigiiih....bdddfffcff......bdddiiigiiih....bddiiiigiiifh...bdddiiigiiggggc.eeeiiiigiiiggcj.bdiieiiiiif.....bdiiiiiiiic....bddddfffcigggc..",
+    ".bdiiiiiiiif.....bddiiiigiif.....bdiiiiiiiiif....bdiiiiiiiic.....eeeeiiigiiiggj...eeeeeeeiiifch..bdggeeiiiic.....cggggeegiggc....bdddiiigiigcj..",
+    ".bdgggggiiic......bggggggiihcc...bdgggggiiic.....cggeeeegiggc.....eeeeeeeiiifh....cgeeeeegggc....cggggegggggc....cgggeeeggggc....bdiiiiiiiifh...",
+    ".cggeeeeegggc.....cgeeeeeihhggc..cggeeeeegggc....cggeeeeegggc.....cgeeeeegggc.....cggeeeggggc.....cggggggggc......ceeeeeeeee.....bdggggggiic....",
+    "..cgeeeeeggc......cgeeeeeeigagc...cgeeeeeggc......ceeeeeeeee......cgggggggggc......ceeeeeeee......eeeeeeeeee.......eeekekee......cggeeeeggggc...",
+    "..eeeeeeeeee......eeeeeeeeeeeee...eeeeeeeeee.......eeekekee........ceeeeeeee........eekekee........eeekekee.......eeeekeke........ceeeeeeggc....",
+    "...eeekekee........eeekekeeeijj....eeekekee.........eekeke..........eekekee..........ekeke...........ekek........eeeeek.k.........eeeeeeeeee....",
+    ".....ekek............ekeke..f........ekek.............k.k............keeek.............k.............k..k.........eeeekk.........eeeeekekee.....",
+    "......k.k.............k.k............k...k.............k.............k...k............k.k............kk.kk.........ee.kkk........eee.ekek.......",
+    ".....kkkkk...........kkkkk..........kkk.kkk...........kkk..........kkk...kkk.........kkkkk........................................e..kkkkk......"
+  ]
+}

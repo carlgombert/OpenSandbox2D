@@ -5,6 +5,7 @@ using FreeTown.Cutscene;
 using FreeTown.Factory;
 using FreeTown.Scenes;
 using FreeTown.Story;
+using FreeTown.World.Critters;
 using FreeTown.Ui;
 
 namespace FreeTown;
@@ -42,6 +43,7 @@ public partial class Game1
     private StoryPresence _storyPresence = StoryPresence.Empty;
     private FreeTown.Combat.Encounters.EncounterCatalog _encounters = FreeTown.Combat.Encounters.EncounterCatalog.Empty;
     private CasingCatalog _casing = CasingCatalog.Empty;
+    private CritterCatalog _critters = CritterCatalog.Empty;
 
     private void LoadStory()
     {
@@ -61,6 +63,7 @@ public partial class Game1
             _npcs.FirstOrDefault(n => string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase)) is { } n ? (n.SpriteId, n.NameEn) : null);
         _encounters = FreeTown.Combat.Encounters.EncounterCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "encounters.json"));
         _casing = CasingCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "casing.json"));
+        _critters = CritterCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "critters.json"));
         LoadStacks();
         _events.Subscribe<StorySpotRequest>(OnStorySpot);
         _events.Subscribe<FactoryShiftSettledEvent>(OnFactoryShiftSettled);
@@ -219,6 +222,7 @@ public partial class Game1
         world.CasingNoteDone = n => _storyState?.SetFlag(n.Flag);
         world.CasingCaught = def => ApplyMinigameEffects(def.OnCaught);
         world.CasingFinished = def => ApplyMinigameEffects(def.OnDone);
+        world.FlockFor = () => StoryRuns && _storyState is not null ? _critters.ActiveFor(mapId, _storyState, _mode == GameMode.Story) : null;
         world.EncounterWon = def =>
         {
             _log.Info($"Encounter won: {def.Id}");

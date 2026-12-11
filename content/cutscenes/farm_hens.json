@@ -1,0 +1,18 @@
+{
+  "id": "farm_hens",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 22.0, "tileY": 11.0, "duration": 0.6, "ease": "smooth"},
+    {"type": "spawn_actor", "actorId": "sergei", "sprite": "npc_sergei", "tileX": 17.0, "tileY": 15.0, "facing": "east", "npc": "mechanic_sergei"},
+    {"type": "move_actor", "actorId": "sergei", "toTileX": 22.0, "toTileY": 10.0, "facing": "east"},
+    {"type": "face_player", "facing": "west"},
+    {"type": "say", "speakerId": "mechanic_sergei", "speakerName": "Sergei", "portrait": "sergei_neutral", "en": "You're from the Chipotle? Yeah, I skipped Thursday. Two hours each way hunched over a wheel. That's how a man loses his jawline."},
+    {"type": "say", "speakerId": "mechanic_sergei", "speakerName": "Sergei", "portrait": "sergei_neutral", "en": "Hens are down by the coop. Take three, Zoya can pay me next week. Catch them yourself. I'm not chasing birds in front of people."},
+    {"type": "say", "speakerId": "mechanic_sergei", "speakerName": "Sergei", "portrait": "sergei_happy", "en": "Sprint at them. A hen goes flat out for about three seconds and then she's done. Pin her on the fence and pick her up."},
+    {"type": "say", "speakerId": "mechanic_sergei", "speakerName": "Sergei", "portrait": "sergei_neutral", "en": "And no guns in my yard. Shoot one of my hens and I shoot you. My reaction time is better than yours, trust me."},
+    {"type": "set_flag", "flag": "farm_hens_seen"},
+    {"type": "move_actor", "actorId": "sergei", "toTileX": 17.0, "toTileY": 15.0, "facing": "west", "despawnAtEnd": true},
+    {"type": "release_camera"}
+  ]
+}

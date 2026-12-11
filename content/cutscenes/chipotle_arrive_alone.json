@@ -1,0 +1,23 @@
+{
+  "id": "chipotle_arrive_alone",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "fade", "alpha": 1.0, "duration": 0.4},
+    {"type": "move_player", "toTileX": 24.0, "toTileY": 14.0, "duration": 0.0, "facing": "north"},
+    {"type": "camera", "tileX": 22.0, "tileY": 11.5},
+    {"type": "fade", "alpha": 0.0, "duration": 0.6},
+    {"type": "wait", "duration": 0.3},
+    {"type": "move_npc", "npcId": "axo_sadie", "toTileX": 26.0, "toTileY": 13.0, "facing": "north"},
+    {"type": "say", "speakerId": "chipotle_zoya", "speakerName": "Zoya", "portrait": "zoya_neutral", "en": "Next. What are we having?", "fallbackSpeakerId": "", "fallbackSpeakerName": "Line cook", "fallbackEn": "Next. What are we having?"},
+    {"type": "say", "speakerId": "axo_sadie", "speakerName": "Sadie", "portrait": "sadie_neutral", "en": "Bowls for all of us. Chipotle was item six on our agenda. It was Carl's item. We're doing it anyway.", "fallbackSpeakerId": "axo_brooke", "fallbackSpeakerName": "Brooke", "fallbackEn": "Bowls for all of us. It was Carl's idea. We're doing it anyway.", "fallbackPortrait": "brooke_neutral"},
+    {"type": "say", "speakerId": "chipotle_zoya", "speakerName": "Zoya", "portrait": "zoya_neutral", "en": "No chicken. Sergei brings the hens from his farm on Thursdays, and he didn't come. We have steak, barbacoa, carnitas.", "fallbackSpeakerId": "", "fallbackSpeakerName": "Line cook", "fallbackEn": "No chicken. Sergei brings the hens from his farm on Thursdays, and he didn't come. We have steak, barbacoa, carnitas."},
+    {"type": "say", "speakerId": "axo_hailey", "speakerName": "Hailey", "portrait": "hailey_neutral", "en": "He'd have ordered double chicken.", "fallbackSpeakerId": "axo_sadie", "fallbackSpeakerName": "Sadie", "fallbackEn": "Carl would have ordered double chicken.", "fallbackPortrait": "sadie_neutral"},
+    {"type": "say", "speakerId": "chipotle_zoya", "speakerName": "Zoya", "portrait": "zoya_neutral", "en": "Then get me chicken. Bring three hens from Sergei's farm and I'll cook them. The bowls you still pay for.", "fallbackSpeakerId": "", "fallbackSpeakerName": "Line cook", "fallbackEn": "Then get me chicken. Bring three hens from Sergei's farm and I'll cook them. The bowls you still pay for."},
+    {"type": "face_player", "facing": "east"},
+    {"type": "say", "speakerId": "axo_sadie", "speakerName": "Sadie", "portrait": "sadie_neutral", "en": "We'll keep our place in line. Three hens. The farm stop, on the local line.", "fallbackSpeakerId": "axo_brooke", "fallbackSpeakerName": "Brooke", "fallbackEn": "We'll keep our place in line. Three hens. The farm stop, on the local line.", "fallbackPortrait": "brooke_neutral"},
+    {"type": "set_flag", "flag": "chipotle_no_chicken"},
+    {"type": "banner", "title": "OUT OF CHICKEN", "subtitle": "Three hens from Sergei's farm, by train.", "duration": 2.8},
+    {"type": "release_camera"}
+  ]
+}

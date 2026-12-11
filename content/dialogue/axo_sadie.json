@@ -3,6 +3,8 @@
   "character": "axo_sadie",
   "start": "greet",
   "starts": [
+    { "requires": { "flag": "chicken_delivered", "notFlag": "chipotle_left" }, "node": "chipotle_eat" },
+    { "requires": { "flag": "chipotle_started", "notFlag": "chicken_delivered" }, "node": "chipotle_line" },
     { "requires": { "flag": "walter_after_seen" }, "node": "after" },
     { "requires": { "flag": "walter_reveal_seen" }, "node": "errand" },
     { "requires": { "flag": "walter_arrived" }, "node": "booked" }
@@ -106,6 +108,20 @@
       "en": "Philanthropy, formal, snacks, Chipotle. Pancake night is Thursday. Olga still thinks it was her idea, which is fine.",
       "choices": [
         { "en": "Okay.", "next": null }
+      ]
+    },
+    "chipotle_line": {
+      "portrait": "neutral",
+      "en": "We're holding our place. Item six stays open until there's chicken, and nobody eats until everybody eats. Three hens.",
+      "choices": [
+        { "en": "On it.", "next": null }
+      ]
+    },
+    "chipotle_eat": {
+      "portrait": "happy",
+      "en": "Item six is closed. Officially. If the train keeps stopping here, I'm putting Chipotle on the agenda every month.",
+      "choices": [
+        { "en": "Enjoy it.", "next": null }
       ]
     }
   }

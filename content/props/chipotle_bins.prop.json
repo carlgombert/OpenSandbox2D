@@ -1,0 +1,60 @@
+{
+  "id": "chipotle_bins",
+  "width": 36,
+  "height": 26,
+  "anchorX": 18,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 0,
+    "y": 18,
+    "w": 36,
+    "h": 7
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "abyss",
+    "c": "graphite",
+    "d": "navy",
+    "e": "indigo",
+    "f": "cinder",
+    "g": "denimmid",
+    "h": "pavement",
+    "i": "leaf",
+    "j": "leaflight",
+    "k": "leafbright",
+    "l": "white"
+  },
+  "pixels": [
+    "jjjjjjjjjjjbeeeeeeeeeeecffffffffffff",
+    "jjjaaaaaajjbeeeaaaaaaeecfffaaaaaafff",
+    "jjjaaaaaajjbeeeaaaaaaeecfffaaaaaafff",
+    "jjjjjjjjjjjbeeeeeeeeeeecffffffffffff",
+    "kkkkkkkkkkkbgggggggggggchhhhhhhhhhhh",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiilliiiibddddlldddddccccclccccccc",
+    "iiiiliiiiiibddddldlddddccccclccccccc",
+    "iiiiliiiiiibddddlldddddccccclccccccc",
+    "iiiiliiiiiibddddldlddddccccclccccccc",
+    "iiiiilliiiibddddldlddddccccclllccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "iiiiiiiiiiibdddddddddddccccccccccccc",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

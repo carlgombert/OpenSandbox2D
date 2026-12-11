@@ -1,0 +1,56 @@
+{
+  "id": "chipotle_table_a",
+  "width": 32,
+  "height": 20,
+  "anchorX": 16,
+  "anchorY": 19,
+  "hitbox": {
+    "x": 0,
+    "y": 8,
+    "w": 32,
+    "h": 11
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "bark",
+    "c": "barkmid",
+    "d": "wood",
+    "e": "signalred",
+    "f": "woodmid",
+    "g": "woodlight",
+    "h": "steel",
+    "i": "applegreen",
+    "j": "plank",
+    "k": "leafbright",
+    "l": "silver",
+    "m": "chrome",
+    "n": "white"
+  },
+  "pixels": [
+    "cccccccccccccccccccccccccccccccc",
+    "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+    "jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+    "ggggggmmmmmmmmmgggggjjjjjjjjjjjj",
+    "gggggghlllllllhggggggjgjgjgjgjjj",
+    "gggggghhkhhihhhggggnnnnnnjjjjjjj",
+    "gggggghhhehhhhhggggggjgggjgggjgg",
+    "gggggghhhhhhhhhgggggjgjgjgjgjgjg",
+    "gggggggggggggggggggggggggggggggg",
+    "jjjjjjjjjjgggggggggggggggggggggg",
+    "jjjjjjjjjjgggggggggggggggggggggg",
+    "fdffdffdffdffdffdffdffdffdffdffd",
+    "dffdffdffdffdffdffdffdffdffdffdf",
+    "ffdffdffdffdffdffdffdffdffdffdff",
+    "fdffdffdffdffdffdffdffdffdffdffd",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "..aa........................aa..",
+    "..aa........................aa..",
+    "..aa........................aa..",
+    "..aa........................aa.."
+  ]
+}

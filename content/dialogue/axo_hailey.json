@@ -3,6 +3,8 @@
   "character": "axo_hailey",
   "start": "waiting",
   "starts": [
+    { "requires": { "flag": "chicken_delivered", "notFlag": "chipotle_left" }, "node": "chipotle_eat" },
+    { "requires": { "flag": "chipotle_started", "notFlag": "chicken_delivered" }, "node": "chipotle_line" },
     { "requires": { "flag": "walter_after_seen" }, "node": "after" }
   ],
   "nodes": {
@@ -60,6 +62,20 @@
       "en": "Yeah. He's paying. I'm getting guac. He used to make a face every time I got guac, so.",
       "choices": [
         { "en": "Fair.", "next": null }
+      ]
+    },
+    "chipotle_line": {
+      "portrait": "neutral",
+      "en": "We're fine here. Three hens, Sergei's farm, the local line. I'll be right here in line when you get back.",
+      "choices": [
+        { "en": "On it.", "next": null }
+      ]
+    },
+    "chipotle_eat": {
+      "portrait": "happy",
+      "en": "Extra guac. It was worth the train. I might come back here to study, actually. Nobody from school knows about it.",
+      "choices": [
+        { "en": "Enjoy it.", "next": null }
       ]
     }
   }

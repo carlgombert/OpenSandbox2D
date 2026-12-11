@@ -3,6 +3,8 @@
   "character": "axo_brooke",
   "start": "greet",
   "starts": [
+    { "requires": { "flag": "chicken_delivered", "notFlag": "chipotle_left" }, "node": "chipotle_eat" },
+    { "requires": { "flag": "chipotle_started", "notFlag": "chicken_delivered" }, "node": "chipotle_line" },
     { "requires": { "flag": "walter_after_seen" }, "node": "after" },
     { "requires": { "flag": "walter_reveal_seen" }, "node": "errand" },
     { "requires": { "flag": "walter_arrived" }, "node": "meeting" }
@@ -82,6 +84,20 @@
       "en": "Chipotle. I'm getting a bowl and two sides and I'm not sharing the chips. I don't care whose card he's on.",
       "choices": [
         { "en": "Fair.", "next": null }
+      ]
+    },
+    "chipotle_line": {
+      "portrait": "neutral",
+      "en": "Somebody could eat the steak. Nobody will. So now we're standing here waiting on hens. I want that on the record.",
+      "choices": [
+        { "en": "On it.", "next": null }
+      ]
+    },
+    "chipotle_eat": {
+      "portrait": "neutral",
+      "en": "The chicken's actually good. Farm hens. I'm going to think about that every time I eat in the dining hall now.",
+      "choices": [
+        { "en": "Enjoy it.", "next": null }
       ]
     }
   }

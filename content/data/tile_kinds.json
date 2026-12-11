@@ -441,5 +441,30 @@
     "Name": {
       "En": "Slate bar wall"
     }
+  },
+  {
+    "Id": 50,
+    "Key": "wall_tin",
+    "Palette": "tin",
+    "Solid": true,
+    "Name": {
+      "En": "Corrugated tin wall"
+    }
+  },
+  {
+    "Id": 51,
+    "Key": "polished",
+    "Palette": "coolgrey",
+    "Name": {
+      "En": "Polished concrete"
+    }
+  },
+  {
+    "Id": 52,
+    "Key": "quarry",
+    "Palette": "brick",
+    "Name": {
+      "En": "Quarry tile"
+    }
   }
 ]

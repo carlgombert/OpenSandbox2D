@@ -1,0 +1,36 @@
+{
+  "id": "icon_chicken",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "ink",
+    "b": "burgundy",
+    "c": "wood",
+    "d": "signalred",
+    "e": "stone",
+    "f": "concrete",
+    "g": "fog",
+    "h": "saffron",
+    "i": "frost",
+    "j": "white"
+  },
+  "pixels": [
+    ".........b.b....",
+    "........bdbdb...",
+    "........eddde...",
+    ".......ejjjjjc..",
+    ".ff....ejjajhhc.",
+    "fgge...ejjjjhc..",
+    "fggjeeejjjjdb...",
+    "fgjjjjjjjjjje...",
+    ".fjjjiiiijjjje..",
+    ".ejjiiiiiijjje..",
+    ".ejjjiiiijjjje..",
+    "..ejjjjjjjjje...",
+    "...eggjjjggf....",
+    "....fchcchc.....",
+    "....chhchhc.....",
+    ".....cc.cc......"
+  ]
+}

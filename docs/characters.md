@@ -104,8 +104,20 @@ Background wanderers: `bg_courtyard_a/b` (town), `bg_farm_a`, `bg_beach_a`, `bg_
 | `axo_vent_1` / `axo_vent_2` / `axo_vent_3` / `walter_listened` | Overheard each vent of Study Room 3 / all three |
 | `carl_told` / `walter_knocked` / `walter_reveal_seen` | Told Carl / knocked on Room 3 / the reveal played (Hailey appears in Room 3) |
 | `card_found` / `brita_found` / `card_returned` / `brita_returned` | Dug the card out of Peter's couch / took the Brita / gave each back to Hailey |
-| `walter_after_seen` / `carl_chipotle_next` / `axo_chipotle_in` | Item Four done / Carl wants Chipotle by train / the chapter is coming too (hooks for the Chipotle mission, not built) |
+| `walter_after_seen` / `carl_chipotle_next` / `axo_chipotle_in` | Item Four done / Carl wants Chipotle by train (opens the Chipotle stop) / the chapter is coming too |
+| `chipotle_started` / `chipotle_no_chicken` / `farm_hens_seen` | Item Six started / Zoya said they're out of chicken (hens loose at the farm) / Sergei's hen talk played |
+| `chicken_delivered` / `chipotle_done` / `chipotle_left` | Three hens at the register / bowls paid for / left the restaurant (party goes home) |
+| `chicken`, `burrito_bowl` | Item Six items |
 | `library_card_hailey`, `brita_pitcher` | Item Four story items |
+
+## Chipotle cast
+
+| id | Role | Threat | Schedule | Personality | Voice |
+|---|---|---|---|---|---|
+| `chipotle_zoya` | Shift lead at the Chipotle stop | flee | The register (27, 11), all day | Runs the line alone with two cooks and no supplier. Takes the hens without asking where they came from. Wants the line moving and the restroom code kept off the internet. | Quick, practical, a little tired; talks in the order of the line ("Rice, beans, a protein, salsas, toppings.") |
+| `bg_chipotle_grill`, `bg_chipotle_line` | Line cooks | flee | Grill (8, 11) and line (16, 11) | Background | none |
+
+During Item Six Carl and the AXO girls queue along the line, then eat at the tables until you leave. Sergei talks about his hens while `chipotle_no_chicken` is set (see [chipotle.md](chipotle.md)).
 
 ## Walter Library cast
 

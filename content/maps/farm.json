@@ -655,6 +655,12 @@
    "y": 367
   },
   {
+   "prop": "chicken_coop",
+   "x": 184,
+   "y": 373,
+   "solid": true
+  },
+  {
    "prop": "crop_corn",
    "x": 440,
    "y": 383
@@ -743,6 +749,12 @@
    "prop": "crop_cabbage",
    "x": 728,
    "y": 383
+  },
+  {
+   "prop": "feed_trough",
+   "x": 240,
+   "y": 383,
+   "solid": true
   },
   {
    "prop": "haystack",
@@ -839,6 +851,12 @@
    "prop": "crop_cabbage",
    "x": 728,
    "y": 415
+  },
+  {
+   "prop": "feed_trough",
+   "x": 152,
+   "y": 415,
+   "solid": true
   },
   {
    "prop": "tree_linden_b",

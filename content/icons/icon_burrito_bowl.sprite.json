@@ -1,0 +1,39 @@
+{
+  "id": "icon_burrito_bowl",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "umber",
+    "b": "soil",
+    "c": "signalred",
+    "d": "caramel",
+    "e": "applegreen",
+    "f": "cement",
+    "g": "khaki",
+    "h": "leaflight",
+    "i": "tan",
+    "j": "honey",
+    "k": "biscuit",
+    "l": "silver",
+    "m": "ivory"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "...ffffffffff...",
+    "..fllllllllllf..",
+    ".flmmmdddaaeelf.",
+    "flmmcdddjaaeeelf",
+    "flmcchdjjaaeeelf",
+    "flmmmhhhjjmmmclf",
+    ".flmmmmmmmmmmlf.",
+    "fllllllllllllllf",
+    "gkkkkkkkkkkkkkkg",
+    ".gkkkkkkkkkkkkg.",
+    ".biikkkkkkkkiib.",
+    "..biiiiiiiiiib..",
+    "...bbbbbbbbbb...",
+    "................"
+  ]
+}

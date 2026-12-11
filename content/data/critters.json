@@ -1,0 +1,28 @@
+{
+  "flocks": [
+    {
+      "id": "farm_chickens",
+      "map": "farm",
+      "sprite": "critter_chicken",
+      "variants": ["white", "brown", "speckled", "white", "brown", "rooster", "white", "speckled"],
+      "count": 8,
+      "area": [3, 14, 19, 11],
+      "item": "chicken",
+      "freePlay": true,
+      "when": { "flag": "chipotle_no_chicken", "notFlag": "chicken_delivered" },
+      "walkSpeed": 0.9,
+      "runSpeed": 6.8,
+      "scare": 2.6,
+      "scareSprint": 4.4,
+      "stamina": 3.2,
+      "reach": 0.95,
+      "goal": 3,
+      "text": {
+        "counter": "Chickens",
+        "prompt": "Grab the chicken",
+        "caught": "Got one. It stops struggling and starts judging you.",
+        "escaped": "No room in your bag. It gets away."
+      }
+    }
+  ]
+}

@@ -1280,6 +1280,32 @@ def _story_backdrop(cv: Canvas, kind: str) -> None:
                 cv.set(x, y, darker(cv.get(x, y), 2 if (x + y) % 2 == 0 else 1))
         cv.ellipse(7, 44, 5, 2, "emerald")
         cv.hline(3, 45, 9, "lamplight")
+    elif kind == "chipotle":
+        # corrugated tin behind the line, the maroon roundel on it, a bare bulb on a cord
+        for y in range(S):
+            for x in range(S):
+                rib = x % 6
+                c = cv.get(x, y)
+                if rib == 0:
+                    c = darker(c, 2)
+                elif rib in (1, 4):
+                    c = darker(c)
+                elif rib == 2:
+                    c = lighter(c)
+                cv.set(x, y, c)
+        cv.ellipse(53, 15, 10, 10, "oxblood")
+        cv.ellipse(53, 15, 9, 9, "maroon")
+        for (x, y) in ((52, 9), (53, 10), (53, 11), (52, 12), (51, 13), (51, 14), (51, 15), (52, 16), (53, 17),
+                       (54, 18), (54, 19), (53, 20), (54, 11), (54, 12)):
+            cv.set(x, y, "ivory")
+        cv.set(55, 9, "leaflight"); cv.set(54, 9, "leaflight")
+        cv.vline(9, 0, 7, "soot")
+        cv.ellipse(9, 9, 2, 2, "lamplight")
+        cv.set(9, 8, "white")
+        cv.rect(0, 52, S, S - 52, "biscuit")
+        cv.hline(0, 52, S, "tan")
+        for x in range(3, S, 9):
+            cv.vline(x, 53, S - 53, "tan")
     elif kind == "vault":
         # marble wall and the edge of a round steel vault door
         for y in range(S):
@@ -1500,6 +1526,12 @@ BUSTS: dict[str, Bust] = {
                                              eye_kind="lashes", cheekbones=True, lips="natural", mouth_w=3.0,
                                              teeth=False),
                    skin=SKIN_TAN, eye="sepia", age=0, backdrop="library", bg=("sepia", "toast", "biscuit")),
+    # ---- Chipotle
+    # shift lead: level brows, steady eyes, the face of someone on hour eleven of a double
+    "zoya": Bust(LOOKS["npc_zoya"], Face(skull=10.4, cheek=9.9, jaw=8.6, jaw_y=39, chin_w=2.8, chin=44,
+                                         eye_kind="lashes", nose_kind="straight", lips="natural",
+                                         mouth_w=2.9, teeth=False, cheekbones=True),
+                 eye="umber", age=1, backdrop="chipotle", bg=("steeldark", "steel", "steelight")),
 }
 
 

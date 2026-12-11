@@ -1526,6 +1526,23 @@ LOOKS: dict[str, Look] = {
                                skin=("skinshadow", "skinmid", "skinwarm"),
                                top=("maroon", "burgundy", "crimson"), top_style="hoodie",
                                legs=("graphite", "gunsmoke", "stone"), shoes=("white", "silver")),
+    # ---- Chipotle (Item Six; maps_chipotle.py)
+    # shift lead, nine years on the line: dark hair scraped back in a ponytail, black crew shirt with the
+    # maroon roundel, brown apron, small silver studs
+    "npc_zoya": Look(hair=("raven", "hairdark", "bark"), hair_style="ponytail", accent="maroon",
+                     top=("coal", "graphite", "gunsmoke"), top_style="shirt", under="soot", logo="maroon",
+                     apron=("sepia", "umber"), earring="silver", eye="umber",
+                     legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
+    # line cooks (background): same black cap and shirt, brown apron
+    "bg_chipotle_grill": Look(hair=("hairdark", "hair", "barkmid"), hair_style="cap",
+                              hat=("soot", "graphite", "gunsmoke", "maroon"),
+                              skin=("skinshadow", "skinmid", "skinwarm"),
+                              top=("coal", "graphite", "gunsmoke"), top_style="shirt", under="soot", logo="maroon",
+                              apron=("sepia", "umber"), legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
+    "bg_chipotle_line": Look(hair=("caramel", "toast", "honey"), hair_style="cap",
+                             hat=("soot", "graphite", "gunsmoke", "maroon"),
+                             top=("coal", "graphite", "gunsmoke"), top_style="shirt", under="soot", logo="maroon",
+                             apron=("sepia", "umber"), legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
     # ---- RecWell regulars (Carl's leg-day side quest): they are on every machine
     # squat-rack hog: buzzcut, white tank, black shorts, knee sleeves
     "civilian_gym_a": Look(hair=("umber", "sepia", "toast"), hair_style="buzzcut",

@@ -358,5 +358,15 @@
     "noiseAmp": 0.15, "noiseDecay": 0.8, "noiseCutoffStart": 600, "noiseCutoffEnd": 1800, "noiseSweep": 1.5 },
   { "id": "pod_hiss", "duration": 1.8, "volume": 0.45, "seed": 743, "drive": 1.2, "attack": 0.01,
     "noiseAmp": 0.9, "noiseDecay": 1.6, "noiseCutoffStart": 9000, "noiseCutoffEnd": 3000, "noiseSweep": 2, "noiseHighpass": 1800,
-    "clickAmp": 0.5 }
+    "clickAmp": 0.5 },
+
+  { "id": "chicken_cluck", "duration": 0.07, "volume": 0.3, "seed": 761, "drive": 1.6, "attack": 0.004,
+    "repeats": 2, "repeatDelay": 0.095, "repeatGain": 0.8, "repeatPitchStep": 0.92,
+    "toneAmp": 0.8, "toneStart": 560, "toneEnd": 390, "toneSweep": 30, "toneDecay": 30,
+    "ringAmp": 0.3, "ringFreq": 1150, "ringFreq2": 1700, "ringDecay": 40,
+    "noiseAmp": 0.25, "noiseDecay": 45, "noiseCutoffStart": 3000, "noiseCutoffEnd": 1200, "noiseHighpass": 600 },
+  { "id": "chicken_squawk", "duration": 0.34, "volume": 0.45, "seed": 769, "drive": 2.4, "attack": 0.01,
+    "toneAmp": 0.85, "toneStart": 620, "toneEnd": 1250, "toneSweep": 9, "toneDecay": 7,
+    "ringAmp": 0.35, "ringFreq": 1500, "ringFreq2": 2300, "ringDecay": 10,
+    "noiseAmp": 0.45, "noiseDecay": 9, "noiseCutoffStart": 4200, "noiseCutoffEnd": 1800, "noiseHighpass": 700 }
 ]

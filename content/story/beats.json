@@ -435,6 +435,56 @@
       "cutscene": "walter_after_no_hailey",
       "freePlay": true,
       "when": { "flag": "walter_reveal_seen", "notFlag": "walter_after_seen", "npcDead": "axo_hailey" }
+    },
+    {
+      "id": "chipotle_arrive",
+      "cutscene": "chipotle_arrive",
+      "freePlay": true,
+      "when": { "flag": "chipotle_started", "notFlag": "chipotle_no_chicken", "map": "interior_chipotle", "npcAlive": "friend_carl" }
+    },
+    {
+      "id": "chipotle_arrive_alone",
+      "cutscene": "chipotle_arrive_alone",
+      "freePlay": true,
+      "when": { "flag": "chipotle_started", "notFlag": "chipotle_no_chicken", "map": "interior_chipotle", "npcDead": "friend_carl" }
+    },
+    {
+      "id": "farm_hens",
+      "cutscene": "farm_hens",
+      "freePlay": true,
+      "when": { "flag": "chipotle_no_chicken", "notFlag": "chicken_delivered", "map": "farm", "npcAlive": "mechanic_sergei" }
+    },
+    {
+      "id": "farm_hens_no_sergei",
+      "freePlay": true,
+      "when": { "flag": "chipotle_no_chicken", "notFlag": "chicken_delivered", "map": "farm", "npcDead": "mechanic_sergei" },
+      "effects": [{ "toast": "Sergei's hens are loose in the yard by the coop. Nobody's minding them now." }]
+    },
+    {
+      "id": "chipotle_bowls",
+      "cutscene": "chipotle_bowls",
+      "freePlay": true,
+      "when": {
+        "flag": "chipotle_no_chicken", "notFlag": "chicken_delivered", "item": "chicken", "min": 3,
+        "map": "interior_chipotle", "near": [ 27, 13, 3.0 ], "npcAlive": "friend_carl"
+      },
+      "effects": [{ "takeItem": "chicken", "count": 3 }, { "setFlag": "chicken_delivered" }]
+    },
+    {
+      "id": "chipotle_bowls_alone",
+      "cutscene": "chipotle_bowls_alone",
+      "freePlay": true,
+      "when": {
+        "flag": "chipotle_no_chicken", "notFlag": "chicken_delivered", "item": "chicken", "min": 3,
+        "map": "interior_chipotle", "near": [ 27, 13, 3.0 ], "npcDead": "friend_carl"
+      },
+      "effects": [{ "takeItem": "chicken", "count": 3 }, { "setFlag": "chicken_delivered" }]
+    },
+    {
+      "id": "chipotle_left",
+      "freePlay": true,
+      "when": { "flag": "chipotle_done", "notMap": "interior_chipotle" },
+      "effects": [{ "setFlag": "chipotle_left" }]
     }
   ]
 }

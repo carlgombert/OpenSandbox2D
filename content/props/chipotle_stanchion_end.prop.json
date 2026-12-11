@@ -1,0 +1,43 @@
+{
+  "id": "chipotle_stanchion_end",
+  "width": 6,
+  "height": 16,
+  "anchorX": 2,
+  "anchorY": 15,
+  "hitbox": {
+    "x": 0,
+    "y": 12,
+    "w": 6,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.4
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "steel",
+    "d": "steelight",
+    "e": "chrome"
+  },
+  "pixels": [
+    ".dddd.",
+    "..ec..",
+    "..ec..",
+    "..ec..",
+    "..ec..",
+    "..ec..",
+    "..ec..",
+    "..ec..",
+    "..ec..",
+    "..ec..",
+    "..ec..",
+    "..ec..",
+    "..ec..",
+    "..ec..",
+    "bbbbbb",
+    ".aaaa."
+  ]
+}

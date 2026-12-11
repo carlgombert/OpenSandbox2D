@@ -517,6 +517,7 @@ public sealed partial class WorldScene : IScene
         UpdateWalk(dt);
         UpdateStacks(dt);
         UpdateCasing(dt);
+        UpdateCritters(dt);
         if ((IsAquariumDefenseActive && _defense.IsPlayerRespawning) || IsEncounterPlayerDown)
         {
             ClearNearbyPrompts();
@@ -558,6 +559,8 @@ public sealed partial class WorldScene : IScene
             return;
 
         if (TryStartCasingNote())
+            return;
+        if (TryCatchCritter())
             return;
         if (TryUseDrill())
             return;
@@ -1395,6 +1398,7 @@ public sealed partial class WorldScene : IScene
 
         AddCutsceneDrawables(drawables, spriteBatch);
         AddCutsceneActorDrawables(drawables, spriteBatch);
+        AddCritterDrawables(drawables, spriteBatch);
 
         foreach (var pickup in _pickups)
         {
@@ -1541,6 +1545,8 @@ public sealed partial class WorldScene : IScene
             (prompt, target) = (HudPrompt.Use, DrillPrompt());
         else if (CasingPrompt() is { } note)
             (prompt, target) = (HudPrompt.Use, note);
+        else if (CritterPrompt() is { } grab)
+            (prompt, target) = (HudPrompt.Use, grab);
         else if (_nearbyNpc is not null)
             (prompt, target) = (HudPrompt.Talk, _nearbyNpc.NameEn);
         else if (_nearStacksCrank)
@@ -2692,6 +2698,9 @@ public sealed partial class WorldScene : IScene
                         DirY: e.DirY));
                     break;
                 }
+                case CombatEventKind.SoftTargetHit when !e.Remote:
+                    CritterShot(e.TargetId, e.DirX, e.DirY);
+                    break;
                 case CombatEventKind.WallImpact when e.FromPlayer:
                 {
                     _npcWorld.PushStimulus(new WorldStimulus(

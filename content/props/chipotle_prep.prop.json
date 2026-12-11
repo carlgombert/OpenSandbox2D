@@ -1,0 +1,63 @@
+{
+  "id": "chipotle_prep",
+  "width": 80,
+  "height": 28,
+  "anchorX": 40,
+  "anchorY": 27,
+  "hitbox": {
+    "x": 0,
+    "y": 13,
+    "w": 80,
+    "h": 14
+  },
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "thicket",
+    "d": "lead",
+    "e": "olive",
+    "f": "iron",
+    "g": "woodmid",
+    "h": "woodlight",
+    "i": "applegreen",
+    "j": "plank",
+    "k": "chartreuse",
+    "l": "steelight",
+    "m": "chrome",
+    "n": "ivory"
+  },
+  "pixels": [
+    "................................................................................",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll",
+    "llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll",
+    "lllllljjjjjjjjjjjjjjjjjjjjllllceccceccceccceccceccllllllllllmmmmmmmmllllllllllll",
+    "llllllhhhhhhhhhhhhhhhhhhhhllllccccccccccccccccccccllllllllmmmiiiiiimmmllllllllll",
+    "llllllhhhhhhhhhhhhhhaaaahhlllllllllllllllllllllllllllllllmmiiiiiiiiiimmlllllllll",
+    "llllllhhhhmmmmmmmmmmaaaahhllllllceccceccceccceccllllllllmmiiiikiiiiiiimmllllllll",
+    "llllllhhhhhhhhhhhhhhaaaahhllllllccccccccccccccccllllllllmmiiiiiiiieiiimmllllllll",
+    "llllllhhhhhhhhhhhhhhhhhhhhlllllllllllllllllllllllllllllllmmiiiiiniiiimmlllllllll",
+    "llllllhhhhhhhhhhhhhhhhhhhhllllllllllllllllllllllllllllllllmmmiiiiiimmmllllllllll",
+    "llllllggggggggggggggggggggllllllllllllllllllllllllllllllllllmmmmmmmmllllllllllll",
+    "llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffd",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ]
+}

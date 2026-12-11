@@ -3,6 +3,8 @@
   "character": "axo_bea",
   "start": "greet",
   "starts": [
+    { "requires": { "flag": "chicken_delivered", "notFlag": "chipotle_left" }, "node": "chipotle_eat" },
+    { "requires": { "flag": "chipotle_started", "notFlag": "chicken_delivered" }, "node": "chipotle_line" },
     { "requires": { "flag": "walter_after_seen" }, "node": "after" },
     { "requires": { "flag": "walter_reveal_seen" }, "node": "sorry" },
     { "requires": { "flag": "walter_listened" }, "node": "listened" },
@@ -165,6 +167,20 @@
       "en": "Danny's coming to Chipotle too. Sadie said members and guests. He's so excited. He's never had Chipotle. Neither have I. Is it good?",
       "choices": [
         { "en": "It's good.", "next": null }
+      ]
+    },
+    "chipotle_line": {
+      "portrait": "worried",
+      "en": "Danny's going to be so mad he missed this. He had a lab. I'm texting him a photo of the empty chicken pan, he won't believe it.",
+      "choices": [
+        { "en": "On it.", "next": null }
+      ]
+    },
+    "chipotle_eat": {
+      "portrait": "happy",
+      "en": "I'm sending Danny a picture of my bowl. He says that's cruel. It's a little cruel. It's really good, though.",
+      "choices": [
+        { "en": "Enjoy it.", "next": null }
       ]
     }
   }

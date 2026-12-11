@@ -455,6 +455,20 @@ def carpet_sea(seed: int) -> Canvas:
     return cv
 
 
+def polished_concrete(seed: int) -> Canvas:
+    """Ground and sealed concrete (the Chipotle floor): pale cool grey, saw cuts every two tiles, a faint sheen."""
+    cv = slabs(seed, 32, RAMPS["coolconcrete"], 4.5, 5.2, "stone", cracks=0, stains=1, seam_light="silver")
+    rng = random.Random(seed)
+    for _ in range(6):                                    # aggregate flecks the grinder opened up
+        x, y = rng.randrange(1, S - 1), rng.randrange(1, S - 1)
+        cv.set(x, y, rng.choice(["gunsmoke", "stone", "mist"]))
+    for i in range(10):                                   # a diagonal sheen from the bulbs
+        x, y = (seed * 7 + i * 3) % S, (i * 3 + 5) % S
+        if 0 < x < S - 1 and 0 < y < S - 1:
+            cv.set(x, y, lighter(cv.get(x, y)))
+    return cv
+
+
 def factory_floor(seed: int) -> Canvas:
     """Poured shop-floor concrete: calm grey-green slabs, expansion joints, faint oil."""
     r = ["graphite", "steeldark", "gunsmoke", "lead", "iron", "stone", "coolgrey"]
@@ -653,6 +667,28 @@ def wall_face(style: str, seed: int) -> Canvas:
                 else:
                     c = "void" if y == 47 else "soot"
                 cv.set(x, y, c)
+    elif style == "tin":
+        # corrugated galvanised steel: vertical ribs every 6 px, a rail at the top, a scuffed kick plate
+        for y in range(H):
+            for x in range(W):
+                rib = x % 6
+                if y < 2:
+                    c = "graphite" if y == 0 else "steeldark"
+                elif y == 2:
+                    c = "lead"
+                elif y < 42:
+                    v = 3.2 + {0: 1.3, 1: 0.8, 2: 0.0, 3: -0.4, 4: -0.9, 5: 0.2}[rib] - (y / 42.0) * 0.5
+                    v += (hash2(x // 6, y // 7, seed) - 0.5) * 0.35 + (bayer(x, y) - 0.5) * 0.3
+                    c = rstep(RAMPS["tin"], v)
+                elif y == 42:
+                    c = "chrome"
+                elif y < 46:
+                    c = "steel" if (x + y) % 9 else "lead"
+                elif y == 46:
+                    c = "irondark"
+                else:
+                    c = "graphite"
+                cv.set(x, y, c)
     elif style == "como":
         # Como Tap signature cool slate-blue-grey painted plaster wall with warm golden-oak baseboard
         wall_r = ["storm", "slateblue", "coolgrey", "stone", "mist", "fog"]
@@ -742,12 +778,15 @@ def generate() -> list[tuple[str, Canvas]]:
         "granite_a": granite_setts(221),
         "granite_b": granite_setts(222),
         "marble_a": marble_floor(231),
+        "polished_a": polished_concrete(241),
+        "polished_b": polished_concrete(242),
+        "quarry_a": tiles_checker(251, "brick", "brickmid", "brickdark"),
     }
     out = []
     for k, cv in mats.items():
         write_tile(cv, f"mat_{k}")
         out.append((k, cv))
-    for style in ("plaster", "tile", "brick", "wood", "panel", "wallpaper", "marble", "como"):
+    for style in ("plaster", "tile", "brick", "wood", "panel", "wallpaper", "marble", "como", "tin"):
         cv = wall_face(style, 300 + len(style))
         # wall faces are 32x48 -> store as 48x48 tiles padded? keep non-square as sprite instead
         from pix import write_sprite

@@ -1,0 +1,54 @@
+{
+  "id": "chipotle_board_no_chicken",
+  "width": 30,
+  "height": 26,
+  "anchorX": 15,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 4,
+    "y": 22,
+    "w": 22,
+    "h": 3
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.5
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "bark",
+    "d": "barkmid",
+    "e": "signalyellow",
+    "f": "chalk"
+  },
+  "pixels": [
+    ".dddddddddddddddddddddddddddd.",
+    ".dddddddddddddddddddddddddddd.",
+    ".ddaaabaaabaaabaaabaaabaaabdd.",
+    ".ddaaaaffaafaaffaaffaafafaadd.",
+    ".ddabafabafafafafafafafafaadd.",
+    ".ddaaaafaafafaffaaffaaafaaadd.",
+    ".ddaaabafafafafafafafabfaabdd.",
+    ".ddaaaffaaafaafafafafaafaaadd.",
+    ".ddabaaabaaabaaabaaabaaabaadd.",
+    ".ddaaaaaaaaaffaaafaaaaaaaaadd.",
+    ".ddaaabaaabafafafafaaabaaabdd.",
+    ".ddaaaaaaaaafafafafaaaaaaaadd.",
+    ".ddabaaabaaafafafafabaaabaadd.",
+    ".ddaaaaaaaaafafaafaaaaaaaaadd.",
+    ".ddaaabaaabaaabaaabaaabaaabdd.",
+    ".ddaaaaaaeeaeaeaeaeaeeaaaaadd.",
+    ".ddabaaaeaaaeaeaeaeaeaeabaadd.",
+    ".ddaaaaaeaaaeeeaeeaaeaeaaaadd.",
+    ".ddaaabaeabaeaeaeaeaeaeaaabdd.",
+    ".ddaaaaaaeeaeaeaeaeaeaeaaaadd.",
+    ".dddddddddddddddddddddddddddd.",
+    ".ddddccccccccccccccccccccdddd.",
+    "...c......................c...",
+    "...c......................c...",
+    "...c......................c...",
+    "...c......................c..."
+  ]
+}

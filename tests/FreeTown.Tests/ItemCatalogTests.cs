@@ -54,7 +54,8 @@ public class ItemCatalogTests
         {
             "bread", "kvass",
             "sprat", "herring", "flounder", "mullet", "mackerel", "sea_bass", "eel", "sturgeon",
-            "old_boot", "seaweed"
+            "old_boot", "seaweed",
+            "burrito_bowl"                      // Zoya sells them at Chipotle
         };
 
         foreach (var item in catalog.Items)

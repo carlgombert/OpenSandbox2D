@@ -1,0 +1,53 @@
+{
+  "id": "chipotle_platform_sign",
+  "width": 143,
+  "height": 30,
+  "anchorX": 71,
+  "anchorY": 29,
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.4
+  },
+  "chars": {
+    ".": "",
+    "a": "abyss",
+    "b": "graphite",
+    "c": "navy",
+    "d": "irondark",
+    "e": "skydeep",
+    "f": "iron",
+    "g": "ivory"
+  },
+  "pixels": [
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "accccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca",
+    "accccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca",
+    "accccccggcgcgcgggcggcccgccgggcgcccgggcccccccccccccccccccccggccgggcgcgcgggcccccgggcggcccgccgggcggccccccccccgcgcgcgcgggcggccgggcgcgcgggcggcccccca",
+    "acccccgcccgcgccgccgcgcgcgccgccgcccgcccccccccccccccccccccccgcgcgcccgcgccgcccccccgccgcgcgcgccgccgcgccgccccccgcgcgcgcgcccgcgcgcccgcgcgcccgcgccccca",
+    "acccccgcccgggccgccggccgcgccgccgcccggccccccccccgggcccccccccgcgcggcccgcccgcccccccgccggccgggccgccgcgcccccccccgggcgggcggccgcgcggccgcgcggccggcccccca",
+    "acccccgcccgcgccgccgcccgcgccgccgcccgcccccccccccccccccccccccgcgcgcccgcgccgcccccccgccgcgcgcgccgccgcgccgccccccgggcgcgcgcccgcgcgcccgcgcgcccgcgccccca",
+    "accccccggcgcgcgggcgccccgcccgccgggcgggcccccccccccccccccccccgcgcgggcgcgccgcccccccgccgcgcgcgcgggcgcgcccccccccgcgcgcgcgggcgcgcgggccgccgggcgcgccccca",
+    "accccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca",
+    "accccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccca",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    "......fd................................................................................................................................fd.....",
+    ".....bbbb..............................................................................................................................bbbb...."
+  ]
+}

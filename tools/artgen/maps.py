@@ -643,6 +643,8 @@ def farm() -> MapBuilder:
     for y in (10.0, 14.0, 18.0, 22.0, 26.0):
         mb.prop("tree_poplar", 0.4, y, solid=False)
         mb.prop("tree_poplar", W - 1.4, y, solid=False)
+    import maps_chipotle
+    maps_chipotle.farm_yard(mb)                    # Sergei's hens (after the random draws above)
     mb.spawn = (24, 9)
     return mb
 
@@ -662,6 +664,8 @@ def generate():
     built.append(maps_recwell.interior(DOORS))
     import maps_walter
     built += maps_walter.generate(DOORS)
+    import maps_chipotle
+    built += maps_chipotle.generate()
     import maps_homes
     built += maps_homes.generate([m for m in built if not m.id.startswith("interior_")])
     for mb in built:

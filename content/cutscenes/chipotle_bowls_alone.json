@@ -1,0 +1,23 @@
+{
+  "id": "chipotle_bowls_alone",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 24.0, "tileY": 12.0, "duration": 0.6, "ease": "smooth"},
+    {"type": "move_player", "toTileX": 27.0, "toTileY": 13.0, "duration": -1.0, "facing": "north"},
+    {"type": "sfx", "sfx": "chicken_squawk", "volume": 0.8, "pitch": 0.0},
+    {"type": "say", "speakerId": "chipotle_zoya", "speakerName": "Zoya", "portrait": "zoya_happy", "en": "Three hens. Okay. Give me twenty minutes.", "fallbackSpeakerId": "", "fallbackSpeakerName": "Line cook", "fallbackEn": "The line cook takes the sack, looks inside, and carries it into the back."},
+    {"type": "fade", "alpha": 1.0, "duration": 0.6},
+    {"type": "wait", "duration": 0.8},
+    {"type": "fade", "alpha": 0.0, "duration": 0.6},
+    {"type": "say", "speakerId": "chipotle_zoya", "speakerName": "Zoya", "portrait": "zoya_neutral", "en": "Six bowls, double chicken. That's ninety-six.", "fallbackSpeakerId": "", "fallbackSpeakerName": "Line cook", "fallbackEn": "Six bowls, double chicken. That's ninety-six."},
+    {"type": "say", "speakerId": "axo_sadie", "speakerName": "Sadie", "portrait": "sadie_neutral", "en": "Put it on the chapter card. And one more double chicken, extra guac, for the end of the table.", "fallbackSpeakerId": "axo_brooke", "fallbackSpeakerName": "Brooke", "fallbackEn": "Put it on the chapter card. And one more double chicken, extra guac, for the end of the table.", "fallbackPortrait": "brooke_neutral"},
+    {"type": "say", "speakerId": "chipotle_zoya", "speakerName": "Zoya", "portrait": "zoya_neutral", "en": "Seven. A hundred and twelve.", "fallbackSpeakerId": "", "fallbackSpeakerName": "Line cook", "fallbackEn": "Seven. A hundred and twelve."},
+    {"type": "sfx", "sfx": "keypad_ok", "volume": 0.8, "pitch": 0.0},
+    {"type": "say", "speakerId": "", "speakerName": "Card reader", "en": "APPROVED."},
+    {"type": "give_item", "item": "burrito_bowl", "count": 1},
+    {"type": "set_flag", "flag": "chipotle_done"},
+    {"type": "banner", "title": "ITEM SIX: CLOSED", "subtitle": "Seven bowls, double chicken. One for Carl.", "duration": 2.8},
+    {"type": "release_camera"}
+  ]
+}

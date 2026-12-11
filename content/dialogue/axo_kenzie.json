@@ -3,6 +3,8 @@
   "character": "axo_kenzie",
   "start": "greet",
   "starts": [
+    { "requires": { "flag": "chicken_delivered", "notFlag": "chipotle_left" }, "node": "chipotle_eat" },
+    { "requires": { "flag": "chipotle_started", "notFlag": "chicken_delivered" }, "node": "chipotle_line" },
     { "requires": { "flag": "walter_after_seen" }, "node": "after" },
     { "requires": { "flag": "walter_reveal_seen" }, "node": "errand" },
     { "requires": { "flag": "walter_arrived" }, "node": "door" }
@@ -90,6 +92,20 @@
       "en": "Carl says there's one you can take the train to, and he's never been this sure about anything. No totally, I believe him. Look at him.",
       "choices": [
         { "en": "Okay.", "next": null }
+      ]
+    },
+    "chipotle_line": {
+      "portrait": "happy",
+      "en": "I wrote it on the clipboard! Item six, part two: hens. Sadie says I can cross it off when you get back. Please get back.",
+      "choices": [
+        { "en": "On it.", "next": null }
+      ]
+    },
+    "chipotle_eat": {
+      "portrait": "happy",
+      "en": "I crossed it off!! Two items in one week. I'd never had Chipotle before tonight. I think it's my favorite restaurant now.",
+      "choices": [
+        { "en": "Enjoy it.", "next": null }
       ]
     }
   }

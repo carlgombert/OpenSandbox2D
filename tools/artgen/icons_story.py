@@ -347,6 +347,51 @@ def brita():
         "k": "silver"})
 
 
+def chicken():
+    """One of Sergei's hens, side on, facing right: red comb and wattle, wing in shade, yellow legs."""
+    return _grid([
+        "................",
+        ".........r.r....",
+        ".........rrr....",
+        "........wwwww...",
+        "........wwkwyy..",
+        ".gg.....wwwwy...",
+        ".ggw...wwwwr....",
+        ".gwwwwwwwwww....",
+        "..wwwhhhhwwww...",
+        "..wwhhhhhhwww...",
+        "..wwwhhhhwwww...",
+        "...wwwwwwwww....",
+        "....ffwwwff.....",
+        "......y..y......",
+        ".....yy.yy......",
+        "................",
+    ], {"w": "white", "h": "frost", "g": "fog", "f": "fog", "r": "signalred", "k": "ink", "y": "saffron"})
+
+
+def burrito_bowl():
+    """A foil-rimmed kraft bowl from above and in front: rice, chicken, beans, salsa, lettuce, cheese, guac."""
+    return _grid([
+        "................",
+        "................",
+        "................",
+        "...ssssssssss...",
+        "..siiicccbbggs..",
+        ".siitcccqbbgggs.",
+        ".sittlcqqbbgggs.",
+        ".siiilllqqiiits.",
+        "..siiiiiiiiiis..",
+        ".ssssssssssssss.",
+        ".BBBBBBBBBBBBBB.",
+        "..BBBBBBBBBBBB..",
+        "..DDBBBBBBBBDD..",
+        "...DDDDDDDDDD...",
+        "................",
+        "................",
+    ], {"s": "silver", "i": "ivory", "c": "caramel", "b": "umber", "g": "applegreen", "t": "signalred",
+        "l": "leaflight", "q": "honey", "B": "biscuit", "D": "tan"})
+
+
 STORY_ICONS = {
     "icon_dna_vial_empty": dna_vial_empty,
     "icon_dna_vial_morrie": dna_vial_morrie,
@@ -364,4 +409,6 @@ STORY_ICONS = {
     "icon_barbu_pouch": velvet_pouch,
     "icon_library_card_hailey": library_card,
     "icon_brita_pitcher": brita,
+    "icon_chicken": chicken,
+    "icon_burrito_bowl": burrito_bowl,
 }

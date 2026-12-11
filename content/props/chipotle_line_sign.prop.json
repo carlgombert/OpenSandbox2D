@@ -1,0 +1,62 @@
+{
+  "id": "chipotle_line_sign",
+  "width": 28,
+  "height": 32,
+  "anchorX": 14,
+  "anchorY": 31,
+  "hitbox": {
+    "x": 11,
+    "y": 29,
+    "w": 8,
+    "h": 3
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.4
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "oxblood",
+    "d": "maroon",
+    "e": "steel",
+    "f": "signalyellow",
+    "g": "chrome",
+    "h": "ivory"
+  },
+  "pixels": [
+    "cccccccccccccccccccccccccccc",
+    "cddddddhdddhhhdhhddhhhdddddc",
+    "cddddddhddddhddhdhdhdddddddc",
+    "cddddddhddddhddhdhdhhddddddc",
+    "cddddddhddddhddhdhdhdddddddc",
+    "cddddddhhhdhhhdhdhdhhhdddddc",
+    "cddddddddddddddddddddddddddc",
+    "cdddhhdhhhddhddhhddhhhddhhdc",
+    "cddhddddhddhdhdhdhddhddhdddc",
+    "cdddhdddhddhhhdhhdddhdddhddc",
+    "cddddhddhddhdhdhdhddhddddhdc",
+    "cddhhdddhddhdhdhdhddhddhhddc",
+    "cddddddddddddddddddddddddddc",
+    "cddddddfdfdfffdffddfffdddddc",
+    "cddddddfdfdfdddfdfdfdddddddc",
+    "cddddddfffdffddffddffddddddc",
+    "cddddddfdfdfdddfdfdfdddddddc",
+    "cddddddfdfdfffdfdfdfffdddddc",
+    "cccccccccccccccccccccccccccc",
+    "..............ge............",
+    "..............ge............",
+    "..............ge............",
+    "..............ge............",
+    "..............ge............",
+    "..............ge............",
+    "..............ge............",
+    "..............ge............",
+    "..............ge............",
+    "..............ge............",
+    "..............ge............",
+    "...........bbbbbbbb.........",
+    "............aaaaaa.........."
+  ]
+}
