@@ -58,7 +58,33 @@ public sealed partial class WorldScene
             SyncCutsceneCamera();
         // A scene that staged a fight's people as actors hands over to the real fight on this same frame.
         if (runner is null)
+        {
+            UnstickPlayer();
             SyncEncounter();
+        }
+    }
+
+    /// <summary>
+    /// Moves the player to the nearest clear spot if a cutscene (or anything else) left their body overlapping
+    /// a wall or a prop, or outside the map. Returns true if the player was moved.
+    /// </summary>
+    public bool UnstickPlayer()
+    {
+        if (Collision.FindFreeSpot(_map, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight) is not { } spot ||
+            (spot.X == _player.X && spot.Y == _player.Y))
+            return false;
+        _player.SetPosition(spot.X, spot.Y);
+        FollowCamera();
+        return true;
+    }
+
+    /// <summary>"Get Unstuck" from the pause menu: back to where you came into this map, clear of anything solid.</summary>
+    public void RespawnPlayerAtEntry()
+    {
+        _player.SetPosition(_spawnX, _spawnY);
+        UnstickPlayer();
+        _footsteps.Reset();
+        FollowCamera();
     }
 
     // Inverse of ApplyCutscenePlayerMove / ApplyCutsceneNpcMove: tile (x, y) means "standing centred in that tile".

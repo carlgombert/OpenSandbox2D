@@ -144,7 +144,7 @@
     {
       "type": "move_player",
       "toTileX": 6.0,
-      "toTileY": 6.2,
+      "toTileY": 6.0,
       "duration": 0.0,
       "facing": "north"
     },

@@ -58,6 +58,16 @@ public partial class Game1 : IFrontEndHost
 
     public void Resume() => _frontEnd.Close();
 
+    public bool CanUnstick => InGame && !IsLanGuest && !_cutscene.Active && _scenes.Current is WorldScene;
+
+    public void Unstick()
+    {
+        if (!CanUnstick || _scenes.Current is not WorldScene world)
+            return;
+        world.RespawnPlayerAtEntry();
+        _log.Info($"Unstuck: player back at the entry of {world.Map.Id}");
+    }
+
     public void QuitToTitle() => ShowTitle();
 
     public void QuitGame() => Exit();

@@ -26,6 +26,10 @@ public interface IFrontEndHost
     void QuitToTitle();
     void QuitGame();
     void SettingsChanged();
+    /// <summary>In a world map with no cutscene running: "Get Unstuck" is available.</summary>
+    bool CanUnstick { get; }
+    /// <summary>Puts the player back where they came into the current map, clear of walls and props.</summary>
+    void Unstick();
 
     // ---- Police
     /// <summary>Whether police are currently enabled (always false in Story mode; host-owned in LAN).</summary>

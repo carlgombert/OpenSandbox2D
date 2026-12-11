@@ -32,6 +32,7 @@ public sealed class PauseScreen : IMenuScreen
             new MenuButton("save", "Save Game", _fe.Host.CanSave),
             new MenuButton("load", "Load Game", _fe.Host.Saves.List().Any(s => s.Data is not null)),
             new MenuButton("settings", "Settings"),
+            new MenuButton("unstuck", "Get Unstuck", _fe.Host.CanUnstick),
             _shownHosting
                 ? new MenuButton("lan", "Close LAN Game")
                 : new MenuButton("lan", "Open to LAN", _fe.Host.CanHostLan),
@@ -41,7 +42,7 @@ public sealed class PauseScreen : IMenuScreen
         };
         var x = _win.X + 12;
         var y0 = _win.Y + 24;
-        _buttons.Set(items, items.Select((_, i) => new Rectangle(x, y0 + i * 22, 112, 18)));
+        _buttons.Set(items, items.Select((_, i) => new Rectangle(x, y0 + i * 20, 112, 18)));
         if (focus >= 0 && focus < items.Length && items[focus].Enabled)
             _buttons.Focus = focus;
     }
@@ -74,6 +75,10 @@ public sealed class PauseScreen : IMenuScreen
                 break;
             case "settings":
                 fe.Push(new SettingsScreen(fe));
+                break;
+            case "unstuck":
+                fe.Host.Unstick();
+                fe.Host.Resume();
                 break;
             case "lan" when fe.Host.HostingLan:
                 fe.Host.StopHostingLan();

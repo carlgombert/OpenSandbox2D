@@ -31,6 +31,54 @@ public static class Collision
     private static bool IsWalkableSpawn(TileMap map, int tx, int ty) =>
         map.InBounds(tx, ty) && !map.IsBlocked(tx, ty);
 
+    /// <summary>
+    /// A body that overlaps something solid (a cutscene left it a pixel into a wall, or it got pushed off the map)
+    /// gets launched by <see cref="Move"/>'s resolve, which assumes it started clear. This finds the nearest
+    /// position, centred in a tile and inside the map, where the body is clear. A body already clear stays put.
+    /// Returns null if nothing within <paramref name="maxRadius"/> tiles is clear.
+    /// </summary>
+    public static (float X, float Y)? FindFreeSpot(TileMap map, float x, float y, float width, float height, int maxRadius = 16)
+    {
+        if (IsClearInside(map, x, y, width, height))
+            return (x, y);
+
+        var ts = map.TileSize;
+        var cx = (int)MathF.Floor((x + width / 2f) / ts);
+        var cy = (int)MathF.Floor((y + height / 2f) / ts);
+        (float X, float Y)? best = null;
+        var bestDist = float.MaxValue;
+        for (var r = 0; r <= maxRadius; r++)
+        {
+            for (var ty = cy - r; ty <= cy + r; ty++)
+            {
+                for (var tx = cx - r; tx <= cx + r; tx++)
+                {
+                    if (Math.Max(Math.Abs(tx - cx), Math.Abs(ty - cy)) != r || !map.InBounds(tx, ty))
+                        continue;
+                    var px = tx * ts + (ts - width) / 2f;
+                    var py = ty * ts + (ts - height) / 2f;
+                    if (!IsClearInside(map, px, py, width, height))
+                        continue;
+                    var d = (px - x) * (px - x) + (py - y) * (py - y);
+                    if (d < bestDist)
+                    {
+                        bestDist = d;
+                        best = (px, py);
+                    }
+                }
+            }
+
+            if (best is not null)
+                return best;
+        }
+
+        return null;
+    }
+
+    private static bool IsClearInside(TileMap map, float x, float y, float width, float height) =>
+        x >= 0 && y >= 0 && x + width <= map.PixelWidth && y + height <= map.PixelHeight &&
+        !OverlapsSolid(map, x, y, width, height);
+
     public static void Move(
         TileMap map,
         ref float x,
