@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+
 namespace FreeTown.Audio;
 
 /// <summary>
@@ -18,6 +20,30 @@ public readonly record struct WavPcm(int SampleRate, int Channels, int DataOffse
         if (skip >= DataLength)
             skip = 0;
         return (DataOffset + (int)skip, DataLength - (int)skip);
+    }
+
+    /// <summary>Apply a one-pole low-pass filter to interleaved 16-bit PCM samples.</summary>
+    public void ApplyLowPass(Span<byte> samples, float cutoffHz)
+    {
+        if (cutoffHz is <= 0f || cutoffHz >= SampleRate / 2f)
+            throw new ArgumentOutOfRangeException(nameof(cutoffHz), "Cutoff must be greater than 0 and below Nyquist.");
+        if (samples.Length % BlockAlign != 0)
+            throw new ArgumentException("Samples must contain complete PCM frames.", nameof(samples));
+
+        var alpha = 1f - MathF.Exp(-2f * MathF.PI * cutoffHz / SampleRate);
+        Span<float> previous = stackalloc float[Channels];
+        for (var frame = 0; frame < samples.Length; frame += BlockAlign)
+        {
+            for (var channel = 0; channel < Channels; channel++)
+            {
+                var sampleOffset = frame + channel * sizeof(short);
+                var input = BinaryPrimitives.ReadInt16LittleEndian(samples.Slice(sampleOffset, sizeof(short)));
+                var filtered = previous[channel] + alpha * (input - previous[channel]);
+                previous[channel] = filtered;
+                var output = (short)Math.Clamp((int)MathF.Round(filtered), short.MinValue, short.MaxValue);
+                BinaryPrimitives.WriteInt16LittleEndian(samples.Slice(sampleOffset, sizeof(short)), output);
+            }
+        }
     }
 
     public static WavPcm Parse(ReadOnlySpan<byte> file, string source)

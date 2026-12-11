@@ -6,7 +6,8 @@
       "file": "audio/como_karaoke.wav",
       "map": "interior_como_tap",
       "startSeconds": 0,
-      "volume": 0.55,
+      "volume": 0.20,
+      "lowPassHz": 1800,
       "fadeSeconds": 1.5,
       "silentWhen": { "flag": "como_morrie_shot", "notFlag": "morrie_cloned" }
     }

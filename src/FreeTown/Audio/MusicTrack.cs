@@ -5,7 +5,8 @@ namespace FreeTown.Audio;
 
 /// <summary>
 /// A recorded song that plays on one map (content/data/music.json): looped from <see cref="StartSeconds"/> to the
-/// end, at <see cref="Volume"/>, silent while <see cref="SilentWhen"/> holds. The Como Tap karaoke is one.
+/// end, at <see cref="Volume"/>, optionally low-pass filtered at <see cref="LowPassHz"/>, and silent while
+/// <see cref="SilentWhen"/> holds. The Como Tap karaoke is one.
 /// </summary>
 public sealed record MusicTrack(
     string Id,
@@ -14,7 +15,8 @@ public sealed record MusicTrack(
     float StartSeconds,
     float Volume,
     float FadeSeconds,
-    StoryCondition? SilentWhen);
+    StoryCondition? SilentWhen,
+    float? LowPassHz);
 
 public sealed class MusicCatalog
 {
@@ -49,11 +51,21 @@ public sealed class MusicCatalog
             var volume = Num("volume", 0.6f);
             if (volume is < 0f or > 1f)
                 throw new InvalidDataException($"{ctx}: volume must be 0–1.");
+            float? lowPassHz = null;
+            if (el.TryGetProperty("lowPassHz", out var lowPass))
+            {
+                if (lowPass.ValueKind != JsonValueKind.Number)
+                    throw new InvalidDataException($"{ctx}: lowPassHz must be a number.");
+                lowPassHz = lowPass.GetSingle();
+                if (lowPassHz is <= 0f or >= 24000f)
+                    throw new InvalidDataException($"{ctx}: lowPassHz must be greater than 0 and less than 24000 Hz.");
+            }
+
             var start = Num("startSeconds", 0f);
             if (start < 0f)
                 throw new InvalidDataException($"{ctx}: startSeconds must not be negative.");
             StoryCondition? silent = el.TryGetProperty("silentWhen", out var sw) ? StoryCondition.Parse(sw, $"{ctx}.silentWhen") : null;
-            list.Add(new MusicTrack(id, Need("file"), Need("map"), start, volume, Math.Max(0.05f, Num("fadeSeconds", 1.5f)), silent));
+            list.Add(new MusicTrack(id, Need("file"), Need("map"), start, volume, Math.Max(0.05f, Num("fadeSeconds", 1.5f)), silent, lowPassHz));
         }
 
         return new MusicCatalog(list);

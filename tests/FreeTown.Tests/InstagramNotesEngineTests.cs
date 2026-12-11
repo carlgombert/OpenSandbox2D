@@ -84,6 +84,49 @@ public class InstagramNotesEngineTests
         Assert.Equal((pcm.DataOffset, pcm.DataLength), pcm.From(10f));   // song shorter than the offset: whole song
     }
 
+    [Fact]
+    public void Wav_LowPassDullsHighFrequenciesWhilePreservingBass()
+    {
+        const int rate = 8000;
+        static byte[] Tone(int frequency)
+        {
+            const int sampleRate = 8000;
+            const int frames = sampleRate;
+            var samples = new byte[frames * sizeof(short)];
+            for (var frame = 0; frame < frames; frame++)
+            {
+                var value = (short)(8000 * MathF.Sin(2f * MathF.PI * frequency * frame / sampleRate));
+                System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(samples.AsSpan(frame * sizeof(short)), value);
+            }
+
+            return samples;
+        }
+
+        static double Rms(ReadOnlySpan<byte> samples)
+        {
+            double sum = 0;
+            var count = samples.Length / sizeof(short);
+            for (var frame = 0; frame < count; frame++)
+            {
+                var sample = System.Buffers.Binary.BinaryPrimitives.ReadInt16LittleEndian(samples.Slice(frame * sizeof(short), sizeof(short)));
+                sum += sample * sample;
+            }
+
+            return Math.Sqrt(sum / count);
+        }
+
+        var low = Tone(100);
+        var high = Tone(2000);
+        var lowBefore = Rms(low);
+        var highBefore = Rms(high);
+        var pcm = new WavPcm(rate, 1, 0, low.Length);
+        pcm.ApplyLowPass(low, 500f);
+        pcm.ApplyLowPass(high, 500f);
+
+        Assert.True(Rms(low) > lowBefore * 0.8);
+        Assert.True(Rms(high) < highBefore * 0.4);
+    }
+
     [Theory]
     [InlineData(3, (short)8)]     // 8-bit
     [InlineData(3, (short)24)]    // 24-bit
@@ -137,6 +180,8 @@ public class InstagramNotesEngineTests
         var k = Assert.Single(cat.Tracks, t => t.Id == "como_karaoke");
         Assert.Equal("interior_como_tap", k.Map);
         Assert.Equal(0f, k.StartSeconds);      // the file already starts where the song should
+        Assert.Equal(0.2f, k.Volume);
+        Assert.Equal(1800f, k.LowPassHz);
     }
 
     [Fact]

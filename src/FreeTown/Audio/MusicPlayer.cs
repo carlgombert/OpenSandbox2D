@@ -46,7 +46,14 @@ public sealed class MusicPlayer : IDisposable
                 ch.Loading = Task.Run<(byte[] Bytes, WavPcm Pcm)?>(() =>
                 {
                     var bytes = File.ReadAllBytes(path);
-                    return (bytes, WavPcm.Parse(bytes, t.File));
+                    var pcm = WavPcm.Parse(bytes, t.File);
+                    if (t.LowPassHz is { } cutoffHz)
+                    {
+                        var (offset, length) = pcm.From(t.StartSeconds);
+                        pcm.ApplyLowPass(bytes.AsSpan(offset, length), cutoffHz);
+                    }
+
+                    return (bytes, pcm);
                 });
             }
 
