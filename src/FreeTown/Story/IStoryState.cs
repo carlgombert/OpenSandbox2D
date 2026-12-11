@@ -9,7 +9,14 @@ public interface IStoryState
     bool HasFlag(string flag);
     void SetFlag(string flag);
     void ClearFlag(string flag);
+
+    /// <summary>Every flag set now. Mission replay uses it to clear wildcard patterns like <c>encounter_recwell_*</c>.</summary>
+    IEnumerable<string> Flags => Array.Empty<string>();
+
     bool HasItem(string itemId, int minCount = 1);
+
+    /// <summary>Item id in the (host) player's selected hotbar slot, or "" when the hand is empty.</summary>
+    string HeldItem => "";
 
     /// <summary>Id of the map the (host) player stands on, or "" outside the world.</summary>
     string MapId { get; }

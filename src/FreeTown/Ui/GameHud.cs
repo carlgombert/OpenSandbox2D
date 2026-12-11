@@ -25,6 +25,7 @@ public sealed class GameHud
     private readonly WantedView _wanted;
     private readonly DefenseBannerView _defense;
     private readonly EncounterBannerView _encounter;
+    private readonly ObjectiveCalloutView _callout;
     private readonly CasingBannerView _casing;
     private readonly HotbarView _hotbar;
     private readonly ToastFeed _toasts;
@@ -44,6 +45,7 @@ public sealed class GameHud
     private HudMode _lastMode = HudMode.None;
     private bool _menuOpen;
     private string? _trackRequest;
+    private string? _replayRequest;
 
     public GameHud(UiPainter paint, GameFont font, Inventory inv, ItemCatalog items, LocationNames locations, PropAtlas props,
         LookCatalog looks, ISfxSink? sfx = null)
@@ -57,6 +59,7 @@ public sealed class GameHud
         _wanted = new WantedView(paint);
         _defense = new DefenseBannerView(paint);
         _encounter = new EncounterBannerView(paint);
+        _callout = new ObjectiveCalloutView(paint, _measure);
         _casing = new CasingBannerView(paint);
         _hotbar = new HotbarView(paint, inv, items);
         _toasts = new ToastFeed(paint, _measure);
@@ -164,6 +167,11 @@ public sealed class GameHud
                     SwitchTab(MenuTab.Map);
                     _mapTab.Focus(action.MissionId);
                 }
+                else if (action.Verb == JournalVerb.Replay)
+                {
+                    _replayRequest = action.MissionId;
+                    dropped = CloseBag();
+                }
 
                 break;
             case MenuTab.Map:
@@ -179,6 +187,14 @@ public sealed class GameHud
     {
         var r = _trackRequest;
         _trackRequest = null;
+        return r;
+    }
+
+    /// <summary>A mission the journal asked to play again (free play). The menu is already closed.</summary>
+    public string? TakeReplayRequest()
+    {
+        var r = _replayRequest;
+        _replayRequest = null;
         return r;
     }
 
@@ -211,6 +227,7 @@ public sealed class GameHud
         _wanted.Update(dt);
         _defense.Update(dt);
         _encounter.Update(dt);
+        _callout.Update(dt);
         _casing.Update(dt);
         _hotbar.Update(dt);
         _toasts.Update(dt);
@@ -379,6 +396,7 @@ public sealed class GameHud
             _wanted.DrawPixels(sb, s);
             _defense.DrawPixels(sb, s);
             _encounter.DrawPixels(sb, s);
+            _callout.DrawPixels(sb, s);
             _casing.DrawPixels(sb, s);
             if (s.Mode == HudMode.Decorate)
                 _tray.DrawPixels(sb, s);
@@ -462,6 +480,7 @@ public sealed class GameHud
             _wanted.DrawText(t, s);
             _defense.DrawText(t, s);
             _encounter.DrawText(t, s);
+            _callout.DrawText(t, s);
             _casing.DrawText(t, s);
             if (s.Mode == HudMode.Decorate)
                 _tray.DrawText(t, s);

@@ -421,6 +421,33 @@ public partial class Game1 : Game
             if (ui == "map")
                 _gameHud.UpdateBag(PlayerIntent.None(0), 0.1f);
         }
+        else if (ui is "journal_free" or "journal_free_done")
+        {
+            // Free play: Leg Day offered to play, or finished and offered to replay.
+            _mode = GameMode.FreePlay;
+            if (ui == "journal_free_done" && _freePlayStory.Find("leg_day") is { } legDay)
+            {
+                foreach (var flag in new[] { "met_carl", "carl_lift_started", legDay.ActiveFlag })
+                    _dialogueContext.SetFlag(flag);
+                foreach (var o in legDay.Objectives)
+                    _dialogueContext.SetFlag(legDay.ObjectiveFlag(o.Id));
+                _freePlayStory.Update(_storyState);
+            }
+
+            world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
+            OpenMenuTab(MenuTab.Journal);
+        }
+        else if (ui == "leg_day_callout")
+        {
+            // Leg Day right after "Clear 'em out": the top-centre "switch to the sub machine gun" callout.
+            _mode = GameMode.Story;
+            foreach (var flag in new[] { "met_carl", "carl_lift_started", "rec_walk_seen", "recwell_brawl" })
+                _dialogueContext.SetFlag(flag);
+            _inventory.Give("smg", 1, notify: false);
+            _story.Update(_storyState);
+            _story.Update(_storyState);
+            world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
+        }
         else if (ui == "wardrobe")
         {
             world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
@@ -698,6 +725,8 @@ public partial class Game1 : Game
                 DropFromBag(_gameHud.UpdateBag(intent, dt));
                 if (_gameHud.TakeTrackRequest() is { } track)
                     Director.Focus(track);
+                if (_gameHud.TakeReplayRequest() is { } replay)
+                    ReplayMission(replay);
 
                 intent = PlayerIntent.None(intent.PlayerId);
             }

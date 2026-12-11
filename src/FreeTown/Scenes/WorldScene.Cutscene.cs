@@ -265,7 +265,9 @@ public sealed partial class WorldScene
         var pixel = _sprites.WhitePixel;
         foreach (var prop in _cutscene.Props)
         {
-            if (prop.SpriteId.StartsWith("cut_fishing_rod", StringComparison.OrdinalIgnoreCase))
+            // held things (a rod, a gun being handed over) float at hand height: no ground shadow
+            if (prop.SpriteId.StartsWith("cut_fishing_rod", StringComparison.OrdinalIgnoreCase) ||
+                prop.SpriteId.StartsWith("gun_", StringComparison.OrdinalIgnoreCase))
                 continue;
             if (!_sprites.TryGet(prop.SpriteId, out var tex))
                 continue;

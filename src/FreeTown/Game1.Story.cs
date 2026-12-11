@@ -328,6 +328,15 @@ public partial class Game1
 
                     break;
                 }
+                case ResetMapNpcsEffect reset:
+                {
+                    var n = _npcWorld.ResetMapNpcs(reset.MapId, _clock.Hour, _storyState);
+                    _log.Info($"Story reset {n} NPC(s) in {reset.MapId}");
+                    if (_scenes.Current is WorldScene rw &&
+                        string.Equals(rw.Map.Id, reset.MapId, StringComparison.OrdinalIgnoreCase))
+                        rw.RefreshVisibleNpcs();
+                    break;
+                }
             }
         }
     }
@@ -360,15 +369,39 @@ public partial class Game1
         }
     }
 
+    /// <summary>Free play outside LAN: the journal offers to play missions with a <c>replay</c> again.</summary>
+    private bool CanReplayMissions => _mode == GameMode.FreePlay && !LanActive;
+
+    /// <summary>The journal's Play / Replay button: reset the mission, start it, and let the story take it from here.</summary>
+    private void ReplayMission(string missionId)
+    {
+        if (!CanReplayMissions || _cutscene.Active || _dialogue.IsActive)
+            return;
+        if (Director.Find(missionId) is not { } mission || !StoryDirector.CanReplay(mission, _storyState))
+            return;
+
+        var update = Director.Replay(mission, _storyState);
+        _log.Info($"Mission replay: {mission.Id}");
+        _gameHud.Toast(new HudToast($"Replaying: {mission.TitleEn}", "ui_bag"));
+        ApplyStoryEffects(update.HostEffects, seamless: false);
+    }
+
     /// <summary>HUD tracker line for the mission the player last touched.</summary>
     private HudState WithMissionTracker(HudState state)
     {
         if (!StoryRuns || !state.Visible || _storyState is null || Director.Tracked(_storyState) is not { } mission)
             return state;
         var next = StoryDirector.OpenObjectives(mission, _storyState);
-        return next.Count == 0
-            ? state
-            : WithObjectiveMarker(state with { TrackerTitleEn = mission.TitleEn, TrackerObjectiveEn = next[0].TextEn }, mission);
+        if (next.Count == 0)
+            return state;
+        var callout = _cutscene.Active || _scenes.Current is WorldScene { IsMinigameOpen: true } ? null : next[0].CalloutEn;
+        return WithObjectiveMarker(state with
+        {
+            TrackerTitleEn = mission.TitleEn,
+            TrackerObjectiveEn = next[0].TextEn,
+            ObjectiveCalloutEn = callout,
+            ObjectiveCalloutSeconds = next[0].CalloutSeconds
+        }, mission);
     }
 
     /// <summary>Cutscene events that reach outside the scene: clock jumps and in-cutscene dialogue.</summary>
@@ -434,7 +467,9 @@ public partial class Game1
         public bool HasFlag(string flag) => _g._dialogueContext.HasFlag(flag);
         public void SetFlag(string flag) => _g._dialogueContext.SetFlag(flag);
         public void ClearFlag(string flag) => _g._dialogueContext.ClearFlag(flag);
+        public IEnumerable<string> Flags => _g._dialogueContext.Flags;
         public bool HasItem(string itemId, int minCount = 1) => _g._dialogueContext.HasItem(itemId, minCount);
+        public string HeldItem => _g._scenes.Current is WorldScene w ? w.HeldItemId : "";
         public string MapId => _g._scenes.Current is WorldScene w ? w.Map.Id : "";
         public int Day => _g._clock.Day;
         public float Hour => _g._clock.Hour;

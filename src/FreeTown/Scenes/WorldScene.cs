@@ -125,6 +125,8 @@ public sealed partial class WorldScene : IScene
     public IReadOnlyList<Npc> VisibleNpcs => _npcs;
     public Npc? OverlayNpc => _nearbyNpc ?? _overlayNpc;
     public string? EquippedWeaponId => _combat.System.Gun?.Weapon.Id;
+    /// <summary>Item id in the selected hotbar slot (story <c>holding</c> conditions), or "".</summary>
+    public string HeldItemId => _inventory.SelectedStack?.Id ?? "";
     public WorldCombat Combat => _combat;
     public Point PlayerTile => new(_player.TileX(_map.TileSize), _player.TileY(_map.TileSize));
     /// <summary>When false, skip prompts/HP bar (screenshot harness).</summary>

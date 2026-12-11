@@ -180,11 +180,13 @@
     {
       "id": "job_board",
       "map": "moscow",
+      "freePlay": true,
       "x": 70,
       "y": 19,
       "radius": 1.8,
       "prompt": "Read the Job Board",
       "show": { "flag": "dolgov_met" },
+      "freePlayShow": {},
       "effects": [
         { "dialogue": "job_board", "speaker": "Job Board" }
       ],
@@ -193,6 +195,7 @@
     {
       "id": "porter_pickup",
       "map": "interior_moscow_station",
+      "freePlay": true,
       "x": 36,
       "y": 18,
       "radius": 2,
@@ -210,6 +213,7 @@
     {
       "id": "courier_pickup",
       "map": "moscow",
+      "freePlay": true,
       "x": 135,
       "y": 23,
       "radius": 2,
@@ -227,6 +231,7 @@
     {
       "id": "queue_job",
       "map": "interior_moscow_registry",
+      "freePlay": true,
       "x": 6,
       "y": 6,
       "radius": 2,

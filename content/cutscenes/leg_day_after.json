@@ -53,6 +53,13 @@
       "type": "say",
       "speakerId": "friend_carl",
       "speakerName": "Carl",
+      "portrait": "carl_neutral",
+      "en": "Oh — lemme get my sub machine gun back before I forget. Morrie's gonna kill me if I lose it."
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
       "portrait": "carl_happy",
       "en": "Okay. Shower, protein shake, then Walter. You're coming bro. Bet?"
     },

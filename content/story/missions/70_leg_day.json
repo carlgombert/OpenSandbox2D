@@ -9,6 +9,11 @@
   "start": {
     "flag": "carl_lift_started"
   },
+  "onStart": [
+    {
+      "resetMapNpcs": "interior_recwell"
+    }
+  ],
   "ordered": true,
   "objectives": [
     {
@@ -33,8 +38,26 @@
       }
     },
     {
+      "id": "draw_smg",
+      "en": "Switch to Carl's sub machine gun.",
+      "callout": "SWITCH TO THE SUB MACHINE GUN",
+      "hint": "Pick its hotbar slot with a number key or the mouse wheel. Full hotbar? Move it out of the bag first.",
+      "done": {
+        "any": [
+          {
+            "holding": "smg"
+          },
+          {
+            "flag": "encounter_recwell_done"
+          }
+        ]
+      }
+    },
+    {
       "id": "clear_rec",
-      "en": "Clear everyone out of the RecWell.",
+      "en": "Air this place out.",
+      "callout": "AIR THIS PLACE OUT",
+      "calloutSeconds": 4,
       "hint": "Carl's got your back. Nobody leaves the rack on their own.",
       "done": {
         "flag": "encounter_recwell_done"
@@ -65,9 +88,33 @@
       }
     }
   ],
+  "replay": {
+    "clear": [
+      "carl_lift_started",
+      "rec_walk_seen",
+      "recwell_brawl",
+      "encounter_recwell_*",
+      "leg_day_done",
+      "leg_day_after_seen",
+      "rec_reopened",
+      "beat_to_the_rec",
+      "beat_leg_day_after",
+      "beat_leg_day_after_alone",
+      "beat_rec_reopens",
+      "spot_recwell_ask_rack"
+    ],
+    "start": [
+      { "setFlag": "met_carl" },
+      { "setFlag": "carl_lift_started" }
+    ]
+  },
   "onComplete": [
     {
-      "toast": "Carl wants to study at Walter Library next."
+      "takeItem": "smg",
+      "count": 1
+    },
+    {
+      "toast": "Carl took his sub machine gun back. He wants to study at Walter Library next."
     }
   ]
 }

@@ -231,4 +231,35 @@ public sealed class FreePlayCastRespawnTests
         Assert.Equal(62f, npc.X);
         Assert.Equal(58f, npc.Y);
     }
+
+    [Fact]
+    public void NpcWorld_ResetMapNpcs_RevivesDeadNpcsInTargetBuildingOnly_AndRemovesDeadDynamic()
+    {
+        var rec = OpenRoom("interior_recwell");
+        var other = OpenRoom("town_center");
+        var gymReg = new Npc("bg_rec_bench", "", "Bench guy", rec.Id, 6, 4, Ts, "", "maroon", isBackground: true, maxHealth: 50);
+        var bystander = new Npc("bg_town", "", "Local", other.Id, 5, 5, Ts, "", "fog", isBackground: true, maxHealth: 50);
+        var dynCorpse = new Npc("militia_1", "", "Militia", rec.Id, 7, 5, Ts, "", "navy", maxHealth: 50) { IsDynamic = true };
+
+        var world = new NpcWorld([gymReg, bystander], id => id == rec.Id ? rec : id == other.Id ? other : null);
+        world.AddDynamicNpc(dynCorpse);
+
+        // Player kills everyone inside the gym (plus someone in town) before starting Carl's mission.
+        gymReg.X = 160f;
+        gymReg.Y = 120f;
+        gymReg.Alerted = true;
+        gymReg.Health.Damage(gymReg.Health.Max);
+        bystander.Health.Damage(bystander.Health.Max);
+        dynCorpse.Health.Damage(dynCorpse.Health.Max);
+
+        var reset = world.ResetMapNpcs("interior_recwell", 14f);
+
+        Assert.Equal(1, reset);
+        Assert.False(gymReg.IsDead);
+        Assert.Equal(gymReg.Health.Max, gymReg.Health.Current);
+        Assert.False(gymReg.Alerted);
+        Assert.Equal((6, 4), (gymReg.TileX(Ts), gymReg.TileY(Ts)));
+        Assert.Null(world.Find("militia_1"));       // dead dynamic corpse cleared
+        Assert.True(bystander.IsDead);              // other map untouched
+    }
 }

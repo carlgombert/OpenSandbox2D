@@ -109,7 +109,20 @@ The player menu has three tabs on one window: **Bag** (`I`), **Journal** (`J`) a
 | Missions, beats, spots, story fights, journal | Run | Only content marked `"freePlay": true` (side jobs that stand on their own, like Carl's Leg Day). Nothing during LAN co-op. Locked doors never apply. |
 | Ticket kiosk | Shut until `first_departure_done` (story.md 3.1). Pavel's card in the window says why. | Open |
 
-To make a side job playable in free play, put `"freePlay": true` on its mission file and on every beat, spot and encounter it uses. Leave it off anything that leans on the main story. `EndgameWalkthroughTests` plays Leg Day both ways. A presence rule (`presence.json`) with `"freePlay": true` also checks its condition in free play; without it, free play only looks at `"sandbox"`.
+To make a side job playable in free play, put `"freePlay": true` on its mission file and on every beat, spot and encounter it uses. Leave it off anything that leans on the main story. `EndgameWalkthroughTests` plays Leg Day both ways. Missions in the `side` and `job` groups default to `"freePlay": true`; write `"freePlay": false` on one that leans on the story. A spot can carry `"freePlayShow"` to replace its `show` condition in free play (the Moscow Job Board is readable without meeting Dolgov). A presence rule (`presence.json`) with `"freePlay": true` also checks its condition in free play; without it, free play only looks at `"sandbox"`.
+
+### Replaying missions in free play
+
+In a free-play save the journal lists every free-play mission that has a `"replay"` block: under **To play** before it starts, with a **Play** button, and under **Finished** afterwards, with **Replay**. The button closes the menu, resets the mission and starts it at once. A mission cannot be restarted while it is running. Replays are off during LAN co-op, like all story content there; the journal says so.
+
+```json
+"replay": {
+  "clear": ["carl_lift_started", "rec_walk_seen", "encounter_recwell_*", "beat_to_the_rec", "spot_recwell_ask_rack"],
+  "start": [{ "setFlag": "carl_lift_started" }]
+}
+```
+
+The mission's own flags (`mission_<id>_active`, `_done`, one per objective) are always cleared. `clear` names every other flag the mission's content sets along the way: dialogue and cutscene flags, `beat_<id>` for each beat it fires, `spot_<id>` for each one-time spot, and encounter flags. A trailing `*` clears a prefix. `start` runs after the reset; usually it sets the flag the mission's `start` condition waits for. Add an `onStart` `{ "resetMapNpcs": "<map>" }` when the player may have killed the people the mission needs. Leg Day is the example (`70_leg_day.json`), and `EndgameWalkthroughTests` plays it twice from the journal.
 
 ### Missions that keep the police out
 

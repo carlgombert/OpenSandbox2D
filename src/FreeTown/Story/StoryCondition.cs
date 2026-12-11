@@ -4,7 +4,7 @@ namespace FreeTown.Story;
 
 /// <summary>
 /// A predicate over <see cref="IStoryState"/>, written in JSON as an object whose keys must all hold:
-/// <c>flag</c>, <c>notFlag</c> (string or array), <c>item</c> + <c>min</c>, <c>map</c>, <c>notMap</c>,
+/// <c>flag</c>, <c>notFlag</c> (string or array), <c>item</c> + <c>min</c>, <c>holding</c> (item in hand), <c>map</c>, <c>notMap</c>,
 /// <c>dayMin</c>, <c>dayMax</c>, <c>hourFrom</c> + <c>hourTo</c> (wraps past midnight), <c>npcDead</c>,
 /// <c>npcAlive</c>, <c>any</c>, <c>all</c> (arrays of conditions), <c>not</c> (a condition), <c>near</c> [x, y, r],
 /// <c>atLeast</c> { n, of }, <c>cash</c> (minimum) and <c>stat</c> { counter: minimum }.
@@ -18,6 +18,9 @@ public sealed class StoryCondition
     public IReadOnlyList<string> NotFlags { get; init; } = Array.Empty<string>();
     public string? Item { get; init; }
     public int ItemMin { get; init; } = 1;
+
+    /// <summary><c>holding</c>: the item in the player's selected hotbar slot.</summary>
+    public string? Holding { get; init; }
     public string? Map { get; init; }
     public string? NotMap { get; init; }
     public int? DayMin { get; init; }
@@ -57,6 +60,8 @@ public sealed class StoryCondition
         }
 
         if (Item is not null && !s.HasItem(Item, ItemMin))
+            return false;
+        if (Holding is not null && !string.Equals(s.HeldItem, Holding, StringComparison.OrdinalIgnoreCase))
             return false;
         if (Map is not null && !string.Equals(s.MapId, Map, StringComparison.OrdinalIgnoreCase))
             return false;
@@ -117,6 +122,7 @@ public sealed class StoryCondition
             NotFlags = Strings(el, "notFlag", context),
             Item = Str(el, "item"),
             ItemMin = el.TryGetProperty("min", out var min) && min.ValueKind == JsonValueKind.Number ? min.GetInt32() : 1,
+            Holding = Str(el, "holding"),
             Map = Str(el, "map"),
             NotMap = Str(el, "notMap"),
             DayMin = Int(el, "dayMin"),
@@ -137,7 +143,7 @@ public sealed class StoryCondition
 
     private static readonly HashSet<string> KnownKeys = new(StringComparer.Ordinal)
     {
-        "flag", "notFlag", "item", "min", "map", "notMap", "dayMin", "dayMax", "hourFrom", "hourTo",
+        "flag", "notFlag", "item", "min", "holding", "map", "notMap", "dayMin", "dayMax", "hourFrom", "hourTo",
         "npcDead", "npcAlive", "any", "all", "not", "near", "atLeast", "cash", "stat"
     };
 

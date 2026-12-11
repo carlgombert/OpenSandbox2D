@@ -68,7 +68,7 @@ public partial class Game1
         if (_scenes.Current is not WorldScene world)
             return;
         var map = world.Map;
-        var journal = StoryRuns ? Journal.Build(Director, _storyState) : Array.Empty<JournalEntry>();
+        var journal = StoryRuns ? Journal.Build(Director, _storyState, replays: CanReplayMissions) : Array.Empty<JournalEntry>();
 
         var pins = new List<MapPin>();
         foreach (var door in map.Doors)
@@ -93,6 +93,7 @@ public partial class Game1
         _gameHud.Menu = new MenuContext
         {
             Mode = _mode,
+            LanActive = LanActive,
             Journal = journal,
             NpcName = NpcName,
             WhereEn = where,
@@ -120,7 +121,8 @@ public partial class Game1
     /// <summary>The tracked objective's marker, in virtual pixels, for the HUD.</summary>
     private HudState WithObjectiveMarker(HudState state, MissionDef mission)
     {
-        if (_scenes.Current is not WorldScene world || _cutscene.Active)
+        // no pin over a cutscene or a full-screen minigame (the squat rack's pin would sit on the lift)
+        if (_scenes.Current is not WorldScene world || _cutscene.Active || world.IsMinigameOpen)
             return state;
         var open = StoryDirector.OpenObjectives(mission, _storyState);
         if (open.Count == 0 || _locator.Locate(open[0].Target, world.Map.Id, TrainsRun) is not { } m)

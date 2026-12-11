@@ -79,6 +79,34 @@ public sealed class StoryDirector
 
     public void Focus(string missionId) => _focusId = missionId;
 
+    /// <summary>The journal may offer to (re)play <paramref name="m"/>: it has a replay and is not running now.</summary>
+    public static bool CanReplay(MissionDef m, IStoryState s) => m.Replay is not null && !IsActive(m, s);
+
+    /// <summary>
+    /// Puts <paramref name="m"/> back to before it started: clears its own flags and its replay's
+    /// <see cref="MissionReplay.Clear"/> list, then runs the replay's start effects. Flag effects are applied
+    /// here; the host applies the returned ones. The next <see cref="Update"/> starts the mission again.
+    /// </summary>
+    public StoryUpdate Replay(MissionDef m, IStoryState s)
+    {
+        var result = new StoryUpdate();
+        if (m.Replay is not { } replay)
+            return result;
+
+        s.ClearFlag(m.ActiveFlag);
+        s.ClearFlag(m.DoneFlag);
+        foreach (var o in m.Objectives)
+            s.ClearFlag(m.ObjectiveFlag(o.Id));
+        foreach (var flag in replay.Clear.Where(f => !f.EndsWith('*')))
+            s.ClearFlag(flag);
+        foreach (var flag in s.Flags.Where(replay.Clears).ToList())
+            s.ClearFlag(flag);
+
+        _focusId = m.Id;
+        Apply(replay.Start, s, result);
+        return result;
+    }
+
     /// <summary>Starts missions whose start holds, latches objectives, completes missions. Repeats until stable.</summary>
     public StoryUpdate Update(IStoryState s)
     {

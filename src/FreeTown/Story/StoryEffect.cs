@@ -40,6 +40,7 @@ public abstract record StoryEffect
         if (Str(el, "dialogue") is { } talk)
             return new OpenDialogueEffect(talk, Str(el, "speaker") ?? "", Str(el, "portrait") ?? "", Str(el, "color") ?? "graphite");
         if (Str(el, "cashIn") is { } loot) return new CashInEffect(loot, Int(el, "each") ?? 0);
+        if (Str(el, "resetMapNpcs") is { } resetMap) return new ResetMapNpcsEffect(resetMap);
         if (el.TryGetProperty("sleep", out var sleep) && sleep.ValueKind == JsonValueKind.True) return new SleepEffect();
         throw new InvalidDataException($"{context}: unknown effect.");
     }
@@ -86,3 +87,6 @@ public sealed record OpenDialogueEffect(string DialogueId, string SpeakerEn, str
 
 /// <summary>Takes every <c>ItemId</c> the player carries and pays <c>Each</c> per piece (loot turned into cash).</summary>
 public sealed record CashInEffect(string ItemId, int Each) : StoryEffect;
+
+/// <summary>Revives and resets all NPCs on/homed in <c>MapId</c> to full health and their scheduled posts.</summary>
+public sealed record ResetMapNpcsEffect(string MapId) : StoryEffect;

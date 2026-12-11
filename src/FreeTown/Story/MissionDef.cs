@@ -11,8 +11,10 @@ public enum MissionGroup
 }
 
 /// <summary>One journal step. Done once <see cref="Done"/> has held at least once (latched as a flag).</summary>
+/// <param name="CalloutEn">Optional big top-of-screen prompt while this objective is next ("AIR THIS PLACE OUT").</param>
+/// <param name="CalloutSeconds">How long the callout stays up; 0 keeps it up until the objective is done.</param>
 public sealed record MissionObjective(string Id, string TextEn, StoryCondition Done, string? HintEn = null,
-    ObjectiveTarget? Target = null);
+    ObjectiveTarget? Target = null, string? CalloutEn = null, float CalloutSeconds = 0f);
 
 /// <summary>
 /// A mission from content/story/missions/*.json. Missions never run code: they watch the world through
@@ -48,6 +50,9 @@ public sealed class MissionDef
     public IReadOnlyList<MissionObjective> Objectives { get; init; } = Array.Empty<MissionObjective>();
     public IReadOnlyList<StoryEffect> OnStart { get; init; } = Array.Empty<StoryEffect>();
     public IReadOnlyList<StoryEffect> OnComplete { get; init; } = Array.Empty<StoryEffect>();
+
+    /// <summary>How a free-play save plays this mission again from the journal (<c>"replay"</c>), or null when it cannot.</summary>
+    public MissionReplay? Replay { get; init; }
 
     public string ActiveFlag => ActiveFlagFor(Id);
     public string DoneFlag => DoneFlagFor(Id);
@@ -99,23 +104,31 @@ public sealed class MissionDef
             if (!o.TryGetProperty("done", out var done))
                 throw new InvalidDataException($"{octx}: missing 'done' condition.");
             objectives.Add(new MissionObjective(oid, Req(o, "en", octx), StoryCondition.Parse(done, $"{octx}.done"),
-                Opt(o, "hint"), ObjectiveTarget.Parse(o, octx)));
+                Opt(o, "hint"), ObjectiveTarget.Parse(o, octx), Opt(o, "callout"),
+                o.TryGetProperty("calloutSeconds", out var cs) && cs.ValueKind == JsonValueKind.Number ? cs.GetSingle() : 0f));
         }
+
+        var group = ParseGroup(Opt(root, "group"), ctx);
+        var defaultFreePlay = group is MissionGroup.Side or MissionGroup.Job;
+        var freePlay = root.TryGetProperty("freePlay", out var fp)
+            ? fp.ValueKind == JsonValueKind.True
+            : defaultFreePlay;
 
         return new MissionDef
         {
             Id = id,
             TitleEn = Req(root, "title", ctx),
             SummaryEn = Opt(root, "summary") ?? "",
-            Group = ParseGroup(Opt(root, "group"), ctx),
+            Group = group,
             Giver = Opt(root, "giver"),
-            FreePlay = root.TryGetProperty("freePlay", out var fp) && fp.ValueKind == JsonValueKind.True,
+            FreePlay = freePlay,
             NoPoliceMaps = ParseNoPolice(root, ctx),
             Start = root.TryGetProperty("start", out var start) ? StoryCondition.Parse(start, $"{ctx}.start") : StoryCondition.Always,
             Ordered = !root.TryGetProperty("ordered", out var ord) || ord.ValueKind != JsonValueKind.False,
             Objectives = objectives,
             OnStart = StoryEffect.ParseList(root, "onStart", ctx),
-            OnComplete = StoryEffect.ParseList(root, "onComplete", ctx)
+            OnComplete = StoryEffect.ParseList(root, "onComplete", ctx),
+            Replay = root.TryGetProperty("replay", out var replay) ? MissionReplay.Parse(replay, $"{ctx}.replay") : null
         };
     }
 

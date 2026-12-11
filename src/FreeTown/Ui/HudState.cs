@@ -96,6 +96,10 @@ public sealed record HudState
     public string? TrackerTitleEn { get; init; }
     /// <summary>The tracked mission's current objective.</summary>
     public string? TrackerObjectiveEn { get; init; }
+    /// <summary>Top-centre prompt for the current objective ("AIR THIS PLACE OUT"), or null.</summary>
+    public string? ObjectiveCalloutEn { get; init; }
+    /// <summary>Seconds the callout stays up after it appears; 0 = until the objective is done.</summary>
+    public float ObjectiveCalloutSeconds { get; init; }
 
     /// <summary>Where the tracked objective's marker stands, in virtual pixels (ground point); null for none.</summary>
     public float? MarkerX { get; init; }

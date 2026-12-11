@@ -37,6 +37,8 @@ public interface IMinimapSource
 public sealed record MenuContext
 {
     public GameMode Mode { get; init; } = GameMode.FreePlay;
+    /// <summary>A LAN game is on: missions (and their replays) are off.</summary>
+    public bool LanActive { get; init; }
     public IReadOnlyList<JournalEntry> Journal { get; init; } = Array.Empty<JournalEntry>();
     /// <summary>Display name for an NPC id ("Notary Gruzin").</summary>
     public Func<string, string> NpcName { get; init; } = id => id;

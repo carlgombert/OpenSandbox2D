@@ -24,6 +24,8 @@ public sealed class StorySpot
     /// <summary>Prompt text after the key cap ("Search shelf six").</summary>
     public string PromptEn { get; init; } = "";
     public StoryCondition Show { get; init; } = StoryCondition.Always;
+    /// <summary>Optional override for <see cref="Show"/> in free play (e.g. a job board that is always readable without main-story flags).</summary>
+    public StoryCondition? FreePlayShow { get; init; }
     public StoryCondition Require { get; init; } = StoryCondition.Always;
     public string BlockedEn { get; init; } = "";
     /// <summary>What the player finds, shown in the reading panel after a successful use (optional).</summary>
@@ -79,6 +81,7 @@ public sealed class StorySpot
                 Radius = Num(el, "radius") ?? 1.5f,
                 PromptEn = Str(el, "prompt") ?? throw new InvalidDataException($"{ctx}: missing 'prompt'."),
                 Show = el.TryGetProperty("show", out var sh) ? StoryCondition.Parse(sh, $"{ctx}.show") : StoryCondition.Always,
+                FreePlayShow = el.TryGetProperty("freePlayShow", out var fpsh) ? StoryCondition.Parse(fpsh, $"{ctx}.freePlayShow") : null,
                 Require = require,
                 BlockedEn = blocked,
                 TextEn = Str(el, "text") ?? "",
@@ -157,8 +160,31 @@ public sealed class StoryWorld
             File.Exists(locks) ? DoorLock.ParseList(File.ReadAllText(locks), "locks.json") : Array.Empty<DoorLock>());
     }
 
-    /// <summary>What a free-play save uses: the spots marked <c>"freePlay": true</c>, and no locked doors.</summary>
-    public StoryWorld FreePlayOnly() => new(Spots.Where(s => s.FreePlay).ToList(), Array.Empty<DoorLock>());
+    /// <summary>What a free-play save uses: the spots marked <c>"freePlay": true</c> (with any <c>freePlayShow</c> override applied), and no locked doors.</summary>
+    public StoryWorld FreePlayOnly() => new(
+        Spots.Where(s => s.FreePlay)
+            .Select(s => s.FreePlayShow is null
+                ? s
+                : new StorySpot
+                {
+                    Id = s.Id,
+                    Map = s.Map,
+                    X = s.X,
+                    Y = s.Y,
+                    Radius = s.Radius,
+                    PromptEn = s.PromptEn,
+                    Show = s.FreePlayShow,
+                    FreePlayShow = s.FreePlayShow,
+                    Require = s.Require,
+                    BlockedEn = s.BlockedEn,
+                    TextEn = s.TextEn,
+                    Effects = s.Effects,
+                    Cutscene = s.Cutscene,
+                    Repeat = s.Repeat,
+                    FreePlay = s.FreePlay
+                })
+            .ToList(),
+        Array.Empty<DoorLock>());
 
     /// <summary>Spots whose prompt shows on the player's map right now.</summary>
     public IEnumerable<StorySpot> Shown(IStoryState s) => Spots.Where(p => p.IsShown(s));

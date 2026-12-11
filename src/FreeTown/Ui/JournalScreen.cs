@@ -10,14 +10,18 @@ public enum JournalVerb
 {
     None,
     Track,
-    ShowOnMap
+    ShowOnMap,
+
+    /// <summary>Free play: reset the mission and play it (again).</summary>
+    Replay
 }
 
 public readonly record struct JournalAction(JournalVerb Verb, string MissionId = "");
 
 /// <summary>
 /// Journal tab: started missions on the left (current, then finished), the picked one on the right
-/// with its summary, the steps so far, and buttons to track it or see it on the map.
+/// with its summary, the steps so far, and buttons to track it or see it on the map. In free play, missions
+/// that can be replayed are listed too, with a Play / Replay button.
 /// </summary>
 public sealed class JournalScreen
 {
@@ -34,7 +38,7 @@ public sealed class JournalScreen
     private readonly ISfxSink? _sfx;
     private string? _selected;
     private string? _hover;
-    private bool _hoverTrack, _hoverMap;
+    private bool _hoverTrack, _hoverMap, _hoverReplay;
     private int _scroll;
 
     public JournalScreen(UiPainter paint, UiText measure, ISfxSink? sfx)
@@ -70,28 +74,25 @@ public sealed class JournalScreen
             y += SectionH;
         }
 
-        var active = ctx.Journal.Where(e => e.Status == JournalStatus.Active).ToList();
-        var done = ctx.Journal.Where(e => e.Status == JournalStatus.Done).ToList();
-        if (active.Count > 0)
-            Section($"CURRENT  {active.Count}");
-        foreach (var e in active)
+        var any = false;
+        void Group(JournalStatus status, string label)
         {
-            rows.Add(new Row(new Rectangle(List.X + 3, y, List.Width - 6, RowH - 1), e, null));
-            y += RowH;
+            var entries = ctx.Journal.Where(e => e.Status == status).ToList();
+            if (entries.Count == 0)
+                return;
+            y += any ? 4 : 0;
+            any = true;
+            Section($"{label}  {entries.Count}");
+            foreach (var e in entries)
+            {
+                rows.Add(new Row(new Rectangle(List.X + 3, y, List.Width - 6, RowH - 1), e, null));
+                y += RowH;
+            }
         }
 
-        if (done.Count > 0)
-        {
-            y += active.Count > 0 ? 4 : 0;
-            Section($"FINISHED  {done.Count}");
-        }
-
-        foreach (var e in done)
-        {
-            rows.Add(new Row(new Rectangle(List.X + 3, y, List.Width - 6, RowH - 1), e, null));
-            y += RowH;
-        }
-
+        Group(JournalStatus.Active, "CURRENT");
+        Group(JournalStatus.Available, "TO PLAY");
+        Group(JournalStatus.Done, "FINISHED");
         return rows;
     }
 
@@ -133,8 +134,16 @@ public sealed class JournalScreen
         current = Selected(ctx);
         var canTrack = current is { Status: JournalStatus.Active, Tracked: false };
         var canMap = current is not null && HasMarker(ctx, current.Id);
+        var canReplay = current is { CanReplay: true };
         _hoverTrack = canTrack && ui.Over(TrackButton);
         _hoverMap = canMap && ui.Over(MapButton);
+        _hoverReplay = canReplay && ui.Over(TrackButton);
+
+        if (current is not null && ui.Click && _hoverReplay)
+        {
+            _sfx?.Play(WorldSfx.UiClick);
+            return new JournalAction(JournalVerb.Replay, current.Id);
+        }
 
         if (current is not null && ((ui.Click && _hoverTrack) || (ui.Confirm && canTrack)))
         {
@@ -194,7 +203,7 @@ public sealed class JournalScreen
             if (picked || e.Id == _hover)
                 _paint.SlotBox(sb, row.Rect, picked ? SlotLook.Selected : SlotLook.Hover);
             var dot = new Rectangle(row.Rect.X + 4, row.Rect.Y + 6, 4, 4);
-            var c = e.Status == JournalStatus.Done ? Palette.Named("gunmetal") : GroupColor(e.Mission.Group);
+            var c = e.Status == JournalStatus.Active ? GroupColor(e.Mission.Group) : Palette.Named("gunmetal");
             _paint.Rect(sb, dot.X + 1, dot.Y, 2, 4, c);
             _paint.Rect(sb, dot.X, dot.Y + 1, 4, 2, c);
             if (e.Tracked)
@@ -239,6 +248,8 @@ public sealed class JournalScreen
             _paint.Button(sb, TrackButton, !current.Tracked, _hoverTrack);
             _paint.Button(sb, MapButton, HasMarker(ctx, current.Id), _hoverMap);
         }
+        else if (current.CanReplay)
+            _paint.Button(sb, TrackButton, true, _hoverReplay);
     }
 
     private void Recess(SpriteBatch sb, Rectangle r)
@@ -287,7 +298,7 @@ public sealed class JournalScreen
 
         if (ctx.Journal.Count == 0)
         {
-            DrawEmpty(t, ctx.Mode);
+            DrawEmpty(t, ctx);
             return;
         }
 
@@ -317,7 +328,12 @@ public sealed class JournalScreen
         var tag = TagRect(current);
         t.Draw(GroupLabel(current.Mission.Group), tag.X + 4, tag.Y + 1.3f, HudLayout.Tiny, Palette.Paper, shadow: false);
         var from = current.Mission.Giver is { } giver ? $"from {ctx.NpcName(giver)}" : "";
-        var status = current.Status == JournalStatus.Done ? "Finished" : current.Tracked ? "Tracked" : "";
+        var status = current.Status switch
+        {
+            JournalStatus.Done => "Finished",
+            JournalStatus.Available => "Not started",
+            _ => current.Tracked ? "Tracked" : ""
+        };
         t.Draw(from, tag.Right + 5, tag.Y + 0.5f, HudLayout.Small, tan);
         t.Draw(status, Detail.Right - 7, tag.Y + 0.5f, HudLayout.Small, current.Tracked ? Palette.Named("pink") : Palette.Named("sage"), TextAlign.Right);
 
@@ -329,7 +345,12 @@ public sealed class JournalScreen
         }
 
         y = SummaryBottom(current) + 6;
-        t.Draw(current.Status == JournalStatus.Done ? "WHAT HAPPENED" : "STEPS", x, y, HudLayout.Tiny, tan);
+        t.Draw(current.Status switch
+        {
+            JournalStatus.Done => "WHAT HAPPENED",
+            JournalStatus.Available => "FIRST STEP",
+            _ => "STEPS"
+        }, x, y, HudLayout.Tiny, tan);
         y += 10;
         foreach (var o in current.Objectives)
         {
@@ -364,13 +385,20 @@ public sealed class JournalScreen
             t.Draw("Show on map", MapButton.Center.X, MapButton.Y + 4.5f, HudLayout.Body,
                 HasMarker(ctx, current.Id) ? Palette.Paper : dim, TextAlign.Center);
         }
+        else if (current.CanReplay)
+        {
+            t.Draw(current.Status == JournalStatus.Done ? "Replay" : "Play", TrackButton.Center.X, TrackButton.Y + 4.5f,
+                HudLayout.Body, Palette.Paper, TextAlign.Center);
+        }
     }
 
-    private void DrawEmpty(in UiText t, GameMode mode)
+    private void DrawEmpty(in UiText t, MenuContext ctx)
     {
-        var (title, body) = mode == GameMode.FreePlay
-            ? ("Free play", "No main story runs in this save. The trains run, every door opens, and nobody is waiting on you. Favors people ask of you still show up here. Start a story game from the title screen for the rest.")
-            : ("Nothing yet", "Nobody has asked you for anything yet.");
+        var (title, body) = ctx.Mode != GameMode.FreePlay
+            ? ("Nothing yet", "Nobody has asked you for anything yet.")
+            : ctx.LanActive
+                ? ("LAN co-op", "Missions are off while a LAN game is open. Close the LAN game from the pause menu to play or replay them.")
+                : ("Free play", "No main story runs in this save. The trains run, every door opens, and nobody is waiting on you. Favors people ask of you show up here, and you can replay them. Start a story game from the title screen for the rest.");
         t.Draw(title, Detail.X + 7, Detail.Y + 5, HudLayout.Title, Palette.Gold);
         var y = Detail.Y + 22f;
         foreach (var line in t.Wrap(body, HudLayout.Body, Detail.Width - 16))

@@ -180,6 +180,94 @@
       "en": "Go ask squat rack guy how many sets he's got left. I'm not waiting forty minutes bro."
     },
     {
+      "type": "face_actor",
+      "actorId": "carl",
+      "facing": "west"
+    },
+    {
+      "type": "face_player",
+      "facing": "east"
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_happy",
+      "en": "Here — hold my sub machine gun just in case they try to act tough. Don't scratch it bro, I want it back after."
+    },
+    {
+      "type": "move_actor",
+      "actorId": "carl",
+      "toTileX": 15.7,
+      "toTileY": 13.4,
+      "duration": 0.25,
+      "facing": "west"
+    },
+    {
+      "type": "spawn_prop",
+      "actorId": "handoff_smg",
+      "sprite": "gun_smg",
+      "tileX": 16.05,
+      "tileY": 14.0,
+      "sortOffsetY": 16
+    },
+    {
+      "type": "sfx",
+      "sfx": "reload_out",
+      "volume": 0.6
+    },
+    {
+      "type": "move_prop",
+      "actorId": "handoff_smg",
+      "toTileX": 15.85,
+      "toTileY": 13.75,
+      "duration": 0.18,
+      "ease": "ease_out"
+    },
+    {
+      "type": "move_prop",
+      "actorId": "handoff_smg",
+      "toTileX": 15.6,
+      "toTileY": 14.0,
+      "duration": 0.2,
+      "ease": "ease_in"
+    },
+    {
+      "type": "wait",
+      "duration": 0.15
+    },
+    {
+      "type": "despawn_prop",
+      "actorId": "handoff_smg"
+    },
+    {
+      "type": "sfx",
+      "sfx": "item_pickup",
+      "volume": 0.9
+    },
+    {
+      "type": "give_item",
+      "item": "smg",
+      "count": 1
+    },
+    {
+      "type": "move_actor",
+      "actorId": "carl",
+      "toTileX": 16.0,
+      "toTileY": 13.4,
+      "duration": 0.25,
+      "facing": "west"
+    },
+    {
+      "type": "face_actor",
+      "actorId": "carl",
+      "facing": "north"
+    },
+    {
+      "type": "face_player",
+      "facing": "north"
+    },
+    {
       "type": "set_flag",
       "flag": "rec_walk_seen"
     },

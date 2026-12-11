@@ -1347,7 +1347,43 @@ public sealed class NpcWorld
         }
     }
 
-    private void RespawnCastNpc(NpcAgent agent, float hour, Story.IStoryState? story)
+    /// <summary>
+    /// Revives and resets every non-dynamic NPC currently on or homed in <paramref name="mapId"/> back to full
+    /// health, calm state, and scheduled/home position, and removes any dead dynamic NPCs left on that map.
+    /// Returns the number of persistent NPCs reset.
+    /// </summary>
+    public int ResetMapNpcs(string mapId, float hour, Story.IStoryState? story = null)
+    {
+        if (string.IsNullOrWhiteSpace(mapId))
+            return 0;
+
+        // Clear any dead dynamic corpses (e.g. previous militia or encounter bodies) left in the building.
+        var deadDynamic = _npcs
+            .Where(n => n.IsDynamic && n.IsDead && string.Equals(n.MapId, mapId, StringComparison.OrdinalIgnoreCase))
+            .Select(n => n.Id)
+            .ToList();
+        foreach (var id in deadDynamic)
+            RemoveDynamicNpc(id);
+
+        var count = 0;
+        for (var i = 0; i < _agents.Count; i++)
+        {
+            var agent = _agents[i];
+            var npc = agent.Entity;
+            if (npc.IsDynamic)
+                continue;
+            var onMap = string.Equals(npc.MapId, mapId, StringComparison.OrdinalIgnoreCase);
+            var homedHere = string.Equals(npc.HomeMapId, mapId, StringComparison.OrdinalIgnoreCase);
+            if (!onMap && !homedHere)
+                continue;
+            RespawnCastNpc(agent, hour, story, "map-reset");
+            count++;
+        }
+
+        return count;
+    }
+
+    private void RespawnCastNpc(NpcAgent agent, float hour, Story.IStoryState? story, string reason = "respawned")
     {
         var npc = agent.Entity;
         _castRespawnTimers.Remove(npc.Id);
@@ -1365,7 +1401,7 @@ public sealed class NpcWorld
         agent.Brain.ResetTransientMemory();
         agent.Brain.MagShotsLeft = agent.Combat.BurstMagSize;
         agent.Brain.ActiveGoal = NpcGoalKind.Idle;
-        agent.Brain.DebugReason = "respawned";
+        agent.Brain.DebugReason = reason;
 
         for (var i = 0; i < _agents.Count; i++)
         {

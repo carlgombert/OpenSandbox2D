@@ -23,10 +23,12 @@ public sealed class EndgameWalkthroughTests
         public float PlayerTileY { get; set; }
         public int Cash { get; set; }
 
+        IEnumerable<string> IStoryState.Flags => Flags;
         public bool HasFlag(string flag) => Flags.Contains(flag);
         public void SetFlag(string flag) => Flags.Add(flag);
         public void ClearFlag(string flag) => Flags.Remove(flag);
         public bool HasItem(string itemId, int minCount = 1) => Items.GetValueOrDefault(itemId) >= minCount;
+        public string HeldItem { get; set; } = "";
         public bool IsNpcDead(string npcId) => false;
         public int GetStat(string statId) => Stats.GetValueOrDefault(statId);
         public void AddStat(string statId, int delta) => Stats[statId] = GetStat(statId) + delta;
@@ -40,6 +42,7 @@ public sealed class EndgameWalkthroughTests
     private readonly EncounterCatalog _encounters;
     private readonly State _s = new();
     private readonly List<string> _played = new();
+    private readonly List<string> _resetMaps = new();
 
     public EndgameWalkthroughTests()
     {
@@ -69,6 +72,7 @@ public sealed class EndgameWalkthroughTests
                 case SetFlagEffect f: _s.SetFlag(f.Flag); break;
                 case ClearFlagEffect f: _s.ClearFlag(f.Flag); break;
                 case CutsceneEffect c: Play(c.CutsceneId); break;
+                case ResetMapNpcsEffect r: _resetMaps.Add(r.MapId); break;
             }
         }
     }
@@ -208,9 +212,12 @@ public sealed class EndgameWalkthroughTests
         Assert.False(PoliceHeld("interior_recwell"));
 
         At("town_center", 99, 21, 14f);
+        Assert.False(_s.HasItem("smg"));
         Choose("met_carl", "carl_lift_started");                  // Carl: "Let's go. Just the lift."
+        Assert.Contains("interior_recwell", _resetMaps);          // RecWell NPCs reset at mission start
         Assert.Contains("to_the_rec", _played);
         Assert.Equal("interior_recwell", _s.MapId);
+        Assert.True(_s.HasItem("smg"));                           // Carl hands over his PPSh for the mission
         Assert.False(RegularsIn());                               // the fight's own people take the machines
 
         // every machine taken: the regulars stand calm at their posts until someone asks or someone shoots
@@ -228,6 +235,18 @@ public sealed class EndgameWalkthroughTests
         Assert.True(regulars.CalmUntil.Evaluate(_s));
         Assert.DoesNotContain(_world.Shown(_s), x => x.Id == "recwell_ask_rack");
 
+        string Next() => StoryDirector.OpenObjectives(_story.Find("leg_day")!, _s).Single().Id;
+        Assert.Equal("draw_smg", Next());                         // "Switch to Carl's sub machine gun."
+        var legDay = _story.Find("leg_day")!;
+        Assert.Equal("SWITCH TO THE SUB MACHINE GUN", legDay.Objectives.Single(o => o.Id == "draw_smg").CalloutEn);
+        Assert.Equal("AIR THIS PLACE OUT", legDay.Objectives.Single(o => o.Id == "clear_rec").CalloutEn);
+        _s.HeldItem = "smg";
+        Settle();
+        Assert.Equal("clear_rec", Next());                        // "Air this place out."
+        _s.HeldItem = "";
+        Settle();
+        Assert.Equal("clear_rec", Next());                        // latched: putting it away doesn't go back
+
         Win("recwell");
         Use("recwell_squat");
         Choose("leg_day_done");                                   // the squat minigame's onWin
@@ -235,6 +254,7 @@ public sealed class EndgameWalkthroughTests
         Assert.DoesNotContain("leg_day_after_alone", _played);
         Assert.True(_s.HasFlag("carl_walter_next"));
         Assert.True(Done("leg_day"));
+        Assert.False(_s.HasItem("smg"));                          // Carl took his PPSh back at the end of the mission
         Assert.False(PoliceHeld("interior_recwell"));
         Assert.DoesNotContain(_world.Shown(_s), x => x.Id.StartsWith("recwell_", StringComparison.Ordinal));
         Assert.False(RegularsIn());                               // nobody walks back in while you stand there
@@ -242,6 +262,88 @@ public sealed class EndgameWalkthroughTests
         At("town_center", 102, 61);
         At("interior_recwell", 15, 14);
         Assert.True(RegularsIn());                                // next time you come in, the regulars are back
+    }
+
+    /// <summary>Plays Leg Day from the moment the mission starts to the moment it is done.</summary>
+    private void ClearTheRecAndSquat()
+    {
+        Assert.Equal("interior_recwell", _s.MapId);
+        At("interior_recwell", 8, 7.4f);
+        Use("recwell_ask_rack");
+        Win("recwell");
+        Use("recwell_squat");
+        Choose("leg_day_done");
+    }
+
+    [Fact]
+    public void LegDay_FreePlay_PlayAndReplayFromTheJournal()
+    {
+        AsFreePlay();
+        At("town_center", 40, 40, 14f);
+        var legDay = _story.Find("leg_day")!;
+
+        // never met Carl: the journal still offers the mission
+        var entry = Assert.Single(Journal.Build(_story, _s, replays: true), e => e.Id == "leg_day");
+        Assert.Equal(JournalStatus.Available, entry.Status);
+        Assert.True(entry.CanReplay);
+        Assert.Null(entry.Current);                               // no map marker for a mission that has not started
+        Assert.DoesNotContain(Journal.Build(_story, _s), e => e.Id == "leg_day");   // replays off: hidden as before
+
+        for (var round = 1; round <= 2; round++)
+        {
+            Host(_story.Replay(legDay, _s).HostEffects);
+            Settle();
+            Assert.True(StoryDirector.IsActive(legDay, _s), $"round {round}");
+            Assert.False(StoryDirector.CanReplay(legDay, _s));   // no restart while it runs
+            Assert.Equal(round, _played.Count(c => c == "to_the_rec"));
+            Assert.Equal(1, _s.Items.GetValueOrDefault("smg"));   // Carl lends the PPSh each time
+            Assert.False(_s.HasFlag(_encounters.Find("recwell")!.DoneFlag));
+
+            ClearTheRecAndSquat();
+            Assert.True(Done("leg_day"), $"round {round}");
+            Assert.Equal(round, _played.Count(c => c == "leg_day_after"));
+            Assert.Equal(0, _s.Items.GetValueOrDefault("smg"));
+
+            entry = Journal.Build(_story, _s, replays: true).Single(e => e.Id == "leg_day");
+            Assert.Equal(JournalStatus.Done, entry.Status);
+            Assert.True(entry.CanReplay);
+        }
+    }
+
+    [Fact]
+    public void Replays_OnlyOnFreePlayMissions_AndAlwaysRestart()
+    {
+        foreach (var m in _story.Missions.Where(m => m.Replay is not null))
+        {
+            Assert.True(m.FreePlay, $"{m.Id}: replay is a free-play feature, so the mission must run in free play");
+            Assert.True(m.Replay!.Start.Count > 0, $"{m.Id}: replay.start must start the mission again");
+        }
+
+        Assert.NotNull(_story.Find("leg_day")!.Replay);
+    }
+
+    [Fact]
+    public void MissionReplay_ClearsExactFlagsAndPrefixes()
+    {
+        var m = MissionDef.Parse("""
+            { "id": "r", "title": "R", "group": "side", "start": { "flag": "go" },
+              "replay": { "clear": ["go", "seen", "enc_r_*"], "start": [{ "setFlag": "go" }] },
+              "objectives": [{ "id": "a", "en": "A", "done": { "flag": "seen" } }] }
+            """, "test");
+        var story = new StoryDirector(new[] { m }, Array.Empty<StoryBeat>());
+        foreach (var f in new[] { "go", "seen", "enc_r_done", "enc_r_x_clear", "enc_q_done", "mission_r_a", "mission_r_done" })
+            _s.SetFlag(f);
+
+        Assert.True(StoryDirector.CanReplay(m, _s));
+        Assert.Empty(story.Replay(m, _s).HostEffects);
+        Assert.Equal(new[] { "enc_q_done", "go" }, _s.Flags.Order().ToArray());
+        story.Update(_s);
+        Assert.True(StoryDirector.IsActive(m, _s));
+
+        Assert.Throws<InvalidDataException>(() => MissionDef.Parse("""
+            { "id": "bad", "title": "B", "replay": { "clear": ["a*b"] },
+              "objectives": [{ "id": "a", "en": "A", "done": { "flag": "x" } }] }
+            """, "test"));
     }
 
     [Theory]
@@ -263,6 +365,72 @@ public sealed class EndgameWalkthroughTests
         Use("recwell_squat");
         Choose("leg_day_done");
         Assert.True(Done("leg_day"));
+        Assert.False(_s.HasItem("smg"));
+    }
+
+    [Fact]
+    public void FreePlay_SideMissionsDefaultOn_AndJobBoardWorksWithoutStoryFlags()
+    {
+        // Side and job missions default to FreePlay = true unless explicitly opted out.
+        var side = MissionDef.Parse("""
+            { "id": "s1", "title": "Side", "group": "side",
+              "objectives": [{ "id": "o", "en": "Do it", "done": { "flag": "ok" } }] }
+            """, "test");
+        var optedOut = MissionDef.Parse("""
+            { "id": "s2", "title": "Story Only Side", "group": "side", "freePlay": false,
+              "objectives": [{ "id": "o", "en": "Do it", "done": { "flag": "ok" } }] }
+            """, "test");
+        var main = MissionDef.Parse("""
+            { "id": "m1", "title": "Main", "group": "main",
+              "objectives": [{ "id": "o", "en": "Do it", "done": { "flag": "ok" } }] }
+            """, "test");
+        Assert.True(side.FreePlay);
+        Assert.False(optedOut.FreePlay);
+        Assert.False(main.FreePlay);
+
+        // Moscow Job Board interaction and its 3 jobs work in Free Play without dolgov_met.
+        AsFreePlay();
+        At("moscow", 70, 19);
+        Assert.Contains(_world.Shown(_s), x => x.Id == "job_board");
+        Use("job_board");
+        Choose("job_porter_active", "job_courier_active", "job_queue_active");
+
+        At("interior_moscow_station", 36, 18);
+        Use("porter_pickup");
+        Assert.True(_s.HasItem("porter_suitcases"));
+
+        At("moscow", 135, 23);
+        Use("courier_pickup");
+        Assert.True(_s.HasItem("courier_envelope"));
+
+        At("interior_moscow_registry", 6, 6);
+        Assert.Contains(_world.Shown(_s), x => x.Id == "queue_job");
+    }
+
+    [Fact]
+    public void StarterKit_ContainsOnlyPistol()
+    {
+        var kit = FreeTown.Economy.StarterKit.LoadFromFile(Path.Combine(_content, "data", "starter_kit.json"));
+        var item = Assert.Single(kit);
+        Assert.Equal("pistol", item.Id);
+        Assert.Equal(1, item.Count);
+    }
+
+    [Fact]
+    public void LegDay_PreservesPlayerOwnedSmg()
+    {
+        AsFreePlay();
+        Give("smg", 1);
+        At("town_center", 99, 21, 14f);
+        Choose("met_carl", "carl_lift_started");
+        Assert.Equal(2, _s.Items["smg"]);
+        At("interior_recwell", 8, 7.4f);
+        Use("recwell_ask_rack");
+        Win("recwell");
+        Use("recwell_squat");
+        Choose("leg_day_done");
+        Assert.True(Done("leg_day"));
+        Assert.Equal(1, _s.Items["smg"]);
     }
 
     [Fact]

@@ -107,7 +107,8 @@ public sealed class EncounterRun
             {
                 IsDynamic = true,
                 IsMissionAlly = true,
-                Alerted = true                  // gun out from the start, like the fighters
+                Alerted = true,                 // gun out from the start, like the fighters...
+                WeaponHolstered = Def.Groups.Any(g => g.CalmUntil is not null)   // ...unless the fight starts calm
             };
             npcs.AddDynamicNpc(npc);
             _allies.Add(new AllyRun { Npc = npc, Def = a });
@@ -385,6 +386,28 @@ public sealed class EncounterRun
         }
     }
 
+    /// <summary>
+    /// Allies keep the gun away while every standing fighter is still calm: nobody has started anything yet.
+    /// Null while nobody is out on the floor, so the allies keep what they had.
+    /// </summary>
+    private bool? AlliesHolstered()
+    {
+        var anyCalm = false;
+        foreach (var g in _groups)
+        {
+            foreach (var f in g.Fighters)
+            {
+                if (f.Npc.IsDead)
+                    continue;
+                if (!f.Calm)
+                    return false;
+                anyCalm = true;
+            }
+        }
+
+        return anyCalm ? true : null;
+    }
+
     /// <summary>True while this group stands calm at its posts (see <see cref="EncounterGroup.CalmUntil"/>).</summary>
     public bool IsGroupCalm(string groupId) =>
         _groups.FirstOrDefault(g => g.Def.Id == groupId) is { } g && g.Fighters.Count > 0 && g.Fighters.All(f => f.Calm);
@@ -553,9 +576,12 @@ public sealed class EncounterRun
         var ts = map.TileSize;
         var playerX = player.X + Player.BodyWidth * 0.5f;
         var playerY = player.Y + Player.BodyHeight * 0.5f;
+        var holster = AlliesHolstered();
         foreach (var a in _allies)
         {
             var npc = a.Npc;
+            if (holster is { } h)
+                npc.WeaponHolstered = h;
             a.FireCooldown = MathF.Max(0f, a.FireCooldown - dt);
             a.BarkTimer -= dt;
 
