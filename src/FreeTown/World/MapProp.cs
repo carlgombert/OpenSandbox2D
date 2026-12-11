@@ -16,6 +16,8 @@ public sealed class MapProp
     public bool FlipX { get; init; }
     /// <summary>Lies flat on the floor (rugs): drawn under shadows and actors, not Y-sorted.</summary>
     public bool Flat { get; init; }
+    /// <summary>Optional built-in interaction for static map props (e.g. "sleep" on a hotel bed).</summary>
+    public string? Use { get; init; }
 
     public MapProp(
         string propId,

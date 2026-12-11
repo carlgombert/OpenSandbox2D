@@ -73,7 +73,8 @@
    "prop": "bed",
    "x": 168,
    "y": 89,
-   "solid": true
+   "solid": true,
+   "use": "sleep"
   },
   {
    "prop": "chair",

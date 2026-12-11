@@ -80,7 +80,7 @@ def hotel_room(doors) -> MapBuilder:
     """Room 304: a single bed, a wardrobe, a TV on a stand, a radiator that knocks. Down the stairs to the lobby."""
     W, H = 14, 10
     mb = room("interior_moscow_hotel_room", W, H, CARPET, WALL_PAPER, 3, "interior_moscow_hotel", 10, 4)
-    mb.prop("bed", 10, 4.6)
+    mb.prop("bed", 10, 4.6, use="sleep")
     mb.prop("nightstand", 12.4, 3.8)
     mb.prop("wardrobe", 2, 3.6)
     mb.prop("tv", 6.5, 3.6)

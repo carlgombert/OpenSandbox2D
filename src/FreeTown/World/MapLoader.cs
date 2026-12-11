@@ -117,7 +117,8 @@ public static class MapLoader
                     textRu: o.Text?.Ru ?? "",
                     textEn: o.Text?.En ?? "")
                 {
-                    Flat = o.Flat
+                    Flat = o.Flat,
+                    Use = string.IsNullOrWhiteSpace(o.Use) ? null : o.Use.Trim()
                 });
 
                 if (!o.Solid)
@@ -302,6 +303,9 @@ public static class MapLoader
 
         /// <summary>Lies on the ground (road markings, manholes): drawn under actors, never Y-sorted.</summary>
         public bool Flat { get; set; }
+
+        /// <summary>Optional built-in interaction for static map props (e.g. "sleep").</summary>
+        public string? Use { get; set; }
 
         public BilingualTextDto? Text { get; set; }
     }

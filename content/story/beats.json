@@ -152,7 +152,11 @@
     {
       "id": "hotel_lobby_zhenya",
       "cutscene": "hotel_lobby_zhenya",
-      "when": { "flag": "hotel_room_paid", "notFlag": "met_zhenya", "map": "interior_moscow_hotel" }
+      "when": {
+        "flag": [ "hotel_room_paid", "blockade_seen" ],
+        "notFlag": "met_zhenya",
+        "map": "interior_moscow_hotel"
+      }
     },
     {
       "id": "heist_prep_casing",

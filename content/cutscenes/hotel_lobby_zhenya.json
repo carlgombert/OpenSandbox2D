@@ -4,13 +4,13 @@
   "letterbox": true,
   "steps": [
     {"type": "camera", "tileX": 17.0, "tileY": 6.0},
-    {"type": "spawn_actor", "actorId": "lyuda", "sprite": "npc_lyuda", "tileX": 15.0, "tileY": 3.0, "facing": "south", "npc": "hotel_clerk_lyuda"},
+    {"type": "spawn_actor", "actorId": "lyuda", "sprite": "npc_lyuda", "tileX": 15.0, "tileY": 4.0, "facing": "south", "npc": "hotel_clerk_lyuda"},
     {"type": "spawn_actor", "actorId": "zhenya", "sprite": "npc_zhenya", "tileX": 24.0, "tileY": 6.0, "facing": "north", "npc": "heist_zhenya"},
-    {"type": "move_player", "toTileX": 15.0, "toTileY": 4.6, "duration": 0.0, "facing": "north"},
+    {"type": "move_player", "toTileX": 15.0, "toTileY": 6.4, "duration": 0.0, "facing": "north"},
     {"type": "sfx", "sfx": "coin_pickup", "volume": 0.6, "pitch": -0.2},
     {"type": "wait", "duration": 0.4},
     {"type": "move_actor", "actorId": "zhenya", "toTileX": 23.6, "toTileY": 6.6, "duration": 0.6, "facing": "west"},
-    {"type": "move_actor", "actorId": "zhenya", "toTileX": 17.2, "toTileY": 5.0, "pace": "walk", "facing": "west"},
+    {"type": "move_actor", "actorId": "zhenya", "toTileX": 17.2, "toTileY": 6.4, "pace": "walk", "facing": "west"},
     {"type": "face_player", "facing": "east"},
     {
       "type": "say",

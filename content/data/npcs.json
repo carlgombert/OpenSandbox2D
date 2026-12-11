@@ -2499,35 +2499,6 @@
     ]
   },
   {
-    "id": "bg_msk_reception",
-    "name": {
-      "en": "Receptionist"
-    },
-    "map": "interior_moscow_hotel",
-    "x": 15,
-    "y": 4,
-    "dialogue": "",
-    "color": "navy",
-    "sprite": "civilian_teller",
-    "panic": "flee",
-    "tier": "background",
-    "places": {
-      "post": {
-        "map": "interior_moscow_hotel",
-        "x": 15,
-        "y": 4
-      }
-    },
-    "schedule": [
-      {
-        "from": 0,
-        "to": 24,
-        "place": "post",
-        "do": "work"
-      }
-    ]
-  },
-  {
     "id": "bg_msk_hotel_guest",
     "name": {
       "en": "Guest"
@@ -4555,7 +4526,7 @@
     },
     "map": "interior_moscow_hotel",
     "x": 15,
-    "y": 3,
+    "y": 4,
     "dialogue": "hotel_clerk_lyuda",
     "color": "wine",
     "sprite": "npc_lyuda",
@@ -4566,7 +4537,7 @@
       "desk": {
         "map": "interior_moscow_hotel",
         "x": 15,
-        "y": 3,
+        "y": 4,
         "facing": "south"
       }
     },

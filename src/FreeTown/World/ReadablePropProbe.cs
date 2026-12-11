@@ -77,4 +77,39 @@ public static class ReadablePropProbe
 
         return best;
     }
+
+    public static MapProp? FindNearestUsable(
+        IEnumerable<MapProp> props,
+        Func<string, PropDef?> lookup,
+        string use,
+        float playerX,
+        float playerY,
+        float playerW,
+        float playerH,
+        float pad = 10f)
+    {
+        MapProp? best = null;
+        var bestDist = float.MaxValue;
+        var pcx = playerX + playerW / 2f;
+        var pcy = playerY + playerH / 2f;
+
+        foreach (var prop in props)
+        {
+            if (!string.Equals(prop.Use, use, StringComparison.OrdinalIgnoreCase))
+                continue;
+            var def = lookup(prop.PropId);
+            if (!IsNear(prop, def, playerX, playerY, playerW, playerH, pad, requireReadable: false))
+                continue;
+
+            var dx = prop.X - pcx;
+            var dy = prop.Y - pcy;
+            var dist = dx * dx + dy * dy;
+            if (dist >= bestDist)
+                continue;
+            bestDist = dist;
+            best = prop;
+        }
+
+        return best;
+    }
 }

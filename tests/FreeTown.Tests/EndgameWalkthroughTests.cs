@@ -314,6 +314,34 @@ public sealed class EndgameWalkthroughTests
         Assert.True(_encounters.Find("heist_street")!.EndWhen!.Evaluate(_s));
     }
 
+    [Fact]
+    public void Moscow_EarlyHotelRoomRental_DoesNotTriggerZhenyaBeforeBlockade()
+    {
+        _s.SetFlag("will_moscow_discovered");
+        _s.SetFlag("moscow_arrival_seen");
+        _s.SetFlag("page_two_claimed");
+
+        // Rent Room 304 early to sleep before visiting Bay 14 / Dolgov.
+        At("interior_moscow_hotel", 15, 6);
+        Choose("hotel_room_paid");
+        Assert.DoesNotContain("hotel_lobby_zhenya", _played);
+        Assert.False(_s.HasFlag("met_zhenya"));
+        Assert.Null(_world.LockedText("interior_moscow_hotel", 10, 2, _s));
+
+        // Meet Dolgov and see the station blockade.
+        At("moscow", 165, 32);
+        Assert.Contains("parking_space_14", _played);
+        At("interior_moscow_station", 19.5f, 15);
+        Assert.Contains("the_blockade", _played);
+        Assert.False(Done("stuck_in_moscow"));
+
+        // Returning to the hotel lobby triggers Zhenya and completes Stuck in Moscow.
+        At("interior_moscow_hotel", 15, 6);
+        Assert.Contains("hotel_lobby_zhenya", _played);
+        Assert.True(_s.HasFlag("met_zhenya"));
+        Assert.True(Done("stuck_in_moscow"));
+    }
+
     private IEnumerable<CutsceneStep> Flatten(IEnumerable<CutsceneStep> steps)
     {
         foreach (var s in steps)

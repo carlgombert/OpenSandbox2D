@@ -89,7 +89,7 @@ public sealed partial class WorldScene : IScene
     private string? _doorTarget;
     private Npc? _nearbyNpc;
     private MapProp? _nearbyReadable;
-    private PlacedFurniture? _nearbyBed;
+    private bool _nearbyBed;
     private (MapProp Prop, VendorDef Vendor)? _nearbyVendor;
     private readonly float _spawnX;
     private readonly float _spawnY;
@@ -484,7 +484,7 @@ public sealed partial class WorldScene : IScene
             _onDoor = false;
             _nearbyNpc = null;
             _nearbyReadable = null;
-            _nearbyBed = null;
+            _nearbyBed = false;
             _nearbyVendor = null;
             _nearbyFishingSpot = null;
             return;
@@ -520,15 +520,15 @@ public sealed partial class WorldScene : IScene
         var tile = PlayerTile;
         _onDoor = _map.TryGetInteractDoor(tile.X, tile.Y, out var door);
         _doorTarget = _onDoor ? door.Target : null;
-        _nearbyNpc = _npcs.FirstOrDefault(n => !IsHiddenByDefense(n.Id) && n.IsAdjacentTo(tile.X, tile.Y, _map.TileSize));
+        _nearbyNpc = NpcTalkProbe.FindTalkTarget(_npcs, _map, tile.X, tile.Y, IsHiddenByDefense);
         _nearbyStation = _stations?.FindAdjacent(_map.Id, tile.X, tile.Y);
         _nearbyReadable = FindNearbyReadable();
         _nearbySpot = FindNearbySpot();
         _nearDrill = FindNearDrill();
         _nearbyLookShop = FindNearbyLookShop();
-        _nearbyBed = _decor is not null && _furniture is not null
-            ? FurnitureUseProbe.FindAdjacent(_decor, _furniture, tile.X, tile.Y, "sleep")
-            : null;
+        _nearbyBed = (_decor is not null && _furniture is not null &&
+                      FurnitureUseProbe.FindAdjacent(_decor, _furniture, tile.X, tile.Y, "sleep") is not null) ||
+                     FindNearbyUsableProp("sleep") is not null;
         _nearbyVendor = FindNearbyVendor();
         _nearbyCasinoTable = FindNearbyCasinoTable();
         _nearbyFishingSpot = _fishing.SpotAt(tile.X, tile.Y);
@@ -608,7 +608,7 @@ public sealed partial class WorldScene : IScene
             return;
         }
 
-        if (_nearbyBed is not null)
+        if (_nearbyBed)
         {
             if (CheckSleepBlockedByPolice(out var sleepBlock))
             {
@@ -681,7 +681,7 @@ public sealed partial class WorldScene : IScene
         _doorTarget = null;
         _nearbyNpc = null;
         _nearbyReadable = null;
-        _nearbyBed = null;
+        _nearbyBed = false;
         _nearbyVendor = null;
         _nearbyStation = null;
         _nearbyCasinoTable = null;
@@ -743,6 +743,16 @@ public sealed partial class WorldScene : IScene
         ReadablePropProbe.FindNearest(
             _map.Objects,
             id => _props.TryGet(id, out var def, out _) ? def : null,
+            _player.X,
+            _player.Y,
+            Player.BodyWidth,
+            Player.BodyHeight);
+
+    private MapProp? FindNearbyUsableProp(string use) =>
+        ReadablePropProbe.FindNearestUsable(
+            _map.Objects,
+            id => _props.TryGet(id, out var def, out _) ? def : null,
+            use,
             _player.X,
             _player.Y,
             Player.BodyWidth,
@@ -1501,7 +1511,7 @@ public sealed partial class WorldScene : IScene
             (prompt, target) = (HudPrompt.Sell, "Aquarium desk");
         else if (_nearbyReadable is not null)
             prompt = HudPrompt.Read;
-        else if (_nearbyBed is not null)
+        else if (_nearbyBed)
             (prompt, target) = (HudPrompt.Sleep, "Bed");
         else if (_nearbyVendor is { } vendorHit)
             (prompt, target) = (HudPrompt.Buy, vendorHit.Vendor.NameEn);

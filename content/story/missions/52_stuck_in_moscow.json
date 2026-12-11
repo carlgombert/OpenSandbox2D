@@ -19,6 +19,12 @@
       "hint": "Jobs pay cash on completion: carry suitcases, run an envelope, hold a place in the Registry queue.",
       "done": { "flag": "hotel_room_paid" },
       "target": { "map": "moscow", "x": 70, "y": 19, "label": "Job Board" }
+    },
+    {
+      "id": "hotel",
+      "en": "Return to the hotel lobby.",
+      "done": { "flag": "met_zhenya" },
+      "target": { "npc": "hotel_clerk_lyuda" }
     }
   ]
 }

@@ -35,7 +35,7 @@
           "next": "room"
         },
         {
-          "en": "I can't afford a room yet.",
+          "en": "I can't afford a room yet. (120)",
           "requires": {
             "notFlag": "hotel_room_paid",
             "maxCash": 119
@@ -78,7 +78,7 @@
     },
     "room": {
       "portrait": "neutral",
-      "en": "Room 304. Lift's broken since Tuesday, take the stairs. Hot water shuts off after eleven, checkout's at ten. Don't lose the key tag, I charge thirty for a new one.",
+      "en": "Room 304. Lift's broken since Tuesday, take the stairs to the left. Hot water shuts off after eleven, checkout's at ten. Don't lose the key tag, I charge thirty for a new one.",
       "choices": [
         {
           "en": "Thanks.",
@@ -88,7 +88,7 @@
     },
     "broke": {
       "portrait": "worried",
-      "en": "Then the lobby is for paying guests. The benches at the station are free. The militia is also free.",
+      "en": "One twenty for the week, paid in advance. Without it, the lobby is for paying guests. The benches at the station are free. The militia is also free.",
       "choices": [
         {
           "en": "Goodbye.",
@@ -118,7 +118,7 @@
     },
     "guest": {
       "portrait": "neutral",
-      "en": "304. Hot water till eleven. Yes?",
+      "en": "304, up the stairs to the left. Hot water till eleven. Yes?",
       "choices": [
         {
           "en": "Suitcases for one of your guests.",

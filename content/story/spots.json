@@ -238,19 +238,6 @@
       "repeat": true
     },
     {
-      "id": "hotel_bed",
-      "map": "interior_moscow_hotel_room",
-      "x": 10,
-      "y": 4,
-      "radius": 1.8,
-      "prompt": "Sleep until morning",
-      "show": { "flag": "hotel_room_paid" },
-      "effects": [
-        { "sleep": true }
-      ],
-      "repeat": true
-    },
-    {
       "id": "loot_c1_1",
       "map": "interior_moscow_bank",
       "x": 23.0,
