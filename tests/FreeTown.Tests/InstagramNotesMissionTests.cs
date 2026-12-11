@@ -1,4 +1,7 @@
 using FreeTown.Combat.Encounters;
+using FreeTown.Entities;
+using FreeTown.NpcAi;
+using FreeTown.World;
 using FreeTown.Cutscene;
 using FreeTown.Minigames;
 using FreeTown.Story;
@@ -231,6 +234,25 @@ public class InstagramNotesMissionTests
         Assert.Equal("They all have the same bangs.", carl.Barks[0]);
         Assert.Equal(8, EncounterCatalog.LoadFromFile(Path.Combine(Content, "data", "encounters.json"))
             .Find("clinic_picket")!.Groups.Sum(g => g.Members.Count));
+    }
+
+    [Fact]
+    public void ComoFight_CalmTableIsInPlaceTheFrameTheFightStarts()
+    {
+        // the darts cutscene, the minigame and Vivian's scene run back to back: her table must not wait for frames
+        const int w = 42, h = 22;
+        var collision = new bool[w * h];
+        var map = new TileMap("interior_como_tap", w, h, 16, new int[w * h], collision, 14, 19, Array.Empty<Door>());
+        var npcs = new NpcWorld(Array.Empty<Npc>(), id => id == map.Id ? map : null);
+        var def = EncounterCatalog.LoadFromFile(Path.Combine(Content, "data", "encounters.json")).Find("como_tap")!;
+        var s = new State { MapId = map.Id };
+        s.SetFlag("como_arrived");
+        var run = new EncounterRun(def, seed: 1);
+        run.Start(map, npcs, 14 * 16f, 19 * 16f);
+        run.PlaceCalmGroups(map, npcs, 14 * 16f, 19 * 16f, c => c.Evaluate(s));
+        Assert.Equal(4, run.LivingEnemies);
+        Assert.Contains(npcs.OnMap(map.Id), n => n.Id == "vivian");
+        Assert.All(npcs.OnMap(map.Id).Where(n => n.Id.StartsWith("vivian")), n => Assert.True(n.WeaponHolstered));
     }
 
     // ---- cutscenes

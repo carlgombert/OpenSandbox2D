@@ -304,6 +304,33 @@ public sealed class EncounterRun
         return true;
     }
 
+    /// <summary>
+    /// Calm groups that can wake now are people already in the room (Vivian's table, the picket on the steps):
+    /// put every one of them in place at once, without the stagger a fight's arrivals get. A cutscene that starts
+    /// on the same frame the fight does (the story chains them) can then talk to them, turn them and arm them.
+    /// </summary>
+    public void PlaceCalmGroups(TileMap map, NpcWorld npcs, float playerX, float playerY, Func<StoryCondition, bool> holds)
+    {
+        if (!Active)
+            return;
+        var ts = map.TileSize;
+        var ptx = (playerX + Player.BodyWidth * 0.5f) / ts;
+        var pty = (playerY + Player.BodyHeight * 0.5f) / ts;
+        foreach (var g in _groups)
+        {
+            if (g.State != GroupState.Waiting || g.Def.CalmUntil is null || g.Def.Delay > 0f || !ShouldWake(g, ptx, pty, holds))
+                continue;
+            if (g.Def.Checkpoint is { } cp)
+                Checkpoint = cp;
+            if (g.Def.ToastEn is { Length: > 0 } toast)
+                _toasts.Enqueue(toast);
+            GroupBark(g);
+            while (g.Spawned < g.Def.Members.Count)
+                Spawn(g, g.Def.Members[g.Spawned++], map, npcs);
+            g.State = GroupState.Fighting;
+        }
+    }
+
     // ------------------------------------------------------------------ update
 
     public IReadOnlyList<ShotRequest> Update(float dt, TileMap map, Player player, NpcWorld npcs, Func<StoryCondition, bool> holds,
@@ -670,15 +697,30 @@ public sealed class EncounterRun
         }
     }
 
+    /// <summary>Where friend <paramref name="index"/> stands relative to the player, in tiles.</summary>
+    private static (float X, float Y) AllySlot(int index) => (index % 4) switch
+    {
+        0 => (-1.6f, 0.9f),
+        1 => (1.6f, 0.9f),
+        2 => (0f, 1.8f),
+        _ => (-1.8f, -0.6f)
+    };
+
     private void UpdateAllies(float dt, TileMap map, Player player)
     {
         var ts = map.TileSize;
         var playerX = player.X + Player.BodyWidth * 0.5f;
         var playerY = player.Y + Player.BodyHeight * 0.5f;
         var holster = AlliesHolstered();
-        foreach (var a in _allies)
+        for (var ai = 0; ai < _allies.Count; ai++)
         {
+            var a = _allies[ai];
             var npc = a.Npc;
+            // each friend keeps their own spot at the player's shoulder (back-left, back-right, behind...) and their
+            // own pace, so two friends never walk as one
+            var slot = AllySlot(ai);
+            var (slotX, slotY) = (slot.X * ts, slot.Y * ts);
+            var pace = 1f + 0.12f * (ai % 3) - 0.06f;
             if (holster is { } h)
                 npc.WeaponHolstered = h;
             a.FireCooldown = MathF.Max(0f, a.FireCooldown - dt);
@@ -698,7 +740,7 @@ public sealed class EncounterRun
             if (dp > ts * 14f)
             {
                 // fell too far behind: catch up out of sight
-                var (rx, ry) = Collision.ResolveWalkableSpawn(map, (int)(playerX / ts), (int)(playerY / ts) + 1);
+                var (rx, ry) = Collision.ResolveWalkableSpawn(map, (int)((playerX + slotX) / ts), (int)((playerY + slotY) / ts));
                 npc.X = rx * ts + (ts - Npc.BodyWidth) * 0.5f;
                 npc.Y = ry * ts + (ts - Npc.BodyHeight) * 0.5f;
                 continue;
@@ -731,15 +773,34 @@ public sealed class EncounterRun
                 }
             }
 
-            // keep a step behind the player's shoulder
+            // keep to their spot behind the player's shoulder
             float mx = 0f, my = 0f;
-            if (dp > ts * 2.2f)
+            var gx = playerX + slotX - cx;
+            var gy = playerY + slotY - cy;
+            if (Hypot(gx, gy) > ts * (0.9f + 0.25f * ai))
             {
-                mx = playerX - cx;
-                my = playerY - cy;
+                mx = gx;
+                my = gy;
             }
 
-            Step(npc, map, mx, my, (dp > ts * 5f ? 80f : 60f) * dt, 1f, dt);
+            // and step apart if they bump into another friend
+            for (var oi = 0; oi < _allies.Count; oi++)
+            {
+                if (oi == ai)
+                    continue;
+                var o = _allies[oi].Npc;
+                var sx = cx - (o.X + Npc.BodyWidth * 0.5f);
+                var sy = cy - (o.Y + Npc.BodyHeight * 0.5f);
+                var sd = Hypot(sx, sy);
+                if (sd < ts * 1.1f)
+                {
+                    var push = sd < 0.01f ? (ai < oi ? -1f : 1f) : 1f / sd;
+                    mx += (sd < 0.01f ? push : sx * push) * ts;
+                    my += sd < 0.01f ? 0f : sy * push * ts * 0.5f;
+                }
+            }
+
+            Step(npc, map, mx, my, (dp > ts * 5f ? 80f : 60f) * pace * dt, 1f, dt);
 
             if (target is not null)
             {

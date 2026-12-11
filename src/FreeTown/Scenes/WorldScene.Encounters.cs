@@ -123,6 +123,7 @@ public sealed partial class WorldScene
         {
             _encounterRun = new EncounterRun(want, seed: want.Id.GetHashCode() & 0xffff);
             _encounterRun.Start(_map, _npcWorld, _player.X, _player.Y);
+            _encounterRun.PlaceCalmGroups(_map, _npcWorld, _player.X, _player.Y, c => StoryHolds?.Invoke(c) ?? false);
             RefreshVisibleNpcs();
         }
     }

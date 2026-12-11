@@ -118,7 +118,7 @@ public sealed class WorldCombat : IDisposable
 
     /// <summary>A cutscene's scripted kill (<see cref="CombatSystem.Execute"/>): effects play when the frame ticks.</summary>
     public bool Execute(Npc shooter, Npc target, string weaponId, HitZone zone) =>
-        System.Execute(shooter, target, weaponId, zone);
+        System.Execute(shooter, target, weaponId, _map, zone);
 
     /// <summary>
     /// A cutscene frame. Effects already in the air keep playing (blood settles, a body finishes falling); while

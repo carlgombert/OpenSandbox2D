@@ -247,22 +247,23 @@ public class InstagramNotesEngineTests
         var morrie = new Npc("roommate_morrie", "", "Morrie", "m", 7, 4, 16, "roommate_morrie", "fog", maxHealth: 100);
         Assert.False(morrie.CanBeKilled);
 
-        Assert.True(sys.Execute(vivian, morrie, "sawed_off", HitZone.Head));
+        Assert.True(sys.Execute(vivian, morrie, "sawed_off", map, HitZone.Head));
 
         Assert.True(morrie.IsDead);
         Assert.True(morrie.BodyDamage.IsDecapitated);
         Assert.False(vivian.IsDead);
         Assert.Contains(sys.Events, e => e.Kind == CombatEventKind.Shot && e.Npc == vivian && e.WeaponId == "sawed_off");
         var kill = Assert.Single(sys.Events, e => e.Kind == CombatEventKind.NpcKilled);
-        Assert.True(kill.HeadPopped);
+        Assert.False(kill.HeadPopped);                          // torn off whole: the head flies
         Assert.Equal(DismemberedParts.Head, kill.Severed);
+        Assert.NotEmpty(sys.Projectiles);                      // a real volley left the barrel
         Assert.False(kill.FromPlayer);
 
         var x0 = morrie.X;
         for (var i = 0; i < 30; i++)
             sys.StepBodies(1f / 60f, map, new[] { vivian, morrie }, new Player(0, 0, 0));
         Assert.True(morrie.X > x0, "the body is thrown back, away from the shooter");
-        Assert.False(sys.Execute(vivian, morrie, "sawed_off", HitZone.Head));   // already dead
+        Assert.False(sys.Execute(vivian, morrie, "sawed_off", map, HitZone.Head));   // already dead
     }
 
     private static string RepoRoot()

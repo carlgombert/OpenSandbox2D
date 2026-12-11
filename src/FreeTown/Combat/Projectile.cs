@@ -24,6 +24,10 @@ public sealed class Projectile
     public bool Pellet { get; init; }
     /// <summary>Fired by a mission ally (Zhenya in the bank): hits mission enemies only, never players or allies.</summary>
     public bool FromAlly { get; init; }
+    /// <summary>A cutscene's scripted shot: flies, flashes and marks walls like any other, but never hurts anyone.</summary>
+    public bool Harmless { get; init; }
+    /// <summary>A scripted shot's victim: pellets end in this NPC's body (alive or just killed) as real ones would.</summary>
+    public string? StopAtNpcId { get; init; }
     /// <summary>Optional drawn-world crosshair point when fired, used to resolve head/limb aim on steep vertical shots.</summary>
     public bool HasAimPoint { get; init; }
     public float AimX { get; init; }

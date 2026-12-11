@@ -153,12 +153,13 @@ public sealed class CombatSystem
     }
 
     /// <summary>
-    /// A scripted kill (a cutscene's shot, never the player's): <paramref name="shooter"/> fires
-    /// <paramref name="weaponId"/> at <paramref name="target"/> point blank. The target dies whoever they are (story
-    /// protection does not apply: the script decided), the struck <paramref name="zone"/> is torn off (a head pops),
-    /// and the body is thrown back. Emits the shot and the kill as events so the effects play as for any other.
+    /// A scripted kill (a cutscene's shot, never the player's): <paramref name="shooter"/> really fires
+    /// <paramref name="weaponId"/> at <paramref name="target"/>, muzzle flash, sound, pellets and all (the pellets
+    /// are harmless and end in the victim), and the target dies whoever they are (story protection does not apply:
+    /// the script decided). The struck <paramref name="zone"/> is torn off and flies (a head spins away, the neck
+    /// spurts), and the body is thrown back, exactly as a gameplay dismemberment plays.
     /// </summary>
-    public bool Execute(Npc shooter, Npc target, string weaponId, HitZone zone = HitZone.Head)
+    public bool Execute(Npc shooter, Npc target, string weaponId, TileMap map, HitZone zone = HitZone.Head)
     {
         if (target.IsDead || !_weapons.TryGetValue(weaponId, out var weapon))
             return false;
@@ -168,19 +169,8 @@ public sealed class CombatSystem
         var tFoot = target.Y + Npc.BodyHeight;
         if (!TryAimDirection(footX, footY, tx, tFoot, out var dirX, out var dirY))
             (dirX, dirY) = (0f, 1f);
-        var reach = weapon.HoldDistance + weapon.MuzzleLength;
-        _events.Add(new CombatEvent
-        {
-            Kind = CombatEventKind.Shot,
-            X = footX + dirX * reach,
-            Y = footY + dirY * reach,
-            Height = _config.BulletHeight,
-            DirX = dirX,
-            DirY = dirY,
-            WeaponId = weapon.Id,
-            Npc = shooter,
-            OwnerPlayerId = -1
-        });
+        Fire(footX, footY, dirX, dirY, weapon, weapon.SpreadMin, -1, shooter, map,
+            hasAim: true, aimX: tx, aimY: tFoot - 19f, harmless: true, stopAtNpcId: target.Id);
 
         var (spriteX, spriteY, height) = zone switch
         {
@@ -222,7 +212,7 @@ public sealed class CombatSystem
             Damage = damage,
             HitZone = zone,
             Severed = severed,
-            HeadPopped = zone == HitZone.Head,
+            HeadPopped = false,          // torn off whole, so the head flies instead of turning to mist
             Critical = true,
             SpriteHitX = (byte)spriteX,
             SpriteHitY = (byte)spriteY,
@@ -289,14 +279,11 @@ public sealed class CombatSystem
     {
         StepKnocks(dt, map, player);
         StepBleeding(dt, npcs, player);
+        StepProjectiles(dt, map, npcs, player);
     }
 
-    public void Step(float dt, TileMap map, IReadOnlyList<Npc> npcs, Player player)
+    private void StepProjectiles(float dt, TileMap map, IReadOnlyList<Npc> npcs, Player player)
     {
-        _playerInvulnerable = MathF.Max(0f, _playerInvulnerable - dt);
-        StepKnocks(dt, map, player);
-        StepBleeding(dt, npcs, player);
-
         for (var i = _projectiles.Count - 1; i >= 0; i--)
         {
             var p = _projectiles[i];
@@ -309,6 +296,14 @@ public sealed class CombatSystem
             if (!p.Alive)
                 _projectiles.RemoveAt(i);
         }
+    }
+
+    public void Step(float dt, TileMap map, IReadOnlyList<Npc> npcs, Player player)
+    {
+        _playerInvulnerable = MathF.Max(0f, _playerInvulnerable - dt);
+        StepKnocks(dt, map, player);
+        StepBleeding(dt, npcs, player);
+        StepProjectiles(dt, map, npcs, player);
     }
 
     /// <summary>Respawn: clear the air, refill every magazine.</summary>
@@ -350,7 +345,9 @@ public sealed class CombatSystem
         TileMap map,
         bool hasAim = false,
         float aimX = 0f,
-        float aimY = 0f)
+        float aimY = 0f,
+        bool harmless = false,
+        string? stopAtNpcId = null)
     {
         var reach = weapon.HoldDistance + weapon.MuzzleLength;
         var muzzleX = footX + dirX * reach;
@@ -413,6 +410,8 @@ public sealed class CombatSystem
                 Knockback = weapon.Knockback,
                 Pellet = weapon.PelletCount > 1,
                 FromAlly = shooter is { IsMissionAlly: true },
+                Harmless = harmless,
+                StopAtNpcId = stopAtNpcId,
                 HasAimPoint = hasAim,
                 AimX = pAimX,
                 AimY = pAimY,
@@ -444,7 +443,23 @@ public sealed class CombatSystem
             tileId = wTile;
         }
 
-        if (p.FromPlayer || p.FromAlly)
+        // a scripted shot's pellets end in its victim's body
+        if (p.StopAtNpcId is { } stopId)
+        {
+            foreach (var npc in npcs)
+            {
+                if (!string.Equals(npc.Id, stopId, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var box = Hurtbox.ForNpc(npc, p.Height);
+                if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) && t < bestT)
+                {
+                    p.Alive = false;
+                    return;
+                }
+            }
+        }
+
+        if ((p.FromPlayer || p.FromAlly) && !p.Harmless)
         {
             foreach (var npc in npcs)
             {
@@ -464,7 +479,7 @@ public sealed class CombatSystem
         }
 
         // Anyone's bullet but your own can hit you: NPC shots, and other players' replayed shots (LAN).
-        if (p.OwnerPlayerId != player.PlayerId && !p.FromAlly)
+        if (p.OwnerPlayerId != player.PlayerId && !p.FromAlly && !p.Harmless)
         {
             if (_playerInvulnerable <= 0f && !player.Health.IsDead)
             {
