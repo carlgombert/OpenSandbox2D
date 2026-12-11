@@ -78,4 +78,54 @@ public class SleepTests
         clock.Update(2f);
         Assert.Equal(9f, clock.Hour, precision: 3);
     }
+
+    // ---- choosing when to wake
+
+    [Theory]
+    [InlineData(22f, 7, 9f)]
+    [InlineData(22f, 23, 1f)]
+    [InlineData(14f, 21, 7f)]
+    [InlineData(9.5f, 9, 23.5f)]
+    [InlineData(7f, 7, 24f)]
+    public void SleepPlan_HoursOfSleep_GoesToTheNextTimeTheClockReadsThatHour(float now, int wake, float hours) =>
+        Assert.Equal(hours, SleepPlan.HoursOfSleep(now, wake), precision: 3);
+
+    [Theory]
+    [InlineData(22f, 7, "tomorrow morning")]
+    [InlineData(10f, 15, "this afternoon")]
+    [InlineData(14f, 19, "this evening")]
+    [InlineData(19f, 22, "tonight")]
+    [InlineData(22f, 2, "tonight")]
+    [InlineData(3f, 4, "tonight")]
+    [InlineData(18f, 13, "tomorrow afternoon")]
+    [InlineData(23f, 20, "tomorrow evening")]
+    [InlineData(23f, 22, "tomorrow night")]
+    public void SleepPlan_WhenLabel_ReadsLikeAPerson(float now, int wake, string label) =>
+        Assert.Equal(label, SleepPlan.WhenLabel(now, wake));
+
+    [Fact]
+    public void SleepPlan_LabelsAndWrap()
+    {
+        Assert.Equal(23, SleepPlan.Wrap(-1));
+        Assert.Equal(0, SleepPlan.Wrap(24));
+        Assert.Equal("07:00", SleepPlan.Clock(7));
+        Assert.Equal("9 h of sleep", SleepPlan.DurationLabel(22f, 7));
+        Assert.Equal("8 h 30 min of sleep", SleepPlan.DurationLabel(22.5f, 7));
+        Assert.Equal("30 min of sleep", SleepPlan.DurationLabel(6.5f, 7));
+        Assert.True(SleepPlan.NextDay(22f, 7));
+        Assert.False(SleepPlan.NextDay(6.5f, 7));
+    }
+
+    [Fact]
+    public void Clock_AdvanceToAChosenHour_RollsTheDayOnlyPastMidnight()
+    {
+        var clock = new WorldClock();
+        clock.Restore(1, 22f);
+        clock.AdvanceTo(23f);
+        Assert.Equal(1, clock.Day);
+        Assert.Equal(23f, clock.Hour, precision: 3);
+        clock.AdvanceTo(9f);
+        Assert.Equal(2, clock.Day);
+        Assert.Equal(9f, clock.Hour, precision: 3);
+    }
 }

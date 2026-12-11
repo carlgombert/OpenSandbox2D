@@ -277,7 +277,7 @@ public sealed class HarnessArgs
     public const string HelpText =
         """
         Free Town harness:
-          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|dialogue[:npc]] [--combat weapon[:seconds]] [--settle seconds] [--flags a,b,...]
+          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|sleep|dialogue[:npc]] [--combat weapon[:seconds]] [--settle seconds] [--flags a,b,...]
           --contact-sheet <outPath.png>
           --check-pixel-snap [outPath.png]
         """;
