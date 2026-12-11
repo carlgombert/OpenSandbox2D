@@ -984,7 +984,7 @@
             "sprite": "civilian_gym_a",
             "name": "Gym regular",
             "weapon": "npc_pistol",
-            "hp": 3,
+            "hp": 55,
             "speed": 54,
             "fire": 1.8,
             "aggro": 6,
@@ -1007,7 +1007,7 @@
               ],
               "sprite": "civilian_gym_a",
               "name": "Guy in the squat rack",
-              "hp": 4
+              "hp": 75
             },
             {
               "at": [
@@ -1050,7 +1050,7 @@
               ],
               "sprite": "civilian_gym_d",
               "name": "Leg press guy",
-              "hp": 4
+              "hp": 75
             },
             {
               "at": [

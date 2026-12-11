@@ -66,10 +66,10 @@ public class SpriteArtTests
     }
 
     [Fact]
-    public void Palette_HasOneHundredTwentyEightColors()
+    public void Palette_HasTwoHundredFiftySixColors()
     {
         Palette.LoadDefaults();
-        Assert.Equal(128, Palette.Names.Count);
+        Assert.Equal(256, Palette.Names.Count);                 // docs/art.md: "Palette (256 colors)"
         Assert.Equal(Palette.Skin, Palette.Named("skin"));
         Assert.Equal(Palette.Deepwater, Palette.Named("deepwater"));
         Assert.True(Palette.TryNamed("roof", out _));

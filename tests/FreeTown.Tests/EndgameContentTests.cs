@@ -114,6 +114,8 @@ public sealed class EndgameContentTests
             {
                 if (!Character(m.Sprite)) problems.Add($"encounter {e.Id}: sprite {m.Sprite}");
                 if (!weapons.Contains(m.Weapon)) problems.Add($"encounter {e.Id}: weapon {m.Weapon}");
+                // health is granular now (a pistol round does 28): single-digit hp is the old scale, a one-hit kill
+                if (m.Hp < 30) problems.Add($"encounter {e.Id}: {m.NameEn} hp {m.Hp} is on the old health scale");
             }
 
             foreach (var a in e.Allies)
