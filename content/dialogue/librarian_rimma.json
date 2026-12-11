@@ -1,0 +1,114 @@
+{
+  "id": "librarian_rimma",
+  "character": "librarian_rimma",
+  "start": "greet",
+  "starts": [
+    { "requires": { "flag": "walter_after_seen" }, "node": "after" },
+    { "requires": { "flag": "walter_reveal_seen" }, "node": "reveal" }
+  ],
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Good evening. Welcome to Walter Library. Voices down past the gates, please. How can I help you?",
+      "choices": [
+        { "en": "Can I get a library card?", "next": "card" },
+        { "en": "What's on each floor?", "next": "floors" },
+        { "en": "Are you open all night?", "next": "hours" },
+        { "en": "What's in the basement?", "next": "basement" },
+        { "en": "Who's Hailey?", "requires": { "flag": "walter_arrived", "notFlag": "walter_reveal_seen" }, "next": "hailey" },
+        { "en": "Who has Study Room 3?", "requires": { "flag": "walter_arrived", "notFlag": "walter_reveal_seen" }, "next": "room3" },
+        { "en": "Bye.", "next": null }
+      ]
+    },
+    "card": {
+      "portrait": "neutral",
+      "en": "Certainly. Fill in this form, attach a photograph, and take it to Administration for a residence stamp. Clerk Boris does the stamps. Then four to six weeks.",
+      "choices": [
+        { "en": "Four to six weeks?", "next": "card_weeks" },
+        { "en": "Never mind.", "next": "greet" }
+      ]
+    },
+    "card_weeks": {
+      "portrait": "worried",
+      "en": "Boris has had our new form since 2011. He says he is reviewing it. Until then you may read anything you like in the building. Sitting down.",
+      "choices": [
+        { "en": "Fair enough.", "next": "greet" }
+      ]
+    },
+    "floors": {
+      "portrait": "neutral",
+      "en": "One is circulation and the catalog. Two is the Reading Room, silence enforced. Three is the stacks and the study rooms. Four is terminals and microfilm. The lift only goes up.",
+      "choices": [
+        { "en": "Only up?", "next": "lift" },
+        { "en": "Thanks.", "next": "greet" }
+      ]
+    },
+    "lift": {
+      "portrait": "neutral",
+      "en": "One floor at a time, and from the fourth it comes back down to the first. Facilities says it was installed that way. Take the stairs down.",
+      "choices": [
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "hours": {
+      "portrait": "neutral",
+      "en": "During finals the building does not close. I go home at eleven. By the gate log, Miss Moore is the last one out every night, around two. She is very dedicated.",
+      "choices": [
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "basement": {
+      "portrait": "neutral",
+      "en": "The closed stacks. Staff only, and the staff does not go down. The terminal there has been logged in since 1994. Nobody knows the password, so nobody logs it out.",
+      "choices": [
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "hailey": {
+      "portrait": "neutral",
+      "en": "Miss Moore. Hailey Moore. One of our most regular patrons, through the gate every evening. I have sent her eleven emails about three overdue books.",
+      "choices": [
+        { "en": "That was Carl at the gate.", "next": "hailey_carl" },
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "hailey_carl": {
+      "portrait": "neutral",
+      "en": "The gate read Miss Moore's card, so it was Miss Moore. If it was somebody else, that is a matter for Miss Moore.",
+      "choices": [
+        { "en": "Right.", "next": "greet" }
+      ]
+    },
+    "room3": {
+      "portrait": "happy",
+      "en": "Study Room 3 is booked by Miss Sadie for Alpha Chi Omega, every night until finals. She books it properly, at this desk, a week ahead. I wish everybody did.",
+      "choices": [
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "reveal": {
+      "portrait": "worried",
+      "en": "Miss Moore came down and explained. I have been saying good evening to a young man since April. The gate said Hailey, so I said Hailey.",
+      "choices": [
+        { "en": "Not your fault.", "next": "reveal_fault" },
+        { "en": "Bye.", "next": null }
+      ]
+    },
+    "reveal_fault": {
+      "portrait": "neutral",
+      "en": "No. It is the gate's fault. I have written to Facilities. They will reply in four to six weeks.",
+      "choices": [
+        { "en": "Good luck.", "next": "greet" }
+      ]
+    },
+    "after": {
+      "portrait": "neutral",
+      "en": "Mr. Carl has agreed to a payment plan for the fines. Forty lei every Monday, in person, at this desk. He has also applied for a card of his own.",
+      "choices": [
+        { "en": "Can I get a card too?", "next": "card" },
+        { "en": "What's on each floor?", "next": "floors" },
+        { "en": "Bye.", "next": null }
+      ]
+    }
+  }
+}

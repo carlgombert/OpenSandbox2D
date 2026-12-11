@@ -515,6 +515,7 @@ public sealed partial class WorldScene : IScene
         UpdateAquariumDefense(dt);
         UpdateEncounter(dt);
         UpdateWalk(dt);
+        UpdateStacks(dt);
         UpdateCasing(dt);
         if ((IsAquariumDefenseActive && _defense.IsPlayerRespawning) || IsEncounterPlayerDown)
         {
@@ -549,6 +550,7 @@ public sealed partial class WorldScene : IScene
         _nearFactoryStation = IsNearFactoryStation();
         _nearbyExhibit = FindNearbyExhibit();
         _nearbyFishDesk = FindNearbyFishDesk();
+        FindStacksCrank();
 
         var interact = input.LocalPlayer.Confirm || _queuedInteract;
         _queuedInteract = false;
@@ -558,6 +560,8 @@ public sealed partial class WorldScene : IScene
         if (TryStartCasingNote())
             return;
         if (TryUseDrill())
+            return;
+        if (_nearbyNpc is null && TryCrankStacks())
             return;
 
         if (_nearbyNpc is not null)
@@ -702,6 +706,7 @@ public sealed partial class WorldScene : IScene
         _nearbyExhibit = null;
         _nearbyLookShop = null;
         _nearbyFishDesk = null;
+        _nearStacksCrank = false;
         _queuedInteract = false;
     }
 
@@ -1538,6 +1543,8 @@ public sealed partial class WorldScene : IScene
             (prompt, target) = (HudPrompt.Use, note);
         else if (_nearbyNpc is not null)
             (prompt, target) = (HudPrompt.Talk, _nearbyNpc.NameEn);
+        else if (_nearStacksCrank)
+            (prompt, target) = (HudPrompt.Use, StacksPrompt());
         else if (_onDoor)
             (prompt, target) = (HudPrompt.Enter, _doorTarget);
         else if (_nearbySpot is not null)
@@ -2114,6 +2121,8 @@ public sealed partial class WorldScene : IScene
     {
         foreach (var obj in _map.Objects)
             yield return obj;
+        foreach (var carriage in StacksProps())
+            yield return carriage;
 
         if (_decor is null || _furniture is null)
             yield break;

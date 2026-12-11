@@ -1,0 +1,17 @@
+{
+  "id": "walter_caught",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "say", "speakerId": "axo_kenzie", "speakerName": "Kenzie", "portrait": "kenzie_worried", "en": "Hi! Hi. Sorry. Were you in the shelves? By our vent? Okay. That's okay!", "fallbackSpeakerId": "axo_sadie", "fallbackSpeakerName": "Sadie", "fallbackEn": "Excuse me. Were you at our vent? Okay. The stacks are closed during chapter.", "fallbackPortrait": "sadie_neutral"},
+    {"type": "say", "speakerId": "axo_kenzie", "speakerName": "Kenzie", "portrait": "kenzie_happy", "en": "The stacks are kind of staff only during chapter? I'll walk you down! It's right here.", "fallbackSpeakerId": "axo_sadie", "fallbackSpeakerName": "Sadie", "fallbackEn": "I'll walk you down. Come on.", "fallbackPortrait": "sadie_neutral"},
+    {"type": "fade", "alpha": 1.0, "duration": 0.5},
+    {"type": "sfx", "sfx": "door_open", "volume": 0.7, "pitch": -0.2},
+    {"type": "load_map", "map": "interior_walter_2", "spawnX": 3, "spawnY": 3},
+    {"type": "move_player", "toTileX": 3.0, "toTileY": 3.0, "duration": 0.0, "facing": "south"},
+    {"type": "camera", "tileX": 3.0, "tileY": 6.0},
+    {"type": "fade", "alpha": 0.0, "duration": 0.5},
+    {"type": "banner", "title": "SHOWN OUT", "subtitle": "Kenzie walked you down to the Reading Room and said have a great night. Give it a minute.", "duration": 2.6},
+    {"type": "release_camera"}
+  ]
+}

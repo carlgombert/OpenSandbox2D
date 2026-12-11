@@ -1,0 +1,19 @@
+{
+  "id": "walter_reveal_alone",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "camera", "tileX": 22.0, "tileY": 6.0, "duration": 0.8, "ease": "smooth"},
+    {"type": "parallel", "branches": [{"type": "sequence", "steps": [{"type": "move_player", "toTileX": 28.0, "toTileY": 8.0, "duration": -1.0, "facing": "west"}, {"type": "move_player", "toTileX": 26.0, "toTileY": 8.0, "duration": -1.0, "facing": "north"}]}]},
+    {"type": "say", "speakerId": "axo_sadie", "speakerName": "Sadie", "portrait": "sadie_worried", "en": "Hi. You were Carl's friend. We heard. I'm sorry.", "fallbackSpeakerId": "axo_brooke", "fallbackSpeakerName": "Brooke", "fallbackEn": "You were Carl's friend. We heard. Sorry.", "fallbackPortrait": "brooke_neutral"},
+    {"type": "say", "speakerId": "axo_sadie", "speakerName": "Sadie", "portrait": "sadie_neutral", "en": "Item four was about him. He had Hailey's library card since April. Her account's frozen. It doesn't matter much now, but she still needs it.", "fallbackSpeakerId": "axo_brooke", "fallbackSpeakerName": "Brooke", "fallbackEn": "Item four was Carl. He had Hailey's library card since April and her account's frozen. She still needs it.", "fallbackPortrait": "brooke_neutral"},
+    {"type": "say", "speakerId": "axo_brooke", "speakerName": "Brooke", "portrait": "brooke_neutral", "en": "It's probably in Peter's couch. Her Brita's in their fridge. If you want to do something useful.", "fallbackSpeakerId": "axo_sadie", "fallbackSpeakerName": "Sadie", "fallbackEn": "It's probably in Peter's couch. Her Brita's in their fridge. If you want to help.", "fallbackPortrait": "sadie_neutral"},
+    {"type": "sfx", "sfx": "door_open", "volume": 0.6, "pitch": 0.1},
+    {"type": "spawn_actor", "actorId": "hailey", "sprite": "npc_hailey", "tileX": 28.0, "tileY": 14.0, "facing": "north", "npc": "axo_hailey"},
+    {"type": "move_actor", "actorId": "hailey", "toTileX": 28.0, "toTileY": 8.0, "facing": "west"},
+    {"type": "say", "speakerId": "axo_hailey", "speakerName": "Hailey", "portrait": "hailey_worried", "en": "Hey. I got the text. I just want my card back. And my Brita. That's all I ever wanted from him."},
+    {"type": "parallel", "branches": [{"type": "sequence", "steps": [{"type": "move_actor", "actorId": "hailey", "toTileX": 28.0, "toTileY": 5.0, "direct": true}, {"type": "move_actor", "actorId": "hailey", "toTileX": 23.0, "toTileY": 5.0, "direct": true}, {"type": "move_actor", "actorId": "hailey", "toTileX": 23.0, "toTileY": 4.0, "facing": "south"}]}]},
+    {"type": "set_flag", "flag": "walter_reveal_seen"},
+    {"type": "release_camera"}
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "id": "axo_bea",
+  "character": "axo_bea",
+  "start": "greet",
+  "starts": [
+    { "requires": { "flag": "walter_after_seen" }, "node": "after" },
+    { "requires": { "flag": "walter_reveal_seen" }, "node": "sorry" },
+    { "requires": { "flag": "walter_listened" }, "node": "listened" },
+    { "requires": { "flag": "bea_talked" }, "node": "again" },
+    { "requires": { "flag": "walter_arrived" }, "node": "mission" }
+  ],
+  "nodes": {
+    "greet": {
+      "portrait": "worried",
+      "en": "Oh! Hi. Sorry. I'm not hiding. I'm studying. Back here, where it's quiet and nobody from my chapter comes. Which is not why I'm here.",
+      "choices": [
+        { "en": "Who are you hiding from?", "next": "hiding" },
+        { "en": "What are you studying?", "next": "studying" },
+        { "en": "Bye.", "next": null }
+      ]
+    },
+    "hiding": {
+      "portrait": "worried",
+      "en": "Nobody! Okay, Brooke. A little. I told my boyfriend something from the group chat and now Brooke looks at me like I'm a leak. I'm not a leak. I'm a little bit a leak.",
+      "choices": [
+        { "en": "Who's your boyfriend?", "next": "danny" },
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "danny": {
+      "portrait": "happy",
+      "en": "Danny! He's friends with Carl, the guy who's always up here? Danny says Carl's really nice. Danny says that about everybody though.",
+      "choices": [
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "studying": {
+      "portrait": "worried",
+      "en": "Organic chemistry. I've been on the same page for forty minutes. I keep hearing the shelves move and thinking they're coming for me.",
+      "choices": [
+        { "en": "Are they?", "next": "shelves" },
+        { "en": "Good luck.", "next": "greet" }
+      ]
+    },
+    "shelves": {
+      "portrait": "worried",
+      "en": "No! Probably not. There's a grad student who runs them from the panel and he never looks down the aisle first. You look down the aisle. Seriously.",
+      "choices": [
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "mission": {
+      "portrait": "worried",
+      "en": "Oh my god, you're Carl's friend. Danny showed me a picture of you guys at the rec. Okay. Hi. I'm not supposed to talk to you about any of this.",
+      "choices": [
+        { "en": "About what?", "next": "kicked" },
+        { "en": "Carl thinks you all hate him.", "next": "hate" },
+        { "en": "Later.", "next": null }
+      ]
+    },
+    "hate": {
+      "portrait": "worried",
+      "en": "We don't hate him! Okay, Brooke might. But it's not about him him. It's about a thing. A specific thing. I can't say what. I don't even know what!",
+      "choices": [
+        { "en": "You don't know?", "next": "kicked" }
+      ]
+    },
+    "kicked": {
+      "portrait": "worried",
+      "en": "They kicked me out for item four. Sadie said it's a conflict of interest because I'm dating Danny and Danny would tell Carl. Which, okay. He would.",
+      "choices": [
+        { "en": "So what is item four?", "next": "dont_know" }
+      ]
+    },
+    "dont_know": {
+      "portrait": "worried",
+      "en": "I don't know! It's been under a pink sticky note since April. Brooke printed something. Kenzie keeps saying 'tonight' and then looking at me.",
+      "choices": [
+        { "en": "How do I find out?", "next": "vents" }
+      ]
+    },
+    "vents": {
+      "portrait": "neutral",
+      "en": "Okay. Okay okay okay. Room 3 has old air vents in the glass, at the bottom. The rolling shelves go right up to it. Get to the end of an aisle and you can hear everything.",
+      "choices": [
+        { "en": "How do you know that?", "next": "vents_how" },
+        { "en": "How do I get into an aisle?", "next": "crank" }
+      ]
+    },
+    "vents_how": {
+      "portrait": "happy",
+      "en": "I listened in on formal pairings last year. I got paired with Danny. So it worked out. Please don't tell Sadie.",
+      "choices": [
+        { "en": "How do I get into an aisle?", "next": "crank" }
+      ]
+    },
+    "crank": {
+      "portrait": "neutral",
+      "en": "There's a big wheel on the end of each shelf. Stand at the bottom of the aisle you want and crank. It's loud. And there's a grad student at the panel who opens aisles whenever.",
+      "choices": [
+        { "en": "Whenever?", "next": "grad" }
+      ]
+    },
+    "grad": {
+      "portrait": "worried",
+      "en": "He needs a book, he hits the button. The panel buzzes first and then the shelves just go. The safety bar's been broken since before I was born. If it buzzes, get out.",
+      "choices": [
+        { "en": "What about the girls?", "next": "girls" }
+      ]
+    },
+    "girls": {
+      "portrait": "worried",
+      "en": "They can see through the glass, so don't sit at a vent while Sadie's looking at it. And Kenzie's on the door. She'll be super nice to you and then walk you down to two.",
+      "choices": [
+        { "en": "Thanks, Bea.", "effects": [{ "setFlag": "bea_talked" }], "next": null },
+        { "en": "Why are you helping me?", "effects": [{ "setFlag": "bea_talked" }], "next": "why" }
+      ]
+    },
+    "why": {
+      "portrait": "worried",
+      "en": "Because I'm the one who told Danny about the group chat, and Danny told Carl, and now Carl thinks everybody hates him. That's kind of on me. Please don't tell Brooke.",
+      "choices": [
+        { "en": "I won't.", "next": null }
+      ]
+    },
+    "again": {
+      "portrait": "worried",
+      "en": "Did you hear anything? Wait, don't tell me, I'll tell Danny. Okay: wheel at the bottom, walk up to the glass, watch Sadie. If it buzzes, get out.",
+      "choices": [
+        { "en": "The grad student again?", "next": "grad_again" },
+        { "en": "Got it.", "next": null }
+      ]
+    },
+    "grad_again": {
+      "portrait": "worried",
+      "en": "He needs a book, he hits the button. The panel buzzes first and then the shelves just go. The safety bar's been broken since before I was born. If it buzzes, get out.",
+      "choices": [
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "listened": {
+      "portrait": "worried",
+      "en": "You heard it? Is it bad? No. Don't tell me. Okay, tell me a little. No! Go tell Carl. He's hiding in the Reading Room. Danny says he always takes the same table.",
+      "choices": [
+        { "en": "Going.", "next": null }
+      ]
+    },
+    "sorry": {
+      "portrait": "worried",
+      "en": "So it was the library card. I thought it was going to be so much worse. I told Danny it was going to be so much worse. I should text Danny.",
+      "choices": [
+        { "en": "Where would the card be?", "next": "sorry_card" },
+        { "en": "Probably.", "next": null }
+      ]
+    },
+    "sorry_card": {
+      "portrait": "neutral",
+      "en": "Carl said Peter's couch? Danny says that couch has eaten two phones and half a rotisserie chicken. Check under the cushions. All the way under.",
+      "choices": [
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "after": {
+      "portrait": "happy",
+      "en": "Danny's coming to Chipotle too. Sadie said members and guests. He's so excited. He's never had Chipotle. Neither have I. Is it good?",
+      "choices": [
+        { "en": "It's good.", "next": null }
+      ]
+    }
+  }
+}

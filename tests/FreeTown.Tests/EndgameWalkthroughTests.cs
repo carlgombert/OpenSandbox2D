@@ -1,6 +1,7 @@
 using FreeTown.Combat.Encounters;
 using FreeTown.Cutscene;
 using FreeTown.Story;
+using FreeTown.World.Stacks;
 
 namespace FreeTown.Tests;
 
@@ -29,7 +30,8 @@ public sealed class EndgameWalkthroughTests
         public void ClearFlag(string flag) => Flags.Remove(flag);
         public bool HasItem(string itemId, int minCount = 1) => Items.GetValueOrDefault(itemId) >= minCount;
         public string HeldItem { get; set; } = "";
-        public bool IsNpcDead(string npcId) => false;
+        public HashSet<string> Dead { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public bool IsNpcDead(string npcId) => Dead.Contains(npcId);
         public int GetStat(string statId) => Stats.GetValueOrDefault(statId);
         public void AddStat(string statId, int delta) => Stats[statId] = GetStat(statId) + delta;
     }
@@ -606,6 +608,205 @@ public sealed class EndgameWalkthroughTests
         Assert.Contains("hotel_lobby_zhenya", _played);
         Assert.True(_s.HasFlag("met_zhenya"));
         Assert.True(Done("stuck_in_moscow"));
+    }
+
+    // ------------------------------------------------------------------ Item Four (Carl and AXO at Walter Library)
+    private static readonly string[] WalterRevealPaths = { "walter_reveal", "walter_reveal_alone" };
+
+    private CasingDef? Listening() =>
+        CasingCatalog.LoadFromFile(Path.Combine(_content, "data", "casing.json")).ActiveFor(_s.MapId, _s, storyMode: !_freePlay);
+
+    private bool GradAtThePanel() =>
+        StacksCatalog.LoadFromFile(Path.Combine(_content, "data", "stacks.json")).ForMap("interior_walter_3")!.Operator!.When.Evaluate(_s);
+
+    private bool HaileyIn() =>
+        StoryPresence.LoadFromFile(Path.Combine(_content, "story", "presence.json")).IsPresent("axo_hailey", _s, story: !_freePlay);
+
+    /// <summary>Carl: "Let's hit Walter." Bea tells you about the vents; you overhear all three.</summary>
+    private CasingDef ItemFour_ToTheVents()
+    {
+        At("town_center", 99, 21, 20f);
+        Choose("met_carl", "carl_study_invite");
+        Assert.DoesNotContain("to_walter", _played);
+        Choose("carl_walter_started");                            // Carl's "Let's hit Walter." then "Let's go."
+        Assert.Contains("to_walter", _played);
+        Assert.Equal("interior_walter", _s.MapId);
+        Assert.True(_s.HasFlag("walter_arrived"));
+        Assert.False(HaileyIn());                                 // she stopped coming in April
+
+        At("interior_walter_3", 22, 24);
+        Assert.Null(Listening());                                 // not until Bea says how
+        Assert.False(GradAtThePanel());
+        Choose("bea_talked");
+        var job = Listening();
+        Assert.NotNull(job);
+        Assert.Equal("walter_listening", job!.Id);
+        Assert.True(GradAtThePanel());                            // and the shelves start moving on their own
+        return job;
+    }
+
+    private void Overhear(CasingDef job)
+    {
+        foreach (var note in job.Notes.Reverse())                 // any order: each vent plays what it overheard
+        {
+            Choose(note.Flag);
+            Assert.Contains(note.Flag, _played);
+        }
+
+        Host(job.OnDone);
+        Settle();
+        Assert.True(_s.HasFlag("walter_listened"));
+        Assert.Null(Listening());
+        Assert.False(GradAtThePanel());                           // the grad student goes back to his book
+    }
+
+    private void ItemFour_Errands()
+    {
+        Assert.True(HaileyIn());
+        At("interior_flat_peter_morrie", 14, 5);
+        Use("walter_fridge");                                     // the Brita first: either order works
+        Assert.False(Done("item_four"));
+        Use("walter_couch");
+        Assert.Equal(1, _s.Items["brita_pitcher"]);
+        Assert.Equal(1, _s.Items["library_card_hailey"]);
+        Assert.Equal(2, _s.Cash);
+        Assert.DoesNotContain(_world.Shown(_s), x => x.Id is "walter_couch" or "walter_fridge");
+
+        At("interior_walter_3", 23, 5);
+        Take("library_card_hailey");                              // Hailey: "Here's your library card."
+        Choose("card_returned");
+        Assert.DoesNotContain(_played, p => p.StartsWith("walter_after", StringComparison.Ordinal));
+        Take("brita_pitcher");                                    // "Here's your Brita too."
+        Choose("brita_returned");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ItemFour_TheVents_TheReveal_TheCard_ThenChipotle(bool freePlay)
+    {
+        if (freePlay)
+            AsFreePlay();
+        Overhear(ItemFour_ToTheVents());
+        Assert.DoesNotContain(_world.Shown(_s), x => x.Id == "walter_knock");   // tell Carl first
+
+        At("interior_walter_2", 11, 9);
+        Choose("carl_told");                                      // Carl: "...The Brita. I'm going up there."
+        At("interior_walter_3", 28, 11);
+        Use("walter_knock");
+        Assert.Contains("walter_reveal", _played);
+        Assert.DoesNotContain("walter_reveal_alone", _played);
+        Assert.True(_s.HasFlag("walter_reveal_seen"));
+
+        ItemFour_Errands();
+        Assert.Contains("walter_after", _played);
+        Assert.DoesNotContain("walter_after_alone", _played);
+        Assert.True(_s.HasFlag("carl_chipotle_next"));
+        Assert.True(_s.HasFlag("axo_chipotle_in"));
+        Assert.True(Done("item_four"));
+        Assert.Null(Listening());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ItemFour_CaughtAtTheVent_KenzieWalksYouDown_AndTheNotesKeep(bool freePlay)
+    {
+        if (freePlay)
+            AsFreePlay();
+        var job = ItemFour_ToTheVents();
+        Choose(job.Notes[0].Flag);
+        Host(job.OnCaught);
+        Assert.Contains("walter_caught", _played);
+        Assert.Equal("interior_walter_2", _s.MapId);
+        Assert.Null(Listening());                                 // nobody's watching you down here
+
+        At("interior_walter_3", 22, 24);
+        Assert.Equal("walter_listening", Listening()!.Id);           // back upstairs, the job picks up again
+        Assert.True(_s.HasFlag(job.Notes[0].Flag));               // what you heard, you heard
+        Overhear(job);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ItemFour_CarlDiesAfterTheGate_TheGirlsTellYouAnyway(bool freePlay)
+    {
+        if (freePlay)
+            AsFreePlay();
+        Overhear(ItemFour_ToTheVents());
+        _s.Dead.Add("friend_carl");
+        At("interior_walter_3", 28, 11);
+        Use("walter_knock");                                      // no Carl to tell: the door is the next thing
+        Assert.Contains("walter_reveal_alone", _played);
+        Assert.DoesNotContain("walter_reveal", _played);
+
+        ItemFour_Errands();
+        Assert.Contains("walter_after_alone", _played);
+        Assert.False(_s.HasFlag("carl_chipotle_next"));
+        Assert.True(Done("item_four"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ItemFour_BeaDead_HaileyDead_StillEnds(bool freePlay)
+    {
+        if (freePlay)
+            AsFreePlay();
+        At("town_center", 99, 21, 20f);
+        Choose("met_carl", "carl_study_invite", "carl_walter_started");
+        _s.Dead.Add("axo_bea");
+        At("interior_walter_3", 22, 24);
+        var job = Listening();
+        Assert.NotNull(job);                                      // no Bea to ask: the vents are open anyway
+        Assert.True(GradAtThePanel());
+        Overhear(job!);
+
+        At("interior_walter_2", 11, 9);
+        Choose("carl_told");
+        At("interior_walter_3", 28, 11);
+        Use("walter_knock");
+        _s.Dead.Add("axo_hailey");
+        Settle();
+        Assert.Contains("walter_after_no_hailey", _played);
+        Assert.True(Done("item_four"));                           // the errands close with it
+        Assert.DoesNotContain(_world.Shown(_s), x => x.Id is "walter_couch" or "walter_fridge");
+    }
+
+    [Fact]
+    public void ItemFour_TheFlagsTheWalkthroughStandsInFor_AreSetByTheirDialogue()
+    {
+        static IEnumerable<System.Text.Json.JsonElement> Choices(string dialogue)
+        {
+            var path = Path.Combine(CutsceneRunnerTests.FindRepoRoot(), "content", "dialogue", $"{dialogue}.json");
+            var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+            return doc.RootElement.GetProperty("nodes").EnumerateObject()
+                .SelectMany(n => n.Value.GetProperty("choices").EnumerateArray());
+        }
+
+        static bool Sets(string dialogue, string flag) => Choices(dialogue).Any(c =>
+            c.TryGetProperty("effects", out var fx) &&
+            fx.EnumerateArray().Any(e => e.TryGetProperty("setFlag", out var f) && f.GetString() == flag));
+
+        Assert.True(Sets("friend_carl", "carl_walter_started"));
+        Assert.True(Sets("friend_carl", "carl_told"));
+        Assert.True(Sets("axo_bea", "bea_talked"));
+        Assert.True(Sets("axo_hailey", "card_returned"));
+        Assert.True(Sets("axo_hailey", "brita_returned"));
+
+        // each hand-in takes the item it needs, and only shows while you carry it
+        foreach (var (flag, item) in new[] { ("card_returned", "library_card_hailey"), ("brita_returned", "brita_pitcher") })
+        {
+            var give = Choices("axo_hailey").Where(c => c.TryGetProperty("effects", out var fx) &&
+                                                        fx.EnumerateArray().Any(e => e.TryGetProperty("setFlag", out var f) && f.GetString() == flag)).ToList();
+            Assert.NotEmpty(give);
+            Assert.All(give, c =>
+            {
+                Assert.Equal(item, c.GetProperty("requires").GetProperty("item").GetString());
+                Assert.Contains(c.GetProperty("effects").EnumerateArray(), e => e.TryGetProperty("takeItem", out var t) && t.GetString() == item);
+            });
+        }
     }
 
     private IEnumerable<CutsceneStep> Flatten(IEnumerable<CutsceneStep> steps)

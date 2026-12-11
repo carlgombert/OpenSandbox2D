@@ -156,6 +156,10 @@ public sealed record HudState
     public int CasingNotesTotal { get; init; }
     public float CasingNoteProgress01 { get; init; } = -1f;
     public string? CasingNotice { get; init; }
+    /// <summary>Label for the notes counter ("Notes", "Overheard").</summary>
+    public string CasingCounterEn { get; init; } = "Notes";
+    /// <summary>Shown under the title while a note is being taken.</summary>
+    public string CasingProgressEn { get; init; } = "Taking notes... keep still";
 
     // Aquarium Defense (#PROTECTPETER) HUD snapshot
     public bool DefenseActive { get; init; }

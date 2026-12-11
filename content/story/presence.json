@@ -142,6 +142,13 @@
       },
       "sandbox": true,
       "freePlay": true
+    },
+    {
+      "npc": "axo_hailey",
+      "when": {
+        "flag": "walter_reveal_seen"
+      },
+      "freePlay": true
     }
   ]
 }

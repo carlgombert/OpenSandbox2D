@@ -51,6 +51,7 @@ class Look:
     stripes: Optional[str] = None    # horizontal stripes across the top (striped tee); stripe colour
     nose_ring: Optional[str] = None  # small hoop through the nostril (portrait)
     fish_head: Optional[str] = None  # "carp" or "catfish": scaly fish head with dorsal crest & bulbous eyes
+    letters: Optional[str] = None    # sorority letters across the chest of a crewneck (AXO): letter colour
 
 
 def put(cv: Canvas, x: int, y: int, c: Optional[str]) -> None:
@@ -223,6 +224,11 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
         put(cv, 7, 11, u); put(cv, 8, 11, u)
         if lk.emblem or lk.logo:
             put(cv, 9, 12, lk.emblem or lk.logo)
+        if lk.letters:
+            # three Greek letters across the chest, a stitched shadow under them
+            for x in (6, 8, 10):
+                put(cv, x - 1 if x == 10 else x, 12, lk.letters)
+            hrow(cv, 6, 9, 13, darker(b))
         if lk.necklace and st == "shirt":
             # gold chain with a small pendant
             put(cv, 6, 11, darker(lk.necklace)); put(cv, 7, 12, lk.necklace)
@@ -1464,6 +1470,62 @@ LOOKS: dict[str, Look] = {
                      top=("graphite", "coatdark", "storm"), top_style="shirt", under="graphite",
                      logo="burntorange", eye="seagreen",
                      legs=("graphite", "gunsmoke", "stone"), shoes=("silver", "white")),
+    # ---- Walter Library (Carl's Item Four side quest; maps_walter.py)
+    # head librarian, sixties: grey bun, half-moon glasses, burgundy cardigan, pearls, long dark skirt
+    "npc_rimma": Look(hair=("hairgrey", "hairwhite", "white"), hair_style="bun", glasses=True,
+                      top=("oxblood", "burgundy", "wine"), top_style="cardigan", under="bone", accent="gold",
+                      necklace="ivory", eye="slate",
+                      legs=("coal", "raven", "charcoal"), skirt=True, stockings="claydull", shoes=("coal", "soot")),
+    # AXO president and scholarship chair: blonde high ponytail, navy AXO crewneck over a white collar,
+    # pearl studs, black leggings, white sneakers
+    "npc_sadie": Look(hair=("toast", "blonde", "cream"), hair_style="ponytail", accent="navy",
+                      top=("abyss", "navy", "indigo"), top_style="shirt", under="white", letters="gold",
+                      earring="ivory", eye="skymid", blush=True,
+                      legs=("coal", "soot", "charcoal"), shoes=("silver", "white")),
+    # the ex's best friend: dark claw-clip bun, oversized grey AXO hoodie, black leggings, nose ring
+    "npc_brooke": Look(hair=("raven", "hairdark", "bark"), hair_style="bun",
+                       skin=("skinmid", "skintan", "skin"),
+                       top=("graphite", "gunsmoke", "stone"), top_style="shirt", under="gunsmoke", letters="crimson",
+                       nose_ring="silver", earring="silver", eye="umber",
+                       legs=("coal", "soot", "charcoal"), shoes=("coal", "white")),
+    # dating Carl's friend Danny, tells him everything: copper bob, freckles, pink cardigan over a white tee
+    "npc_bea": Look(hair=("sienna", "auburn", "ginger"), hair_style="bob",
+                    top=("rosy", "pink", "pinklight"), top_style="cardigan", under="white", accent="white",
+                    eye="seagreen", blush=True,
+                    legs=("denimdark", "denim", "denimlight"), shoes=("coal", "bone")),
+    # new member on door duty: two braids, pink AXO crewneck, a yellow lanyard, a clipboard she believes in
+    "npc_kenzie": Look(hair=("raven", "hairdark", "bark"), hair_style="braids",
+                       skin=("skinshadow", "skinmid", "skinwarm"),
+                       top=("fuchsia", "neonpink", "pinklight"), top_style="shirt", under="white", letters="white",
+                       necklace="signalyellow", eye="umber",
+                       legs=("denimdark", "denimmid", "denimlight"), shoes=("silver", "white")),
+    # Carl's ex: long dark hair, cream knit sweater, small gold hoops, dark jeans. She is fine. She is over it.
+    "npc_hailey": Look(hair=("raven", "hairdark", "umber"), hair_style="long",
+                       skin=("skinmid", "skintan", "skinwarm"),
+                       top=("biscuit", "linen", "cream"), top_style="shirt", under="linen",
+                       earring="gold", eye="sepia",
+                       legs=("denimdark", "denimmid", "denimlight"), shoes=("coal", "sepia")),
+    # AXO sisters at the table (background)
+    "civilian_axo_a": Look(hair=("sepia", "toast", "tan"), hair_style="ponytail", accent="white",
+                           top=("abyss", "navy", "indigo"), top_style="shirt", under="navy", letters="white",
+                           legs=("coal", "soot", "charcoal"), shoes=("silver", "white")),
+    "civilian_axo_b": Look(hair=("toast", "blonde", "cream"), hair_style="long",
+                           top=("wine", "crimson", "coral"), top_style="shirt", under="crimson", letters="white",
+                           legs=("graphite", "gunsmoke", "stone"), shoes=("silver", "white")),
+    # the grad student who runs the stacks: beanie, glasses, olive hoodie, three days awake
+    "bg_walter_grad": Look(hair=("hairdark", "hair", "barkmid"), hair_style="beanie", glasses=True,
+                           hat=("pinedark", "olive", "sage", "olive"),
+                           top=("pinedark", "olive", "sage"), top_style="hoodie",
+                           legs=("graphite", "gunsmoke", "stone"), shoes=("soot", "rubber")),
+    # students in the reading room (background)
+    "civilian_student_a": Look(hair=("umber", "sepia", "toast"), hair_style="short", glasses=True,
+                               top=("thicket", "emerald", "jade"), top_style="cardigan", under="white",
+                               legs=("coal", "soot", "charcoal"), shoes=("coal", "soot")),
+    "civilian_student_b": Look(hair=("hairdark", "hair", "barkmid"), hair_style="cap",
+                               hat=("navy", "indigo", "denimmid", "white"),
+                               skin=("skinshadow", "skinmid", "skinwarm"),
+                               top=("maroon", "burgundy", "crimson"), top_style="hoodie",
+                               legs=("graphite", "gunsmoke", "stone"), shoes=("white", "silver")),
     # ---- RecWell regulars (Carl's leg-day side quest): they are on every machine
     # squat-rack hog: buzzcut, white tank, black shorts, knee sleeves
     "civilian_gym_a": Look(hair=("umber", "sepia", "toast"), hair_style="buzzcut",

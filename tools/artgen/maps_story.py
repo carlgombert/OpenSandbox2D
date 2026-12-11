@@ -107,10 +107,13 @@ def civic_quarter(mb: MapBuilder) -> None:
 
     # --- south-east: a quiet lawn of lindens and a path to nowhere in particular
     mb.line(ax + 8, 44, ax + 8, 50, PATH, 2)                     # stops at the lawn path; the RecWell is south
-    mb.line(x0 + 2, 49, x0 + 44, 49, PATH, 2)
+    mb.line(x0 + 14, 49, x0 + 44, 49, PATH, 2)                   # starts at the alley beside Walter Library
+    import maps_walter
     for (x, y) in ((x0 + 3, 45), (x0 + 60, 51), (x0 + 63, 45), (x0 + 45, 53),
                    (x0 + 11, 53), (x0 + 33, 55), (x0 + 36, 52), (x0 + 5, 53)):
-        mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_birch", "tree_poplar"]), x, y)
+        kind = rng.choice(["tree_oak", "tree_linden_b", "tree_birch", "tree_poplar"])
+        if (x, y) not in maps_walter.SKIP_TREES:                  # Walter's roof is there now
+            mb.prop(kind, x, y)
     for (x, y) in ((x0 + 18, 47.6), (x0 + 30, 47.6)):
         mb.prop("bench_concrete", x, y)
     mb.prop("bush_lilac", x0 + 23, 46)

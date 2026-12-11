@@ -546,6 +546,50 @@
         { "takeItem": "dna_vial_morrie" }
       ],
       "cutscene": "morrie_reborn"
+    },
+    {
+      "id": "walter_knock",
+      "map": "interior_walter_3",
+      "freePlay": true,
+      "x": 28,
+      "y": 10,
+      "radius": 1.6,
+      "prompt": "Knock on Study Room 3",
+      "show": { "flag": "walter_listened", "notFlag": "walter_knocked", "any": [{ "flag": "carl_told" }, { "npcDead": "friend_carl" }] },
+      "effects": [
+        { "setFlag": "walter_knocked" }
+      ]
+    },
+    {
+      "id": "walter_couch",
+      "map": "interior_flat_peter_morrie",
+      "freePlay": true,
+      "x": 9,
+      "y": 8,
+      "radius": 1.6,
+      "prompt": "Dig through the couch cushions",
+      "show": { "flag": "walter_reveal_seen", "notFlag": "card_found" },
+      "effects": [
+        { "giveItem": "library_card_hailey" },
+        { "giveCash": 2 },
+        { "setFlag": "card_found" },
+        { "toast": "All the way under: 2 lei, a sock, a protein bar wrapper, and Hailey's library card. It's sticky." }
+      ]
+    },
+    {
+      "id": "walter_fridge",
+      "map": "interior_flat_peter_morrie",
+      "freePlay": true,
+      "x": 15,
+      "y": 4,
+      "radius": 1.6,
+      "prompt": "Take the Brita out of the fridge",
+      "show": { "flag": "walter_reveal_seen", "notFlag": "brita_found" },
+      "effects": [
+        { "giveItem": "brita_pitcher" },
+        { "setFlag": "brita_found" },
+        { "toast": "Top shelf, behind Morrie's vials: a Brita with an H on the lid. Something blue is soaking the filter." }
+      ]
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "id": "walter_plaque",
+  "width": 12,
+  "height": 9,
+  "anchorX": 6,
+  "anchorY": 29,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "bronze",
+    "b": "brassdark",
+    "c": "gold"
+  },
+  "pixels": [
+    "bbbbbbbbbbbb",
+    "baaaaaaaaaab",
+    "baccccccccab",
+    "baaaaaaaaaab",
+    "baccccccccab",
+    "baaaaaaaaaab",
+    "baccccccccab",
+    "baaaaaaaaaab",
+    "bbbbbbbbbbbb"
+  ]
+}

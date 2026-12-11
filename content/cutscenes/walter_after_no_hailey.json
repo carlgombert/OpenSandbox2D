@@ -1,0 +1,11 @@
+{
+  "id": "walter_after_no_hailey",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "wait", "duration": 0.4},
+    {"type": "set_flag", "flag": "walter_after_seen"},
+    {"type": "set_flag", "flag": "carl_chipotle_next"},
+    {"type": "banner", "title": "ITEM FOUR", "subtitle": "Nobody's coming for that library card now.", "duration": 2.8}
+  ]
+}

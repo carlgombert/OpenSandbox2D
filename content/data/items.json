@@ -565,5 +565,27 @@
     "description": {
       "en": "Cloudy. Smells faintly of hotdog suit. The label says MORRIE in Peter's handwriting, underlined twice."
     }
+  },
+  {
+    "id": "library_card_hailey",
+    "name": {
+      "en": "Hailey's library card"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "Walter Library card: MOORE, HAILEY. The photo is a girl in a navy crewneck. It came out of Peter's couch and it's sticky."
+    }
+  },
+  {
+    "id": "brita_pitcher",
+    "name": {
+      "en": "Brita pitcher"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "A Brita with an H on the lid in pink nail polish. Something pale blue is soaking the filter. It is not water."
+    }
   }
 ]

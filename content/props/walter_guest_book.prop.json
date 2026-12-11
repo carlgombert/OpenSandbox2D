@@ -1,0 +1,59 @@
+{
+  "id": "walter_guest_book",
+  "width": 18,
+  "height": 28,
+  "anchorX": 9,
+  "anchorY": 27,
+  "hitbox": {
+    "x": 4,
+    "y": 22,
+    "w": 10,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.5
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "ink",
+    "c": "bark",
+    "d": "barkmid",
+    "e": "wood",
+    "f": "ash",
+    "g": "woodmid",
+    "h": "putty",
+    "i": "paper"
+  },
+  "pixels": [
+    "..................",
+    "..............b...",
+    ".............b....",
+    "....iiiiihiiii....",
+    "....iiiiihiiii....",
+    "...aifffihiiiia...",
+    "..aeiiiiihfffiea..",
+    "..aeiiiiihiiiiea..",
+    "..aeiiiiihiiiiea..",
+    "..aeeeeeeeeeeeea..",
+    "..aeeeeeeeeeeeea..",
+    "..agggggggggggga..",
+    "..adddddddddddca..",
+    "..adddddddddddca..",
+    "..adddddddddddca..",
+    "..adddddddddddca..",
+    "..adddddddddddca..",
+    "..adddddddddddca..",
+    "..adddddddddddca..",
+    "..adddddddddddca..",
+    "..adddddddddddca..",
+    "..adddddddddddca..",
+    "..acdcdcdcdcdcca..",
+    "..adcdcdcdcdcdca..",
+    "..acdcdcdcdcdcca..",
+    "..adcdcdcdcdcdca..",
+    "..aaaaaaaaaaaaaa..",
+    "..aaaaaaaaaaaaaa.."
+  ]
+}

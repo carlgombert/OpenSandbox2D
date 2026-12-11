@@ -1,0 +1,88 @@
+{
+  "id": "axo_brooke",
+  "character": "axo_brooke",
+  "start": "greet",
+  "starts": [
+    { "requires": { "flag": "walter_after_seen" }, "node": "after" },
+    { "requires": { "flag": "walter_reveal_seen" }, "node": "errand" },
+    { "requires": { "flag": "walter_arrived" }, "node": "meeting" }
+  ],
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Room's booked. If you want the sign-in sheet, it's on the desk outside with Kenzie.",
+      "choices": [
+        { "en": "What do you do in AXO?", "next": "treasurer" },
+        { "en": "Do you know Peter?", "next": "peter" },
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "treasurer": {
+      "portrait": "neutral",
+      "en": "Treasurer. Dues, receipts, the formal deposit. Eleven people haven't paid dues. I have the list and I read it out at chapter.",
+      "choices": [
+        { "en": "Harsh.", "next": "harsh" },
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "harsh": {
+      "portrait": "neutral",
+      "en": "It's sixty lei. Every single one of them found sixty lei for formal tickets.",
+      "choices": [
+        { "en": "Fair.", "next": "greet" }
+      ]
+    },
+    "peter": {
+      "portrait": "happy",
+      "en": "Fez guy? We matched on Hinge. His first message was a picture of himself on a rock. I said cool rock. He said thanks, it's limestone. That was it.",
+      "choices": [
+        { "en": "That's Peter.", "next": "greet" }
+      ]
+    },
+    "meeting": {
+      "portrait": "neutral",
+      "en": "Nope. We're in a meeting and the room's booked till close. Bye.",
+      "choices": [
+        { "en": "What meeting?", "requires": { "notFlag": "walter_listened" }, "next": "meeting_2" },
+        { "en": "Bye.", "next": null }
+      ]
+    },
+    "meeting_2": {
+      "portrait": "neutral",
+      "en": "Chapter. Item four's tonight and I've been waiting on it since April. Go away, please.",
+      "choices": [
+        { "en": "Going.", "next": null }
+      ]
+    },
+    "errand": {
+      "portrait": "neutral",
+      "en": "Couch and fridge. Go. The longer you take, the longer Carl sits in here breathing.",
+      "choices": [
+        { "en": "What's the total?", "next": "fines" },
+        { "en": "Going.", "next": null }
+      ]
+    },
+    "fines": {
+      "portrait": "neutral",
+      "en": "Three forty in fines, plus a Brita filter if it's ruined, and it's ruined, because Morrie. Carl can do the math. He's comp sci.",
+      "choices": [
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "after": {
+      "portrait": "happy",
+      "en": "Carl paid the first forty. In coins. He counted them out on the desk while Rimma watched him do it.",
+      "choices": [
+        { "en": "Proud of him.", "next": null },
+        { "en": "What's next?", "next": "after_2" }
+      ]
+    },
+    "after_2": {
+      "portrait": "neutral",
+      "en": "Chipotle. I'm getting a bowl and two sides and I'm not sharing the chips. I don't care whose card he's on.",
+      "choices": [
+        { "en": "Fair.", "next": null }
+      ]
+    }
+  }
+}

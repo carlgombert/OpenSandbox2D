@@ -1,0 +1,47 @@
+{
+  "id": "walter_fountain",
+  "width": 16,
+  "height": 24,
+  "anchorX": 8,
+  "anchorY": 23,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "sepia",
+    "c": "lead",
+    "d": "iron",
+    "e": "steel",
+    "f": "caramel",
+    "g": "steelight",
+    "h": "chrome"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "................",
+    "........f.......",
+    "..aaaaaahaaaaa..",
+    ".agggggggggggga.",
+    ".agggbbbbbbggga.",
+    ".agggbbbbbbggga.",
+    ".ahhhhhhhhhhhha.",
+    ".adddddddddddca.",
+    ".adddddddddddca.",
+    ".adddddddddddca.",
+    ".adddddddddddca.",
+    ".adddddddddddca.",
+    ".adcdcdcdcdcdca.",
+    ".acdcdcdcdcdcca.",
+    ".adcdcdcdcdcdca.",
+    "..aaaaeeeeaaaa..",
+    "......eeee......",
+    "......eeee......",
+    "......eeee......",
+    "......eeee......",
+    "......eeee......"
+  ]
+}

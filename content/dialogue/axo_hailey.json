@@ -1,0 +1,66 @@
+{
+  "id": "axo_hailey",
+  "character": "axo_hailey",
+  "start": "waiting",
+  "starts": [
+    { "requires": { "flag": "walter_after_seen" }, "node": "after" }
+  ],
+  "nodes": {
+    "waiting": {
+      "portrait": "neutral",
+      "en": "Hey. Any luck? Sorry, I know it's weird to send a stranger into Peter's couch. I can't check anything out until that card's back.",
+      "choices": [
+        { "en": "Here's your library card.", "requires": { "item": "library_card_hailey", "notFlag": "card_returned" }, "effects": [{ "takeItem": "library_card_hailey" }, { "setFlag": "card_returned" }], "next": "got_card" },
+        { "en": "Here's your Brita.", "requires": { "item": "brita_pitcher", "notFlag": "brita_returned" }, "effects": [{ "takeItem": "brita_pitcher" }, { "setFlag": "brita_returned" }], "next": "got_brita" },
+        { "en": "What happened with you two?", "next": "story" },
+        { "en": "Still looking.", "next": null }
+      ]
+    },
+    "got_card": {
+      "portrait": "happy",
+      "en": "Oh my god. Hi. Why is it sticky. No, don't tell me. Thank you. I'm going to go check out four books right now.",
+      "choices": [
+        { "en": "Here's your Brita too.", "requires": { "item": "brita_pitcher", "notFlag": "brita_returned" }, "effects": [{ "takeItem": "brita_pitcher" }, { "setFlag": "brita_returned" }], "next": "got_brita" },
+        { "en": "Enjoy.", "next": null }
+      ]
+    },
+    "got_brita": {
+      "portrait": "worried",
+      "en": "That's my H. I did that in nail polish freshman year. Why is the filter blue? Is that Morrie's? I'm just going to buy a new filter.",
+      "choices": [
+        { "en": "Here's your card too.", "requires": { "item": "library_card_hailey", "notFlag": "card_returned" }, "effects": [{ "takeItem": "library_card_hailey" }, { "setFlag": "card_returned" }], "next": "got_card" },
+        { "en": "Good call.", "next": null }
+      ]
+    },
+    "story": {
+      "portrait": "neutral",
+      "en": "We dated a year and a half. We broke up in April. He kept my card and my Brita and my crewneck and kept coming here every night. I'd come upstairs and he'd be in our room. So I stopped.",
+      "choices": [
+        { "en": "Why not just ask him?", "next": "story_2" },
+        { "en": "That sucks.", "next": "waiting" }
+      ]
+    },
+    "story_2": {
+      "portrait": "neutral",
+      "en": "Because then we'd have to talk, and he'd say bro to me, and I'd say okay, and nothing would happen. Sadie put it on the agenda instead.",
+      "choices": [
+        { "en": "Okay.", "next": "waiting" }
+      ]
+    },
+    "after": {
+      "portrait": "happy",
+      "en": "I checked out four books. Rimma said good evening, Hailey, and it was actually me. That was nice.",
+      "choices": [
+        { "en": "Coming to Chipotle?", "next": "after_2" },
+        { "en": "Good luck on finals.", "next": null }
+      ]
+    },
+    "after_2": {
+      "portrait": "neutral",
+      "en": "Yeah. He's paying. I'm getting guac. He used to make a face every time I got guac, so.",
+      "choices": [
+        { "en": "Fair.", "next": null }
+      ]
+    }
+  }
+}

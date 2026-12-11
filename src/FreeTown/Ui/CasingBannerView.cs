@@ -58,9 +58,9 @@ public sealed class CasingBannerView
         {
             var r = PanelRect;
             t.Draw(s.CasingTitleEn, r.Center.X, r.Y + 4f, 8f, Palette.Named("signalyellow"), TextAlign.Center);
-            var notes = $"Notes {s.CasingNotesDone}/{s.CasingNotesTotal}";
+            var notes = $"{s.CasingCounterEn} {s.CasingNotesDone}/{s.CasingNotesTotal}";
             if (s.CasingNoteProgress01 >= 0f)
-                notes = "Taking notes... keep still";
+                notes = s.CasingProgressEn;
             t.Draw(notes, r.Center.X, r.Y + 12.5f, HudLayout.Tiny, Palette.Named("ice"), TextAlign.Center);
         }
 

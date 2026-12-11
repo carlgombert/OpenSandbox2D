@@ -1,0 +1,39 @@
+{
+  "id": "icon_brita_pitcher",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "lagoon",
+    "b": "skydeep",
+    "c": "stone",
+    "d": "concrete",
+    "e": "periwinkle",
+    "f": "pink",
+    "g": "cement",
+    "h": "neoncyan",
+    "i": "fog",
+    "j": "silver",
+    "k": "ice",
+    "l": "frost",
+    "m": "white"
+  },
+  "pixels": [
+    "....cccccccc....",
+    "...cmmmmmmmmc...",
+    "..dmmffmmmmmmd..",
+    ".diiiiiiiiiiiig.",
+    ".blkmmmmkkkklbjg",
+    "..bkmmmmkkkklbgj",
+    "..ekkmmkkkkklbgj",
+    "..blaaaaaaaalbgj",
+    "..blahaaaaaalbgj",
+    "..blaaaaaaaalgjg",
+    "..blaaaaahaaljg.",
+    "..blaaaaaaaalb..",
+    "..bllllllllllb..",
+    "...bbbbbbbbbb...",
+    "................",
+    "................"
+  ]
+}

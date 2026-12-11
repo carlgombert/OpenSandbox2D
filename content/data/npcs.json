@@ -1593,6 +1593,24 @@
         "x": 8,
         "y": 5,
         "facing": "west"
+      },
+      "walter_reading": {
+        "map": "interior_walter_2",
+        "x": 11,
+        "y": 8,
+        "facing": "north"
+      },
+      "walter_door": {
+        "map": "interior_walter_3",
+        "x": 28,
+        "y": 12,
+        "facing": "north"
+      },
+      "walter_room3": {
+        "map": "interior_walter_3",
+        "x": 15,
+        "y": 8,
+        "facing": "east"
       }
     },
     "schedule": [
@@ -1642,6 +1660,42 @@
         "when": {
           "flag": "morrie_dna_taken",
           "notFlag": "instagram_notes_done"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "walter_reading",
+        "do": "idle",
+        "facing": "north",
+        "priority": 10,
+        "when": {
+          "flag": "walter_arrived",
+          "notFlag": "carl_told"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "walter_door",
+        "do": "idle",
+        "facing": "north",
+        "priority": 10,
+        "when": {
+          "flag": "carl_told",
+          "notFlag": "walter_reveal_seen"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "walter_room3",
+        "do": "idle",
+        "facing": "east",
+        "priority": 10,
+        "when": {
+          "flag": "walter_reveal_seen",
+          "notFlag": "walter_after_seen"
         }
       },
       {
@@ -5294,6 +5348,370 @@
         "to": 24,
         "place": "counter",
         "do": "work"
+      }
+    ]
+  },
+  {
+    "id": "librarian_rimma",
+    "name": {
+      "en": "Rimma"
+    },
+    "map": "interior_walter",
+    "x": 20,
+    "y": 4,
+    "dialogue": "librarian_rimma",
+    "color": "wine",
+    "sprite": "npc_rimma",
+    "portrait": "rimma",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "desk": {
+        "map": "interior_walter",
+        "x": 20,
+        "y": 4,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "desk",
+        "do": "work",
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "axo_sadie",
+    "name": {
+      "en": "Sadie"
+    },
+    "map": "interior_walter_3",
+    "x": 19,
+    "y": 4,
+    "dialogue": "axo_sadie",
+    "color": "rosy",
+    "sprite": "npc_sadie",
+    "portrait": "sadie",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "room3": {
+        "map": "interior_walter_3",
+        "x": 19,
+        "y": 4,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "room3",
+        "do": "idle",
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "axo_brooke",
+    "name": {
+      "en": "Brooke"
+    },
+    "map": "interior_walter_3",
+    "x": 26,
+    "y": 4,
+    "dialogue": "axo_brooke",
+    "color": "crimson",
+    "sprite": "npc_brooke",
+    "portrait": "brooke",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "room3": {
+        "map": "interior_walter_3",
+        "x": 26,
+        "y": 4,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "room3",
+        "do": "idle",
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "axo_kenzie",
+    "name": {
+      "en": "Kenzie"
+    },
+    "map": "interior_walter_3",
+    "x": 30,
+    "y": 10,
+    "dialogue": "axo_kenzie",
+    "color": "lavender",
+    "sprite": "npc_kenzie",
+    "portrait": "kenzie",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "door": {
+        "map": "interior_walter_3",
+        "x": 30,
+        "y": 10,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "door",
+        "do": "idle",
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "axo_bea",
+    "name": {
+      "en": "Bea"
+    },
+    "map": "interior_walter_3",
+    "x": 3,
+    "y": 14,
+    "dialogue": "axo_bea",
+    "color": "peach",
+    "sprite": "npc_bea",
+    "portrait": "bea",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "stacks": {
+        "map": "interior_walter_3",
+        "x": 3,
+        "y": 14,
+        "facing": "east"
+      },
+      "room3": {
+        "map": "interior_walter_3",
+        "x": 17,
+        "y": 4,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "room3",
+        "do": "idle",
+        "facing": "south",
+        "priority": 10,
+        "when": {
+          "flag": "walter_reveal_seen"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "stacks",
+        "do": "idle",
+        "facing": "east"
+      }
+    ]
+  },
+  {
+    "id": "axo_hailey",
+    "name": {
+      "en": "Hailey"
+    },
+    "map": "interior_walter_3",
+    "x": 23,
+    "y": 4,
+    "dialogue": "axo_hailey",
+    "color": "navy",
+    "sprite": "npc_hailey",
+    "portrait": "hailey",
+    "panic": "flee",
+    "tier": "key",
+    "places": {
+      "room3": {
+        "map": "interior_walter_3",
+        "x": 23,
+        "y": 4,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "room3",
+        "do": "idle",
+        "facing": "south"
+      }
+    ]
+  },
+  {
+    "id": "bg_axo_a",
+    "name": {
+      "en": "AXO sister"
+    },
+    "map": "interior_walter_3",
+    "x": 15,
+    "y": 6,
+    "dialogue": "",
+    "color": "pink",
+    "sprite": "civilian_axo_a",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_walter_3",
+        "x": 15,
+        "y": 6,
+        "facing": "east"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work",
+        "facing": "east"
+      }
+    ]
+  },
+  {
+    "id": "bg_axo_b",
+    "name": {
+      "en": "AXO sister"
+    },
+    "map": "interior_walter_3",
+    "x": 28,
+    "y": 4,
+    "dialogue": "",
+    "color": "rosy",
+    "sprite": "civilian_axo_b",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_walter_3",
+        "x": 28,
+        "y": 4,
+        "facing": "west"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work",
+        "facing": "west"
+      }
+    ]
+  },
+  {
+    "id": "bg_walter_grad",
+    "name": {
+      "en": "Grad student"
+    },
+    "map": "interior_walter_3",
+    "x": 31,
+    "y": 18,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "bg_walter_grad",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "panel": {
+        "map": "interior_walter_3",
+        "x": 31,
+        "y": 18,
+        "facing": "west"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "panel",
+        "do": "work",
+        "facing": "west"
+      }
+    ]
+  },
+  {
+    "id": "bg_walter_student_a",
+    "name": {
+      "en": "Student"
+    },
+    "map": "interior_walter_2",
+    "x": 26,
+    "y": 16,
+    "dialogue": "",
+    "color": "steel",
+    "sprite": "civilian_student_a",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_walter_2",
+        "x": 26,
+        "y": 16,
+        "facing": "north"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work",
+        "facing": "north"
+      }
+    ]
+  },
+  {
+    "id": "bg_walter_student_b",
+    "name": {
+      "en": "Student"
+    },
+    "map": "interior_walter_2",
+    "x": 31,
+    "y": 8,
+    "dialogue": "",
+    "color": "leaf",
+    "sprite": "civilian_student_b",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_walter_2",
+        "x": 31,
+        "y": 8,
+        "facing": "north"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work",
+        "facing": "north"
       }
     ]
   }

@@ -1,0 +1,32 @@
+{
+  "id": "to_walter",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "fade", "alpha": 1.0, "duration": 0.5},
+    {"type": "banner", "title": "WALTER LIBRARY", "subtitle": "Four floors. The lift only goes up.", "duration": 2.4},
+    {"type": "load_map", "map": "interior_walter", "spawnX": 20, "spawnY": 20},
+    {"type": "camera", "tileX": 20.0, "tileY": 14.0},
+    {"type": "move_player", "toTileX": 20.0, "toTileY": 20.0, "duration": 0.0, "facing": "north"},
+    {"type": "spawn_actor", "actorId": "carl", "sprite": "npc_carl", "tileX": 21.0, "tileY": 20.0, "facing": "north", "npc": "friend_carl"},
+    {"type": "fade", "alpha": 0.0, "duration": 0.6},
+    {"type": "parallel", "branches": [{"type": "sequence", "steps": [{"type": "move_actor", "actorId": "carl", "toTileX": 21.0, "toTileY": 17.0, "facing": "north"}]}, {"type": "sequence", "steps": [{"type": "move_player", "toTileX": 20.0, "toTileY": 17.0, "duration": -1.0, "facing": "north"}]}]},
+    {"type": "sfx", "sfx": "keypad_beep", "volume": 0.8, "pitch": 0.3},
+    {"type": "say", "speakerId": "", "speakerName": "Gate display", "en": "WELCOME BACK, MOORE H. ITEMS OVERDUE: 3."},
+    {"type": "say", "speakerId": "librarian_rimma", "speakerName": "Rimma", "portrait": "rimma_neutral", "en": "Good evening, Hailey.", "fallbackSpeakerId": "", "fallbackSpeakerName": "Gate display", "fallbackEn": "The gate beeps a second time. Nobody at the desk looks up."},
+    {"type": "say", "speakerId": "friend_carl", "speakerName": "Carl", "portrait": "carl_happy", "en": "Evening!"},
+    {"type": "move_actor", "actorId": "carl", "toTileX": 23.0, "toTileY": 17.0, "facing": "east"},
+    {"type": "face_player", "facing": "east"},
+    {"type": "wait", "duration": 0.4},
+    {"type": "say", "speakerId": "friend_carl", "speakerName": "Carl", "portrait": "carl_worried", "en": "Bro. Bro, look at this. Alpha Chi Omega, finals study hours, Study Room 3, every night."},
+    {"type": "say", "speakerId": "friend_carl", "speakerName": "Carl", "portrait": "carl_worried", "en": "Room 3 bro. That's my room. I've been in Room 3 every single night since April."},
+    {"type": "say", "speakerId": "friend_carl", "speakerName": "Carl", "portrait": "carl_worried", "en": "And it's all of them. Every night. They're up there talking about me right now, I know it."},
+    {"type": "face_actor", "actorId": "carl", "facing": "west"},
+    {"type": "face_player", "facing": "east"},
+    {"type": "say", "speakerId": "friend_carl", "speakerName": "Carl", "portrait": "carl_neutral", "en": "Okay. Bea's up there. Bea's dating my boy Danny, she's the one who told him about the group chat. She'll tell you."},
+    {"type": "say", "speakerId": "friend_carl", "speakerName": "Carl", "portrait": "carl_neutral", "en": "Go find Bea. Third floor. I'll be in the Reading Room on two, locking in. I can't go up there bro, they'll see me."},
+    {"type": "set_flag", "flag": "walter_arrived"},
+    {"type": "move_actor", "actorId": "carl", "toTileX": 12.0, "toTileY": 10.0, "facing": "west", "despawnAtEnd": true},
+    {"type": "release_camera"}
+  ]
+}

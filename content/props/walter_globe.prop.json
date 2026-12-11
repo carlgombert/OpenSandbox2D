@@ -1,0 +1,59 @@
+{
+  "id": "walter_globe",
+  "width": 20,
+  "height": 30,
+  "anchorX": 10,
+  "anchorY": 29,
+  "hitbox": {
+    "x": 5,
+    "y": 25,
+    "w": 10,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "bark",
+    "b": "navy",
+    "c": "barkmid",
+    "d": "leafdeep",
+    "e": "denimmid",
+    "f": "leafmid",
+    "g": "brass"
+  },
+  "pixels": [
+    "....................",
+    "....................",
+    ".......gg..g.gg.....",
+    ".....ggeeffff..g....",
+    "....g.fffeeefd..g...",
+    "...g.efffeeefdd..g..",
+    "..g.eeeeeeeeebbb....",
+    "..geeeeeeeeeebbbb.g.",
+    "..geeeeeefffebbdd.g.",
+    "..geeeeeefffebbdd.g.",
+    "...ffffffeeeebbbb.g.",
+    "..gffffffeeeebbbb.g.",
+    "..geeeeeeeeeebbbb.g.",
+    "..g.eeeeeeeeebbb..g.",
+    "..g..ffffeeeebb.....",
+    "...g..fffeeeeb...g..",
+    "....g..eeffff...g...",
+    ".....gg........g....",
+    ".......gggcg.gg.....",
+    "..........c.........",
+    "..........c.........",
+    "..........c.........",
+    "..........c.........",
+    "..........c.........",
+    "..........a.........",
+    "........aacaa.......",
+    ".......a.....a......",
+    ".....aa.......aa....",
+    "....a...........a...",
+    "...................."
+  ]
+}

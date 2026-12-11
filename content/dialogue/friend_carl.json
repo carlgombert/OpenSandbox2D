@@ -3,9 +3,14 @@
   "character": "friend_carl",
   "start": "greet",
   "starts": [
-    { "requires": { "flag": "leg_day_after_seen" }, "node": "post_leg" },
+    { "requires": { "flag": "walter_reveal_seen", "notFlag": "walter_after_seen" }, "node": "w_room3" },
+    { "requires": { "flag": "carl_told", "notFlag": "walter_reveal_seen" }, "node": "w_go_up" },
+    { "requires": { "flag": "walter_listened", "notFlag": "carl_told" }, "node": "w_tell" },
+    { "requires": { "flag": "walter_arrived", "notFlag": "walter_listened" }, "node": "w_waiting" },
     { "requires": { "flag": "encounter_recwell_done", "notFlag": "leg_day_done" }, "node": "at_rec" },
     { "requires": { "flag": "carl_lift_started", "notFlag": "encounter_recwell_done" }, "node": "mid_rec" },
+    { "requires": { "flag": "walter_after_seen" }, "node": "post_walter" },
+    { "requires": { "flag": "leg_day_after_seen" }, "node": "post_leg" },
     { "requires": { "flag": "met_carl" }, "node": "hub" }
   ],
   "nodes": {
@@ -50,6 +55,7 @@
       "portrait": "happy",
       "en": "Bet bro. I'll hit you up. Bring a snack, I always get hungry in there and they yell at you for opening chips.",
       "choices": [
+        { "en": "Actually, let's go now.", "requires": { "notFlags": ["carl_walter_started", "carl_lift_started"] }, "next": "w_go" },
         { "en": "Got it.", "next": "hub" }
       ]
     },
@@ -57,6 +63,7 @@
       "portrait": "happy",
       "en": "Bro my quads are still cooked from leg day. I sat on Peter's couch and couldn't get up for ten minutes. You still coming to Walter?",
       "choices": [
+        { "en": "Let's go right now.", "requires": { "notFlag": "carl_walter_started" }, "next": "w_go" },
         { "en": "Walter. Bet.", "effects": [{ "setFlag": "carl_study_invite" }], "next": "walter_soon" },
         { "en": "What's Walter again?", "next": "walter" },
         { "en": "What's good?", "next": "hub" }
@@ -66,6 +73,7 @@
       "portrait": "neutral",
       "en": "Bet bro. I'll hit you up when I'm heading over. Bring a snack. And if you know anything about fork(), I need you.",
       "choices": [
+        { "en": "Let's go now.", "requires": { "notFlag": "carl_walter_started" }, "next": "w_go" },
         { "en": "Got it.", "next": "hub" }
       ]
     },
@@ -90,6 +98,8 @@
       "en": "What's good bro?",
       "choices": [
         { "en": "Wanna lift?", "requires": { "notFlag": "carl_lift_started" }, "next": "lift_yes" },
+        { "en": "Let's hit Walter.", "requires": { "flag": "carl_study_invite", "notFlags": ["carl_walter_started", "carl_lift_started"] }, "next": "w_go" },
+        { "en": "Let's hit Walter.", "requires": { "flag": "leg_day_after_seen", "notFlag": "carl_walter_started" }, "next": "w_go" },
         { "en": "Want a drink?", "next": "vodka" },
         { "en": "You eat yet?", "next": "chipotle" },
         { "en": "How's school?", "next": "school" },
@@ -133,7 +143,8 @@
       "en": "School's fine bro. Comp sci. One more semester after this one and I'm done. It's the people that's the problem.",
       "choices": [
         { "en": "What are you taking?", "next": "classes" },
-        { "en": "What people?", "next": "axo" },
+        { "en": "What people?", "requires": { "notFlag": "walter_after_seen" }, "next": "axo" },
+        { "en": "And the AXO girls?", "requires": { "flag": "walter_after_seen" }, "next": "axo_after" },
         { "en": "Good luck.", "next": "hub" }
       ]
     },
@@ -244,6 +255,134 @@
       "en": "Bet bro. If you change your mind about lifting, I'm around. And text me if you wanna hit Walter.",
       "choices": [
         { "en": "Later, Carl.", "next": null }
+      ]
+    },
+    "w_go": {
+      "portrait": "happy",
+      "en": "Bet bro, right now. Don't bring a snack actually, Rimma takes them. Third floor's got the good rooms. Okay. Walter.",
+      "choices": [
+        { "en": "Let's go.", "effects": [{ "setFlag": "carl_walter_started" }], "next": null },
+        { "en": "Not yet.", "next": "hub" }
+      ]
+    },
+    "w_waiting": {
+      "portrait": "worried",
+      "en": "Bro. Did you find Bea? Third floor, she hides in the old shelves on the left. I can't go up there bro, Room 3 is right there.",
+      "choices": [
+        { "en": "Bea says listen at the vents.", "requires": { "flag": "bea_talked" }, "next": "w_vents" },
+        { "en": "Why can't you go up?", "next": "w_why" },
+        { "en": "What do you think they're saying?", "next": "w_think" },
+        { "en": "On it.", "next": null }
+      ]
+    },
+    "w_vents": {
+      "portrait": "happy",
+      "en": "The vents? Bro. That's genius. That's actually genius. Okay go, I'm gonna sit here and look like I'm doing LeetCode.",
+      "choices": [
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "w_why": {
+      "portrait": "worried",
+      "en": "Because that's my room bro. Every night since April. Now there's a sign on the easel and all of them are in there at once. You see what I'm saying?",
+      "choices": [
+        { "en": "Kind of.", "next": "w_waiting" }
+      ]
+    },
+    "w_think": {
+      "portrait": "worried",
+      "en": "That I was a bad boyfriend probably. I was a fine boyfriend bro. We split everything. Half her stuff's still at Peter's, that's how fine it was.",
+      "choices": [
+        { "en": "Okay.", "next": "w_waiting" }
+      ]
+    },
+    "w_tell": {
+      "portrait": "worried",
+      "en": "Bro. You're back. What'd they say. Tell me everything, don't leave anything out.",
+      "choices": [
+        { "en": "Item four is about you.", "next": "w_t1" },
+        { "en": "Give me a second.", "next": null }
+      ]
+    },
+    "w_t1": {
+      "portrait": "worried",
+      "en": "I knew it bro. I knew it. Okay. What else. What about me specifically.",
+      "choices": [
+        { "en": "You're up there every night under her name.", "next": "w_t2" }
+      ]
+    },
+    "w_t2": {
+      "portrait": "worried",
+      "en": "Under her name? Bro. Under whose name. Hailey's? Okay that's a thing, but that's not like a whole agenda item.",
+      "choices": [
+        { "en": "They're doing something tonight.", "next": "w_t3" }
+      ]
+    },
+    "w_t3": {
+      "portrait": "worried",
+      "en": "Tonight?? Doing what tonight bro. Why's Kenzie on the door. Is it a callout? Are they doing a callout post on me?",
+      "choices": [
+        { "en": "And she wants the Brita back.", "next": "w_t4" }
+      ]
+    },
+    "w_t4": {
+      "portrait": "neutral",
+      "en": "...The Brita. Okay. Okay bro. I'm going up there. I'm not sitting in the Reading Room while they put me in a slideshow. Meet me at Room 3.",
+      "choices": [
+        { "en": "Carl, wait.", "effects": [{ "setFlag": "carl_told" }], "next": "w_t5" },
+        { "en": "Let's go.", "effects": [{ "setFlag": "carl_told" }], "next": null }
+      ]
+    },
+    "w_t5": {
+      "portrait": "worried",
+      "en": "No bro. It's my room. Third floor. I'm going. You coming or not?",
+      "choices": [
+        { "en": "Coming.", "next": null }
+      ]
+    },
+    "w_go_up": {
+      "portrait": "worried",
+      "en": "Bro you knock. I'll stand right here. Actually I'll knock. No. You knock.",
+      "choices": [
+        { "en": "I'll knock.", "next": null }
+      ]
+    },
+    "w_room3": {
+      "portrait": "neutral",
+      "en": "Couch and fridge bro. The card's in the couch, deep. The Brita's in the fridge, top shelf, behind Morrie's stuff. Don't drink what's in it.",
+      "choices": [
+        { "en": "Why can't you go?", "next": "w_room3_why" },
+        { "en": "On it.", "next": null }
+      ]
+    },
+    "w_room3_why": {
+      "portrait": "worried",
+      "en": "Sadie said I stay bro. I'm on item five. I've been writing the apology on a napkin for like twenty minutes. I'm on draft three.",
+      "choices": [
+        { "en": "Good luck.", "next": null }
+      ]
+    },
+    "post_walter": {
+      "portrait": "happy",
+      "en": "Bro I can't stop thinking about Chipotle. There's one you can take the train to, it came up on the catalog at Walter. We're going. Bet?",
+      "choices": [
+        { "en": "Bet.", "next": "hub" },
+        { "en": "How'd the apology go?", "next": "apology" },
+        { "en": "What's good?", "next": "hub" }
+      ]
+    },
+    "apology": {
+      "portrait": "neutral",
+      "en": "Hailey said okay bro. Just okay. Brooke says that's the best I'm getting. I'm paying Rimma forty lei every Monday till the fines are gone.",
+      "choices": [
+        { "en": "Proud of you.", "next": "hub" }
+      ]
+    },
+    "axo_after": {
+      "portrait": "happy",
+      "en": "Bro AXO's actually cool. Sadie put Chipotle on the agenda and I'm on it. I've never been on an agenda bro. I'm paying though.",
+      "choices": [
+        { "en": "Nice.", "next": "hub" }
       ]
     }
   }

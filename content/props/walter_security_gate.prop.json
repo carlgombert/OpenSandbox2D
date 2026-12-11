@@ -1,0 +1,59 @@
+{
+  "id": "walter_security_gate",
+  "width": 8,
+  "height": 30,
+  "anchorX": 4,
+  "anchorY": 29,
+  "hitbox": {
+    "x": 1,
+    "y": 25,
+    "w": 6,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.5
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "signalred",
+    "c": "biscuit",
+    "d": "linen",
+    "e": "bone",
+    "f": "ivory",
+    "g": "white"
+  },
+  "pixels": [
+    "........",
+    ".ffffff.",
+    ".geeedc.",
+    ".geeedd.",
+    ".geeedc.",
+    ".geeedd.",
+    ".gebbdc.",
+    ".gebbdd.",
+    ".geeedc.",
+    ".geeedd.",
+    ".geeedc.",
+    ".geeedd.",
+    ".geeedc.",
+    ".geeedd.",
+    ".geeedc.",
+    ".geeedd.",
+    ".geeedc.",
+    ".geeedd.",
+    ".geeedc.",
+    ".geeedd.",
+    ".geeedc.",
+    ".geeedd.",
+    ".geeedc.",
+    ".geeedd.",
+    ".geeedc.",
+    ".geeedd.",
+    ".geeedc.",
+    ".geeedd.",
+    "aaaaaaaa",
+    "aaaaaaaa"
+  ]
+}

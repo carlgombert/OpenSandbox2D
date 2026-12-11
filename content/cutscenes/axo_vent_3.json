@@ -1,0 +1,12 @@
+{
+  "id": "axo_vent_3",
+  "skippable": true,
+  "letterbox": false,
+  "steps": [
+    {"type": "wait", "duration": 0.3},
+    {"type": "say", "speakerId": "axo_sadie", "speakerName": "Sadie, through the vent", "portrait": "sadie_neutral", "en": "So we do it tonight. Before he goes home.", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "So we do it tonight. Before he goes home."},
+    {"type": "say", "speakerId": "axo_brooke", "speakerName": "Brooke, through the vent", "portrait": "brooke_neutral", "en": "The door's covered. He's not walking out of here first.", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "The door's covered. He's not walking out of here first."},
+    {"type": "say", "speakerId": "axo_sadie", "speakerName": "Sadie, through the vent", "portrait": "sadie_neutral", "en": "And she wants the Brita back.", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "And she wants the Brita back."},
+    {"type": "say", "speakerId": "axo_brooke", "speakerName": "Brooke, through the vent", "portrait": "brooke_happy", "en": "She wants that Brita back more than anything. More than the crewneck.", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "She wants that Brita back more than anything. More than the crewneck."}
+  ]
+}

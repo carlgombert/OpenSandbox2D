@@ -61,6 +61,7 @@ public partial class Game1
             _npcs.FirstOrDefault(n => string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase)) is { } n ? (n.SpriteId, n.NameEn) : null);
         _encounters = FreeTown.Combat.Encounters.EncounterCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "encounters.json"));
         _casing = CasingCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "casing.json"));
+        LoadStacks();
         _events.Subscribe<StorySpotRequest>(OnStorySpot);
         _events.Subscribe<FactoryShiftSettledEvent>(OnFactoryShiftSettled);
         _events.Subscribe<AquariumDefenseCompletedEvent>(OnAquariumDefenseCompleted);
@@ -213,7 +214,7 @@ public partial class Game1
         world.EncounterFor = () => EncounterFor(mapId);
         world.WalkFor = () => StoryRuns && _storyState is not null ? _storyWalks.ActiveFor(mapId, _storyState, _mode == GameMode.Story) : null;
         world.WalkProgress = _walkProgress;
-        world.CasingFor = () => _mode == GameMode.Story && _storyState is not null ? _casing.ActiveFor(mapId, _storyState) : null;
+        world.CasingFor = () => StoryRuns && _storyState is not null ? _casing.ActiveFor(mapId, _storyState, _mode == GameMode.Story) : null;
         world.CasingNoteTaken = n => _storyState is not null && _storyState.HasFlag(n.Flag);
         world.CasingNoteDone = n => _storyState?.SetFlag(n.Flag);
         world.CasingCaught = def => ApplyMinigameEffects(def.OnCaught);

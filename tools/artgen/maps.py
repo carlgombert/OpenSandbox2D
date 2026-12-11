@@ -144,10 +144,10 @@ def town() -> MapBuilder:
     mb.rect(60, 37, 16, 1, SIDEWALK)
     mb.prop("bench_concrete", 63, 38.5)
     mb.prop("trash_urn", 70, 38)
-    mb.building("bld_boilerhouse", 70, 45, {})
-    mb.prop("smokestack_tall", 76.5, 47.5)
+    mb.building("bld_boilerhouse", 68, 45, {})            # two tiles west of where it was: Walter is next door
+    mb.prop("smokestack_tall", 74.5, 47.5)
     mb.prop("gas_pipe_arch", 64, 49.5, solid=False)
-    mb.rect(60, 50, 16, 3, ASPHALT)
+    mb.rect(60, 50, 15, 3, ASPHALT)
     mb.prop("car_lada_green", 66, 51, solid=True)
     mb.prop("transformer", 61.5, 43.5)
     for (x, y) in ((60, 31), (75, 31), (59, 45), (77, 41)):
@@ -162,6 +162,10 @@ def town() -> MapBuilder:
     # --- the RecWell on the south lane (Carl's rec; maps_recwell.py)
     import maps_recwell
     maps_recwell.grounds(mb)
+
+    # --- Walter Library between Block 9 and the RecWell (maps_walter.py)
+    import maps_walter
+    maps_walter.grounds(mb)
 
     # --- scatter weeds on grass
     for _ in range(70):
@@ -206,8 +210,7 @@ def south_lane(mb: MapBuilder) -> None:
     # Block 9: communal flat (entrance 1) and Notary Gruzin (entrance 2)
     mb.building("bld_khrush_c", 60, 60, {3: ("interior_kommunalka", 14, 11), 10: ("interior_gruzin", 7, 9)})
     mb.prop("bench_concrete", 58, 63.4)
-    mb.prop("trash_urn", 75, 63.2)
-    mb.prop("laundry_line", 77.5, 61, solid=False)
+    mb.prop("trash_urn", 74.4, 63.2)
 
     # allotments south of the courtyard: cabbages, a shed's worth of junk, a fence
     mb.rect(4, 56, 13, 6, DIRT)
@@ -231,9 +234,12 @@ def south_lane(mb: MapBuilder) -> None:
                                         11: ("interior_arkady", 7, 8)})
     mb.prop("bench_concrete", 141.5, 63.4)
     mb.prop("trash_urn", 124.6, 63.2)
+    import maps_walter
     for (x, y) in ((84, 58), (92, 61), (112, 59), (120, 62),
                    (143, 59)):
-        mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_poplar", "tree_birch_b"]), x, y)
+        kind = rng.choice(["tree_oak", "tree_linden_b", "tree_poplar", "tree_birch_b"])
+        if (x, y) not in maps_walter.SKIP_TREES:                  # Walter stands there now
+            mb.prop(kind, x, y)
     for (x, y) in ((96, 63.4), (116, 63.4)):
         mb.prop("bench_concrete", x, y)
     for x in (10, 28, 46, 64, 82, 100, 118, 136):
@@ -654,6 +660,8 @@ def generate():
     built += maps_moscow.generate()
     import maps_recwell
     built.append(maps_recwell.interior(DOORS))
+    import maps_walter
+    built += maps_walter.generate(DOORS)
     import maps_homes
     built += maps_homes.generate([m for m in built if not m.id.startswith("interior_")])
     for mb in built:

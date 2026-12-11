@@ -21,15 +21,17 @@ public sealed record CasingSentry(string? Npc, float X, float Y, float FromDeg, 
     }
 
     /// <summary>Is the point (tiles) inside the cone when the sentry stands at (sx, sy) at time t?</summary>
-    public bool Sees(float sx, float sy, float px, float py, float t)
+    public bool Sees(float sx, float sy, float px, float py, float t) => SeesAlong(AngleAt(t), sx, sy, px, py);
+
+    /// <summary>Is the point (tiles) inside the cone when the sentry stands at (sx, sy) looking along <paramref name="angle"/> (radians)?</summary>
+    public bool SeesAlong(float angle, float sx, float sy, float px, float py)
     {
         var dx = px - sx;
         var dy = py - sy;
         var d2 = dx * dx + dy * dy;
         if (d2 > RangeTiles * RangeTiles || d2 < 0.0001f)
             return d2 < 0.0001f;
-        var a = AngleAt(t);
-        var diff = MathF.Atan2(dy, dx) - a;
+        var diff = MathF.Atan2(dy, dx) - angle;
         while (diff > MathF.PI) diff -= MathF.Tau;
         while (diff < -MathF.PI) diff += MathF.Tau;
         return MathF.Abs(diff) <= FovDeg * MathF.PI / 360f;
@@ -40,9 +42,24 @@ public sealed record CasingSentry(string? Npc, float X, float Y, float FromDeg, 
 public sealed record CasingNote(string Id, float X, float Y, float Radius, float Seconds, string LabelEn, string Flag, string DoneEn);
 
 /// <summary>
+/// What the casing HUD says. <see cref="Intro"/> shows when the job starts, <see cref="Counter"/> labels the
+/// notes counter ("Notes 2/5"), <see cref="Progress"/> shows while a note is being taken, <see cref="Broken"/>
+/// when you move off one.
+/// </summary>
+public sealed record CasingTexts(string Intro, string Counter, string Progress, string Broken)
+{
+    public static readonly CasingTexts Default = new(
+        "stand still at a spot and press E to take notes. Not in front of the guards.",
+        "Notes",
+        "Taking notes... keep still",
+        "You moved. Stand still to take notes.");
+}
+
+/// <summary>
 /// Casing a place (content/data/casing.json): sentries sweep cones over the floor; notes are taken by standing
 /// still at a spot. Lingering in a cone raises suspicion a little, staring at things inside one raises it fast.
 /// Full suspicion runs <see cref="OnCaught"/> (security walks you out); every note taken runs <see cref="OnDone"/>.
+/// <see cref="FreePlay"/> jobs also run in free play.
 /// </summary>
 public sealed record CasingDef(
     string Id,
@@ -55,7 +72,12 @@ public sealed record CasingDef(
     float StarePerSecond,
     float DecayPerSecond,
     IReadOnlyList<StoryEffect> OnCaught,
-    IReadOnlyList<StoryEffect> OnDone);
+    IReadOnlyList<StoryEffect> OnDone,
+    bool FreePlay = false,
+    CasingTexts? Texts = null)
+{
+    public CasingTexts Text => Texts ?? CasingTexts.Default;
+}
 
 public sealed class CasingCatalog
 {
@@ -64,8 +86,10 @@ public sealed class CasingCatalog
     public CasingCatalog(IEnumerable<CasingDef> defs) => _defs = defs.ToArray();
     public IReadOnlyList<CasingDef> All => _defs;
 
-    public CasingDef? ActiveFor(string mapId, IStoryState s) =>
-        _defs.FirstOrDefault(d => string.Equals(d.Map, mapId, StringComparison.OrdinalIgnoreCase) && d.When.Evaluate(s));
+    /// <summary>The job running on <paramref name="mapId"/> now; outside story mode only <see cref="CasingDef.FreePlay"/> jobs.</summary>
+    public CasingDef? ActiveFor(string mapId, IStoryState s, bool storyMode = true) =>
+        _defs.FirstOrDefault(d => string.Equals(d.Map, mapId, StringComparison.OrdinalIgnoreCase) &&
+                                  (storyMode || d.FreePlay) && d.When.Evaluate(s));
 
     public static CasingCatalog LoadFromFile(string path) =>
         File.Exists(path) ? Parse(File.ReadAllText(path), Path.GetFileName(path)) : Empty;
@@ -111,8 +135,18 @@ public sealed class CasingCatalog
             }
 
             var when = el.TryGetProperty("when", out var w) ? StoryCondition.Parse(w, ctx) : StoryCondition.Always;
+            CasingTexts? texts = null;
+            if (el.TryGetProperty("text", out var tx) && tx.ValueKind == JsonValueKind.Object)
+            {
+                var d = CasingTexts.Default;
+                texts = new CasingTexts(S(tx, "intro", d.Intro), S(tx, "counter", d.Counter), S(tx, "progress", d.Progress),
+                    S(tx, "broken", d.Broken));
+            }
+
+            var freePlay = el.TryGetProperty("freePlay", out var fp) && fp.ValueKind == JsonValueKind.True;
             list.Add(new CasingDef(S(el, "id"), S(el, "map"), S(el, "title", "Casing"), when, sentries, notes,
-                F(el, "linger", 0.12f), F(el, "stare", 0.85f), F(el, "decay", 0.3f), Effects("onCaught"), Effects("onDone")));
+                F(el, "linger", 0.12f), F(el, "stare", 0.85f), F(el, "decay", 0.3f), Effects("onCaught"), Effects("onDone"),
+                freePlay, texts));
         }
 
         return new CasingCatalog(list);
@@ -134,21 +168,78 @@ public sealed class CasingRun
     public bool Seen { get; private set; }
     public bool Finished { get; private set; }
 
+    private readonly Dictionary<CasingSentry, (float X, float Y, float Left)> _glances = new();
+
+    /// <summary>Where sentry <paramref name="s"/> standing at (sx, sy) is looking now (radians): at a noise if it heard one, else its sweep.</summary>
+    public float AngleOf(CasingSentry s, float sx, float sy) =>
+        _glances.TryGetValue(s, out var g) && (MathF.Abs(g.X - sx) + MathF.Abs(g.Y - sy)) > 0.01f
+            ? MathF.Atan2(g.Y - sy, g.X - sx)
+            : s.AngleAt(Clock);
+
+    /// <summary>Is sentry <paramref name="s"/> turned toward a noise right now?</summary>
+    public bool Glancing(CasingSentry s) => _glances.ContainsKey(s);
+
     /// <summary>
-    /// Advance. <paramref name="sentryAt"/> gives where each sentry stands now (tiles); <paramref name="hasNote"/>
-    /// says whether a note's flag is already set; <paramref name="moved"/> is whether the player moved this frame.
+    /// A noise at (x, y): every sentry within <paramref name="radius"/> tiles turns to look at it for
+    /// <paramref name="seconds"/>. <paramref name="sentryAt"/> is null for a sentry who is not there (dead).
     /// </summary>
-    public CasingEvent Update(float dt, float px, float py, bool moved, Func<CasingSentry, (float X, float Y)> sentryAt,
+    public void Glance(float x, float y, float seconds, float radius, Func<CasingSentry, (float X, float Y)?> sentryAt)
+    {
+        foreach (var s in Def.Sentries)
+        {
+            if (sentryAt(s) is not { } at)
+                continue;
+            var dx = at.X - x;
+            var dy = at.Y - y;
+            if (dx * dx + dy * dy <= radius * radius)
+                _glances[s] = (x, y, seconds);
+        }
+    }
+
+    /// <summary>
+    /// Something gave you away all at once (a yelp in the stacks). True when that fills the meter: the caller runs
+    /// the caught effects; suspicion and any note in progress reset.
+    /// </summary>
+    public bool Bump(float amount)
+    {
+        if (Finished)
+            return false;
+        Suspicion01 = Math.Clamp(Suspicion01 + amount, 0f, 1f);
+        if (Suspicion01 < 1f)
+            return false;
+        Suspicion01 = 0f;
+        Noting = null;
+        NoteProgress01 = 0f;
+        return true;
+    }
+
+    /// <summary>
+    /// Advance. <paramref name="sentryAt"/> gives where each sentry stands now (tiles), or null for one who is not
+    /// there (dead); <paramref name="hasNote"/> says whether a note's flag is already set; <paramref name="moved"/>
+    /// is whether the player moved this frame.
+    /// </summary>
+    public CasingEvent Update(float dt, float px, float py, bool moved, Func<CasingSentry, (float X, float Y)?> sentryAt,
         Func<CasingNote, bool> hasNote, Func<float, float, float, float, bool>? lineOfSight = null)
     {
         if (Finished)
             return CasingEvent.None;
         Clock += dt;
+        foreach (var s in _glances.Keys.ToArray())
+        {
+            var g = _glances[s];
+            if (g.Left - dt <= 0f)
+                _glances.Remove(s);
+            else
+                _glances[s] = g with { Left = g.Left - dt };
+        }
+
         Seen = false;
         foreach (var s in Def.Sentries)
         {
-            var (sx, sy) = sentryAt(s);
-            if (s.Sees(sx, sy, px, py, Clock) && (lineOfSight is null || lineOfSight(sx, sy, px, py)))
+            if (sentryAt(s) is not { } at)
+                continue;
+            var (sx, sy) = at;
+            if (s.SeesAlong(AngleOf(s, sx, sy), sx, sy, px, py) && (lineOfSight is null || lineOfSight(sx, sy, px, py)))
             {
                 Seen = true;
                 break;

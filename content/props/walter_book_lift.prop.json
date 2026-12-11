@@ -1,0 +1,51 @@
+{
+  "id": "walter_book_lift",
+  "width": 28,
+  "height": 30,
+  "anchorX": 14,
+  "anchorY": 42,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "bark",
+    "c": "barkmid",
+    "d": "sepia",
+    "e": "woodmid",
+    "f": "brass"
+  },
+  "pixels": [
+    "ddddfaafffafffaffafaffaadddd",
+    "ddddfafafafafafafafafaffdddd",
+    "ddddfaaffafafafafaafffafdddd",
+    "ddddfafafafafafafafafffadddd",
+    "ddddfaafffafffaffafafaafdddd",
+    "dddddddddddddddddddddddddddd",
+    "ddbbbbbbbbbbbbbbbbbbbbbbbbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbceeeeeeeeeeeeeeeeeeeecbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbceeeeeeeeeeeeeeeeeeeecbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbceeeeeeeeeeeeeeeeeeeecbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbceeeeeeeeeeeeeeeeeeeecbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbceeeeeeeeeeeeeeeeeeeecbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbcccccccccffffcccccccccbdd",
+    "ddbceeeeeeeeffffeeeeeeeecbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbccccccccccccccccccccccbdd",
+    "ddbbbbbbbbbbbbbbbbbbbbbbbbdd",
+    "dddddddddddddddddddddddddddd",
+    "dddddddddddddddddddddddddddd"
+  ]
+}

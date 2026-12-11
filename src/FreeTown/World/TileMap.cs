@@ -33,7 +33,31 @@ public sealed class TileMap : Entities.TileMapLike
     public void ReplaceObjects(IReadOnlyList<MapProp> objects, IReadOnlyList<WorldSolidBox> solidBoxes)
     {
         Objects = objects;
-        SolidBoxes = solidBoxes;
+        _propBoxes = solidBoxes;
+        SolidBoxes = CombineSolids();
+    }
+
+    private IReadOnlyList<WorldSolidBox> _propBoxes = Array.Empty<WorldSolidBox>();
+    private IReadOnlyList<WorldSolidBox> _dynamicBoxes = Array.Empty<WorldSolidBox>();
+
+    /// <summary>
+    /// Solids that move at runtime (the rolling stacks), kept apart from the props' own boxes so a story prop swap
+    /// does not drop them. <see cref="SolidBoxes"/> is both lists together.
+    /// </summary>
+    public void SetDynamicSolids(IReadOnlyList<WorldSolidBox> boxes)
+    {
+        _dynamicBoxes = boxes;
+        SolidBoxes = CombineSolids();
+    }
+
+    private IReadOnlyList<WorldSolidBox> CombineSolids()
+    {
+        if (_dynamicBoxes.Count == 0)
+            return _propBoxes;
+        var all = new List<WorldSolidBox>(_propBoxes.Count + _dynamicBoxes.Count);
+        all.AddRange(_propBoxes);
+        all.AddRange(_dynamicBoxes);
+        return all;
     }
 
     public int PixelWidth => Width * TileSize;
@@ -71,6 +95,7 @@ public sealed class TileMap : Entities.TileMapLike
         Doors = doors ?? Array.Empty<Door>();
         Objects = objects ?? Array.Empty<MapProp>();
         SolidBoxes = solidBoxes ?? Array.Empty<WorldSolidBox>();
+        _propBoxes = SolidBoxes;
         BaseObjects = Objects;
         BaseSolidBoxes = SolidBoxes;
         FacadeDecor = facadeDecor ?? Array.Empty<FacadeDecor>();

@@ -375,6 +375,66 @@
       "cutscene": "clinic_back_room",
       "freePlay": true,
       "when": { "flag": "encounter_clinic_picket_done", "notFlag": "clinic_back_unlocked", "map": "interior_clinic" }
+    },
+    {
+      "id": "to_walter",
+      "cutscene": "to_walter",
+      "freePlay": true,
+      "when": { "flag": "carl_walter_started", "notFlag": "walter_arrived", "npcAlive": "friend_carl" }
+    },
+    {
+      "id": "to_walter_alone",
+      "cutscene": "to_walter_alone",
+      "freePlay": true,
+      "when": { "flag": "carl_walter_started", "notFlag": "walter_arrived", "npcDead": "friend_carl" }
+    },
+    {
+      "id": "axo_vent_1",
+      "cutscene": "axo_vent_1",
+      "freePlay": true,
+      "when": { "flag": "axo_vent_1", "map": "interior_walter_3" }
+    },
+    {
+      "id": "axo_vent_2",
+      "cutscene": "axo_vent_2",
+      "freePlay": true,
+      "when": { "flag": "axo_vent_2", "map": "interior_walter_3" }
+    },
+    {
+      "id": "axo_vent_3",
+      "cutscene": "axo_vent_3",
+      "freePlay": true,
+      "when": { "flag": "axo_vent_3", "map": "interior_walter_3" }
+    },
+    {
+      "id": "walter_reveal",
+      "cutscene": "walter_reveal",
+      "freePlay": true,
+      "when": { "flag": "walter_knocked", "notFlag": "walter_reveal_seen", "map": "interior_walter_3", "npcAlive": "friend_carl" }
+    },
+    {
+      "id": "walter_reveal_alone",
+      "cutscene": "walter_reveal_alone",
+      "freePlay": true,
+      "when": { "flag": "walter_knocked", "notFlag": "walter_reveal_seen", "map": "interior_walter_3", "npcDead": "friend_carl" }
+    },
+    {
+      "id": "walter_after",
+      "cutscene": "walter_after",
+      "freePlay": true,
+      "when": { "flag": ["card_returned", "brita_returned"], "notFlag": "walter_after_seen", "map": "interior_walter_3", "npcAlive": "friend_carl" }
+    },
+    {
+      "id": "walter_after_alone",
+      "cutscene": "walter_after_alone",
+      "freePlay": true,
+      "when": { "flag": ["card_returned", "brita_returned"], "notFlag": "walter_after_seen", "map": "interior_walter_3", "npcDead": "friend_carl" }
+    },
+    {
+      "id": "walter_after_no_hailey",
+      "cutscene": "walter_after_no_hailey",
+      "freePlay": true,
+      "when": { "flag": "walter_reveal_seen", "notFlag": "walter_after_seen", "npcDead": "axo_hailey" }
     }
   ]
 }

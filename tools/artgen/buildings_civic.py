@@ -806,6 +806,8 @@ def generate() -> list[tuple[str, Canvas]]:
     admin(); depot(); chapel(); hut(); customs(); khrush_shops(); clinic(); recwell()
     import buildings_aquarium
     OUT.extend(buildings_aquarium.generate())
+    import buildings_walter
+    OUT.extend(buildings_walter.generate())
     return list(OUT)
 
 

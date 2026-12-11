@@ -109,7 +109,7 @@ The player menu has three tabs on one window: **Bag** (`I`), **Journal** (`J`) a
 | Missions, beats, spots, story fights, journal | Run | Only content marked `"freePlay": true` (side jobs that stand on their own, like Carl's Leg Day). Nothing during LAN co-op. Locked doors never apply. |
 | Ticket kiosk | Shut until `first_departure_done` (story.md 3.1). Pavel's card in the window says why. | Open |
 
-To make a side job playable in free play, put `"freePlay": true` on its mission file and on every beat, spot and encounter it uses. Leave it off anything that leans on the main story. `EndgameWalkthroughTests` plays Leg Day both ways. Missions in the `side` and `job` groups default to `"freePlay": true`; write `"freePlay": false` on one that leans on the story. A spot can carry `"freePlayShow"` to replace its `show` condition in free play (the Moscow Job Board is readable without meeting Dolgov). A presence rule (`presence.json`) with `"freePlay": true` also checks its condition in free play; without it, free play only looks at `"sandbox"`.
+To make a side job playable in free play, put `"freePlay": true` on its mission file and on every beat, spot, encounter and casing job it uses. Leave it off anything that leans on the main story. `EndgameWalkthroughTests` plays Leg Day and Item Four both ways. Missions in the `side` and `job` groups default to `"freePlay": true`; write `"freePlay": false` on one that leans on the story. A spot can carry `"freePlayShow"` to replace its `show` condition in free play (the Moscow Job Board is readable without meeting Dolgov). A presence rule (`presence.json`) with `"freePlay": true` also checks its condition in free play; without it, free play only looks at `"sandbox"`.
 
 ### Replaying missions in free play
 
@@ -215,6 +215,20 @@ Minigame kind `darts` (`Minigames/DartsMatch.cs`, `DartBoard.cs`) takes `drift` 
 - **Recorded music** (`content/data/music.json`, `Audio/`): a 16-bit PCM WAV per map, looped from `startSeconds`, faded in and out over `fadeSeconds`, silent while `silentWhen` holds.
 - **Story props** with `"freePlay": true` also apply in free play. A `swap` to a prop with its own light (`lamp_post_bright`) relights the map.
 - **Harness:** `--flags a,b,...` sets story flags before a `--shot`, warps story-scheduled NPCs and starts the fight or walk the flags call for, so a mission state can be photographed.
+
+## Casing: stealth and listening in
+
+Jobs live in `content/data/casing.json` (`Story/Casing.cs`, drawn by `Scenes/WorldScene.Casing.cs`). While a job's `when` holds on its `map`, sentries sweep sight cones over the floor and the HUD shows a suspicion meter. Note spots show as yellow rings. Stand in one, press E and keep still for `seconds` to set its `flag` (a toast shows its `done` text). Taking every note runs `onDone`. A full meter runs `onCaught`, usually a walk-out cutscene. Notes already taken stay taken.
+
+- **Sentries:** `{"npc", "x", "y", "sweep": [fromDeg, toDeg], "period", "range", "fov"}`, where 0° is east and 90° is south. The look holds at each end of the sweep. A sentry with an `npc` follows that NPC. If the NPC is dead or not on the map, the sentry is gone.
+- **Suspicion:** `linger` per second while you're in a cone, `stare` per second while you're in one and taking a note, and `decay` per second while you're out of sight. Walls, solid tiles and the rolling stacks block sight lines. Glass walls (props) do not.
+- **Noises:** a noise turns every sentry within earshot to look at it for a few seconds; the cone draws amber while it does. Cranking the stacks makes one. A **bump** adds suspicion at once and can fill the meter (getting squeezed by the stacks adds 0.45).
+- **Words:** `"text": {"intro", "counter", "progress", "broken"}` changes what the HUD says. The defaults are the bank's "Notes" and "Taking notes... keep still". Walter's job says "Overheard" and "Listening... keep still".
+- **Free play:** `"freePlay": true` runs the job in free play too (only Walter's does).
+
+Examples: `bank_casing` (Moscow, story only) and `walter_listening` (Walter Library, both modes; see [walter.md](walter.md)). Tests: `CasingTests`.
+
+**Rolling stacks** (`content/data/stacks.json`, `World/Stacks/`): a bank of shelving carriages with one open aisle, cranked open with E from the cross-aisle in front of it. An optional `operator` NPC opens random aisles after a buzzer while its `when` holds. An aisle that closes on you deals `squeezeDamage`, throws you out, and makes a noise plus a bump for any casing job running. Details: [walter.md](walter.md#the-rolling-stacks-contentdatastacksjson).
 
 ## Dialogue conditions
 

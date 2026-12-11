@@ -95,6 +95,116 @@
           "toast": "That's the inside. Now the loading bay out back, then find Zhenya across the street."
         }
       ]
+    },
+    {
+      "id": "walter_listening",
+      "map": "interior_walter_3",
+      "title": "LISTENING IN",
+      "freePlay": true,
+      "when": {
+        "flag": "walter_arrived",
+        "notFlag": "walter_listened",
+        "any": [
+          {
+            "flag": "bea_talked"
+          },
+          {
+            "npcDead": "axo_bea"
+          }
+        ]
+      },
+      "text": {
+        "intro": "crank an aisle open, walk up to the glass and keep still at a vent. Not while Sadie's looking.",
+        "counter": "Overheard",
+        "progress": "Listening... keep still",
+        "broken": "You moved off the vent."
+      },
+      "sentries": [
+        {
+          "npc": "axo_sadie",
+          "x": 19,
+          "y": 4,
+          "sweep": [
+            65,
+            125
+          ],
+          "period": 6.5,
+          "range": 7.5,
+          "fov": 42
+        },
+        {
+          "npc": "axo_brooke",
+          "x": 26,
+          "y": 4,
+          "sweep": [
+            60,
+            150
+          ],
+          "period": 7.5,
+          "range": 7.5,
+          "fov": 40
+        },
+        {
+          "npc": "axo_kenzie",
+          "x": 30,
+          "y": 10,
+          "sweep": [
+            95,
+            175
+          ],
+          "period": 5.5,
+          "range": 8,
+          "fov": 46
+        }
+      ],
+      "notes": [
+        {
+          "id": "vent_west",
+          "x": 16.5,
+          "y": 10.2,
+          "radius": 1.2,
+          "seconds": 4.5,
+          "label": "Listen at the vent",
+          "flag": "axo_vent_1",
+          "done": "Overheard: item four is Carl."
+        },
+        {
+          "id": "vent_middle",
+          "x": 20.5,
+          "y": 10.2,
+          "radius": 1.2,
+          "seconds": 4.5,
+          "label": "Listen at the vent",
+          "flag": "axo_vent_2",
+          "done": "Overheard: every night, under her name, since April."
+        },
+        {
+          "id": "vent_east",
+          "x": 24.5,
+          "y": 10.2,
+          "radius": 1.2,
+          "seconds": 4.5,
+          "label": "Listen at the vent",
+          "flag": "axo_vent_3",
+          "done": "Overheard: tonight. And she wants the Brita back."
+        }
+      ],
+      "linger": 0.12,
+      "stare": 0.3,
+      "decay": 0.25,
+      "onCaught": [
+        {
+          "cutscene": "walter_caught"
+        }
+      ],
+      "onDone": [
+        {
+          "setFlag": "walter_listened"
+        },
+        {
+          "toast": "That's enough. Carl's hiding in the Reading Room on the second floor."
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "id": "to_walter_alone",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {"type": "fade", "alpha": 1.0, "duration": 0.5},
+    {"type": "banner", "title": "WALTER LIBRARY", "subtitle": "Carl isn't coming. The easel by the gates says AXO has Study Room 3 every night.", "duration": 3.0},
+    {"type": "load_map", "map": "interior_walter", "spawnX": 20, "spawnY": 20},
+    {"type": "move_player", "toTileX": 20.0, "toTileY": 19.0, "duration": 0.0, "facing": "north"},
+    {"type": "set_flag", "flag": "walter_arrived"},
+    {"type": "fade", "alpha": 0.0, "duration": 0.6},
+    {"type": "release_camera"}
+  ]
+}

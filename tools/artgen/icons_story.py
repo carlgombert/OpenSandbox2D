@@ -301,6 +301,52 @@ def dna_vial_morrie():
     return _vial("bone", "ivory", "signalyellow")
 
 
+def library_card():
+    """Hailey's Walter Library card: navy header, her photo (navy crewneck), a barcode, a sticky smear."""
+    return _grid([
+        "................",
+        "................",
+        "................",
+        ".nnnnnnnnnnnnnn.",
+        ".ngnggngnnnnnnn.",
+        ".iiiiiiiiiiiiic.",
+        ".ihhhiiffffffic.",
+        ".isssiiiiiiiiic.",
+        ".isssiiffffoiic.",
+        ".innniiiiiooiic.",
+        ".iiiiiiiiiiiiic.",
+        ".ikikkikikkikic.",
+        ".ikikkikikkikic.",
+        ".ccccccccccccccc",
+        "................",
+        "................",
+    ], {"n": "navy", "g": "gold", "i": "ivory", "c": "cream", "h": "hairdark", "s": "skinfair", "f": "fog",
+        "k": "ink", "o": "honey"})
+
+
+def brita():
+    """A Brita pitcher: white lid with a pink H, the filter, and something pale blue that is not water."""
+    return _grid([
+        "................",
+        "....wwwwwwww....",
+        "...wwppwwwwww...",
+        "..ffffffffffff..",
+        "..giwwwwiiiig.k.",
+        "...iwwwwiiiig..k",
+        "...iiwwiiiiig..k",
+        "...gbbbbbbbbg..k",
+        "...gbcbbbbbbg..k",
+        "...gbbbbbbbbg.k.",
+        "...gbbbbbcbbgk..",
+        "...gbbbbbbbbg...",
+        "...gggggggggg...",
+        "................",
+        "................",
+        "................",
+    ], {"w": "white", "p": "pink", "f": "fog", "g": "frost", "i": "ice", "b": "lagoon", "c": "neoncyan",
+        "k": "silver"})
+
+
 STORY_ICONS = {
     "icon_dna_vial_empty": dna_vial_empty,
     "icon_dna_vial_morrie": dna_vial_morrie,
@@ -316,4 +362,6 @@ STORY_ICONS = {
     "icon_bolt_cutters": bolt_cutters,
     "icon_cash_brick": cash_brick,
     "icon_barbu_pouch": velvet_pouch,
+    "icon_library_card_hailey": library_card,
+    "icon_brita_pitcher": brita,
 }

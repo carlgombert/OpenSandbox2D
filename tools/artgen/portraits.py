@@ -274,6 +274,16 @@ def draw_body(cv: Canvas, b: Bust) -> None:
                 cv.set(x, y, top[3] if x < 32 else top[1])
     if lk.logo:
         _logo(cv, b)
+    if lk.letters:
+        _letters(cv, b)
+
+
+def _letters(cv: Canvas, b: Bust) -> None:
+    """Sorority letters across the chest: A X O, tackle-twill with a darker stitched edge."""
+    from shapes import text
+    c = b.look.letters
+    shadow = darker(b.look.top[1], 1)
+    text(cv, 26, 53, "AXO", c, shadow=shadow)
 
 
 def _jersey(cv: Canvas, b: Bust, top: list[str]) -> None:
@@ -1245,6 +1255,31 @@ def _story_backdrop(cv: Canvas, kind: str) -> None:
                     if 0 <= x < S and not notch:
                         cv.set(x, y, "maroon" if x > x0 else "brickmid")
         cv.hline(0, 34, S, "brickmid")
+    elif kind == "library":
+        # oak shelves of books behind, a green lamp glowing on the left
+        spines = ["burgundy", "navy", "thicket", "mustard", "oxblood", "slateblue", "sepia", "emerald", "wine",
+                  "denimmid", "ochre", "teal"]
+        for row, (y0, y1) in enumerate(((2, 15), (19, 32), (36, 49), (53, 63))):
+            x = 0
+            k = row * 7
+            while x < S:
+                w = 2 + (k * 7 % 3)
+                h = (y1 - y0) - (k * 5 % 4)
+                c = spines[k % len(spines)]
+                for xx in range(x, min(S, x + w)):
+                    for yy in range(y1 - h, y1):
+                        cv.set(xx, yy, c if xx > x else lighter(c))
+                    cv.set(xx, y1 - h + 2, "golddark" if k % 3 == 0 else c)
+                x += w
+                k += 1
+            cv.rect(0, y1, S, 3, "barkmid")
+            cv.hline(0, y1, S, "woodmid")
+        # dim the whole wall so the head reads: one step everywhere, two on a checker
+        for y in range(S):
+            for x in range(S):
+                cv.set(x, y, darker(cv.get(x, y), 2 if (x + y) % 2 == 0 else 1))
+        cv.ellipse(7, 44, 5, 2, "emerald")
+        cv.hline(3, 45, 9, "lamplight")
     elif kind == "vault":
         # marble wall and the edge of a round steel vault door
         for y in range(S):
@@ -1434,6 +1469,37 @@ BUSTS: dict[str, Bust] = {
     "katya": Bust(LOOKS["npc_katya"], Face(cheek=10.2, jaw=8.8, chin_w=3.0, chin=44, eye_kind="plain",
                                            mouth_w=2.8, teeth=False, cheekbones=True),
                   eye="umber", age=0, backdrop="courtyard", bg=("skymid", "sky", "cloud")),
+    # ---- Walter Library
+    # head librarian: long narrow face, hooded eyes over half-moon glasses, a mouth that has said shh for forty years
+    "rimma": Bust(LOOKS["npc_rimma"], Face(skull=10.4, cheek=9.8, jaw=8.4, jaw_y=39, chin_w=2.6, chin=44,
+                                           eye_kind="hooded", brow_up=1, nose_kind="hook", mouth_w=2.6, teeth=False),
+                  eye="slate", age=2, backdrop="library", bg=("trunkshadow", "bark", "barkmid")),
+    # AXO president: bright, arched brows, a smile with an agenda
+    "sadie": Bust(LOOKS["npc_sadie"], Face(skull=10.2, cheek=9.8, jaw=8.4, jaw_y=39, chin_w=2.6, chin=43,
+                                           eye_kind="lashes", brow_up=1, nose_kind="button", lips="natural",
+                                           mouth_w=3.0, teeth=False),
+                  eye="skymid", age=0, backdrop="library", bg=("abyss", "navy", "indigo")),
+    # the enforcer: sharp cheekbones, narrow eyes, flat mouth
+    "brooke": Bust(LOOKS["npc_brooke"], Face(skull=10.4, cheek=10.0, jaw=8.6, jaw_y=39, chin_w=2.8, chin=44,
+                                             eye_kind="narrow", brow_th=2, cheekbones=True, lips="natural",
+                                             mouth_w=2.9, teeth=False),
+                   skin=SKIN_TAN, eye="umber", age=0, backdrop="library", bg=("graphite", "gunsmoke", "stone")),
+    # the leak: round face, freckles, eyebrows already apologising
+    "bea": Bust(LOOKS["npc_bea"], Face(skull=10.6, cheek=10.4, jaw=9.0, jaw_y=38.5, chin_w=3.2, chin=43,
+                                       eye_kind="plain", nose_kind="button", lips="natural", mouth_w=2.9,
+                                       freckles=True, teeth=False),
+                eye="seagreen", age=0, backdrop="library", bg=("wine", "rosy", "pinklight")),
+    # door duty: big earnest eyes, braids, a lanyard she was given today
+    "kenzie": Bust(LOOKS["npc_kenzie"], Face(skull=10.4, cheek=10.2, jaw=8.8, jaw_y=39, chin_w=3.0, chin=43,
+                                             eye_kind="lashes", nose_kind="button", lips="natural", mouth_w=3.0,
+                                             teeth=False),
+                   skin=["skindeep", "skinshadow", "skinmid", "skinwarm", "skin", "peach"],
+                   eye="umber", age=0, backdrop="library", bg=("fuchsia", "neonpink", "pinklight")),
+    # Carl's ex: calm oval face, level gaze, done with it
+    "hailey": Bust(LOOKS["npc_hailey"], Face(skull=10.4, cheek=9.9, jaw=8.6, jaw_y=39, chin_w=2.8, chin=44,
+                                             eye_kind="lashes", cheekbones=True, lips="natural", mouth_w=3.0,
+                                             teeth=False),
+                   skin=SKIN_TAN, eye="sepia", age=0, backdrop="library", bg=("sepia", "toast", "biscuit")),
 }
 
 

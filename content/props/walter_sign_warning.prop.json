@@ -1,0 +1,58 @@
+{
+  "id": "walter_sign_warning",
+  "width": 18,
+  "height": 30,
+  "anchorX": 9,
+  "anchorY": 29,
+  "hitbox": {
+    "x": 6,
+    "y": 26,
+    "w": 6,
+    "h": 3
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.5
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "steeldark",
+    "d": "steel",
+    "e": "ochre",
+    "f": "signalyellow"
+  },
+  "pixels": [
+    "..................",
+    ".aaaaaaaaaaaaaaaa.",
+    ".affaaffaaffaaffa.",
+    ".affffffffffffffa.",
+    ".affffffaaffffffa.",
+    ".affffffaaffffffa.",
+    ".affffffaaffffffa.",
+    ".affffffaaffffffa.",
+    ".affffffffffffffa.",
+    ".affffffaaffffffa.",
+    ".affeeeeeeeeeeffa.",
+    ".affaaffaaffaaffa.",
+    ".aaaaaaaaaaaaaaaa.",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    "........dc........",
+    ".....bbbbbbbbb....",
+    ".....bbbbbbbbb....",
+    ".................."
+  ]
+}

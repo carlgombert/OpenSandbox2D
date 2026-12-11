@@ -1,0 +1,96 @@
+{
+  "id": "axo_kenzie",
+  "character": "axo_kenzie",
+  "start": "greet",
+  "starts": [
+    { "requires": { "flag": "walter_after_seen" }, "node": "after" },
+    { "requires": { "flag": "walter_reveal_seen" }, "node": "errand" },
+    { "requires": { "flag": "walter_arrived" }, "node": "door" }
+  ],
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "Hi!! Welcome to Room 3! Well, not welcome, sorry, it's booked for chapter. But hi! Do you need help finding something?",
+      "choices": [
+        { "en": "What's the sign-in sheet?", "next": "sheet" },
+        { "en": "Who brings the snacks?", "next": "snacks" },
+        { "en": "Just looking.", "next": null }
+      ]
+    },
+    "sheet": {
+      "portrait": "happy",
+      "en": "Oh, it's for the room! Everyone who uses it signs in so we know who's been in here. Rimma asked us to. It's a whole thing.",
+      "choices": [
+        { "en": "Who signs in?", "next": "sheet_2" },
+        { "en": "Cool.", "next": "greet" }
+      ]
+    },
+    "sheet_2": {
+      "portrait": "worried",
+      "en": "Us, mostly! And some other people! It's fine, everybody's welcome. Well, not everybody. You know. Anyway!",
+      "choices": [
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "snacks": {
+      "portrait": "happy",
+      "en": "Me! I get them from Dusya at the bread kiosk. She gives me the day-olds for free if I listen to her talk about Olga, which, honestly, worth it.",
+      "choices": [
+        { "en": "What does she say?", "next": "snacks_2" },
+        { "en": "Nice.", "next": "greet" }
+      ]
+    },
+    "snacks_2": {
+      "portrait": "worried",
+      "en": "Oh my gosh, so much. I don't know if any of it is true. I just say no totally, and she gives me another bun.",
+      "choices": [
+        { "en": "Ha.", "next": "greet" }
+      ]
+    },
+    "door": {
+      "portrait": "happy",
+      "en": "Hi!! Sorry, Room 3's booked for chapter tonight! You can totally sit anywhere else though. The fourth floor is really nice right now.",
+      "choices": [
+        { "en": "What's going on in there?", "requires": { "notFlag": "walter_listened" }, "next": "door_2" },
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "door_2": {
+      "portrait": "worried",
+      "en": "Just chapter stuff! Agenda stuff. Nothing weird. Okay, it's a little weird tonight. I can't say. Sorry! Have a good night!",
+      "choices": [
+        { "en": "You too.", "next": null }
+      ]
+    },
+    "errand": {
+      "portrait": "worried",
+      "en": "Oh my gosh, I'm so glad it's out. I've been signing him in since April and smiling at him. Every night. He always said thank you!",
+      "choices": [
+        { "en": "He's polite.", "next": "errand_2" },
+        { "en": "Bye.", "next": null }
+      ]
+    },
+    "errand_2": {
+      "portrait": "happy",
+      "en": "He's so polite! That's what made it so hard! Okay, go, go, couch and fridge. Hailey's been waiting since April.",
+      "choices": [
+        { "en": "Going.", "next": null }
+      ]
+    },
+    "after": {
+      "portrait": "happy",
+      "en": "Item four is closed!! Sadie let me cross it off. I've never gotten to cross one off. Are you coming to Chipotle?",
+      "choices": [
+        { "en": "Wouldn't miss it.", "next": null },
+        { "en": "Is there really a Chipotle?", "next": "after_2" }
+      ]
+    },
+    "after_2": {
+      "portrait": "happy",
+      "en": "Carl says there's one you can take the train to, and he's never been this sure about anything. No totally, I believe him. Look at him.",
+      "choices": [
+        { "en": "Okay.", "next": null }
+      ]
+    }
+  }
+}

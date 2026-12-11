@@ -1,0 +1,12 @@
+{
+  "id": "axo_vent_1",
+  "skippable": true,
+  "letterbox": false,
+  "steps": [
+    {"type": "wait", "duration": 0.3},
+    {"type": "say", "speakerId": "axo_sadie", "speakerName": "Sadie, through the vent", "portrait": "sadie_neutral", "en": "Okay. Item four. Can we please do item four before snacks.", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "Okay. Item four. Can we please do item four before snacks."},
+    {"type": "say", "speakerId": "axo_brooke", "speakerName": "Brooke, through the vent", "portrait": "brooke_neutral", "en": "Finally. Okay. It's Carl.", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "Finally. Okay. It's Carl."},
+    {"type": "say", "speakerId": "axo_sadie", "speakerName": "Sadie, through the vent", "portrait": "sadie_worried", "en": "We agreed we'd keep calling it item four.", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "We agreed we'd keep calling it item four."},
+    {"type": "say", "speakerId": "axo_brooke", "speakerName": "Brooke, through the vent", "portrait": "brooke_neutral", "en": "Everybody in this room knows it's Carl. It's been Carl since April.", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "Everybody in this room knows it's Carl. It's been Carl since April."}
+  ]
+}

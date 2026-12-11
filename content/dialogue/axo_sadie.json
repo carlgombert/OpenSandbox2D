@@ -1,0 +1,112 @@
+{
+  "id": "axo_sadie",
+  "character": "axo_sadie",
+  "start": "greet",
+  "starts": [
+    { "requires": { "flag": "walter_after_seen" }, "node": "after" },
+    { "requires": { "flag": "walter_reveal_seen" }, "node": "errand" },
+    { "requires": { "flag": "walter_arrived" }, "node": "booked" }
+  ],
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "Hi! Sorry, Room 3's booked for chapter study hours. The Reading Room downstairs has plenty of space if you need somewhere to sit.",
+      "choices": [
+        { "en": "What's on the agenda?", "next": "agenda" },
+        { "en": "What's AXO?", "next": "axo" },
+        { "en": "You're here every night?", "next": "nightly" },
+        { "en": "Okay, bye.", "next": null }
+      ]
+    },
+    "agenda": {
+      "portrait": "neutral",
+      "en": "Philanthropy, formal, snacks. Item four is chapter business. I'm sorry, I can't get into it with non-members.",
+      "choices": [
+        { "en": "What's the philanthropy?", "next": "pancakes" },
+        { "en": "Fair enough.", "next": "greet" }
+      ]
+    },
+    "pancakes": {
+      "portrait": "neutral",
+      "en": "Pancake night for the women's shelter. Olga at the bar said yes, and then the next day she said yes again like it was the first time. I'm going back Thursday with a form.",
+      "choices": [
+        { "en": "Good luck.", "next": "greet" }
+      ]
+    },
+    "axo": {
+      "portrait": "happy",
+      "en": "Alpha Chi Omega. Forty-one members, and the highest chapter GPA on campus two semesters running. Finals study hours are how we keep it.",
+      "choices": [
+        { "en": "Nice.", "next": "greet" }
+      ]
+    },
+    "nightly": {
+      "portrait": "neutral",
+      "en": "Every night until finals, seven to close. I book it at the desk a week ahead. Rimma likes me because I'm the only one who books anything.",
+      "choices": [
+        { "en": "Who had it before you?", "next": "before" },
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "before": {
+      "portrait": "neutral",
+      "en": "Some guy. It was signed out under the same name every single night. Kenzie has the sheet if you're curious. I'd rather not get into it.",
+      "choices": [
+        { "en": "Okay.", "next": "greet" }
+      ]
+    },
+    "booked": {
+      "portrait": "neutral",
+      "en": "Hi. We're in the middle of chapter. Room 3's booked until close. Is there something you need?",
+      "choices": [
+        { "en": "What's item four?", "requires": { "notFlag": "walter_listened" }, "next": "booked_four" },
+        { "en": "Sorry. Leaving.", "next": null }
+      ]
+    },
+    "booked_four": {
+      "portrait": "neutral",
+      "en": "Chapter business. If you're a friend of a certain person, you can tell him it's being handled tonight.",
+      "choices": [
+        { "en": "Handled how?", "next": "booked_how" },
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "booked_how": {
+      "portrait": "neutral",
+      "en": "Properly. I have to get back. Kenzie will walk you to the stairs if you can't find them.",
+      "choices": [
+        { "en": "I'll find them.", "next": null }
+      ]
+    },
+    "errand": {
+      "portrait": "neutral",
+      "en": "The card and the Brita. Hailey's staying until close, so whenever you have them. Carl stays here with us. He's on item five.",
+      "choices": [
+        { "en": "Item five?", "next": "five" },
+        { "en": "On it.", "next": null }
+      ]
+    },
+    "five": {
+      "portrait": "neutral",
+      "en": "The apology. He's drafting it on a napkin. He asked if he could just say it, and I said he can say it once it's written down.",
+      "choices": [
+        { "en": "Okay.", "next": null }
+      ]
+    },
+    "after": {
+      "portrait": "happy",
+      "en": "Item four's closed. Thank you, honestly. Item six is Chipotle, and Carl's paying. You're coming, obviously.",
+      "choices": [
+        { "en": "Obviously.", "next": null },
+        { "en": "What's on the agenda now?", "next": "agenda_after" }
+      ]
+    },
+    "agenda_after": {
+      "portrait": "neutral",
+      "en": "Philanthropy, formal, snacks, Chipotle. Pancake night is Thursday. Olga still thinks it was her idea, which is fine.",
+      "choices": [
+        { "en": "Okay.", "next": null }
+      ]
+    }
+  }
+}

@@ -1721,6 +1721,7 @@ public partial class Game1 : Game
             LineOpen = line => _mode == GameMode.FreePlay || _storyState is null || line.Requires.Evaluate(_storyState),
         };
         WireStoryWorld(world);
+        WireStacks(world);
         WireLookShops(world);
         WireLanWorld(world);
         world.BindPolice(_police, LookupMap);

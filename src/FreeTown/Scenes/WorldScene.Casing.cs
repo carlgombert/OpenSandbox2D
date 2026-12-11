@@ -45,11 +45,18 @@ public sealed partial class WorldScene
         return ((_player.X + Player.BodyWidth / 2f) / ts, (_player.Y + Player.BodyHeight / 2f) / ts);
     }
 
-    private (float X, float Y) SentryAt(CasingSentry s)
+    /// <summary>
+    /// Where a sentry stands now (tiles). A sentry tied to an NPC follows them; if that NPC is dead or not on this
+    /// map the sentry is not there at all (null).
+    /// </summary>
+    private (float X, float Y)? SentryAt(CasingSentry s)
     {
-        if (s.Npc is { } id && _npcs.FirstOrDefault(n => string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase)) is { IsDead: false } npc)
+        if (s.Npc is not { } id)
+            return (s.X + 0.5f, s.Y + 0.5f);
+        if (_npcs.FirstOrDefault(n => string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase)) is { IsDead: false } npc &&
+            !IsHiddenByDefense(npc.Id))
             return ((npc.X + Npc.BodyWidth / 2f) / _map.TileSize, (npc.Y + Npc.BodyHeight / 2f) / _map.TileSize);
-        return (s.X + 0.5f, s.Y + 0.5f);
+        return null;
     }
 
     private bool SolidTileLine(float x0, float y0, float x1, float y1)
@@ -67,6 +74,9 @@ public sealed partial class WorldScene
                 // walls block sight; furniture tiles that happen to be solid do too, which is fine
                 return true;
             }
+
+            if (_stacks is { } bank && bank.Solid(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))
+                return true;                                     // the rolling stacks are solid shelving
         }
 
         return false;
@@ -85,7 +95,7 @@ public sealed partial class WorldScene
             if (_casingRun is null && want is not null)
             {
                 _casingRun = new CasingRun(want);
-                CasingNotice(want.TitleEn + ": stand still at a spot and press E to take notes. Not in front of the guards.");
+                CasingNotice(want.TitleEn + ": " + want.Text.Intro);
             }
         }
 
@@ -103,7 +113,7 @@ public sealed partial class WorldScene
         switch (ev)
         {
             case CasingEvent.NoteBroken:
-                CasingNotice("You moved. Stand still to take notes.");
+                CasingNotice(run.Def.Text.Broken);
                 break;
             case CasingEvent.NoteTaken:
             case CasingEvent.Done:
@@ -129,6 +139,22 @@ public sealed partial class WorldScene
         }
 
         _ = noting;
+    }
+
+    /// <summary>
+    /// A noise at (x, y) tiles while casing: nearby sentries turn to look; <paramref name="bump"/> raises suspicion
+    /// at once (a yelp) and may get you caught.
+    /// </summary>
+    private void CasingNoise(float x, float y, float seconds, float radius, float bump = 0f)
+    {
+        if (_casingRun is not { } run)
+            return;
+        run.Glance(x, y, seconds, radius, SentryAt);
+        if (bump > 0f && run.Bump(bump))
+        {
+            _sfx?.Play("keypad_error");
+            CasingCaught?.Invoke(run.Def);
+        }
     }
 
     private void CasingNotice(string text)
@@ -166,13 +192,15 @@ public sealed partial class WorldScene
         var ts = _map.TileSize;
         foreach (var s in run.Def.Sentries)
         {
-            var (sx, sy) = SentryAt(s);
-            var a = s.AngleAt(run.Clock);
+            if (SentryAt(s) is not { } at)
+                continue;
+            var (sx, sy) = at;
+            var a = run.AngleOf(s, sx, sy);
             var half = s.FovDeg * MathF.PI / 360f;
             var range = s.RangeTiles * ts;
             var cx = sx * ts;
             var cy = sy * ts;
-            var col = run.Seen ? Palette.Named("signalred") : Palette.Named("lamplight");
+            var col = run.Seen ? Palette.Named("signalred") : run.Glancing(s) ? Palette.Named("amber") : Palette.Named("lamplight");
             // fill the wedge row by row in 2-px bands, stopped by walls
             var minY = (int)(cy - range);
             var maxY = (int)(cy + range);
@@ -218,6 +246,13 @@ public sealed partial class WorldScene
                 continue;
             var ncx = (n.X + 0.5f) * ts;
             var ncy = (n.Y + 0.5f) * ts;
+            // a note behind shut stacks can't be seen or reached: ring the foot of its aisle instead, where you crank
+            if (_stacks is { } bank && bank.ShutAisleTo(n.X + 0.5f, n.Y + 0.5f) is { } slot)
+            {
+                ncx = bank.SlotCenterX(slot) * ts;
+                ncy = (bank.Def.Bottom + 0.6f) * ts;
+            }
+
             var r = 9f;
             var active = ReferenceEquals(run.Noting, n);
             var segs = 16;
@@ -256,7 +291,9 @@ public sealed partial class WorldScene
             CasingNotesDone = run.Def.Notes.Count(Noted),
             CasingNotesTotal = run.Def.Notes.Count,
             CasingNoteProgress01 = run.Noting is null ? -1f : run.NoteProgress01,
-            CasingNotice = _casingNoticeTimer > 0f ? _casingNotice : null
+            CasingNotice = _casingNoticeTimer > 0f ? _casingNotice : null,
+            CasingCounterEn = run.Def.Text.Counter,
+            CasingProgressEn = run.Def.Text.Progress
         };
     }
 }

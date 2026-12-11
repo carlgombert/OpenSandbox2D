@@ -1,0 +1,37 @@
+{
+  "id": "icon_library_card_hailey",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "hairdark",
+    "b": "ink",
+    "c": "abyss",
+    "d": "navy",
+    "e": "fog",
+    "f": "honey",
+    "g": "biscuit",
+    "h": "gold",
+    "i": "cream",
+    "j": "skinfair",
+    "k": "ivory"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".cccccccccccccc.",
+    "cddddddddddddddc",
+    "cdhdhhdhdddddddc",
+    "ekkkkkkkkkkkkkig",
+    "ekaaakkeeeeeekig",
+    "ekjjjkkkkkkkkkig",
+    "ekjjjkkeeeefkkig",
+    "ekdddkkkkkffkkig",
+    "ekkkkkkkkkkkkkig",
+    "ekbkbbkbkbbkbkig",
+    "ekbkbbkbkbbkbkig",
+    "giiiiiiiiiiiiiii",
+    ".ggggggggggggggg",
+    "................"
+  ]
+}

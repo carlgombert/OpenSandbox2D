@@ -1,0 +1,28 @@
+{
+  "stacks": [
+    {
+      "id": "walter_3f",
+      "map": "interior_walter_3",
+      "x": 8,
+      "y": 10,
+      "carriages": 9,
+      "width": 2,
+      "depth": 8,
+      "gap": 9,
+      "speed": 2.6,
+      "sprite": "stacks_carriage_",
+      "squeezeDamage": 18,
+      "noise": 9,
+      "operator": {
+        "npc": "bg_walter_grad",
+        "every": [24, 34],
+        "warn": 4.5,
+        "when": {
+          "flag": "walter_arrived",
+          "notFlag": "walter_listened",
+          "any": [{ "flag": "bea_talked" }, { "npcDead": "axo_bea" }]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "axo_vent_2",
+  "skippable": true,
+  "letterbox": false,
+  "steps": [
+    {"type": "wait", "duration": 0.3},
+    {"type": "say", "speakerId": "axo_kenzie", "speakerName": "Kenzie, through the vent", "portrait": "kenzie_worried", "en": "He was here again last night! Same as always. He signed in under her name and said thank you.", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "He was here again last night! Same as always. He signed in under her name and said thank you."},
+    {"type": "say", "speakerId": "axo_brooke", "speakerName": "Brooke, through the vent", "portrait": "brooke_neutral", "en": "Every night. Third floor. Under her name. Since April.", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "Every night. Third floor. Under her name. Since April."},
+    {"type": "say", "speakerId": "axo_sadie", "speakerName": "Sadie, through the vent", "portrait": "sadie_neutral", "en": "And nobody has said anything to him. Not once.", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "And nobody has said anything to him. Not once."},
+    {"type": "say", "speakerId": "axo_kenzie", "speakerName": "Kenzie, through the vent", "portrait": "kenzie_worried", "en": "He's so polite though!", "fallbackSpeakerId": "", "fallbackSpeakerName": "A voice through the vent", "fallbackEn": "He's so polite though!"}
+  ]
+}

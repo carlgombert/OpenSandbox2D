@@ -42,5 +42,9 @@
   "interior_arkady": "Arkady's Flat",
   "interior_recwell": "RecWell",
   "interior_como_tap": "Como Tap",
-  "interior_gunshop": "Gun Store"
+  "interior_gunshop": "Gun Store",
+  "interior_walter": "Walter Library",
+  "interior_walter_2": "Walter Library: Reading Room",
+  "interior_walter_3": "Walter Library: Stacks",
+  "interior_walter_4": "Walter Library: Catalog Hall"
 }

@@ -1,0 +1,155 @@
+{
+  "id": "item_four",
+  "title": "Item Four",
+  "group": "side",
+  "giver": "friend_carl",
+  "freePlay": true,
+  "summary": "Carl studies in Walter's Study Room 3 every night. Tonight AXO has it, all five of them, and item four on their agenda is under a sticky note. Carl is sure it's about him.",
+  "start": {
+    "flag": "carl_walter_started"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "find_bea",
+      "en": "Find Bea on the third floor.",
+      "hint": "Carl says she hides in the old fixed shelves on the west side.",
+      "done": {
+        "any": [
+          { "flag": "bea_talked" },
+          { "npcDead": "axo_bea" }
+        ]
+      },
+      "target": {
+        "npc": "axo_bea"
+      }
+    },
+    {
+      "id": "vent_west",
+      "en": "Listen at the vent between shelves 300 and 400.",
+      "hint": "Crank that aisle open from the cross-aisle at the foot of the shelves, walk up to Room 3's glass and keep still. When the panel buzzes, get out of the aisle.",
+      "done": {
+        "any": [
+          { "flag": "axo_vent_1" },
+          { "flag": "walter_listened" }
+        ]
+      },
+      "target": {
+        "map": "interior_walter_3",
+        "x": 16,
+        "y": 10,
+        "label": "West vent"
+      }
+    },
+    {
+      "id": "vent_middle",
+      "en": "Listen at the vent between shelves 500 and 600.",
+      "hint": "Same again: crank it open from the foot of the shelves, walk up to the glass, keep still while nobody's looking.",
+      "done": {
+        "any": [
+          { "flag": "axo_vent_2" },
+          { "flag": "walter_listened" }
+        ]
+      },
+      "target": {
+        "map": "interior_walter_3",
+        "x": 20,
+        "y": 10,
+        "label": "Middle vent"
+      }
+    },
+    {
+      "id": "vent_east",
+      "en": "Listen at the vent between shelves 700 and 800.",
+      "hint": "Brooke and Kenzie can both see this one. Wait for them to look away.",
+      "done": {
+        "any": [
+          { "flag": "axo_vent_3" },
+          { "flag": "walter_listened" }
+        ]
+      },
+      "target": {
+        "map": "interior_walter_3",
+        "x": 24,
+        "y": 10,
+        "label": "East vent"
+      }
+    },
+    {
+      "id": "tell_carl",
+      "en": "Tell Carl what you heard.",
+      "hint": "He's hiding in the Reading Room on the second floor.",
+      "done": {
+        "any": [
+          { "flag": "carl_told" },
+          { "npcDead": "friend_carl" }
+        ]
+      },
+      "target": {
+        "npc": "friend_carl"
+      }
+    },
+    {
+      "id": "the_door",
+      "en": "Knock on Study Room 3.",
+      "done": {
+        "flag": "walter_reveal_seen"
+      },
+      "target": {
+        "map": "interior_walter_3",
+        "x": 28,
+        "y": 10,
+        "label": "Study Room 3"
+      }
+    },
+    {
+      "id": "get_card",
+      "en": "Find Hailey's library card in Peter's couch.",
+      "hint": "Peter and Morrie's flat, Block 11, entrance 2.",
+      "done": {
+        "any": [
+          { "flag": "card_found" },
+          { "flag": "walter_after_seen" }
+        ]
+      },
+      "target": {
+        "map": "interior_flat_peter_morrie",
+        "x": 9,
+        "y": 8,
+        "label": "The couch"
+      }
+    },
+    {
+      "id": "get_brita",
+      "en": "Take Hailey's Brita out of Peter's fridge.",
+      "done": {
+        "any": [
+          { "flag": "brita_found" },
+          { "flag": "walter_after_seen" }
+        ]
+      },
+      "target": {
+        "map": "interior_flat_peter_morrie",
+        "x": 15,
+        "y": 4,
+        "label": "The fridge"
+      }
+    },
+    {
+      "id": "return_them",
+      "en": "Bring Hailey her card and her Brita.",
+      "hint": "She's in Study Room 3 with the chapter.",
+      "done": {
+        "flag": "walter_after_seen"
+      },
+      "target": {
+        "npc": "axo_hailey"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "toast": "Carl wants Chipotle. The nearest one is a train ride away."
+    }
+  ]
+}
