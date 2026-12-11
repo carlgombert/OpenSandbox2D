@@ -92,7 +92,15 @@ public sealed class WorldFishing
         var bob = FishingPainter.Bobber(_session, _fx, rig, _catalog!.Tuning.CastFlight);
         _fx.Update(dt, _session, bob.X, bob.Y);
         HandleCues(_session);
-        UpdateSounds(dt, _session, intent.Hold);
+        PlayPendingSounds(dt);
+        // a story beat can put the rod away mid-catch (Peter's third fish): nothing left to reel
+        if (_session is null)
+        {
+            _pendingSfx.Clear();
+            return;
+        }
+
+        ReelClicks(dt, _session, intent.Hold);
     }
 
     private void HandleCues(FishingSession s)
@@ -160,7 +168,7 @@ public sealed class WorldFishing
 
     private void Chime(float delay, float pitch) => _pendingSfx.Add((delay, "fish_catch", 0.55f, pitch));
 
-    private void UpdateSounds(float dt, FishingSession s, bool held)
+    private void PlayPendingSounds(float dt)
     {
         for (var i = _pendingSfx.Count - 1; i >= 0; i--)
         {
@@ -176,7 +184,10 @@ public sealed class WorldFishing
                 _pendingSfx[i] = p;
             }
         }
+    }
 
+    private void ReelClicks(float dt, FishingSession s, bool held)
+    {
         if (s.Phase != FishingPhase.Reeling)
             return;
         // reel clicks: fast while cranking, slow ratchet while the fish runs
