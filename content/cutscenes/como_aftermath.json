@@ -1,0 +1,112 @@
+{
+  "id": "como_aftermath",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "duration": 0.4
+    },
+    {
+      "type": "move_npc",
+      "npcId": "receptionist_peter",
+      "toTileX": 21.7,
+      "toTileY": 12.1,
+      "duration": 0.0,
+      "facing": "west",
+      "direct": true
+    },
+    {
+      "type": "move_npc",
+      "npcId": "friend_carl",
+      "toTileX": 22.3,
+      "toTileY": 9.9,
+      "duration": 0.0,
+      "facing": "west",
+      "direct": true
+    },
+    {
+      "type": "move_player",
+      "toTileX": 23.4,
+      "toTileY": 11.4,
+      "duration": 0.0,
+      "facing": "west"
+    },
+    {
+      "type": "camera",
+      "tileX": 21.6,
+      "tileY": 10.8,
+      "duration": 0.0
+    },
+    {
+      "type": "fade",
+      "alpha": 0.0,
+      "duration": 0.9
+    },
+    {
+      "type": "wait",
+      "duration": 1.4
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "What the fuck. What the FUCK. Okay. Okay. Nobody freak out. I can fix this.",
+      "fallbackSpeakerId": "friend_carl",
+      "fallbackSpeakerName": "Carl",
+      "fallbackEn": "What the fuck. Bro. What the FUCK.",
+      "fallbackPortrait": "carl_worried"
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "There's a cloning machine at the clinic. In the back room. I'm not supposed to talk about it, I signed like four NDAs. If we get his DNA, we can clone him.",
+      "fallbackSpeakerId": "friend_carl",
+      "fallbackSpeakerName": "Carl",
+      "fallbackEn": "Peter always said there's a cloning machine at his clinic. In the back. Bro I think he was serious.",
+      "fallbackPortrait": "carl_worried"
+    },
+    {
+      "type": "move_npc",
+      "npcId": "receptionist_peter",
+      "toTileX": 22.5,
+      "toTileY": 11.7,
+      "duration": 0.35,
+      "facing": "east",
+      "direct": true
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "I've seen them use it. Twice. It works. Here. Swab him. I can't do it dude, he's my roommate.",
+      "fallbackSpeakerId": "friend_carl",
+      "fallbackSpeakerName": "Carl",
+      "fallbackEn": "Here. Swab him bro. I can't do it.",
+      "fallbackPortrait": "carl_worried"
+    },
+    {
+      "type": "sfx",
+      "sfx": "item_pickup",
+      "volume": 0.9,
+      "pitch": 0.0
+    },
+    {
+      "type": "give_item",
+      "item": "dna_vial_empty",
+      "count": 1
+    },
+    {
+      "type": "set_flag",
+      "flag": "como_fight_done"
+    },
+    {
+      "type": "release_camera"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "id": "instagram_notes",
+  "title": "Instagram Notes",
+  "group": "side",
+  "giver": "roommate_morrie",
+  "freePlay": true,
+  "noPolice": true,
+  "summary": "Morrie's going to Como Tap for karaoke night with Peter and Carl, and he's sure he's meeting his wife there. Pregame at their place at nine.",
+  "start": {
+    "flag": "como_night_invited"
+  },
+  "onStart": [
+    {
+      "resetMapNpcs": "interior_como_tap"
+    }
+  ],
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "pregame",
+      "en": "Pregame at Morrie and Peter's flat after 21:00.",
+      "hint": "Block 11, entrance two. The door's open. They never lock it.",
+      "done": {
+        "flag": "como_pregame_done"
+      },
+      "target": {
+        "map": "interior_flat_peter_morrie",
+        "label": "Pregame (after 21:00)"
+      }
+    },
+    {
+      "id": "walk",
+      "en": "Follow the guys to Como Tap.",
+      "hint": "They'll wait for you if you fall behind. Mostly.",
+      "done": {
+        "flag": "como_arrived"
+      },
+      "target": {
+        "map": "interior_como_tap",
+        "label": "Como Tap"
+      }
+    },
+    {
+      "id": "darts",
+      "en": "Darts with Peter. Loser buys the next round.",
+      "hint": "Hold to steady your hand, let go to throw. Hold too long and it shakes.",
+      "done": {
+        "flag": "como_darts_played"
+      },
+      "target": {
+        "map": "interior_como_tap",
+        "x": 36,
+        "y": 6,
+        "label": "Darts"
+      }
+    },
+    {
+      "id": "survive",
+      "en": "Survive karaoke night.",
+      "callout": "SURVIVE KARAOKE NIGHT",
+      "calloutSeconds": 4,
+      "hint": "Peter and Carl have your back. More of them come in the front door.",
+      "done": {
+        "flag": "encounter_como_tap_done"
+      }
+    },
+    {
+      "id": "peter",
+      "en": "Check on Peter.",
+      "done": {
+        "flag": "como_fight_done"
+      },
+      "target": {
+        "npc": "receptionist_peter"
+      }
+    },
+    {
+      "id": "swab",
+      "en": "Swab Morrie for DNA.",
+      "hint": "Use the vial on his body, by the bar.",
+      "done": {
+        "flag": "morrie_dna_taken"
+      },
+      "target": {
+        "map": "interior_como_tap",
+        "x": 20,
+        "y": 11,
+        "label": "Morrie"
+      }
+    },
+    {
+      "id": "to_clinic",
+      "en": "Take Morrie's DNA to Planned Parenthood.",
+      "hint": "Peter and Carl know the way.",
+      "done": {
+        "any": [
+          { "flag": "clinic_picket_seen" },
+          { "flag": "encounter_clinic_picket_protestors_roused" }
+        ]
+      },
+      "target": {
+        "map": "town_center",
+        "x": 85,
+        "y": 36,
+        "label": "Planned Parenthood"
+      }
+    },
+    {
+      "id": "picket",
+      "en": "Clear the clinic steps.",
+      "callout": "CLEAR THE CLINIC STEPS",
+      "calloutSeconds": 4,
+      "hint": "The table and the cars are cover.",
+      "done": {
+        "flag": "encounter_clinic_picket_done"
+      }
+    },
+    {
+      "id": "back_room",
+      "en": "Follow Peter into the clinic.",
+      "done": {
+        "flag": "clinic_back_unlocked"
+      },
+      "target": {
+        "map": "interior_clinic",
+        "label": "Clinic"
+      }
+    },
+    {
+      "id": "clone",
+      "en": "Put the vial in the cloning pod.",
+      "hint": "Don't touch the dial. It's set to adult.",
+      "done": {
+        "flag": "instagram_notes_done"
+      },
+      "target": {
+        "map": "interior_clinic_back",
+        "x": 6,
+        "y": 4,
+        "label": "Cloning pod"
+      }
+    }
+  ],
+  "replay": {
+    "clear": [
+      "como_*",
+      "beat_como_*",
+      "beat_clinic_picket",
+      "beat_clinic_back_room",
+      "beat_instagram_gun",
+      "spot_morrie_dna_swab",
+      "spot_clinic_clone_pod",
+      "encounter_como_tap_*",
+      "encounter_clinic_picket_*",
+      "clinic_picket_*",
+      "clinic_back_unlocked",
+      "morrie_dna_taken",
+      "morrie_cloned",
+      "instagram_notes_done"
+    ],
+    "start": [
+      { "setFlag": "met_carl" },
+      { "setFlag": "como_night_invited" }
+    ]
+  },
+  "onComplete": [
+    {
+      "giveCash": 60
+    },
+    {
+      "toast": "Morrie's back. Same suit. Same plan. He gave you 60 lei: next round's on him."
+    }
+  ]
+}

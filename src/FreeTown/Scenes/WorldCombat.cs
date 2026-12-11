@@ -116,6 +116,27 @@ public sealed class WorldCombat : IDisposable
     public void FireNpc(Npc npc, ShotRequest request) =>
         System.FireNpc(npc, request.TargetX, request.TargetY, _map, request.WeaponId);
 
+    /// <summary>A cutscene's scripted kill (<see cref="CombatSystem.Execute"/>): effects play when the frame ticks.</summary>
+    public bool Execute(Npc shooter, Npc target, string weaponId, HitZone zone) =>
+        System.Execute(shooter, target, weaponId, zone);
+
+    /// <summary>
+    /// A cutscene frame. Effects already in the air keep playing (blood settles, a body finishes falling); while
+    /// <paramref name="bodies"/>, a scripted shot's victim is thrown and bleeds and the camera feels the shot.
+    /// </summary>
+    public void StepCutscene(float dt, Player player, IReadOnlyList<Npc> npcs, bool bodies)
+    {
+        if (bodies)
+            System.StepBodies(dt, _map, npcs, player);
+        Fx.Handle(System.Events);
+        System.ClearEvents();
+        var (sx, sy) = Shoulder(player);
+        Fx.SetListener(sx, sy + _config.BulletHeight);
+        Fx.Update(dt);
+        if (bodies)
+            Fx.Camera.Update(dt, 0f, 0f);
+    }
+
     /// <summary>After the scene has read <see cref="Events"/>: feed effects, advance them and the camera.</summary>
     public void FinishFrame(float dt, Player player)
     {

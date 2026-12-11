@@ -54,6 +54,12 @@ public sealed class NpcWorld
     /// </summary>
     public float CastRespawnSeconds { get; set; }
 
+    /// <summary>
+    /// The story keeps this person dead for now (content/story/deaths.json): no free-play respawn timer, and a
+    /// schedule snap does not wake them. Null: nobody is held.
+    /// </summary>
+    public Func<string, bool>? KeepDead { get; set; }
+
     /// <summary>Remaining respawn seconds for a dead cast character, or null if not awaiting respawn.</summary>
     public float? GetRespawnRemaining(string npcId) =>
         _castRespawnTimers.TryGetValue(npcId, out var remaining) ? remaining : null;
@@ -261,6 +267,12 @@ public sealed class NpcWorld
                     _castRespawnTimers[npc.Id] = CastRespawnSeconds;
             }
 
+            if (KeepDead?.Invoke(npc.Id) == true)
+            {
+                _castRespawnTimers.Remove(npc.Id);
+                return;
+            }
+
             if (CastRespawnSeconds > 0f && npc.IsCastCharacter)
             {
                 if (!_castRespawnTimers.TryGetValue(npc.Id, out var remaining))
@@ -278,9 +290,22 @@ public sealed class NpcWorld
 
         _castRespawnTimers.Remove(npc.Id);
 
+        // Someone is standing in for them (an encounter friend): they wait, calm, until the stand-in hands back.
+        if (npc.OffStage)
+        {
+            npc.IsMoving = false;
+            npc.Alerted = false;
+            return;
+        }
+
         // Dedicated mission encounters (e.g. #PROTECTPETER) drive their own combatants and VIP allies.
         if (npc.IsMissionEnemy || npc.IsMissionAlly)
+        {
+            // ...but what they say still runs out (perception, which times barks, is theirs to skip)
+            if (agent.Brain.ActiveBark is { } said && (said.Remaining -= dt) <= 0f)
+                agent.Brain.ActiveBark = null;
             return;
+        }
 
         // Sync dialogue lock from any player currently talking to this NPC
         int? talkingPlayer = null;
@@ -1153,7 +1178,7 @@ public sealed class NpcWorld
             ReleasePoi(agent);
             if (npc.IsDead)
             {
-                if (CastRespawnSeconds > 0f && npc.IsCastCharacter)
+                if (CastRespawnSeconds > 0f && npc.IsCastCharacter && KeepDead?.Invoke(npc.Id) != true)
                 {
                     npc.Health.ReviveFull();
                     npc.InBed = false;
@@ -1352,6 +1377,53 @@ public sealed class NpcWorld
     /// health, calm state, and scheduled/home position, and removes any dead dynamic NPCs left on that map.
     /// Returns the number of persistent NPCs reset.
     /// </summary>
+    /// <summary>Brings a dead person back on their schedule, healed (the story let go of them: Morrie, cloned).</summary>
+    public bool ReviveNpc(string npcId, float hour, Story.IStoryState? story = null)
+    {
+        if (!_agentsById.TryGetValue(npcId, out var agent) || !agent.Entity.IsDead)
+            return false;
+        RespawnCastNpc(agent, hour, story, "story-revive");
+        return true;
+    }
+
+    /// <summary>
+    /// The story says this person lies dead at a tile (a save loaded after the scene, a respawn that must not
+    /// happen): put the body there, dead, missing <paramref name="severed"/>. Fully fallen, no animation.
+    /// </summary>
+    public bool LayDead(string npcId, string mapId, float tileX, float tileY, Combat.DismemberedParts severed)
+    {
+        if (!_agentsById.TryGetValue(npcId, out var agent))
+            return false;
+        var npc = agent.Entity;
+        if (!npc.IsDead)
+        {
+            var ts = _mapLookup(mapId)?.TileSize ?? 16;
+            ReleasePoi(agent);
+            NpcMover.ClearPath(npc);
+            npc.MapId = mapId;
+            npc.X = tileX * ts + (ts - Entities.Npc.BodyWidth) / 2f;
+            npc.Y = tileY * ts + (ts - Entities.Npc.BodyHeight) / 2f;
+            npc.InBed = false;
+            npc.IsMoving = false;
+            npc.Alerted = false;
+            npc.Health.Damage(npc.Health.Max);
+            npc.BodyDamage.TimeSinceDeath = 30f;
+        }
+
+        foreach (var part in new[]
+                 {
+                     Combat.DismemberedParts.Head, Combat.DismemberedParts.LeftArm, Combat.DismemberedParts.RightArm,
+                     Combat.DismemberedParts.LeftLeg, Combat.DismemberedParts.RightLeg, Combat.DismemberedParts.TorsoShredded
+                 })
+        {
+            if ((severed & part) != 0 && (npc.BodyDamage.Severed & part) == 0)
+                npc.BodyDamage.Sever(part);
+        }
+
+        _castRespawnTimers.Remove(npc.Id);
+        return true;
+    }
+
     public int ResetMapNpcs(string mapId, float hour, Story.IStoryState? story = null)
     {
         if (string.IsNullOrWhiteSpace(mapId))

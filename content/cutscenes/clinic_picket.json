@@ -1,0 +1,161 @@
+{
+  "id": "clinic_picket",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {
+      "type": "camera",
+      "tileX": 85.0,
+      "tileY": 41.0,
+      "duration": 1.2,
+      "ease": "smooth"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "peter",
+      "sprite": "npc_peter",
+      "tileX": 84.0,
+      "tileY": 45.2,
+      "facing": "north",
+      "npc": "receptionist_peter"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "carl",
+      "sprite": "npc_carl",
+      "tileX": 86.2,
+      "tileY": 45.6,
+      "facing": "north",
+      "npc": "friend_carl"
+    },
+    {
+      "type": "face_player",
+      "facing": "north"
+    },
+    {
+      "type": "wait",
+      "duration": 0.6
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "Oh no. These guys are out here every morning. I always say hi to them.",
+      "fallbackSpeakerId": "friend_carl",
+      "fallbackSpeakerName": "Carl",
+      "fallbackEn": "Oh no. Bro. These guys are out here every morning.",
+      "fallbackPortrait": "carl_worried"
+    },
+    {
+      "type": "move_npc",
+      "npcId": "protest_leader",
+      "toTileX": 85.0,
+      "toTileY": 41.4,
+      "duration": -1.0,
+      "facing": "south",
+      "pace": "stroll"
+    },
+    {
+      "type": "say",
+      "speakerId": "",
+      "speakerName": "Protest leader",
+      "en": "We're sick of this shit. We've been out here peacefully protesting for years. Praying. Handing out pamphlets. Saying good morning to you. Nothing has changed."
+    },
+    {
+      "type": "say",
+      "speakerId": "",
+      "speakerName": "Protest leader",
+      "en": "So we recently picked up some revolutionary philosophy. Turns out peaceful was the problem. We're gonna get a lot more militant in our approach."
+    },
+    {
+      "type": "say",
+      "speakerId": "",
+      "speakerName": "Protest leader",
+      "en": "None of you fucking demons will ever get an abortion again."
+    },
+    {
+      "type": "sfx",
+      "sfx": "reload_out",
+      "volume": 0.7,
+      "pitch": 0.0
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "protestor_1",
+      "drawn": true,
+      "aimTileX": 85,
+      "aimTileY": 45
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "protestor_2",
+      "drawn": true,
+      "aimTileX": 85,
+      "aimTileY": 45
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "protestor_3",
+      "drawn": true,
+      "aimTileX": 85,
+      "aimTileY": 45
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "protestor_4",
+      "drawn": true,
+      "aimTileX": 85,
+      "aimTileY": 45
+    },
+    {
+      "type": "sfx",
+      "sfx": "reload_in",
+      "volume": 0.6,
+      "pitch": 0.0
+    },
+    {
+      "type": "wait",
+      "duration": 0.2
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "protestor_5",
+      "drawn": true,
+      "aimTileX": 85,
+      "aimTileY": 45
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "protestor_6",
+      "drawn": true,
+      "aimTileX": 85,
+      "aimTileY": 45
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "protestor_7",
+      "drawn": true,
+      "aimTileX": 85,
+      "aimTileY": 45
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "protest_leader",
+      "drawn": true,
+      "aimTileX": 85,
+      "aimTileY": 45
+    },
+    {
+      "type": "wait",
+      "duration": 0.6
+    },
+    {
+      "type": "set_flag",
+      "flag": "clinic_picket_seen"
+    },
+    {
+      "type": "release_camera"
+    }
+  ]
+}

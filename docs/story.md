@@ -188,6 +188,7 @@ Once Administration reveals the rest of the will is in Moscow, there is a Rîbni
 | **Shelved Line side quests** | *Shelved* | Sergei, Mitya, Gleb, Valera | The four former "Line" missions (*Scrap Run*, *Water for the Boiler*, *Three Headstones*, *Customs Formalities*) are kept as optional side-quest ideas, shelved for now. |
 | **Dolgov's Favors** | After the dacha | Dolgov | Section 5.3 |
 | **Leg Day** | After meeting Carl | Carl | Carl's first side quest. The RecWell is packed, so you clear it out, then squat. Leads to Walter Library (not built yet). See catalog |
+| **Instagram Notes** | After meeting Carl | Morrie | Karaoke night at the Como Tap. Darts with Peter, then Morrie talks to Vivian and loses his head. Survive her friends, swab the suit, fight through the clinic picket, clone Morrie in the STAFF ONLY room. See catalog |
 
 ### 5.2 Catalog
 
@@ -267,6 +268,24 @@ Each entry lists giver, trigger, steps, flags, and reward. Flags follow the exis
 - **The regulars:** on a normal day six gym-goers (`bg_rec_*`) are working out at the machines. They clear out once the quest starts (the fight brings its own people) and come back the first time you walk in after it's done: `rec_reopens` sets `rec_reopened` once you leave the rec after Carl's talk.
 - **Flags:** `carl_lift_started`, `rec_walk_seen`, `recwell_brawl`, `encounter_recwell_regulars_roused`, `encounter_recwell_done`, `leg_day_done`, `leg_day_after_seen`, `carl_walter_next`, `rec_reopened`.
 - **Reward:** none yet. **Next:** studying at Walter Library with Carl (`carl_walter_next`), not built.
+
+#### Instagram Notes
+
+- **Giver:** Morrie (`roommate_morrie`), hub choice "What are you doing tonight?" once you've met Carl. "I'm in." sets `como_night_invited`. Mission file: `content/story/missions/71_instagram_notes.json`. Screenplay: `docs/screenplays/side-missions.md` (Side 20).
+- **Steps:**
+  1. **Pregame** (beat `como_pregame`, flat, 21:00 to 02:00): the three are home 20:00 to 02:00 while the invite stands. Sets `como_pregame_done` and drops you outside Block 11.
+  2. **The walk** (`content/story/walks.json`, `como_walk`): stand-ins for Morrie, Peter and Carl lead the way to the Como Tap, stop and turn round if you fall 8 tiles behind, and bark on the way. The real three are already at the bar.
+  3. **Darts** (beat `como_darts`, then minigame `como_darts`, kind `darts`): 3 rounds x 3 darts against Peter's script (45, 39, then a dart in the wall: 110). Win or lose sets `como_darts_played`; a win also sets `como_darts_won`.
+  4. **Vivian** (beat `como_vivian`): Morrie walks up, the karaoke ducks, Vivian shoots him (`shoot` step, sawed-off, head) and the music cuts. Sets `como_morrie_shot`. Shooting first skips to the fight (`como_crossfire`); a player with no gun is handed a pistol (`instagram_gun`).
+  5. **Karaoke night** (encounter `como_tap`): `vivian_table` (Vivian and three friends) wakes on the shot; `vivian_late` (four more) comes through the front door 6 s later, Peter barking "There's MORE of them??". Peter (revolver) and Carl (smg) fight beside you.
+  6. **Aftermath** (beat `como_aftermath`): Peter's cloning plan; gives `dna_vial_empty`, sets `como_fight_done`. Spot `morrie_dna_swab` swaps it for `dna_vial_morrie` and sets `morrie_dna_taken`.
+  7. **Walk to the clinic** (`clinic_walk`, Peter and Carl) and **the picket** (beat `clinic_picket` near the steps, then encounter `clinic_picket`, eight protestors). A brighter street lamp (`lamp_post_bright`) lights the lawn while the picket is up. The clinic door is locked until the fight is won.
+  8. **The back room** (beat `clinic_back_room`): Peter opens the STAFF ONLY door (`clinic_back_unlocked`), map `interior_clinic_back`. Spot `clinic_clone_pod` takes the vial and plays `morrie_reborn`, which sets `morrie_cloned` and `instagram_notes_done`.
+- **Morrie's body:** `content/story/deaths.json` keeps Morrie dead and headless at the bar from `como_morrie_shot` until `morrie_cloned`; then he is back on his schedule. Morrie's hub gets "About Vivian." afterwards.
+- **Music:** the Como Tap plays `content/audio/como_karaoke.wav` from 60 s in (`content/data/music.json`). It cuts at the shot and stays off until Morrie is cloned.
+- **No police:** `"noPolice": true` for the whole mission.
+- **Flags:** `como_night_invited`, `como_pregame_done`, `como_arrived`, `como_darts_ready`, `como_darts_played`, `como_darts_won`, `como_morrie_shot`, `encounter_como_tap_*`, `como_fight_done`, `morrie_dna_taken`, `clinic_picket_seen`, `encounter_clinic_picket_*`, `clinic_back_unlocked`, `morrie_cloned`, `instagram_notes_done`.
+- **Reward:** 60 lei from Morrie ("next round's on him"). Replayable from the journal in free play.
 
 ### 5.3 Dolgov's Favors (Moscow crime missions)
 

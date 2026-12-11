@@ -157,6 +157,9 @@ Steps run in order. `parallel` runs branches together; `sequence` groups steps i
 | `spawn_actor`, `move_actor`, `face_actor`, `despawn_actor` | a cutscene-only character from any character sheet, for people who are not on this map now. Actors vanish when the cutscene ends. With `"npc": "<id>"` the actor plays that person: the real NPC is hidden while the actor is on stage, and if that person is dead the actor never appears (later steps on it do nothing) |
 | `spawn_prop`, `move_prop`, `set_prop`, `despawn_prop` | sprite props such as the train. `set_prop` turns smoke or headlights off |
 | `sfx`, `set_flag`, `give_item` | sound, story flag, item |
+| `npc_gun` | draw (`"drawn": true`) or holster an NPC's gun, aimed at `aimNpc` or `aimTileX`/`aimTileY` |
+| `shoot` | `from` NPC shoots `target` NPC dead with `weapon`, hitting `zone` (default `head`): real gunfire, blood, severing and knockback. Story protection does not apply |
+| `music` | duck the map's recorded music to `volume` (0 to 1) over `fade` seconds. It comes back up when the cutscene ends |
 
 Tile coordinates mean "standing in that tile", as in NPC data and map spawns.
 
@@ -200,6 +203,18 @@ Fights live in `content/data/encounters.json` (`Combat/Encounters/`). A group wi
 When a cutscene ends, the fight it set up starts on that same frame. That lets a cutscene stage the fighters as actors in the same spots without a blink.
 
 Minigame kind `squat` (`content/data/minigames.json`, `Minigames/SquatSet.cs`) takes `reps`, `strikes`, `cycle` (seconds per rep), `fatigue` (cycle speed-up per rep), `zone` / `zoneShrink` / `minZone` (depth window), and `rest`.
+
+A group with `"bark"` says it through an ally: the ally named in `"barkBy"`, or the first ally. A delayed group barks when it comes in, not when the fight starts. Ally barks are said in the order listed.
+
+Minigame kind `darts` (`Minigames/DartsMatch.cs`, `DartBoard.cs`) takes `drift` (loop radius in board units), `driftGrow` (added per round) and `steady` (seconds of hold before the hand shakes). Peter's throws are scripted in `DartsMatch.PeterScript`.
+
+## Lead walks, story deaths and music
+
+- **Lead walks** (`content/story/walks.json`, `Story/StoryWalks.cs`, `Scenes/WalkRun.cs`): while `when` holds on `map`, stand-ins for the listed NPCs walk the `route` from `start`, the first one leading. If the player is more than `waitDistance` tiles behind they stop and face the player, and start again within `resumeDistance`. `walkBarks` are said in order every `barkEvery` seconds; a bark with `"after": s` follows the line before it after `s` seconds. `waitBarks` play when they stop, `arriveBarks` at the end. The real NPCs are hidden on that map while the walk runs. Give them a story schedule block at the destination.
+- **Story deaths** (`content/story/deaths.json`): while `while` holds, `npc` stays dead, laid at `x`,`y` on `map` with the `severed` parts. When it stops holding, the NPC is revived and goes back on schedule.
+- **Recorded music** (`content/data/music.json`, `Audio/`): a 16-bit PCM WAV per map, looped from `startSeconds`, faded in and out over `fadeSeconds`, silent while `silentWhen` holds.
+- **Story props** with `"freePlay": true` also apply in free play. A `swap` to a prop with its own light (`lamp_post_bright`) relights the map.
+- **Harness:** `--flags a,b,...` sets story flags before a `--shot`, warps story-scheduled NPCs and starts the fight or walk the flags call for, so a mission state can be photographed.
 
 ## Dialogue conditions
 

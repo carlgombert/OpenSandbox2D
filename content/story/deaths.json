@@ -1,0 +1,14 @@
+{
+  "//": "People the story keeps dead (src/FreeTown/Story/StoryDeaths.cs). While 'while' holds they lie at map (x, y) with 'severed' gone and never respawn; they get up when it stops holding.",
+  "deaths": [
+    {
+      "npc": "roommate_morrie",
+      "while": { "flag": "como_morrie_shot", "notFlag": "morrie_cloned" },
+      "map": "interior_como_tap",
+      "x": 20.3,
+      "y": 11.2,
+      "severed": ["head"],
+      "freePlay": true
+    }
+  ]
+}

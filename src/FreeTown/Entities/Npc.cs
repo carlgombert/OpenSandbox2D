@@ -37,6 +37,8 @@ public sealed class Npc
     public float? AimTargetY { get; set; }
     /// <summary>When true, alerted fighting NPCs keep their sidearm holstered (e.g. non-lethal Star-1 arrest).</summary>
     public bool WeaponHolstered { get; set; }
+    /// <summary>A story stand-in (an encounter friend) has this person's place for now: they are not drawn and their AI waits.</summary>
+    public bool OffStage { get; set; }
     /// <summary>Torso body-armor damage mitigation (0..0.75), bypassed by headshots and high-penetration rounds.</summary>
     public float Armor { get; init; }
     public Health Health { get; }

@@ -1,0 +1,14 @@
+{
+  "//": "Recorded songs, looped per map. file is relative to content/. como_karaoke.wav is the upload with its first 60 s cut (never played). silentWhen: a story condition that kills the song at once (no fade).",
+  "tracks": [
+    {
+      "id": "como_karaoke",
+      "file": "audio/como_karaoke.wav",
+      "map": "interior_como_tap",
+      "startSeconds": 0,
+      "volume": 0.55,
+      "fadeSeconds": 1.5,
+      "silentWhen": { "flag": "como_morrie_shot", "notFlag": "morrie_cloned" }
+    }
+  ]
+}

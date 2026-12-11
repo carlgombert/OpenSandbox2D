@@ -1,0 +1,166 @@
+{
+  "id": "como_darts",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "duration": 0.0
+    },
+    {
+      "type": "set_flag",
+      "flag": "como_arrived"
+    },
+    {
+      "type": "camera",
+      "tileX": 14.0,
+      "tileY": 16.5,
+      "duration": 0.0
+    },
+    {
+      "type": "move_player",
+      "toTileX": 14.0,
+      "toTileY": 19.2,
+      "duration": 0.0,
+      "facing": "north"
+    },
+    {
+      "type": "fade",
+      "alpha": 0.0,
+      "duration": 0.6
+    },
+    {
+      "type": "banner",
+      "title": "COMO TAP",
+      "subtitle": "Karaoke night. The screen scrolls lyrics nobody is singing.",
+      "duration": 2.6
+    },
+    {
+      "type": "move_player",
+      "toTileX": 14.0,
+      "toTileY": 17.8,
+      "duration": 0.9,
+      "facing": "north"
+    },
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "duration": 0.4
+    },
+    {
+      "type": "move_npc",
+      "npcId": "receptionist_peter",
+      "toTileX": 36.4,
+      "toTileY": 5.5,
+      "duration": 0.0,
+      "facing": "north",
+      "direct": true
+    },
+    {
+      "type": "move_npc",
+      "npcId": "friend_carl",
+      "toTileX": 33.8,
+      "toTileY": 8.6,
+      "duration": 0.0,
+      "facing": "east",
+      "direct": true
+    },
+    {
+      "type": "move_npc",
+      "npcId": "roommate_morrie",
+      "toTileX": 34.2,
+      "toTileY": 7.2,
+      "duration": 0.0,
+      "facing": "east",
+      "direct": true
+    },
+    {
+      "type": "move_player",
+      "toTileX": 35.4,
+      "toTileY": 7.6,
+      "duration": 0.0,
+      "facing": "north"
+    },
+    {
+      "type": "camera",
+      "tileX": 35.4,
+      "tileY": 6.6,
+      "duration": 0.0
+    },
+    {
+      "type": "fade",
+      "alpha": 0.0,
+      "duration": 0.5
+    },
+    {
+      "type": "wait",
+      "duration": 0.3
+    },
+    {
+      "type": "sfx",
+      "sfx": "dart_thunk",
+      "volume": 0.5,
+      "pitch": 0.35
+    },
+    {
+      "type": "wait",
+      "duration": 0.25
+    },
+    {
+      "type": "sfx",
+      "sfx": "dart_thunk",
+      "volume": 0.45,
+      "pitch": 0.45
+    },
+    {
+      "type": "move_npc",
+      "npcId": "receptionist_peter",
+      "toTileX": 36.6,
+      "toTileY": 6.6,
+      "duration": 0.45,
+      "facing": "west",
+      "direct": true
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Darts. You and me. Loser buys the next round.",
+      "fallbackSpeakerId": "friend_carl",
+      "fallbackSpeakerName": "Carl",
+      "fallbackEn": "Darts bro. You and Peter. Loser buys the next round.",
+      "fallbackPortrait": "carl_happy"
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_neutral",
+      "en": "Bro he's been practising on the back of Morrie's door. There's holes everywhere.",
+      "fallbackSpeakerId": "receptionist_peter",
+      "fallbackSpeakerName": "Peter",
+      "fallbackEn": "I've been practising on the back of Morrie's door. Just so you know.",
+      "fallbackPortrait": "peter_happy"
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Lowkey I think I could go pro. Like the worst woman on the women's pro tour? I'd beat her.",
+      "fallbackSpeakerId": "friend_carl",
+      "fallbackSpeakerName": "Carl",
+      "fallbackEn": "He thinks he could go pro bro. Like the worst woman on the pro tour.",
+      "fallbackPortrait": "carl_neutral"
+    },
+    {
+      "type": "set_flag",
+      "flag": "como_darts_ready"
+    },
+    {
+      "type": "release_camera"
+    }
+  ]
+}

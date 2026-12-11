@@ -1687,6 +1687,12 @@
    "y": 641
   },
   {
+   "prop": "lamp_post",
+   "x": 1310,
+   "y": 645,
+   "solid": true
+  },
+  {
    "prop": "tire_planter",
    "x": 232,
    "y": 655,

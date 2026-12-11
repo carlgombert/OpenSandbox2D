@@ -1,4 +1,5 @@
 using FreeTown.Audio;
+using FreeTown.Combat;
 using FreeTown.Cutscene;
 using FreeTown.Entities;
 using FreeTown.Rendering;
@@ -36,6 +37,7 @@ public sealed partial class WorldScene
     {
         if (_cutscene is not { Active: true })
             return false;
+        npcId = WalkRealId(npcId);
         foreach (var actor in _cutscene.Actors)
         {
             if (string.Equals(actor.NpcId, npcId, StringComparison.OrdinalIgnoreCase))
@@ -106,13 +108,67 @@ public sealed partial class WorldScene
         npc.AnimFrame = frame;
     }
 
+    /// <summary>Seconds left in which a scripted shot's body is still flying and the camera still feels it.</summary>
+    private float _cutsceneShotTime;
+
+    private Npc? FindSceneNpc(string npcId) =>
+        _npcs.FirstOrDefault(n => string.Equals(n.Id, npcId, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary><c>npc_gun</c>: draw or holster an armed NPC's gun, pointed at another NPC or a tile.</summary>
+    public void ApplyCutsceneNpcGun(string npcId, bool drawn, string? aimNpc, float? aimTileX, float? aimTileY)
+    {
+        if (FindSceneNpc(npcId) is not { IsDead: false } npc)
+            return;
+        npc.WeaponHolstered = !drawn;
+        if (!drawn)
+        {
+            npc.AimTargetX = npc.AimTargetY = null;
+            return;
+        }
+
+        npc.Alerted = true;
+        var ts = _map.TileSize;
+        if (aimNpc is not null && FindSceneNpc(aimNpc) is { } target)
+        {
+            npc.AimTargetX = target.X + Npc.BodyWidth / 2f;
+            npc.AimTargetY = target.Y + Npc.BodyHeight;
+        }
+        else if (aimTileX is { } tx && aimTileY is { } ty)
+        {
+            npc.AimTargetX = (tx + 0.5f) * ts;
+            npc.AimTargetY = (ty + 0.5f) * ts;
+        }
+
+        if (npc.AimTargetX is { } ax && npc.AimTargetY is { } ay)
+            npc.Facing = FacingToward(ax - (npc.X + Npc.BodyWidth / 2f), ay - (npc.Y + Npc.BodyHeight));
+    }
+
+    /// <summary><c>shoot</c>: the scripted kill. The shooter's gun comes up at the target and the target dies.</summary>
+    public void ApplyCutsceneShot(string fromNpc, string targetNpc, string? weaponId, string zone)
+    {
+        if (FindSceneNpc(fromNpc) is not { IsDead: false } shooter || FindSceneNpc(targetNpc) is not { IsDead: false } target)
+            return;
+        ApplyCutsceneNpcGun(fromNpc, true, targetNpc, null, null);
+        var weapon = weaponId ?? shooter.CombatConfig?.WeaponId ?? _combat.Config.NpcWeapon;
+        var hit = Enum.TryParse<HitZone>(zone, ignoreCase: true, out var z) ? z : HitZone.Head;
+        if (_combat.Execute(shooter, target, weapon, hit))
+            _cutsceneShotTime = 3f;
+    }
+
+    private static Facing FacingToward(float dx, float dy) =>
+        MathF.Abs(dx) > MathF.Abs(dy) ? (dx < 0f ? Facing.West : Facing.East) : (dy < 0f ? Facing.North : Facing.South);
+
     public void UpdateCutsceneVisuals(float dt)
     {
         if (_cutscene is not { Active: true })
         {
             _cutsceneSmoke.Clear();
+            _cutsceneShotTime = 0f;
             return;
         }
+
+        _combat.StepCutscene(dt, _player, _npcs, _cutsceneShotTime > 0f);
+        _cutsceneShotTime = MathF.Max(0f, _cutsceneShotTime - dt);
 
         if (_cutscene.HasCameraOverride)
             SyncCutsceneCamera();

@@ -20,8 +20,12 @@ public sealed record StoryPropRule(
     bool Remove,
     string? Add,
     bool? Solid,
-    StoryCondition When)
+    StoryCondition When,
+    bool FreePlay = false)
 {
+    /// <summary>Does the rule apply now? In a free-play save only <c>"freePlay": true</c> rules run.</summary>
+    public bool Holds(IStoryState s, bool story) => (story || FreePlay) && When.Evaluate(s);
+
     public const int Tile = 16;
 
     public float PixelX => X * Tile + Tile / 2f;
@@ -45,7 +49,7 @@ public sealed class StoryProps
     public IReadOnlyList<StoryPropRule> Rules => _rules;
 
     /// <summary>Which rules for <paramref name="mapId"/> hold now, as a short key that changes when they change.</summary>
-    public string Signature(string mapId, IStoryState s)
+    public string Signature(string mapId, IStoryState s, bool story = true)
     {
         Span<char> buf = stackalloc char[Math.Min(256, Math.Max(1, _rules.Length))];
         var n = 0;
@@ -54,16 +58,16 @@ public sealed class StoryProps
             var r = _rules[i];
             if (!string.Equals(r.Map, mapId, StringComparison.OrdinalIgnoreCase))
                 continue;
-            buf[n++] = r.When.Evaluate(s) ? '1' : '0';
+            buf[n++] = r.Holds(s, story) ? '1' : '0';
         }
 
         return new string(buf[..n]);
     }
 
     /// <summary>The props of <paramref name="mapId"/> as the story has them now.</summary>
-    public IReadOnlyList<MapProp> Apply(string mapId, IReadOnlyList<MapProp> baseObjects, IStoryState s)
+    public IReadOnlyList<MapProp> Apply(string mapId, IReadOnlyList<MapProp> baseObjects, IStoryState s, bool story = true)
     {
-        var active = _rules.Where(r => string.Equals(r.Map, mapId, StringComparison.OrdinalIgnoreCase) && r.When.Evaluate(s)).ToArray();
+        var active = _rules.Where(r => string.Equals(r.Map, mapId, StringComparison.OrdinalIgnoreCase) && r.Holds(s, story)).ToArray();
         if (active.Length == 0)
             return baseObjects;
 
@@ -120,8 +124,9 @@ public sealed class StoryProps
                 ? so.GetBoolean()
                 : null;
             var when = el.TryGetProperty("when", out var w) ? StoryCondition.Parse(w, ctx) : StoryCondition.Always;
+            var freePlay = el.TryGetProperty("freePlay", out var fp) && fp.ValueKind == JsonValueKind.True;
             list.Add(new StoryPropRule(map, el.GetProperty("x").GetSingle(), el.GetProperty("y").GetSingle(),
-                prop, swap, remove, add, solid, when));
+                prop, swap, remove, add, solid, when, freePlay));
         }
 
         return new StoryProps(list);

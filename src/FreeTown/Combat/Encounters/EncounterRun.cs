@@ -47,11 +47,16 @@ public sealed class EncounterRun
         public required EncounterAlly Def { get; init; }
         public float FireCooldown { get; set; }
         public float BarkTimer { get; set; } = 4f;
+        /// <summary>Next line of <see cref="EncounterAlly.Barks"/>: they go in order, then round again.</summary>
+        public int NextBark { get; set; }
         public float DownTimer { get; set; }
+        /// <summary>The real person this friend replaces (off stage while the friend fights).</summary>
+        public Npc? Real { get; init; }
     }
 
     private readonly List<GroupRun> _groups;
     private readonly List<AllyRun> _allies = new();
+    private readonly List<EncounterAlly> _pendingAllies = new();
     private readonly List<ShotRequest> _shots = new();
     private readonly Queue<string> _toasts = new();
     private readonly Queue<(string NpcId, string Text)> _barks = new();
@@ -96,23 +101,69 @@ public sealed class EncounterRun
         Stop(npcs);
         Active = true;
         _victory = false;
+        _pendingAllies.Clear();
         foreach (var a in Def.Allies)
         {
-            var (tx, ty) = a.X <= 0f && a.Y <= 0f
-                ? Collision.ResolveWalkableSpawn(map, (int)(playerX / map.TileSize), (int)(playerY / map.TileSize) + 1)
-                : Collision.ResolveWalkableSpawn(map, (int)a.X, (int)a.Y);
-            var npc = new Npc($"{a.Id}_{++_seq}", "", a.NameEn, map.Id, tx, ty, map.TileSize, dialogueId: "", colorKey: "steel",
-                panic: PanicKind.Fight, maxHealth: 600, spriteId: a.Sprite, tier: NpcTier.Key,
-                combatConfig: new CombatProfile { Style = CombatStyle.Aggressive, WeaponId = a.Weapon, FireInterval = a.FireInterval })
-            {
-                IsDynamic = true,
-                IsMissionAlly = true,
-                Alerted = true,                 // gun out from the start, like the fighters...
-                WeaponHolstered = Def.Groups.Any(g => g.CalmUntil is not null)   // ...unless the fight starts calm
-            };
-            npcs.AddDynamicNpc(npc);
-            _allies.Add(new AllyRun { Npc = npc, Def = a });
+            if (a.JoinWhen is null)
+                SpawnAlly(a, map, npcs, playerX, playerY);
+            else
+                _pendingAllies.Add(a);
         }
+    }
+
+    /// <summary>True while this encounter keeps <paramref name="npcId"/> off stage: listed in <c>hideNpcs</c>, or a
+    /// friend is fighting in their place.</summary>
+    public bool Hides(string npcId)
+    {
+        if (Def.Hides(npcId))
+            return true;
+        foreach (var a in _allies)
+        {
+            if (a.Def.StandsIn is { } s && string.Equals(s, npcId, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void SpawnAlly(EncounterAlly a, TileMap map, NpcWorld npcs, float playerX, float playerY)
+    {
+        var real = a.StandsIn is { } sid ? npcs.Find(sid) : null;
+        if (real is not null && (real.IsDead || !string.Equals(real.MapId, map.Id, StringComparison.OrdinalIgnoreCase)))
+            real = null;
+        int tx, ty;
+        if (a.HasAt && (a.X > 0f || a.Y > 0f))
+            (tx, ty) = Collision.ResolveWalkableSpawn(map, (int)a.X, (int)a.Y);
+        else if (real is not null)
+            (tx, ty) = (real.TileX(map.TileSize), real.TileY(map.TileSize));
+        else
+            (tx, ty) = Collision.ResolveWalkableSpawn(map, (int)(playerX / map.TileSize), (int)(playerY / map.TileSize) + 1);
+        var npc = new Npc($"{a.Id}_{++_seq}", "", a.NameEn, map.Id, tx, ty, map.TileSize, dialogueId: "", colorKey: "steel",
+            panic: PanicKind.Fight, maxHealth: 600, spriteId: a.Sprite, tier: NpcTier.Key,
+            combatConfig: new CombatProfile { Style = CombatStyle.Aggressive, WeaponId = a.Weapon, FireInterval = a.FireInterval })
+        {
+            IsDynamic = true,
+            IsMissionAlly = true,
+            Alerted = true,                 // gun out from the start, like the fighters...
+            WeaponHolstered = a.JoinWhen is null && Def.Groups.Any(g => g.CalmUntil is not null)   // ...unless the fight starts calm
+        };
+        if (real is not null && !(a.HasAt && (a.X > 0f || a.Y > 0f)))
+        {
+            // step out of the real person's shoes exactly: same spot, same way round
+            npc.X = real.X;
+            npc.Y = real.Y;
+            npc.Facing = real.Facing;
+        }
+
+        npcs.AddDynamicNpc(npc);
+        if (real is not null)
+        {
+            real.OffStage = true;
+            real.IsMoving = false;
+            NpcMover.ClearPath(real);
+        }
+
+        _allies.Add(new AllyRun { Npc = npc, Def = a, Real = real });
     }
 
     public void Stop(NpcWorld npcs)
@@ -127,8 +178,14 @@ public sealed class EncounterRun
         }
 
         foreach (var a in _allies)
+        {
+            if (a.Real is not null)
+                a.Real.OffStage = false;
             npcs.RemoveDynamicNpc(a.Npc.Id);
+        }
+
         _allies.Clear();
+        _pendingAllies.Clear();
         Active = false;
         _respawnTimer = 0f;
     }
@@ -137,8 +194,26 @@ public sealed class EncounterRun
     public void ReleaseAllies(NpcWorld npcs)
     {
         foreach (var a in _allies)
+        {
+            // the person the friend stood in for picks up right where the friend finished
+            if (a.Real is { } real)
+            {
+                real.OffStage = false;
+                if (!real.IsDead && string.Equals(real.MapId, a.Npc.MapId, StringComparison.OrdinalIgnoreCase))
+                {
+                    real.X = a.Npc.X;
+                    real.Y = a.Npc.Y;
+                    real.Facing = a.Npc.Facing;
+                    NpcMover.ClearPath(real);
+                    real.NeedsRepath = true;
+                }
+            }
+
             npcs.RemoveDynamicNpc(a.Npc.Id);
+        }
+
         _allies.Clear();
+        _pendingAllies.Clear();
     }
 
     public string? TakeToast() => _toasts.Count > 0 ? _toasts.Dequeue() : null;
@@ -148,6 +223,16 @@ public sealed class EncounterRun
 
     /// <summary>A calm group that just stopped being calm (its condition held, or someone hurt one of them).</summary>
     public string? TakeRousedGroup() => _rousedGroups.Count > 0 ? _rousedGroups.Dequeue() : null;
+
+    /// <summary>A group's line, said by the friend it names (<c>barkBy</c>) or the first friend in the fight.</summary>
+    private void GroupBark(GroupRun g)
+    {
+        if (g.Def.BarkEn is not { Length: > 0 } bark || _allies.Count == 0)
+            return;
+        var by = _allies.FirstOrDefault(a => string.Equals(a.Def.Id, g.Def.BarkBy, StringComparison.OrdinalIgnoreCase)) ?? _allies[0];
+        _barks.Enqueue((by.Npc.Id, bark));
+        by.BarkTimer = Math.Max(by.BarkTimer, 4f);   // and they don't talk over it
+    }
 
     public (string NpcId, string Text)? TakeBark() => _barks.Count > 0 ? _barks.Dequeue() : null;
 
@@ -245,6 +330,15 @@ public sealed class EncounterRun
 
         drillEvent = UpdateDrill(dt, holds);
 
+        for (var i = _pendingAllies.Count - 1; i >= 0; i--)
+        {
+            var a = _pendingAllies[i];
+            if (a.JoinWhen is not { } join || !holds(join))
+                continue;
+            _pendingAllies.RemoveAt(i);
+            SpawnAlly(a, map, npcs, px, py);
+        }
+
         // --- groups: wake, arm, spawn, count
         foreach (var g in _groups)
         {
@@ -259,8 +353,8 @@ public sealed class EncounterRun
                             Checkpoint = cp;
                         if (g.Def.ToastEn is { Length: > 0 } toast)
                             _toasts.Enqueue(toast);
-                        if (g.Def.BarkEn is { Length: > 0 } bark && _allies.Count > 0)
-                            _barks.Enqueue((_allies[0].Npc.Id, bark));
+                        if (g.Def.Delay <= 0f)
+                            GroupBark(g);   // a delayed group's line waits for them to walk in
                     }
 
                     break;
@@ -270,6 +364,8 @@ public sealed class EncounterRun
                     {
                         g.State = GroupState.Spawning;
                         g.Timer = 0f;
+                        if (g.Def.Delay > 0f)
+                            GroupBark(g);
                     }
 
                     break;
@@ -416,7 +512,10 @@ public sealed class EncounterRun
     {
         var (tx, ty) = Collision.ResolveWalkableSpawn(map, (int)m.X, (int)m.Y);
         var profile = new CombatProfile { Style = CombatStyle.Aggressive, WeaponId = m.Weapon, FireInterval = m.FireInterval };
-        var npc = new Npc($"enc_{Def.Id}_{++_seq}", "", m.NameEn, map.Id, tx, ty, map.TileSize, dialogueId: "", colorKey: "steel",
+        var id = m.Id ?? $"enc_{Def.Id}_{++_seq}";
+        if (m.Id is not null)
+            ++_seq;
+        var npc = new Npc(id, "", m.NameEn, map.Id, tx, ty, map.TileSize, dialogueId: "", colorKey: "steel",
             panic: PanicKind.Fight, maxHealth: m.Hp, spriteId: m.Sprite, tier: NpcTier.Regular, combatConfig: profile)
         {
             IsDynamic = true,
@@ -657,7 +756,7 @@ public sealed class EncounterRun
 
                 if (a.BarkTimer <= 0f && a.Def.Barks.Count > 0)
                 {
-                    _barks.Enqueue((npc.Id, a.Def.Barks[_rng.Next(a.Def.Barks.Count)]));
+                    _barks.Enqueue((npc.Id, a.Def.Barks[a.NextBark++ % a.Def.Barks.Count]));
                     a.BarkTimer = 6f + (float)_rng.NextDouble() * 5f;
                 }
             }

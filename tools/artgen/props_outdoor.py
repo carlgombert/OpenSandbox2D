@@ -156,7 +156,9 @@ def reeds(pid="reeds", seed=8):
 
 
 # ---------------------------------------------------------------- street furniture
-def lamp_post():
+def lamp_post(pid: str = "lamp_post", radius: int = 70, intensity: float = 1.15,
+              color: tuple[float, float, float] = (1.0, 0.8, 0.5)):
+    """Street lamp. lamp_post_bright is the same lamp with a wider, whiter pool (swapped in by story props)."""
     cv = Canvas(20, 50)
     # tapered concrete pole
     for y in range(10, 49):
@@ -177,9 +179,9 @@ def lamp_post():
     cv.hline(14, 11, 4, "lamplight")
     cv.hline(14, 12, 4, "honey")
     cv.outline("graphite")
-    save(cv, "lamp_post", (8, 48), (6, 45, 5, 4), SIL(0.7),
+    save(cv, pid, (8, 48), (6, 45, 5, 4), SIL(0.7),
          emissive=True, emissiveHours=[18, 6],
-         lights=[{"offset": [8, -36], "radius": 70, "color": [1.0, 0.8, 0.5], "intensity": 1.15,
+         lights=[{"offset": [8, -36], "radius": radius, "color": list(color), "intensity": intensity,
                   "flicker": {"amp": 0.05, "speed": 2.4}, "nightOnly": True}])
 
 
@@ -994,7 +996,7 @@ def generate():
     bush("bush_a", 31, 24, 18); bush("bush_b", 32, 18, 14)
     bush("bush_lilac", 33, 24, 20, flowers=["lavender", "violet", "mauve"])
     weeds("weed_clump", 41); weeds("weed_dry", 42, dry=True); reeds()
-    lamp_post(); bench(); planter(); trash_urn(); notice_board(); sign_metal(); bus_stop(); phone_booth()
+    lamp_post(); lamp_post("lamp_post_bright", radius=120, intensity=1.75, color=(1.0, 0.93, 0.78)); bench(); planter(); trash_urn(); notice_board(); sign_metal(); bus_stop(); phone_booth()
     lada("car_lada_white", "white"); lada("car_lada_red", "red"); lada("car_lada_blue", "blue")
     lada("car_lada_green", "green")
     kvass_barrel(); fence_concrete(); fence_metal(); fence_wood(); monument(); playground(); tire_planter()

@@ -1,0 +1,37 @@
+{
+  "id": "icon_dna_vial_morrie",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "crimson",
+    "c": "cement",
+    "d": "grout",
+    "e": "salmon",
+    "f": "signalyellow",
+    "g": "silver",
+    "h": "bone",
+    "i": "frost",
+    "j": "ivory",
+    "k": "white"
+  },
+  "pixels": [
+    "......aaaa......",
+    ".....abbbba.....",
+    ".....abeeba.....",
+    ".....abbbba.....",
+    "......cggc......",
+    ".....cgkigc.....",
+    ".....cgkigc.....",
+    ".....cgffgc.....",
+    ".....cgffgc.....",
+    ".....cghhgc.....",
+    ".....cgjhgc.....",
+    ".....cghhgc.....",
+    ".....cgjhgc.....",
+    "......chhd......",
+    ".......dd.......",
+    "................"
+  ]
+}

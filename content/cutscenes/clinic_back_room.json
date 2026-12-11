@@ -1,0 +1,181 @@
+{
+  "id": "clinic_back_room",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {
+      "type": "camera",
+      "tileX": 8.5,
+      "tileY": 5.2,
+      "duration": 0.0
+    },
+    {
+      "type": "move_player",
+      "toTileX": 8.0,
+      "toTileY": 8.6,
+      "duration": 0.0,
+      "facing": "north"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "peter",
+      "sprite": "npc_peter",
+      "tileX": 7.2,
+      "tileY": 9.2,
+      "facing": "north",
+      "npc": "receptionist_peter"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "carl",
+      "sprite": "npc_carl",
+      "tileX": 9.0,
+      "tileY": 9.3,
+      "facing": "north",
+      "npc": "friend_carl"
+    },
+    {
+      "type": "wait",
+      "duration": 0.4
+    },
+    {
+      "type": "move_actor",
+      "actorId": "peter",
+      "toTileX": 10.0,
+      "toTileY": 3.1,
+      "duration": -1.0,
+      "facing": "north"
+    },
+    {
+      "type": "wait",
+      "duration": 0.3
+    },
+    {
+      "type": "sfx",
+      "sfx": "keypad_beep",
+      "volume": 0.7,
+      "pitch": 0.0
+    },
+    {
+      "type": "wait",
+      "duration": 0.16
+    },
+    {
+      "type": "sfx",
+      "sfx": "keypad_beep",
+      "volume": 0.7,
+      "pitch": 0.1
+    },
+    {
+      "type": "wait",
+      "duration": 0.16
+    },
+    {
+      "type": "sfx",
+      "sfx": "keypad_beep",
+      "volume": 0.7,
+      "pitch": 0.2
+    },
+    {
+      "type": "wait",
+      "duration": 0.3
+    },
+    {
+      "type": "sfx",
+      "sfx": "keypad_ok",
+      "volume": 0.8,
+      "pitch": 0.0
+    },
+    {
+      "type": "wait",
+      "duration": 0.25
+    },
+    {
+      "type": "sfx",
+      "sfx": "door_open",
+      "volume": 0.8,
+      "pitch": -0.2
+    },
+    {
+      "type": "set_flag",
+      "flag": "clinic_back_unlocked"
+    },
+    {
+      "type": "wait",
+      "duration": 0.4
+    },
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "duration": 0.5
+    },
+    {
+      "type": "despawn_actor",
+      "actorId": "peter"
+    },
+    {
+      "type": "despawn_actor",
+      "actorId": "carl"
+    },
+    {
+      "type": "load_map",
+      "map": "interior_clinic_back",
+      "spawnX": 6,
+      "spawnY": 6
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "peter",
+      "sprite": "npc_peter",
+      "tileX": 4.0,
+      "tileY": 5.0,
+      "facing": "east",
+      "npc": "receptionist_peter"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "carl",
+      "sprite": "npc_carl",
+      "tileX": 8.0,
+      "tileY": 5.0,
+      "facing": "west",
+      "npc": "friend_carl"
+    },
+    {
+      "type": "move_player",
+      "toTileX": 6.0,
+      "toTileY": 6.2,
+      "duration": 0.0,
+      "facing": "north"
+    },
+    {
+      "type": "camera",
+      "tileX": 6.0,
+      "tileY": 4.2,
+      "duration": 0.0
+    },
+    {
+      "type": "fade",
+      "alpha": 0.0,
+      "duration": 0.7
+    },
+    {
+      "type": "wait",
+      "duration": 1.0
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "Okay. Vial goes in the slot. The machine does everything else. Don't touch the dial, it's set to adult.",
+      "fallbackSpeakerId": "friend_carl",
+      "fallbackSpeakerName": "Carl",
+      "fallbackEn": "Vial goes in the slot bro. Peter said don't touch the dial. It's set to adult.",
+      "fallbackPortrait": "carl_neutral"
+    },
+    {
+      "type": "release_camera"
+    }
+  ]
+}

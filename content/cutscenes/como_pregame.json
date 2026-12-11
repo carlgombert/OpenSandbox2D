@@ -1,0 +1,228 @@
+{
+  "id": "como_pregame",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {
+      "type": "camera",
+      "tileX": 13.0,
+      "tileY": 5.6,
+      "duration": 0.0
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "morrie",
+      "sprite": "npc_morrie",
+      "tileX": 14.0,
+      "tileY": 6.0,
+      "facing": "west",
+      "npc": "roommate_morrie"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "peter",
+      "sprite": "npc_peter",
+      "tileX": 19.0,
+      "tileY": 3.0,
+      "facing": "north",
+      "npc": "receptionist_peter"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "carl",
+      "sprite": "npc_carl",
+      "tileX": 11.0,
+      "tileY": 8.0,
+      "facing": "west",
+      "npc": "friend_carl"
+    },
+    {
+      "type": "move_player",
+      "toTileX": 13.0,
+      "toTileY": 8.4,
+      "duration": 0.7,
+      "facing": "north"
+    },
+    {
+      "type": "wait",
+      "duration": 0.4
+    },
+    {
+      "type": "face_actor",
+      "actorId": "morrie",
+      "facing": "south"
+    },
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_happy",
+      "en": "THERE he is. Okay okay okay. Carl, pour him one."
+    },
+    {
+      "type": "face_actor",
+      "actorId": "carl",
+      "facing": "east"
+    },
+    {
+      "type": "sfx",
+      "sfx": "glass_clink",
+      "volume": 0.7,
+      "pitch": 0.0
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_neutral",
+      "en": "Bet. It's vodka bro, it's clear so it's basically water. Beer bloats you out, we are vodkamaxing.",
+      "fallbackSpeakerId": "receptionist_peter",
+      "fallbackSpeakerName": "Peter",
+      "fallbackEn": "Pour him one. It's vodka, it's clear, it's basically water. Carl's words, not mine.",
+      "fallbackPortrait": "peter_neutral"
+    },
+    {
+      "type": "move_actor",
+      "actorId": "peter",
+      "toTileX": 15.6,
+      "toTileY": 6.4,
+      "duration": -1.0,
+      "facing": "west",
+      "pace": "stroll"
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_happy",
+      "en": "Dude I'm so glad you came. Morrie's been talking about Como all week. He thinks he's gonna meet his wife there.",
+      "fallbackSpeakerId": "friend_carl",
+      "fallbackSpeakerName": "Carl",
+      "fallbackEn": "Bro I'm glad you came. Morrie thinks he's meeting his wife tonight. At Como.",
+      "fallbackPortrait": "carl_happy"
+    },
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_neutral",
+      "en": "I am gonna meet my wife there. It's karaoke night. A girl who sings karaoke on a Tuesday is down for anything."
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "That is sooo funny. Okay we're late, we're walking.",
+      "fallbackSpeakerId": "friend_carl",
+      "fallbackSpeakerName": "Carl",
+      "fallbackEn": "Okay we're late bro. Let's walk.",
+      "fallbackPortrait": "carl_neutral"
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "move_actor",
+          "actorId": "morrie",
+          "toTileX": 12.0,
+          "toTileY": 9.7,
+          "duration": -1.0,
+          "facing": "south",
+          "pace": "walk",
+          "despawnAtEnd": true
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.45
+            },
+            {
+              "type": "move_actor",
+              "actorId": "carl",
+              "toTileX": 12.0,
+              "toTileY": 9.7,
+              "duration": -1.0,
+              "facing": "south",
+              "pace": "walk",
+              "despawnAtEnd": true
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.9
+            },
+            {
+              "type": "move_actor",
+              "actorId": "peter",
+              "toTileX": 12.0,
+              "toTileY": 9.7,
+              "duration": -1.0,
+              "facing": "south",
+              "pace": "walk",
+              "despawnAtEnd": true
+            }
+          ]
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 0.6
+            },
+            {
+              "type": "move_player",
+              "toTileX": 12.6,
+              "toTileY": 9.0,
+              "duration": 0.6,
+              "facing": "south"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "duration": 0.5
+    },
+    {
+      "type": "set_flag",
+      "flag": "como_pregame_done"
+    },
+    {
+      "type": "load_map",
+      "map": "town_center",
+      "spawnX": 133,
+      "spawnY": 64
+    },
+    {
+      "type": "move_player",
+      "toTileX": 133.0,
+      "toTileY": 64.4,
+      "duration": 0.0,
+      "facing": "west"
+    },
+    {
+      "type": "camera",
+      "tileX": 131.0,
+      "tileY": 64.6,
+      "duration": 0.0
+    },
+    {
+      "type": "fade",
+      "alpha": 0.0,
+      "duration": 0.5
+    },
+    {
+      "type": "release_camera"
+    }
+  ]
+}

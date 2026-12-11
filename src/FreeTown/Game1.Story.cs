@@ -56,6 +56,9 @@ public partial class Game1
         LoadMinigameCatalogs(Path.Combine(_repoRoot, "content"));
         _storyProps = StoryProps.LoadFromFile(Path.Combine(storyDir, "props.json"));
         _storyPresence = StoryPresence.LoadFromFile(Path.Combine(storyDir, "presence.json"));
+        LoadStoryDeaths(storyDir);
+        _storyWalks = StoryWalks.LoadFromFile(Path.Combine(storyDir, "walks.json"), id =>
+            _npcs.FirstOrDefault(n => string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase)) is { } n ? (n.SpriteId, n.NameEn) : null);
         _encounters = FreeTown.Combat.Encounters.EncounterCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "encounters.json"));
         _casing = CasingCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "casing.json"));
         _events.Subscribe<StorySpotRequest>(OnStorySpot);
@@ -197,9 +200,9 @@ public partial class Game1
         world.StorySpots = () => !StoryRuns
             ? Array.Empty<WorldSpot>()
             : SpotsNow.Shown(_storyState).Select(s => new WorldSpot(s.Id, s.X, s.Y, s.Radius, s.PromptEn)).ToList();
-        world.StoryPropsKey = () => _mode == GameMode.Story && _storyState is not null ? _storyProps.Signature(mapId, _storyState) : "";
-        world.StoryPropsApply = objects => _mode == GameMode.Story && _storyState is not null
-            ? _storyProps.Apply(mapId, objects, _storyState)
+        world.StoryPropsKey = () => StoryRuns && _storyState is not null ? _storyProps.Signature(mapId, _storyState, _mode == GameMode.Story) : "";
+        world.StoryPropsApply = objects => StoryRuns && _storyState is not null
+            ? _storyProps.Apply(mapId, objects, _storyState, _mode == GameMode.Story)
             : objects;
         IStoryState? StoryNow() => StoryRuns ? _storyState : null;
         world.StoryNpcPresent = id => _storyPresence.IsPresent(id, StoryNow(), _mode == GameMode.Story);
@@ -208,6 +211,8 @@ public partial class Game1
         world.RefreshStoryProps();
         world.StoryHolds = c => _storyState is not null && c.Evaluate(_storyState);
         world.EncounterFor = () => EncounterFor(mapId);
+        world.WalkFor = () => StoryRuns && _storyState is not null ? _storyWalks.ActiveFor(mapId, _storyState, _mode == GameMode.Story) : null;
+        world.WalkProgress = _walkProgress;
         world.CasingFor = () => _mode == GameMode.Story && _storyState is not null ? _casing.ActiveFor(mapId, _storyState) : null;
         world.CasingNoteTaken = n => _storyState is not null && _storyState.HasFlag(n.Flag);
         world.CasingNoteDone = n => _storyState?.SetFlag(n.Flag);

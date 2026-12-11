@@ -1,0 +1,236 @@
+{
+  "id": "morrie_reborn",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {
+      "type": "camera",
+      "tileX": 6.0,
+      "tileY": 4.0,
+      "duration": 0.0
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "peter",
+      "sprite": "npc_peter",
+      "tileX": 4.0,
+      "tileY": 5.0,
+      "facing": "east",
+      "npc": "receptionist_peter"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "carl",
+      "sprite": "npc_carl",
+      "tileX": 8.0,
+      "tileY": 5.0,
+      "facing": "west",
+      "npc": "friend_carl"
+    },
+    {
+      "type": "move_player",
+      "toTileX": 6.0,
+      "toTileY": 5.7,
+      "duration": 0.4,
+      "facing": "north"
+    },
+    {
+      "type": "sfx",
+      "sfx": "item_pickup",
+      "volume": 0.6,
+      "pitch": 0.0
+    },
+    {
+      "type": "wait",
+      "duration": 0.3
+    },
+    {
+      "type": "sfx",
+      "sfx": "keypad_ok",
+      "volume": 0.7,
+      "pitch": 0.0
+    },
+    {
+      "type": "wait",
+      "duration": 0.5
+    },
+    {
+      "type": "sfx",
+      "sfx": "pod_hum",
+      "volume": 0.9,
+      "pitch": 0.0
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "fade",
+          "alpha": 0.45,
+          "duration": 0.7
+        },
+        {
+          "type": "shake",
+          "intensity": 1.5,
+          "duration": 1.8
+        }
+      ]
+    },
+    {
+      "type": "wait",
+      "duration": 1.0
+    },
+    {
+      "type": "sfx",
+      "sfx": "pod_hiss",
+      "volume": 1.0,
+      "pitch": 0.0
+    },
+    {
+      "type": "flash",
+      "color": "white",
+      "alpha": 0.9,
+      "duration": 0.7
+    },
+    {
+      "type": "set_flag",
+      "flag": "morrie_cloned"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "morrie",
+      "sprite": "npc_morrie",
+      "tileX": 6.0,
+      "tileY": 4.3,
+      "facing": "south"
+    },
+    {
+      "type": "fade",
+      "alpha": 0.0,
+      "duration": 0.6
+    },
+    {
+      "type": "wait",
+      "duration": 0.8
+    },
+    {
+      "type": "move_actor",
+      "actorId": "morrie",
+      "toTileX": 6.0,
+      "toTileY": 4.9,
+      "duration": 0.6,
+      "facing": "south"
+    },
+    {
+      "type": "face_actor",
+      "actorId": "peter",
+      "facing": "east"
+    },
+    {
+      "type": "face_actor",
+      "actorId": "carl",
+      "facing": "west"
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_worried",
+      "en": "Bro. It cloned the costume.",
+      "fallbackSpeakerId": "receptionist_peter",
+      "fallbackSpeakerName": "Peter",
+      "fallbackEn": "It cloned the costume.",
+      "fallbackPortrait": "peter_worried"
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_neutral",
+      "en": "We swabbed the suit. Honestly that tracks.",
+      "fallbackSpeakerId": "friend_carl",
+      "fallbackSpeakerName": "Carl",
+      "fallbackEn": "Bro we swabbed the suit. That tracks.",
+      "fallbackPortrait": "carl_neutral"
+    },
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_happy",
+      "en": "Yooo. What's good. Why is my neck cold? Did we go to Como?"
+    },
+    {
+      "type": "say",
+      "speakerId": "receptionist_peter",
+      "speakerName": "Peter",
+      "portrait": "peter_worried",
+      "en": "Dude. Vivian shot you. In the head. With a shotgun. You were dead on the floor for like an hour.",
+      "fallbackSpeakerId": "friend_carl",
+      "fallbackSpeakerName": "Carl",
+      "fallbackEn": "Bro. Vivian shot you. In the head. With a shotgun. You were dead for like an hour.",
+      "fallbackPortrait": "carl_worried"
+    },
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_neutral",
+      "en": "Wait. Did she say anything?"
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_neutral",
+      "en": "She said dot dot dot bro.",
+      "fallbackSpeakerId": "receptionist_peter",
+      "fallbackSpeakerName": "Peter",
+      "fallbackEn": "She said dot dot dot.",
+      "fallbackPortrait": "peter_neutral"
+    },
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_happy",
+      "en": "Bro. She's so into me."
+    },
+    {
+      "type": "wait",
+      "duration": 0.8
+    },
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "duration": 1.4
+    },
+    {
+      "type": "set_flag",
+      "flag": "instagram_notes_done"
+    },
+    {
+      "type": "despawn_actor",
+      "actorId": "morrie"
+    },
+    {
+      "type": "despawn_actor",
+      "actorId": "peter"
+    },
+    {
+      "type": "despawn_actor",
+      "actorId": "carl"
+    },
+    {
+      "type": "wait",
+      "duration": 0.5
+    },
+    {
+      "type": "fade",
+      "alpha": 0.0,
+      "duration": 1.0
+    },
+    {
+      "type": "release_camera"
+    }
+  ]
+}

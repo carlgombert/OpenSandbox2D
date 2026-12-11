@@ -32,6 +32,26 @@
       "y": 11,
       "open": { "flag": "dacha_owned" },
       "locked": "Locked. Through the window: pine walls, a white stove, a dead wasp on the sill. Edik has the keys."
+    },
+    {
+      "map": "town_center",
+      "x": 85,
+      "y": 34,
+      "open": {
+        "any": [
+          { "notFlag": "morrie_dna_taken" },
+          { "flag": "encounter_clinic_picket_done" },
+          { "flag": "instagram_notes_done" }
+        ]
+      },
+      "locked": "The protestors are standing on the steps. Nobody is getting in until they move."
+    },
+    {
+      "map": "interior_clinic",
+      "x": 10,
+      "y": 2,
+      "open": { "flag": "clinic_back_unlocked" },
+      "locked": "STAFF ONLY. A deadbolt, a keypad, and a little sticker of a stork."
     }
   ]
 }

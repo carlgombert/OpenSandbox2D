@@ -271,7 +271,39 @@ def dressing():
     ], {"k": "olive", "l": "khaki", "o": "mossdark", "r": "signalred", "w": "linen", "b": "bone"})
 
 
+def _vial(fill: str, fill_hi: str, label: str):
+    return _grid([
+        "................",
+        "......cccc......",
+        "......cCCc......",
+        "......cccc......",
+        ".......gg.......",
+        "......gwhg......",
+        "......gwhg......",
+        "......gLLg......",
+        "......gLLg......",
+        "......gffg......",
+        "......gFfg......",
+        "......gffg......",
+        "......gFfg......",
+        ".......ff.......",
+        "................",
+        "................",
+    ], {"c": "crimson", "C": "salmon", "g": "silver", "w": "white", "h": "frost",
+        "L": label, "f": fill, "F": fill_hi})
+
+
+def dna_vial_empty():
+    return _vial("frost", "white", "fog")
+
+
+def dna_vial_morrie():
+    return _vial("bone", "ivory", "signalyellow")
+
+
 STORY_ICONS = {
+    "icon_dna_vial_empty": dna_vial_empty,
+    "icon_dna_vial_morrie": dna_vial_morrie,
     "icon_field_dressing": dressing,
     "icon_pavel_complaint_letter": envelope_white,
     "icon_courier_envelope": envelope_kraft,

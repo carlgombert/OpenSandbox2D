@@ -299,6 +299,82 @@
         { "setFlag": "rec_reopened" }
       ],
       "when": { "flag": "leg_day_after_seen", "notFlag": "rec_reopened", "not": { "map": "interior_recwell" } }
+    },
+    {
+      "id": "como_pregame",
+      "cutscene": "como_pregame",
+      "freePlay": true,
+      "when": {
+        "flag": "como_night_invited",
+        "notFlag": "como_pregame_done",
+        "map": "interior_flat_peter_morrie",
+        "hourFrom": 21,
+        "hourTo": 2,
+        "all": [ { "npcAlive": "roommate_morrie" }, { "npcAlive": "receptionist_peter" }, { "npcAlive": "friend_carl" } ]
+      }
+    },
+    {
+      "id": "como_darts",
+      "cutscene": "como_darts",
+      "freePlay": true,
+      "when": { "flag": "como_pregame_done", "notFlag": "como_arrived", "map": "interior_como_tap" }
+    },
+    {
+      "id": "como_darts_game",
+      "freePlay": true,
+      "effects": [
+        { "minigame": "como_darts" }
+      ],
+      "when": { "flag": "como_darts_ready", "notFlag": "como_darts_played", "map": "interior_como_tap" }
+    },
+    {
+      "id": "como_vivian",
+      "cutscene": "como_vivian",
+      "freePlay": true,
+      "when": { "flag": "como_darts_played", "notFlag": "como_morrie_shot", "map": "interior_como_tap", "npcAlive": "roommate_morrie" }
+    },
+    {
+      "id": "como_crossfire",
+      "freePlay": true,
+      "effects": [
+        { "setFlag": "como_darts_ready" },
+        { "setFlag": "como_darts_played" },
+        { "setFlag": "como_morrie_shot" },
+        { "toast": "Vivian's sawed-off goes off at the bar. Morrie never saw it coming." }
+      ],
+      "when": { "flag": "encounter_como_tap_vivian_table_roused", "notFlag": "como_morrie_shot" }
+    },
+    {
+      "id": "instagram_gun",
+      "freePlay": true,
+      "effects": [
+        { "giveItem": "pistol" },
+        { "toast": "Carl shoves his spare pistol into your hands. \"Bro. BRO. Take it.\"" }
+      ],
+      "when": { "flag": "como_morrie_shot", "notFlag": "como_fight_done", "not": { "any": [ { "item": "pistol" }, { "item": "revolver" }, { "item": "smg" }, { "item": "shotgun" }, { "item": "sawed_off" }, { "item": "rifle" }, { "item": "sniper" }, { "item": "lmg" } ] } }
+    },
+    {
+      "id": "como_aftermath",
+      "cutscene": "como_aftermath",
+      "freePlay": true,
+      "when": { "flag": "encounter_como_tap_done", "notFlag": "como_fight_done", "map": "interior_como_tap" }
+    },
+    {
+      "id": "clinic_picket",
+      "cutscene": "clinic_picket",
+      "freePlay": true,
+      "when": {
+        "flag": "morrie_dna_taken",
+        "notFlag": [ "clinic_picket_seen", "encounter_clinic_picket_protestors_roused" ],
+        "map": "town_center",
+        "near": [ 85, 40, 7.5 ]
+      }
+    },
+    {
+      "id": "clinic_back_room",
+      "cutscene": "clinic_back_room",
+      "freePlay": true,
+      "when": { "flag": "encounter_clinic_picket_done", "notFlag": "clinic_back_unlocked", "map": "interior_clinic" }
     }
   ]
 }

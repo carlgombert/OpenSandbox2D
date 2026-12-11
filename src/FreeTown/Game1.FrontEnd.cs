@@ -358,6 +358,8 @@ public partial class Game1 : IFrontEndHost
             _sfx.MasterVolume = 0.875f * s.VolumeLevel;
         if (_ambient is not null)
             _ambient.MasterVolume = 0.875f * s.VolumeLevel;
+        if (_music is not null)
+            _music.MasterVolume = 0.875f * s.VolumeLevel;
         if (s.Fullscreen)
         {
             var mode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;

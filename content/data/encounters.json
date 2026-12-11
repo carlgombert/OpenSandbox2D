@@ -1077,6 +1077,354 @@
           "toast": "The rec is empty. Every rack's open. Hit the squat rack."
         }
       ]
+    },
+    {
+      "id": "como_tap",
+      "map": "interior_como_tap",
+      "title": "KARAOKE NIGHT",
+      "freePlay": true,
+      "when": {
+        "flag": "como_arrived"
+      },
+      "respawn": [
+        14,
+        19
+      ],
+      "allies": [
+        {
+          "id": "peter_ally",
+          "sprite": "npc_peter",
+          "name": "Peter",
+          "weapon": "revolver",
+          "fire": 1.25,
+          "npc": "receptionist_peter",
+          "joinWhen": {
+            "any": [
+              {
+                "flag": "como_morrie_shot"
+              },
+              {
+                "flag": "encounter_como_tap_vivian_table_roused"
+              }
+            ]
+          },
+          "barks": [
+            "She shot him in the HEAD!",
+            "Grandpa's revolver, baby!",
+            "Don't hit the karaoke screen!",
+            "I said hi to her ONE time!",
+            "Morrie owes me rent!"
+          ]
+        },
+        {
+          "id": "carl_ally",
+          "sprite": "npc_carl",
+          "name": "Carl",
+          "weapon": "smg",
+          "fire": 0.45,
+          "npc": "friend_carl",
+          "joinWhen": {
+            "any": [
+              {
+                "flag": "como_morrie_shot"
+              },
+              {
+                "flag": "encounter_como_tap_vivian_table_roused"
+              }
+            ]
+          },
+          "barks": [
+            "They all have the same bangs.",
+            "Bro she shot him in the FACE.",
+            "Bro where are they all coming from?",
+            "Bet. BET.",
+            "Light work bro!"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "vivian_table",
+          "calmUntil": {
+            "flag": "como_morrie_shot"
+          },
+          "defaults": {
+            "sprite": "enc_alt_a",
+            "name": "Vivian's friend",
+            "weapon": "npc_pistol",
+            "hp": 180,
+            "speed": 52,
+            "fire": 1.5,
+            "aggro": 7,
+            "range": 220,
+            "facing": "north"
+          },
+          "members": [
+            {
+              "id": "vivian_friend_1",
+              "at": [
+                18.75,
+                9.0
+              ],
+              "sprite": "enc_alt_a"
+            },
+            {
+              "id": "vivian",
+              "at": [
+                20.25,
+                9.0
+              ],
+              "sprite": "enc_vivian",
+              "name": "Vivian",
+              "weapon": "militia_shotgun",
+              "hp": 260,
+              "fire": 1.9,
+              "hold": true
+            },
+            {
+              "id": "vivian_friend_2",
+              "at": [
+                21.8,
+                9.0
+              ],
+              "sprite": "enc_alt_b",
+              "weapon": "militia_shotgun",
+              "fire": 1.8
+            },
+            {
+              "id": "vivian_friend_3",
+              "at": [
+                23.3,
+                9.0
+              ],
+              "sprite": "enc_alt_c"
+            }
+          ]
+        },
+        {
+          "id": "vivian_late",
+          "when": {
+            "flag": "encounter_como_tap_vivian_table_roused"
+          },
+          "delay": 6,
+          "stagger": 0.55,
+          "bark": "There's MORE of them??",
+          "barkBy": "peter_ally",
+          "defaults": {
+            "sprite": "enc_alt_d",
+            "name": "Girl with the same bangs",
+            "weapon": "npc_pistol",
+            "hp": 180,
+            "speed": 56,
+            "fire": 1.5,
+            "aggro": 12,
+            "range": 220,
+            "facing": "north"
+          },
+          "members": [
+            {
+              "at": [
+                14,
+                19.4
+              ],
+              "sprite": "enc_alt_d"
+            },
+            {
+              "at": [
+                13,
+                19.8
+              ],
+              "sprite": "enc_alt_e",
+              "weapon": "militia_shotgun",
+              "fire": 1.8
+            },
+            {
+              "at": [
+                15,
+                19.8
+              ],
+              "sprite": "enc_alt_f"
+            },
+            {
+              "at": [
+                14,
+                20.2
+              ],
+              "sprite": "enc_alt_g"
+            }
+          ]
+        }
+      ],
+      "onClear": []
+    },
+    {
+      "id": "clinic_picket",
+      "map": "town_center",
+      "title": "THE PICKET LINE",
+      "freePlay": true,
+      "when": {
+        "flag": "morrie_dna_taken"
+      },
+      "respawn": [
+        78,
+        44
+      ],
+      "allies": [
+        {
+          "id": "peter_ally",
+          "sprite": "npc_peter",
+          "name": "Peter",
+          "weapon": "revolver",
+          "fire": 1.25,
+          "at": [
+            84,
+            45.2
+          ],
+          "npc": "receptionist_peter",
+          "joinWhen": {
+            "any": [
+              {
+                "flag": "clinic_picket_seen"
+              },
+              {
+                "flag": "encounter_clinic_picket_protestors_roused"
+              }
+            ]
+          },
+          "barks": [
+            "I said good morning to you EVERY DAY!",
+            "Grandpa's revolver, baby!",
+            "You gave me a pamphlet once!",
+            "Hurry, he's getting cold!"
+          ]
+        },
+        {
+          "id": "carl_ally",
+          "sprite": "npc_carl",
+          "name": "Carl",
+          "weapon": "smg",
+          "fire": 0.45,
+          "at": [
+            86.2,
+            45.6
+          ],
+          "npc": "friend_carl",
+          "joinWhen": {
+            "any": [
+              {
+                "flag": "clinic_picket_seen"
+              },
+              {
+                "flag": "encounter_clinic_picket_protestors_roused"
+              }
+            ]
+          },
+          "barks": [
+            "Bro they read ONE book.",
+            "Bro that's a hunting rifle.",
+            "Light work bro!",
+            "Bet. BET."
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "protestors",
+          "calmUntil": {
+            "flag": "clinic_picket_seen"
+          },
+          "defaults": {
+            "sprite": "enc_protest_a",
+            "name": "Protestor",
+            "weapon": "npc_pistol",
+            "hp": 120,
+            "speed": 48,
+            "fire": 1.6,
+            "aggro": 8,
+            "range": 230,
+            "facing": "south"
+          },
+          "members": [
+            {
+              "id": "protest_leader",
+              "at": [
+                85,
+                39.6
+              ],
+              "sprite": "enc_protest_leader",
+              "name": "Protest leader",
+              "weapon": "militia_rifle",
+              "hp": 180,
+              "fire": 1.1
+            },
+            {
+              "id": "protestor_1",
+              "at": [
+                82.6,
+                38.3
+              ],
+              "sprite": "enc_protest_a"
+            },
+            {
+              "id": "protestor_2",
+              "at": [
+                83.8,
+                36.4
+              ],
+              "sprite": "enc_protest_b",
+              "weapon": "militia_shotgun",
+              "fire": 1.9
+            },
+            {
+              "id": "protestor_3",
+              "at": [
+                86.3,
+                36.4
+              ],
+              "sprite": "enc_protest_c"
+            },
+            {
+              "id": "protestor_4",
+              "at": [
+                87.6,
+                38.4
+              ],
+              "sprite": "enc_protest_d"
+            },
+            {
+              "id": "protestor_5",
+              "at": [
+                81.6,
+                41.0
+              ],
+              "sprite": "enc_protest_e",
+              "weapon": "militia_shotgun",
+              "fire": 1.9
+            },
+            {
+              "id": "protestor_6",
+              "at": [
+                88.8,
+                40.0
+              ],
+              "sprite": "enc_protest_f"
+            },
+            {
+              "id": "protestor_7",
+              "at": [
+                83.4,
+                40.8
+              ],
+              "sprite": "enc_protest_g"
+            }
+          ]
+        }
+      ],
+      "onClear": [
+        {
+          "toast": "The steps are clear. The clinic door's open."
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,58 @@
+{
+  "//": "Lead walks (src/FreeTown/Story/StoryWalks.cs): stand-ins for the walkers lead the player along route in single file, wait when the player is more than waitDistance tiles behind, and go on within resumeDistance.",
+  "walks": [
+    {
+      "id": "como_walk",
+      "map": "town_center",
+      "freePlay": true,
+      "when": { "flag": "como_pregame_done", "notFlag": "como_arrived" },
+      "walkers": [ "roommate_morrie", "receptionist_peter", "friend_carl" ],
+      "start": [ 131, 65 ],
+      "route": [ [ 122, 66 ], [ 92, 66 ], [ 60, 66 ], [ 53, 64 ] ],
+      "waitDistance": 8,
+      "resumeDistance": 4,
+      "barkEvery": 10,
+      "walkBarks": [
+        { "npc": "friend_carl", "text": "You tryna lift tomorrow? Hungover leg day hits different bro." },
+        { "npc": "roommate_morrie", "text": "I took a little something before we left. Telegram guy says it's for tendons. My tendons feel incredible." },
+        { "npc": "receptionist_peter", "text": "If I don't match with anyone tonight I'm getting Hinge Premium. For the year this time." }
+      ],
+      "waitBarks": [
+        { "npc": "friend_carl", "text": "Bro come on." },
+        { "npc": "receptionist_peter", "text": "Dude we're gonna lose the booth." },
+        { "npc": "roommate_morrie", "text": "Keep up man, my buzz is dying." }
+      ],
+      "arriveBarks": [
+        { "npc": "roommate_morrie", "text": "This is it. This is where I meet my wife." },
+        { "npc": "receptionist_peter", "text": "Get in, it's freezing." }
+      ]
+    },
+    {
+      "id": "clinic_walk",
+      "map": "town_center",
+      "freePlay": true,
+      "when": {
+        "flag": "morrie_dna_taken",
+        "notFlag": [ "clinic_picket_seen", "encounter_clinic_picket_protestors_roused", "instagram_notes_done" ]
+      },
+      "walkers": [ "receptionist_peter", "friend_carl" ],
+      "start": [ 52, 65 ],
+      "route": [ [ 58, 56 ], [ 74, 48 ], [ 84, 46 ] ],
+      "waitDistance": 8,
+      "resumeDistance": 4,
+      "barkEvery": 11,
+      "walkBarks": [
+        { "npc": "receptionist_peter", "text": "He owes me half of November's rent. Does the clone owe me rent?" },
+        { "npc": "friend_carl", "text": "Bro is the clone gonna be natty?" },
+        { "npc": "receptionist_peter", "text": "...No.", "after": 1.8 }
+      ],
+      "waitBarks": [
+        { "npc": "receptionist_peter", "text": "Dude. The vial. Come on." },
+        { "npc": "friend_carl", "text": "Bro he's getting cold." }
+      ],
+      "arriveBarks": [
+        { "npc": "receptionist_peter", "text": "Oh no." }
+      ]
+    }
+  ]
+}

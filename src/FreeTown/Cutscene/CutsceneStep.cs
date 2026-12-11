@@ -128,6 +128,23 @@ public sealed record PlaySfxStep(
 
 public sealed record SetFlagStep(string Flag, bool Value = true) : CutsceneStep;
 
+/// <summary>
+/// <c>npc_gun</c>: an armed NPC (an encounter fighter, by member id) draws or holsters their own gun and points it at
+/// another NPC (<see cref="AimNpc"/>) or a tile. The gun stays where it is put until the fight takes over.
+/// </summary>
+public sealed record NpcGunStep(string NpcId, bool Drawn, string? AimNpc = null, float? AimTileX = null, float? AimTileY = null) : CutsceneStep;
+
+/// <summary>
+/// <c>shoot</c>: a scripted shot. <see cref="FromNpc"/> fires <see cref="WeaponId"/> (their own gun when null) and
+/// <see cref="TargetNpc"/> dies whoever they are, losing <see cref="Zone"/> (head, torso, leftArm...). Muzzle flash,
+/// sound and gore are the combat system's own. A skip does not replay it: a story death rule lays the body.
+/// </summary>
+public sealed record ShootStep(string FromNpc, string TargetNpc, string? WeaponId = null, string Zone = "head") : CutsceneStep;
+
+/// <summary><c>music</c>: bring the recorded songs (content/data/music.json) to <see cref="Volume"/> (0–1) over
+/// <see cref="FadeSeconds"/>; fade 0 is a hard cut. The level goes back to full when the cutscene ends.</summary>
+public sealed record MusicStep(float Volume, float FadeSeconds = 1f) : CutsceneStep;
+
 /// <summary>Jumps the world clock (and the light) so each shot can have its own time of day.</summary>
 /// <summary>
 /// Jumps the clock. <c>Next</c>: the next time the clock reads <c>Hour</c> (tomorrow, if that hour has passed today).

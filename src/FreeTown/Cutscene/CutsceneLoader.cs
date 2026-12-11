@@ -158,6 +158,20 @@ public static class CutsceneLoader
             "set_flag" => new SetFlagStep(
                 RequireString(el, "flag", context),
                 GetBool(el, "value", true)),
+            "npc_gun" => new NpcGunStep(
+                RequireString(el, "npcId", context),
+                GetBool(el, "drawn", true),
+                GetString(el, "aimNpc"),
+                el.TryGetProperty("aimTileX", out var ax) && ax.ValueKind == JsonValueKind.Number ? ax.GetSingle() : null,
+                el.TryGetProperty("aimTileY", out var ay) && ay.ValueKind == JsonValueKind.Number ? ay.GetSingle() : null),
+            "shoot" => new ShootStep(
+                RequireString(el, "from", context),
+                RequireString(el, "target", context),
+                GetString(el, "weapon"),
+                GetString(el, "zone") ?? "head"),
+            "music" => new MusicStep(
+                RequireFloat(el, "volume", context),
+                GetFloat(el, "fade", 1f)),
             "give_item" => new GiveItemStep(
                 RequireString(el, "item", context),
                 GetInt(el, "count", 1)),

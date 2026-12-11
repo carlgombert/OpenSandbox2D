@@ -125,5 +125,6 @@ public sealed partial class WorldScene
         _map.ReplaceObjects(objects, boxes);
         _npcWorld.InvalidateMapNav(_map.Id);
         BakeMapShadow();
+        BakeLights();       // a swapped or added prop may carry its own light (lamp_post_bright)
     }
 }

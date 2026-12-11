@@ -210,6 +210,69 @@
       "add": "party_table",
       "solid": true,
       "when": { "flag": "housewarming_go" }
+    },
+    {
+      "map": "town_center",
+      "x": 85,
+      "y": 37.4,
+      "add": "protest_table",
+      "solid": true,
+      "freePlay": true,
+      "when": { "flag": "morrie_dna_taken", "notFlag": "instagram_notes_done" }
+    },
+    {
+      "map": "town_center",
+      "x": 81.4,
+      "y": 39.4,
+      "prop": "lamp_post",
+      "swap": "lamp_post_bright",
+      "freePlay": true,
+      "when": { "flag": "morrie_dna_taken", "notFlag": "instagram_notes_done" }
+    },
+    {
+      "map": "town_center",
+      "x": 82.2,
+      "y": 37.0,
+      "add": "protest_sign_pray",
+      "solid": false,
+      "freePlay": true,
+      "when": { "flag": "morrie_dna_taken", "notFlag": "instagram_notes_done" }
+    },
+    {
+      "map": "town_center",
+      "x": 88.0,
+      "y": 37.2,
+      "add": "protest_sign_honk",
+      "solid": false,
+      "freePlay": true,
+      "when": { "flag": "morrie_dna_taken", "notFlag": "instagram_notes_done" }
+    },
+    {
+      "map": "town_center",
+      "x": 86.9,
+      "y": 39.9,
+      "add": "protest_sign_life",
+      "solid": false,
+      "freePlay": true,
+      "when": { "flag": "morrie_dna_taken", "notFlag": "instagram_notes_done" }
+    },
+    {
+      "map": "town_center",
+      "x": 79.5,
+      "y": 42.6,
+      "add": "car_zhiguli",
+      "solid": true,
+      "freePlay": true,
+      "when": { "flag": "morrie_dna_taken", "notFlag": "instagram_notes_done" }
+    },
+    {
+      "map": "town_center",
+      "x": 91.0,
+      "y": 43.0,
+      "add": "car_zhiguli",
+      "solid": true,
+      "freePlay": true,
+      "when": { "flag": "morrie_dna_taken", "notFlag": "instagram_notes_done" }
     }
   ]
 }

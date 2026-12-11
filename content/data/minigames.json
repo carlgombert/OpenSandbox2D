@@ -75,6 +75,36 @@
           "toast": "You walk away from the rack. Carl looks hurt."
         }
       ]
+    },
+    {
+      "id": "como_darts",
+      "kind": "darts",
+      "title": "DARTS",
+      "hint": "Hold to steady. Let go to throw.",
+      "drift": 0.42,
+      "driftGrow": 0.12,
+      "steady": 1.0,
+      "onWin": [
+        {
+          "setFlag": "como_darts_won"
+        },
+        {
+          "setFlag": "como_darts_played"
+        }
+      ],
+      "onLose": [
+        {
+          "setFlag": "como_darts_played"
+        }
+      ],
+      "onQuit": [
+        {
+          "setFlag": "como_darts_played"
+        },
+        {
+          "toast": "You hand Peter the darts. He counts it as a win."
+        }
+      ]
     }
   ]
 }

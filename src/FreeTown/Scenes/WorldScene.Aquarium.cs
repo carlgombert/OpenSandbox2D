@@ -56,7 +56,8 @@ public sealed partial class WorldScene
     /// <summary>Regular scheduled Peter hides while his high-HP VIP defense actor is on the floor.</summary>
     private bool IsHiddenByDefense(string npcId) =>
         (_defense.Active && string.Equals(npcId, "receptionist_peter", StringComparison.OrdinalIgnoreCase)) ||
-        IsHiddenByEncounter(npcId);
+        IsHiddenByEncounter(npcId) ||
+        IsHiddenByWalk(npcId);
 
     private void UpdateAquariumDefense(float dt)
     {

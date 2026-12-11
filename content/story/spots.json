@@ -514,6 +514,38 @@
         { "minigame": "leg_day" }
       ],
       "repeat": true
+    },
+    {
+      "id": "morrie_dna_swab",
+      "map": "interior_como_tap",
+      "freePlay": true,
+      "x": 20.3,
+      "y": 12.2,
+      "radius": 2.4,
+      "prompt": "Swab Morrie for DNA",
+      "show": { "flag": "como_fight_done", "item": "dna_vial_empty" },
+      "effects": [
+        { "takeItem": "dna_vial_empty" },
+        { "giveItem": "dna_vial_morrie" },
+        { "setFlag": "morrie_dna_taken" }
+      ],
+      "text": "You swab the inside of the hotdog suit's collar. The vial goes cloudy."
+    },
+    {
+      "id": "clinic_clone_pod",
+      "map": "interior_clinic_back",
+      "freePlay": true,
+      "x": 6,
+      "y": 4.6,
+      "radius": 1.9,
+      "prompt": "Put the vial in the slot",
+      "show": { "flag": "clinic_back_unlocked", "notFlag": "instagram_notes_done" },
+      "require": { "item": "dna_vial_morrie" },
+      "blocked": "The slot takes a DNA vial. You don't have one.",
+      "effects": [
+        { "takeItem": "dna_vial_morrie" }
+      ],
+      "cutscene": "morrie_reborn"
     }
   ]
 }

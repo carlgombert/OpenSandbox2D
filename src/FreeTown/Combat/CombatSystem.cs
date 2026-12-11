@@ -152,6 +152,85 @@ public sealed class CombatSystem
         Fire(footX, footY, dx / len, dy / len, weapon, weapon.SpreadMin, -1, npc, map);
     }
 
+    /// <summary>
+    /// A scripted kill (a cutscene's shot, never the player's): <paramref name="shooter"/> fires
+    /// <paramref name="weaponId"/> at <paramref name="target"/> point blank. The target dies whoever they are (story
+    /// protection does not apply: the script decided), the struck <paramref name="zone"/> is torn off (a head pops),
+    /// and the body is thrown back. Emits the shot and the kill as events so the effects play as for any other.
+    /// </summary>
+    public bool Execute(Npc shooter, Npc target, string weaponId, HitZone zone = HitZone.Head)
+    {
+        if (target.IsDead || !_weapons.TryGetValue(weaponId, out var weapon))
+            return false;
+        var footX = shooter.X + Npc.BodyWidth / 2f;
+        var footY = shooter.Y + Npc.BodyHeight;
+        var tx = target.X + Npc.BodyWidth / 2f;
+        var tFoot = target.Y + Npc.BodyHeight;
+        if (!TryAimDirection(footX, footY, tx, tFoot, out var dirX, out var dirY))
+            (dirX, dirY) = (0f, 1f);
+        var reach = weapon.HoldDistance + weapon.MuzzleLength;
+        _events.Add(new CombatEvent
+        {
+            Kind = CombatEventKind.Shot,
+            X = footX + dirX * reach,
+            Y = footY + dirY * reach,
+            Height = _config.BulletHeight,
+            DirX = dirX,
+            DirY = dirY,
+            WeaponId = weapon.Id,
+            Npc = shooter,
+            OwnerPlayerId = -1
+        });
+
+        var (spriteX, spriteY, height) = zone switch
+        {
+            HitZone.Head => (8, 4, 19f),
+            HitZone.LeftArm => (4, 12, 11f),
+            HitZone.RightArm => (12, 12, 11f),
+            HitZone.LeftLeg => (6, 20, 4f),
+            HitZone.RightLeg => (10, 20, 4f),
+            _ => (8, 13, 10f)
+        };
+        var damage = Math.Max(weapon.Damage * Math.Max(1, weapon.PelletCount), target.Health.Current);
+        target.Health.Damage(target.Health.Current);
+        target.BodyDamage.TimeSinceDeath = 0f;
+        target.BodyDamage.RecordHit(zone, damage, (byte)spriteX, (byte)spriteY, 3, (byte)_rng.Next(256), 0f, 0f);
+        var severed = zone switch
+        {
+            HitZone.Head => DismemberedParts.Head,
+            HitZone.LeftArm => DismemberedParts.LeftArm,
+            HitZone.RightArm => DismemberedParts.RightArm,
+            HitZone.LeftLeg => DismemberedParts.LeftLeg,
+            HitZone.RightLeg => DismemberedParts.RightLeg,
+            _ => DismemberedParts.TorsoShredded
+        };
+        if (!target.BodyDamage.Sever(severed))
+            severed = DismemberedParts.None;
+        var push = weapon.Knockback * _config.DeathKnockbackScale * 1.25f;
+        AddKnock(target, dirX * push, dirY * push);
+        _events.Add(new CombatEvent
+        {
+            Kind = CombatEventKind.NpcKilled,
+            X = tx,
+            Y = tFoot - 1f,
+            Height = height,
+            DirX = dirX,
+            DirY = dirY,
+            WeaponId = weapon.Id,
+            Npc = target,
+            OwnerPlayerId = -1,
+            Damage = damage,
+            HitZone = zone,
+            Severed = severed,
+            HeadPopped = zone == HitZone.Head,
+            Critical = true,
+            SpriteHitX = (byte)spriteX,
+            SpriteHitY = (byte)spriteY,
+            WoundSeverity = 3
+        });
+        return true;
+    }
+
     /// <summary>LAN: replay another player's shot from their foot point. Owner is their simulation id.</summary>
     public void FireRemote(int ownerSimId, float footX, float footY, float dirX, float dirY, string weaponId, TileMap map)
     {
@@ -203,6 +282,13 @@ public sealed class CombatSystem
             SpriteHitY = 13,
             WoundSeverity = (byte)(damage >= 42 ? 3 : damage >= 20 ? 2 : 1)
         });
+    }
+
+    /// <summary>A cutscene's frame after a scripted shot: bodies fly and bleed, nothing else moves.</summary>
+    public void StepBodies(float dt, TileMap map, IReadOnlyList<Npc> npcs, Player player)
+    {
+        StepKnocks(dt, map, player);
+        StepBleeding(dt, npcs, player);
     }
 
     public void Step(float dt, TileMap map, IReadOnlyList<Npc> npcs, Player player)

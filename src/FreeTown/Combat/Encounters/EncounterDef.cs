@@ -17,7 +17,8 @@ public enum GroupStartKind
 }
 
 /// <summary>One fighter. <c>hold</c> fighters keep their post and shoot from it until the player is close or they
-/// are hit; the rest advance and strafe. Positions are tiles. <c>facing</c> is how they stand when they spawn.</summary>
+/// are hit; the rest advance and strafe. Positions are tiles. <c>facing</c> is how they stand when they spawn.
+/// <c>id</c> (optional) makes the fighter's NPC id exactly that, so cutscenes can stage them (Vivian at the bar).</summary>
 public sealed record EncounterMember(
     float X,
     float Y,
@@ -30,7 +31,8 @@ public sealed record EncounterMember(
     bool Hold,
     float AggroTiles,
     float Range,
-    string? Facing = null);
+    string? Facing = null,
+    string? Id = null);
 
 /// <summary>
 /// One wave of an encounter. With <see cref="CalmUntil"/> its fighters stand quietly at their posts (no aiming, no
@@ -49,9 +51,15 @@ public sealed record EncounterGroup(
     string? ToastEn,
     string? BarkEn,
     IReadOnlyList<EncounterMember> Members,
-    StoryCondition? CalmUntil = null);
+    StoryCondition? CalmUntil = null,
+    string? BarkBy = null);
 
-/// <summary>A friend who fights beside the player (Zhenya). Never dies: at low health they duck and recover.</summary>
+/// <summary>
+/// A friend who fights beside the player (Zhenya). Never dies: at low health they duck and recover.
+/// <paramref name="JoinWhen"/>: joins only once this holds (default: when the fight starts). <paramref name="StandsIn"/>:
+/// the real NPC this friend replaces. The friend appears where that person stands (unless <c>at</c> is given), the
+/// person is hidden while the friend fights, and after a win the person is put back where the friend ended up.
+/// </summary>
 public sealed record EncounterAlly(
     string Id,
     string Sprite,
@@ -60,7 +68,10 @@ public sealed record EncounterAlly(
     float FireInterval,
     float X,
     float Y,
-    IReadOnlyList<string> Barks);
+    IReadOnlyList<string> Barks,
+    StoryCondition? JoinWhen = null,
+    string? StandsIn = null,
+    bool HasAt = true);
 
 /// <summary>
 /// The heist drill: mounted at a tile once <see cref="Start"/> holds, it bores for <see cref="Seconds"/> while it
@@ -160,11 +171,17 @@ public sealed class EncounterCatalog
                 throw new InvalidDataException($"{ctx}: group '{g.Id}' waits for unknown group '{g.AfterGroup}'.");
         }
 
+        var dupMember = groups.SelectMany(g => g.Members).Where(m => m.Id is not null)
+            .GroupBy(m => m.Id!, StringComparer.OrdinalIgnoreCase).FirstOrDefault(g => g.Count() > 1);
+        if (dupMember is not null)
+            throw new InvalidDataException($"{ctx}: two fighters with id '{dupMember.Key}'.");
+
         var allies = new List<EncounterAlly>();
         if (el.TryGetProperty("allies", out var aa))
         {
             foreach (var a in aa.EnumerateArray())
             {
+                var hasAt = a.TryGetProperty("at", out _);
                 var at = Pair(a, "at", ctx) ?? (0f, 0f);
                 allies.Add(new EncounterAlly(
                     Str(a, "id") ?? throw new InvalidDataException($"{ctx}: ally without id."),
@@ -173,7 +190,10 @@ public sealed class EncounterCatalog
                     Str(a, "weapon") ?? "npc_pistol",
                     Float(a, "fire", 1.4f),
                     at.X, at.Y,
-                    a.TryGetProperty("barks", out var b) ? b.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : Array.Empty<string>()));
+                    a.TryGetProperty("barks", out var b) ? b.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : Array.Empty<string>(),
+                    a.TryGetProperty("joinWhen", out var jw) ? StoryCondition.Parse(jw, ctx + ".joinWhen") : null,
+                    Str(a, "npc"),
+                    hasAt));
             }
         }
 
@@ -231,6 +251,9 @@ public sealed class EncounterCatalog
         {
             var at = Pair(m, "at", ctx) ?? throw new InvalidDataException($"{ctx}: member needs 'at'.");
             var count = (int)Float(m, "count", 1f);
+            var memberId = Str(m, "id");
+            if (memberId is not null && count > 1)
+                throw new InvalidDataException($"{ctx}: member '{memberId}' has an id, so it cannot have a count.");
             for (var i = 0; i < Math.Max(1, count); i++)
             {
                 members.Add(new EncounterMember(
@@ -244,14 +267,16 @@ public sealed class EncounterCatalog
                     Bool(m, "hold") ?? Bool(defaults, "hold") ?? false,
                     Float(m, "aggro", Float(defaults, "aggro", 5f)),
                     Float(m, "range", Float(defaults, "range", 240f)),
-                    Str(m, "facing") ?? Str(defaults, "facing")));
+                    Str(m, "facing") ?? Str(defaults, "facing"),
+                    memberId));
             }
         }
 
         return new EncounterGroup(id, kind, after, near, when,
             Float(g, "delay", 0f), Float(g, "stagger", 0.35f),
             Pair(g, "checkpoint", ctx), Str(g, "toast"), Str(g, "bark"), members,
-            g.TryGetProperty("calmUntil", out var cu) ? StoryCondition.Parse(cu, ctx + ".calmUntil") : null);
+            g.TryGetProperty("calmUntil", out var cu) ? StoryCondition.Parse(cu, ctx + ".calmUntil") : null,
+            Str(g, "barkBy"));
     }
 
     private static string? Str(JsonElement el, string key) =>

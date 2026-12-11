@@ -310,6 +310,7 @@ public sealed partial class WorldScene : IScene
     {
         if (_defense.Active)
             _defense.Cleanup(_npcWorld);
+        StopWalk();
         _mapShadow?.Dispose();
         _mapShadow = null;
         _ground?.Dispose();
@@ -511,6 +512,7 @@ public sealed partial class WorldScene : IScene
         FollowCamera();
         UpdateAquariumDefense(dt);
         UpdateEncounter(dt);
+        UpdateWalk(dt);
         UpdateCasing(dt);
         if ((IsAquariumDefenseActive && _defense.IsPlayerRespawning) || IsEncounterPlayerDown)
         {

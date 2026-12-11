@@ -38,7 +38,7 @@ public sealed partial class WorldScene
     public bool IsEncounterActive => _encounterRun is { Active: true };
     private bool IsEncounterPlayerDown => _encounterRun is { Active: true, IsPlayerDown: true };
 
-    private bool IsHiddenByEncounter(string npcId) => _encounterRun is { Active: true } run && run.Def.Hides(npcId);
+    private bool IsHiddenByEncounter(string npcId) => _encounterRun is { Active: true } run && run.Hides(npcId);
 
     private void UpdateEncounter(float dt)
     {
@@ -96,6 +96,20 @@ public sealed partial class WorldScene
             RefreshVisibleNpcs();
             EncounterWon?.Invoke(def);
         }
+    }
+
+    /// <summary>Harness: start the fight and the lead walk the story wants here, and let them spawn their people.</summary>
+    public void DebugSyncStory(float seconds = 4f)
+    {
+        SyncEncounter();
+        SyncWalk();
+        for (var t = 0f; t < seconds; t += 0.05f)
+        {
+            UpdateEncounter(0.05f);
+            UpdateWalk(0.05f);
+        }
+
+        RefreshVisibleNpcs();
     }
 
     /// <summary>Starts or stops the fight the story wants on this map now.</summary>

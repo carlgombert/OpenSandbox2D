@@ -19,6 +19,12 @@ public sealed record CutsceneTimeEvent(float Hour, int? Day, bool Next = false) 
 
 public sealed record CutsceneDialogueEvent(string DialogueId, string NpcId) : CutsceneEvent;
 
+public sealed record CutsceneNpcGunEvent(string NpcId, bool Drawn, string? AimNpc, float? AimTileX, float? AimTileY) : CutsceneEvent;
+
+public sealed record CutsceneShootEvent(string FromNpc, string TargetNpc, string? WeaponId, string Zone) : CutsceneEvent;
+
+public sealed record CutsceneMusicEvent(float Volume, float FadeSeconds) : CutsceneEvent;
+
 /// <summary>Live state of a cutscene-only walking character. Tile coords match NPC/player cutscene moves.</summary>
 public sealed class CutsceneActorState
 {

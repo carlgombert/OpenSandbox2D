@@ -96,6 +96,7 @@ def civic_quarter(mb: MapBuilder) -> None:
     mb.readable("sign_municipal", cx + 6.4, 36.4,
                 "Planned Parenthood. Free, confidential consultations. Walk-ins welcome. "
                 "No form required, which is a first for this street.")
+    mb.prop("lamp_post", x0 + 1.4, 39.4)     # lights the lawn in front of the steps (the Instagram Notes picket)
     mb.prop("bush_lilac", x0 + 0.6, 29)
     mb.prop("bush_a", x0 + 8.6, 29.2)
     mb.mark(x0, 27, 10, 10)
@@ -137,7 +138,11 @@ def clinic_interior() -> MapBuilder:
     mb.wall_prop("poster_clinic_ask", 2.5)
     mb.wall_prop("window_wall", 5.5)
     mb.wall_prop("clock_wall", 8)
-    mb.wall_prop("window_wall", 10)
+    # behind reception: the STAFF ONLY door that has always been there and never opened (Instagram Notes;
+    # content/story/locks.json keeps it shut until clinic_back_unlocked)
+    mb.wall_prop("door_staff", 10)
+    mb.t(10, 2, DOOR, solid=True)
+    mb.doors.append({"x": 10, "y": 2, "target": "interior_clinic_back", "spawnX": 6, "spawnY": 6})
     mb.prop("clinic_reception", 7, 4.6)
     mb.prop("water_cooler", 1.6, 4)
     mb.prop("brochure_rack", 10.6, 4.2)
@@ -149,6 +154,21 @@ def clinic_interior() -> MapBuilder:
                 "The nurse asks that you also leave the tractor jokes outside.")
     for (x, y) in ((4, 5), (8, 6), (14, 5)):
         mb.light(x, y, radius=80, color=(0.92, 1.0, 0.96), intensity=0.7)
+    return mb
+
+
+def clinic_back_room() -> MapBuilder:
+    """The clinic's STAFF ONLY back room: a steel cloning pod, a lab desk with the sperm mug, a filing
+    cabinet, cold green light. Exit returns to just below the STAFF ONLY door."""
+    mb = room("interior_clinic_back", 12, 8, TILEFLOOR, WALL_TILE, 6, "interior_clinic", 10, 3)
+    mb.wall_prop("poster_clinic_plan", 2.5)
+    mb.wall_prop("clock_wall", 9.5)
+    mb.prop("clone_pod", 6, 4.3)
+    mb.prop("lab_desk", 9.2, 4.2)
+    mb.prop("cabinet_medical", 1.8, 4.4)
+    mb.prop("water_cooler", 1.6, 6.3)
+    for (x, y) in ((6, 4), (3, 5), (9, 5)):
+        mb.light(x, y, radius=70, color=(0.62, 1.0, 0.78), intensity=0.85)
     return mb
 
 
@@ -435,4 +455,4 @@ def terminus() -> MapBuilder:
 def generate(town_doors: dict[str, tuple[int, int]]) -> list[MapBuilder]:
     STORY_DOORS.update(town_doors)
     import maps_aquarium
-    return [clinic_interior(), barber_interior(), clothes_interior(), maps_aquarium.interior(STORY_DOORS), lena_interior(), admin_interior(), lost_property_interior(), cemetery(), terminus()]
+    return [clinic_interior(), clinic_back_room(), barber_interior(), clothes_interior(), maps_aquarium.interior(STORY_DOORS), lena_interior(), admin_interior(), lost_property_interior(), cemetery(), terminus()]

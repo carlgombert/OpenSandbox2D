@@ -1,0 +1,35 @@
+{
+  "id": "icon_dna_vial_empty",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "crimson",
+    "c": "skydeep",
+    "d": "cement",
+    "e": "fog",
+    "f": "salmon",
+    "g": "silver",
+    "h": "frost",
+    "i": "white"
+  },
+  "pixels": [
+    "......aaaa......",
+    ".....abbbba.....",
+    ".....abffba.....",
+    ".....abbbba.....",
+    "......dggd......",
+    ".....dgihgd.....",
+    ".....dgihgd.....",
+    ".....dgeegd.....",
+    ".....dgeegd.....",
+    ".....dghhgd.....",
+    ".....dgihgd.....",
+    ".....dghhgd.....",
+    ".....dgihgd.....",
+    "......dhhc......",
+    ".......cc.......",
+    "................"
+  ]
+}

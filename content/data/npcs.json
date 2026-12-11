@@ -1160,9 +1160,75 @@
         "x": 14,
         "y": 20,
         "facing": "west"
+      },
+      "pregame": {
+        "map": "interior_flat_peter_morrie",
+        "x": 19,
+        "y": 3,
+        "facing": "north"
+      },
+      "como": {
+        "map": "interior_como_tap",
+        "x": 37,
+        "y": 6,
+        "facing": "north"
+      },
+      "clinic_back": {
+        "map": "interior_clinic_back",
+        "x": 4,
+        "y": 5,
+        "facing": "east"
       }
     },
     "schedule": [
+      {
+        "from": 20,
+        "to": 24,
+        "place": "pregame",
+        "do": "idle",
+        "facing": "north",
+        "priority": 10,
+        "when": {
+          "flag": "como_night_invited",
+          "notFlag": "como_pregame_done"
+        }
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "place": "pregame",
+        "do": "idle",
+        "facing": "north",
+        "priority": 10,
+        "when": {
+          "flag": "como_night_invited",
+          "notFlag": "como_pregame_done"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "como",
+        "do": "idle",
+        "facing": "north",
+        "priority": 11,
+        "when": {
+          "flag": "como_pregame_done",
+          "notFlag": "morrie_dna_taken"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "clinic_back",
+        "do": "idle",
+        "facing": "east",
+        "priority": 11,
+        "when": {
+          "flag": "morrie_dna_taken",
+          "notFlag": "instagram_notes_done"
+        }
+      },
       {
         "from": 0,
         "to": 24,
@@ -1389,9 +1455,57 @@
         "x": 8,
         "y": 7,
         "facing": "south"
+      },
+      "pregame": {
+        "map": "interior_flat_peter_morrie",
+        "x": 14,
+        "y": 6,
+        "facing": "west"
+      },
+      "como": {
+        "map": "interior_como_tap",
+        "x": 34,
+        "y": 8,
+        "facing": "east"
       }
     },
     "schedule": [
+      {
+        "from": 20,
+        "to": 24,
+        "place": "pregame",
+        "do": "idle",
+        "facing": "west",
+        "priority": 10,
+        "when": {
+          "flag": "como_night_invited",
+          "notFlag": "como_pregame_done"
+        }
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "place": "pregame",
+        "do": "idle",
+        "facing": "west",
+        "priority": 10,
+        "when": {
+          "flag": "como_night_invited",
+          "notFlag": "como_pregame_done"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "como",
+        "do": "idle",
+        "facing": "east",
+        "priority": 11,
+        "when": {
+          "flag": "como_pregame_done",
+          "notFlag": "como_morrie_shot"
+        }
+      },
       {
         "from": 0,
         "to": 11,
@@ -1461,9 +1575,75 @@
         "x": 10,
         "y": 7,
         "facing": "west"
+      },
+      "pregame": {
+        "map": "interior_flat_peter_morrie",
+        "x": 11,
+        "y": 8,
+        "facing": "west"
+      },
+      "como": {
+        "map": "interior_como_tap",
+        "x": 34,
+        "y": 9,
+        "facing": "east"
+      },
+      "clinic_back": {
+        "map": "interior_clinic_back",
+        "x": 8,
+        "y": 5,
+        "facing": "west"
       }
     },
     "schedule": [
+      {
+        "from": 20,
+        "to": 24,
+        "place": "pregame",
+        "do": "idle",
+        "facing": "west",
+        "priority": 10,
+        "when": {
+          "flag": "como_night_invited",
+          "notFlag": "como_pregame_done"
+        }
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "place": "pregame",
+        "do": "idle",
+        "facing": "west",
+        "priority": 10,
+        "when": {
+          "flag": "como_night_invited",
+          "notFlag": "como_pregame_done"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "como",
+        "do": "idle",
+        "facing": "east",
+        "priority": 11,
+        "when": {
+          "flag": "como_pregame_done",
+          "notFlag": "morrie_dna_taken"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "clinic_back",
+        "do": "idle",
+        "facing": "west",
+        "priority": 11,
+        "when": {
+          "flag": "morrie_dna_taken",
+          "notFlag": "instagram_notes_done"
+        }
+      },
       {
         "from": 0,
         "to": 24,

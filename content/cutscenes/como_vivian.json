@@ -1,0 +1,368 @@
+{
+  "id": "como_vivian",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {
+      "type": "if",
+      "flag": "como_darts_won",
+      "steps": [
+        {
+          "type": "say",
+          "speakerId": "receptionist_peter",
+          "speakerName": "Peter",
+          "portrait": "peter_worried",
+          "en": "No, the lights in here are crazy. There's a glare right on the twenty. Rematch later.",
+          "fallbackSpeakerId": "friend_carl",
+          "fallbackSpeakerName": "Carl",
+          "fallbackEn": "Bro you smoked him. He's gonna blame the lights.",
+          "fallbackPortrait": "carl_happy"
+        }
+      ],
+      "else": [
+        {
+          "type": "say",
+          "speakerId": "receptionist_peter",
+          "speakerName": "Peter",
+          "portrait": "peter_happy",
+          "en": "Pro tour baby. You're buying.",
+          "fallbackSpeakerId": "friend_carl",
+          "fallbackSpeakerName": "Carl",
+          "fallbackEn": "He's never gonna let you forget that bro.",
+          "fallbackPortrait": "carl_neutral"
+        }
+      ]
+    },
+    {
+      "type": "wait",
+      "duration": 0.5
+    },
+    {
+      "type": "camera",
+      "tileX": 21.2,
+      "tileY": 9.0,
+      "duration": 3.2,
+      "ease": "smooth"
+    },
+    {
+      "type": "wait",
+      "duration": 1.0
+    },
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_happy",
+      "en": "Bro. Bro. That's Vivian. She's lowkey kind of crazy but I'm gonna marry her."
+    },
+    {
+      "type": "camera",
+      "tileX": 33.6,
+      "tileY": 7.6,
+      "duration": 1.3,
+      "ease": "smooth"
+    },
+    {
+      "type": "move_npc",
+      "npcId": "roommate_morrie",
+      "toTileX": 34.2,
+      "toTileY": 7.2,
+      "duration": 0.0,
+      "facing": "west",
+      "direct": true
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_worried",
+      "en": "Dude don't.",
+      "fallbackSpeakerId": "receptionist_peter",
+      "fallbackSpeakerName": "Peter",
+      "fallbackEn": "Dude. Don't.",
+      "fallbackPortrait": "peter_worried"
+    },
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_happy",
+      "en": "She posted a note last week that just said \"everyone here is so boring.\" She's talking about this town. I'm not boring. I'm the one guy here who's not boring."
+    },
+    {
+      "type": "sfx",
+      "sfx": "glass_clink",
+      "volume": 0.5,
+      "pitch": -0.2
+    },
+    {
+      "type": "parallel",
+      "branches": [
+        {
+          "type": "move_npc",
+          "npcId": "roommate_morrie",
+          "toTileX": 20.3,
+          "toTileY": 10.3,
+          "duration": -1.0,
+          "facing": "north",
+          "pace": "stroll"
+        },
+        {
+          "type": "camera",
+          "tileX": 21.4,
+          "tileY": 9.6,
+          "duration": 8.4,
+          "ease": "smooth"
+        },
+        {
+          "type": "music",
+          "volume": 0.08,
+          "fade": 5.0
+        },
+        {
+          "type": "sequence",
+          "steps": [
+            {
+              "type": "wait",
+              "duration": 3.6
+            },
+            {
+              "type": "move_npc",
+              "npcId": "vivian_friend_3",
+              "toTileX": 23.3,
+              "toTileY": 9.0,
+              "duration": 0.0,
+              "facing": "south",
+              "direct": true
+            },
+            {
+              "type": "wait",
+              "duration": 1.3
+            },
+            {
+              "type": "move_npc",
+              "npcId": "vivian_friend_2",
+              "toTileX": 21.8,
+              "toTileY": 9.0,
+              "duration": 0.0,
+              "facing": "south",
+              "direct": true
+            },
+            {
+              "type": "wait",
+              "duration": 1.3
+            },
+            {
+              "type": "move_npc",
+              "npcId": "vivian_friend_1",
+              "toTileX": 18.75,
+              "toTileY": 9.0,
+              "duration": 0.0,
+              "facing": "south",
+              "direct": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "wait",
+      "duration": 0.4
+    },
+    {
+      "type": "say",
+      "speakerId": "roommate_morrie",
+      "speakerName": "Morrie",
+      "portrait": "morrie_neutral",
+      "en": "Hey uh. I like your Instagram notes?"
+    },
+    {
+      "type": "wait",
+      "duration": 1.5
+    },
+    {
+      "type": "sfx",
+      "sfx": "glass_clink",
+      "volume": 0.45,
+      "pitch": -0.4
+    },
+    {
+      "type": "wait",
+      "duration": 1.5
+    },
+    {
+      "type": "say",
+      "speakerId": "",
+      "speakerName": "Vivian",
+      "en": "..."
+    },
+    {
+      "type": "wait",
+      "duration": 2.0
+    },
+    {
+      "type": "move_npc",
+      "npcId": "vivian",
+      "toTileX": 20.25,
+      "toTileY": 9.0,
+      "duration": 0.0,
+      "facing": "south",
+      "direct": true
+    },
+    {
+      "type": "sfx",
+      "sfx": "reload_out",
+      "volume": 0.55,
+      "pitch": 0.0
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "vivian",
+      "drawn": true,
+      "aimNpc": "roommate_morrie"
+    },
+    {
+      "type": "wait",
+      "duration": 0.3
+    },
+    {
+      "type": "shoot",
+      "from": "vivian",
+      "target": "roommate_morrie",
+      "weapon": "sawed_off",
+      "zone": "head"
+    },
+    {
+      "type": "music",
+      "volume": 0.0,
+      "fade": 0.0
+    },
+    {
+      "type": "flash",
+      "color": "white",
+      "alpha": 0.55,
+      "duration": 0.09
+    },
+    {
+      "type": "shake",
+      "intensity": 5,
+      "duration": 0.45
+    },
+    {
+      "type": "set_flag",
+      "flag": "como_morrie_shot"
+    },
+    {
+      "type": "wait",
+      "duration": 2.0
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_worried",
+      "en": "Holy shit.",
+      "fallbackSpeakerId": "receptionist_peter",
+      "fallbackSpeakerName": "Peter",
+      "fallbackEn": "Holy shit.",
+      "fallbackPortrait": "peter_worried"
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "vivian",
+      "drawn": false
+    },
+    {
+      "type": "move_npc",
+      "npcId": "vivian",
+      "toTileX": 20.25,
+      "toTileY": 9.0,
+      "duration": 0.0,
+      "facing": "north",
+      "direct": true
+    },
+    {
+      "type": "wait",
+      "duration": 0.9
+    },
+    {
+      "type": "sfx",
+      "sfx": "glass_clink",
+      "volume": 0.8,
+      "pitch": 0.0
+    },
+    {
+      "type": "wait",
+      "duration": 0.8
+    },
+    {
+      "type": "sfx",
+      "sfx": "coin_bounce",
+      "volume": 0.7,
+      "pitch": 0.0
+    },
+    {
+      "type": "wait",
+      "duration": 0.12
+    },
+    {
+      "type": "sfx",
+      "sfx": "coin_bounce",
+      "volume": 0.6,
+      "pitch": 0.2
+    },
+    {
+      "type": "wait",
+      "duration": 0.7
+    },
+    {
+      "type": "sfx",
+      "sfx": "reload_out",
+      "volume": 0.6,
+      "pitch": 0.0
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "vivian_friend_1",
+      "drawn": true,
+      "aimTileX": 35,
+      "aimTileY": 7
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "vivian_friend_3",
+      "drawn": true,
+      "aimNpc": "friend_carl"
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "vivian_friend_2",
+      "drawn": true,
+      "aimNpc": "receptionist_peter"
+    },
+    {
+      "type": "sfx",
+      "sfx": "reload_in",
+      "volume": 0.6,
+      "pitch": 0.0
+    },
+    {
+      "type": "wait",
+      "duration": 0.35
+    },
+    {
+      "type": "npc_gun",
+      "npcId": "vivian",
+      "drawn": true,
+      "aimTileX": 35,
+      "aimTileY": 7
+    },
+    {
+      "type": "wait",
+      "duration": 0.6
+    },
+    {
+      "type": "release_camera"
+    }
+  ]
+}

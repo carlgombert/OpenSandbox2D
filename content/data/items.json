@@ -543,5 +543,27 @@
     "description": {
       "en": "A ring of iron keys for a pine house past the ring road. One of them fits nothing anyone has found yet."
     }
+  },
+  {
+    "id": "dna_vial_empty",
+    "name": {
+      "en": "Empty DNA vial"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "A sterile swab in a capped tube, clinic sticker on the side. Peter couldn't do it. He's his roommate."
+    }
+  },
+  {
+    "id": "dna_vial_morrie",
+    "name": {
+      "en": "Morrie's DNA"
+    },
+    "category": "misc",
+    "maxStack": 1,
+    "description": {
+      "en": "Cloudy. Smells faintly of hotdog suit. The label says MORRIE in Peter's handwriting, underlined twice."
+    }
   }
 ]

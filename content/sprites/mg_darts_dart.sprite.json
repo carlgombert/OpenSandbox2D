@@ -1,0 +1,29 @@
+{
+  "id": "mg_darts_dart",
+  "width": 7,
+  "height": 10,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "navy",
+    "c": "lead",
+    "d": "iron",
+    "e": "neonblue",
+    "f": "steel",
+    "g": "sky",
+    "h": "steelight",
+    "i": "chrome"
+  },
+  "pixels": [
+    ".....e.",
+    ".....gb",
+    "...bbge",
+    "....ege",
+    "....a.b",
+    "...d...",
+    "..hf...",
+    "..i....",
+    ".f.....",
+    ".c....."
+  ]
+}

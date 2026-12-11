@@ -46,6 +46,9 @@
         { "en": "About Peter.", "next": "peter" },
         { "en": "What do you think of Olga?", "next": "about_olga" },
         { "en": "Do you know Babushka Nina?", "next": "about_nina" },
+        { "en": "What are you doing tonight?", "requires": { "flag": "met_carl", "notFlag": "como_night_invited" }, "next": "como_invite" },
+        { "en": "We still on for tonight?", "requires": { "flag": "como_night_invited", "notFlag": "como_pregame_done" }, "next": "como_reminder" },
+        { "en": "About Vivian.", "requires": { "flag": "morrie_cloned" }, "next": "vivian_after" },
         { "en": "I gotta head out.", "next": "bye" }
       ]
     },
@@ -98,6 +101,45 @@
       "en": "Alright bro, catch you tonight! Come grab a drink with me and Peter whenever, door's always open—literally, the lock's busted.",
       "choices": [
         { "en": "Later, Morrie.", "next": null }
+      ]
+    },
+    "como_invite": {
+      "portrait": "happy",
+      "en": "Tonight? Como Tap with the guys bro. Karaoke night it will be a movie. You're coming. No, you're coming. Pregame at our place at nine, Block 11 entrance two.",
+      "choices": [
+        { "en": "I'm in.", "effects": [{ "setFlag": "como_night_invited" }], "next": "como_yes" },
+        { "en": "Another night.", "next": "hub" }
+      ]
+    },
+    "como_yes": {
+      "portrait": "happy",
+      "en": "LET'S GO DUDE. Don't bring anything, Carl's got a handle. Door's open, we never lock it. Just don't drink anything out of the fridge door, that's not juice.",
+      "choices": [
+        { "en": "See you at nine.", "next": null }
+      ]
+    },
+    "como_reminder": {
+      "portrait": "happy",
+      "en": "Bro we are SO on. Nine o'clock, Block 11 entrance two. Carl's already got the handle in the freezer.",
+      "choices": [
+        { "en": "Something else.", "next": "hub" },
+        { "en": "See you there.", "next": null }
+      ]
+    },
+    "vivian_after": {
+      "portrait": "happy",
+      "en": "Bro. Vivian liked my story. The one of me stepping out of the pod. That's basically a second date.",
+      "choices": [
+        { "en": "She shot you in the head, Morrie.", "next": "vivian_after_shot" },
+        { "en": "Good for you, man.", "next": "hub" }
+      ]
+    },
+    "vivian_after_shot": {
+      "portrait": "neutral",
+      "en": "And I came back. She posted a new note last night. It just says \"some people don't stay dead.\" Bro. That's about me.",
+      "choices": [
+        { "en": "Something else.", "next": "hub" },
+        { "en": "I gotta go.", "next": null }
       ]
     }
   }

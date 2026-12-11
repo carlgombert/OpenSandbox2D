@@ -345,5 +345,18 @@
     "ringAmp": 0.9, "ringFreq": 3520, "ringFreq2": 5280, "ringDecay": 16, "clickAmp": 0.3 },
   { "id": "roller_door", "duration": 1.4, "volume": 0.45, "seed": 719, "drive": 1.6, "attack": 0.05,
     "noiseAmp": 0.8, "noiseDecay": 2, "noiseCutoffStart": 2400, "noiseCutoffEnd": 1400, "noiseHighpass": 200,
-    "ringAmp": 0.3, "ringFreq": 210, "ringFreq2": 330, "ringDecay": 2, "clickAmp": 0.3 }
+    "ringAmp": 0.3, "ringFreq": 210, "ringFreq2": 330, "ringDecay": 2, "clickAmp": 0.3 },
+  { "id": "dart_throw", "duration": 0.2, "volume": 0.3, "seed": 727, "attack": 0.05, "drive": 1.2,
+    "noiseAmp": 0.7, "noiseDecay": 9, "noiseCutoffStart": 1400, "noiseCutoffEnd": 4200, "noiseSweep": 12, "noiseHighpass": 800 },
+  { "id": "dart_thunk", "duration": 0.16, "volume": 0.55, "seed": 733, "drive": 1.8, "attack": 0.0005,
+    "noiseAmp": 0.6, "noiseDecay": 70, "noiseCutoffStart": 2600, "noiseCutoffEnd": 500, "noiseSweep": 45, "noiseHighpass": 120,
+    "toneAmp": 0.7, "toneStart": 240, "toneEnd": 110, "toneSweep": 40, "toneDecay": 32, "clickAmp": 0.7,
+    "ringAmp": 0.12, "ringFreq": 1900, "ringFreq2": 2850, "ringDecay": 60 },
+  { "id": "pod_hum", "duration": 2.4, "volume": 0.4, "seed": 739, "drive": 1.4, "attack": 0.6,
+    "toneAmp": 0.6, "toneStart": 55, "toneEnd": 110, "toneSweep": 1.2, "toneDecay": 0.6,
+    "ringAmp": 0.35, "ringFreq": 220, "ringFreq2": 331, "ringDecay": 0.8,
+    "noiseAmp": 0.15, "noiseDecay": 0.8, "noiseCutoffStart": 600, "noiseCutoffEnd": 1800, "noiseSweep": 1.5 },
+  { "id": "pod_hiss", "duration": 1.8, "volume": 0.45, "seed": 743, "drive": 1.2, "attack": 0.01,
+    "noiseAmp": 0.9, "noiseDecay": 1.6, "noiseCutoffStart": 9000, "noiseCutoffEnd": 3000, "noiseSweep": 2, "noiseHighpass": 1800,
+    "clickAmp": 0.5 }
 ]

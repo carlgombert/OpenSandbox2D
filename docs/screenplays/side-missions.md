@@ -16,6 +16,7 @@
 | **The Pigeon Mail** | Nina, Sergei, Mitya, Gleb, Valera | **Crumb-Trail Luring:** drop bread crumbs and walk slowly to coax skittish pigeons into a cage without spooking them |
 | **Mitya's Regulation Whistle** | Mitya, Dusya, Sergei | **Pier Seagull Dodge & Bait:** dodge swoops on wet planks, toss hard rye crust to pin the bird, snatch the whistle |
 | **The Sealed Envelope** | Hopstein, Valera, Nina | **Vision-Cone Stealth Drop:** use existing NPC vision cones to plant the parcel unseen |
+| **Instagram Notes** *(NEW)* | Morrie, Peter, Carl | **Bar Darts:** drifting crosshair, hold to steady, release to throw, against Peter at Como Tap |
 
 ---
 
@@ -849,6 +850,300 @@ Under a flickering yellow streetlight, **`roommate_morrie`** (wearing the hotdog
 - **19B. `scrap_run` (`mechanic_sergei`, `foreman_tamara`):** Sergei needs stamped steel plate from the Cannery to weld a farm trailer but hates dealing with Tamara. Tamara sells the plate for 50 lei—or 40 if Sergei promises to stop giving her crew posture tips near the loading bay.
 - **19C. `water_for_the_boiler` (`conductor_pavel`, `lifeguard_mitya`):** Station water tank freezes; Pavel needs the river intake pump opened at Beach Halt. Mitya insists on running a drowning-safety checklist before letting anyone touch the lakeside valve while Pavel checks his watch on the bank.
 - **19D. `customs_formalities` (`guard_valera`, `clerk_boris`):** Chişinău sends Valera a blank "border asset inventory" form for his nonexistent border. Boris sweats trying to pad a valid list (*one wooden gate, one hut, two chairs*) without triggering an audit; handing Valera the stamped sheet earns his cash and rare praise for Boris.
+
+---
+
+## Side 20: `instagram_notes` — Instagram Notes *(NEW MECHANIC: Bar Darts)*
+
+**Trigger:** Ask Morrie *"What are you doing tonight?"* (new hub choice in `roommate_morrie.json`, shown once you've met Peter and Carl). Saying yes sets `como_night_invited`.  
+**Location:** `OLGA'S BAR → INT. PETER & MORRIE'S FLAT (BLOCK 11, ENTRANCE 2) → EXT. TOWN CENTER → INT. COMO TAP → EXT. PLANNED PARENTHOOD → INT. CLINIC BACK ROOM`  
+**Cast:** `roommate_morrie`, `receptionist_peter`, `friend_carl`, **Vivian** (no NPC record, no portrait), **Vivian's friends** (encounter fighters), **the protestors** (encounter fighters), Player.  
+**Mission file:** `content/story/missions/7x_instagram_notes.json`. `side` group, `"freePlay": true`, `"noPolice": true` while active (the second fight is on Town Center's main street).
+
+---
+
+### Beat 0: The Invite (`INT. OLGA'S BAR`, dialogue)
+
+**[PLAYER CHOICE]** *"What are you doing tonight?"*
+
+**MORRIE** *(happy)*  
+> Tonight? Como Tap with the guys bro. Karaoke night it will be a movie. You're coming. No, you're coming. Pregame at our place at nine, Block 11 entrance two.
+
+| Choice | Effect | Next |
+| --- | --- | --- |
+| I'm in. | setFlag `como_night_invited` | `como_yes` |
+| Another night. | — | `hub` |
+
+**MORRIE** *(happy)* · `como_yes`  
+> LET'S GO DUDE. Don't bring anything, Carl's got a handle. Door's open, we never lock it. Just don't drink anything out of the fridge door, that's not juice.
+
+**[OBJECTIVE]** *Pregame at Morrie and Peter's flat (Block 11, entrance 2) after 21:00.* While the mission is active, all three are home from 20:00 to 02:00 instead of following their schedules.
+
+---
+
+### Beat 1: Pregame (`INT. PETER & MORRIE'S FLAT — NIGHT`, cutscene `como_pregame`)
+
+**[ACTION]**  
+Entering the flat in the window fires the beat. **Morrie** (hotdog suit) stands at the table with a shaker bottle. **Carl** is on the kitchen sofa with a handle of vodka between his feet. **Peter** (fez, Turkey jersey) is checking his hair in the dark window.
+
+**MORRIE** *(happy)*  
+> THERE he is. Okay okay okay. Carl, pour him one.
+
+**CARL** *(neutral)*  
+> Bet. It's vodka bro, it's clear so it's basically water. Beer bloats you out, we are vodkamaxing.
+
+**PETER** *(happy)*  
+> Dude I'm so glad you came. Morrie's been talking about Como all week. He thinks he's gonna meet his wife there.
+
+**MORRIE** *(neutral)*  
+> I am gonna meet my wife there. It's karaoke night. A girl who sings karaoke on a Tuesday is down for anything.
+
+**PETER** *(worried)*  
+> That is sooo funny. Okay we're late, we're walking.
+
+**[ACTION]**  
+The three of them file out the door. Cutscene ends on the stairwell; control returns outside Block 11 with the group already moving.
+
+---
+
+### Beat 2: The Walk (`EXT. TOWN CENTER — NIGHT`, gameplay)
+
+**[GAMEPLAY]** *Follow the group to Como Tap.*  
+Morrie, Peter and Carl walk the route from Block 11 to the Como Tap door at a slow stroll. If the player falls more than ~8 tiles behind, they stop and turn around until the player catches up. At the door they stop and wait; the player walks in with them (map change to `interior_como_tap`).
+
+**Barks** (one each, over their heads, the first time they stop to wait):
+
+- **CARL:** *"Bro come on."*
+- **PETER:** *"Dude we're gonna lose the booth."*
+- **MORRIE:** *"Keep up man, my buzz is dying."*
+
+**Barks on the walk** (timed, in order):
+
+- **CARL:** *"You tryna lift tomorrow? Hungover leg day hits different bro."*
+- **MORRIE:** *"I took a little something before we left. Telegram guy says it's for tendons. My tendons feel incredible."*
+- **PETER:** *"If I don't match with anyone tonight I'm getting Hinge Premium. For the year this time."*
+
+---
+
+### Beat 3: Darts (`INT. COMO TAP`, cutscene `como_darts` → minigame)
+
+**[ACTION]**  
+Inside: string lights, the karaoke screen scrolling lyrics nobody is singing, a guy in the back losing at pool. Peter is already at the dartboard pulling darts out of the cork.
+
+**PETER** *(happy)*  
+> Darts. You and me. Loser buys the next round.
+
+**CARL** *(neutral)*  
+> Bro he's been practising on the back of Morrie's door. There's holes everywhere.
+
+**PETER** *(happy)*  
+> Lowkey I think I could go pro. Like the worst woman on the women's pro tour? I'd beat her.
+
+**[GAMEPLAY — NEW MINIGAME `como_darts`, kind `darts`]**  
+Three rounds, three darts a round, highest total wins. The crosshair drifts over the board in a slow loop; holding the button steadies it for about a second, then the hand starts to shake worse than before. Release to throw. The drift gets wider each round. Peter throws between your rounds (scripted: two decent rounds, then one dart in the wall).
+
+Win or lose, the mission moves on. Sets `como_darts_played`; a win also sets `como_darts_won`.
+
+**PETER** *(worried)* · *if the player won*  
+> No, the lights in here are crazy. There's a glare right on the twenty. Rematch later.
+
+**PETER** *(happy)* · *if the player lost*  
+> Pro tour baby. You're buying.
+
+---
+
+### Beat 4: Vivian (`INT. COMO TAP`, cutscene `como_vivian`)
+
+**[ACTION]**  
+The camera drifts to the far end of the bar. **Vivian** sits between her friends: dark red hair, very pale, black everything. Her **three friends** around her: dyed hair, piercings, platform boots. None of them are talking. Morrie stops with his drink halfway up.
+
+**MORRIE** *(happy)*  
+> Bro. Bro. That's Vivian. She's lowkey kind of crazy but I'm gonna marry her.
+
+**CARL** *(worried)*  
+> Dude don't.
+
+**MORRIE** *(happy)*  
+> She posted a note last week that just said "everyone here is so boring." She's talking about this town. I'm not boring. I'm the one guy here who's not boring.
+
+**[ACTION]**  
+Morrie puts his beer down on the dartboard ledge and walks toward the bar. Slowly. The camera follows him the whole way. The karaoke track ducks down to almost nothing. One by one, her friends turn to look at him.
+
+**MORRIE** *(neutral)*  
+> Hey uh. I like your Instagram notes?
+
+**[ACTION]**  
+**Pause: 3 seconds.** Nobody moves. One of the friends sets her drink down.
+
+**VIVIAN** *(no portrait)*  
+> ...
+
+**[ACTION]**  
+**Pause: 2 seconds.** Vivian reaches into her bag, comes out with a **sawed-off shotgun** (`sawed_off`), and fires once, point blank. Morrie's head gets blown off. The hotdog suit is intact. His head is not. The music cuts out completely.
+
+**[ACTION]**  
+**Pause: 2 seconds.**
+
+**CARL** *(worried)*  
+> Holy shit.
+
+**[ACTION]**  
+Vivian finishes her drink, puts money on the bar. Her friends stand up and draw. Cutscene ends.
+
+---
+
+### Beat 5: Karaoke Night (`INT. COMO TAP`, encounter `como_tap`)
+
+**[GAMEPLAY]** *Survive.*
+
+- **Group `vivian_friends`:** the three friends from the bar, awake immediately. **High health** (well above the RecWell regulars), pistols and a shotgun.
+- **Group `vivian_friends_late`:** four more girls in the same style come in through the front door **about 6 seconds** after the fight starts, so they come in behind the player. Same health.
+- **Allies:** **Peter** (his grandpa's `revolver`) and **Carl** (`smg`). Both have big health pools and fight from cover behind the booths.
+- Bar staff and the pool guy flee on the first shot.
+- **Morrie's body** stays on the floor by the bar for the rest of the mission (headless corpse sprite, still in the hotdog suit).
+
+**Barks during the fight:**
+
+- **PETER** *(when the late group comes in)*: *"There's MORE of them??"*
+- **CARL:** *"They all have the same bangs."*
+
+**Fail rules:** If the player dies, they respawn at the Como Tap door and the fight continues. If **Peter or Carl** dies, the mission restarts from morrie walk up to vivian (encounter reset).
+
+---
+
+### Beat 6: What the Fuck (`INT. COMO TAP`, cutscene `como_aftermath`)
+
+**[ACTION]**  
+Quiet. Broken glass. The karaoke screen is still scrolling lyrics. Peter stands over Morrie.
+
+**PETER** *(worried)*  
+> What the fuck. What the FUCK. Okay. Okay. Nobody freak out. I can fix this.
+
+**PETER** *(neutral)*  
+> There's a cloning machine at the clinic. In the back room. I'm not supposed to talk about it, I signed like four NDAs. If we get his DNA, we can clone him.
+
+**PETER** *(neutral)*  
+> I've seen them use it. Twice. It works. *(holds out a vial)* Here. Swab him. I can't do it dude, he's my roommate.
+
+**[ACTION]**  
+Top-level `give_item` **`dna_vial_empty`** and `set_flag` `como_fight_done` (outside any `dialogue` step, so skipping the cutscene still applies them).
+
+---
+
+### Beat 7: The Swab (`INT. COMO TAP`, gameplay)
+
+**[GAMEPLAY]** *Collect Morrie's DNA.*  
+Spot `morrie_dna_swab` on Morrie's body (requires `dna_vial_empty`). Interacting shows:
+
+> *You swab the inside of the hotdog suit's collar. The vial goes cloudy.*
+
+Swaps `dna_vial_empty` → **`dna_vial_morrie`**. **[OBJECTIVE]** *Take Morrie's DNA to Planned Parenthood.* Peter and Carl lead the way with the same stop-and-wait walk as Beat 2.
+
+**Barks on the walk:**
+
+- **PETER:** *"He owes me half of November's rent. Does the clone owe me rent?"*
+- **CARL:** *"Bro is the clone gonna be natty?"*
+- **PETER:** *"...No."*
+
+---
+
+### Beat 8: The Picket (`EXT. PLANNED PARENTHOOD — NIGHT`, cutscene `clinic_picket`)
+
+**[ACTION]**  
+The clinic steps are blocked. **Eight protestors** in winter coats around a folding table with a thermos and a stack of pamphlets. Their signs are the old hand-painted ones, but several have been crossed out and rewritten. There are rifles leaning against the table. Their **leader**, a heavy man in a windbreaker holding a dog-eared paperback, steps out to meet them.
+
+**PETER** *(worried)*  
+> Oh no. These guys are out here every morning. I always say hi to them.
+
+**PROTEST LEADER** *(no portrait)*  
+> We're sick of this shit. We've been out here peacefully protesting for years. Praying. Handing out pamphlets. Saying good morning to you. Nothing has changed.
+
+**PROTEST LEADER**  
+> So we recently picked up some revolutionary philosophy. Turns out peaceful was the problem. We're gonna get a lot more militant in our approach.
+
+**PROTEST LEADER**  
+> None of you fucking demons will ever get an abortion again.
+
+**[ACTION]**  
+The protestors pick up the rifles. Cutscene ends.
+
+---
+
+### Beat 9: The Picket Line (`EXT. PLANNED PARENTHOOD`, encounter `clinic_picket`)
+
+**[GAMEPLAY]** *Clear the clinic steps.*
+
+- **Group `protestors`:** eight fighters, high health (below Vivian's friends). The leader has a `rifle`, a couple carry `shotgun`, the rest `pistol`. The folding table and the parked cars on the street are cover.
+- **Allies:** Peter and Carl again, same fail rules as Beat 5 (player respawns at the clinic corner; an ally death restarts the fight).
+- Signs dropped on death are decals that stay on the street until the mission ends.
+
+When the last protestor is down, the clinic door unlocks (it is locked while `clinic_picket` is active).
+
+---
+
+### Beat 10: The Back Room (`INT. CLINIC`, cutscene `clinic_back_room` → spot → cutscene `morrie_reborn`)
+
+**[ACTION]**  
+Peter goes behind reception and unlocks a door marked **STAFF ONLY** that has always been there and never opened. Inside: a tall steel **cloning pod**, a monitor, a coffee mug with a cartoon sperm on it.
+
+**PETER** *(neutral)*  
+> Okay. Vial goes in the slot. The machine does everything else. Don't touch the dial, it's set to adult.
+
+**[GAMEPLAY]**  
+Spot `clinic_clone_pod` (requires and takes `dna_vial_morrie`) starts `morrie_reborn`.
+
+**[ACTION]**  
+The pod hums. The room lights dip. Steam. The lid unseals and **Morrie** steps out, in a full, clean hotdog suit.
+
+**CARL** *(worried)*  
+> Bro. It cloned the costume.
+
+**PETER** *(neutral)*  
+> We swabbed the suit. Honestly that tracks.
+
+**MORRIE** *(happy)*  
+> Yooo. What's good. Why is my neck cold? Did we go to Como?
+
+**PETER** *(worried)*  
+> Dude. Vivian shot you. In the head. With a shotgun. You were dead on the floor for like an hour.
+
+**MORRIE** *(neutral)*  
+> Wait. Did she say anything?
+
+**CARL** *(neutral)*  
+> She said dot dot dot bro.
+
+**MORRIE** *(happy)*  
+> Bro. She's so into me.
+
+**[ACTION]**  
+Fade out.
+
+**[GAMEPLAY HANDOFF]**  
+*Flags `instagram_notes_done`, `morrie_cloned` set. Morrie's corpse is removed from Como Tap and `roommate_morrie` goes back on his normal schedule. Cash reward from Morrie ("next round's on me"), amount to match Leg Day. Optional follow-up: a new Morrie hub line about Vivian once `morrie_cloned` is set.*
+
+---
+
+### Fallbacks & Edge Cases
+
+- **Mission start** needs Morrie, Peter and Carl alive. `onStart` resets `interior_flat_peter_morrie` NPCs so a replay works even if the player killed them earlier.
+- **Before the bar:** if the player kills Morrie, Peter or Carl during Beats 1–3, the mission fails and goes back to *"Pregame at Morrie's."*
+- **After Beat 4:** Morrie is scripted-dead and Peter/Carl deaths restart the current fight, so cutscenes from Beat 6 on never play with a missing speaker. Per the writing guide, every `say` for Peter and Carl still carries a `fallback*` line in case of edge cases (Peter's fallback: Carl; Carl's: Peter).
+- **Skipping cutscenes:** `give_item` and every flag that gates the next objective are top-level steps, never inside a `dialogue` step.
+- **Replay (`freePlay`):** `clear` covers `como_*`, `beat_como_*`, `spot_morrie_dna_swab`, `spot_clinic_clone_pod`, `encounter_como_tap_*`, `encounter_clinic_picket_*`, `clinic_picket_*`, `morrie_cloned`.
+
+### New Content This Needs
+
+| Kind | What |
+| --- | --- |
+| Dialogue | Morrie hub choice + `como_yes` node in `roommate_morrie.json` |
+| Cutscenes | `como_pregame`, `como_darts`, `como_vivian`, `como_aftermath`, `clinic_picket`, `clinic_back_room`, `morrie_reborn` |
+| Behaviour | Group lead-and-wait walk (stop when the player is >8 tiles behind, wait at a door) |
+| Minigame | `como_darts`, new kind `darts` (drift, hold-to-steady, release) |
+| Encounters | `como_tap` (two groups, the second delayed ~6 s, allies Peter + Carl), `clinic_picket` (allies Peter + Carl) |
+| Sprites | Vivian; 7 alt-girl variants; 8 protestors (one leader); headless Morrie corpse in the hotdog suit; crossed-out sign decals |
+| Props / map | `clone_pod` prop; STAFF ONLY back room behind reception in `interior_clinic` |
+| Items | `dna_vial_empty`, `dna_vial_morrie` |
 
 ---
 

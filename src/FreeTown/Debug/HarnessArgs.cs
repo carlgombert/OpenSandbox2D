@@ -33,6 +33,8 @@ public sealed class HarnessArgs
     public string? Cutscene { get; init; }
     /// <summary>Run the NPC AI for this many game seconds at <see cref="Hour"/> before the shot (to see schedules play out).</summary>
     public float? Settle { get; init; }
+    /// <summary>Story flags to set before the shot (comma-separated), to stage a mission state.</summary>
+    public IReadOnlyList<string> Flags { get; init; } = Array.Empty<string>();
     public IReadOnlyDictionary<string, bool> FxOverrides { get; init; } =
         new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
@@ -72,6 +74,7 @@ public sealed class HarnessArgs
             string? fishing = null;
             string? cutscene = null;
             float? settle = null;
+            var flags = new List<string>();
             var fx = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
             while (i + 1 < args.Length && args[i + 1].StartsWith("--", StringComparison.Ordinal))
@@ -177,6 +180,16 @@ public sealed class HarnessArgs
 
                     settle = s;
                 }
+                else if (flag == "--flags")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--flags requires a comma-separated list of story flags.";
+                        return false;
+                    }
+
+                    flags.AddRange(args[++i].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+                }
                 else if (flag == "--fx")
                 {
                     if (i + 1 >= args.Length)
@@ -212,6 +225,7 @@ public sealed class HarnessArgs
                 Fishing = fishing,
                 Cutscene = cutscene,
                 Settle = settle,
+                Flags = flags,
                 FxOverrides = fx
             };
             return true;
@@ -263,7 +277,7 @@ public sealed class HarnessArgs
     public const string HelpText =
         """
         Free Town harness:
-          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|dialogue[:npc]] [--combat weapon[:seconds]] [--settle seconds]
+          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|dialogue[:npc]] [--combat weapon[:seconds]] [--settle seconds] [--flags a,b,...]
           --contact-sheet <outPath.png>
           --check-pixel-snap [outPath.png]
         """;

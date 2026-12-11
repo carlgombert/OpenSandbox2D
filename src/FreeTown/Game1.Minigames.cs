@@ -71,6 +71,10 @@ public partial class Game1
             new SquatSet(def.Int("reps", 8), def.Int("strikes", 3), def.Float("cycle", 1.9f), def.Float("fatigue", 0.06f),
                 def.Float("zone", 0.2f), def.Float("zoneShrink", 0.012f), def.Float("minZone", 0.09f), def.Float("rest", 0.45f)),
             def.TitleEn, def.HintEn, ++_safeSeed * 17 + Environment.TickCount % 991),
+        "darts" => new DartsScreen(new UiPainter(_sprites), _sfx,
+            new DartsMatch(++_safeSeed * 13 + Environment.TickCount % 983, def.Float("drift", 0.42f), def.Float("driftGrow", 0.12f),
+                def.Float("steady", 1f)),
+            def.TitleEn, def.HintEn, ++_safeSeed * 19 + Environment.TickCount % 977),
         _ => null
     };
 

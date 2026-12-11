@@ -98,6 +98,7 @@ public partial class Game1 : Game
     private CombatConfig _combatConfig = new();
     private SfxBank? _sfx;
     private AmbientMixer? _ambient;
+    private MusicPlayer? _music;
     private FurnitureCatalog _furniture = null!;
     private ShopCatalog _shops = null!;
     private VendorCatalog _vendors = null!;
@@ -247,6 +248,7 @@ public partial class Game1 : Game
             _ambient = AmbientMixer.TryCreate(AmbientRecipe.LoadFromFile(Path.Combine(_dataDir, "ambient.json")), _log.Error);
             if (_ambient is not null)
                 _log.Info($"Ambient: {_ambient.Count} synthesized loops");
+            _music = new MusicPlayer(MusicCatalog.LoadFromFile(Path.Combine(_dataDir, "music.json")), Path.Combine(_repoRoot, "content"), _log.Info);
         }
         _furniture = FurnitureCatalog.LoadFromFile(Path.Combine(_dataDir, "furniture.json"));
         _items.AddFurniture(_furniture);
@@ -335,6 +337,10 @@ public partial class Game1 : Game
             case HarnessArgs.Mode.CheckPixelSnap:
                 if (StageHarnessTitle())
                     break;
+                foreach (var flag in _harness.Flags)
+                    _storyState.SetFlag(flag);
+                if (_harness.Flags.Count > 0)
+                    _npcWorld.SyncStoryScheduleMaps(_clock.Hour, _storyState);
                 if (_harness.Settle is { } settle)
                 {
                     // Let schedules play out (commutes, getting into bed) before the frame is taken.
@@ -353,6 +359,8 @@ public partial class Game1 : Game
 
                 world.ShowHud = _harness.Ui is not null;
                 world.CenterCamera(_harness.CenterX, _harness.CenterY);
+                if (_harness.Flags.Count > 0)
+                    world.DebugSyncStory();
                 if (_harness.Combat is { } combatArg)
                 {
                     var parts = combatArg.Split(':');
@@ -671,6 +679,7 @@ public partial class Game1 : Game
         // A LAN guest's NPCs (police included) are the host's: they move by snapshot (Game1.Lan), not by local AI.
         // Cutscenes steer NPCs themselves, so solo the AI waits; a LAN host (free play: train rides only) keeps
         // the town running for its guests.
+        SyncStoryDeaths();
         if (!IsLanGuest && (!_cutscene.Active || IsLanHost))
         {
             _npcWorld.CastRespawnSeconds = _mode == GameMode.FreePlay ? NpcWorld.DefaultCastRespawnSeconds : 0f;
@@ -768,6 +777,7 @@ public partial class Game1 : Game
 
     private void UpdateAmbient(float dt, bool paused)
     {
+        _music?.Update(_scenes.Current is WorldScene musicWorld ? musicWorld.Map.Id : null, _storyState, paused, dt);
         if (_ambient is null)
             return;
 
@@ -1278,6 +1288,7 @@ public partial class Game1 : Game
         _gameFont.Dispose();
         _sfx?.Dispose();
         _ambient?.Dispose();
+        _music?.Dispose();
         _tiles.Dispose();
         _overlays.Dispose();
         _props.Dispose();
@@ -1504,6 +1515,9 @@ public partial class Game1 : Game
                 world.BindCutscene(null);
         }
 
+        if (!_cutscene.Active)
+            _music?.Planner.ReleaseDuck(1f);
+
         // Straight on to the next story beat, if one is waiting, without dropping the letterbox.
         if (!_cutscene.Active)
         {
@@ -1541,6 +1555,15 @@ public partial class Game1 : Game
                     break;
                 case CutsceneTimeEvent or CutsceneDialogueEvent:
                     ApplyStoryCutsceneEvent(ev);
+                    break;
+                case CutsceneNpcGunEvent gun when _scenes.Current is WorldScene gw:
+                    gw.ApplyCutsceneNpcGun(gun.NpcId, gun.Drawn, gun.AimNpc, gun.AimTileX, gun.AimTileY);
+                    break;
+                case CutsceneShootEvent shot when _scenes.Current is WorldScene sw:
+                    sw.ApplyCutsceneShot(shot.FromNpc, shot.TargetNpc, shot.WeaponId, shot.Zone);
+                    break;
+                case CutsceneMusicEvent music:
+                    _music?.Planner.Duck(music.Volume, music.FadeSeconds);
                     break;
             }
         }
