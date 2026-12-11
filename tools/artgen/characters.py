@@ -22,7 +22,7 @@ Ramp3 = tuple[str, str, str]  # dark, base, light
 @dataclass
 class Look:
     hair: Ramp3 = ("hairdark", "hair", "barkmid")
-    hair_style: str = "short"        # short, buzzcut, bald, long, bun, perm, wild, bob, shag, ponytail, braids, pomp, mohawk, scarf, cap, peaked, ushanka, beanie, beret, fedora, fez, hardhat, riot_helmet, none
+    hair_style: str = "short"        # short, buzzcut, twists, bald, long, bun, perm, wild, bob, shag, ponytail, braids, pomp, mohawk, scarf, cap, peaked, ushanka, beanie, beret, fedora, fez, hardhat, riot_helmet, none
     hat: Optional[tuple[str, str, str, str]] = None  # dark, base, light, band/accent
     skin: tuple[str, str, str] = ("skinmid", "skin", "skinpale")
     top: Ramp3 = ("coatdark", "coat", "coatlight")
@@ -44,6 +44,7 @@ class Look:
     shorts: bool = False             # legs ramp is the shorts; bare skin below the knee
     necklace: Optional[str] = None   # pearls / whistle cord colour (portrait + sprite dot)
     emblem: Optional[str] = None     # chest crest colour (football jersey)
+    logo: Optional[str] = None       # small embroidered wordmark on the left chest (sweatshirt)
     earring: Optional[str] = None    # small hoop on the ear lobe (portrait)
     epaulettes: Optional[str] = None # shoulder rank boards (militia / officer uniforms)
     balaclava: Optional[str] = None  # dark tactical face mask under riot helmet
@@ -220,8 +221,8 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
         u = lk.under or lighter(b, 2)
         hrow(cv, 6, 9, 10, u)
         put(cv, 7, 11, u); put(cv, 8, 11, u)
-        if lk.emblem:
-            put(cv, 9, 12, lk.emblem)
+        if lk.emblem or lk.logo:
+            put(cv, 9, 12, lk.emblem or lk.logo)
         if lk.necklace and st == "shirt":
             # gold chain with a small pendant
             put(cv, 6, 11, darker(lk.necklace)); put(cv, 7, 12, lk.necklace)
@@ -689,8 +690,8 @@ def head_front(cv: Canvas, lk: Look, back: bool) -> None:
 def hair_front(cv: Canvas, lk: Look, back: bool) -> None:
     hd, hb, hl = lk.hair
     st = "perm" if lk.hair_style == "fez" else ("short" if lk.hair_style == "beret" else lk.hair_style)
-    if st in ("short", "bun", "long", "perm", "wild", "bob", "shag", "ponytail", "braids", "pomp"):
-        top = 1 if st in ("perm", "wild", "pomp") else 2
+    if st in ("short", "bun", "long", "perm", "wild", "bob", "shag", "ponytail", "braids", "pomp", "twists"):
+        top = 1 if st in ("perm", "wild", "pomp", "twists") else 2
         block(cv, 4, top, 11, 3, hb)
         hrow(cv, 5, 10, 1, hb)
         put(cv, 4, 1, None if st not in ("perm", "wild", "pomp") else hb)
@@ -778,6 +779,23 @@ def hair_front(cv: Canvas, lk: Look, back: bool) -> None:
             if not back:
                 hrow(cv, 5, 10, 3, hd)
                 put(cv, 5, 4, lk.skin[2]); put(cv, 6, 4, lk.skin[1]); put(cv, 8, 4, lk.skin[1])
+        if st == "twists":
+            # tapered sides, dense twists on top; the front ones hang over the forehead
+            for x in (5, 7, 9):
+                put(cv, x, 0, hb)
+            put(cv, 7, 0, hl)
+            for (x, y) in ((5, 1), (8, 1), (6, 2), (10, 2), (5, 3), (8, 3)):
+                put(cv, x, y, hl)
+            for (x, y) in ((7, 1), (9, 2), (7, 3), (10, 3)):
+                put(cv, x, y, hd)
+            if back:
+                for (x, y) in ((5, 5), (8, 5), (9, 7)):
+                    put(cv, x, y, hl)
+                for (x, y) in ((7, 6), (10, 5), (6, 7)):
+                    put(cv, x, y, hd)
+            else:
+                for x in range(5, 11):
+                    put(cv, x, 4, hb if x % 2 else hd)
         if st in ("perm", "wild"):
             for (x, y) in ((3, 2), (12, 2), (3, 3), (12, 3), (3, 4), (12, 4), (3, 5), (12, 5)):
                 put(cv, x, y, hb if x < 8 else hd)
@@ -992,7 +1010,7 @@ def head_side(cv: Canvas, lk: Look) -> None:
             put(cv, x, y, bb if y < 10 else bd)
         put(cv, 10, 8, bb); put(cv, 11, 8, "lips" if lk.blush else bd); put(cv, 12, 8, bb)
     st = "perm" if lk.hair_style == "fez" else ("short" if lk.hair_style == "beret" else lk.hair_style)
-    if st in ("short", "bun", "long", "perm", "wild", "bob", "shag", "ponytail", "braids", "pomp"):
+    if st in ("short", "bun", "long", "perm", "wild", "bob", "shag", "ponytail", "braids", "pomp", "twists"):
         top = 1
         block(cv, 5, 2, 11, 3, hb)
         hrow(cv, 6, 10, top, hb)
@@ -1039,6 +1057,11 @@ def head_side(cv: Canvas, lk: Look) -> None:
             hrow(cv, 7, 12, 0, hb); hrow(cv, 8, 11, 0, hl)
             hrow(cv, 6, 12, 1, hb); hrow(cv, 7, 9, 1, hl); put(cv, 13, 1, hd)
             put(cv, 11, 4, lk.skin[1])
+        if st == "twists":
+            for x in (6, 8, 10):
+                put(cv, x, 0, hb)
+            put(cv, 8, 0, hl); put(cv, 6, 1, hl); put(cv, 9, 1, hl); put(cv, 10, 2, hd); put(cv, 8, 3, hd)
+            put(cv, 12, 3, hb); put(cv, 12, 4, hd); put(cv, 10, 4, hb); put(cv, 11, 4, hd)  # twists over the brow
         if st in ("perm", "wild"):
             hrow(cv, 5, 11, 1, hb); put(cv, 4, 2, hb); put(cv, 4, 3, hb); put(cv, 4, 4, hd); put(cv, 4, 5, hd)
             put(cv, 12, 2, hb); put(cv, 12, 3, hd)
@@ -1434,6 +1457,13 @@ LOOKS: dict[str, Look] = {
                        top=("brickdark", "brick", "bricklight"), top_style="hotdog", accent="signalyellow",
                        eye="denimmid", legs=("coal", "charcoal", "slate"), shorts=True,
                        shoes=("soot", "bone")),
+    # Peter and Morrie's friend on their couch: short dark twists over the forehead, navy crewneck
+    # sweatshirt with a small orange chest logo, grey gym sweats, white sneakers
+    "npc_carl": Look(hair=("raven", "hairdark", "bark"), hair_style="twists",
+                     skin=("skinshadow", "skinmid", "skinwarm"),
+                     top=("graphite", "coatdark", "storm"), top_style="shirt", under="graphite",
+                     logo="burntorange", eye="seagreen",
+                     legs=("graphite", "gunsmoke", "stone"), shoes=("silver", "white")),
     # ---- Moscow
     # ticket cashier: dyed burgundy bob, navy railway blouse, brass badge
     "npc_zhanna": Look(hair=("oxblood", "burgundy", "wine"), hair_style="perm",

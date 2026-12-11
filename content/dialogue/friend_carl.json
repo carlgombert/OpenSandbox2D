@@ -1,0 +1,176 @@
+{
+  "id": "friend_carl",
+  "character": "friend_carl",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "happy",
+      "en": "Yo bro! You're the new guy from Block 7, right? Carl. I'm on Peter and Morrie's couch for now. You tryna lift today?",
+      "choices": [
+        { "en": "Sure, let's lift.", "effects": [{ "setFlag": "met_carl" }], "next": "lift_yes" },
+        { "en": "Not today.", "effects": [{ "setFlag": "met_carl" }], "next": "lift_no" },
+        { "en": "What's up, Carl?", "effects": [{ "setFlag": "met_carl" }], "next": "hub" },
+        { "en": "Later.", "next": null }
+      ]
+    },
+    "lift_yes": {
+      "portrait": "happy",
+      "en": "Bet. I'm hitting chest and tris at the rec around six. Then you wanna study at Walter after? I got a stats quiz Thursday and I'm cooked bro.",
+      "choices": [
+        { "en": "Walter after. Sure.", "effects": [{ "setFlag": "carl_study_invite" }], "next": "walter_yes" },
+        { "en": "What's Walter?", "next": "walter" },
+        { "en": "Just the lift.", "next": "hub" }
+      ]
+    },
+    "lift_no": {
+      "portrait": "neutral",
+      "en": "All good bro, rest day. You wanna study at Walter then? Lowkey I haven't opened the book once this week.",
+      "choices": [
+        { "en": "Sure.", "effects": [{ "setFlag": "carl_study_invite" }], "next": "walter_yes" },
+        { "en": "What's Walter?", "next": "walter" },
+        { "en": "I'm good.", "next": "hub" }
+      ]
+    },
+    "walter": {
+      "portrait": "neutral",
+      "en": "Walter, bro. The library. Big old reading room, nobody talks, you can lock in for like three hours. Honestly I just sit there and it feels like studying.",
+      "choices": [
+        { "en": "Let's go then.", "effects": [{ "setFlag": "carl_study_invite" }], "next": "walter_yes" },
+        { "en": "Maybe later.", "next": "hub" }
+      ]
+    },
+    "walter_yes": {
+      "portrait": "happy",
+      "en": "Bet bro. I'll hit you up. Bring a snack, I always get hungry in there and they yell at you for opening chips.",
+      "choices": [
+        { "en": "Got it.", "next": "hub" }
+      ]
+    },
+    "hub": {
+      "portrait": "neutral",
+      "en": "What's good bro?",
+      "choices": [
+        { "en": "Want a drink?", "next": "vodka" },
+        { "en": "You eat yet?", "next": "chipotle" },
+        { "en": "How's school?", "next": "school" },
+        { "en": "Where do you lift?", "next": "gym" },
+        { "en": "How do you know Peter and Morrie?", "next": "roommates" },
+        { "en": "Gotta go.", "next": "bye" }
+      ]
+    },
+    "vodka": {
+      "portrait": "happy",
+      "en": "Only vodka bro. Beer bloats me out and I got legs tomorrow. Olga keeps trying to pour me her tea and I'm like, Olga. Vodka. Every time.",
+      "choices": [
+        { "en": "Isn't vodka bad for lifting?", "next": "vodka_gains" },
+        { "en": "Fair enough.", "next": "hub" }
+      ]
+    },
+    "vodka_gains": {
+      "portrait": "neutral",
+      "en": "Nah bro, it's clear. Clear stuff is clean. Morrie's out here pinning stuff he got off Telegram and you're worried about my vodka?",
+      "choices": [
+        { "en": "Okay, point taken.", "next": "hub" }
+      ]
+    },
+    "chipotle": {
+      "portrait": "happy",
+      "en": "Bro I'm always hungry. You know what I'd do for a Chipotle bowl right now? Double chicken, white rice, black beans, mild, corn, extra guac. I don't care that guac's extra.",
+      "choices": [
+        { "en": "Is there a Chipotle here?", "next": "chipotle_none" },
+        { "en": "Nice order.", "next": "hub" }
+      ]
+    },
+    "chipotle_none": {
+      "portrait": "worried",
+      "en": "No bro. Closest one's like two countries away, I checked. I asked the bread lady for a burrito bowl and she just gave me bread. I ate it though.",
+      "choices": [
+        { "en": "Rough.", "next": "hub" }
+      ]
+    },
+    "school": {
+      "portrait": "neutral",
+      "en": "School's fine bro. Got a C on the stats midterm, which, bet, I'll take it. It's the people that's the problem.",
+      "choices": [
+        { "en": "What people?", "next": "axo" },
+        { "en": "Good luck with stats.", "next": "hub" }
+      ]
+    },
+    "axo": {
+      "portrait": "worried",
+      "en": "The girls at Alpha Chi Omega, bro. AXO. They are always talking shit about me. Every time I walk past the house it goes quiet. Every time.",
+      "choices": [
+        { "en": "Why would they?", "next": "axo_ex" },
+        { "en": "Maybe it's in your head.", "next": "axo_chat" }
+      ]
+    },
+    "axo_chat": {
+      "portrait": "worried",
+      "en": "Bro I got proof. My buddy's girlfriend is in AXO and she said my name keeps coming up in their group chat. Like more than once. Why am I in the group chat, bro.",
+      "choices": [
+        { "en": "Why would they talk about you?", "next": "axo_ex" }
+      ]
+    },
+    "axo_ex": {
+      "portrait": "worried",
+      "en": "Because they're all friends with my ex, bro. Every single one of them. So whatever she told them, that's the story now. Nobody asked me.",
+      "choices": [
+        { "en": "Did you do something?", "next": "axo_defend" },
+        { "en": "That's rough.", "effects": [{ "setFlag": "carl_axo" }], "next": "axo_bouse" }
+      ]
+    },
+    "axo_defend": {
+      "portrait": "worried",
+      "en": "I didn't do anything bro. We broke up. People break up. Now I can't even walk into the rec without one of them looking at me like I keyed her car.",
+      "choices": [
+        { "en": "Forget them.", "effects": [{ "setFlag": "carl_axo" }], "next": "axo_bouse" },
+        { "en": "That sucks, man.", "effects": [{ "setFlag": "carl_axo" }], "next": "axo_bouse" }
+      ]
+    },
+    "axo_bouse": {
+      "portrait": "neutral",
+      "en": "Whatever bro, I don't even care. AXO is bouse bro. I'm not going to their philanthropy thing, I'm not buying their pancakes, nothing.",
+      "choices": [
+        { "en": "Fair.", "next": "hub" }
+      ]
+    },
+    "gym": {
+      "portrait": "happy",
+      "en": "The rec bro. RecWell, but nobody calls it that. I'm there basically every day. You tryna lift?",
+      "choices": [
+        { "en": "Sure, let's lift.", "next": "lift_yes" },
+        { "en": "Not today.", "next": "lift_no" }
+      ]
+    },
+    "roommates": {
+      "portrait": "neutral",
+      "en": "Peter's my boy from school. I'm on their couch till my lease thing gets figured out. It's good bro, the fridge is always full. Just don't drink anything with a Sharpie label.",
+      "choices": [
+        { "en": "What about Peter?", "next": "about_peter" },
+        { "en": "What about Morrie?", "next": "about_morrie" },
+        { "en": "Cool.", "next": "hub" }
+      ]
+    },
+    "about_peter": {
+      "portrait": "happy",
+      "en": "Peter's good people bro. He's on Hinge like four hours a day though. I keep telling him, come lift, put on ten pounds, they'll come to you. He says he climbs. That's not lifting bro.",
+      "choices": [
+        { "en": "Ha. Okay.", "next": "hub" }
+      ]
+    },
+    "about_morrie": {
+      "portrait": "happy",
+      "en": "Morrie's crazy bro, love him. He's always trying to get me on his little vials. I'm natty bro. I eat, I lift, I drink vodka. That's the whole program.",
+      "choices": [
+        { "en": "Solid program.", "next": "hub" }
+      ]
+    },
+    "bye": {
+      "portrait": "happy",
+      "en": "Bet bro. If you change your mind about lifting, I'm around. And text me if you wanna hit Walter.",
+      "choices": [
+        { "en": "Later, Carl.", "next": null }
+      ]
+    }
+  }
+}

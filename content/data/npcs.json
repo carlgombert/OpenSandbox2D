@@ -1419,6 +1419,60 @@
     ]
   },
   {
+    "id": "friend_carl",
+    "name": {
+      "en": "Carl"
+    },
+    "map": "town_center",
+    "x": 99,
+    "y": 21,
+    "dialogue": "friend_carl",
+    "color": "burntorange",
+    "sprite": "npc_carl",
+    "portrait": "carl",
+    "panic": "fight",
+    "tier": "key",
+    "places": {
+      "home": {
+        "map": "interior_flat_peter_morrie",
+        "x": 11,
+        "y": 8,
+        "facing": "west"
+      },
+      "square": {
+        "map": "town_center",
+        "x": 99,
+        "y": 21
+      },
+      "bar": {
+        "map": "interior_bar",
+        "x": 6,
+        "y": 6,
+        "facing": "north"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 10,
+        "place": "home",
+        "do": "sleep"
+      },
+      {
+        "from": 10,
+        "to": 17,
+        "place": "square",
+        "do": "wander"
+      },
+      {
+        "from": 17,
+        "to": 24,
+        "place": "bar",
+        "do": "idle"
+      }
+    ]
+  },
+  {
     "id": "bg_casino_dealer",
     "name": {
       "en": "Dealer"

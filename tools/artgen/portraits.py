@@ -272,6 +272,8 @@ def draw_body(cv: Canvas, b: Bust) -> None:
             d = abs(x + 0.5 - CX)
             if torso_mask(x, y) and 5 <= d <= 7.5 and y <= 46 + (7.5 - d):
                 cv.set(x, y, top[3] if x < 32 else top[1])
+    if lk.logo:
+        _logo(cv, b)
 
 
 def _jersey(cv: Canvas, b: Bust, top: list[str]) -> None:
@@ -516,6 +518,45 @@ def _curls(cv: Canvas, hr: list[str], y0: int, y1: int) -> None:
                 cv.set(x, y, hr[min(3, hr.index(c) + 1)])
             elif gx == 1 and gy == 1:
                 cv.set(x, y, hr[max(0, hr.index(c) - 1)])
+
+
+def _twists(cv: Canvas, b: Bust, hr: list[str]) -> None:
+    """Short tapered sides; dense rope twists on top, the front ones hanging ragged over the forehead."""
+    f = b.face
+    m = fore(f)
+    for y in range(0, f.brow + 1):
+        for x in range(6, 58):
+            d = x + 0.5 - m
+            col = (x + 1) // 3                                    # one twist every 3 px
+            gx = (x + 1) % 3
+            if not cranium(f, x, y, 3.0 - 1.8 * hash2(col, 1, 43)):   # lumpy crown silhouette
+                continue
+            if abs(d) > f.skull - 3.0 and y > f.brow - 6:          # tapered temples: close-cropped
+                if y < f.brow - 1 and hash2(x, y, 19) < 0.75:
+                    cv.set(x, y, hr[0] if hash2(x, y, 23) < 0.5 else hr[1])
+                continue
+            if inside(f, x, y):
+                tip = f.brow - 4.0 + hash2(col, 0, 41) * 3.6      # ragged fringe ends
+                if y >= tip or (gx == 0 and y >= tip - 3):         # forehead shows between twists
+                    continue
+            v = hair_v(f, x, y) - 0.08
+            c = q(hr, v, x, y, 0.35)
+            i = hr.index(c)
+            if gx == 0:
+                c = hr[max(0, i - 1)]                               # parting between twists
+            elif gx == 1 and (y + col) % 3 == 0:
+                c = hr[min(3, i + 1)]                               # lit ridge of the twist
+            cv.set(x, y, c)
+    _temples(cv, b, hr, f.brow - 2, f.eye - 1, f.eye - 2, 1)
+
+
+def _logo(cv: Canvas, b: Bust) -> None:
+    """Small two-line embroidered wordmark on the far chest."""
+    c, dk = b.look.logo, darker(b.look.logo)
+    for x0, y0, w in ((38, 53, 5), (37, 56, 7)):
+        for k in range(w):
+            cv.set(x0 + k, y0, c)
+            cv.set(x0 + k, y0 + 1, dk if k % 2 else c)
 
 
 def _temples(cv: Canvas, b: Bust, hr: list[str], top: int, near_bot: int, far_bot: int, width: int = 2) -> None:
@@ -834,6 +875,9 @@ def hair_front(cv: Canvas, b: Bust) -> None:
         return
     if st == "fez":
         _fez_front(cv, b, hr)
+        return
+    if st == "twists":
+        _twists(cv, b, hr)
         return
     if st == "perm":
         base = f.brow - 5
@@ -1307,6 +1351,11 @@ BUSTS: dict[str, Bust] = {
     "morrie": Bust(LOOKS["npc_morrie"], Face(skull=11.0, cheek=10.6, jaw=9.8, jaw_y=39, chin_w=4.0, chin=44,
                                              brow_th=2, mouth_w=4.0, eye_gap=5.0),
                    eye="skymid", age=0, backdrop="bar", bg=("trunkshadow", "sepia", "umber")),
+    # Peter and Morrie's friend: square young jaw, full lips, green-hazel eyes, twists over the brow
+    "carl": Bust(LOOKS["npc_carl"], Face(skull=10.8, cheek=10.2, jaw=9.6, jaw_y=39, chin_w=3.8, chin=44,
+                                         lips="natural", mouth_w=3.4, eye_gap=5.0),
+                 skin=["skindeep", "skinshadow", "skinmid", "skinwarm", "skin", "peach"],
+                 eye="sage", age=0, backdrop="plain", bg=("sienna", "cinnamon", "adobe")),
     # ---- Moscow
     # ticket cashier: sharp nose, pencilled brows, tight mouth
     "zhanna": Bust(LOOKS["npc_zhanna"], Face(cheek=10.4, jaw=8.8, chin_w=2.8, chin=43, eye_kind="lashes",

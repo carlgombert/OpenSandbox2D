@@ -317,6 +317,7 @@ def peter_morrie(apron: Apron) -> MapBuilder:
     """Entrance 2: Peter and Morrie's two-room flat with a kitchen between.
 
     Peter sleeps at (3, 5), Morrie at (21, 5). Morrie hangs around the kitchen table at (12, 6).
+    Carl crashes on the kitchen sofa and sleeps beside it at (11, 8).
     """
     W, H = 24, 11
     mb = _room("interior_flat_peter_morrie", W, H, PARQUET, WALL_PAPER, 12, apron)
@@ -339,6 +340,9 @@ def peter_morrie(apron: Apron) -> MapBuilder:
                 "Two shaker bottles, a pizza box, and a bus timetable with one stop circled in red pen. "
                 "Someone has written 'HER STOP' next to it.")
     mb.prop("chair", 10.4, 5.6, solid=False)
+    mb.readable("sofa", 9.0, 7.6,
+                "A sagging sofa with a pillow, a folded blanket, and a gym bag on the floor next to it. A half "
+                "bottle of vodka in the bag's side pocket. A library card is tucked into the cushions.")
     # Morrie (east room): the costume, the vials
     mb.wall_prop("window_wall", 19)
     mb.prop("bed", 22.4, 5.2)

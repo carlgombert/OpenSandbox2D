@@ -132,6 +132,16 @@
    }
   },
   {
+   "prop": "sofa",
+   "x": 152,
+   "y": 137,
+   "solid": true,
+   "readable": true,
+   "text": {
+    "en": "A sagging sofa with a pillow, a folded blanket, and a gym bag on the floor next to it. A half bottle of vodka in the bag's side pocket. A library card is tucked into the cushions."
+   }
+  },
+  {
    "prop": "doormat",
    "x": 200,
    "y": 159
