@@ -14,6 +14,7 @@ using FreeTown.Travel;
 using FreeTown.Ui;
 using FreeTown.Ui.Casino;
 using FreeTown.Ui.Factory;
+using FreeTown.Ui.Minigames;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -48,6 +49,7 @@ public sealed partial class WorldScene : IScene
     private readonly ShopDef? _shop;
     private readonly VendorCatalog? _vendors;
     private readonly SleepTransition _sleep = new();
+    private float _sleepWakeHour = SleepTransition.WakeHour;
     private readonly CasinoConfig? _casino;
     private readonly BlackjackTable? _blackjack;
     private readonly RouletteTable? _roulette;
@@ -384,8 +386,8 @@ public sealed partial class WorldScene : IScene
             {
                 _player.Health.ReviveFull();
                 _sfx?.Play(WorldSfx.SleepWake);
-                _events.Publish(new SleepRequest(_player.PlayerId, SleepTransition.WakeHour));
-                _events.Publish(new HudToast("Slept until 07:00", "ui_sun"));
+                _events.Publish(new SleepRequest(_player.PlayerId, _sleepWakeHour));
+                _events.Publish(new HudToast($"Slept until {SleepPlan.Clock((int)_sleepWakeHour)}", "ui_sun"));
             }
 
             FollowCamera();
@@ -628,7 +630,7 @@ public sealed partial class WorldScene : IScene
                 _sfx?.Play(WorldSfx.UiError);
                 return;
             }
-            StartSleep();
+            OpenSleepPicker();
             return;
         }
 
@@ -719,8 +721,32 @@ public sealed partial class WorldScene : IScene
         StartSleep();
     }
 
-    private void StartSleep()
+    /// <summary>The wake hour the sleep picker opens on: the last one chosen (Game1 keeps it across maps).</summary>
+    public int LastWakeHour { get; set; } = SleepPlan.DefaultWakeHour;
+
+    /// <summary>The player picked a wake hour in bed.</summary>
+    public Action<int>? WakeHourChosen { get; set; }
+
+    /// <summary>Screenshot harness: open the bed's sleep picker.</summary>
+    public void DebugOpenSleepPicker() => OpenSleepPicker();
+
+    /// <summary>A bed: choose when to wake up, then lie down.</summary>
+    private void OpenSleepPicker()
     {
+        var screen = new SleepScreen(new UiPainter(_sprites), _sfx, _getHour(), LastWakeHour);
+        OpenMinigame(screen, (outcome, _) =>
+        {
+            if (outcome != MinigameOutcome.Won)
+                return;
+            LastWakeHour = screen.WakeHour;
+            WakeHourChosen?.Invoke(screen.WakeHour);
+            StartSleep(screen.WakeHour);
+        });
+    }
+
+    private void StartSleep(float wakeHour = SleepTransition.WakeHour)
+    {
+        _sleepWakeHour = wakeHour;
         _readMode = false;
         _ticketMode = false;
         _slotsMode = false;

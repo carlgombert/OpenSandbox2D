@@ -516,6 +516,11 @@ public partial class Game1 : Game
             StartMinigame(at >= 0 ? spec[..at] : spec);
             world.DebugStageMinigame(secs);
         }
+        else if (ui == "sleep")
+        {
+            world.DebugOpenMode("hud", _harness.CenterX, _harness.CenterY);
+            world.DebugOpenSleepPicker();
+        }
         else if (ui == "defense")
         {
             _mode = GameMode.Story;
@@ -1656,6 +1661,9 @@ public partial class Game1 : Game
         }
     }
 
+    /// <summary>The hour the bed's sleep picker opens on: the last one the player chose this session.</summary>
+    private int _lastWakeHour = SleepPlan.DefaultWakeHour;
+
     private void OnSleep(SleepRequest request)
     {
         if (IsLanGuest)
@@ -1669,7 +1677,7 @@ public partial class Game1 : Game
         _clock.AdvanceTo(request.WakeHour);
         _npcWorld.SnapToSchedules(_clock.Hour, _storyState);
         SyncLightingFromClock();
-        _log.Info($"Player {request.PlayerId} slept until {request.WakeHour:0}:00");
+        _log.Info($"Player {request.PlayerId} slept until {SleepPlan.Clock((int)request.WakeHour)}");
         AutosaveAfterSleep();
     }
 
@@ -1716,6 +1724,8 @@ public partial class Game1 : Game
         WireLookShops(world);
         WireLanWorld(world);
         world.BindPolice(_police, LookupMap);
+        world.LastWakeHour = _lastWakeHour;
+        world.WakeHourChosen = h => _lastWakeHour = h;
         return world;
     }
 

@@ -70,13 +70,13 @@ public sealed class SleepTransition
         return false;
     }
 
-    /// <summary>Hours of sleep from <paramref name="hour"/> to the next <see cref="WakeHour"/> (never zero).</summary>
-    public static float HoursUntilWake(float hour)
+    /// <summary>Hours of sleep from <paramref name="hour"/> to the next <paramref name="wakeHour"/> (never zero).</summary>
+    public static float HoursUntilWake(float hour, float wakeHour = WakeHour)
     {
         var h = hour % 24f;
         if (h < 0f)
             h += 24f;
-        var span = WakeHour - h;
+        var span = wakeHour - h;
         if (span <= 0f)
             span += 24f;
         return span;
