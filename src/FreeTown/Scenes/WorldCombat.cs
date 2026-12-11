@@ -16,11 +16,12 @@ namespace FreeTown.Scenes;
 /// the per-frame hooks below, in order: PrepareMove → player moves → Simulate → (scene reads
 /// <see cref="Events"/>) → FinishFrame.
 /// </summary>
-public sealed class WorldCombat
+public sealed class WorldCombat : IDisposable
 {
     private readonly CombatConfig _config;
     private readonly IReadOnlyDictionary<string, Weapon> _weapons;
     private readonly TileMap _map;
+    private readonly SpriteFactory _sprites;
     private readonly CombatPainter _painter;
     private readonly List<LightDef> _lights = new();
     private float _stance;
@@ -55,6 +56,7 @@ public sealed class WorldCombat
         _config = config;
         _weapons = weapons;
         _map = map;
+        _sprites = sprites;
         var passThrough = new HashSet<string>(config.PassThroughTiles, StringComparer.OrdinalIgnoreCase);
         System = new CombatSystem(config, weapons, (tx, ty) =>
             map.IsBlocked(tx, ty) &&
@@ -145,6 +147,17 @@ public sealed class WorldCombat
         Fx.Camera.Update(dt, leanX, leanY);
     }
 
+    public void Dispose() => _painter.Dispose();
+
+    public bool TryGetDamagedCharacter(
+        string actorKey,
+        string spriteId,
+        BodyDamageState damage,
+        out CharacterDef sheet,
+        out Texture2D texture,
+        out Texture2D? silhouette) =>
+        _painter.Gore.TryGetDamagedCharacter(_sprites, actorKey, spriteId, damage, out sheet, out texture, out silhouette);
+
     public void Reset()
     {
         System.Reset();
@@ -172,8 +185,10 @@ public sealed class WorldCombat
                 continue;
             }
 
+            Fx.ClearCorpse(npc.Id);
+
             var npcWeaponId = npc.CombatConfig?.WeaponId ?? _config.NpcWeapon;
-            if (npc.Panic != PanicKind.Fight || !npc.Alerted || npc.WeaponHolstered ||
+            if (npc.Panic != PanicKind.Fight || !npc.Alerted || npc.WeaponHolstered || npc.BodyDamage.IsDisarmed ||
                 (!_weapons.TryGetValue(npcWeaponId, out var npcGun) && !_weapons.TryGetValue(_config.NpcWeapon, out npcGun)))
                 continue;
             var footX = npc.X + Npc.BodyWidth / 2f;
@@ -215,20 +230,20 @@ public sealed class WorldCombat
     }
 
     /// <summary>Hit flash over a standing body drawn at <paramref name="dest"/>.</summary>
-    public void DrawBodyFlash(SpriteBatch sb, string spriteId, Rectangle dest, Rectangle src, Npc? npc)
+    public void DrawBodyFlash(SpriteBatch sb, string spriteId, Rectangle dest, Rectangle src, Npc? npc, Texture2D? customSilhouette = null)
     {
         if (npc is not null)
         {
             var f = Fx.NpcFlash(npc);
             if (f > 0f)
-                _painter.DrawBodyFlash(sb, spriteId, dest, src, Color.White * Math.Clamp(f / 0.09f, 0f, 1f));
+                _painter.DrawBodyFlash(sb, spriteId, dest, src, Color.White * Math.Clamp(f / 0.09f, 0f, 1f), customSilhouette);
             return;
         }
 
         if (Fx.PlayerFlash > 0f)
-            _painter.DrawBodyFlash(sb, spriteId, dest, src, Palette.Named("signalred") * Math.Clamp(Fx.PlayerFlash / 0.12f, 0f, 1f));
+            _painter.DrawBodyFlash(sb, spriteId, dest, src, Palette.Named("signalred") * Math.Clamp(Fx.PlayerFlash / 0.12f, 0f, 1f), customSilhouette);
         else if (System.PlayerInvulnerable > 0f && ((int)(System.PlayerInvulnerable * 14f) & 1) == 0)
-            _painter.DrawBodyFlash(sb, spriteId, dest, src, Palette.White * 0.35f);
+            _painter.DrawBodyFlash(sb, spriteId, dest, src, Palette.White * 0.35f, customSilhouette);
     }
 
     public void DrawAir(SpriteBatch sb) => _painter.DrawAir(sb, Fx);
@@ -279,7 +294,8 @@ public sealed class WorldCombat
             gun.IsReloading,
             gun.ReloadProgress,
             Fx.HitMarker,
-            Fx.HitMarkerKill);
+            Fx.HitMarkerKill,
+            Fx.HitMarkerCrit);
     }
 
     private CombatPainter.GunPose? PlayerGunPose(Player player)

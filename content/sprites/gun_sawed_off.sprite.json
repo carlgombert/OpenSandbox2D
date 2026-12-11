@@ -1,0 +1,26 @@
+{
+  "id": "gun_sawed_off",
+  "width": 15,
+  "height": 7,
+  "chars": {
+    ".": "",
+    "W": "woodlight",
+    "b": "bark",
+    "d": "void",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "s": "steel",
+    "w": "woodmid"
+  },
+  "pixels": [
+    ".....kkkkkkkkk.",
+    "..kkkhllllllllk",
+    ".kWwwgsssssssdk",
+    "kwwwkgkkkkkkkk.",
+    "kbwwkggkWwwk...",
+    ".kbbkkk.kkkk...",
+    "..kkk.........."
+  ]
+}

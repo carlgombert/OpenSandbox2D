@@ -27,6 +27,22 @@ public sealed class Weapon
     /// <summary>Total cone the pellets fan across, degrees.</summary>
     public float PelletSpread { get; init; }
 
+    // Damage model & trauma
+    /// <summary>Distance (px) before damage begins falling off toward <see cref="MinDamageScale"/>. 0 = no falloff.</summary>
+    public float FalloffStart { get; init; }
+    /// <summary>Minimum damage multiplier at max range (0.2..1).</summary>
+    public float MinDamageScale { get; init; } = 1f;
+    /// <summary>Fraction of torso body armor bypassed by this round (0..1).</summary>
+    public float ArmorPenetration { get; init; }
+    /// <summary>Dismemberment &amp; gore multiplier (0.5 = light pistol, 2.5 = sniper / close shotgun).</summary>
+    public float GorePower { get; init; } = 1f;
+    /// <summary>Probability per hit of inflicting active bleeding (0..1).</summary>
+    public float BleedChance { get; init; } = 0.25f;
+    /// <summary>HP lost per second when bleeding is inflicted by this weapon.</summary>
+    public float BleedRate { get; init; } = 3.5f;
+    /// <summary>Gunshot noise multiplier over global AlertRadius.</summary>
+    public float LoudnessScale { get; init; } = 1f;
+
     // Accuracy bloom
     public float SpreadMin { get; init; }
     public float SpreadPerShot { get; init; }

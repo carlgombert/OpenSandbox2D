@@ -78,6 +78,7 @@ public sealed record HudState
     public bool Visible { get; init; } = true;
     public int HpCurrent { get; init; }
     public int HpMax { get; init; }
+    public bool PlayerBleeding { get; init; }
     public int Wallet { get; init; }
     public string MapId { get; init; } = "";
     public float Hour { get; init; }

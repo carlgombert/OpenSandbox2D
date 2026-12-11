@@ -17,7 +17,9 @@ public enum ParticleKind : byte
     /// <summary>Spent shotgun shell: like brass, bigger and duller.</summary>
     Shell,
     /// <summary>Impact puff: spreads low and fades.</summary>
-    Dust
+    Dust,
+    /// <summary>Flesh/bone gore chunk: arcs, bounces with a blood splat, rests on ground.</summary>
+    Gore
 }
 
 /// <summary>
@@ -130,6 +132,21 @@ public sealed class ParticleField
             case ParticleKind.Blood:
                 Landed?.Invoke(p);
                 return false;
+            case ParticleKind.Gore:
+                if (p.Bounces == 0)
+                    Landed?.Invoke(p);
+                if (p.Bounces < 1 && p.Vz < -28f)
+                {
+                    p.Bounces++;
+                    p.Vz = -p.Vz * 0.32f;
+                    p.Vx *= 0.45f;
+                    p.Vy *= 0.45f;
+                    return true;
+                }
+
+                p.Resting = true;
+                p.Vx = p.Vy = p.Vz = 0f;
+                return true;
             case ParticleKind.Spark:
                 if (p.Bounces > 0 || p.Vz > -30f)
                     return false;

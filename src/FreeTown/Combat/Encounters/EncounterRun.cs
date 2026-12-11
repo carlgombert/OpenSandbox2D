@@ -99,7 +99,7 @@ public sealed class EncounterRun
                 ? Collision.ResolveWalkableSpawn(map, (int)(playerX / map.TileSize), (int)(playerY / map.TileSize) + 1)
                 : Collision.ResolveWalkableSpawn(map, (int)a.X, (int)a.Y);
             var npc = new Npc($"{a.Id}_{++_seq}", "", a.NameEn, map.Id, tx, ty, map.TileSize, dialogueId: "", colorKey: "steel",
-                panic: PanicKind.Fight, maxHealth: 40, spriteId: a.Sprite, tier: NpcTier.Key,
+                panic: PanicKind.Fight, maxHealth: 600, spriteId: a.Sprite, tier: NpcTier.Key,
                 combatConfig: new CombatProfile { Style = CombatStyle.Aggressive, WeaponId = a.Weapon, FireInterval = a.FireInterval })
             {
                 IsDynamic = true,
@@ -487,9 +487,9 @@ public sealed class EncounterRun
                     }
                 }
 
-                Step(npc, map, mx, my, f.Def.Speed * dt, f.StrafeSign, dt);
+                Step(npc, map, mx, my, f.Def.Speed * npc.BodyDamage.MoveSpeedScale * dt, f.StrafeSign, dt);
 
-                if (los && dist <= f.Def.Range && f.FireCooldown <= 0f && (f.Roused || dist <= f.Def.Range * 0.8f))
+                if (!npc.BodyDamage.IsDisarmed && los && dist <= f.Def.Range && f.FireCooldown <= 0f && (f.Roused || dist <= f.Def.Range * 0.8f))
                 {
                     f.Roused = true;
                     _shots.Add(new ShotRequest(npc.Id, tx + Jitter(6f), ty + Jitter(6f), f.Def.Weapon));

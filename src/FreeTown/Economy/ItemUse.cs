@@ -13,18 +13,35 @@ public enum ItemUseResult
 /// <summary>Use the selected hotbar item (eat food). Pure C#.</summary>
 public static class ItemUse
 {
-    public static ItemUseResult TryUseSelected(Inventory inventory, ItemCatalog items, Health health, out ItemDef? used)
+    public static ItemUseResult TryUseSelected(
+        Inventory inventory,
+        ItemCatalog items,
+        Health health,
+        out ItemDef? used,
+        BodyDamageState? body = null)
     {
         used = null;
         if (inventory.SelectedStack is not { } stack || !items.TryGet(stack.Id, out var def) || !def.IsUsable)
             return ItemUseResult.None;
 
         used = def;
-        if (health.Current >= health.Max)
+        var canStopBleed = def.StopsBleed && body is { IsBleeding: true };
+        if (health.Current >= health.Max && !canStopBleed)
             return ItemUseResult.AlreadyFull;
 
         inventory.TakeFromSlot(inventory.SelectedHotbar, 1);
         health.Heal(def.Heal);
+        if (body is not null)
+        {
+            if (def.StopsBleed)
+                body.StopBleeding();
+            else
+                body.ReduceBleeding(0.45f);
+
+            if (health.Current >= health.Max)
+                body.ClearSuperficialWounds();
+        }
+
         return ItemUseResult.Healed;
     }
 }

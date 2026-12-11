@@ -17,19 +17,25 @@ public readonly record struct CrosshairState(
     bool Reloading,
     float ReloadProgress,
     float HitMarker,
-    bool HitKill);
+    bool HitKill,
+    bool HitCrit = false);
 
 /// <summary>
-/// Draws combat at native pixel resolution using palette colors only: guns, corpses, blood, casings,
-/// tracers, muzzle flashes, sparks and the crosshair. Positions are drawn world pixels.
+/// Draws combat at native pixel resolution using palette colors only: guns, corpses, severed limbs,
+/// visible body gore, blood, casings, tracers, muzzle flashes, sparks and the crosshair. Positions are drawn world pixels.
 /// </summary>
-public sealed class CombatPainter
+public sealed class CombatPainter : IDisposable
 {
     private readonly SpriteFactory _sprites;
+    private readonly BodyGoreAtlas _gore = new();
     private float _camX;
     private float _camY;
 
     public CombatPainter(SpriteFactory sprites) => _sprites = sprites;
+
+    public BodyGoreAtlas Gore => _gore;
+
+    public void Dispose() => _gore.Dispose();
 
     private Texture2D Px => _sprites.WhitePixel;
 
@@ -50,6 +56,12 @@ public sealed class CombatPainter
         foreach (var npc in dead)
             DrawPool(sb, npc, fx.TryGetCorpse(npc, out var c) ? c : null);
 
+        foreach (var limb in fx.Limbs)
+        {
+            if (limb.Resting && limb.Pool > 0.02f)
+                DrawLimbPool(sb, limb);
+        }
+
         foreach (var s in fx.Splats)
             DrawSplat(sb, s);
 
@@ -57,8 +69,16 @@ public sealed class CombatPainter
         {
             if (p.Resting)
                 DrawResting(sb, p);
-            else if (p.Kind is ParticleKind.Casing or ParticleKind.Shell or ParticleKind.Blood && p.Z > 1f)
-                Dot(sb, p.X, p.Y, Palette.Black * 0.3f); // tiny shadow under falling brass and drops
+            else if (p.Kind is ParticleKind.Casing or ParticleKind.Shell or ParticleKind.Blood or ParticleKind.Gore && p.Z > 1f)
+                Dot(sb, p.X, p.Y, Palette.Black * 0.3f); // tiny shadow under falling brass, blood and gore
+        }
+
+        foreach (var limb in fx.Limbs)
+        {
+            if (limb.Resting)
+                DrawSeveredLimb(sb, limb);
+            else if (limb.Z > 1f)
+                sb.Draw(Px, new Rectangle(ToX(limb.X) - 2, ToY(limb.Y), 4, 2), Palette.Black * 0.3f);
         }
 
         var shadow = Palette.Black * 0.35f;
@@ -93,9 +113,10 @@ public sealed class CombatPainter
             return;
         var dir = corpse?.Dir ?? CorpseDir(npc);
         var ease = 1f - (1f - grow) * (1f - grow);
-        var rx = 2f + 8f * ease;
+        var extra = npc.BodyDamage.IsDecapitated ? 2.8f : (npc.BodyDamage.Severed != DismemberedParts.None ? 1.5f : 0f);
+        var rx = 2f + (8f + extra) * ease;
         var ry = rx * 0.5f;
-        var cx = npc.X + Npc.BodyWidth / 2f + dir * 9f;
+        var cx = npc.X + Npc.BodyWidth / 2f + dir * (npc.BodyDamage.IsDecapitated ? 11f : 9f);
         var cy = npc.Y + Npc.BodyHeight + 1f;
         var seed = (uint)StableHash.Of(npc.Id) | 1u;
         var dark = Palette.Named("oxblood");
@@ -113,6 +134,34 @@ public sealed class CombatPainter
 
         if (rx > 4f)
             Dot(sb, cx - rx * 0.35f, cy - ry * 0.35f, Palette.Named("crimson"));
+    }
+
+    private void DrawLimbPool(SpriteBatch sb, SeveredLimb limb)
+    {
+        var ease = 1f - (1f - limb.Pool) * (1f - limb.Pool);
+        var rx = 1.5f + (limb.Part == DismemberedParts.Head ? 4.2f : 3f) * ease;
+        var ry = rx * 0.52f;
+        var seed = (uint)limb.Seed | 1u;
+        var dark = Palette.Named("oxblood");
+        var mid = Palette.Blood;
+        for (var y = -(int)ry - 1; y <= (int)ry + 1; y++)
+        for (var x = -(int)rx - 1; x <= (int)rx + 1; x++)
+        {
+            var d = (x * x) / (rx * rx) + (y * y) / (ry * ry);
+            var cell = seed ^ (uint)((x + 32) * 73856093) ^ (uint)((y + 32) * 19349663);
+            if (d > 0.8f + Next(ref cell) * 0.35f)
+                continue;
+            Dot(sb, limb.X + x, limb.Y + y, d < 0.35f ? dark : mid);
+        }
+    }
+
+    public void DrawSeveredLimb(SpriteBatch sb, SeveredLimb limb)
+    {
+        if (!_gore.TryGetSeveredLimb(_sprites, limb.SpriteId, limb.Part, out var tex))
+            return;
+        var pos = new Vector2(ToX(limb.X), ToY(limb.Y - limb.Z));
+        var origin = new Vector2(tex.Width * 0.5f, tex.Height * 0.5f);
+        sb.Draw(tex, pos, null, Color.White, limb.Angle, origin, 1f, SpriteEffects.None, 0f);
     }
 
     private void DrawResting(SpriteBatch sb, in Particle p)
@@ -138,6 +187,11 @@ public sealed class CombatPainter
                 Dot(sb, p.X + 1, p.Y, Palette.Named("crimson") * fade);
                 Dot(sb, p.X + 2, p.Y, Palette.Named("brass") * fade);
                 break;
+            case ParticleKind.Gore:
+                Dot(sb, p.X, p.Y, p.Color * fade);
+                if (p.Size >= 1.5f)
+                    Dot(sb, p.X + 1, p.Y, Palette.Named("oxblood") * fade);
+                break;
             default:
                 Dot(sb, p.X, p.Y, p.Color * fade);
                 break;
@@ -146,11 +200,25 @@ public sealed class CombatPainter
 
     // ---- Y-sorted pieces -------------------------------------------------------------------
 
-    /// <summary>Fallen (or falling) body: the south frame toppled around the feet.</summary>
+    /// <summary>Fallen (or falling) body: the south frame toppled around the feet, with visible wounds and dismemberment.</summary>
     public void DrawCorpse(SpriteBatch sb, Npc npc, Corpse? corpse)
     {
-        if (!_sprites.TryGetCharacter(npc.SpriteId, out var sheet, out var tex))
+        CharacterDef sheet;
+        Texture2D tex;
+        Texture2D? sil = null;
+        if (_gore.TryGetDamagedCharacter(_sprites, npc.Id, npc.SpriteId, npc.BodyDamage, out sheet, out tex, out sil))
+        {
+            // Uses cached damaged sheet & silhouette!
+        }
+        else if (_sprites.TryGetCharacter(npc.SpriteId, out sheet, out tex))
+        {
+            _sprites.TryGetCharacterSilhouette(npc.SpriteId, out sil);
+        }
+        else
+        {
             return;
+        }
+
         var fall = corpse?.Fall ?? 1f;
         var dir = corpse?.Dir ?? CorpseDir(npc);
         var angle = fall >= 1f ? dir * MathHelper.PiOver2 : dir * MathHelper.PiOver2 * fall * fall;
@@ -162,14 +230,16 @@ public sealed class CombatPainter
         var origin = new Vector2(sheet.FrameWidth / 2f, sheet.FrameHeight - 1f);
         sb.Draw(tex, pos, src, Color.White, angle, origin, 1f, SpriteEffects.None, 0f);
         var flash = corpse?.Flash ?? 0f;
-        if (flash > 0f && _sprites.TryGetCharacterSilhouette(npc.SpriteId, out var sil))
+        if (flash > 0f && sil is not null)
             sb.Draw(sil, pos, src, Color.White * Math.Clamp(flash / 0.12f, 0f, 1f), angle, origin, 1f, SpriteEffects.None, 0f);
     }
 
     /// <summary>White (or tinted) overlay on a standing body, same frame.</summary>
-    public void DrawBodyFlash(SpriteBatch sb, string spriteId, Rectangle dest, Rectangle src, Color tint)
+    public void DrawBodyFlash(SpriteBatch sb, string spriteId, Rectangle dest, Rectangle src, Color tint, Texture2D? customSilhouette = null)
     {
-        if (_sprites.TryGetCharacterSilhouette(spriteId, out var sil))
+        if (customSilhouette is not null)
+            sb.Draw(customSilhouette, dest, src, tint);
+        else if (_sprites.TryGetCharacterSilhouette(spriteId, out var sil))
             sb.Draw(sil, dest, src, tint);
     }
 
@@ -258,10 +328,22 @@ public sealed class CombatPainter
                     else
                         Dot(sb, x, y + 1, Palette.Named("brass"));
                     break;
+                case ParticleKind.Gore:
+                    Dot(sb, x, y, p.Color);
+                    if (p.Size >= 1.5f)
+                        Dot(sb, x + 1, y, Palette.Named("oxblood"));
+                    break;
                 default:
                     Dot(sb, x, y, p.Color);
                     break;
             }
+        }
+
+        // Tumbling airborne severed limbs draw cleanly above actors until they land!
+        foreach (var limb in fx.Limbs)
+        {
+            if (!limb.Resting)
+                DrawSeveredLimb(sb, limb);
         }
     }
 
@@ -312,11 +394,10 @@ public sealed class CombatPainter
         var hx = p.X;
         var hy = p.Y - p.Height;
         var len = MathF.Min(p.Traveled + 2f, Math.Clamp(speed * 0.028f, 5f, 24f)) * (p.Pellet ? 0.5f : 1f);
-        var enemy = !p.FromPlayer;
-        var tail = Palette.Named(enemy ? "wine" : "burntorange");
-        var body = Palette.Named(enemy ? "crimson" : "amber");
-        var neck = Palette.Named(enemy ? "signalred" : "lamplight");
-        var head = enemy ? Palette.Named("pinklight") : Palette.White;
+        var tail = Palette.Named("burntorange");
+        var body = Palette.Named("amber");
+        var neck = Palette.Named("lamplight");
+        var head = Palette.White;
 
         for (var s = len; s >= 0f; s -= 0.5f)
         {
@@ -342,9 +423,9 @@ public sealed class CombatPainter
         var len = (big ? 6f : 3.5f) * size + 1f;
         var halfW = (big ? 2.2f : 1.2f) * MathF.Min(size, 1.6f);
 
-        var outer = Palette.Named(f.Enemy ? "signalred" : big ? "amber" : "burntorange");
-        var mid = Palette.Named(f.Enemy ? "pinklight" : big ? "signalyellow" : "amber");
-        var core = big ? Palette.White : Palette.Named(f.Enemy ? "pinklight" : "lamplight");
+        var outer = Palette.Named(big ? "amber" : "burntorange");
+        var mid = Palette.Named(big ? "signalyellow" : "amber");
+        var core = big ? Palette.White : Palette.Named("lamplight");
 
         // Pass 1: the whole cone in the outer color, pass 2: the hot middle, pass 3: the core.
         for (var pass = 0; pass < 3; pass++)
@@ -366,7 +447,7 @@ public sealed class CombatPainter
             return;
 
         // Side flares, perpendicular to the barrel.
-        var flare = Palette.Named(f.Enemy ? "signalred" : "lamplight");
+        var flare = Palette.Named("lamplight");
         var reach = 1.5f + size * 1.2f;
         for (var i = 1f; i <= reach; i += 0.5f)
         {
@@ -412,15 +493,19 @@ public sealed class CombatPainter
 
         if (st.HitMarker > 0f)
         {
-            var mark = st.HitKill ? Palette.Named("signalred") : Palette.White;
-            var d = 3 + (st.HitKill ? 2 : 0) + (int)((1f - Math.Clamp(st.HitMarker / 0.2f, 0f, 1f)) * 2f);
-            for (var i = 0; i < 2; i++)
+            var mark = st.HitKill ? Palette.Named("signalred")
+                : st.HitCrit ? Palette.Named("signalyellow")
+                : Palette.White;
+            var d = 3 + (st.HitKill ? 2 : st.HitCrit ? 1 : 0) + (int)((1f - Math.Clamp(st.HitMarker / 0.2f, 0f, 1f)) * 2f);
+            var span = st.HitCrit ? 3 : 2;
+            for (var i = 0; i < span; i++)
             {
                 var o = d + i;
-                Pixel(sb, x + o, y + o, mark);
-                Pixel(sb, x - o, y + o, mark);
-                Pixel(sb, x + o, y - o, mark);
-                Pixel(sb, x - o, y - o, mark);
+                var c = st.HitCrit && st.HitKill && i == 0 ? Palette.Named("signalyellow") : mark;
+                Pixel(sb, x + o, y + o, c);
+                Pixel(sb, x - o, y + o, c);
+                Pixel(sb, x + o, y - o, c);
+                Pixel(sb, x - o, y - o, c);
             }
         }
 

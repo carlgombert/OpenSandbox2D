@@ -75,7 +75,8 @@ public sealed class NpcSync
                 continue;
             var jump = !string.Equals(npc.MapId, s.MapId, StringComparison.OrdinalIgnoreCase) ||
                        MathF.Abs(npc.X - s.X) > SnapDistance || MathF.Abs(npc.Y - s.Y) > SnapDistance ||
-                       npc.InBed != s.InBed;   // climbing in or out of bed is a jump, not a glide
+                       npc.InBed != s.InBed ||      // climbing in or out of bed is a jump, not a glide
+                       (npc.IsDead && s.Health > 0); // respawning cast character snaps cleanly into place
             npc.MapId = s.MapId;
             if (jump)
             {

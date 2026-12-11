@@ -1,10 +1,10 @@
 {
-  "slots": ["pistol", "shotgun", "rifle"],
+  "slots": ["pistol", "shotgun", "rifle", "revolver", "smg", "sawed_off", "sniper", "lmg"],
   "npcWeapon": "npc_pistol",
   "bulletHeight": 9,
   "alertRadius": 180,
   "passThroughTiles": ["water"],
-  "playerInvulnerable": 0.6,
+  "playerInvulnerable": 0.45,
   "playerHitKnockback": 110,
   "playerHitTrauma": 0.55,
   "playerHitStop": 0.08,

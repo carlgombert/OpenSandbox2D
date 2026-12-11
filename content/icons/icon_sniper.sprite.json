@@ -1,0 +1,41 @@
+{
+  "id": "icon_sniper",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "abyss",
+    "c": "graphite",
+    "d": "bark",
+    "e": "irondark",
+    "f": "barkmid",
+    "g": "lead",
+    "h": "lagoon",
+    "i": "iron",
+    "j": "woodmid",
+    "k": "woodlight",
+    "l": "steel",
+    "m": "neoncyan",
+    "n": "steelight",
+    "o": "chrome"
+  },
+  "pixels": [
+    ".............ioi",
+    "............iong",
+    "......bbc..ioncc",
+    ".....bhhccioncc.",
+    "....bhmlceoncc..",
+    "...bhhccelkcc...",
+    "....bccelkcc....",
+    ".....celkcc.....",
+    "....ffliicc.....",
+    "...fkkigic......",
+    "..fkdjcgic......",
+    ".fkdjccacc......",
+    "fkkjcc..c.......",
+    "fkjcc...........",
+    ".fcc............",
+    "..c............."
+  ]
+}

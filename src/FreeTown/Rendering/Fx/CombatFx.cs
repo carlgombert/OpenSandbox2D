@@ -28,16 +28,46 @@ public sealed class Corpse
     public float Flash;
 }
 
+/// <summary>A severed head, arm, or leg tumbling in 3/4 space, trailing blood until it settles on the ground.</summary>
+public sealed class SeveredLimb
+{
+    public required string SpriteId { get; init; }
+    public DismemberedParts Part { get; init; }
+    public float X, Y, Z;
+    public float Vx, Vy, Vz;
+    public float Angle;
+    public float AngularVel;
+    public byte Bounces;
+    public bool Resting;
+    public float TrailTimer;
+    public float Pool; // 0..1 growing blood puddle once landed
+    public int Seed;
+}
+
+/// <summary>Pressurized arterial blood fountain pulsing out of a fresh neck/limb stump.</summary>
+public sealed class ArterialSpurt
+{
+    public Npc? Npc;
+    public float FallbackX, FallbackY;
+    public float Height;
+    public float DirX, DirY;
+    public float Life;
+    public float PulseTimer;
+}
+
 /// <summary>
 /// Turns <see cref="CombatEvent"/>s into everything the player sees and hears: muzzle flashes, smoke,
-/// casings, sparks, blood, hit flashes, corpses, bullet holes, hit-stop, camera trauma and sound.
+/// casings, sparks, blood, severed limbs, arterial spurts, hit flashes, corpses, bullet holes,
+/// hit-stop, camera trauma and sound.
 /// </summary>
 public sealed class CombatFx
 {
-    private const int MaxSplats = 420;
+    private const int MaxSplats = 560;
     private const int MaxHoles = 180;
+    private const int MaxLimbs = 64;
     private const float CorpseFallTime = 0.38f;
     private const float PoolGrowTime = 5f;
+    private const float LimbGravity = 315f;
 
     private readonly IReadOnlyDictionary<string, Weapon> _weapons;
     private readonly CombatConfig _config;
@@ -47,8 +77,10 @@ public sealed class CombatFx
     private readonly Dictionary<string, Corpse> _corpses = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<Npc, float> _npcRecoil = new();
     private readonly List<(float Delay, float X, float Y, float DirX, float DirY, string WeaponId)> _pendingCasings = new();
+    private readonly List<ArterialSpurt> _spurts = new();
     private int _splatHead;
     private int _holeHead;
+    private int _limbHead;
     private float _listenerX;
     private float _listenerY;
 
@@ -57,6 +89,7 @@ public sealed class CombatFx
     public List<MuzzleFlash> Flashes { get; } = new();
     public List<Splat> Splats { get; } = new();
     public List<WallHole> Holes { get; } = new();
+    public List<SeveredLimb> Limbs { get; } = new();
 
     public float HitStop { get; private set; }
     public bool Frozen => HitStop > 0f;
@@ -64,6 +97,7 @@ public sealed class CombatFx
     public float HurtVignette { get; private set; }
     public float HitMarker { get; private set; }
     public bool HitMarkerKill { get; private set; }
+    public bool HitMarkerCrit { get; private set; }
     /// <summary>Player gun slide-back in px (springs to 0).</summary>
     public float GunRecoil { get; private set; }
     /// <summary>Player muzzle climb in radians (springs to 0).</summary>
@@ -91,6 +125,7 @@ public sealed class CombatFx
     public float NpcRecoil(Npc npc) => _npcRecoil.TryGetValue(npc, out var r) ? r : 0f;
 
     public bool TryGetCorpse(Npc npc, out Corpse corpse) => _corpses.TryGetValue(npc.Id, out corpse!);
+    public void ClearCorpse(string npcId) => _corpses.Remove(npcId);
 
     public void Handle(IReadOnlyList<CombatEvent> events)
     {
@@ -136,6 +171,9 @@ public sealed class CombatFx
                 Play("switch", 0.7f);
                 SwapTime = 0f;
                 break;
+            case CombatEventKind.BleedDrip:
+                BleedDrip(e.X, e.Y, e.Height);
+                break;
         }
     }
 
@@ -173,6 +211,9 @@ public sealed class CombatFx
             c.Flash = MathF.Max(0f, c.Flash - dt);
         }
 
+        UpdateLimbs(dt);
+        UpdateSpurts(dt);
+
         for (var i = _pendingCasings.Count - 1; i >= 0; i--)
         {
             var p = _pendingCasings[i];
@@ -191,6 +232,11 @@ public sealed class CombatFx
         GunClimb *= MathF.Exp(-12f * dt);
         SwapTime += dt;
         HitMarker = MathF.Max(0f, HitMarker - dt);
+        if (HitMarker <= 0f)
+        {
+            HitMarkerKill = false;
+            HitMarkerCrit = false;
+        }
         PlayerFlash = MathF.Max(0f, PlayerFlash - dt);
         HurtVignette = MathF.Max(0f, HurtVignette - dt * 1.4f);
     }
@@ -203,9 +249,12 @@ public sealed class CombatFx
         HitStop = 0f;
         PlayerFlash = 0f;
         HitMarker = 0f;
+        HitMarkerKill = false;
+        HitMarkerCrit = false;
         GunRecoil = 0f;
         GunClimb = 0f;
         _pendingCasings.Clear();
+        _spurts.Clear();
     }
 
     /// <summary>Short-lived point lights for the lightmap: muzzle flashes and glowing rounds.</summary>
@@ -215,18 +264,14 @@ public sealed class CombatFx
         {
             var k = f.Life / f.MaxLife;
             var radius = MathF.Round((34f + 26f * f.Size) * (0.6f + 0.4f * k) / 4f) * 4f;
-            into.Add(f.Enemy
-                ? new LightDef(f.X, f.Y, radius, 1f, 0.55f, 0.4f, 1.5f * k)
-                : new LightDef(f.X, f.Y, radius, 1f, 0.82f, 0.5f, 1.6f * k));
+            into.Add(new LightDef(f.X, f.Y, radius, 1f, 0.82f, 0.5f, 1.6f * k));
         }
 
         foreach (var p in projectiles)
         {
             if (!p.Alive || p.Pellet)
                 continue;
-            into.Add(p.FromPlayer
-                ? new LightDef(p.X, p.Y - p.Height, 12f, 1f, 0.8f, 0.5f, 0.6f)
-                : new LightDef(p.X, p.Y - p.Height, 12f, 1f, 0.4f, 0.35f, 0.6f));
+            into.Add(new LightDef(p.X, p.Y - p.Height, 12f, 1f, 0.8f, 0.5f, 0.6f));
         }
     }
 
@@ -395,34 +440,314 @@ public sealed class CombatFx
         var w = _weapons.TryGetValue(e.WeaponId, out var weapon) ? weapon : null;
         if (e.Npc is { } npc)
         {
-            _npcFlash[npc] = killed ? 0.14f : 0.09f;
-            if (killed && !_corpses.ContainsKey(npc.Id))
+            if (killed)
             {
+                _npcFlash[npc] = 0.14f;
                 _corpses[npc.Id] = new Corpse
                 {
                     Dir = MathF.Abs(e.DirX) > 0.2f ? MathF.Sign(e.DirX) >= 0 ? 1 : -1 : (_rng.Next(2) == 0 ? -1 : 1),
                     Flash = 0.12f
                 };
             }
+            else if (e.PostMortem && _corpses.TryGetValue(npc.Id, out var corpse))
+            {
+                corpse.Flash = 0.08f;
+            }
+            else
+            {
+                _npcFlash[npc] = 0.09f;
+            }
+
+            if (e.Severed != DismemberedParts.None)
+                OnDismember(npc, e);
         }
 
-        Blood(e.X, e.Y, e.Height, e.DirX, e.DirY, killed ? 22 : (w?.PelletCount > 1 ? 4 : 8), killed ? 1.4f : 1f);
-        if (!e.FromPlayer)
+        var isBleedDeath = killed && string.IsNullOrEmpty(e.WeaponId);
+        var bloodCount = isBleedDeath ? 12
+            : e.HeadPopped ? 34
+            : e.Severed != DismemberedParts.None ? 28
+            : killed ? 22
+            : e.Critical ? 14
+            : (w?.PelletCount > 1 ? 5 : 9);
+        var bloodForce = e.HeadPopped ? 1.75f
+            : e.Severed != DismemberedParts.None ? 1.55f
+            : killed ? 1.4f
+            : e.Critical ? 1.25f
+            : 1f;
+        Blood(e.X, e.Y, e.Height, e.DirX, e.DirY, bloodCount, bloodForce);
+
+        // Visible flying gore/flesh chunks on heavy hits, headshots, shotguns, and dismemberments.
+        if (e.HeadPopped)
+            GoreBurst(e.X, e.Y, e.Height, e.DirX, e.DirY, 15, 1.55f, includeSkull: true);
+        else if (e.Severed != DismemberedParts.None)
+            GoreBurst(e.X, e.Y, e.Height, e.DirX, e.DirY, 8, 1.25f, includeSkull: (e.Severed & DismemberedParts.Head) != 0);
+        else if (e.WoundSeverity >= 3 || (killed && (w?.GorePower ?? 1f) >= 1.35f))
+            GoreBurst(e.X, e.Y, e.Height, e.DirX, e.DirY, 4, 1f, includeSkull: false);
+        else if (e.Critical)
+            GoreBurst(e.X, e.Y, e.Height, e.DirX, e.DirY, 3, 0.9f, includeSkull: false);
+
+        if (!e.FromPlayer || isBleedDeath)
         {
-            // Another player's hit (LAN): blood and a thud, but no hit marker or hit-stop on this screen.
-            Play("hit", 0.6f, e.X, e.Y);
+            if (!isBleedDeath)
+            {
+                Play("hit", 0.6f, e.X, e.Y);
+                if (e.Severed != DismemberedParts.None)
+                    Play("dismember", 0.75f, e.X, e.Y);
+            }
             if (killed)
                 Play("kill", 0.8f, e.X, e.Y);
             return;
         }
 
-        HitMarker = killed ? 0.28f : 0.14f;
+        HitMarker = killed ? 0.30f : e.Critical ? 0.22f : 0.14f;
         HitMarkerKill = killed || (HitMarkerKill && HitMarker > 0f);
-        HitStop = MathF.Max(HitStop, killed ? w?.KillHitStop ?? 0.06f : w?.HitStop ?? 0.02f);
-        Camera.AddTrauma(killed ? _config.KillTrauma : 0.06f);
+        HitMarkerCrit = e.Critical || (HitMarkerCrit && HitMarker > 0f);
+        var dismemberStop = e.Severed != DismemberedParts.None ? 0.055f : 0f;
+        HitStop = MathF.Max(HitStop, MathF.Max(dismemberStop, killed ? w?.KillHitStop ?? 0.06f : w?.HitStop ?? 0.02f));
+        Camera.AddTrauma(killed ? _config.KillTrauma : e.Severed != DismemberedParts.None ? 0.24f : e.Critical ? 0.12f : 0.06f);
         Play("hit", 0.9f, e.X, e.Y);
+        if (e.Critical)
+            Play("headshot", 0.95f, e.X, e.Y);
+        if (e.Severed != DismemberedParts.None)
+            Play("dismember", 1f, e.X, e.Y);
         if (killed)
             Play("kill", 1f, e.X, e.Y);
+    }
+
+    private void OnDismember(Npc npc, in CombatEvent e)
+    {
+        var part = e.Severed;
+        var footX = npc.X + Npc.BodyWidth / 2f;
+        var footY = npc.Y + Npc.BodyHeight;
+        var z = part switch
+        {
+            DismemberedParts.Head => 18f,
+            DismemberedParts.LeftArm or DismemberedParts.RightArm => 11f,
+            DismemberedParts.LeftLeg or DismemberedParts.RightLeg => 5f,
+            _ => 11f
+        };
+
+        // Launch the physical severed head/arm/leg sprite unless the head was obliterated into mist!
+        if (part is DismemberedParts.Head or DismemberedParts.LeftArm or DismemberedParts.RightArm
+            or DismemberedParts.LeftLeg or DismemberedParts.RightLeg &&
+            !(part == DismemberedParts.Head && e.HeadPopped))
+        {
+            var baseAngle = MathF.Atan2(e.DirY, e.DirX) + Rand(-0.55f, 0.55f);
+            var launchSpeed = part == DismemberedParts.Head ? Rand(58f, 112f) : Rand(45f, 92f);
+            AddLimb(new SeveredLimb
+            {
+                SpriteId = npc.SpriteId,
+                Part = part,
+                X = footX + Rand(-2f, 2f),
+                Y = footY + Rand(-1f, 1f),
+                Z = z,
+                Vx = MathF.Cos(baseAngle) * launchSpeed,
+                Vy = MathF.Sin(baseAngle) * launchSpeed * 0.8f,
+                Vz = part == DismemberedParts.Head ? Rand(85f, 130f) : Rand(60f, 105f),
+                Angle = Rand(0f, MathF.Tau),
+                AngularVel = (_rng.Next(2) == 0 ? 1f : -1f) * Rand(9f, 18f),
+                Seed = _rng.Next()
+            });
+        }
+
+        // Start a pulsing arterial blood fountain at the stump!
+        if (part != DismemberedParts.TorsoShredded)
+        {
+            _spurts.Add(new ArterialSpurt
+            {
+                Npc = npc,
+                FallbackX = footX,
+                FallbackY = footY,
+                Height = part == DismemberedParts.Head ? 13f : z,
+                DirX = e.DirX,
+                DirY = e.DirY,
+                Life = part == DismemberedParts.Head ? 2.4f : 1.7f,
+                PulseTimer = 0.04f
+            });
+        }
+    }
+
+    private void UpdateLimbs(float dt)
+    {
+        for (var i = 0; i < Limbs.Count; i++)
+        {
+            var limb = Limbs[i];
+            if (limb.Resting)
+            {
+                limb.Pool = MathF.Min(1f, limb.Pool + dt / 3.5f);
+                continue;
+            }
+
+            limb.Vz -= LimbGravity * dt;
+            var drag = MathF.Exp(-0.85f * dt);
+            limb.Vx *= drag;
+            limb.Vy *= drag;
+            limb.X += limb.Vx * dt;
+            limb.Y += limb.Vy * dt;
+            limb.Z += limb.Vz * dt;
+            limb.Angle += limb.AngularVel * dt;
+
+            // Shed blood droplets while tumbling through the air -> feeds into real ground splats!
+            limb.TrailTimer -= dt;
+            if (limb.TrailTimer <= 0f)
+            {
+                limb.TrailTimer = 0.045f;
+                Particles.Spawn(new Particle
+                {
+                    Kind = ParticleKind.Blood,
+                    X = limb.X,
+                    Y = limb.Y,
+                    Z = MathF.Max(1f, limb.Z),
+                    Vx = limb.Vx * 0.25f + Rand(-14f, 14f),
+                    Vy = limb.Vy * 0.25f + Rand(-14f, 14f),
+                    Vz = Rand(4f, 22f),
+                    Gravity = 300f,
+                    Drag = 1.4f,
+                    Life = 1.5f,
+                    MaxLife = 1.5f,
+                    Size = 1f,
+                    Color = Pick("blood", "crimson", "oxblood")
+                });
+            }
+
+            if (limb.Z > 0f)
+                continue;
+
+            limb.Z = 0f;
+            AddSplat(new Splat(limb.X, limb.Y, _rng.Next(), _rng.Next(1, 3)));
+            if (limb.Bounces == 0)
+                Play("limb_thud", 0.65f, limb.X, limb.Y);
+
+            if (limb.Bounces < 2 && limb.Vz < -32f)
+            {
+                limb.Bounces++;
+                limb.Vz = -limb.Vz * 0.38f;
+                limb.Vx *= 0.52f;
+                limb.Vy *= 0.52f;
+                limb.AngularVel *= 0.55f;
+            }
+            else
+            {
+                limb.Resting = true;
+                limb.Vx = limb.Vy = limb.Vz = 0f;
+                limb.AngularVel = 0f;
+            }
+        }
+    }
+
+    private void UpdateSpurts(float dt)
+    {
+        for (var i = _spurts.Count - 1; i >= 0; i--)
+        {
+            var sp = _spurts[i];
+            sp.Life -= dt;
+            if (sp.Life <= 0f)
+            {
+                _spurts.RemoveAt(i);
+                continue;
+            }
+
+            sp.PulseTimer -= dt;
+            if (sp.PulseTimer > 0f)
+                continue;
+
+            sp.PulseTimer = 0.13f;
+            var x = sp.Npc is { } npc ? npc.X + Npc.BodyWidth / 2f : sp.FallbackX;
+            var y = sp.Npc is { } npc2 ? npc2.Y + Npc.BodyHeight : sp.FallbackY;
+            var fallen = sp.Npc is { IsDead: true } && _corpses.TryGetValue(sp.Npc.Id, out var corpse) ? corpse.Fall : 0f;
+            var dir = sp.Npc is { IsDead: true } && _corpses.TryGetValue(sp.Npc.Id, out var corpse2) ? corpse2.Dir : 1;
+            var sx = x + dir * fallen * 11f;
+            var sy = y;
+            var sz = sp.Height * (1f - fallen * 0.85f) + 1.5f;
+
+            var strength = Math.Clamp(sp.Life / 2.2f, 0.25f, 1f);
+            var drops = 2 + (int)(strength * 3f);
+            var sprayAngle = fallen > 0.5f ? (dir > 0 ? 0f : MathF.PI) : MathF.Atan2(sp.DirY, sp.DirX);
+            for (var k = 0; k < drops; k++)
+            {
+                var a = sprayAngle + Rand(-0.75f, 0.75f);
+                var speed = Rand(18f, 58f) * strength;
+                Particles.Spawn(new Particle
+                {
+                    Kind = ParticleKind.Blood,
+                    X = sx,
+                    Y = sy,
+                    Z = sz,
+                    Vx = MathF.Cos(a) * speed,
+                    Vy = MathF.Sin(a) * speed,
+                    Vz = Rand(24f, 62f) * strength,
+                    Gravity = 310f,
+                    Drag = 1.2f,
+                    Life = 1.8f,
+                    MaxLife = 1.8f,
+                    Size = 1f,
+                    Color = Pick("crimson", "blood", "signalred", "oxblood")
+                });
+            }
+        }
+    }
+
+    private void GoreBurst(float x, float y, float height, float dirX, float dirY, int count, float force, bool includeSkull)
+    {
+        var baseAngle = MathF.Atan2(dirY, dirX);
+        for (var i = 0; i < count; i++)
+        {
+            var a = baseAngle + Rand(-1.05f, 1.05f);
+            var s = Rand(32f, 110f) * force;
+            var isBone = includeSkull && i % 4 == 0;
+            Particles.Spawn(new Particle
+            {
+                Kind = ParticleKind.Gore,
+                X = x + Rand(-2f, 2f),
+                Y = y + Rand(-1f, 1f),
+                Z = height + Rand(-2f, 3f),
+                Vx = MathF.Cos(a) * s,
+                Vy = MathF.Sin(a) * s,
+                Vz = Rand(28f, 88f) * force,
+                Gravity = 320f,
+                Drag = 1.1f,
+                Life = Rand(16f, 28f),
+                MaxLife = 28f,
+                Size = i % 3 == 0 ? 2f : 1f,
+                Spin = Rand(0f, 1f),
+                Color = isBone ? Pick("bone", "ivory") : Pick("oxblood", "blood", "crimson", "maroon", "salmon")
+            });
+        }
+    }
+
+    private void BleedDrip(float x, float y, float height)
+    {
+        for (var i = 0; i < 2; i++)
+        {
+            Particles.Spawn(new Particle
+            {
+                Kind = ParticleKind.Blood,
+                X = x + Rand(-3f, 3f),
+                Y = y + Rand(-1f, 1f),
+                Z = height + Rand(-2f, 2f),
+                Vx = Rand(-7f, 7f),
+                Vy = Rand(-5f, 5f),
+                Vz = Rand(-4f, 6f),
+                Gravity = 260f,
+                Drag = 1.5f,
+                Life = 1.2f,
+                MaxLife = 1.2f,
+                Size = 1f,
+                Color = Pick("blood", "oxblood", "crimson")
+            });
+        }
+    }
+
+    private void AddLimb(SeveredLimb limb)
+    {
+        if (Limbs.Count < MaxLimbs)
+        {
+            Limbs.Add(limb);
+            return;
+        }
+
+        Limbs[_limbHead] = limb;
+        _limbHead = (_limbHead + 1) % MaxLimbs;
     }
 
     /// <summary>A bullet struck another player's avatar (LAN). Their own machine takes the damage.</summary>
@@ -529,6 +854,9 @@ public sealed class CombatFx
         {
             case ParticleKind.Blood:
                 AddSplat(new Splat(p.X, p.Y, _rng.Next(), _rng.Next(0, 3)));
+                break;
+            case ParticleKind.Gore:
+                AddSplat(new Splat(p.X, p.Y, _rng.Next(), _rng.Next(1, 3)));
                 break;
             case ParticleKind.Casing:
                 Play("casing", 0.35f, p.X, p.Y);

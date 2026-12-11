@@ -299,7 +299,10 @@ public partial class Game1 : Game
             OnConsoleCutscene,
             OnConsoleStory,
             OnConsoleNpc,
-            OnConsoleWanted);
+            OnConsoleWanted)
+        {
+            OnGive = OnConsoleGive
+        };
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
         _events.Subscribe<MapChangeRequest>(OnMapChangeRequest);
@@ -643,6 +646,7 @@ public partial class Game1 : Game
         // the town running for its guests.
         if (!IsLanGuest && (!_cutscene.Active || IsLanHost))
         {
+            _npcWorld.CastRespawnSeconds = _mode == GameMode.FreePlay ? NpcWorld.DefaultCastRespawnSeconds : 0f;
             TickPolice(in perceptionFrame, npcDt);
             _npcWorld.TickAll(in perceptionFrame, npcDt);
         }
@@ -774,6 +778,35 @@ public partial class Game1 : Game
 
         if (_scenes.Current is WorldScene world)
             world.DropItem(st);
+    }
+
+    private string OnConsoleGive(string[] args)
+    {
+        if (args.Length == 0)
+            return "usage: give guns | give <itemId> [count]";
+
+        if (string.Equals(args[0], "guns", StringComparison.OrdinalIgnoreCase))
+        {
+            var added = 0;
+            foreach (var id in _combatConfig.Slots)
+            {
+                if (_items.TryGet(id, out _) && !_inventory.Has(id))
+                {
+                    _inventory.Give(id, 1);
+                    added++;
+                }
+            }
+
+            return added > 0 ? $"granted {added} weapon(s)" : "already carrying all weapons";
+        }
+
+        var itemId = args[0];
+        if (!_items.TryGet(itemId, out var def))
+            return $"unknown item '{itemId}'";
+        var count = args.Length >= 2 && int.TryParse(args[1], out var n) ? Math.Clamp(n, 1, 99) : 1;
+        var leftover = _inventory.Give(def.Id, count);
+        var given = count - leftover;
+        return given > 0 ? $"gave {given}x {def.NameEn}" : "bag is full";
     }
 
     protected override void Draw(GameTime gameTime)
@@ -1622,6 +1655,7 @@ public partial class Game1 : Game
             _factory,
             _aquarium)
         {
+            AllowKillCast = _mode == GameMode.FreePlay,
             TrainsRunning = () => TrainsRun,
             // Story gating for train lines (the Moscow Express waits for the cut-off will discovery; see stations.json).
             LineOpen = line => _mode == GameMode.FreePlay || _storyState is null || line.Requires.Evaluate(_storyState),

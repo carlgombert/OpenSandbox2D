@@ -15,6 +15,9 @@ public sealed class NpcWorld
 {
     private const float OffMapLodStep = 0.25f;
 
+    /// <summary>Default respawn delay (seconds) for killed cast characters in Free Play.</summary>
+    public const float DefaultCastRespawnSeconds = 10f;
+
     private readonly List<Entities.Npc> _npcs;
     private readonly List<NpcAgent> _agents;
     private readonly Dictionary<string, NpcAgent> _agentsById;
@@ -36,6 +39,7 @@ public sealed class NpcWorld
     private readonly Dictionary<string, List<Entities.Npc>> _livingByMap = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<Entities.Npc>> _allByMap = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _activePlayerMaps = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, float> _castRespawnTimers = new(StringComparer.OrdinalIgnoreCase);
 
     public IReadOnlyList<Entities.Npc> All => _npcs;
     public IReadOnlyList<NpcAgent> Agents => _agents;
@@ -43,6 +47,16 @@ public sealed class NpcWorld
     public WorldNavGraph WorldGraph => _worldGraph;
     public PoiRegistry Pois => _pois;
     public SocialCatalog Social => _social;
+
+    /// <summary>
+    /// When &gt; 0 (Free Play), killed cast characters respawn after this many seconds.
+    /// Zero (Story mode) disables cast respawning.
+    /// </summary>
+    public float CastRespawnSeconds { get; set; }
+
+    /// <summary>Remaining respawn seconds for a dead cast character, or null if not awaiting respawn.</summary>
+    public float? GetRespawnRemaining(string npcId) =>
+        _castRespawnTimers.TryGetValue(npcId, out var remaining) ? remaining : null;
 
     public NpcWorld(
         IEnumerable<Entities.Npc> npcs,
@@ -235,16 +249,34 @@ public sealed class NpcWorld
             {
                 npc.Mode = NpcMode.Dead;
                 npc.Alerted = false;
+                npc.InBed = false;
+                npc.IsMoving = false;
                 NpcMover.ClearPath(npc);
                 _reservations.ReleaseAllFor(npc.Id);
                 _pois.ReleaseAllFor(npc.Id);
                 brain.ResetTransientMemory();
                 brain.ActiveGoal = NpcGoalKind.Dead;
                 brain.DebugReason = "dead";
+                if (CastRespawnSeconds > 0f && npc.IsCastCharacter)
+                    _castRespawnTimers[npc.Id] = CastRespawnSeconds;
+            }
+
+            if (CastRespawnSeconds > 0f && npc.IsCastCharacter)
+            {
+                if (!_castRespawnTimers.TryGetValue(npc.Id, out var remaining))
+                    remaining = CastRespawnSeconds;
+                if (dt > 0f)
+                    remaining -= dt;
+                if (remaining <= 0f)
+                    RespawnCastNpc(agent, frame.Hour, frame.Story);
+                else
+                    _castRespawnTimers[npc.Id] = remaining;
             }
 
             return;
         }
+
+        _castRespawnTimers.Remove(npc.Id);
 
         // Dedicated mission encounters (e.g. #PROTECTPETER) drive their own combatants and VIP allies.
         if (npc.IsMissionEnemy || npc.IsMissionAlly)
@@ -1111,6 +1143,7 @@ public sealed class NpcWorld
         _contagionNext.Clear();
         _pendingShots.Clear();
         _doorEvents.Clear();
+        _castRespawnTimers.Clear();
 
         for (var i = 0; i < _agents.Count; i++)
         {
@@ -1119,7 +1152,22 @@ public sealed class NpcWorld
             agent.Brain.ResetTransientMemory();
             ReleasePoi(agent);
             if (npc.IsDead)
-                continue;
+            {
+                if (CastRespawnSeconds > 0f && npc.IsCastCharacter)
+                {
+                    npc.Health.ReviveFull();
+                    npc.InBed = false;
+                    npc.IsMoving = false;
+                    npc.WeaponHolstered = false;
+                    npc.AimTargetX = null;
+                    npc.AimTargetY = null;
+                    agent.Brain.MagShotsLeft = agent.Combat.BurstMagSize;
+                }
+                else
+                {
+                    continue;
+                }
+            }
             if (!npc.CanBeKilled)
                 npc.Health.ReviveFull();
 
@@ -1296,6 +1344,56 @@ public sealed class NpcWorld
                 npc.CalmTimer = 0f;
                 npc.NeedsRepath = true;
             }
+        }
+    }
+
+    private void RespawnCastNpc(NpcAgent agent, float hour, Story.IStoryState? story)
+    {
+        var npc = agent.Entity;
+        _castRespawnTimers.Remove(npc.Id);
+        npc.Health.ReviveFull();
+        npc.Alerted = false;
+        npc.CalmTimer = 0f;
+        npc.FightCooldown = 0f;
+        npc.InBed = false;
+        npc.IsMoving = false;
+        npc.WeaponHolstered = false;
+        npc.AimTargetX = null;
+        npc.AimTargetY = null;
+        npc.Mode = NpcMode.Schedule;
+        NpcMover.ClearPath(npc);
+        agent.Brain.ResetTransientMemory();
+        agent.Brain.MagShotsLeft = agent.Combat.BurstMagSize;
+        agent.Brain.ActiveGoal = NpcGoalKind.Idle;
+        agent.Brain.DebugReason = "respawned";
+
+        for (var i = 0; i < _agents.Count; i++)
+        {
+            var b = _agents[i].Brain;
+            b.SeenCorpseIds.Remove(npc.Id);
+            if (string.Equals(b.ReactingCorpseId, npc.Id, StringComparison.OrdinalIgnoreCase))
+                b.ReactingCorpseId = null;
+        }
+
+        if (ScheduleResolver.TryResolve(npc.Schedule, hour, out var block, story) &&
+            npc.Places.TryGetValue(block.PlaceId, out var place))
+        {
+            npc.SchedulePlaceId = block.PlaceId;
+            npc.Activity = block.Activity;
+            var map = _mapLookup(place.MapId);
+            CommutePlanner.SnapToPlace(agent, place, map, _navCache);
+            if (block.Facing is { } bf)
+                npc.Facing = bf;
+            agent.Brain.DesiredIdleFacing = block.Facing ?? place.Facing;
+            agent.Brain.CommuteTargetPlaceId = block.PlaceId;
+            agent.Brain.CommuteTargetMapId = place.MapId;
+            agent.Brain.CommuteTargetX = place.X;
+            agent.Brain.CommuteTargetY = place.Y;
+        }
+        else
+        {
+            var home = new NpcPlace(npc.HomeMapId, npc.HomeTileX, npc.HomeTileY);
+            CommutePlanner.SnapToPlace(agent, home, _mapLookup(npc.HomeMapId), _navCache);
         }
     }
 }

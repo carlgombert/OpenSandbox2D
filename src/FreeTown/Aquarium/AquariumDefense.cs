@@ -43,7 +43,7 @@ public sealed class AquariumDefense
     public const int PeterStartTileY = 13;
     public const int TankBreachTileX = 31;
     public const int TankBreachTileY = 18;
-    public const int PeterMaxHp = 45;
+    public const int PeterMaxHp = 650;
     public const float PlayerRespawnCooldownSeconds = 3.0f;
 
     private const float WavePauseSeconds = 2.1f;
@@ -78,26 +78,26 @@ public sealed class AquariumDefense
     [
         // Wave 1 (4): opening breach — pistols + first shotgun breacher
         [
-            new("npc_fishman", "npc_pistol", 4, 48f, 1.25f, true),
-            new("npc_fishman_b", "npc_pistol", 4, 50f, 1.20f, false),
-            new("npc_fishman", "militia_shotgun", 5, 48f, 1.55f, false),
-            new("npc_fishman_b", "npc_pistol", 4, 50f, 1.25f, true)
+            new("npc_fishman", "npc_pistol", 75, 48f, 1.25f, true),
+            new("npc_fishman_b", "npc_pistol", 75, 50f, 1.20f, false),
+            new("npc_fishman", "militia_shotgun", 95, 48f, 1.55f, false),
+            new("npc_fishman_b", "npc_pistol", 75, 50f, 1.25f, true)
         ],
         // Wave 2 (5): heavier fire — dual shotguns + first carbine
         [
-            new("npc_fishman", "npc_pistol", 4, 50f, 1.15f, true),
-            new("npc_fishman_b", "militia_shotgun", 5, 50f, 1.45f, false),
-            new("npc_fishman", "militia_rifle", 5, 48f, 1.15f, true),
-            new("npc_fishman_b", "npc_pistol", 5, 52f, 1.10f, false),
-            new("npc_fishman", "militia_shotgun", 5, 50f, 1.50f, true)
+            new("npc_fishman", "npc_pistol", 80, 50f, 1.15f, true),
+            new("npc_fishman_b", "militia_shotgun", 100, 50f, 1.45f, false),
+            new("npc_fishman", "militia_rifle", 100, 48f, 1.15f, true),
+            new("npc_fishman_b", "npc_pistol", 90, 52f, 1.10f, false),
+            new("npc_fishman", "militia_shotgun", 100, 50f, 1.50f, true)
         ],
         // Wave 3 (5): final breach squad — carbines & shotguns
         [
-            new("npc_fishman_b", "militia_rifle", 6, 54f, 0.98f, true),
-            new("npc_fishman", "militia_shotgun", 6, 54f, 1.28f, false),
-            new("npc_fishman_b", "militia_rifle", 6, 54f, 0.98f, true),
-            new("npc_fishman", "militia_shotgun", 6, 56f, 1.25f, true),
-            new("npc_fishman_b", "militia_rifle", 6, 56f, 0.95f, false)
+            new("npc_fishman_b", "militia_rifle", 115, 54f, 0.98f, true),
+            new("npc_fishman", "militia_shotgun", 115, 54f, 1.28f, false),
+            new("npc_fishman_b", "militia_rifle", 115, 54f, 0.98f, true),
+            new("npc_fishman", "militia_shotgun", 115, 56f, 1.25f, true),
+            new("npc_fishman_b", "militia_rifle", 120, 56f, 0.95f, false)
         ]
     ];
 
@@ -601,7 +601,7 @@ public sealed class AquariumDefense
             var mlen = Hypot(moveX, moveY);
             if (mlen > 0.01f)
             {
-                var step = e.Spec.MoveSpeed * dt;
+                var step = e.Spec.MoveSpeed * npc.BodyDamage.MoveSpeedScale * dt;
                 var nx = npc.X;
                 var ny = npc.Y;
                 Collision.Move(map, ref nx, ref ny, Npc.BodyWidth, Npc.BodyHeight, moveX / mlen * step, moveY / mlen * step);
@@ -620,7 +620,7 @@ public sealed class AquariumDefense
                 NpcLocomotion.StepAnim(npc, false, dt);
             }
 
-            if (hasLos && dist <= 260f && e.FireCooldown <= 0f)
+            if (!npc.BodyDamage.IsDisarmed && hasLos && dist <= 260f && e.FireCooldown <= 0f)
             {
                 _shots.Add(new ShotRequest(npc.Id, tx, ty, e.Spec.WeaponId));
                 e.FireCooldown = e.Spec.FireInterval * (0.85f + (float)_rng.NextDouble() * 0.35f);

@@ -10,6 +10,7 @@ public sealed class Player
     public const float BodyWidth = 12f;
     public const float BodyHeight = 12f;
     public const float Speed = 70f;
+    public const int DefaultMaxHealth = 100;
     /// <summary>Moderate Shift-sprint speed multiplier (~103.6 px/s).</summary>
     public const float SprintMultiplier = 1.48f;
     public const float SprintAnimScale = 1.38f;
@@ -18,6 +19,8 @@ public sealed class Player
     public float X { get; private set; }
     public float Y { get; private set; }
     public Health Health { get; }
+    /// <summary>Player wounds and active bleeding state.</summary>
+    public BodyDamageState BodyDamage { get; } = new();
     public Facing Facing { get; private set; } = Facing.South;
     public int AnimFrame { get; private set; }
     public bool IsMoving { get; private set; }
@@ -25,12 +28,13 @@ public sealed class Player
 
     private float _animTime;
 
-    public Player(int playerId, float x, float y, int maxHealth = 5)
+    public Player(int playerId, float x, float y, int maxHealth = DefaultMaxHealth)
     {
         PlayerId = playerId;
         X = x;
         Y = y;
         Health = new Health(maxHealth);
+        Health.Revived += BodyDamage.Reset;
     }
 
     public int TileX(int tileSize) => (int)((X + BodyWidth / 2f) / tileSize);

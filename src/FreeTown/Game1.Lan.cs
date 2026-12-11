@@ -277,7 +277,7 @@ public partial class Game1
     {
         if (_npcWorld.Find(hit.NpcId) is not { IsDead: false } npc || hit.Damage <= 0)
             return;
-        var damage = Math.Min(hit.Damage, 50);   // a sanity cap; no gun in weapons.json comes close
+        var damage = Math.Min(hit.Damage, 300);   // a sanity cap above a critical sniper headshot
         hit = hit with { Damage = damage };
         if (world is not null && string.Equals(world.Map.Id, npc.MapId, StringComparison.OrdinalIgnoreCase))
         {
@@ -286,7 +286,8 @@ public partial class Game1
         else
         {
             // The host is elsewhere: same damage rule, and the NPC still learns who shot it.
-            npc.Health.Damage(damage, minHealth: npc.CanBeKilled ? 0 : 1);
+            var canKill = npc.CanBeKilled || _mode == GameMode.FreePlay;
+            npc.Health.Damage(damage, minHealth: canKill ? 0 : 1);
             if (_remotes.TryGetValue(hit.NetId, out var shooter))
                 _npcWorld.NotifyDirectHit(npc.Id, shooter.SimId, shooter.X, shooter.Y, npc.MapId);
         }
@@ -398,6 +399,7 @@ public partial class Game1
         ResetSession(fresh: true);
         _netClient = client;   // ResetSession does not touch the link, but keep it explicit
         _mode = GameMode.FreePlay;
+        _npcWorld.CastRespawnSeconds = NpcWorld.DefaultCastRespawnSeconds;
         _saveStore.ClearSession();
         _clock.Restore(w.Day, w.Hour);
         foreach (var id in w.DeadNpcs)

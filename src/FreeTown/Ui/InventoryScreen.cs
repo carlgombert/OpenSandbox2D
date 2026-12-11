@@ -298,7 +298,7 @@ public sealed class InventoryScreen
             sb.Draw(tex, new Rectangle(cx - w / 2, stage.Bottom - 8 - h, w, h), src, Color.White);
         }
 
-        _paint.Hearts(sb, cx - s.HpMax * 5, Card.Y + 88, s.HpCurrent, s.HpMax);
+        _paint.HealthBar(sb, new Rectangle(Card.X + 8, Card.Y + 89, Card.Width - 16, 6), s.HpCurrent, s.HpMax, s.PlayerBleeding);
     }
 
     private void DrawDetailsPixels(SpriteBatch sb)
@@ -363,7 +363,8 @@ public sealed class InventoryScreen
         }
 
         // card
-        t.Draw("HEALTH", Card.Center.X, Card.Y + 99, HudLayout.Tiny, tan, TextAlign.Center);
+        t.Draw(s.PlayerBleeding ? "BLEEDING" : "HEALTH", Card.Center.X, Card.Y + 99, HudLayout.Tiny,
+            s.PlayerBleeding ? Palette.Named("coral") : tan, TextAlign.Center);
         t.Draw($"{s.HpCurrent} / {s.HpMax}", Card.Center.X, Card.Y + 105.5f, HudLayout.Small, Palette.Paper, TextAlign.Center);
 
         t.Draw("Sort bag", SortButton.Center.X, SortButton.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);

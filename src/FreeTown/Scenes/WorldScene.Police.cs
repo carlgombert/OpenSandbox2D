@@ -109,7 +109,7 @@ public sealed partial class WorldScene
                 _police.ReportCrime(_player.PlayerId, kind, _map.Id, px, py, _npcWorld, _mapLookup);
                 break;
             }
-            case CombatEventKind.NpcHit when e.FromPlayer && e.Npc is { } hitNpc:
+            case CombatEventKind.NpcHit when e.FromPlayer && !e.PostMortem && e.Npc is { } hitNpc:
             {
                 var kind = _police.IsLawEnforcement(hitNpc)
                     ? CrimeKind.AssaultOfficer

@@ -1,0 +1,35 @@
+{
+  "id": "icon_sawed_off",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "oxblood",
+    "c": "bark",
+    "d": "sienna",
+    "e": "cinnamon",
+    "f": "iron",
+    "g": "brass",
+    "h": "steelight",
+    "i": "chrome"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "..........ff....",
+    ".........fiia...",
+    "........fihfaa..",
+    ".......fihfaa...",
+    "......bihfaa....",
+    ".....bedgaa.....",
+    "....beeggaa.....",
+    "...beeedaa......",
+    "..beeddaa.......",
+    ".beeddaa........",
+    ".beccaa.........",
+    "..baaa..........",
+    "...aa...........",
+    "................"
+  ]
+}

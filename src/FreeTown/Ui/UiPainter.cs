@@ -246,8 +246,55 @@ public sealed class UiPainter
 
     public void Hearts(SpriteBatch sb, int x, int y, int current, int max, int spacing = 10)
     {
+        if (max > 10)
+        {
+            // Normalize granular HP pools (e.g. 100 HP) to 5 hearts with half-heart steps.
+            var halves = max <= 0 ? 0 : (int)MathF.Ceiling(Math.Clamp(current, 0, max) * 10f / max);
+            for (var i = 0; i < 5; i++)
+            {
+                var sprite = halves >= (i + 1) * 2 ? "ui_heart_full"
+                    : halves == i * 2 + 1 ? "ui_heart_half"
+                    : "ui_heart_empty";
+                Sprite(sb, sprite, x + i * spacing, y);
+            }
+            return;
+        }
+
         for (var i = 0; i < max; i++)
             Sprite(sb, i < current ? "ui_heart_full" : "ui_heart_empty", x + i * spacing, y);
+    }
+
+    /// <summary>Beveled granular HP bar with 25% notches and optional bleeding/critical pulse.</summary>
+    public void HealthBar(SpriteBatch sb, Rectangle r, int current, int max, bool bleeding = false, float clock = 0f)
+    {
+        var ratio = max > 0 ? Math.Clamp((float)current / max, 0f, 1f) : 0f;
+        var pulse = ((int)(clock * 8f) & 1) == 0;
+        var frame = bleeding && pulse ? Palette.Named("signalred") : _coal;
+        Outline(sb, Inset(r, -1), frame);
+        Rect(sb, r, _soot);
+
+        var fill = current > 0 ? Math.Max(1, (int)MathF.Round(r.Width * ratio)) : 0;
+        if (fill > 0)
+        {
+            Color body, top;
+            if (ratio > 0.6f)
+                (body, top) = (Palette.Named("emerald"), Palette.Named("signalgreen"));
+            else if (ratio > 0.3f)
+                (body, top) = (_gold, _honey);
+            else
+                (body, top) = (pulse ? Palette.Named("signalred") : _crimson, Palette.Named("coral"));
+
+            Rect(sb, r.X, r.Y, fill, r.Height, body);
+            Rect(sb, r.X, r.Y, fill, 1, top);
+            Rect(sb, r.X, r.Bottom - 1, fill, 1, _oxblood * 0.45f);
+        }
+
+        // Quarter notches for fast visual reading of 100-HP health.
+        for (var q = 1; q <= 3; q++)
+        {
+            var nx = r.X + r.Width * q / 4;
+            Rect(sb, nx, r.Y, 1, r.Height, _coal * 0.45f);
+        }
     }
 
     /// <summary>Square close button with a pixel X, for window headers.</summary>

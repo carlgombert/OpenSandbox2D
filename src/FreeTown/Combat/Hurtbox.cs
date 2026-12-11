@@ -15,7 +15,7 @@ public readonly record struct Box(float X, float Y, float W, float H)
 public static class Hurtbox
 {
     public static Box ForNpc(Npc npc, float bulletHeight) =>
-        Body(npc.X + Npc.BodyWidth / 2f, npc.Y + Npc.BodyHeight, 10f, 20f, bulletHeight);
+        Body(npc.X + Npc.BodyWidth / 2f, npc.Y + Npc.BodyHeight, 12f, 22f, bulletHeight);
 
     /// <summary>The player's box is a little narrower: dodging should feel fair.</summary>
     public static Box ForPlayer(Player player, float bulletHeight) =>

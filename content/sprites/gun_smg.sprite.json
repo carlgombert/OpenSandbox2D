@@ -1,0 +1,29 @@
+{
+  "id": "gun_smg",
+  "width": 19,
+  "height": 9,
+  "chars": {
+    ".": "",
+    "W": "woodlight",
+    "b": "bark",
+    "d": "void",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "m": "steeldark",
+    "s": "steel",
+    "w": "woodmid"
+  },
+  "pixels": [
+    "......kkkkkkkkkkkk.",
+    "kkk..kghlllslslslk.",
+    "kWwk.ksssssssssssdk",
+    "kwwwkkgmmggkkkkkkk.",
+    "kwwwwkkgkkllk......",
+    "kbwwk..kglssgk.....",
+    ".kkk...kgmmggk.....",
+    "........kgggk......",
+    ".........kkk......."
+  ]
+}

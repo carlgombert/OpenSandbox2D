@@ -57,7 +57,9 @@ public sealed class OfficerArchetypeDef
     public string SpriteId { get; init; } = "militia_patrol";
     public string ColorKey { get; init; } = "slateblue";
     public string WeaponId { get; init; } = "militia_pistol";
-    public int MaxHealth { get; init; } = 3;
+    public int MaxHealth { get; init; } = 75;
+    /// <summary>Torso body-armor mitigation (0..0.75).</summary>
+    public float Armor { get; init; }
     public float SightRange { get; init; } = 185f;
     public float SightFovDeg { get; init; } = 150f;
     public float PreferredRangeMin { get; init; } = 44f;
@@ -219,7 +221,8 @@ public sealed class PoliceConfig
                 SpriteId = string.IsNullOrWhiteSpace(a.Sprite) ? "militia_patrol" : a.Sprite.Trim(),
                 ColorKey = string.IsNullOrWhiteSpace(a.Color) ? "slateblue" : a.Color.Trim(),
                 WeaponId = string.IsNullOrWhiteSpace(a.Weapon) ? "militia_pistol" : a.Weapon.Trim(),
-                MaxHealth = Math.Max(1, a.MaxHealth ?? 3),
+                MaxHealth = Math.Max(1, a.MaxHealth ?? 75),
+                Armor = Math.Clamp(a.Armor ?? 0f, 0f, 0.75f),
                 SightRange = a.SightRange ?? 185f,
                 SightFovDeg = a.SightFovDeg ?? 150f,
                 PreferredRangeMin = a.PreferredRangeMin ?? 44f,
@@ -351,26 +354,26 @@ public sealed class PoliceConfig
             ["patrol"] = new OfficerArchetypeDef
             {
                 Id = "patrol", NameEn = "Militia Patrolman", SpriteId = "militia_patrol",
-                WeaponId = "militia_pistol", MaxHealth = 3, SightRange = 185f, FireInterval = 0.78f
+                WeaponId = "militia_pistol", MaxHealth = 75, Armor = 0f, SightRange = 185f, FireInterval = 0.78f
             },
             ["sergeant"] = new OfficerArchetypeDef
             {
                 Id = "sergeant", NameEn = "Militia Sergeant", SpriteId = "militia_sergeant",
-                WeaponId = "militia_shotgun", MaxHealth = 5, SightRange = 195f,
+                WeaponId = "militia_shotgun", MaxHealth = 100, Armor = 0.15f, SightRange = 195f,
                 PreferredRangeMin = 36f, PreferredRangeMax = 112f, FireInterval = 1.05f, BurstMagSize = 4,
                 SirenLights = true
             },
             ["riot"] = new OfficerArchetypeDef
             {
                 Id = "riot", NameEn = "OMON Trooper", SpriteId = "militia_riot",
-                WeaponId = "militia_rifle", MaxHealth = 6, SightRange = 210f,
+                WeaponId = "militia_rifle", MaxHealth = 130, Armor = 0.35f, SightRange = 210f,
                 PreferredRangeMin = 52f, PreferredRangeMax = 160f, FireInterval = 0.42f, BurstMagSize = 9,
                 SirenLights = true
             },
             ["commander"] = new OfficerArchetypeDef
             {
                 Id = "commander", NameEn = "Detachment Commander", SpriteId = "militia_commander",
-                WeaponId = "militia_rifle", MaxHealth = 8, SightRange = 225f,
+                WeaponId = "militia_rifle", MaxHealth = 160, Armor = 0.35f, SightRange = 225f,
                 PreferredRangeMin = 48f, PreferredRangeMax = 168f, FireInterval = 0.36f, BurstMagSize = 12,
                 SirenLights = true
             }
@@ -431,6 +434,7 @@ public sealed class PoliceConfig
         public string? Color { get; set; }
         public string? Weapon { get; set; }
         public int? MaxHealth { get; set; }
+        public float? Armor { get; set; }
         public float? SightRange { get; set; }
         public float? SightFovDeg { get; set; }
         public float? PreferredRangeMin { get; set; }

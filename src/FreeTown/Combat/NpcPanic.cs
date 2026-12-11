@@ -50,11 +50,12 @@ public static class NpcPanic
         dx /= len;
         dy /= len;
         // Prefer axis-aligned flee for tile collision stability.
+        var fleeSpeed = FleeSpeed * npc.BodyDamage.MoveSpeedScale;
         float mx = 0f, my = 0f;
         if (MathF.Abs(dx) >= MathF.Abs(dy))
-            mx = MathF.Sign(dx) * FleeSpeed * dt;
+            mx = MathF.Sign(dx) * fleeSpeed * dt;
         else
-            my = MathF.Sign(dy) * FleeSpeed * dt;
+            my = MathF.Sign(dy) * fleeSpeed * dt;
 
         npc.Facing = WalkAnim.FromDelta(mx, my, npc.Facing);
 

@@ -2,5 +2,11 @@
   { "id": "pistol", "count": 1 },
   { "id": "shotgun", "count": 1 },
   { "id": "rifle", "count": 1 },
+  { "id": "revolver", "count": 1 },
+  { "id": "smg", "count": 1 },
+  { "id": "sawed_off", "count": 1 },
+  { "id": "sniper", "count": 1 },
+  { "id": "lmg", "count": 1 },
+  { "id": "field_dressing", "count": 3 },
   { "id": "bread", "count": 3 }
 ]

@@ -207,6 +207,7 @@ public sealed class GameHud
 
     public void Update(float dt)
     {
+        _status.Update(dt);
         _wanted.Update(dt);
         _defense.Update(dt);
         _encounter.Update(dt);

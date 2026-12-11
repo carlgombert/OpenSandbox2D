@@ -1,0 +1,35 @@
+{
+  "id": "icon_revolver",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "bark",
+    "c": "lead",
+    "d": "iron",
+    "e": "woodmid",
+    "f": "woodlight",
+    "g": "steel",
+    "h": "steelight",
+    "i": "chrome"
+  },
+  "pixels": [
+    "................",
+    "............d...",
+    "...d.dddddddidd.",
+    "..diciiiiiiiiiia",
+    ".dihhhhhhhhhhhha",
+    ".chgddggggggggga",
+    ".chgddgaaaaaaaaa",
+    ".aaddddaaaaaaaa.",
+    ".aafeaaaaa......",
+    "aaffeaaaa.......",
+    "aafeeaa.........",
+    "afeeaa..........",
+    "aeeaa...........",
+    "abaa............",
+    "aaa.............",
+    ".a.............."
+  ]
+}

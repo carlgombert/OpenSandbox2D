@@ -183,7 +183,7 @@ public static class NpcBrain
         out ShotRequest shot)
     {
         shot = default;
-        if (!npc.Alerted || npc.Panic != PanicKind.Fight || npc.IsDead)
+        if (!npc.Alerted || npc.Panic != PanicKind.Fight || npc.IsDead || npc.BodyDamage.IsDisarmed)
             return false;
 
         npc.FightCooldown = Math.Max(0f, npc.FightCooldown - dt);

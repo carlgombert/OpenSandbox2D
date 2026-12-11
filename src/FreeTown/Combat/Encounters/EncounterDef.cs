@@ -225,7 +225,7 @@ public sealed class EncounterCatalog
                     Str(m, "sprite") ?? Str(defaults, "sprite") ?? "npc_thug",
                     Str(m, "name") ?? Str(defaults, "name") ?? "",
                     Str(m, "weapon") ?? Str(defaults, "weapon") ?? "npc_pistol",
-                    (int)Float(m, "hp", Float(defaults, "hp", 5f)),
+                    (int)Float(m, "hp", Float(defaults, "hp", 90f)),
                     Float(m, "speed", Float(defaults, "speed", 48f)),
                     Float(m, "fire", Float(defaults, "fire", 1.3f)),
                     Bool(m, "hold") ?? Bool(defaults, "hold") ?? false,

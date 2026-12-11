@@ -24,12 +24,67 @@
   {
     "id": "rifle",
     "name": {
-      "en": "Rifle"
+      "en": "AK-74 Rifle"
     },
     "category": "weapon",
     "weapon": "rifle",
     "description": {
-      "en": "Carbine with a worn walnut stock. Hits hard and far."
+      "en": "Carbine with a worn walnut stock. Hits hard, punches light armor, and reaches far."
+    }
+  },
+  {
+    "id": "revolver",
+    "name": {
+      "en": "Heavy Revolver"
+    },
+    "category": "weapon",
+    "weapon": "revolver",
+    "description": {
+      "en": "Six chambers of heavy magnum lead. Slow to reload, devastating on headshots and limbs."
+    }
+  },
+  {
+    "id": "smg",
+    "name": {
+      "en": "PPSh-41 SMG"
+    },
+    "category": "weapon",
+    "weapon": "smg",
+    "description": {
+      "en": "Drum-fed submachine gun from an old surplus crate. Blistering fire rate up close."
+    }
+  },
+  {
+    "id": "sawed_off",
+    "name": {
+      "en": "Sawed-Off Shotgun"
+    },
+    "category": "weapon",
+    "weapon": "sawed_off",
+    "description": {
+      "en": "Cut-down double-barrel coach gun. Two shells, brutal point-blank spread, tears limbs off."
+    }
+  },
+  {
+    "id": "sniper",
+    "name": {
+      "en": "SVD Marksman"
+    },
+    "category": "weapon",
+    "weapon": "sniper",
+    "description": {
+      "en": "Long-barreled marksman rifle with PSO optics. Pierces riot armor and pops heads clean off."
+    }
+  },
+  {
+    "id": "lmg",
+    "name": {
+      "en": "RPK Machine Gun"
+    },
+    "category": "weapon",
+    "weapon": "lmg",
+    "description": {
+      "en": "Sixty-round drum automatic rifle. Heavy to shoulder, relentless against crowds and armor."
     }
   },
   {
@@ -39,9 +94,9 @@
       "en": "Bread"
     },
     "category": "consumable",
-    "heal": 2,
+    "heal": 30,
     "description": {
-      "en": "A brick of dark rye from the bakery. Eat to restore 2 health."
+      "en": "A brick of dark rye from the bakery. Eat to restore 30 health."
     }
   },
   {
@@ -50,9 +105,9 @@
       "en": "Kvass"
     },
     "category": "consumable",
-    "heal": 1,
+    "heal": 15,
     "description": {
-      "en": "A mug of cold bread kvass from the yellow barrel. Drink to restore 1 health."
+      "en": "A mug of cold bread kvass from the yellow barrel. Drink to restore 15 health."
     }
   },
   {
@@ -96,9 +151,9 @@
       "en": "Sprat"
     },
     "category": "consumable",
-    "heal": 1,
+    "heal": 12,
     "description": {
-      "en": "A finger of silver. Fry a handful. Restores 1 health."
+      "en": "A finger of silver. Fry a handful. Restores 12 health."
     }
   },
   {
@@ -107,9 +162,9 @@
       "en": "Herring"
     },
     "category": "consumable",
-    "heal": 2,
+    "heal": 22,
     "description": {
-      "en": "Oily, salty, perfect with black bread. Restores 2 health."
+      "en": "Oily, salty, perfect with black bread. Restores 22 health."
     }
   },
   {
@@ -118,9 +173,9 @@
       "en": "Flounder"
     },
     "category": "consumable",
-    "heal": 3,
+    "heal": 32,
     "description": {
-      "en": "Flat as a plate, both eyes on one side. Restores 3 health."
+      "en": "Flat as a plate, both eyes on one side. Restores 32 health."
     }
   },
   {
@@ -129,9 +184,9 @@
       "en": "Mullet"
     },
     "category": "consumable",
-    "heal": 3,
+    "heal": 35,
     "description": {
-      "en": "Grey mullet, a surface cruiser. Good smoked. Restores 3 health."
+      "en": "Grey mullet, a surface cruiser. Good smoked. Restores 35 health."
     }
   },
   {
@@ -140,9 +195,9 @@
       "en": "Mackerel"
     },
     "category": "consumable",
-    "heal": 4,
+    "heal": 45,
     "description": {
-      "en": "Striped and fast. Fought the whole way in. Restores 4 health."
+      "en": "Striped and fast. Fought the whole way in. Restores 45 health."
     }
   },
   {
@@ -151,9 +206,9 @@
       "en": "Sea bass"
     },
     "category": "consumable",
-    "heal": 5,
+    "heal": 55,
     "description": {
-      "en": "Evening feeder with a spiny back. Restores 5 health."
+      "en": "Evening feeder with a spiny back. Restores 55 health."
     }
   },
   {
@@ -162,9 +217,9 @@
       "en": "Eel"
     },
     "category": "consumable",
-    "heal": 6,
+    "heal": 70,
     "description": {
-      "en": "Slippery, stubborn and only out after dark. Restores 6 health."
+      "en": "Slippery, stubborn and only out after dark. Restores 70 health."
     }
   },
   {
@@ -173,9 +228,9 @@
       "en": "Sturgeon"
     },
     "category": "consumable",
-    "heal": 10,
+    "heal": 100,
     "description": {
-      "en": "An armoured giant from the deep channel. Restores 10 health."
+      "en": "An armoured giant from the deep channel. Restores full health."
     }
   },
   {
@@ -439,9 +494,10 @@
     "maxStack": 6,
     "droppable": false,
     "description": {
-      "en": "An army pressure bandage from Petya's back room. Wrap it tight and keep moving."
+      "en": "An army pressure bandage from Petya's back room. Stops bleeding immediately and restores 65 health."
     },
-    "heal": 5
+    "heal": 65,
+    "stopsBleed": true
   },
   {
     "id": "bolt_cutters",

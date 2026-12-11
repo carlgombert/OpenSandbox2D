@@ -1119,7 +1119,8 @@ public sealed class PoliceSystem
             combatConfig: combat)
         {
             IsPolice = true,
-            IsDynamic = true
+            IsDynamic = true,
+            Armor = arch.Armor
         };
 
         var agent = npcWorld.AddDynamicNpc(npc);

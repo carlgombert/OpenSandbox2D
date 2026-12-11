@@ -18,6 +18,7 @@ public static class WorldSfx
     public const string ItemDrop = "item_drop";
     public const string Eat = "eat";
     public const string Drink = "drink";
+    public const string Bandage = "bandage";
 
     public const string UiClick = "ui_click";
     public const string UiMove = "ui_move";
@@ -50,7 +51,7 @@ public static class WorldSfx
     [
         StepStone, StepWood, StepGrass, StepGravel, StepCarpet, StepMud,
         DoorOpen,
-        CoinBounce, CoinPickup, ItemPickup, ItemDrop, Eat, Drink,
+        CoinBounce, CoinPickup, ItemPickup, ItemDrop, Eat, Drink, Bandage,
         UiClick, UiMove, UiOpen, UiClose, UiError, PaperOpen, PaperClose,
         DialogueOpen, DialogueVoice,
         SleepStart, SleepWake,

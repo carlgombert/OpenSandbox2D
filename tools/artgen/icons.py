@@ -113,6 +113,126 @@ def rifle() -> Canvas:
     return finish(grid(rows, key))
 
 
+def revolver() -> Canvas:
+    rows = [
+        "................",
+        "................",
+        "............h...",
+        "...h.hhhhhhhhhh.",
+        "..hllllllllllllk",
+        "..lsddsssssssssk",
+        "..lsddskkkkkkkk.",
+        "..kddddk.k......",
+        "..kWwk.kk.......",
+        ".kWWwk..........",
+        ".kWwwk..........",
+        "kWwwk...........",
+        "kwwk............",
+        "kbk.............",
+        ".k..............",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "d": "iron", "k": "graphite",
+           "W": "woodlight", "w": "woodmid", "b": "bark"}
+    return finish(grid(rows, key))
+
+
+def smg() -> Canvas:
+    rows = [
+        "................",
+        ".............h..",
+        "............lsk.",
+        "...........lsk..",
+        "..........lsk...",
+        ".........lsk....",
+        "........lsk.....",
+        ".......sddk.....",
+        "......sddllk....",
+        ".....WWdllslk...",
+        "....WWwklsddk...",
+        "...WWwk..kddk...",
+        "..WWwk....kk....",
+        ".Wwwk...........",
+        "..kk............",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "iron", "d": "lead", "k": "graphite",
+           "W": "woodlight", "w": "woodmid"}
+    return finish(grid(rows, key))
+
+
+def sawed_off() -> Canvas:
+    rows = [
+        "................",
+        "................",
+        "................",
+        "..........hh....",
+        ".........hlsk...",
+        "........hlsk....",
+        ".......hlsk.....",
+        "......Wwgk......",
+        ".....WWggk......",
+        "....WWWwk.......",
+        "...WWwwk........",
+        "..WWwwk.........",
+        "..Wbbk..........",
+        "...kk...........",
+        "................",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "iron", "k": "graphite",
+           "g": "brass", "W": "cinnamon", "w": "sienna", "b": "bark"}
+    return finish(grid(rows, key))
+
+
+def sniper() -> Canvas:
+    rows = [
+        "..............h.",
+        ".............hl.",
+        "............hlk.",
+        "......ffk..hlk..",
+        ".....fcsk.hlk...",
+        "....ffkk.sWk....",
+        ".....kk.sWk.....",
+        ".......sWk......",
+        "......sddk......",
+        "....WWdmd.......",
+        "...W.wkmd.......",
+        "..W.wk..k.......",
+        ".WWwk...........",
+        ".Wwk............",
+        "..k.............",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "d": "iron", "m": "lead", "k": "graphite",
+           "f": "lagoon", "c": "neoncyan", "W": "woodlight", "w": "woodmid"}
+    return finish(grid(rows, key))
+
+
+def lmg() -> Canvas:
+    rows = [
+        "..............h.",
+        ".............hlk",
+        "............hlk.",
+        "...........hlk..",
+        "..........hlsk..",
+        ".........hlskk..",
+        "........sddk.k..",
+        ".......sddllk...",
+        "......sddlsllk..",
+        ".....WWddssddk..",
+        "....WWwk.kdddk..",
+        "...WWwk...kkk...",
+        "..WWwk..........",
+        ".WWwk...........",
+        "..kk............",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "d": "irondark", "k": "graphite",
+           "W": "woodlight", "w": "woodmid"}
+    return finish(grid(rows, key))
+
+
 def wrench() -> Canvas:
     rows = [
         "................",
@@ -502,6 +622,11 @@ ICONS = {
     "icon_pistol": pistol,
     "icon_shotgun": shotgun,
     "icon_rifle": rifle,
+    "icon_revolver": revolver,
+    "icon_smg": smg,
+    "icon_sawed_off": sawed_off,
+    "icon_sniper": sniper,
+    "icon_lmg": lmg,
     "icon_bread": bread,
     "icon_kvass": kvass,
     "icon_coin": coin,

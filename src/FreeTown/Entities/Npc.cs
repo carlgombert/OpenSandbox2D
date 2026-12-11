@@ -8,11 +8,15 @@ public sealed class Npc
 {
     public const float BodyWidth = 12f;
     public const float BodyHeight = 16f;
+    public const int DefaultMaxHealth = 60;
 
     public string Id { get; }
     public string NameRu { get; }
     public string NameEn { get; }
     public string MapId { get; set; }
+    public string HomeMapId { get; }
+    public int HomeTileX { get; }
+    public int HomeTileY { get; }
     public string DialogueId { get; }
     public string ColorKey { get; }
     public string SpriteId { get; }
@@ -33,7 +37,11 @@ public sealed class Npc
     public float? AimTargetY { get; set; }
     /// <summary>When true, alerted fighting NPCs keep their sidearm holstered (e.g. non-lethal Star-1 arrest).</summary>
     public bool WeaponHolstered { get; set; }
+    /// <summary>Torso body-armor damage mitigation (0..0.75), bypassed by headshots and high-penetration rounds.</summary>
+    public float Armor { get; init; }
     public Health Health { get; }
+    /// <summary>Anatomical wounds, severed limbs/head, bleeding, and mobility impairment.</summary>
+    public BodyDamageState BodyDamage { get; } = new();
     public float X { get; set; }
     public float Y { get; set; }
     public bool Alerted { get; set; }
@@ -69,8 +77,10 @@ public sealed class Npc
 
     public bool IsDead => Health.IsDead;
     public bool CanTalk => !IsDead && !IsBackground && !IsDynamic && !string.IsNullOrWhiteSpace(DialogueId);
-    /// <summary>Only random non-talkable NPCs, dynamic officers, and mission combatants/VIPs can be killed.</summary>
+    /// <summary>Only random non-talkable NPCs, dynamic officers, and mission combatants/VIPs can be killed in Story mode.</summary>
     public bool CanBeKilled => IsDynamic || IsBackground || IsMissionEnemy || IsMissionAlly || string.IsNullOrWhiteSpace(DialogueId);
+    /// <summary>Named talkable cast character (protected in Story mode; killable with respawn in Free Play).</summary>
+    public bool IsCastCharacter => !CanBeKilled;
 
     public Npc(
         string id,
@@ -84,7 +94,7 @@ public sealed class Npc
         string colorKey,
         PanicKind panic = PanicKind.Ignore,
         bool isBackground = false,
-        int maxHealth = 3,
+        int maxHealth = DefaultMaxHealth,
         string? spriteId = null,
         string? portraitStem = null,
         NpcTier tier = NpcTier.Regular,
@@ -97,6 +107,9 @@ public sealed class Npc
         NameRu = nameRu;
         NameEn = nameEn;
         MapId = mapId;
+        HomeMapId = mapId;
+        HomeTileX = tileX;
+        HomeTileY = tileY;
         DialogueId = dialogueId;
         ColorKey = colorKey;
         SpriteId = string.IsNullOrWhiteSpace(spriteId) ? "civilian_a" : spriteId;
@@ -104,6 +117,7 @@ public sealed class Npc
         Panic = panic;
         Tier = isBackground ? NpcTier.Background : tier;
         Health = new Health(maxHealth);
+        Health.Revived += BodyDamage.Reset;
         X = tileX * tileSize + (tileSize - BodyWidth) / 2f;
         Y = tileY * tileSize + (tileSize - BodyHeight) / 2f;
         Places = places ?? new Dictionary<string, NpcPlace>(StringComparer.OrdinalIgnoreCase);

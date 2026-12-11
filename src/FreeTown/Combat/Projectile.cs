@@ -24,6 +24,12 @@ public sealed class Projectile
     public bool Pellet { get; init; }
     /// <summary>Fired by a mission ally (Zhenya in the bank): hits mission enemies only, never players or allies.</summary>
     public bool FromAlly { get; init; }
+    /// <summary>Optional drawn-world crosshair point when fired, used to resolve head/limb aim on steep vertical shots.</summary>
+    public bool HasAimPoint { get; init; }
+    public float AimX { get; init; }
+    public float AimY { get; init; }
+    /// <summary>Shared id across all pellets of one shot so follow-up pellets can tear a freshly downed target.</summary>
+    public int ShotId { get; init; }
     public float Traveled { get; private set; }
     public float Age { get; private set; }
     public bool Alive { get; set; } = true;

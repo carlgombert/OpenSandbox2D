@@ -24,6 +24,8 @@ public sealed class ItemDef
     public string? WeaponId { get; }
     /// <summary>HP restored when used (consumables).</summary>
     public int Heal { get; }
+    /// <summary>True when using this item immediately stops active bleeding (bandages/dressings).</summary>
+    public bool StopsBleed { get; }
     /// <summary>
     /// Speed multiplier per unit carried (a crate of whistles, a suitcase, a bag of cash). 0 = light.
     /// Heavy loads also stop the player sprinting; see <see cref="CarryLoad"/>.
@@ -43,7 +45,8 @@ public sealed class ItemDef
         string? weaponId = null,
         int heal = 0,
         float heavy = 0f,
-        bool? droppable = null)
+        bool? droppable = null,
+        bool stopsBleed = false)
     {
         if (string.IsNullOrWhiteSpace(id))
             throw new ArgumentException("Item id required.", nameof(id));
@@ -65,11 +68,12 @@ public sealed class ItemDef
             _ => DefaultMaxStack
         };
         Heal = Math.Max(0, heal);
+        StopsBleed = stopsBleed;
         Heavy = Math.Clamp(heavy, 0f, 1f);
         Droppable = droppable ?? (category == ItemCategory.Consumable);
     }
 
-    public bool IsUsable => Category == ItemCategory.Consumable && Heal > 0;
+    public bool IsUsable => Category == ItemCategory.Consumable && (Heal > 0 || StopsBleed);
 
     public string CategoryLabelEn => Category switch
     {

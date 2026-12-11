@@ -113,6 +113,7 @@ public sealed class GunState
         Bloom = 0f;
         Cooldown = 0f;
         _buffer = 0f;
+        _wasHeld = false;
     }
 
     private void StartReload() => ReloadRemaining = Weapon.ReloadTime;

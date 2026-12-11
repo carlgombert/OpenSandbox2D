@@ -19,7 +19,9 @@ public enum CombatEventKind
     DryFire,
     ReloadStarted,
     ReloadFinished,
-    WeaponSwitched
+    WeaponSwitched,
+    /// <summary>A bleeding actor dripped blood onto the ground.</summary>
+    BleedDrip
 }
 
 /// <summary>
@@ -47,6 +49,20 @@ public readonly record struct CombatEvent
     public int OwnerPlayerId { get; init; }
     /// <summary>Fired by another machine's player and replayed here (LAN): show it, never act on it.</summary>
     public bool Remote { get; init; }
+    /// <summary>Anatomical zone struck on a body hit.</summary>
+    public HitZone HitZone { get; init; }
+    /// <summary>Part(s) newly severed or shredded by this hit.</summary>
+    public DismemberedParts Severed { get; init; }
+    /// <summary>True when a lethal headshot obliterated the head into gore chunks instead of launching it intact.</summary>
+    public bool HeadPopped { get; init; }
+    /// <summary>True for a critical headshot against an NPC.</summary>
+    public bool Critical { get; init; }
+    /// <summary>South-facing 16×24 character sprite hit coordinates.</summary>
+    public byte SpriteHitX { get; init; }
+    public byte SpriteHitY { get; init; }
+    public byte WoundSeverity { get; init; }
+    /// <summary>True when a follow-up pellet struck an already-falling corpse (adds gore without double-killing).</summary>
+    public bool PostMortem { get; init; }
 
     public CombatEvent()
     {

@@ -41,10 +41,11 @@ public static class CombatTactics
         var brain = agent.Brain;
         var prof = agent.Combat;
 
-        // Optional low-HP morale break → switch to flee!
-        if (prof.FleeHealthRatio > 0f &&
-            npc.Health.Max > 0 &&
-            (float)npc.Health.Current / npc.Health.Max <= prof.FleeHealthRatio)
+        // Disarmed (weapon arm blown off) or low-HP morale break → switch to flee!
+        if (npc.BodyDamage.IsDisarmed ||
+            (prof.FleeHealthRatio > 0f &&
+             npc.Health.Max > 0 &&
+             (float)npc.Health.Current / npc.Health.Max <= prof.FleeHealthRatio))
         {
             FleeTactics.TickFlee(agent, map, nav, scratch, worldGraph, threat.LastSeenX, threat.LastSeenY, dt,
                 peersOnMap, mapLookup, navCache, doorEvents, social, rng, barkPacer, players);

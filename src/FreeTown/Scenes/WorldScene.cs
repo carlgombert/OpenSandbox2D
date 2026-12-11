@@ -130,6 +130,13 @@ public sealed partial class WorldScene : IScene
     /// <summary>When false, skip prompts/HP bar (screenshot harness).</summary>
     public bool ShowHud { get; set; } = true;
 
+    /// <summary>When true (Free Play), named cast characters can be killed instead of clamping at 1 HP.</summary>
+    public bool AllowKillCast
+    {
+        get => _combat.System.AllowKillCast;
+        set => _combat.System.AllowKillCast = value;
+    }
+
     /// <summary>Whether the ticket kiosk sells tickets. Story mode keeps it shut until First Departure.</summary>
     public Func<bool> TrainsRunning { get; set; } = () => true;
 
@@ -305,6 +312,7 @@ public sealed partial class WorldScene : IScene
         _mapShadow = null;
         _ground?.Dispose();
         _ground = null;
+        _combat.Dispose();
     }
 
     private void IndexBuildings()
@@ -1445,6 +1453,7 @@ public sealed partial class WorldScene : IScene
             Visible = true,
             HpCurrent = _player.Health.Current,
             HpMax = _player.Health.Max,
+            PlayerBleeding = _player.BodyDamage.IsBleeding,
             Wallet = _wallet.Balance,
             MapId = _map.Id,
             Hour = _getHour(),
@@ -2382,7 +2391,18 @@ public sealed partial class WorldScene : IScene
         Npc? flashNpc = null,
         bool flashPlayer = false)
     {
-        if (_sprites.TryGetCharacter(spriteId, out var sheet, out var tex))
+        CharacterDef sheet;
+        Texture2D tex;
+        Texture2D? damagedSil = null;
+        var hasDamaged = false;
+        if (flashNpc is { BodyDamage.Version: > 0 })
+            hasDamaged = _combat.TryGetDamagedCharacter(flashNpc.Id, spriteId, flashNpc.BodyDamage, out sheet, out tex, out damagedSil);
+        else if (flashPlayer && _player.BodyDamage.Version > 0)
+            hasDamaged = _combat.TryGetDamagedCharacter("__player", spriteId, _player.BodyDamage, out sheet, out tex, out damagedSil);
+        else
+            (sheet, tex) = (null!, null!);
+
+        if (hasDamaged || _sprites.TryGetCharacter(spriteId, out sheet, out tex))
         {
             var src = sheet.SourceRect(facing, animFrame);
             var drawX = PixelSnap.ToScreen(worldX + (bodyW - sheet.FrameWidth) / 2f, _camera.X);
@@ -2390,7 +2410,7 @@ public sealed partial class WorldScene : IScene
             var dest = new Rectangle(drawX, drawY, sheet.FrameWidth, sheet.FrameHeight);
             spriteBatch.Draw(tex, dest, src, Color.White);
             if (flashNpc is not null || flashPlayer)
-                _combat.DrawBodyFlash(spriteBatch, spriteId, dest, src, flashNpc);
+                _combat.DrawBodyFlash(spriteBatch, spriteId, dest, src, flashNpc, damagedSil);
             return;
         }
 
@@ -2423,17 +2443,34 @@ public sealed partial class WorldScene : IScene
 
     private void UseSelectedItem()
     {
-        switch (ItemUse.TryUseSelected(_inventory, _items, _player.Health, out var def))
+        var wasBleeding = _player.BodyDamage.IsBleeding;
+        var hpBefore = _player.Health.Current;
+        switch (ItemUse.TryUseSelected(_inventory, _items, _player.Health, out var def, _player.BodyDamage))
         {
             case ItemUseResult.Healed:
-                var isDrink = string.Equals(def!.Id, "kvass", StringComparison.OrdinalIgnoreCase);
-                _sfx?.Play(isDrink ? WorldSfx.Drink : WorldSfx.Eat);
-                var verb = isDrink ? "Drank" : "Ate";
-                _events.Publish(new HudToast($"{verb} the {def.NameEn.ToLowerInvariant()}  +{def.Heal} HP", def.Icon));
+                var gained = _player.Health.Current - hpBefore;
+                var stoppedBleed = wasBleeding && !_player.BodyDamage.IsBleeding;
+                if (def!.StopsBleed)
+                {
+                    _sfx?.Play(WorldSfx.Bandage);
+                    var msg = gained > 0 && stoppedBleed
+                        ? $"Bandaged wounds  +{gained} HP · bleeding stopped"
+                        : stoppedBleed
+                            ? "Stopped the bleeding"
+                            : $"Applied {def.NameEn.ToLowerInvariant()}  +{gained} HP";
+                    _events.Publish(new HudToast(msg, def.Icon));
+                }
+                else
+                {
+                    var isDrink = string.Equals(def.Id, "kvass", StringComparison.OrdinalIgnoreCase);
+                    _sfx?.Play(isDrink ? WorldSfx.Drink : WorldSfx.Eat);
+                    var verb = isDrink ? "Drank" : "Ate";
+                    _events.Publish(new HudToast($"{verb} the {def.NameEn.ToLowerInvariant()}  +{def.Heal} HP", def.Icon));
+                }
                 break;
             case ItemUseResult.AlreadyFull:
                 _sfx?.Play(WorldSfx.UiError);
-                _events.Publish(new HudToast("Not hungry right now", def!.Icon));
+                _events.Publish(new HudToast(def!.StopsBleed ? "No wounds to bandage" : "Not hungry right now", def.Icon));
                 break;
         }
     }
@@ -2603,12 +2640,8 @@ public sealed partial class WorldScene : IScene
             {
                 case CombatEventKind.Shot when e.FromPlayer:
                 {
-                    var loudness = e.WeaponId switch
-                    {
-                        "rifle" => _combat.Config.AlertRadius * 1.45f,
-                        "shotgun" => _combat.Config.AlertRadius * 1.3f,
-                        _ => _combat.Config.AlertRadius
-                    };
+                    var loudnessScale = _weapons.TryGetValue(e.WeaponId, out var w) ? w.LoudnessScale : 1f;
+                    var loudness = _combat.Config.AlertRadius * loudnessScale;
                     _npcWorld.PushStimulus(new WorldStimulus(
                         WorldStimulusKind.Gunshot,
                         _map.Id,
@@ -2636,8 +2669,8 @@ public sealed partial class WorldScene : IScene
                 case CombatEventKind.NpcHit:
                 case CombatEventKind.NpcKilled:
                 {
-                    if (e.Remote && e.Damage <= 0)
-                        break;   // a replayed LAN bullet; the real hit arrives from its owner
+                    if (e.PostMortem || (e.Remote && e.Damage <= 0))
+                        break;   // a post-mortem gore hit or replayed LAN bullet; never double-report crime/loot
                     var npc = e.Npc!;
                     var cx = npc.X + Npc.BodyWidth / 2f;
                     var cy = npc.Y + Npc.BodyHeight / 2f;

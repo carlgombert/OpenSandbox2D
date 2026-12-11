@@ -81,6 +81,7 @@ public partial class Game1 : IFrontEndHost
         ResetSession(fresh: true);
         _mode = mode;
         _freePlayPolice = freePlayPolice ?? _settings.FreePlayPolice;
+        _npcWorld.CastRespawnSeconds = _mode == GameMode.FreePlay ? NpcWorld.DefaultCastRespawnSeconds : 0f;
         SyncPoliceEnabled();
         _saveStore.ClearSession();
         var story = mode == GameMode.Story;
@@ -109,6 +110,7 @@ public partial class Game1 : IFrontEndHost
         ResetSession(fresh: false);
         _mode = GameModes.Parse(data.Mode);
         _freePlayPolice = data.PoliceEnabled ?? _settings.FreePlayPolice;
+        _npcWorld.CastRespawnSeconds = _mode == GameMode.FreePlay ? NpcWorld.DefaultCastRespawnSeconds : 0f;
         SyncPoliceEnabled();
         _wallet.Set(data.Wallet);
         foreach (var st in data.Inventory)
@@ -309,7 +311,10 @@ public partial class Game1 : IFrontEndHost
             SelectedHotbar = _inventory.SelectedHotbar,
             Flags = _dialogueContext.Flags.OrderBy(f => f, StringComparer.Ordinal).ToList(),
             Stats = new Dictionary<string, int>(_dialogueContext.Stats),
-            DeadNpcs = _npcs.Where(n => n.IsDead && !n.IsDynamic).Select(n => n.Id).ToList(),
+            DeadNpcs = _npcs
+                .Where(n => n.IsDead && !n.IsDynamic && !(_mode == GameMode.FreePlay && n.IsCastCharacter))
+                .Select(n => n.Id)
+                .ToList(),
             Appearance = ToSaved(_wardrobe.Look)
         };
         for (var i = 0; i < Inventory.Size; i++)

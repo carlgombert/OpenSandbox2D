@@ -63,12 +63,8 @@ public sealed partial class WorldScene
         if (_netGuest)
             return;
         // Host: the town hears the guest's gun exactly as it hears the host's.
-        var loudness = shot.WeaponId switch
-        {
-            "rifle" => _combat.Config.AlertRadius * 1.45f,
-            "shotgun" => _combat.Config.AlertRadius * 1.3f,
-            _ => _combat.Config.AlertRadius
-        };
+        var loudnessScale = _weapons.TryGetValue(shot.WeaponId, out var w) ? w.LoudnessScale : 1f;
+        var loudness = _combat.Config.AlertRadius * loudnessScale;
         _npcWorld.PushStimulus(new WorldStimulus(
             WorldStimulusKind.Gunshot,
             _map.Id,
@@ -123,7 +119,7 @@ public sealed partial class WorldScene
                     _player.X + Player.BodyWidth / 2f, _player.Y + Player.BodyHeight,
                     e.DirX, e.DirY, e.WeaponId));
                 break;
-            case CombatEventKind.NpcHit when _netGuest && e.Npc is { } npc:
+            case CombatEventKind.NpcHit when _netGuest && !e.PostMortem && e.Npc is { } npc:
                 var knock = _weapons.TryGetValue(e.WeaponId, out var w) ? w.Knockback : 0f;
                 NetOutbox.Add(new NpcHitMessage(NetId, npc.Id, e.Damage, knock, e.DirX, e.DirY, e.WeaponId));
                 break;

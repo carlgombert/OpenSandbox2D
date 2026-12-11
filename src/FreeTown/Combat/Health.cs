@@ -6,6 +6,9 @@ public sealed class Health
     public int Current { get; private set; }
     public bool IsDead => Current <= 0;
 
+    /// <summary>Raised when <see cref="ReviveFull"/> restores the entity to full health.</summary>
+    public event Action? Revived;
+
     public Health(int max)
     {
         if (max <= 0)
@@ -29,7 +32,11 @@ public sealed class Health
         Current = Math.Min(Max, Current + amount);
     }
 
-    public void ReviveFull() => Current = Max;
+    public void ReviveFull()
+    {
+        Current = Max;
+        Revived?.Invoke();
+    }
 
     /// <summary>Overwrite from an authority (a LAN host's snapshot). Clamped to 0..Max.</summary>
     public void Set(int current) => Current = Math.Clamp(current, 0, Max);

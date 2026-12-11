@@ -58,7 +58,7 @@ public static class NpcLocomotion
         }
 
         var ts = map.TileSize;
-        var speed = SpeedFor(pace);
+        var speed = SpeedFor(pace) * npc.BodyDamage.MoveSpeedScale;
         var maxStep = speed * dt;
 
         // Consume any already-reached waypoints cleanly (prevents 1-frame pauses at corners).
@@ -173,7 +173,7 @@ public static class NpcLocomotion
 
         var vx = dirX / len;
         var vy = dirY / len;
-        var step = SpeedFor(pace) * dt;
+        var step = SpeedFor(pace) * npc.BodyDamage.MoveSpeedScale * dt;
         var beforeX = npc.X;
         var beforeY = npc.Y;
         var x = npc.X;

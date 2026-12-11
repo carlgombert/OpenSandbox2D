@@ -39,6 +39,11 @@ public static class NpcCatalog
             var perception = ParsePerception(d.Perception, tier, panic);
             var combat = ParseCombat(d.Combat, panic, d.Id);
 
+            var maxHp = d.MaxHealth.HasValue && d.MaxHealth.Value > 0
+                ? d.MaxHealth.Value
+                : (panic == PanicKind.Fight ? 85 : Npc.DefaultMaxHealth);
+            var armor = d.Armor.HasValue ? Math.Clamp(d.Armor.Value, 0f, 0.75f) : 0f;
+
             list.Add(new Npc(
                 d.Id,
                 d.Name.Ru ?? "",
@@ -51,13 +56,17 @@ public static class NpcCatalog
                 string.IsNullOrWhiteSpace(d.Color) ? "pink" : d.Color,
                 panic,
                 isBackground: tier == NpcTier.Background,
+                maxHealth: maxHp,
                 spriteId: d.Sprite,
                 portraitStem: d.Portrait,
                 tier: tier,
                 places: places,
                 schedule: schedule,
                 perceptionConfig: perception,
-                combatConfig: combat));
+                combatConfig: combat)
+            {
+                Armor = armor
+            });
         }
 
         return list;
@@ -120,7 +129,7 @@ public static class NpcCatalog
                 colorKey: colors[i % colors.Length],
                 panic: panics[i % panics.Length],
                 isBackground: true,
-                maxHealth: 2,
+                maxHealth: 50,
                 spriteId: sprites[i % sprites.Length],
                 tier: NpcTier.Background,
                 places: places,
@@ -233,6 +242,8 @@ public static class NpcCatalog
         public string? Sprite { get; set; }
         public string? Portrait { get; set; }
         public string? Tier { get; set; }
+        public int? MaxHealth { get; set; }
+        public float? Armor { get; set; }
         public Dictionary<string, PlaceDto>? Places { get; set; }
         public List<ScheduleDto>? Schedule { get; set; }
         public PerceptionDto? Perception { get; set; }

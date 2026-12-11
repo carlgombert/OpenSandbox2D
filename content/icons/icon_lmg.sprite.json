@@ -1,0 +1,35 @@
+{
+  "id": "icon_lmg",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "irondark",
+    "c": "barkmid",
+    "d": "iron",
+    "e": "woodmid",
+    "f": "woodlight",
+    "g": "steel",
+    "h": "steelight",
+    "i": "chrome"
+  },
+  "pixels": [
+    ".............dia",
+    "............diha",
+    "...........dihaa",
+    "..........dihaa.",
+    ".........dihgaa.",
+    "........bihgaaa.",
+    ".......bgbbaaaa.",
+    "......bgbbhhaa..",
+    ".....cgbbhghhaa.",
+    "....cffbbggbbaa.",
+    "...cffeaaabbbaa.",
+    "..cffeaa.aaaaa..",
+    ".cffeaa...aaa...",
+    "cffeaa..........",
+    ".caaa...........",
+    "..aa............"
+  ]
+}

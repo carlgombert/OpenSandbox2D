@@ -1,0 +1,28 @@
+{
+  "id": "gun_sniper",
+  "width": 27,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "W": "woodlight",
+    "b": "bark",
+    "c": "lagoon",
+    "d": "void",
+    "g": "gunmetal",
+    "k": "ink",
+    "l": "steelight",
+    "m": "steeldark",
+    "s": "steel",
+    "w": "woodmid"
+  },
+  "pixels": [
+    ".......kkkkkkkkk...........",
+    "......kgccllllcgk..........",
+    "kkk...kkggk..kggkkkkkkkkkk.",
+    "kWwk..kgllllllllsssssssssdk",
+    "kwwkkkkgmmggssskkkkkkkkkkk.",
+    "kw.wkkgk.kgggkWwwwwwk......",
+    "kbwwk.kg..kggk.kkkkk.......",
+    ".kkkk..k...kkk............."
+  ]
+}

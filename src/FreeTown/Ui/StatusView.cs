@@ -5,13 +5,14 @@ using Microsoft.Xna.Framework.Graphics;
 
 namespace FreeTown.Ui;
 
-/// <summary>Top corners: hearts and cash (left), clock and location (right).</summary>
+/// <summary>Top corners: granular health bar, bleed cue and cash (left), clock and location (right).</summary>
 public sealed class StatusView
 {
-    private const int HeartStep = 10;
+    private const int StatusWidth = 96;
     private readonly UiPainter _paint;
     private readonly LocationNames _locations;
     private readonly UiText _measure;
+    private float _clock;
 
     public StatusView(UiPainter paint, LocationNames locations, UiText measure)
     {
@@ -20,8 +21,11 @@ public sealed class StatusView
         _measure = measure;
     }
 
-    private Rectangle StatusRect(HudState s) =>
-        new(4, 4, Math.Max(64, 8 + s.HpMax * HeartStep), 30);
+    public void Update(float dt) => _clock += MathF.Max(0f, dt);
+
+    private static Rectangle StatusRect() => new(4, 4, StatusWidth, 30);
+
+    private static Rectangle BleedBadgeRect() => new(4, 36, 46, 11);
 
     private Rectangle ClockRect(HudState s)
     {
@@ -32,10 +36,23 @@ public sealed class StatusView
 
     public void DrawPixels(SpriteBatch sb, HudState s)
     {
-        var r = StatusRect(s);
+        var r = StatusRect();
         _paint.Panel(sb, r, PanelStyle.Plaque);
-        _paint.Hearts(sb, r.X + 3, r.Y + 3, s.HpCurrent, s.HpMax, HeartStep);
+        _paint.Sprite(sb, "ui_heart_full", r.X + 4, r.Y + 3);
+        _paint.HealthBar(sb, new Rectangle(r.X + 18, r.Y + 5, 52, 6), s.HpCurrent, s.HpMax, s.PlayerBleeding, _clock);
         _paint.Sprite(sb, "ui_coin", r.X + 4, r.Y + 17);
+
+        if (s.PlayerBleeding)
+        {
+            var badge = BleedBadgeRect();
+            _paint.Panel(sb, badge, PanelStyle.Plaque);
+            var pulse = ((int)(_clock * 8f) & 1) == 0;
+            _paint.Outline(sb, badge, pulse ? Palette.Named("signalred") : Palette.Blood);
+            // Tiny crimson blood droplet glyph
+            _paint.Rect(sb, badge.X + 5, badge.Y + 3, 1, 1, Palette.Named("coral"));
+            _paint.Rect(sb, badge.X + 4, badge.Y + 4, 3, 3, Palette.Named("signalred"));
+            _paint.Rect(sb, badge.X + 5, badge.Y + 7, 1, 1, Palette.Blood);
+        }
 
         var c = ClockRect(s);
         _paint.Panel(sb, c, PanelStyle.Plaque);
@@ -45,8 +62,17 @@ public sealed class StatusView
 
     public void DrawText(in UiText t, HudState s)
     {
-        var r = StatusRect(s);
+        var r = StatusRect();
+        var low = s.HpMax > 0 && s.HpCurrent <= s.HpMax * 0.3f;
+        var hpColor = s.PlayerBleeding || low ? Palette.Named("coral") : Palette.Paper;
+        t.Draw($"{s.HpCurrent}", r.Right - 4, r.Y + 4f, HudLayout.Small, hpColor, TextAlign.Right);
         t.Draw($"{s.Wallet:N0}", r.X + 16, r.Y + 17.5f, HudLayout.Body, Palette.Gold);
+
+        if (s.PlayerBleeding)
+        {
+            var badge = BleedBadgeRect();
+            t.Draw("BLEED", badge.X + 11, badge.Y + 2.5f, HudLayout.Tiny + 0.5f, Palette.Named("coral"));
+        }
 
         var c = ClockRect(s);
         t.Draw(HudFormat.Clock(s.Hour), c.Right - 5, c.Y + 4.5f, HudLayout.Title, Palette.Paper, TextAlign.Right);
