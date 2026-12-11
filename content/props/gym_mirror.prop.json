@@ -1,0 +1,51 @@
+{
+  "id": "gym_mirror",
+  "width": 64,
+  "height": 30,
+  "anchorX": 32,
+  "anchorY": 33,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "lead",
+    "c": "steel",
+    "d": "silver",
+    "e": "frost",
+    "f": "white"
+  },
+  "pixels": [
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc",
+    "cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc",
+    "cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc",
+    "cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc",
+    "cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc",
+    "cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc",
+    "cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc",
+    "cffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc",
+    "cddddfffdfddddddddddddddddddfffdfddddddddddddddddddfffdfdddddddc",
+    "cddfffdfddddddddddddddddddfffdfddddddddddddddddddfffdfdddddddddc",
+    "cfffdfddddddddddddddddddfffdfddddddddddddddddddfffdfdddddddddddc",
+    "cfdfddddddddddddddddddfffdfddddddddddddddddddfffdfdddddddddddddc",
+    "cfddddddddddddddddddfffdfddddddddddddddddddfffdfdddddddddddddddc",
+    "cdddddddddddddddddfffdfddddddddddddddddddfffdfdddddddddddddddddc",
+    "cdddddddddddddddfffdfddddddddddddddddddfffdfddddddddddddddddddfc",
+    "cdddddddddddddfffdfddddddddddddddddddfffdfddddddddddddddddddfffc",
+    "cdddddddddddfffdfddddddddddddddddddfffdfddddddddddddddddddfffdfc",
+    "cdddddddddfffdfddddddddddddddddddfffdfddddddddddddddddddfffdfddc",
+    "cdddddddfffdfddddddddddddddddddfffdfddddddddddddddddddfffdfddddc",
+    "cdddddfffdfddddddddddddddddddfffdfddddddddddddddddddfffdfddddddc",
+    "cdddfffdfddddddddddddddddddfffdfddddddddddddddddddfffdfddddddddc",
+    "cdfffddddddddddddddddddddfffddddddddddddddddddddfffddddddddddddc",
+    "cffddddddddddddddddddddfffddddddddddddddddddddfffddddddddddddddc",
+    "cddddddddddddddddddddfffddddddddddddddddddddfffddddddddddddddddc",
+    "cddddddddddddddddddfffddddddddddddddddddddfffddddddddddddddddddc",
+    "ceeeeeeeeeeeeeeeefffedeeeeeeeeeeeeeeeeeefffedeeeeeeeeeeeeeeeeeec",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

@@ -68,8 +68,7 @@ public partial class Game1
         if (_scenes.Current is not WorldScene world)
             return;
         var map = world.Map;
-        var story = _mode == GameMode.Story;
-        var journal = story ? Journal.Build(_story, _storyState) : Array.Empty<JournalEntry>();
+        var journal = StoryRuns ? Journal.Build(Director, _storyState) : Array.Empty<JournalEntry>();
 
         var pins = new List<MapPin>();
         foreach (var door in map.Doors)

@@ -1,0 +1,21 @@
+{
+  "id": "leg_day_after_alone",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {
+      "type": "wait",
+      "duration": 0.4
+    },
+    {
+      "type": "banner",
+      "title": "LEG DAY",
+      "subtitle": "Eight reps. Nobody to spot you. Nobody yelling bet.",
+      "duration": 2.6
+    },
+    {
+      "type": "set_flag",
+      "flag": "leg_day_after_seen"
+    }
+  ]
+}

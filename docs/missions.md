@@ -106,8 +106,14 @@ The player menu has three tabs on one window: **Bag** (`I`), **Journal** (`J`) a
 | | Story | Free play |
 | --- | --- | --- |
 | Start | Prologue, then the Administration hall at 6:36 | Town center, by the station, 08:00 |
-| Missions, beats, journal | Run | Off. The journal says so. |
+| Missions, beats, spots, story fights, journal | Run | Only content marked `"freePlay": true` (side jobs that stand on their own, like Carl's Leg Day). Nothing during LAN co-op. Locked doors never apply. |
 | Ticket kiosk | Shut until `first_departure_done` (story.md 3.1). Pavel's card in the window says why. | Open |
+
+To make a side job playable in free play, put `"freePlay": true` on its mission file and on every beat, spot and encounter it uses. Leave it off anything that leans on the main story. `EndgameWalkthroughTests` plays Leg Day both ways. A presence rule (`presence.json`) with `"freePlay": true` also checks its condition in free play; without it, free play only looks at `"sandbox"`.
+
+### Missions that keep the police out
+
+`"noPolice": ["interior_recwell"]` on a mission file means nobody calls the police about crimes on those maps while the mission is active (`true` means anywhere). Crimes there are dropped before any witness starts a call, and a call already running is dropped when it would land. Use it for fights the story treats as a private matter. Leg Day uses it for the RecWell, so clearing the rec never brings the militia, but a crime outside the rec still does.
 
 Saves from before modes existed have no `mode` and load as free play. The engine checks only two story flags itself: `prologue_pending` and `first_departure_done` (`Story/GameMode.cs`). Everything else is content.
 
@@ -173,6 +179,14 @@ Story mode only. In free play there are no spots and every door opens.
 - **Fallbacks for dead NPCs** are spots too: if Ivan is dead, his crates give a wrench; if Olga is dead, Boris's stamp is in her tip jar.
 
 **Locked doors** (`content/story/locks.json`): `{ "map", "x", "y", "open": <condition>, "locked": "<text>" }`. The door does not open until `open` holds, and pressing it shows `locked` as a notice. Write the text as what the player sees on the door, never "locked by the story". `StorySpotTests.Content_SpotsAndLocksResolve` checks that every lock sits on a real door and every spot's map, item, icon, NPC and cutscene exist.
+
+## Story fights: calm groups
+
+Fights live in `content/data/encounters.json` (`Combat/Encounters/`). A group with `"calmUntil": <condition>` spawns its fighters standing quietly at their posts: no aiming, no shooting, allies ignore them. Each member (or the group's `defaults`) can set `"facing"` (`north`, `south`, `east`, `west`) so people face their machine or counter. The group wakes when the condition holds, or as soon as anyone hurts or kills one of them. When it wakes, the game sets `encounter_<id>_<group>_roused`. Use that flag to hide "ask nicely" spots once the shooting has started, and put it in `calmUntil` too (with `any`) so the group stays awake if the player leaves and comes back. Leg Day's `recwell` encounter is the example.
+
+When a cutscene ends, the fight it set up starts on that same frame. That lets a cutscene stage the fighters as actors in the same spots without a blink.
+
+Minigame kind `squat` (`content/data/minigames.json`, `Minigames/SquatSet.cs`) takes `reps`, `strikes`, `cycle` (seconds per rep), `fatigue` (cycle speed-up per rep), `zone` / `zoneShrink` / `minZone` (depth window), and `rest`.
 
 ## Dialogue conditions
 

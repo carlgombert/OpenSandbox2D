@@ -1430,7 +1430,7 @@
     "color": "burntorange",
     "sprite": "npc_carl",
     "portrait": "carl",
-    "panic": "fight",
+    "panic": "flee",
     "tier": "key",
     "places": {
       "home": {
@@ -1449,9 +1449,45 @@
         "x": 6,
         "y": 6,
         "facing": "north"
+      },
+      "rec": {
+        "map": "interior_recwell",
+        "x": 16,
+        "y": 13,
+        "facing": "north"
+      },
+      "rec_rack": {
+        "map": "interior_recwell",
+        "x": 10,
+        "y": 7,
+        "facing": "west"
       }
     },
     "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "rec_rack",
+        "do": "idle",
+        "facing": "west",
+        "priority": 10,
+        "when": {
+          "flag": "encounter_recwell_done",
+          "notFlag": "leg_day_after_seen"
+        }
+      },
+      {
+        "from": 0,
+        "to": 24,
+        "place": "rec",
+        "do": "idle",
+        "facing": "north",
+        "priority": 10,
+        "when": {
+          "flag": "carl_lift_started",
+          "notFlag": "leg_day_after_seen"
+        }
+      },
       {
         "from": 0,
         "to": 10,
@@ -1469,6 +1505,192 @@
         "to": 24,
         "place": "bar",
         "do": "idle"
+      }
+    ]
+  },
+  {
+    "id": "bg_rec_rack_a",
+    "name": {
+      "en": "Gym regular"
+    },
+    "map": "interior_recwell",
+    "x": 4,
+    "y": 6,
+    "dialogue": "",
+    "color": "magenta",
+    "sprite": "civilian_gym_c",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_recwell",
+        "x": 4,
+        "y": 6,
+        "facing": "north"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work",
+        "facing": "north"
+      }
+    ]
+  },
+  {
+    "id": "bg_rec_rack_b",
+    "name": {
+      "en": "Gym regular"
+    },
+    "map": "interior_recwell",
+    "x": 12,
+    "y": 6,
+    "dialogue": "",
+    "color": "steel",
+    "sprite": "civilian_gym_a",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_recwell",
+        "x": 12,
+        "y": 6,
+        "facing": "north"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work",
+        "facing": "north"
+      }
+    ]
+  },
+  {
+    "id": "bg_rec_bench",
+    "name": {
+      "en": "Bench guy"
+    },
+    "map": "interior_recwell",
+    "x": 17,
+    "y": 6,
+    "dialogue": "",
+    "color": "maroon",
+    "sprite": "civilian_gym_d",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_recwell",
+        "x": 17,
+        "y": 6,
+        "facing": "north"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work",
+        "facing": "north"
+      }
+    ]
+  },
+  {
+    "id": "bg_rec_cable",
+    "name": {
+      "en": "Gym regular"
+    },
+    "map": "interior_recwell",
+    "x": 23,
+    "y": 6,
+    "dialogue": "",
+    "color": "leaf",
+    "sprite": "civilian_gym_e",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_recwell",
+        "x": 23,
+        "y": 6,
+        "facing": "north"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work",
+        "facing": "north"
+      }
+    ]
+  },
+  {
+    "id": "bg_rec_treadmill",
+    "name": {
+      "en": "Treadmill guy"
+    },
+    "map": "interior_recwell",
+    "x": 21,
+    "y": 10,
+    "dialogue": "",
+    "color": "slate",
+    "sprite": "civilian_gym_b",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_recwell",
+        "x": 21,
+        "y": 10,
+        "facing": "north"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work",
+        "facing": "north"
+      }
+    ]
+  },
+  {
+    "id": "bg_rec_dumbbells",
+    "name": {
+      "en": "Dumbbell guy"
+    },
+    "map": "interior_recwell",
+    "x": 5,
+    "y": 10,
+    "dialogue": "",
+    "color": "steel",
+    "sprite": "civilian_gym_a",
+    "panic": "flee",
+    "tier": "background",
+    "places": {
+      "post": {
+        "map": "interior_recwell",
+        "x": 5,
+        "y": 10,
+        "facing": "north"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "post",
+        "do": "work",
+        "facing": "north"
       }
     ]
   },

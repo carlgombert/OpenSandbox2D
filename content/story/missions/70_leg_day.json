@@ -1,0 +1,73 @@
+{
+  "id": "leg_day",
+  "title": "Leg Day",
+  "group": "side",
+  "giver": "friend_carl",
+  "freePlay": true,
+  "noPolice": ["interior_recwell"],
+  "summary": "Carl wanted to lift. It's leg day, and the RecWell is packed: every rack, every bench, a guy curling in the squat rack. Carl isn't waiting.",
+  "start": {
+    "flag": "carl_lift_started"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "ask_rack",
+      "en": "Ask the guy in the squat rack how long he'll be.",
+      "hint": "He's in the middle rack, against the mirrors.",
+      "done": {
+        "any": [
+          {
+            "flag": "recwell_brawl"
+          },
+          {
+            "flag": "encounter_recwell_regulars_roused"
+          }
+        ]
+      },
+      "target": {
+        "map": "interior_recwell",
+        "x": 8,
+        "y": 6,
+        "label": "Squat rack"
+      }
+    },
+    {
+      "id": "clear_rec",
+      "en": "Clear everyone out of the RecWell.",
+      "hint": "Carl's got your back. Nobody leaves the rack on their own.",
+      "done": {
+        "flag": "encounter_recwell_done"
+      }
+    },
+    {
+      "id": "squat",
+      "en": "Leg day: eight clean squats at the rack.",
+      "hint": "Press SPACE or click when the bar is in the green at the bottom of each rep.",
+      "done": {
+        "flag": "leg_day_done"
+      },
+      "target": {
+        "map": "interior_recwell",
+        "x": 8,
+        "y": 6,
+        "label": "Squat rack"
+      }
+    },
+    {
+      "id": "catch_breath",
+      "en": "Catch your breath with Carl.",
+      "done": {
+        "flag": "leg_day_after_seen"
+      },
+      "target": {
+        "npc": "friend_carl"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "toast": "Carl wants to study at Walter Library next."
+    }
+  ]
+}

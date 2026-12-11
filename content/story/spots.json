@@ -484,6 +484,31 @@
       "effects": [
         { "setFlag": "housewarming_go" }
       ]
+    },
+    {
+      "id": "recwell_ask_rack",
+      "map": "interior_recwell",
+      "freePlay": true,
+      "x": 8,
+      "y": 6,
+      "radius": 2.2,
+      "prompt": "Ask how long he'll be on the squat rack",
+      "show": { "flag": "rec_walk_seen", "notFlag": ["recwell_brawl", "encounter_recwell_regulars_roused", "encounter_recwell_done"] },
+      "cutscene": "recwell_all_taken"
+    },
+    {
+      "id": "recwell_squat",
+      "map": "interior_recwell",
+      "freePlay": true,
+      "x": 8,
+      "y": 6,
+      "radius": 1.8,
+      "prompt": "Get under the bar (leg day)",
+      "show": { "flag": "encounter_recwell_done", "notFlag": "leg_day_done" },
+      "effects": [
+        { "minigame": "leg_day" }
+      ],
+      "repeat": true
     }
   ]
 }

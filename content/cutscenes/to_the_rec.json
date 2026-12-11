@@ -1,0 +1,198 @@
+{
+  "id": "to_the_rec",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {
+      "type": "fade",
+      "alpha": 1.0,
+      "duration": 0.5
+    },
+    {
+      "type": "banner",
+      "title": "THE RECWELL",
+      "subtitle": "Nobody calls it that. It's the rec.",
+      "duration": 2.2
+    },
+    {
+      "type": "load_map",
+      "map": "interior_recwell",
+      "spawnX": 15,
+      "spawnY": 14
+    },
+    {
+      "type": "camera",
+      "tileX": 15.0,
+      "tileY": 9.0
+    },
+    {
+      "type": "move_player",
+      "toTileX": 15.0,
+      "toTileY": 13.4,
+      "duration": 0.0,
+      "facing": "north"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "carl",
+      "sprite": "npc_carl",
+      "npc": "friend_carl",
+      "tileX": 16.0,
+      "tileY": 13.4,
+      "facing": "north"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "reg1",
+      "sprite": "civilian_gym_c",
+      "tileX": 4,
+      "tileY": 6.1,
+      "facing": "north"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "reg2",
+      "sprite": "civilian_gym_a",
+      "tileX": 8,
+      "tileY": 6.1,
+      "facing": "north"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "reg3",
+      "sprite": "civilian_gym_b",
+      "tileX": 12,
+      "tileY": 6.1,
+      "facing": "north"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "reg4",
+      "sprite": "civilian_gym_d",
+      "tileX": 17,
+      "tileY": 6.1,
+      "facing": "north"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "reg5",
+      "sprite": "civilian_gym_e",
+      "tileX": 20,
+      "tileY": 6.1,
+      "facing": "north"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "reg6",
+      "sprite": "civilian_gym_c",
+      "tileX": 23,
+      "tileY": 6.2,
+      "facing": "north"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "reg7",
+      "sprite": "civilian_gym_d",
+      "tileX": 27,
+      "tileY": 6.3,
+      "facing": "north"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "reg8",
+      "sprite": "civilian_gym_e",
+      "tileX": 19,
+      "tileY": 10.1,
+      "facing": "north"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "reg9",
+      "sprite": "civilian_gym_b",
+      "tileX": 5,
+      "tileY": 10.3,
+      "facing": "north"
+    },
+    {
+      "type": "fade",
+      "alpha": 0.0,
+      "duration": 0.6
+    },
+    {
+      "type": "wait",
+      "duration": 0.5
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_happy",
+      "en": "Smell that bro? That's the rec. That's gains."
+    },
+    {
+      "type": "face_actor",
+      "actorId": "carl",
+      "facing": "west"
+    },
+    {
+      "type": "face_player",
+      "facing": "east"
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_neutral",
+      "en": "Okay, change of plans. I said chest and tris, but I skipped legs Monday. And Thursday. It's leg day bro."
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_happy",
+      "en": "Squats first. Then leg press till we can't walk to Chipotle. Bet?"
+    },
+    {
+      "type": "face_actor",
+      "actorId": "carl",
+      "facing": "north"
+    },
+    {
+      "type": "face_player",
+      "facing": "north"
+    },
+    {
+      "type": "wait",
+      "duration": 0.6
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_worried",
+      "en": "...Bro. Every rack is taken. Every bench. The leg press. Even the treadmills."
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_neutral",
+      "en": "Go ask squat rack guy how many sets he's got left. I'm not waiting forty minutes bro."
+    },
+    {
+      "type": "set_flag",
+      "flag": "rec_walk_seen"
+    },
+    {
+      "type": "move_actor",
+      "actorId": "carl",
+      "toTileX": 16.0,
+      "toTileY": 13.0,
+      "duration": 0.3,
+      "facing": "north"
+    },
+    {
+      "type": "release_camera"
+    }
+  ]
+}

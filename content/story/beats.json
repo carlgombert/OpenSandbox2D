@@ -273,6 +273,32 @@
       "id": "the_housewarming",
       "cutscene": "the_housewarming",
       "when": { "flag": "housewarming_go", "notFlag": "housewarming_done", "map": "dacha" }
+    },
+    {
+      "id": "to_the_rec",
+      "cutscene": "to_the_rec",
+      "freePlay": true,
+      "when": { "flag": "carl_lift_started", "notFlag": "rec_walk_seen", "npcAlive": "friend_carl" }
+    },
+    {
+      "id": "leg_day_after",
+      "cutscene": "leg_day_after",
+      "freePlay": true,
+      "when": { "flag": "leg_day_done", "notFlag": "leg_day_after_seen", "map": "interior_recwell", "npcAlive": "friend_carl" }
+    },
+    {
+      "id": "leg_day_after_alone",
+      "cutscene": "leg_day_after_alone",
+      "freePlay": true,
+      "when": { "flag": "leg_day_done", "notFlag": "leg_day_after_seen", "map": "interior_recwell", "npcDead": "friend_carl" }
+    },
+    {
+      "id": "rec_reopens",
+      "freePlay": true,
+      "effects": [
+        { "setFlag": "rec_reopened" }
+      ],
+      "when": { "flag": "leg_day_after_seen", "notFlag": "rec_reopened", "not": { "map": "interior_recwell" } }
     }
   ]
 }

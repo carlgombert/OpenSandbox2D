@@ -33,8 +33,9 @@ public sealed class EndgameWalkthroughTests
     }
 
     private readonly string _content = Path.Combine(CutsceneRunnerTests.FindRepoRoot(), "content");
-    private readonly StoryDirector _story;
-    private readonly StoryWorld _world;
+    private StoryDirector _story;
+    private StoryWorld _world;
+    private bool _freePlay;
     private readonly CutsceneCatalog _cutscenes;
     private readonly EncounterCatalog _encounters;
     private readonly State _s = new();
@@ -149,10 +150,19 @@ public sealed class EndgameWalkthroughTests
         Assert.NotNull(StoryWorld.Use(spot!, _s, out _));
     }
 
+    /// <summary>From here on, play as a free-play save: only content marked <c>"freePlay": true</c> runs.</summary>
+    private void AsFreePlay()
+    {
+        _freePlay = true;
+        _story = _story.FreePlayOnly();
+        _world = _world.FreePlayOnly();
+    }
+
     private void Win(string encounter, params string[] groups)
     {
         var def = _encounters.Find(encounter);
         Assert.True(def is not null, $"encounter {encounter}");
+        Assert.True(!_freePlay || def!.FreePlay, $"encounter {encounter} does not run in free play");
         Assert.True(def!.When.Evaluate(_s), $"encounter {encounter} is not running");
         foreach (var g in groups)
         {
@@ -166,6 +176,94 @@ public sealed class EndgameWalkthroughTests
     }
 
     private bool Done(string mission) => StoryDirector.IsDone(_story.Find(mission)!, _s);
+
+    [Fact]
+    public void FreePlay_RunsOnlyMarkedContent()
+    {
+        var story = _story.FreePlayOnly();
+        var world = _world.FreePlayOnly();
+        Assert.Contains(story.Missions, m => m.Id == "leg_day");
+        Assert.All(story.Missions, m => Assert.True(m.FreePlay, m.Id));
+        Assert.All(story.Beats, b => Assert.True(b.FreePlay, b.Id));
+        Assert.All(world.Spots, x => Assert.True(x.FreePlay, x.Id));
+        Assert.DoesNotContain(story.Beats, b => b.Id == "prologue");
+        Assert.Empty(world.Locks);
+
+        // a free-play beat or spot only plays cutscenes; whatever it needs must run in free play too
+        foreach (var e in _encounters.All.Where(x => x.Map == "interior_recwell"))
+            Assert.True(e.FreePlay, e.Id);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LegDay_ToTheRec_ClearIt_Squat(bool freePlay)
+    {
+        if (freePlay)
+            AsFreePlay();
+        var presence = StoryPresence.LoadFromFile(Path.Combine(_content, "story", "presence.json"));
+        bool RegularsIn() => presence.IsPresent("bg_rec_bench", _s, story: !freePlay);
+        Assert.True(RegularsIn());                                // a normal day at the rec
+        bool PoliceHeld(string map) => _story.Missions.Any(m => m.HoldsPolice(map) && StoryDirector.IsActive(m, _s));
+        Assert.False(PoliceHeld("interior_recwell"));
+
+        At("town_center", 99, 21, 14f);
+        Choose("met_carl", "carl_lift_started");                  // Carl: "Let's go. Just the lift."
+        Assert.Contains("to_the_rec", _played);
+        Assert.Equal("interior_recwell", _s.MapId);
+        Assert.False(RegularsIn());                               // the fight's own people take the machines
+
+        // every machine taken: the regulars stand calm at their posts until someone asks or someone shoots
+        var fight = _encounters.Find("recwell")!;
+        var regulars = fight.Groups.Single();
+        Assert.True(fight.When.Evaluate(_s));
+        Assert.False(regulars.CalmUntil!.Evaluate(_s));
+        Assert.True(PoliceHeld("interior_recwell"));              // nobody calls the militia about the rec
+        Assert.False(PoliceHeld("town_center"));                  // ...but the rest of town still does
+
+        At("interior_recwell", 8, 7.4f);
+        Assert.DoesNotContain(_world.Shown(_s), x => x.Id == "recwell_squat");
+        Use("recwell_ask_rack");
+        Assert.Contains("recwell_all_taken", _played);
+        Assert.True(regulars.CalmUntil.Evaluate(_s));
+        Assert.DoesNotContain(_world.Shown(_s), x => x.Id == "recwell_ask_rack");
+
+        Win("recwell");
+        Use("recwell_squat");
+        Choose("leg_day_done");                                   // the squat minigame's onWin
+        Assert.Contains("leg_day_after", _played);
+        Assert.DoesNotContain("leg_day_after_alone", _played);
+        Assert.True(_s.HasFlag("carl_walter_next"));
+        Assert.True(Done("leg_day"));
+        Assert.False(PoliceHeld("interior_recwell"));
+        Assert.DoesNotContain(_world.Shown(_s), x => x.Id.StartsWith("recwell_", StringComparison.Ordinal));
+        Assert.False(RegularsIn());                               // nobody walks back in while you stand there
+
+        At("town_center", 102, 61);
+        At("interior_recwell", 15, 14);
+        Assert.True(RegularsIn());                                // next time you come in, the regulars are back
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LegDay_ShootingFirst_SkipsTheAsk(bool freePlay)
+    {
+        if (freePlay)
+            AsFreePlay();
+        At("town_center", 99, 21, 14f);
+        Choose("met_carl", "carl_lift_started");
+        At("interior_recwell", 8, 7.4f);
+        var fight = _encounters.Find("recwell")!;
+        Choose(fight.GroupRousedFlag("regulars"));                // the game sets this when a calm group wakes up
+        Assert.True(fight.Groups.Single().CalmUntil!.Evaluate(_s));
+        Assert.DoesNotContain(_world.Shown(_s), x => x.Id == "recwell_ask_rack");
+        Assert.DoesNotContain("recwell_all_taken", _played);
+        Win("recwell");
+        Use("recwell_squat");
+        Choose("leg_day_done");
+        Assert.True(Done("leg_day"));
+    }
 
     [Fact]
     public void Moscow_PageTwo_ThroughTheHeist()

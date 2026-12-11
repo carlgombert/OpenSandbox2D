@@ -231,6 +231,15 @@ public sealed class UiPainter
         sb.Draw(tex, new Rectangle(x, y, tex.Width * scale, tex.Height * scale), Color.White * alpha);
     }
 
+    /// <summary>Part of a sprite (e.g. a face cropped out of a portrait), drawn 1:1 at (x, y).</summary>
+    public void SpriteRegion(SpriteBatch sb, string id, Rectangle source, int x, int y, Color tint)
+    {
+        if (!_sprites.TryGet(id, out var tex))
+            return;
+        var src = Rectangle.Intersect(source, tex.Bounds);
+        sb.Draw(tex, new Rectangle(x + src.X - source.X, y + src.Y - source.Y, src.Width, src.Height), src, tint);
+    }
+
     /// <summary>Item icon centred in a box; unknown ids fall back to <c>icon_unknown</c>.</summary>
     public void Icon(SpriteBatch sb, string id, Rectangle box, float alpha = 1f, int scale = 1)
     {

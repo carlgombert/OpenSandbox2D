@@ -1,0 +1,45 @@
+{
+  "id": "gym_banner",
+  "width": 34,
+  "height": 26,
+  "anchorX": 17,
+  "anchorY": 32,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "maroon",
+    "b": "crimson",
+    "c": "gold",
+    "d": "cream"
+  },
+  "pixels": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "acccccccccccccccccccccccccccccccca",
+    "acaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca",
+    "acaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca",
+    "acaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca",
+    "acaacccacacacccaaaaaccaacccaaccaca",
+    "acaaacaacacacaaaaaaacacacaaacaaaca",
+    "acaaacaacccaccaaaaaaccaaccaacaaaca",
+    "acaaacaacacacaaaaaaacacacaaacaaaca",
+    "acaaacaacacacccaaaaacacacccaaccaca",
+    "acaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca",
+    "acaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca",
+    "acaaaddaadaaaaaadadaadaaddaaddaaca",
+    "acaadaaadadaaaaadadadadadadadadaca",
+    "acaadadadadaaaaadddadddaddaadadaca",
+    "acaadadadadaaaaadadadadadadadadaca",
+    "acaaaddaadaaaaaadadadadadadaddaaca",
+    "acaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca",
+    "acaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca",
+    "acaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaca",
+    "acccccccccccccccccccccccccccccccca",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    ".aa..aa..aa..aa..aa..aa..aa..aa..a",
+    "..a...a...a...a...a...a...a...a...",
+    "..................................",
+    ".................................."
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "recwell_all_taken",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {
+      "type": "move_player",
+      "toTileX": 8.0,
+      "toTileY": 7.4,
+      "facing": "north",
+      "pace": "walk"
+    },
+    {
+      "type": "wait",
+      "duration": 0.3
+    },
+    {
+      "type": "say",
+      "speakerId": "",
+      "speakerName": "Guy in the squat rack",
+      "en": "Huh? Oh. I got like six more sets bro."
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_neutral",
+      "en": "Six?"
+    },
+    {
+      "type": "say",
+      "speakerId": "",
+      "speakerName": "Guy in the squat rack",
+      "en": "Then she's got it after me. Then him. You can use the curl bar though."
+    },
+    {
+      "type": "say",
+      "speakerId": "",
+      "speakerName": "Guy curling in the squat rack",
+      "en": "I'm almost done. Like twenty minutes. Maybe thirty."
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_worried",
+      "en": "Bro you're CURLING. In the SQUAT RACK."
+    },
+    {
+      "type": "say",
+      "speakerId": "",
+      "speakerName": "Guy curling in the squat rack",
+      "en": "It's the only bar with the good grip."
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_neutral",
+      "en": "It's leg day bro. We're not waiting. I'm not waiting."
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_happy",
+      "en": "Clear 'em out. Every machine."
+    },
+    {
+      "type": "set_flag",
+      "flag": "recwell_brawl"
+    }
+  ]
+}

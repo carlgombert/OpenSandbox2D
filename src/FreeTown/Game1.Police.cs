@@ -67,10 +67,15 @@ public partial class Game1
     {
         var path = Path.Combine(_dataDir, "police.json");
         _policeConfig = File.Exists(path) ? PoliceConfig.LoadFromFile(path) : PoliceConfig.Default();
-        _police = new PoliceSystem(_policeConfig);
+        _police = new PoliceSystem(_policeConfig) { CrimesIgnored = PoliceHeldByStory };
         _events.Subscribe<DetentionRequest>(OnDetention);
         _log.Info($"Police: {_policeConfig.Tiers.Count} tiers, {_policeConfig.Archetypes.Count} archetypes");
     }
+
+    /// <summary>An active mission with <c>"noPolice"</c> for this map keeps the police out (Leg Day in the rec).</summary>
+    private bool PoliceHeldByStory(int playerId, string mapId) =>
+        StoryRuns && _storyState is not null &&
+        Director.Missions.Any(m => m.HoldsPolice(mapId) && StoryDirector.IsActive(m, _storyState));
 
     private void TickPolice(in WorldPerceptionFrame frame, float dt)
     {

@@ -27,6 +27,18 @@ public sealed class MissionDef
     public MissionGroup Group { get; init; } = MissionGroup.Side;
     public string? Giver { get; init; }
 
+    /// <summary>Also runs in free play (<c>"freePlay": true</c>): side jobs that stand on their own, like Carl's.</summary>
+    public bool FreePlay { get; init; }
+
+    /// <summary>Maps where nobody calls the police while this mission is active: <c>"noPolice": ["interior_recwell"]</c>,
+    /// or <c>true</c> for anywhere. Its fight is a private matter, like clearing the rec with Carl: crimes there are
+    /// not reported and witnesses stand down.</summary>
+    public IReadOnlyList<string> NoPoliceMaps { get; init; } = Array.Empty<string>();
+
+    /// <summary>True when crimes on <paramref name="mapId"/> go unreported while this mission is active.</summary>
+    public bool HoldsPolice(string mapId) =>
+        NoPoliceMaps.Any(m => m == "*" || string.Equals(m, mapId, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>When the mission starts (is offered and enters the journal).</summary>
     public StoryCondition Start { get; init; } = StoryCondition.Always;
 
@@ -43,6 +55,22 @@ public sealed class MissionDef
 
     public static string ActiveFlagFor(string id) => $"mission_{id}_active";
     public static string DoneFlagFor(string id) => $"mission_{id}_done";
+
+    private static IReadOnlyList<string> ParseNoPolice(JsonElement root, string ctx)
+    {
+        if (!root.TryGetProperty("noPolice", out var np))
+            return Array.Empty<string>();
+        return np.ValueKind switch
+        {
+            JsonValueKind.True => new[] { "*" },
+            JsonValueKind.False => Array.Empty<string>(),
+            JsonValueKind.String => new[] { np.GetString()! },
+            JsonValueKind.Array => np.EnumerateArray().Select(e => e.ValueKind == JsonValueKind.String
+                ? e.GetString()!
+                : throw new InvalidDataException($"{ctx}.noPolice: map ids must be strings.")).ToList(),
+            _ => throw new InvalidDataException($"{ctx}.noPolice: expected true or a list of map ids.")
+        };
+    }
 
     public static MissionDef Parse(string json, string sourceName)
     {
@@ -81,6 +109,8 @@ public sealed class MissionDef
             SummaryEn = Opt(root, "summary") ?? "",
             Group = ParseGroup(Opt(root, "group"), ctx),
             Giver = Opt(root, "giver"),
+            FreePlay = root.TryGetProperty("freePlay", out var fp) && fp.ValueKind == JsonValueKind.True,
+            NoPoliceMaps = ParseNoPolice(root, ctx),
             Start = root.TryGetProperty("start", out var start) ? StoryCondition.Parse(start, $"{ctx}.start") : StoryCondition.Always,
             Ordered = !root.TryGetProperty("ordered", out var ord) || ord.ValueKind != JsonValueKind.False,
             Objectives = objectives,

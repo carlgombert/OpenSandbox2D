@@ -54,6 +54,9 @@ public sealed partial class WorldScene
         _smokeAccum = 0f;
         if (runner is { Active: true, HasCameraOverride: true })
             SyncCutsceneCamera();
+        // A scene that staged a fight's people as actors hands over to the real fight on this same frame.
+        if (runner is null)
+            SyncEncounter();
     }
 
     // Inverse of ApplyCutscenePlayerMove / ApplyCutsceneNpcMove: tile (x, y) means "standing centred in that tile".

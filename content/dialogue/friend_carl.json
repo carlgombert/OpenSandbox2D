@@ -2,29 +2,36 @@
   "id": "friend_carl",
   "character": "friend_carl",
   "start": "greet",
+  "starts": [
+    { "requires": { "flag": "leg_day_after_seen" }, "node": "post_leg" },
+    { "requires": { "flag": "encounter_recwell_done", "notFlag": "leg_day_done" }, "node": "at_rec" },
+    { "requires": { "flag": "carl_lift_started", "notFlag": "encounter_recwell_done" }, "node": "mid_rec" },
+    { "requires": { "flag": "met_carl" }, "node": "hub" }
+  ],
   "nodes": {
     "greet": {
       "portrait": "happy",
       "en": "Yo bro! You're the new guy from Block 7, right? Carl. I'm on Peter and Morrie's couch for now. You tryna lift today?",
       "choices": [
-        { "en": "Sure, let's lift.", "effects": [{ "setFlag": "met_carl" }], "next": "lift_yes" },
-        { "en": "Not today.", "effects": [{ "setFlag": "met_carl" }], "next": "lift_no" },
+        { "en": "Sure, let's lift.", "requires": { "notFlag": "carl_lift_started" }, "effects": [{ "setFlag": "met_carl" }], "next": "lift_yes" },
+        { "en": "Not today.", "requires": { "notFlag": "carl_lift_started" }, "effects": [{ "setFlag": "met_carl" }], "next": "lift_no" },
         { "en": "What's up, Carl?", "effects": [{ "setFlag": "met_carl" }], "next": "hub" },
         { "en": "Later.", "next": null }
       ]
     },
     "lift_yes": {
       "portrait": "happy",
-      "en": "Bet. I'm hitting chest and tris at the rec around six. Then you wanna study at Walter after? I got a stats quiz Thursday and I'm cooked bro.",
+      "en": "Bet. Let's hit the rec right now bro. Then you wanna study at Walter after? My OS project's due Friday and my shell still segfaults bro.",
       "choices": [
-        { "en": "Walter after. Sure.", "effects": [{ "setFlag": "carl_study_invite" }], "next": "walter_yes" },
+        { "en": "Let's go. Walter after.", "effects": [{ "setFlag": "carl_study_invite" }, { "setFlag": "carl_lift_started" }], "next": null },
+        { "en": "Let's go. Just the lift.", "effects": [{ "setFlag": "carl_lift_started" }], "next": null },
         { "en": "What's Walter?", "next": "walter" },
-        { "en": "Just the lift.", "next": "hub" }
+        { "en": "Actually, not right now.", "next": "lift_no" }
       ]
     },
     "lift_no": {
       "portrait": "neutral",
-      "en": "All good bro, rest day. You wanna study at Walter then? Lowkey I haven't opened the book once this week.",
+      "en": "All good bro, rest day. You wanna study at Walter then? Lowkey I haven't touched my algorithms homework all week.",
       "choices": [
         { "en": "Sure.", "effects": [{ "setFlag": "carl_study_invite" }], "next": "walter_yes" },
         { "en": "What's Walter?", "next": "walter" },
@@ -46,10 +53,43 @@
         { "en": "Got it.", "next": "hub" }
       ]
     },
+    "post_leg": {
+      "portrait": "happy",
+      "en": "Bro my quads are still cooked from leg day. I sat on Peter's couch and couldn't get up for ten minutes. You still coming to Walter?",
+      "choices": [
+        { "en": "Walter. Bet.", "effects": [{ "setFlag": "carl_study_invite" }], "next": "walter_soon" },
+        { "en": "What's Walter again?", "next": "walter" },
+        { "en": "What's good?", "next": "hub" }
+      ]
+    },
+    "walter_soon": {
+      "portrait": "neutral",
+      "en": "Bet bro. I'll hit you up when I'm heading over. Bring a snack. And if you know anything about fork(), I need you.",
+      "choices": [
+        { "en": "Got it.", "next": "hub" }
+      ]
+    },
+    "at_rec": {
+      "portrait": "happy",
+      "en": "Racks are open bro! Nobody's curling in there now. Get under the bar, I got you on the spot.",
+      "choices": [
+        { "en": "On it.", "next": null },
+        { "en": "What's up?", "next": "hub" }
+      ]
+    },
+    "mid_rec": {
+      "portrait": "neutral",
+      "en": "Bro the racks aren't gonna clear themselves. It's leg day.",
+      "choices": [
+        { "en": "Right.", "next": null },
+        { "en": "What's up?", "next": "hub" }
+      ]
+    },
     "hub": {
       "portrait": "neutral",
       "en": "What's good bro?",
       "choices": [
+        { "en": "Wanna lift?", "requires": { "notFlag": "carl_lift_started" }, "next": "lift_yes" },
         { "en": "Want a drink?", "next": "vodka" },
         { "en": "You eat yet?", "next": "chipotle" },
         { "en": "How's school?", "next": "school" },
@@ -90,10 +130,35 @@
     },
     "school": {
       "portrait": "neutral",
-      "en": "School's fine bro. Got a C on the stats midterm, which, bet, I'll take it. It's the people that's the problem.",
+      "en": "School's fine bro. Comp sci. One more semester after this one and I'm done. It's the people that's the problem.",
       "choices": [
+        { "en": "What are you taking?", "next": "classes" },
         { "en": "What people?", "next": "axo" },
-        { "en": "Good luck with stats.", "next": "hub" }
+        { "en": "Good luck.", "next": "hub" }
+      ]
+    },
+    "classes": {
+      "portrait": "worried",
+      "en": "Operating systems and algorithms bro. OS is killing me. We gotta write our own shell in C and mine keeps forking itself till my laptop freezes.",
+      "choices": [
+        { "en": "And algorithms?", "next": "classes_algo" },
+        { "en": "What about next semester?", "next": "classes_next" },
+        { "en": "Sounds rough.", "next": "hub" }
+      ]
+    },
+    "classes_algo": {
+      "portrait": "worried",
+      "en": "Algorithms is all dynamic programming right now. I get it when the TA does it on the board, then I open the homework and bro, it's a different language.",
+      "choices": [
+        { "en": "What about next semester?", "next": "classes_next" },
+        { "en": "You'll get it.", "next": "hub" }
+      ]
+    },
+    "classes_next": {
+      "portrait": "happy",
+      "en": "Last semester bro. Just capstone and a networks elective. I'm grinding LeetCode at Walter every night tryna have an offer by graduation. It's happening bro, bet.",
+      "choices": [
+        { "en": "Nice.", "next": "hub" }
       ]
     },
     "axo": {
@@ -138,8 +203,17 @@
       "portrait": "happy",
       "en": "The rec bro. RecWell, but nobody calls it that. I'm there basically every day. You tryna lift?",
       "choices": [
-        { "en": "Sure, let's lift.", "next": "lift_yes" },
-        { "en": "Not today.", "next": "lift_no" }
+        { "en": "Sure, let's lift.", "requires": { "notFlag": "carl_lift_started" }, "next": "lift_yes" },
+        { "en": "Not today.", "requires": { "notFlag": "carl_lift_started" }, "next": "lift_no" },
+        { "en": "My legs are still dead from leg day.", "requires": { "flag": "leg_day_done" }, "next": "legs_cooked" },
+        { "en": "Cool.", "requires": { "flag": "carl_lift_started" }, "next": "hub" }
+      ]
+    },
+    "legs_cooked": {
+      "portrait": "happy",
+      "en": "Bro same. I went down the stairs at the flat backwards this morning. Next time we run it back it's push day. Chest and tris. Not legs bro. Not for a while.",
+      "choices": [
+        { "en": "Bet.", "next": "hub" }
       ]
     },
     "roommates": {

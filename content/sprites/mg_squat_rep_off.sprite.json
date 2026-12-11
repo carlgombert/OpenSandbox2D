@@ -1,0 +1,24 @@
+{
+  "id": "mg_squat_rep_off",
+  "width": 11,
+  "height": 11,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "charcoal"
+  },
+  "pixels": [
+    "...bbbbb...",
+    "..bbcccbb..",
+    ".bccccbbba.",
+    "bbcccbbbbaa",
+    "bcccbbbbbba",
+    "bccbbabbbaa",
+    "bcbbbbbbaaa",
+    "bbbbbbbaaaa",
+    ".bbbbbaaaa.",
+    "..aabaaaa..",
+    "...aaaaa..."
+  ]
+}

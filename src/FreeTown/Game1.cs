@@ -697,7 +697,7 @@ public partial class Game1 : Game
                 RefreshMenuContext();
                 DropFromBag(_gameHud.UpdateBag(intent, dt));
                 if (_gameHud.TakeTrackRequest() is { } track)
-                    _story.Focus(track);
+                    Director.Focus(track);
 
                 intent = PlayerIntent.None(intent.PlayerId);
             }

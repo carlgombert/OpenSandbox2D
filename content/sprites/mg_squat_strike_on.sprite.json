@@ -1,0 +1,24 @@
+{
+  "id": "mg_squat_strike_on",
+  "width": 9,
+  "height": 9,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "oxblood",
+    "c": "burgundy",
+    "d": "signalred",
+    "e": "coral"
+  },
+  "pixels": [
+    "aaaaaaaaa",
+    "accccccca",
+    "abebbbeba",
+    "abbdbdbba",
+    "abbbdbbba",
+    "abbdbdbba",
+    "abdbbbdba",
+    "abbbbbbba",
+    "aaaaaaaaa"
+  ]
+}

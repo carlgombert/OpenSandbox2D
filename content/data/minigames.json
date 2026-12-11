@@ -44,6 +44,37 @@
           "toast": "The shutter comes down at Window 7. Gorbunova will be back tomorrow. So will the queue."
         }
       ]
+    },
+    {
+      "id": "leg_day",
+      "kind": "squat",
+      "title": "LEG DAY",
+      "hint": "SPACE or click at the bottom of each rep.",
+      "reps": 8,
+      "strikes": 3,
+      "cycle": 1.9,
+      "fatigue": 0.06,
+      "zone": 0.2,
+      "zoneShrink": 0.012,
+      "minZone": 0.09,
+      "onWin": [
+        {
+          "setFlag": "leg_day_done"
+        },
+        {
+          "toast": "Eight clean reps. Your legs are shaking. Carl is screaming."
+        }
+      ],
+      "onLose": [
+        {
+          "toast": "You rack it. Carl says take a breath and get back under it, bro."
+        }
+      ],
+      "onQuit": [
+        {
+          "toast": "You walk away from the rack. Carl looks hurt."
+        }
+      ]
     }
   ]
 }

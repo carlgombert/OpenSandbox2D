@@ -1,0 +1,29 @@
+{
+  "id": "mg_squat_rep_on",
+  "width": 11,
+  "height": 11,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "maroon",
+    "c": "crimson",
+    "d": "signalred",
+    "e": "steel",
+    "f": "golddark",
+    "g": "mustard",
+    "h": "gold"
+  },
+  "pixels": [
+    "...ggggg...",
+    "..ghdddhg..",
+    ".gddddcccf.",
+    "ghdddccccff",
+    "gdddeeecccf",
+    "gddceaeccbf",
+    "gdcceeecbbf",
+    "ghcccccbbff",
+    ".gccccbbbf.",
+    "..ffcbbff..",
+    "...fffff..."
+  ]
+}

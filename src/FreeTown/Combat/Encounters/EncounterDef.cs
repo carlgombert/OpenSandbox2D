@@ -17,7 +17,7 @@ public enum GroupStartKind
 }
 
 /// <summary>One fighter. <c>hold</c> fighters keep their post and shoot from it until the player is close or they
-/// are hit; the rest advance and strafe. Positions are tiles.</summary>
+/// are hit; the rest advance and strafe. Positions are tiles. <c>facing</c> is how they stand when they spawn.</summary>
 public sealed record EncounterMember(
     float X,
     float Y,
@@ -29,8 +29,14 @@ public sealed record EncounterMember(
     float FireInterval,
     bool Hold,
     float AggroTiles,
-    float Range);
+    float Range,
+    string? Facing = null);
 
+/// <summary>
+/// One wave of an encounter. With <see cref="CalmUntil"/> its fighters stand quietly at their posts (no aiming, no
+/// shooting, and allies leave them alone) until that condition holds or the player hits one of them: the gym
+/// regulars on their machines before anyone starts anything.
+/// </summary>
 public sealed record EncounterGroup(
     string Id,
     GroupStartKind Start,
@@ -42,7 +48,8 @@ public sealed record EncounterGroup(
     (float X, float Y)? Checkpoint,
     string? ToastEn,
     string? BarkEn,
-    IReadOnlyList<EncounterMember> Members);
+    IReadOnlyList<EncounterMember> Members,
+    StoryCondition? CalmUntil = null);
 
 /// <summary>A friend who fights beside the player (Zhenya). Never dies: at low health they duck and recover.</summary>
 public sealed record EncounterAlly(
@@ -70,6 +77,7 @@ public sealed record EncounterDrill(
     float RefitTaps,
     IReadOnlyList<StoryEffect> OnDone);
 
+/// <summary>A story fight. <paramref name="FreePlay"/>: also runs in a free-play save (<c>"freePlay": true</c>).</summary>
 public sealed record EncounterDef(
     string Id,
     string Map,
@@ -81,13 +89,17 @@ public sealed record EncounterDef(
     IReadOnlyList<EncounterAlly> Allies,
     IReadOnlyList<EncounterGroup> Groups,
     EncounterDrill? Drill,
-    IReadOnlyList<StoryEffect> OnClear)
+    IReadOnlyList<StoryEffect> OnClear,
+    bool FreePlay = false)
 {
     /// <summary>Set when the encounter is won (all groups down, or <see cref="EndWhen"/>).</summary>
     public string DoneFlag => $"encounter_{Id}_done";
 
     /// <summary>Set when one group is down (all its members dead): gates spots like the day-gate keypad.</summary>
     public string GroupClearFlag(string groupId) => $"encounter_{Id}_{groupId}_clear";
+
+    /// <summary>Set when a calm group wakes up (see <see cref="EncounterGroup.CalmUntil"/>): hides "ask nicely" spots.</summary>
+    public string GroupRousedFlag(string groupId) => $"encounter_{Id}_{groupId}_roused";
 
     public bool Hides(string npcId)
     {
@@ -183,7 +195,8 @@ public sealed class EncounterCatalog
             Pair(el, "respawn", ctx) ?? (1f, 1f),
             el.TryGetProperty("hideNpcs", out var h) ? h.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : Array.Empty<string>(),
             allies, groups, drill,
-            StoryEffect.ParseList(el, "onClear", ctx));
+            StoryEffect.ParseList(el, "onClear", ctx),
+            el.TryGetProperty("freePlay", out var fp) && fp.ValueKind == JsonValueKind.True);
     }
 
     private static EncounterGroup ParseGroup(JsonElement g, string ctx)
@@ -230,13 +243,15 @@ public sealed class EncounterCatalog
                     Float(m, "fire", Float(defaults, "fire", 1.3f)),
                     Bool(m, "hold") ?? Bool(defaults, "hold") ?? false,
                     Float(m, "aggro", Float(defaults, "aggro", 5f)),
-                    Float(m, "range", Float(defaults, "range", 240f))));
+                    Float(m, "range", Float(defaults, "range", 240f)),
+                    Str(m, "facing") ?? Str(defaults, "facing")));
             }
         }
 
         return new EncounterGroup(id, kind, after, near, when,
             Float(g, "delay", 0f), Float(g, "stagger", 0.35f),
-            Pair(g, "checkpoint", ctx), Str(g, "toast"), Str(g, "bark"), members);
+            Pair(g, "checkpoint", ctx), Str(g, "toast"), Str(g, "bark"), members,
+            g.TryGetProperty("calmUntil", out var cu) ? StoryCondition.Parse(cu, ctx + ".calmUntil") : null);
     }
 
     private static string? Str(JsonElement el, string key) =>

@@ -717,10 +717,93 @@ def clinic() -> None:
     save_building(cv, s.id, s.d, fh)
 
 
+RECWELL = Spec("bld_recwell", w=16, d=5, floors=2, wall="panel", wall_ramp=RAMPS["coolconcrete"], trim="silver",
+               roof="flat", ground_h=40, floor_h=28, bay=32, win_w=20, win_h=16,
+               doors=[Door(8, "shop", canopy=True, lamp=True)], seed=71, grime=0.2, shopfront=True,
+               roof_props=True, windows_ground=True)
+
+
+def _runner(cv: Canvas, x: int, y: int, stride: int) -> None:
+    """A dark silhouette jogging on a treadmill behind the glass; (x, y) = treadmill deck left end."""
+    c = "night"
+    cv.rect(x, y, 12, 2, c); cv.vline(x + 11, y - 9, 9, c); cv.hline(x + 9, y - 9, 3, c)
+    hx = x + 6
+    cv.rect(hx - 1, y - 15, 3, 3, c)                     # head
+    cv.rect(hx - 1, y - 12, 3, 6, c)                     # torso
+    cv.line(hx, y - 11, hx + 3, y - 9, c)                # arm on the rail
+    cv.line(hx, y - 6, hx - 2 + stride, y - 1, c)        # legs mid-stride
+    cv.line(hx + 1, y - 6, hx + 3 - stride, y - 1, c)
+
+
+def _lifter(cv: Canvas, x: int, y: int) -> None:
+    """A squat rack with someone under the bar; (x, y) = floor under the rack's left upright."""
+    c = "night"
+    cv.vline(x, y - 18, 18, c); cv.vline(x + 14, y - 18, 18, c); cv.hline(x - 1, y - 18, 17, c)
+    cv.hline(x - 4, y - 12, 23, c)                         # the bar
+    cv.rect(x - 5, y - 15, 2, 7, c); cv.rect(x + 17, y - 15, 2, 7, c)   # plates
+    cv.rect(x + 6, y - 15, 3, 3, c); cv.rect(x + 6, y - 12, 3, 5, c)    # head + torso
+    cv.line(x + 6, y - 7, x + 4, y - 4, c); cv.line(x + 4, y - 4, x + 5, y - 1, c)   # bent knees
+    cv.line(x + 8, y - 7, x + 10, y - 4, c); cv.line(x + 10, y - 4, x + 9, y - 1, c)
+
+
+def _recwell_word(cv: Canvas, cx: int, y: int) -> None:
+    """RECWELL at 2x, with a five-wide W (the 3-wide font W reads as an H at this size)."""
+    wide_w = ["10001", "10001", "10101", "10101", "01010"]
+    total = (text_width("REC") + 1 + 6 + text_width("ELL")) * 2
+    x = cx - total // 2
+    text(cv, x, y, "REC", "gold", shadow="oxblood", scale=2)
+    x += (text_width("REC") + 1) * 2
+    for gy, row in enumerate(wide_w):
+        for gx, bit in enumerate(row):
+            if bit == "1":
+                for sy in range(2):
+                    for sx in range(2):
+                        cv.put(x + gx * 2 + sx + 1, y + gy * 2 + sy + 1, "oxblood")
+    for gy, row in enumerate(wide_w):
+        for gx, bit in enumerate(row):
+            if bit == "1":
+                cv.rect(x + gx * 2, y + gy * 2, 2, 2, "gold")
+    x += 6 * 2
+    text(cv, x, y, "ELL", "gold", shadow="oxblood", scale=2)
+
+
+def recwell() -> None:
+    """The RecWell: a two-storey concrete rec centre with a glass ground floor and a maroon-and-gold sign."""
+    s = RECWELL
+    cv, fh = build(s)
+    W = cv.w
+    fy = s.d * T
+    gy = fy + fh - s.ground_h
+    cx = s.doors[0].col * T + T // 2
+    # people working out behind the ground-floor glass
+    floor_y = gy + s.ground_h - 9
+    for i, x in enumerate((14, 46, 78)):
+        _runner(cv, x, floor_y, i % 2 * 2)
+    _lifter(cv, 182, floor_y)
+    _runner(cv, 214, floor_y, 1)
+    # maroon band between the floors with a gold pinstripe
+    cv.rect(0, gy - 3, W, 3, "maroon")
+    cv.hline(0, gy - 3, W, "crimson")
+    cv.hline(0, gy - 1, W, "gold")
+    # the sign on the upper floor, centred over the door
+    sw, sh = 96, 17
+    sx, sy = cx - sw // 2, fy + 6
+    cv.rect(sx + 2, sy + 2, sw, sh, "soot")
+    cv.rect(sx, sy, sw, sh, "maroon")
+    cv.frame(sx, sy, sw, sh, "gold")
+    cv.hline(sx + 1, sy + 1, sw - 2, "crimson")
+    _recwell_word(cv, cx + 1, sy + 4)
+    # small plaque by the door with opening hours
+    cv.rect(cx + 11, gy + 14, 10, 12, "white"); cv.frame(cx + 11, gy + 14, 10, 12, "maroon")
+    for yy in (16, 18, 20, 22):
+        cv.hline(cx + 13, gy + yy, 6, "gold" if yy == 16 else "stone")
+    save_building(cv, s.id, s.d, fh)
+
+
 def generate() -> list[tuple[str, Canvas]]:
     OUT.clear()
     # casino() is built by buildings_moscow.py (Casino Troika); the town's casino lives in the bar
-    admin(); depot(); chapel(); hut(); customs(); khrush_shops(); clinic()
+    admin(); depot(); chapel(); hut(); customs(); khrush_shops(); clinic(); recwell()
     import buildings_aquarium
     OUT.extend(buildings_aquarium.generate())
     return list(OUT)

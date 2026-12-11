@@ -52,6 +52,96 @@
         "notFlag": "dacha_owned"
       },
       "sandbox": true
+    },
+    {
+      "npc": "bg_rec_rack_a",
+      "when": {
+        "any": [
+          {
+            "notFlag": "carl_lift_started"
+          },
+          {
+            "flag": "rec_reopened"
+          }
+        ]
+      },
+      "sandbox": true,
+      "freePlay": true
+    },
+    {
+      "npc": "bg_rec_rack_b",
+      "when": {
+        "any": [
+          {
+            "notFlag": "carl_lift_started"
+          },
+          {
+            "flag": "rec_reopened"
+          }
+        ]
+      },
+      "sandbox": true,
+      "freePlay": true
+    },
+    {
+      "npc": "bg_rec_bench",
+      "when": {
+        "any": [
+          {
+            "notFlag": "carl_lift_started"
+          },
+          {
+            "flag": "rec_reopened"
+          }
+        ]
+      },
+      "sandbox": true,
+      "freePlay": true
+    },
+    {
+      "npc": "bg_rec_cable",
+      "when": {
+        "any": [
+          {
+            "notFlag": "carl_lift_started"
+          },
+          {
+            "flag": "rec_reopened"
+          }
+        ]
+      },
+      "sandbox": true,
+      "freePlay": true
+    },
+    {
+      "npc": "bg_rec_treadmill",
+      "when": {
+        "any": [
+          {
+            "notFlag": "carl_lift_started"
+          },
+          {
+            "flag": "rec_reopened"
+          }
+        ]
+      },
+      "sandbox": true,
+      "freePlay": true
+    },
+    {
+      "npc": "bg_rec_dumbbells",
+      "when": {
+        "any": [
+          {
+            "notFlag": "carl_lift_started"
+          },
+          {
+            "flag": "rec_reopened"
+          }
+        ]
+      },
+      "sandbox": true,
+      "freePlay": true
     }
   ]
 }

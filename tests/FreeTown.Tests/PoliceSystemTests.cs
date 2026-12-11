@@ -183,6 +183,58 @@ public class PoliceSystemTests
     }
 
     [Fact]
+    public void CrimesIgnored_OnAHeldMap_NoWitnessNoWanted_ButOtherMapsStillCount()
+    {
+        var map = MakeOpenMap("interior_recwell", 36, 24);
+        var other = MakeOpenMap("town_center", 36, 24);
+        var witness = new Npc("civ_1", "", "Civilian", "interior_recwell", 12, 10, 16, "", "fog", PanicKind.Flee, isBackground: true);
+        var bystander = new Npc("civ_2", "", "Civilian", "town_center", 12, 10, 16, "", "fog", PanicKind.Flee, isBackground: true);
+        var npcWorld = new NpcWorld([witness, bystander], id => id == "town_center" ? other : map);
+        var police = new PoliceSystem(PoliceConfig.Default())
+        {
+            CrimesIgnored = (_, mapId) => mapId == "interior_recwell"
+        };
+
+        var px = 10 * 16f;
+        var py = 10 * 16f;
+        Assert.False(police.ReportCrime(0, CrimeKind.MurderCivilian, "interior_recwell", px, py, npcWorld, _ => map));
+        Assert.False(police.ReportCrime(0, CrimeKind.PublicGunshot, "interior_recwell", px, py, npcWorld, _ => map, forceDirect: true));
+        Assert.Equal(0f, npcWorld.GetAgent("civ_1")!.Brain.WitnessReportTimer);
+        Assert.False(police.IsWanted(0));
+
+        Assert.True(police.ReportCrime(0, CrimeKind.MurderCivilian, "town_center", px, py, npcWorld, _ => other));
+        Assert.True(npcWorld.GetAgent("civ_2")!.Brain.WitnessReportTimer > 0f);
+    }
+
+    [Fact]
+    public void CrimesIgnored_WhenAHoldStartsMidCall_TheWitnessCallIsDropped()
+    {
+        var map = MakeOpenMap("interior_recwell", 36, 24);
+        var witness = new Npc("civ_1", "", "Civilian", "interior_recwell", 12, 10, 16, "", "fog", PanicKind.Flee, isBackground: true);
+        var npcWorld = new NpcWorld([witness], _ => map);
+        var held = false;
+        var police = new PoliceSystem(PoliceConfig.Default()) { CrimesIgnored = (_, _) => held };
+
+        var px = 10 * 16f;
+        var py = 10 * 16f;
+        Assert.True(police.ReportCrime(0, CrimeKind.MurderCivilian, "interior_recwell", px, py, npcWorld, _ => map));
+        held = true;
+
+        var players = new[] { new PlayerObservation(0, "interior_recwell", px, py) };
+        for (var i = 0; i < 80; i++)
+        {
+            var f = WorldPerceptionFrame.Create(12f, players);
+            police.Tick(in f, npcWorld, _ => map, 0.05f);
+            npcWorld.TickAll(in f, 0.05f);
+        }
+
+        Assert.False(police.IsWanted(0));
+        Assert.Equal(0, police.GetState(0).Stars);
+        Assert.Equal(0, police.GetState(0).PendingWitnessCount);
+        Assert.Empty(police.Units);
+    }
+
+    [Fact]
     public void SilencingWitnessBeforeReportCompletes_PreventsWantedStars()
     {
         var map = MakeOpenMap("town_center", 32, 24);

@@ -29,6 +29,9 @@ public sealed partial class WorldScene
     /// <summary>One group of the encounter is down: set its clear flag.</summary>
     public Action<EncounterDef, string>? EncounterGroupCleared { get; set; }
 
+    /// <summary>A calm group woke up and is fighting now: set its roused flag.</summary>
+    public Action<EncounterDef, string>? EncounterGroupRoused { get; set; }
+
     /// <summary>Runs story effects for the world (the drill's onDone).</summary>
     public Action<IReadOnlyList<StoryEffect>>? RunStoryEffects { get; set; }
 
@@ -41,18 +44,7 @@ public sealed partial class WorldScene
     {
         _encounterCheck -= dt;
         if (_encounterCheck <= 0f)
-        {
-            _encounterCheck = 0.25f;
-            var want = EncounterFor?.Invoke();
-            if (_encounterRun is not null && (want is null || !string.Equals(want.Id, _encounterRun.Def.Id, StringComparison.OrdinalIgnoreCase)))
-                StopEncounter();
-            if (_encounterRun is null && want is not null && string.Equals(want.Map, _map.Id, StringComparison.OrdinalIgnoreCase))
-            {
-                _encounterRun = new EncounterRun(want, seed: want.Id.GetHashCode() & 0xffff);
-                _encounterRun.Start(_map, _npcWorld, _player.X, _player.Y);
-                RefreshVisibleNpcs();
-            }
-        }
+            SyncEncounter();
 
         if (_encounterRun is not { Active: true } run)
             return;
@@ -68,6 +60,8 @@ public sealed partial class WorldScene
 
         while (run.TakeClearedGroup() is { } cleared)
             EncounterGroupCleared?.Invoke(run.Def, cleared);
+        while (run.TakeRousedGroup() is { } roused)
+            EncounterGroupRoused?.Invoke(run.Def, roused);
         while (run.TakeToast() is { } toast)
             _events.Publish(new HudToast(toast, "ui_badge"));
         while (run.TakeBark() is { } bark)
@@ -101,6 +95,21 @@ public sealed partial class WorldScene
             _encounterRun = null;
             RefreshVisibleNpcs();
             EncounterWon?.Invoke(def);
+        }
+    }
+
+    /// <summary>Starts or stops the fight the story wants on this map now.</summary>
+    private void SyncEncounter()
+    {
+        _encounterCheck = 0.25f;
+        var want = EncounterFor?.Invoke();
+        if (_encounterRun is not null && (want is null || !string.Equals(want.Id, _encounterRun.Def.Id, StringComparison.OrdinalIgnoreCase)))
+            StopEncounter();
+        if (_encounterRun is null && want is not null && string.Equals(want.Map, _map.Id, StringComparison.OrdinalIgnoreCase))
+        {
+            _encounterRun = new EncounterRun(want, seed: want.Id.GetHashCode() & 0xffff);
+            _encounterRun.Start(_map, _npcWorld, _player.X, _player.Y);
+            RefreshVisibleNpcs();
         }
     }
 

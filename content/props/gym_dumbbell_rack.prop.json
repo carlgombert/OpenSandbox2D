@@ -1,0 +1,61 @@
+{
+  "id": "gym_dumbbell_rack",
+  "width": 52,
+  "height": 24,
+  "anchorX": 26,
+  "anchorY": 23,
+  "hitbox": {
+    "x": 1,
+    "y": 10,
+    "w": 50,
+    "h": 13
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.2
+  },
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "graphite",
+    "d": "navy",
+    "e": "crimson",
+    "f": "slate",
+    "g": "lead",
+    "h": "iron",
+    "i": "jade",
+    "j": "burntorange",
+    "k": "steel",
+    "l": "signalyellow",
+    "m": "silver",
+    "n": "chrome",
+    "o": "white"
+  },
+  "pixels": [
+    "....................................................",
+    "....................................................",
+    "....................................................",
+    "....................................................",
+    "....................................................",
+    "....................................................",
+    "...me...ee.md...dd.mi...ii.ol...ll.mf...ff.mj...jj..",
+    "...ee...ee.dd...dd.ii...ii.ll...ll.ff...ff.jj...jj..",
+    "...eennnee.ddnnndd.iinnnii.llnnnll.ffnnnff.jjnnnjj..",
+    ".aaeeaaaeeaddaaaddaiiaaaiiallaaallaffaaaffajjaaajja.",
+    "agggggggggggggggggggggggggggggggggggggggggggggggggga",
+    "agggggggggggggggggggggggggggggggggggggggggggggggggga",
+    "agggggggggggggggggggggggggggggggggggggggggggggggggga",
+    "agggggggggggggggggggggggggggggggggggggggggggggggggga",
+    "ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhha",
+    "acccccccccccccccccccccccccccccccccccccccccccccccccba",
+    "acccccccccccccccccccccccccccccccccccccccccccccccccba",
+    "accmeccceecmdcccddcmiccciicolcccllcmfcccffcmjcccjjba",
+    "ackeekkkeekddkkkddkiikkkiikllkkkllkffkkkffkjjkkkjjba",
+    "acceennneecddnnnddciinnniicllnnnllcffnnnffcjjnnnjjba",
+    "acbeecbceebddcbcddbiicbciibllcbcllbffcbcffbjjcbcjjba",
+    "abcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbba",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    "...................................................."
+  ]
+}

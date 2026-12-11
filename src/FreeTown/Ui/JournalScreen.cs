@@ -285,7 +285,7 @@ public sealed class JournalScreen
         t.Draw("Journal", header.X + 14, header.Y + 2.5f, 8f, Palette.Gold);
         t.Draw(GameModes.LabelEn(ctx.Mode), header.Right - 6, header.Y + 3f, HudLayout.Small, Palette.Named("tan"), TextAlign.Right);
 
-        if (ctx.Mode == GameMode.FreePlay || ctx.Journal.Count == 0)
+        if (ctx.Journal.Count == 0)
         {
             DrawEmpty(t, ctx.Mode);
             return;
@@ -369,7 +369,7 @@ public sealed class JournalScreen
     private void DrawEmpty(in UiText t, GameMode mode)
     {
         var (title, body) = mode == GameMode.FreePlay
-            ? ("Free play", "No story runs in this save. The trains run, every door opens, and nobody is waiting on you. Start a story game from the title screen to get a journal.")
+            ? ("Free play", "No main story runs in this save. The trains run, every door opens, and nobody is waiting on you. Favors people ask of you still show up here. Start a story game from the title screen for the rest.")
             : ("Nothing yet", "Nobody has asked you for anything yet.");
         t.Draw(title, Detail.X + 7, Detail.Y + 5, HudLayout.Title, Palette.Gold);
         var y = Detail.Y + 22f;

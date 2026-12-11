@@ -34,6 +34,8 @@ public sealed class EncounterRun
         public float StrafeSign { get; set; } = 1f;
         public float StrafeTimer { get; set; }
         public bool Roused { get; set; }
+        /// <summary>Standing quietly at the post: the group's <c>calmUntil</c> does not hold yet and nobody was hit.</summary>
+        public bool Calm { get; set; }
         public List<(int X, int Y)> Path { get; set; } = new();
         public float RepathTimer { get; set; }
         public bool Counted { get; set; }
@@ -54,6 +56,7 @@ public sealed class EncounterRun
     private readonly Queue<string> _toasts = new();
     private readonly Queue<(string NpcId, string Text)> _barks = new();
     private readonly Queue<string> _clearedGroups = new();
+    private readonly Queue<string> _rousedGroups = new();
     private readonly Random _rng;
     private int _seq;
     private float _respawnTimer;
@@ -103,7 +106,8 @@ public sealed class EncounterRun
                 combatConfig: new CombatProfile { Style = CombatStyle.Aggressive, WeaponId = a.Weapon, FireInterval = a.FireInterval })
             {
                 IsDynamic = true,
-                IsMissionAlly = true
+                IsMissionAlly = true,
+                Alerted = true                  // gun out from the start, like the fighters
             };
             npcs.AddDynamicNpc(npc);
             _allies.Add(new AllyRun { Npc = npc, Def = a });
@@ -140,6 +144,10 @@ public sealed class EncounterRun
 
     /// <summary>Id of a group that has just been cleared, once each.</summary>
     public string? TakeClearedGroup() => _clearedGroups.Count > 0 ? _clearedGroups.Dequeue() : null;
+
+    /// <summary>A calm group that just stopped being calm (its condition held, or someone hurt one of them).</summary>
+    public string? TakeRousedGroup() => _rousedGroups.Count > 0 ? _rousedGroups.Dequeue() : null;
+
     public (string NpcId, string Text)? TakeBark() => _barks.Count > 0 ? _barks.Dequeue() : null;
 
     public bool TakeVictory()
@@ -294,6 +302,7 @@ public sealed class EncounterRun
             }
         }
 
+        UpdateCalm(holds);
         UpdateFighters(dt, map, player, npcs);
         UpdateAllies(dt, map, player);
 
@@ -353,6 +362,33 @@ public sealed class EncounterRun
         return DrillHeat01 > 0.8f ? DrillEvent.Hot : DrillEvent.Running;
     }
 
+    /// <summary>
+    /// A calm group wakes all at once: when its <c>calmUntil</c> holds, or when one of them was hit
+    /// (<see cref="NotifyHit"/> rouses the whole group) or dropped outright by a single blast.
+    /// </summary>
+    private void UpdateCalm(Func<StoryCondition, bool> holds)
+    {
+        foreach (var g in _groups)
+        {
+            if (g.Def.CalmUntil is not { } until)
+                continue;
+            var over = holds(until) || g.Fighters.Any(f => f.Roused || f.Npc.IsDead);
+            if (over && g.Fighters.Any(f => f.Calm))
+                _rousedGroups.Enqueue(g.Def.Id);
+            foreach (var f in g.Fighters)
+            {
+                if (over)
+                    f.Roused = true;
+                f.Calm = !over;
+                f.Npc.WeaponHolstered = f.Calm;     // just lifting: the gun comes out when it kicks off
+            }
+        }
+    }
+
+    /// <summary>True while this group stands calm at its posts (see <see cref="EncounterGroup.CalmUntil"/>).</summary>
+    public bool IsGroupCalm(string groupId) =>
+        _groups.FirstOrDefault(g => g.Def.Id == groupId) is { } g && g.Fighters.Count > 0 && g.Fighters.All(f => f.Calm);
+
     private void Spawn(GroupRun g, EncounterMember m, TileMap map, NpcWorld npcs)
     {
         var (tx, ty) = Collision.ResolveWalkableSpawn(map, (int)m.X, (int)m.Y);
@@ -362,7 +398,8 @@ public sealed class EncounterRun
         {
             IsDynamic = true,
             IsMissionEnemy = true,
-            Alerted = true
+            Alerted = true,
+            WeaponHolstered = g.Def.CalmUntil is not null
         };
         if (tx == (int)m.X && ty == (int)m.Y)
         {
@@ -370,11 +407,14 @@ public sealed class EncounterRun
             npc.Y += (m.Y - (int)m.Y) * map.TileSize;
         }
 
+        if (FacingFrom(m.Facing) is { } facing)
+            npc.Facing = facing;
         npcs.AddDynamicNpc(npc);
         g.Fighters.Add(new Fighter
         {
             Npc = npc,
             Def = m,
+            Calm = g.Def.CalmUntil is not null,
             FireCooldown = 0.6f + (float)_rng.NextDouble() * m.FireInterval,
             StrafeSign = _seq % 2 == 0 ? 1f : -1f,
             StrafeTimer = 1f + (float)_rng.NextDouble()
@@ -396,6 +436,15 @@ public sealed class EncounterRun
                 var npc = f.Npc;
                 if (npc.IsDead)
                     continue;
+                if (f.Calm)
+                {
+                    // on the machine: no aiming, no shooting, feet planted, facing their post
+                    NpcLocomotion.StepAnim(npc, false, dt);
+                    if (FacingFrom(f.Def.Facing) is { } post)
+                        npc.Facing = post;
+                    continue;
+                }
+
                 f.FireCooldown = MathF.Max(0f, f.FireCooldown - dt);
                 f.RepathTimer -= dt;
                 f.StrafeTimer -= dt;
@@ -544,7 +593,7 @@ public sealed class EncounterRun
             {
                 foreach (var f in g.Fighters)
                 {
-                    if (f.Npc.IsDead)
+                    if (f.Npc.IsDead || f.Calm)
                         continue;
                     var ex = f.Npc.X + Npc.BodyWidth * 0.5f;
                     var ey = f.Npc.Y + Npc.BodyHeight * 0.5f;
@@ -586,12 +635,32 @@ public sealed class EncounterRun
                     a.BarkTimer = 6f + (float)_rng.NextDouble() * 5f;
                 }
             }
-            else if (mx != 0f || my != 0f)
+            else
             {
-                npc.Facing = WalkAnim.FromDelta(mx, my, npc.Facing);
+                if (mx != 0f || my != 0f)
+                    npc.Facing = WalkAnim.FromDelta(mx, my, npc.Facing);
+                // nothing to shoot: the gun points where they're facing (never at the player)
+                var (fx, fy) = npc.Facing switch
+                {
+                    Facing.North => (0f, -1f),
+                    Facing.East => (1f, 0f),
+                    Facing.West => (-1f, 0f),
+                    _ => (0f, 1f)
+                };
+                npc.AimTargetX = cx + fx * ts * 3f;
+                npc.AimTargetY = npc.Y + Npc.BodyHeight + fy * ts * 3f;
             }
         }
     }
+
+    private static Facing? FacingFrom(string? raw) => (raw ?? "").Trim().ToLowerInvariant() switch
+    {
+        "north" => Facing.North,
+        "south" => Facing.South,
+        "east" => Facing.East,
+        "west" => Facing.West,
+        _ => null
+    };
 
     private static void Step(Npc npc, TileMap map, float mx, float my, float step, float slideSign, float dt)
     {

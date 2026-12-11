@@ -45,6 +45,9 @@ public sealed class StoryDirector
     public IReadOnlyList<MissionDef> Missions => _missions;
     public IReadOnlyList<StoryBeat> Beats => _beats;
 
+    /// <summary>What runs in a free-play save: only the missions and beats marked <c>"freePlay": true</c>.</summary>
+    public StoryDirector FreePlayOnly() => new(_missions.Where(m => m.FreePlay), _beats.Where(b => b.FreePlay));
+
     /// <summary>Forget the journal focus (new game, load).</summary>
     public void ResetFocus() => _focusId = null;
 

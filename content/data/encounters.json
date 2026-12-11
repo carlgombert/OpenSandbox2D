@@ -926,6 +926,157 @@
           ]
         }
       ]
+    },
+    {
+      "id": "recwell",
+      "map": "interior_recwell",
+      "title": "LEG DAY",
+      "freePlay": true,
+      "when": {
+        "flag": "rec_walk_seen"
+      },
+      "respawn": [
+        15,
+        13
+      ],
+      "hideNpcs": [
+        "friend_carl",
+        "bg_rec_*"
+      ],
+      "allies": [
+        {
+          "id": "carl_ally",
+          "sprite": "npc_carl",
+          "name": "Carl",
+          "weapon": "npc_pistol",
+          "fire": 1.4,
+          "at": [
+            16,
+            13
+          ],
+          "barks": [
+            "Bro it's LEG DAY!",
+            "Get off the rack bro!",
+            "Six more sets my ass!",
+            "Curls go in the CURL ZONE bro!",
+            "Rerack your weights bro!",
+            "Bet. Bet. BET!",
+            "Light weight bro!"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "id": "regulars",
+          "calmUntil": {
+            "any": [
+              {
+                "flag": "recwell_brawl"
+              },
+              {
+                "flag": "encounter_recwell_regulars_roused"
+              }
+            ]
+          },
+          "toast": "Every machine in the RecWell is taken. Ask about the squat rack.",
+          "bark": "Bro. Every rack is taken. On LEG DAY.",
+          "defaults": {
+            "sprite": "civilian_gym_a",
+            "name": "Gym regular",
+            "weapon": "npc_pistol",
+            "hp": 3,
+            "speed": 54,
+            "fire": 1.8,
+            "aggro": 6,
+            "range": 200,
+            "facing": "north"
+          },
+          "members": [
+            {
+              "at": [
+                4,
+                6.1
+              ],
+              "sprite": "civilian_gym_c",
+              "name": "Girl in the squat rack"
+            },
+            {
+              "at": [
+                8,
+                6.1
+              ],
+              "sprite": "civilian_gym_a",
+              "name": "Guy in the squat rack",
+              "hp": 4
+            },
+            {
+              "at": [
+                12,
+                6.1
+              ],
+              "sprite": "civilian_gym_b",
+              "name": "Guy curling in the squat rack"
+            },
+            {
+              "at": [
+                17,
+                6.1
+              ],
+              "sprite": "civilian_gym_d",
+              "name": "Bench guy",
+              "hold": true
+            },
+            {
+              "at": [
+                20,
+                6.1
+              ],
+              "sprite": "civilian_gym_e",
+              "name": "Bench guy",
+              "hold": true
+            },
+            {
+              "at": [
+                23,
+                6.2
+              ],
+              "sprite": "civilian_gym_c",
+              "name": "Cable girl"
+            },
+            {
+              "at": [
+                27,
+                6.3
+              ],
+              "sprite": "civilian_gym_d",
+              "name": "Leg press guy",
+              "hp": 4
+            },
+            {
+              "at": [
+                19,
+                10.1
+              ],
+              "sprite": "civilian_gym_e",
+              "name": "Treadmill guy"
+            },
+            {
+              "at": [
+                5,
+                10.3
+              ],
+              "sprite": "civilian_gym_b",
+              "name": "Dumbbell guy",
+              "hold": true
+            }
+          ]
+        }
+      ],
+      "onClear": [
+        {
+          "toast": "The rec is empty. Every rack's open. Hit the squat rack."
+        }
+      ]
     }
   ]
 }

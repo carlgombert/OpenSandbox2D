@@ -159,6 +159,10 @@ def town() -> MapBuilder:
 
     south_lane(mb)
 
+    # --- the RecWell on the south lane (Carl's rec; maps_recwell.py)
+    import maps_recwell
+    maps_recwell.grounds(mb)
+
     # --- scatter weeds on grass
     for _ in range(70):
         x, y = rng.randrange(2, W - 2), rng.randrange(27, H - 2)
@@ -636,6 +640,8 @@ def generate():
     built += maps_story.generate(DOORS)
     import maps_moscow
     built += maps_moscow.generate()
+    import maps_recwell
+    built.append(maps_recwell.interior(DOORS))
     import maps_homes
     built += maps_homes.generate([m for m in built if not m.id.startswith("interior_")])
     for mb in built:

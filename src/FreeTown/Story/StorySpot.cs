@@ -32,6 +32,9 @@ public sealed class StorySpot
     public string? Cutscene { get; init; }
     public bool Repeat { get; init; }
 
+    /// <summary>Also usable in free play (<c>"freePlay": true</c>).</summary>
+    public bool FreePlay { get; init; }
+
     public string UsedFlag => $"spot_{Id}";
 
     public bool IsShown(IStoryState s) =>
@@ -81,7 +84,8 @@ public sealed class StorySpot
                 TextEn = Str(el, "text") ?? "",
                 Effects = StoryEffect.ParseList(el, "effects", ctx),
                 Cutscene = Str(el, "cutscene"),
-                Repeat = el.TryGetProperty("repeat", out var rep) && rep.ValueKind == JsonValueKind.True
+                Repeat = el.TryGetProperty("repeat", out var rep) && rep.ValueKind == JsonValueKind.True,
+                FreePlay = el.TryGetProperty("freePlay", out var fp) && fp.ValueKind == JsonValueKind.True
             });
         }
 
@@ -152,6 +156,9 @@ public sealed class StoryWorld
             File.Exists(spots) ? StorySpot.ParseList(File.ReadAllText(spots), "spots.json") : Array.Empty<StorySpot>(),
             File.Exists(locks) ? DoorLock.ParseList(File.ReadAllText(locks), "locks.json") : Array.Empty<DoorLock>());
     }
+
+    /// <summary>What a free-play save uses: the spots marked <c>"freePlay": true</c>, and no locked doors.</summary>
+    public StoryWorld FreePlayOnly() => new(Spots.Where(s => s.FreePlay).ToList(), Array.Empty<DoorLock>());
 
     /// <summary>Spots whose prompt shows on the player's map right now.</summary>
     public IEnumerable<StorySpot> Shown(IStoryState s) => Spots.Where(p => p.IsShown(s));

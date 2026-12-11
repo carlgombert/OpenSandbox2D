@@ -1,0 +1,71 @@
+{
+  "id": "leg_day_after",
+  "skippable": true,
+  "letterbox": true,
+  "steps": [
+    {
+      "type": "camera",
+      "tileX": 9.0,
+      "tileY": 8.0
+    },
+    {
+      "type": "move_player",
+      "toTileX": 8.4,
+      "toTileY": 7.0,
+      "duration": 0.0,
+      "facing": "east"
+    },
+    {
+      "type": "spawn_actor",
+      "actorId": "carl",
+      "sprite": "npc_carl",
+      "npc": "friend_carl",
+      "tileX": 10.0,
+      "tileY": 7.0,
+      "facing": "west"
+    },
+    {
+      "type": "wait",
+      "duration": 0.5
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_happy",
+      "en": "BRO. Eight reps. EIGHT. Your depth was actually clean bro, I'm not even capping."
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_neutral",
+      "en": "My quads are cooked. I'm taking the elevator in Walter. All four floors."
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_worried",
+      "en": "Wait. Walter. Bro my shell still segfaults. The OS project's due Friday."
+    },
+    {
+      "type": "say",
+      "speakerId": "friend_carl",
+      "speakerName": "Carl",
+      "portrait": "carl_happy",
+      "en": "Okay. Shower, protein shake, then Walter. You're coming bro. Bet?"
+    },
+    {
+      "type": "set_flag",
+      "flag": "leg_day_after_seen"
+    },
+    {
+      "type": "set_flag",
+      "flag": "carl_walter_next"
+    },
+    {
+      "type": "release_camera"
+    }
+  ]
+}

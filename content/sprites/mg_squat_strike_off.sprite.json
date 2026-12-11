@@ -1,0 +1,22 @@
+{
+  "id": "mg_squat_strike_off",
+  "width": 9,
+  "height": 9,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "graphite"
+  },
+  "pixels": [
+    "bbbbbbbbb",
+    "bcccccccb",
+    "baaaaaaab",
+    "baaaaaaab",
+    "baaaaaaab",
+    "baaaaaaab",
+    "baaaaaaab",
+    "baaaaaaab",
+    "bbbbbbbbb"
+  ]
+}

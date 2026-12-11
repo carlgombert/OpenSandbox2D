@@ -266,6 +266,7 @@ public partial class Game1 : IFrontEndHost
         _police.ResetAll(_npcWorld);
         _mapCache.Clear();
         _story.ResetFocus();
+        _freePlayStory.ResetFocus();
         _playSecondsAtSave = -1;
         _pendingThumb = null;
     }

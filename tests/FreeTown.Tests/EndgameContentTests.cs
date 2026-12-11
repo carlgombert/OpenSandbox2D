@@ -227,7 +227,7 @@ public sealed class EndgameContentTests
     }
 
     /// <summary>Minigame kinds the game can open besides keypad and queue (Game1.Minigames.CreateMinigame).</summary>
-    private static readonly string[] KnownKinds = Array.Empty<string>();
+    private static readonly string[] KnownKinds = { "squat" };
 
     private static IEnumerable<CutsceneStep> Flatten(IEnumerable<CutsceneStep> steps)
     {

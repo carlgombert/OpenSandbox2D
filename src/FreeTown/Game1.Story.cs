@@ -17,13 +17,27 @@ namespace FreeTown;
 public partial class Game1
 {
     private StoryDirector _story = new(Array.Empty<MissionDef>(), Array.Empty<StoryBeat>());
+    private StoryDirector _freePlayStory = new(Array.Empty<MissionDef>(), Array.Empty<StoryBeat>());
     private StoryState _storyState = null!;
 
-    /// <summary>Story or free play, chosen at New game and kept in the save. Free play runs no story at all.</summary>
+    /// <summary>
+    /// Story or free play, chosen at New game and kept in the save. Free play runs only content marked
+    /// <c>"freePlay": true</c> (side jobs like Carl's Leg Day), and none of it during LAN co-op.
+    /// </summary>
     private GameMode _mode = GameMode.Story;
 
-    /// <summary>Story spots and door locks (content/story/spots.json, locks.json). Ignored in free play.</summary>
+    /// <summary>Story spots and door locks (content/story/spots.json, locks.json).</summary>
     private StoryWorld _storyWorld = StoryWorld.Empty;
+    private StoryWorld _freePlayWorld = StoryWorld.Empty;
+
+    /// <summary>The missions and beats this save runs: all of them in story, the free-play slice otherwise.</summary>
+    private StoryDirector Director => _mode == GameMode.Story ? _story : _freePlayStory;
+
+    /// <summary>The spots and locks this save uses.</summary>
+    private StoryWorld SpotsNow => _mode == GameMode.Story ? _storyWorld : _freePlayWorld;
+
+    /// <summary>Story content runs: always in story, in free play unless a LAN game is on.</summary>
+    private bool StoryRuns => _mode == GameMode.Story || !LanActive;
     private StoryProps _storyProps = StoryProps.Empty;
     private StoryPresence _storyPresence = StoryPresence.Empty;
     private FreeTown.Combat.Encounters.EncounterCatalog _encounters = FreeTown.Combat.Encounters.EncounterCatalog.Empty;
@@ -36,7 +50,9 @@ public partial class Game1
         _cutscene.HasFlag = f => _storyState?.HasFlag(f) ?? false;
         var storyDir = Path.Combine(_repoRoot, "content", "story");
         _story = StoryLoader.LoadFromDirectory(storyDir);
+        _freePlayStory = _story.FreePlayOnly();
         _storyWorld = StoryWorld.LoadFromDirectory(storyDir);
+        _freePlayWorld = _storyWorld.FreePlayOnly();
         LoadMinigameCatalogs(Path.Combine(_repoRoot, "content"));
         _storyProps = StoryProps.LoadFromFile(Path.Combine(storyDir, "props.json"));
         _storyPresence = StoryPresence.LoadFromFile(Path.Combine(storyDir, "presence.json"));
@@ -67,7 +83,8 @@ public partial class Game1
         }
 
         _log.Info($"Story: {_story.Missions.Count} missions, {_story.Beats.Count} beats, " +
-                  $"{_storyWorld.Spots.Count} spots, {_storyWorld.Locks.Count} locks");
+                  $"{_storyWorld.Spots.Count} spots, {_storyWorld.Locks.Count} locks " +
+                  $"(free play: {_freePlayStory.Missions.Count} missions, {_freePlayStory.Beats.Count} beats, {_freePlayWorld.Spots.Count} spots)");
     }
 
     /// <summary>Per-frame check while the player is free to walk around.</summary>
@@ -86,17 +103,17 @@ public partial class Game1
     /// </summary>
     private void RunStory(bool seamless)
     {
-        if (_mode != GameMode.Story || _scenes.Current is not WorldScene || _cutscene.Active || _dialogue.IsActive)
+        if (!StoryRuns || _scenes.Current is not WorldScene || _cutscene.Active || _dialogue.IsActive)
             return;
 
-        var update = _story.Update(_storyState);
+        var update = Director.Update(_storyState);
         foreach (var notice in update.Notices)
             ShowStoryNotice(notice);
         ApplyStoryEffects(update.HostEffects, seamless);
         if (_cutscene.Active)
             return;
 
-        var beat = _story.NextBeat(_storyState, out var effects);
+        var beat = Director.NextBeat(_storyState, out var effects);
         if (beat is not null)
         {
             _log.Info($"Story beat -> {beat.Id}");
@@ -106,7 +123,8 @@ public partial class Game1
             return;
         }
 
-        if (_storyState.HasFlag("aquarium_battle_pending") &&
+        if (_mode == GameMode.Story &&
+            _storyState.HasFlag("aquarium_battle_pending") &&
             !_storyState.HasFlag("aquarium_waves_cleared") &&
             _scenes.Current is WorldScene aq &&
             string.Equals(aq.Map.Id, AquariumDefense.AquariumMapId, StringComparison.OrdinalIgnoreCase) &&
@@ -176,16 +194,16 @@ public partial class Game1
     private void WireStoryWorld(WorldScene world)
     {
         var mapId = world.Map.Id;
-        world.StorySpots = () => _mode != GameMode.Story
+        world.StorySpots = () => !StoryRuns
             ? Array.Empty<WorldSpot>()
-            : _storyWorld.Shown(_storyState).Select(s => new WorldSpot(s.Id, s.X, s.Y, s.Radius, s.PromptEn)).ToList();
+            : SpotsNow.Shown(_storyState).Select(s => new WorldSpot(s.Id, s.X, s.Y, s.Radius, s.PromptEn)).ToList();
         world.StoryPropsKey = () => _mode == GameMode.Story && _storyState is not null ? _storyProps.Signature(mapId, _storyState) : "";
         world.StoryPropsApply = objects => _mode == GameMode.Story && _storyState is not null
             ? _storyProps.Apply(mapId, objects, _storyState)
             : objects;
-        IStoryState? StoryNow() => _mode == GameMode.Story ? _storyState : null;
-        world.StoryNpcPresent = id => _storyPresence.IsPresent(id, StoryNow());
-        world.StoryPresenceKey = ids => _storyPresence.Signature(ids, StoryNow());
+        IStoryState? StoryNow() => StoryRuns ? _storyState : null;
+        world.StoryNpcPresent = id => _storyPresence.IsPresent(id, StoryNow(), _mode == GameMode.Story);
+        world.StoryPresenceKey = ids => _storyPresence.Signature(ids, StoryNow(), _mode == GameMode.Story);
         world.RefreshVisibleNpcs();
         world.RefreshStoryProps();
         world.StoryHolds = c => _storyState is not null && c.Evaluate(_storyState);
@@ -202,8 +220,9 @@ public partial class Game1
             ApplyMinigameEffects(def.OnClear);
         };
         world.EncounterGroupCleared = (def, group) => _storyState?.SetFlag(def.GroupClearFlag(group));
+        world.EncounterGroupRoused = (def, group) => _storyState?.SetFlag(def.GroupRousedFlag(group));
         world.RunStoryEffects = effects => ApplyMinigameEffects(effects);
-        world.DoorLockText = (x, y) => _mode == GameMode.Story ? _storyWorld.LockedText(mapId, x, y, _storyState) : null;
+        world.DoorLockText = (x, y) => StoryRuns ? SpotsNow.LockedText(mapId, x, y, _storyState) : null;
         world.PropSwap = id =>
             string.Equals(id, "aq_tank_fishpeople", StringComparison.OrdinalIgnoreCase) &&
             _mode == GameMode.Story &&
@@ -236,9 +255,9 @@ public partial class Game1
 
     private void OnStorySpot(StorySpotRequest request)
     {
-        if (_mode != GameMode.Story || _cutscene.Active || _dialogue.IsActive)
+        if (!StoryRuns || _cutscene.Active || _dialogue.IsActive)
             return;
-        var spot = _storyWorld.Spots.FirstOrDefault(s => s.Id == request.SpotId);
+        var spot = SpotsNow.Spots.FirstOrDefault(s => s.Id == request.SpotId);
         if (spot is null || !spot.IsShown(_storyState))
             return;
 
@@ -344,7 +363,7 @@ public partial class Game1
     /// <summary>HUD tracker line for the mission the player last touched.</summary>
     private HudState WithMissionTracker(HudState state)
     {
-        if (_mode != GameMode.Story || !state.Visible || _storyState is null || _story.Tracked(_storyState) is not { } mission)
+        if (!StoryRuns || !state.Visible || _storyState is null || Director.Tracked(_storyState) is not { } mission)
             return state;
         var next = StoryDirector.OpenObjectives(mission, _storyState);
         return next.Count == 0
@@ -441,11 +460,13 @@ public partial class Game1
     /// <summary>The story fight that should be running on <paramref name="mapId"/> now, if any.</summary>
     private FreeTown.Combat.Encounters.EncounterDef? EncounterFor(string mapId)
     {
-        if (_mode != GameMode.Story || _storyState is null)
+        if (!StoryRuns || _storyState is null)
             return null;
         foreach (var def in _encounters.All)
         {
             if (!string.Equals(def.Map, mapId, StringComparison.OrdinalIgnoreCase) || _storyState.HasFlag(def.DoneFlag))
+                continue;
+            if (_mode != GameMode.Story && !def.FreePlay)
                 continue;
             if (!def.When.Evaluate(_storyState))
                 continue;

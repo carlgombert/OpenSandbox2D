@@ -1464,6 +1464,30 @@ LOOKS: dict[str, Look] = {
                      top=("graphite", "coatdark", "storm"), top_style="shirt", under="graphite",
                      logo="burntorange", eye="seagreen",
                      legs=("graphite", "gunsmoke", "stone"), shoes=("silver", "white")),
+    # ---- RecWell regulars (Carl's leg-day side quest): they are on every machine
+    # squat-rack hog: buzzcut, white tank, black shorts, knee sleeves
+    "civilian_gym_a": Look(hair=("umber", "sepia", "toast"), hair_style="buzzcut",
+                           skin=("skinshadow", "skintan", "skinmid"),
+                           top=("silver", "white", "white"), top_style="tank",
+                           legs=("coal", "soot", "charcoal"), shorts=True, shoes=("soot", "white")),
+    # curl guy in a grey hoodie and a backwards cap
+    "civilian_gym_b": Look(hair=("hairdark", "hair", "barkmid"), hair_style="cap",
+                           hat=("coal", "soot", "charcoal", "crimson"),
+                           top=("gunsmoke", "stone", "coolgrey"), top_style="hoodie",
+                           legs=("coal", "soot", "charcoal"), shoes=("soot", "white")),
+    # treadmill girl: high ponytail, magenta tank, black leggings
+    "civilian_gym_c": Look(hair=("toast", "blonde", "cream"), hair_style="ponytail", accent="magenta",
+                           top=("aubergine", "magenta", "pinklight"), top_style="tank",
+                           legs=("coal", "soot", "charcoal"), shoes=("silver", "white"), blush=True),
+    # leg-press giant: bald, beard, maroon stringer, gold shorts
+    "civilian_gym_d": Look(hair=("hairdark", "hair", "barkmid"), hair_style="bald", beard=True,
+                           skin=("skinbrown", "skinshadow", "skintan"),
+                           top=("oxblood", "maroon", "crimson"), top_style="tank",
+                           legs=("golddark", "ochre", "gold"), shorts=True, shoes=("soot", "bone")),
+    # cable-tower guy: man bun, neon tank, grey joggers
+    "civilian_gym_e": Look(hair=("bark", "barkmid", "caramel"), hair_style="bun",
+                           top=("mossdark", "neongreen", "mint"), top_style="tank",
+                           legs=("graphite", "gunsmoke", "stone"), shoes=("soot", "white")),
     # ---- Moscow
     # ticket cashier: dyed burgundy bob, navy railway blouse, brass badge
     "npc_zhanna": Look(hair=("oxblood", "burgundy", "wine"), hair_style="perm",

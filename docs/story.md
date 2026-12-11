@@ -187,6 +187,7 @@ Once Administration reveals the rest of the will is in Moscow, there is a Rîbni
 | **Who Was Grisha?** | After First Departure | Five NPCs | Ask five people about Grisha, collect five contradictory stories, and receive a small reward from each. |
 | **Shelved Line side quests** | *Shelved* | Sergei, Mitya, Gleb, Valera | The four former "Line" missions (*Scrap Run*, *Water for the Boiler*, *Three Headstones*, *Customs Formalities*) are kept as optional side-quest ideas, shelved for now. |
 | **Dolgov's Favors** | After the dacha | Dolgov | Section 5.3 |
+| **Leg Day** | After meeting Carl | Carl | Carl's first side quest. The RecWell is packed, so you clear it out, then squat. Leads to Walter Library (not built yet). See catalog |
 
 ### 5.2 Catalog
 
@@ -251,6 +252,21 @@ Each entry lists giver, trigger, steps, flags, and reward. Flags follow the exis
   - **Unopened** (`epstein_job_complete`): coin, and Hopstein offers another favor.
   - **Opened** (`epstein_job_failed`): inside is a single line, "Thank you for looking." He is politer and more distant afterward, and Olga mentions he has been "very courteous" to her lately.
 - **Reward:** coins and future favors. The envelope's real purpose is never explained.
+
+#### Leg Day
+- **Runs in story and free play** (every piece is marked `"freePlay": true`).
+- **Giver:** Carl (`friend_carl`). **Trigger:** say yes to lifting in his dialogue ("Let's go. Walter after." or "Let's go. Just the lift."), which sets `carl_lift_started`. Mission file: `content/story/missions/70_leg_day.json`.
+- **Premise:** Carl asks everyone if they want to lift. This time you say yes. It's leg day, and every machine at the RecWell (Town Center, south side) is taken.
+- **Steps:**
+  1. **To the rec** (`to_the_rec`, beat fires as soon as the dialogue closes): fade, banner, and you're standing in the RecWell lobby with Carl. He switches from chest and tris to leg day, then notices every rack, bench, the leg press and the treadmills are taken. Sets `rec_walk_seen`.
+  2. **Every machine is taken:** encounter `recwell` starts with nine regulars standing calm at the machines (`calmUntil`). Carl follows you as an ally with his gun out and shoots at whoever you're fighting; your bullets pass through him, and the real Carl is hidden while it runs. The regulars keep their guns put away until the fight starts. Asking the guy in the middle squat rack (spot `recwell_ask_rack`) plays `recwell_all_taken`: he has "like six more sets bro", the next guy is curling in the squat rack, and Carl is not waiting. Sets `recwell_brawl`. Shooting first also starts the fight (`encounter_recwell_regulars_roused`).
+  3. **Clear the rec:** kill everyone. Sets `encounter_recwell_done`. Carl stands by the middle rack to spot you.
+  4. **Leg day** (spot `recwell_squat`, minigame `leg_day`, kind `squat`): eight reps, seen from the mirror with Carl spotting. Each rep the bar sinks and rises on its own; press at the bottom. A shallow press or no press is a strike; three strikes and you rack it and can try again. Reps get faster and the window narrower. Win sets `leg_day_done`.
+  5. **Catch your breath** (`leg_day_after`): Carl is hyped about your depth, his quads are cooked, his OS shell still segfaults, and you're coming to Walter. Sets `leg_day_after_seen` and `carl_walter_next`. If Carl is dead by then, `leg_day_after_alone` plays a banner instead.
+- **No police:** the mission has `"noPolice": ["interior_recwell"]`, so nothing that happens in the rec while Leg Day is active gets reported. Crimes elsewhere still count. If you shoot the real Carl afterwards he runs (panic `flee`); he doesn't fight back.
+- **The regulars:** on a normal day six gym-goers (`bg_rec_*`) are working out at the machines. They clear out once the quest starts (the fight brings its own people) and come back the first time you walk in after it's done: `rec_reopens` sets `rec_reopened` once you leave the rec after Carl's talk.
+- **Flags:** `carl_lift_started`, `rec_walk_seen`, `recwell_brawl`, `encounter_recwell_regulars_roused`, `encounter_recwell_done`, `leg_day_done`, `leg_day_after_seen`, `carl_walter_next`, `rec_reopened`.
+- **Reward:** none yet. **Next:** studying at Walter Library with Carl (`carl_walter_next`), not built.
 
 ### 5.3 Dolgov's Favors (Moscow crime missions)
 

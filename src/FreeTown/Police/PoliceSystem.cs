@@ -23,6 +23,12 @@ public sealed class PoliceSystem
     /// <summary>When false (Story mode, or disabled in Free Play), no crimes, witnesses, or officers run.</summary>
     public bool Enabled { get; set; } = true;
 
+    /// <summary>
+    /// (playerId, mapId) → true when nobody reports this player's crimes on that map right now (a story job that
+    /// keeps the police out, like Leg Day in the rec). Such crimes are dropped and witnesses to them stand down.
+    /// </summary>
+    public Func<int, string, bool>? CrimesIgnored { get; set; }
+
     public PoliceConfig Config => _config;
     public IReadOnlyList<PoliceUnit> Units => _units;
 
@@ -97,7 +103,7 @@ public sealed class PoliceSystem
         bool forceDirect = false,
         string? victimNpcId = null)
     {
-        if (!Enabled || kind == CrimeKind.None || _config.IsMapExempt(mapId))
+        if (!Enabled || kind == CrimeKind.None || _config.IsMapExempt(mapId) || CrimesIgnored?.Invoke(playerId, mapId) == true)
             return false;
 
         var state = GetState(playerId);
@@ -697,7 +703,8 @@ public sealed class PoliceSystem
                 var cx = string.Equals(crimeMap, p.MapId, StringComparison.OrdinalIgnoreCase) ? px : brain.WitnessedCrimeX;
                 var cy = string.Equals(crimeMap, p.MapId, StringComparison.OrdinalIgnoreCase) ? py : brain.WitnessedCrimeY;
                 ClearWitnessesForPlayer(p.PlayerId, npcWorld);
-                ApplyReportedCrime(state, kind, crimeMap, cx, cy, npcWorld);
+                if (CrimesIgnored?.Invoke(p.PlayerId, crimeMap) != true)
+                    ApplyReportedCrime(state, kind, crimeMap, cx, cy, npcWorld);
                 state.PendingWitnessCount = 0;
                 state.WitnessProgress01 = 0f;
                 return;

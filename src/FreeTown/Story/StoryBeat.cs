@@ -15,6 +15,9 @@ public sealed class StoryBeat
     public IReadOnlyList<StoryEffect> Effects { get; init; } = Array.Empty<StoryEffect>();
     public bool Repeat { get; init; }
 
+    /// <summary>Also fires in free play (<c>"freePlay": true</c>).</summary>
+    public bool FreePlay { get; init; }
+
     public string FiredFlag => $"beat_{Id}";
 
     public static IReadOnlyList<StoryBeat> ParseList(string json, string sourceName)
@@ -48,7 +51,8 @@ public sealed class StoryBeat
                 When = StoryCondition.Parse(when, $"{ctx}.when"),
                 Cutscene = b.TryGetProperty("cutscene", out var c) && c.ValueKind == JsonValueKind.String ? c.GetString() : null,
                 Effects = StoryEffect.ParseList(b, "effects", ctx),
-                Repeat = b.TryGetProperty("repeat", out var r) && r.ValueKind == JsonValueKind.True
+                Repeat = b.TryGetProperty("repeat", out var r) && r.ValueKind == JsonValueKind.True,
+                FreePlay = b.TryGetProperty("freePlay", out var fp) && fp.ValueKind == JsonValueKind.True
             };
             if (beat.Cutscene is null && beat.Effects.Count == 0)
                 throw new InvalidDataException($"{ctx}: a beat needs a cutscene or effects.");
