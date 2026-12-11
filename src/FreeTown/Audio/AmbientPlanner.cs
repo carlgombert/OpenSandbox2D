@@ -53,7 +53,8 @@ public sealed class AmbientPlanner
         else if (!string.IsNullOrWhiteSpace(ctx.MapId))
         {
             var id = ctx.MapId;
-            if (id.Equals("interior_bar", StringComparison.OrdinalIgnoreCase))
+            if (id.Equals("interior_bar", StringComparison.OrdinalIgnoreCase)
+                || id.Equals("interior_como_tap", StringComparison.OrdinalIgnoreCase))
             {
                 targets[Bar] = 1f;
             }

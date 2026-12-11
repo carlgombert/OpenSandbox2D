@@ -1,0 +1,46 @@
+{
+  "id": "como_poster_beach",
+  "width": 28,
+  "height": 20,
+  "anchorX": 14,
+  "anchorY": 32,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "crimson",
+    "d": "signalred",
+    "e": "water",
+    "f": "skymid",
+    "g": "skinmid",
+    "h": "sky",
+    "i": "skin",
+    "j": "foam",
+    "k": "sand"
+  },
+  "pixels": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "abbbbbbbbbbbbbbbbbbbbbbbbbba",
+    "abhhhhhhhhhhhhhhhhhhhhhhhhba",
+    "abffffffffffffffffffffffffba",
+    "abffffffffffffffffffffffffba",
+    "abffffffffffffffffffffffffba",
+    "abffffffffffffffffffffffffba",
+    "abffffffffffffffffffffffffba",
+    "abffffffffffffffffffffffffba",
+    "abeeeeeeeeeeeeeeeeeeeeeeeeba",
+    "abeeeieeeieeeieeeieeeieeeeba",
+    "abeeeddeeddeeddeeddeeddeeeba",
+    "abjjjddjjddjjddjjddjjddjjjba",
+    "abkkkddkkddkkddkkddkkddkkkba",
+    "abkkkgkkkgkkkgkkkgkkkgkkkkba",
+    "abkkkgkkkgkkkgkkkgkkkgkkkkba",
+    "abkkcccccccccccccccccccckkba",
+    "abkkkkkkkkkkkkkkkkkkkkkkkkba",
+    "abbbbbbbbbbbbbbbbbbbbbbbbbba",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

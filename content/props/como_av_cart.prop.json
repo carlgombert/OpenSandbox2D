@@ -1,0 +1,50 @@
+{
+  "id": "como_av_cart",
+  "width": 18,
+  "height": 22,
+  "anchorX": 9,
+  "anchorY": 21,
+  "hitbox": {
+    "x": 2,
+    "y": 13,
+    "w": 14,
+    "h": 8
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.6
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "charcoal",
+    "d": "crimson",
+    "e": "steel",
+    "f": "neongreen"
+  },
+  "pixels": [
+    "..................",
+    "....ddddd.aaaa....",
+    "..b.ddddd.aaaf.b..",
+    "..eeeeeeeeeeeeee..",
+    "..cccccccccccccc..",
+    "..b............b..",
+    "..b............b..",
+    "..b............b..",
+    "..b............b..",
+    "..b............b..",
+    "..eeeeeeeeeeeeee..",
+    "..cccccccccccccc..",
+    "..b............b..",
+    "..b............b..",
+    "..b............b..",
+    "..b............b..",
+    "..b............b..",
+    "..eeeeeeeeeeeeee..",
+    "..cccccccccccccc..",
+    "..b............b..",
+    "..a............a..",
+    ".................."
+  ]
+}

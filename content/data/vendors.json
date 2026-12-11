@@ -19,5 +19,23 @@
     "stock": [
       { "item": "kvass", "price": 2 }
     ]
+  },
+  {
+    "id": "gun_store",
+    "prop": "gun_counter",
+    "name": { "en": "Gun Store" },
+    "note": { "en": "Surplus firearms and field supplies. Cash only." },
+    "owner": "gun_clerk",
+    "stock": [
+      { "item": "pistol", "price": 25 },
+      { "item": "revolver", "price": 65 },
+      { "item": "sawed_off", "price": 75 },
+      { "item": "shotgun", "price": 95 },
+      { "item": "smg", "price": 120 },
+      { "item": "rifle", "price": 160 },
+      { "item": "sniper", "price": 210 },
+      { "item": "lmg", "price": 250 },
+      { "item": "field_dressing", "price": 20 }
+    ]
   }
 ]

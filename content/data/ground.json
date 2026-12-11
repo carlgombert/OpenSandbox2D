@@ -59,7 +59,8 @@
   "walls": {
     "6": "wallface_plaster", "35": "wallface_plaster",
     "40": "wallface_tile", "41": "wallface_brick", "42": "wallface_wood",
-    "43": "wallface_panel", "44": "wallface_wallpaper", "47": "wallface_marble"
+    "43": "wallface_panel", "44": "wallface_wallpaper", "47": "wallface_marble",
+    "49": "wallface_como"
   },
   "wallFaceRows": 3,
   "wallCap": { "fill": "soot", "edge": "graphite", "lip": "gunsmoke" },

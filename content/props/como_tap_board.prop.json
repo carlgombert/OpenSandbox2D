@@ -1,0 +1,52 @@
+{
+  "id": "como_tap_board",
+  "width": 46,
+  "height": 28,
+  "anchorX": 23,
+  "anchorY": 38,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "bark",
+    "c": "crimson",
+    "d": "woodmid",
+    "e": "plank",
+    "f": "honey",
+    "g": "seafoam",
+    "h": "chalk",
+    "i": "ivory"
+  },
+  "pixels": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "beeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeb",
+    "bddddddddddddddddddddddddddddddddddddddddddddb",
+    "bddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddb",
+    "bddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddb",
+    "bddaaaaaaiiaaiaaiaiaaiaaaaaaiiiaaiaaiiaaaaaddb",
+    "bddaaaaaiaaaiaiaiiiaiaiaaaaaaiaaiaiaiaiaaaaddb",
+    "bddaaaaaiaaaiaiaiiiaiaiaaaaaaiaaiiiaiiaaaaaddb",
+    "bddaaaaaiaaaiaiaiaiaiaiaaaaaaiaaiaiaiaaaaaaddb",
+    "bddaaaaaaiiaaiaaiaiaaiaaaaaaaiaaiaiaiaaaaaaddb",
+    "bddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddb",
+    "bddaaaccccccccccccccccccccccccccccccccccaaaddb",
+    "bddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddb",
+    "bddaaffaafafaffaaaffafffaffaaaffaaaaaaaaaaaddb",
+    "bddaafafafafafafafaaafaaafafafaaaaaaaaaaaaaddb",
+    "bddaaffaafafaffaafafaffaaffaaafaaaahhhhhaaaddb",
+    "bddaafafafafafafafafafaaafafaaafaaaaaaaaaaaddb",
+    "bddaaffaafffafafaaffafffafafaffaaaaaaaaaaaaddb",
+    "bddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddb",
+    "bddaaagaaggaaaaaagggaagaaggaaaggaaaaaaaaaaaddb",
+    "bddaaggaaaagaaaaaagaagagagagagaaaaaaaaaaaaaddb",
+    "bddaaagaaagaaaaaaagaagggaggaaagaaaahhhhhaaaddb",
+    "bddaaagaagaaaaaaaagaagagagaaaaagaaaaaaaaaaaddb",
+    "bddaagggagggaaaaaagaagagagaaaggaaaaaaaaaaaaddb",
+    "bddaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddb",
+    "bddddddddddddddddddddddddddddddddddddddddddddb",
+    "bddddddddddddddddddddddddddddddddddddddddddddb",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ]
+}

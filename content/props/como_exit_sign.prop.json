@@ -1,0 +1,45 @@
+{
+  "id": "como_exit_sign",
+  "width": 16,
+  "height": 10,
+  "anchorX": 8,
+  "anchorY": 42,
+  "emissive": true,
+  "lights": [
+    {
+      "offset": [
+        0,
+        -34
+      ],
+      "radius": 32,
+      "color": [
+        1.0,
+        0.25,
+        0.25
+      ],
+      "intensity": 0.55
+    }
+  ],
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "crimson",
+    "c": "signalred",
+    "d": "white"
+  },
+  "pixels": [
+    "aaaaaaaaaaaaaaaa",
+    "abbbbbbbbbbbbbba",
+    "adddbdbdbdddbddd",
+    "adcccdcdcbdccbdc",
+    "addbbbdbcbdcbbdc",
+    "adccbdbdbbdcbbdc",
+    "adddbdcdcdddbbdc",
+    "abcccbcbcbcccbbc",
+    "abbbbbbbbbbbbbba",
+    "aaaaaaaaaaaaaaaa"
+  ]
+}

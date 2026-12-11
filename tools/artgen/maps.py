@@ -131,7 +131,7 @@ def town() -> MapBuilder:
     for (x, y) in ((27, 33), (35, 33), (45, 33), (52, 33), (29, 51), (49, 51)):
         mb.prop("bench_concrete", x, y)
     for (x, y) in ((24, 30), (30, 29), (50, 29.5), (54, 31), (26, 38), (52, 39), (26, 48), (34, 54),
-                   (44, 54), (53, 48), (36, 37), (44, 37.5)):
+                   (53, 48), (36, 37), (44, 37.5)):
         mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_birch", "tree_birch_b"]), x, y)
     for (x, y) in ((24, 44), (55, 44), (31, 36), (49, 36)):
         mb.prop(rng.choice(["bush_a", "bush_b", "bush_lilac"]), x, y)
@@ -222,8 +222,8 @@ def south_lane(mb: MapBuilder) -> None:
     mb.prop("crate", 17.4, 59.6)
     mb.mark(3, 55, 16, 9)
 
-    # close the park's south side with a loose row of trees, leaving the path open
-    for x in (23, 27, 31, 35, 45, 49, 53, 57):
+    # close the park's south side with a loose row of trees, leaving the path, Gun Store and Como Tap open
+    for x in (23,):
         mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_birch"]), x + rng.uniform(-0.3, 0.3),
                 55.5 + rng.uniform(-0.4, 0.4))
     # Block 11 at the east end: Vika (1), Peter and Morrie (2), Arkady (3)
@@ -231,10 +231,10 @@ def south_lane(mb: MapBuilder) -> None:
                                         11: ("interior_arkady", 7, 8)})
     mb.prop("bench_concrete", 141.5, 63.4)
     mb.prop("trash_urn", 124.6, 63.2)
-    for (x, y) in ((26, 60), (33, 61), (48, 60.5), (54, 62), (84, 58), (92, 61), (112, 59), (120, 62),
-                   (143, 59), (44, 58.5)):
+    for (x, y) in ((84, 58), (92, 61), (112, 59), (120, 62),
+                   (143, 59)):
         mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_poplar", "tree_birch_b"]), x, y)
-    for (x, y) in ((30, 63.4), (96, 63.4), (116, 63.4)):
+    for (x, y) in ((96, 63.4), (116, 63.4)):
         mb.prop("bench_concrete", x, y)
     for x in (10, 28, 46, 64, 82, 100, 118, 136):
         mb.prop("lamp_post", x, LANE + 3.6)
@@ -242,6 +242,14 @@ def south_lane(mb: MapBuilder) -> None:
     mb.prop("car_lada_white", 108, LANE + 2.4, solid=True)
     mb.prop("bus_stop", 88, LANE - 0.4, solid=True)
     mb.mark(2, LANE, W - 4, 4)
+
+    # Gun Store on the south lane between the allotments and the central park path (x 26..35, y 59..62)
+    import maps_gunshop
+    maps_gunshop.grounds(mb)
+
+    # Como Tap corner bar on the south lane, right at the corner of the park path (x 43..56, y 58..62)
+    import maps_como_tap
+    maps_como_tap.grounds(mb)
 
 
 # ====================================================================== interiors
@@ -636,6 +644,10 @@ def farm() -> MapBuilder:
 def generate():
     built = [town()]
     built += [home(), shop(), bar(), station_hall(), factory_floor(), pressworks(), beach(), farm()]
+    import maps_gunshop
+    built.append(maps_gunshop.interior(DOORS))
+    import maps_como_tap
+    built.append(maps_como_tap.interior(DOORS))
     import maps_story
     built += maps_story.generate(DOORS)
     import maps_moscow

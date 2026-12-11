@@ -1,0 +1,63 @@
+{
+  "id": "como_booth",
+  "width": 28,
+  "height": 32,
+  "anchorX": 14,
+  "anchorY": 31,
+  "hitbox": {
+    "x": 1,
+    "y": 16,
+    "w": 26,
+    "h": 15
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.1
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "trunkshadow",
+    "c": "bark",
+    "d": "sepia",
+    "e": "wood",
+    "f": "corduroy",
+    "g": "woodmid",
+    "h": "tan",
+    "i": "biscuit"
+  },
+  "pixels": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "agggggggggggggggggggggggggga",
+    "acccccccccccccccccccccccccca",
+    "acccccccccccccccccccccccccca",
+    "acchhhhhfhhhhhhhfhhhhhhhfcca",
+    "accffffffhfffffffhfffffffcca",
+    "accffffffhfffffffhfffffffcca",
+    "accffffffhfffffffhfffffffcca",
+    "accffffffhfffffffhfffffffcca",
+    "accfffffdfffffffdfffffffdcca",
+    "accfffffdfffffffdfffffffdcca",
+    "accfffffdfffffffdfffffffdcca",
+    "accfffffdfffffffdfffffffdcca",
+    "accfffffdfffffffdfffffffdcca",
+    "accddddddfdddddddfdddddddcca",
+    "achhhhhhhhhhhhhhhhhhhhhhhhca",
+    "achhhhhhhhhhhhhhhhhhhhhhhhca",
+    "aahhhhhhhhhhhhhhhhhhhhhhhhaa",
+    ".ahhhhhhhhhhhhhhhhhhhhhhhha.",
+    ".ahhhhhhhhhhhhhhhhhhhhhhhha.",
+    ".aiiiiiiiiiiiiiiiiiiiiiiiia.",
+    ".adddddddddddddddddddddddda.",
+    ".adddddddddddddddddddddddda.",
+    ".adddddddddddddddddddddddda.",
+    ".adddddddddddddddddddddddda.",
+    ".acccccccccccccccccccccccca.",
+    ".abbbbbbbbbbbbbbbbbbbbbbbba.",
+    ".abbbbbbbbbbbbbbbbbbbbbbbba.",
+    ".abbbbbbbbbbbbbbbbbbbbbbbba.",
+    "..aaaaaaaaaaaaaaaaaaaaaaaa.."
+  ]
+}

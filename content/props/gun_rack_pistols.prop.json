@@ -1,0 +1,52 @@
+{
+  "id": "gun_rack_pistols",
+  "width": 28,
+  "height": 24,
+  "anchorX": 14,
+  "anchorY": 24,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "graphite",
+    "c": "asphalt",
+    "d": "bark",
+    "e": "barkmid",
+    "f": "sienna",
+    "g": "wood",
+    "h": "olive",
+    "i": "iron",
+    "j": "woodlight",
+    "k": "steel",
+    "l": "brass",
+    "m": "chrome"
+  },
+  "pixels": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ajjjjjjjjjjjjjjjjjjjjjjjjjja",
+    "aeggggggggggggggggggggggggea",
+    "aegccccccccccccccccccccccgea",
+    "aegccccccccccccccccccccccgea",
+    "aegcckkkkkkkcccckkkkkkkccgea",
+    "aegcciiiiiiccccciiiiiicccgea",
+    "aegccffclcccccccffclcccccgea",
+    "aegccffcccccccccffcccccccgea",
+    "aegccffcccccccccffcccccccgea",
+    "aegccccccccccccccccccccccgea",
+    "aegccmmmmmmmmmccchhhhhhccgea",
+    "aegccccbbbccccccchllllhccgea",
+    "aegccddbbbccccccchhhhhhccgea",
+    "aegccddcccccccccchhhhhhccgea",
+    "aegccddccccccccccccccccccgea",
+    "aegccccccccccccccccccccccgea",
+    "aegcccccccckkkkkkkkkkkcccgea",
+    "aegcccfffffiiiiiiiiiiicccgea",
+    "aegccccccccccccccccccccccgea",
+    "aegccccccccccccccccccccccgea",
+    "aeggggggggggggggggggggggggea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

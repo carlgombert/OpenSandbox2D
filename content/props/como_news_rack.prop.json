@@ -1,0 +1,55 @@
+{
+  "id": "como_news_rack",
+  "width": 16,
+  "height": 26,
+  "anchorX": 8,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 2,
+    "y": 17,
+    "w": 12,
+    "h": 8
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.5
+  },
+  "chars": {
+    ".": "",
+    "a": "navy",
+    "b": "crimson",
+    "c": "steeldark",
+    "d": "steel",
+    "e": "chrome",
+    "f": "paper",
+    "g": "ivory"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "..d.bbbb.ffffd..",
+    "..d.gggg.aaaad..",
+    "..d.gggg.ffffd..",
+    "..eeggggeffffe..",
+    "..d..........d..",
+    "..d..........d..",
+    "..d..........d..",
+    "..d.bbbb.ffffd..",
+    "..d.gggg.aaaad..",
+    "..d.gggg.ffffd..",
+    "..eeggggeffffe..",
+    "..d..........d..",
+    "..d..........d..",
+    "..d..........d..",
+    "..d.bbbb.ffffd..",
+    "..d.gggg.aaaad..",
+    "..d.gggg.ffffd..",
+    "..eeggggeffffe..",
+    "..d..........d..",
+    "..d..........d..",
+    "..d..........d..",
+    "..d..........d..",
+    "..cccccccccccc..",
+    "................"
+  ]
+}

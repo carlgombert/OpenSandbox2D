@@ -1,0 +1,52 @@
+{
+  "id": "como_cue_rack",
+  "width": 20,
+  "height": 32,
+  "anchorX": 10,
+  "anchorY": 38,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "sienna",
+    "b": "woodmid",
+    "c": "neonblue",
+    "d": "plank",
+    "e": "sawdust"
+  },
+  "pixels": [
+    "....................",
+    ".....c..c..c..c.....",
+    "..dddeddeddeddeddd..",
+    "..bbbebbebbebbebbb..",
+    "..bbbebbebbebbebbb..",
+    "..bbbebbebbebbebbb..",
+    ".....e..e..e..e.....",
+    ".....e..e..e..e.....",
+    ".....e..e..e..e.....",
+    ".....e..e..e..e.....",
+    ".....e..e..e..e.....",
+    ".....e..e..e..e.....",
+    ".....e..e..e..e.....",
+    ".....e..e..e..e.....",
+    ".....e..e..e..e.....",
+    ".....e..e..e..e.....",
+    ".....a..a..a..a.....",
+    ".....a..a..a..a.....",
+    ".....a..a..a..a.....",
+    ".....a..a..a..a.....",
+    ".....a..a..a..a.....",
+    ".....a..a..a..a.....",
+    ".....a..a..a..a.....",
+    ".....a..a..a..a.....",
+    ".....a..a..a..a.....",
+    ".....a..a..a..a.....",
+    "..dddaddaddaddaddd..",
+    "..bbbabbabbabbabbb..",
+    "..bbbbbbbbbbbbbbbb..",
+    "..bbbbbbbbbbbbbbbb..",
+    "....................",
+    "...................."
+  ]
+}

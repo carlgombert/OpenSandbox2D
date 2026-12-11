@@ -1,0 +1,53 @@
+{
+  "id": "como_railing",
+  "width": 46,
+  "height": 24,
+  "anchorX": 23,
+  "anchorY": 23,
+  "hitbox": {
+    "x": 1,
+    "y": 14,
+    "w": 44,
+    "h": 9
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "trunkshadow",
+    "c": "bark",
+    "d": "barkmid",
+    "e": "wood",
+    "f": "woodmid",
+    "g": "woodlight"
+  },
+  "pixels": [
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    "aggggaaaaaaaaaaaaaaaaggggaaaaaaaaaaaaaaaagggga",
+    "aeddbeeeeeeeeeeeeeeeeeddbeeeeeeeeeeeeeeeeeddba",
+    "aeddbeeeeeeeeeeeeeeeeeddbeeeeeeeeeeeeeeeeeddba",
+    "aeddbffffffffffffffffeddbffffffffffffffffeddba",
+    "aeddbddddddddddddddddeddbddddddddddddddddeddba",
+    "aeddbddddddddddddddddeddbddddddddddddddddeddba",
+    "aeddbaaaaaaaaaaaaaaaaeddbaaaaaaaaaaaaaaaaeddba",
+    "aeddbaaaaaaaaaaaaaaaaeddbaaaaaaaaaaaaaaaaeddba",
+    "aeddba..............aeddba..............aeddba",
+    "aeddba..............aeddba..............aeddba",
+    "aeddbaaaaaaaaaaaaaaaaeddbaaaaaaaaaaaaaaaaeddba",
+    "aeddbeeeeeeeeeeeeeeeeeddbeeeeeeeeeeeeeeeeeddba",
+    "aeddbddddddddddddddddeddbddddddddddddddddeddba",
+    "aeddbddddddddddddddddeddbddddddddddddddddeddba",
+    "aeddbaaaaaaaaaaaaaaaaeddbaaaaaaaaaaaaaaaaeddba",
+    "aeddba..............aeddba..............aeddba",
+    "aeddba..............aeddba..............aeddba",
+    "aeddbaaaaaaaaaaaaaaaaeddbaaaaaaaaaaaaaaaaeddba",
+    "aeddbddddddddddddddddeddbddddddddddddddddeddba",
+    "aeddbcccccccccccccccceddbcccccccccccccccceddba",
+    "aeddbcccccccccccccccceddbcccccccccccccccceddba",
+    "aeddbcccccccccccccccceddbcccccccccccccccceddba",
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."
+  ]
+}

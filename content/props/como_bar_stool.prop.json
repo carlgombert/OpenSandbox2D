@@ -1,0 +1,52 @@
+{
+  "id": "como_bar_stool",
+  "width": 14,
+  "height": 20,
+  "anchorX": 7,
+  "anchorY": 19,
+  "hitbox": {
+    "x": 3,
+    "y": 14,
+    "w": 8,
+    "h": 5
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.45
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "charcoal",
+    "c": "gunmetal",
+    "d": "steeldark",
+    "e": "slate",
+    "f": "gunsmoke",
+    "g": "iron",
+    "h": "steel",
+    "i": "steelight",
+    "j": "chrome"
+  },
+  "pixels": [
+    "..............",
+    "......ee......",
+    "...eeffffee...",
+    "..eeeeeeeccc..",
+    "..eeeecccccc..",
+    "..acccccbbba..",
+    "...jjjjjjjjj..",
+    "....hhhhhhh...",
+    "......di......",
+    "......di......",
+    "......di......",
+    "......di......",
+    "......di......",
+    "......di......",
+    "....jhhhhhg...",
+    "......di......",
+    "......di......",
+    "....dhhhhh....",
+    "....dddddd....",
+    ".............."
+  ]
+}

@@ -432,5 +432,14 @@
     "Name": {
       "En": "Aquarium carpet"
     }
+  },
+  {
+    "Id": 49,
+    "Key": "wall_como",
+    "Palette": "slateblue",
+    "Solid": true,
+    "Name": {
+      "En": "Slate bar wall"
+    }
   }
 ]

@@ -1,0 +1,51 @@
+{
+  "id": "como_hydrant",
+  "width": 12,
+  "height": 18,
+  "anchorX": 6,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 3,
+    "y": 13,
+    "w": 6,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.4
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "oxblood",
+    "c": "burgundy",
+    "d": "maroon",
+    "e": "crimson",
+    "f": "signalred",
+    "g": "steel",
+    "h": "coral",
+    "i": "salmon",
+    "j": "silver",
+    "k": "chrome"
+  },
+  "pixels": [
+    "............",
+    "......b.....",
+    "....bbhb....",
+    "...bffffb...",
+    "..beffffeb..",
+    "..beeeeeeb..",
+    "...bhiihb...",
+    ".bbhiiiihbbb",
+    "bddihkkkcbdd",
+    "bjdhikgkcbdj",
+    "bddhhkkkcbdd",
+    ".bbhihfdcbbb",
+    "..bihhedcb..",
+    "..bhiffdcb..",
+    "..bhhhedcb..",
+    ".bahhfedcab.",
+    ".baaaaaaaab.",
+    "..bbbbbbbb.."
+  ]
+}

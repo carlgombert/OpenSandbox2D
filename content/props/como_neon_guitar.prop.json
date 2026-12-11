@@ -1,0 +1,65 @@
+{
+  "id": "como_neon_guitar",
+  "width": 24,
+  "height": 26,
+  "anchorX": 12,
+  "anchorY": 34,
+  "emissive": true,
+  "lights": [
+    {
+      "offset": [
+        0,
+        -20
+      ],
+      "radius": 44,
+      "color": [
+        0.55,
+        0.85,
+        1.0
+      ],
+      "intensity": 0.65
+    }
+  ],
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "navy",
+    "b": "velvet",
+    "c": "magenta",
+    "d": "turquoise",
+    "e": "neoncyan",
+    "f": "gold",
+    "g": "signalyellow",
+    "h": "white"
+  },
+  "pixels": [
+    "........................",
+    "........................",
+    "........................",
+    ".......fffffffff........",
+    ".......faaaaaaaf........",
+    ".......fahhhhhaf........",
+    ".......faaaaaaaf.eee....",
+    ".......fagggggafeehe....",
+    ".......fffffffffeeee....",
+    ".......ccbccbceeeee.....",
+    "......ccbccbceeeeec.....",
+    ".....ccbccbceeeeeccb....",
+    "....ccbccbceeeeeccbcc...",
+    "...ccbccbceeeeeccbccb...",
+    "...cbccbceeeeeccbccbc...",
+    "...bccbceeeeeccbccbcc...",
+    "....cddddddeccbccbccb...",
+    ".....deeeedccbccbccb....",
+    ".....deheedcbccbccb.....",
+    ".....deeeedbccbccb......",
+    ".....ddddddccbccb.......",
+    ".........bccbccb........",
+    "..........cbccb.........",
+    "........................",
+    "........................",
+    "........................"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "como_chair_green_n",
+  "width": 14,
+  "height": 24,
+  "anchorX": 7,
+  "anchorY": 23,
+  "hitbox": {
+    "x": 2,
+    "y": 14,
+    "w": 10,
+    "h": 8
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.55
+  },
+  "chars": {
+    ".": "",
+    "a": "pinedark",
+    "b": "thicket",
+    "c": "pine",
+    "d": "slategreen",
+    "e": "oxidized",
+    "f": "sage"
+  },
+  "pixels": [
+    "..............",
+    "..aaaaaaaaaa..",
+    ".adffffffffaa.",
+    ".adeeeeeeeeaa.",
+    ".adccccccccaa.",
+    ".adaeaeacacaa.",
+    ".adaeaeacacaa.",
+    ".adaeaeacacaa.",
+    ".adaeaeacacaa.",
+    ".adaeaeacacaa.",
+    ".adaeaeacacaa.",
+    ".adaeaeacacaa.",
+    ".adbebebcbcaa.",
+    ".adbebebcbcaa.",
+    ".adbebebcbcaa.",
+    ".adddddddddda.",
+    ".aaaaaaaaaaaa.",
+    ".adbaaaaaadba.",
+    ".adbaaaaaadba.",
+    ".adaaaaaaaaba.",
+    ".adbaaaaaadba.",
+    ".adba....adba.",
+    ".adba....adba.",
+    "..aa......aa.."
+  ]
+}

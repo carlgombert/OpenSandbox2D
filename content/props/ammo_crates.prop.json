@@ -1,0 +1,52 @@
+{
+  "id": "ammo_crates",
+  "width": 28,
+  "height": 24,
+  "anchorX": 14,
+  "anchorY": 23,
+  "hitbox": {
+    "x": -12,
+    "y": -9,
+    "w": 24,
+    "h": 9
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.85
+  },
+  "chars": {
+    ".": "",
+    "a": "pinedark",
+    "b": "pine",
+    "c": "oxidized",
+    "d": "sage",
+    "e": "brass",
+    "f": "khaki"
+  },
+  "pixels": [
+    "............................",
+    ".....aaaaaaaaaaaaaaaaaa.....",
+    "....acccccccccccccccccca....",
+    "....acccccccccccccccccca....",
+    "....acccccccccccccccccca....",
+    "....acccccccccccccccccca....",
+    "....adddddddddddddddddda....",
+    "....abbbbbbbbbbbbbbbbbba....",
+    "....abbbbbbbbbbbbbbbbbba....",
+    ".aaaabbbbeebbbbbbeebbbba....",
+    "acccabbbbeebffffbeebbbba....",
+    "acccabbbbbbbbbbbbbbbbbba....",
+    "acccabbbbbbbbbbbbbbbbbba....",
+    "accccaaaaaaaaaaaaaaaaaaa....",
+    "acccccccccccccccccccccca....",
+    "adddddddddddddddddddddda....",
+    "abaaaaaaaaaaaaaaaaaaaaba....",
+    "abbbbbbbbbbbbbbbbbbbbbba....",
+    "abbbbbeebbbbbbbbeebbbbba....",
+    "abbbbbeebbfffffbeebbbbba....",
+    "abbbbbbbbbbbbbbbbbbbbbba....",
+    "abbbbbbbbbbbbbbbbbbbbbba....",
+    "abbbbbbbbbbbbbbbbbbbbbba....",
+    ".aaaaaaaaaaaaaaaaaaaaaa....."
+  ]
+}

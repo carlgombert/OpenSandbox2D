@@ -5079,5 +5079,42 @@
         "do": "idle"
       }
     ]
+  },
+  {
+    "id": "gun_clerk",
+    "name": {
+      "en": "Store Clerk"
+    },
+    "map": "interior_gunshop",
+    "x": 7,
+    "y": 4,
+    "dialogue": "gun_clerk",
+    "color": "olive",
+    "sprite": "civilian_msk_vendor",
+    "panic": "fight",
+    "tier": "background",
+    "combat": {
+      "style": "defensive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 64,
+      "preferredRangeMax": 130,
+      "telegraphSeconds": 0.34
+    },
+    "places": {
+      "counter": {
+        "map": "interior_gunshop",
+        "x": 7,
+        "y": 4,
+        "facing": "south"
+      }
+    },
+    "schedule": [
+      {
+        "from": 0,
+        "to": 24,
+        "place": "counter",
+        "do": "work"
+      }
+    ]
   }
 ]

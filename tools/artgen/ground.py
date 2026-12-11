@@ -653,6 +653,33 @@ def wall_face(style: str, seed: int) -> Canvas:
                 else:
                     c = "void" if y == 47 else "soot"
                 cv.set(x, y, c)
+    elif style == "como":
+        # Como Tap signature cool slate-blue-grey painted plaster wall with warm golden-oak baseboard
+        wall_r = ["storm", "slateblue", "coolgrey", "stone", "mist", "fog"]
+        for y in range(H):
+            for x in range(W):
+                if y < 2:
+                    c = "graphite" if y == 0 else "steeldark"
+                elif y == 2:
+                    c = "storm"
+                elif y < 42:
+                    n = tnoise(x / 8, y / 8, 4, seed)
+                    # subtle top-down light falloff and matte roller texture
+                    v = 2.6 + (n - 0.5) * 1.15 - (y / 42.0) * 0.45 + (0.25 if bayer(x, y) < 0.35 else 0)
+                    c = rstep(wall_r, v)
+                elif y == 42:
+                    # warm golden-oak baseboard top highlight
+                    c = "plank"
+                elif y == 43:
+                    c = "woodlight"
+                elif y < 46:
+                    n = hash2(x // 6, y, seed + 5)
+                    c = "woodmid" if n > 0.35 else "wood"
+                elif y == 46:
+                    c = "barkmid"
+                else:
+                    c = "bark"
+                cv.set(x, y, c)
     return cv
 
 
@@ -720,7 +747,7 @@ def generate() -> list[tuple[str, Canvas]]:
     for k, cv in mats.items():
         write_tile(cv, f"mat_{k}")
         out.append((k, cv))
-    for style in ("plaster", "tile", "brick", "wood", "panel", "wallpaper", "marble"):
+    for style in ("plaster", "tile", "brick", "wood", "panel", "wallpaper", "marble", "como"):
         cv = wall_face(style, 300 + len(style))
         # wall faces are 32x48 -> store as 48x48 tiles padded? keep non-square as sprite instead
         from pix import write_sprite

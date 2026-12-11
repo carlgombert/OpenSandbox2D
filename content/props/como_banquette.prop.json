@@ -1,0 +1,57 @@
+{
+  "id": "como_banquette",
+  "width": 48,
+  "height": 26,
+  "anchorX": 24,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 1,
+    "y": 14,
+    "w": 46,
+    "h": 11
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.1
+  },
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "trunkshadow",
+    "d": "graphite",
+    "e": "charcoal",
+    "f": "bark",
+    "g": "gunmetal",
+    "h": "slate",
+    "i": "gunsmoke"
+  },
+  "pixels": [
+    ".aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.",
+    "aiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiia",
+    "aeeeeeeeeeeeeeeebeeeeeeeeeeeeeeebeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeedeeeeeeeeeeeeeeedeeeeeeeeeeeeeea",
+    "ageeeeeeeeeeeeeedgeeeeeeeeeeeeeedgeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeedeeeeeeeeeeeeeeedeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeebeeeeeeeeeeeeeeebeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeebeeeeeeeeeeeeeeebeeeeeeeeeeeeeea",
+    "aededddedddedddebededddedddedddebededddedddeddda",
+    "aeddddddddddddddbeddddddddddddddbeddddddddddddda",
+    "aeddddddddddddddbeddddddddddddddbeddddddddddddda",
+    "adddddddddddddddbdddddddddddddddbdddddddddddddda",
+    "adddddddddddddddadddddddddddddddadddddddddddddda",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aeeeeeeeeeeeeeeebeeeeeeeeeeeeeeebeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeebeeeeeeeeeeeeeeebeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeebeeeeeeeeeeeeeeebeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeebeeeeeeeeeeeeeeebeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeebeeeeeeeeeeeeeeebeeeeeeeeeeeeeea",
+    "ahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhha",
+    "adddddddddddddddddddddddddddddddddddddddddddddda",
+    "adddddddddddddddddddddddddddddddddddddddddddddda",
+    "adffffffffffffffffffffffffffffffffffffffffffffda",
+    "adccccccccccccccccccccccccccccccccccccccccccccba",
+    ".acccccccccccccccccccccccccccccccccccccccccccca.",
+    "..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.."
+  ]
+}

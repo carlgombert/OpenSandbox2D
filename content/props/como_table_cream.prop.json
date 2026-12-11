@@ -1,0 +1,63 @@
+{
+  "id": "como_table_cream",
+  "width": 34,
+  "height": 26,
+  "anchorX": 17,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 1,
+    "y": 6,
+    "w": 32,
+    "h": 18
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 1.0
+  },
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "crimson",
+    "c": "signalred",
+    "d": "stone",
+    "e": "steel",
+    "f": "signalgreen",
+    "g": "coolgrey",
+    "h": "grout",
+    "i": "honey",
+    "j": "stucco",
+    "k": "signalyellow",
+    "l": "chrome",
+    "m": "linen",
+    "n": "ivory",
+    "o": "white"
+  },
+  "pixels": [
+    "..................................",
+    "..................................",
+    "..................................",
+    ".hhhhhhhhhhhhbbbbbbhhhhhhhhhhhhhh.",
+    "hnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnh",
+    "hnnnnnnnnnnnonggggbnnnnnnnnnnnnnnh",
+    "hnnnnnnnnnnnccninnffnnnnnnnnnnnnnh",
+    "hnnnnnnnnnnnccdkkdffnnnnnnnnnnnnnh",
+    "hnnnnnnnnnnnccnkknffnnnnnnnnnnnnnh",
+    "hnnnnnnnnnnllllllllllnnnnnnnnnnnnh",
+    "hnnnnnnnnnneeeeeeeeeennnnnnnnnnnnh",
+    "hnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnh",
+    "hnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnh",
+    "hnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnh",
+    "hooooooooooooooooooooooooooooooooh",
+    "hmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmjh",
+    "hmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmjh",
+    "hggggggggggggggggggggggggggggggggh",
+    ".hhhhhhhhhhhhhheloehhhhhhhhhhhhhh.",
+    "...............eloe...............",
+    "...............eloe...............",
+    "...............eloe...............",
+    "...............eloe...............",
+    "...........aaaaaaaaaaaa...........",
+    "...........aaaaaaaaaaaa...........",
+    ".................................."
+  ]
+}

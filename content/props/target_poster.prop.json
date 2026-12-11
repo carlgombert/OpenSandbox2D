@@ -1,0 +1,45 @@
+{
+  "id": "target_poster",
+  "width": 18,
+  "height": 24,
+  "anchorX": 9,
+  "anchorY": 24,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "charcoal",
+    "c": "crimson",
+    "d": "brass",
+    "e": "putty",
+    "f": "paper"
+  },
+  "pixels": [
+    "eeeeeeeeeeeeeeeeee",
+    "effffffffffffffffe",
+    "efdffffffffffffdfe",
+    "effffffffffffffffe",
+    "effffffbbbbffffffe",
+    "effffbbbbbbbbffffe",
+    "efffbbffffffbbfffe",
+    "efffbbffffffbbfffe",
+    "effbbffbbbbffbbffe",
+    "effbbfbbccbbfbbffe",
+    "effbbfbbcabbfbbffe",
+    "effbbfbbccbbfbbffe",
+    "effbbfbaccbbfbbffe",
+    "effbbffbbbbafbbffe",
+    "efffbbffffffbbfffe",
+    "efffbbffffffbbfffe",
+    "effffbbbbbbbbffffe",
+    "effffffbbbbffffffe",
+    "effffffffffffffffe",
+    "effffffffffffffffe",
+    "effffffffffffffffe",
+    "effffffffffffffffe",
+    "effffffffffffffffe",
+    "eeeeeeeeeeeeeeeeee"
+  ]
+}

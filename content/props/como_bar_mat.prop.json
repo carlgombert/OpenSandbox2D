@@ -1,0 +1,35 @@
+{
+  "id": "como_bar_mat",
+  "width": 48,
+  "height": 16,
+  "anchorX": 24,
+  "anchorY": 1,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "graphite",
+    "d": "charcoal"
+  },
+  "pixels": [
+    "dddddddddddddddddddddddddddddddddddddddddddddddd",
+    "dbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbd",
+    "dcabcbacbbabbcabcbacbbabbcabcbacbbabbcabcbacbbad",
+    "dbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbd",
+    "dbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbd",
+    "dcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcd",
+    "dbacbbabbcabcbacbbabbcabcbacbbabbcabcbacbbabbcad",
+    "dbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbd",
+    "dcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcd",
+    "dbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbd",
+    "dbabbcabcbacbbabbcabcbacbbabbcabcbacbbabbcabcbad",
+    "dcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcd",
+    "dbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbd",
+    "dbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbcbbd",
+    "dcabcbacbbabbcabcbacbbabbcabcbacbbabbcabcbacbbad",
+    "dddddddddddddddddddddddddddddddddddddddddddddddd"
+  ]
+}

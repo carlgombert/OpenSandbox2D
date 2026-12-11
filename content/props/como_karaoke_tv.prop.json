@@ -1,0 +1,58 @@
+{
+  "id": "como_karaoke_tv",
+  "width": 28,
+  "height": 20,
+  "anchorX": 14,
+  "anchorY": 38,
+  "emissive": true,
+  "lights": [
+    {
+      "offset": [
+        0,
+        -28
+      ],
+      "radius": 44,
+      "color": [
+        0.45,
+        0.72,
+        1.0
+      ],
+      "intensity": 0.55
+    }
+  ],
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "graphite",
+    "c": "navy",
+    "d": "signalred",
+    "e": "neoncyan",
+    "f": "signalyellow",
+    "g": "ivory"
+  },
+  "pixels": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "baccccccccccccccccccccccccab",
+    "baccccccccccccccccccccccccab",
+    "baccccccccccccccccccccccccab",
+    "baccffffffffffffffffffccccab",
+    "baccccccccccccccccccccccccab",
+    "baccccccccccccccccccccccccab",
+    "baccggggggggggggggccccccccab",
+    "baccccccccccccccccccccccccab",
+    "baccccccccccccccccccccccccab",
+    "bacceeeeeeeeeeeeeeeeeeeeccab",
+    "baccccccccccccccccccccccccab",
+    "baccccccccccccccccccccccccab",
+    "baccccccccccccccccccccccccab",
+    "baccccccccccccccccccccccdcab",
+    "baaaaaaaaaaaaaaaaaaaaaaaaaab",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "..............g.............",
+    "..............g............."
+  ]
+}

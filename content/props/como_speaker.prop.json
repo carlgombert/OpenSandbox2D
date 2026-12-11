@@ -1,0 +1,56 @@
+{
+  "id": "como_speaker",
+  "width": 18,
+  "height": 28,
+  "anchorX": 9,
+  "anchorY": 27,
+  "hitbox": {
+    "x": 1,
+    "y": 17,
+    "w": 16,
+    "h": 10
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.7
+  },
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "graphite",
+    "d": "charcoal",
+    "e": "gunmetal",
+    "f": "neongreen"
+  },
+  "pixels": [
+    ".aaaaaaaaaaaaaaaa.",
+    "acccccccccccccccca",
+    "acccccccccccccccca",
+    "acccccccccccccccca",
+    "aeeeeeeeeeeeeeeeea",
+    "abbbbbbbbbbbbbbbba",
+    "abbbbbbbbbbbbbbbba",
+    "abbbbbbbbbbbbbfbba",
+    "abbbbbbbbbbbbbbbba",
+    "abbbbbbccccbbbbbba",
+    "abbbbbccccccbbbbba",
+    "abbbbbccddccbbbbba",
+    "abbbbbccddccbbbbba",
+    "abbbbbccccccbbbbba",
+    "abbbbbbccccbbbbbba",
+    "abbbbbbbbbbbbbbbba",
+    "abbbbbbbbbbbbbbbba",
+    "abbbbbccccccbbbbba",
+    "abbbbccccccccbbbba",
+    "abbbbccddddccbbbba",
+    "abbbbccddddccbbbba",
+    "abbbbccccccccbbbba",
+    "abbbbbccccccbbbbba",
+    "abbbbbbbbbbbbbbbba",
+    "abbbbbbbbbbbbbbbba",
+    "abbbbbbbbbbbbbbbba",
+    ".aaaaaaaaaaaaaaaa.",
+    ".................."
+  ]
+}

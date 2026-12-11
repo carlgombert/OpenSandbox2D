@@ -1,0 +1,14 @@
+{
+  "id": "gun_clerk",
+  "character": "gun_clerk",
+  "start": "greet",
+  "nodes": {
+    "greet": {
+      "portrait": "neutral",
+      "en": "Step up to the counter if you want to look at the stock. Cash only.",
+      "choices": [
+        { "en": "Got it.", "next": null }
+      ]
+    }
+  }
+}

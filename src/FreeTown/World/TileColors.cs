@@ -105,6 +105,7 @@ public static class TileColors
         Add(31, "table", "wood", "Table");
         Add(32, "bar", "bark", "Bar top");
         Add(48, "carpet_sea", "navy", "Aquarium carpet");
+        Add(49, "wall_como", "slateblue", "Slate bar wall");
     }
 
     private sealed class TileKindDto
