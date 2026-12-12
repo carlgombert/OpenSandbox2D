@@ -308,4 +308,21 @@ public class InstagramNotesMissionTests
         Assert.Contains(reborn, s => s is SetFlagStep { Flag: "morrie_cloned" });
         Assert.Contains(reborn, s => s is SetFlagStep { Flag: "instagram_notes_done" });
     }
+
+    [Fact]
+    public void ClinicBackRoomCutscene_LeavesPlayerInsideWalkableRoom()
+    {
+        var steps = CutsceneLoader.LoadFromFile(Path.Combine(Content, "cutscenes", "clinic_back_room.json")).Steps;
+        var mapLoadIndex = steps
+            .Select((step, index) => (step, index))
+            .Last(entry => entry.step is LoadMapStep { MapId: "interior_clinic_back" })
+            .index;
+        var move = steps.Skip(mapLoadIndex + 1).OfType<MovePlayerStep>().First();
+        var map = MapLoader.LoadFromFile(Path.Combine(Content, "maps", "interior_clinic_back.json"));
+        var x = move.ToTileX * map.TileSize + (map.TileSize - Player.BodyWidth) / 2f;
+        var y = move.ToTileY * map.TileSize + (map.TileSize - Player.BodyHeight) / 2f;
+
+        Assert.False(Collision.OverlapsSolid(map, x, y, Player.BodyWidth, Player.BodyHeight),
+            "The cutscene must not leave the player overlapping the room's blocked boundary.");
+    }
 }
