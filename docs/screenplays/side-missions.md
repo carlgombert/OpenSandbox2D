@@ -1095,12 +1095,6 @@ Spot `clinic_clone_pod` (requires and takes `dna_vial_morrie`) starts `morrie_re
 **[ACTION]**  
 The pod hums. The room lights dip. Steam. The lid unseals and **Morrie** steps out, in a full, clean hotdog suit.
 
-**CARL** *(worried)*  
-> Bro. It cloned the costume.
-
-**PETER** *(neutral)*  
-> We swabbed the suit. Honestly that tracks.
-
 **MORRIE** *(happy)*  
 > Yooo. What's good. Why is my neck cold? Did we go to Como?
 

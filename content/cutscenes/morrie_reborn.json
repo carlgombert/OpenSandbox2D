@@ -132,28 +132,6 @@
     },
     {
       "type": "say",
-      "speakerId": "friend_carl",
-      "speakerName": "Carl",
-      "portrait": "carl_worried",
-      "en": "Bro. It cloned the costume.",
-      "fallbackSpeakerId": "receptionist_peter",
-      "fallbackSpeakerName": "Peter",
-      "fallbackEn": "It cloned the costume.",
-      "fallbackPortrait": "peter_worried"
-    },
-    {
-      "type": "say",
-      "speakerId": "receptionist_peter",
-      "speakerName": "Peter",
-      "portrait": "peter_neutral",
-      "en": "We swabbed the suit. Honestly that tracks.",
-      "fallbackSpeakerId": "friend_carl",
-      "fallbackSpeakerName": "Carl",
-      "fallbackEn": "Bro we swabbed the suit. That tracks.",
-      "fallbackPortrait": "carl_neutral"
-    },
-    {
-      "type": "say",
       "speakerId": "roommate_morrie",
       "speakerName": "Morrie",
       "portrait": "morrie_happy",
