@@ -28,12 +28,17 @@ public sealed class GroundRenderer
 
     public GroundPainter Painter => _painter;
 
-    public Texture2D Bake(TileMap map)
+    public Texture2D Bake(TileMap map) => Bake(map, out _);
+
+    /// <summary>Bakes the ground and, if the map has water, the layer that animates its surface.</summary>
+    public Texture2D Bake(TileMap map, out WaterLayer? water)
     {
         var seed = (int)StableHash.Of(map.Id);
-        var px = _painter.Paint(map.Width, map.Height, map.TileSize, map.TileAt, TileColors.ForId, seed & 0xFFFF);
+        var px = _painter.Paint(map.Width, map.Height, map.TileSize, map.TileAt, TileColors.ForId, seed & 0xFFFF,
+            out var field);
         var tex = new Texture2D(_device, map.PixelWidth, map.PixelHeight);
         tex.SetData(px);
+        water = field is null ? null : new WaterLayer(_device, new WaterSurface(field, _painter.WaterLook, seed & 0xFFFF));
         return tex;
     }
 }

@@ -6,18 +6,20 @@
       "patch": [0.63, 0.35], "patchScale": 72,
       "soft": true, "height": 5,
       "face": ["mossdark"],
-      "fringe": { "max": 3, "tip": "meadow", "body": "lawn", "root": "mossmid" }
+      "fringe": { "max": 3, "tip": "meadow", "body": "lawn", "root": "mossmid" },
+      "bank": ["clay", "soillight", "soil", "soil", "soildark"], "wet": "mossdark"
     },
     "tallgrass": {
       "textures": ["mat_tallgrass_a"],
       "soft": true, "height": 6,
       "face": ["hedge"],
-      "fringe": { "max": 5, "tip": "reed", "body": "lawn", "root": "mossmid" }
+      "fringe": { "max": 5, "tip": "reed", "body": "lawn", "root": "mossmid" },
+      "bank": ["clay", "soillight", "soil", "soil", "soildark"], "wet": "hedge"
     },
     "path": { "textures": ["mat_path_a", "mat_path_b"], "patch": [0.6, 2.0], "patchScale": 48, "soft": true, "height": 3 },
-    "dirt": { "textures": ["mat_dirt_a", "mat_dirt_b"], "patch": [0.55, 2.0], "patchScale": 40, "soft": true, "height": 2 },
-    "mud": { "textures": ["mat_mud_a"], "soft": true, "height": 1 },
-    "sand": { "textures": ["mat_sand_a", "mat_sand_b"], "patch": [0.55, 2.0], "patchScale": 56, "soft": true, "height": 2 },
+    "dirt": { "textures": ["mat_dirt_a", "mat_dirt_b"], "patch": [0.55, 2.0], "patchScale": 40, "soft": true, "height": 2, "bank": ["soillight", "soil", "soildark"], "wet": "soil" },
+    "mud": { "textures": ["mat_mud_a"], "soft": true, "height": 1, "bank": ["soil", "soildark"], "wet": "soildark" },
+    "sand": { "textures": ["mat_sand_a", "mat_sand_b"], "patch": [0.55, 2.0], "patchScale": 56, "soft": true, "height": 2, "bank": ["ochre", "ochre", "clay", "clay", "soil"], "wet": "ochre" },
     "gravel": { "textures": ["mat_gravel_a"], "soft": true, "height": 3 },
     "ballast": { "textures": ["mat_ballast_a"], "height": 3, "edgeDark": "umber" },
     "cobble": { "textures": ["mat_cobble_a", "mat_cobble_b"], "patch": [0.7, 2.0], "patchScale": 64, "height": 4, "edgeLight": "fog", "edgeDark": "graphite", "face": ["slate"] },
@@ -69,5 +71,11 @@
   "doorTile": 7,
   "railTile": 21,
   "railOverlay": "rail",
-  "waterEdge": { "bank": ["soil", "soildark", "mud", "peat"], "shadow": "harbor", "foam": "foam", "foamSoft": "waterlight" }
+  "waterEdge": {
+    "bank": ["soil", "soildark", "mud", "peat"], "shadow": "harbor", "foam": "foam", "foamSoft": "waterlight",
+    "surface": { "base": "water", "dark": "skydeep", "light": "neonblue", "deep": "river" },
+    "ledge": { "stone": ["coolgrey", "tin", "steel"], "light": "tinlight", "crack": "iron", "tint": "skymid", "drop": "skydeep", "height": [8, 12], "side": [2, 3] },
+    "ripple": { "deep": "waterlight", "shallow": "horizon", "glint": "white", "line": "foam", "crest": "ice" },
+    "decor": { "rock": ["horizon", "skymid", "skydeep"], "weed": ["verdigris", "seagreen"], "pebble": "harbor" }
+  }
 }

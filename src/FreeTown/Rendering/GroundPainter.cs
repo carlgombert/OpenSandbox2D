@@ -16,8 +16,8 @@ public sealed record GroundTexture(int Width, int Height, Color[] Pixels)
 /// <summary>
 /// Paints a whole map's ground into one pixel buffer (map pixel resolution).
 /// Soft terrains meet along noise-warped organic borders; higher terrain shows
-/// a 3/4 edge face and grass fringe over lower terrain; water gets banks and
-/// foam; interior walls get a tall face above the floor and a dark cap elsewhere.
+/// a 3/4 edge face and grass fringe over lower terrain; <see cref="WaterBed"/> paints
+/// water as a pit (bank, waterline, submerged ledge, lake bed); interior walls get a tall face above the floor and a dark cap elsewhere.
 /// Pure computation: no GPU. Every color comes from a texture or the palette.
 /// </summary>
 public sealed class GroundPainter
@@ -32,6 +32,7 @@ public sealed class GroundPainter
     private readonly Dictionary<int, GroundTexture> _wallFaces = new();
     private readonly GroundTexture? _rail;
     private readonly int _doorTile;
+    private readonly WaterBed _water;
 
     public GroundPainter(GroundConfig cfg, Func<string, GroundTexture?> lookup)
     {
@@ -69,9 +70,12 @@ public sealed class GroundPainter
         }
 
         _rail = lookup(cfg.RailOverlay);
+        _water = new WaterBed(cfg, _mats);
     }
 
     public bool IsWall(int tileId) => _wallFaces.ContainsKey(tileId);
+
+    public GroundConfig.WaterLook WaterLook => _cfg.Water;
 
     public Color[] Paint(
         int mapW,
@@ -79,7 +83,18 @@ public sealed class GroundPainter
         int ts,
         Func<int, int, int> tileAt,
         Func<int, Color> fallback,
-        int seed = 0)
+        int seed = 0) =>
+        Paint(mapW, mapH, ts, tileAt, fallback, seed, out _);
+
+    /// <summary>Paints the ground and returns the map's water layout for the animated surface.</summary>
+    public Color[] Paint(
+        int mapW,
+        int mapH,
+        int ts,
+        Func<int, int, int> tileAt,
+        Func<int, Color> fallback,
+        int seed,
+        out WaterField? water)
     {
         var pw = mapW * ts;
         var ph = mapH * ts;
@@ -132,6 +147,7 @@ public sealed class GroundPainter
             }
         }
 
+        water = _water.Paint(mats, pw, ph, seed, outPx);
         PaintWalls(outPx, mats, pw, ph, mapW, mapH, ts, tileAt);
         PaintRails(outPx, pw, mapW, mapH, ts, tileAt);
         return outPx;
@@ -251,7 +267,12 @@ public sealed class GroundPainter
         var h = mat.Height;
 
         if (mat.Water)
-            return ShadeWater(mats, pw, ph, x, y, m, seed);
+            return default; // WaterBed paints water after this pass
+
+        // Wet lip where this shore touches water to the west, east or north.
+        if (mat.Wet is not null && (IsWaterAt(mats, pw, ph, x - 1, y, m) || IsWaterAt(mats, pw, ph, x + 1, y, m) ||
+                                    IsWaterAt(mats, pw, ph, x, y - 1, m)))
+            return Palette.Named(mat.Wet);
 
         // Rug / hazard borders.
         if (mat.Border.Count > 0)
@@ -358,36 +379,10 @@ public sealed class GroundPainter
         return null;
     }
 
-    private Color ShadeWater(short[] mats, int pw, int ph, int x, int y, short m, int seed)
-    {
-        var bank = _cfg.Bank;
-        // Bank face under land to the north (we look down into the water).
-        for (var k = 1; k <= bank.Count + 1; k++)
-        {
-            var up = At(mats, pw, ph, x, y - k, m);
-            if (up == m || (up >= 0 && _mats[up].Water))
-                continue;
-            if (up >= 0 && _mats[up].Height <= 2 && _mats[up].Face.Count > 0)
-                break; // docks: their own face reads as the edge
-            if (k <= bank.Count)
-                return Palette.Named(bank[k - 1]);
-            return Palette.Named(_cfg.WaterShadow);
-        }
-
-        var color = Base(m, x, y, seed);
-        if (IsLand(mats, pw, ph, x - 1, y, m) || IsLand(mats, pw, ph, x + 1, y, m) ||
-            IsLand(mats, pw, ph, x, y + 1, m))
-            return Palette.Named(_cfg.Foam);
-        if ((IsLand(mats, pw, ph, x - 2, y, m) || IsLand(mats, pw, ph, x + 2, y, m) ||
-             IsLand(mats, pw, ph, x, y + 2, m)) && GroundNoise.Bayer(x, y) < 0.5f)
-            return Palette.Named(_cfg.FoamSoft);
-        return color;
-    }
-
-    private bool IsLand(short[] mats, int pw, int ph, int x, int y, short self)
+    private bool IsWaterAt(short[] mats, int pw, int ph, int x, int y, short self)
     {
         var o = At(mats, pw, ph, x, y, self);
-        return o != self && !(o >= 0 && _mats[o].Water);
+        return o >= 0 && _mats[o].Water;
     }
 
     private static int DistanceToOther(short[] mats, int pw, int ph, int x, int y, short m, int max)
