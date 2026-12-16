@@ -160,10 +160,11 @@ public partial class Game1
             {
                 world.Camera.SetTopLeft(cx, cy);
                 GraphicsDevice.SetRenderTarget(_minimapChunk);
-                GraphicsDevice.Clear(Palette.Black);
+                GraphicsDevice.Clear(world.Map.Backdrop is null ? Palette.Black : Color.Transparent);
                 _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
                 world.DrawWorld(_spriteBatch);
                 _spriteBatch.End();
+                DrawBackdropForOverview(world, _minimapChunk);
                 GraphicsDevice.SetRenderTarget(null);
                 _minimapChunk.GetData(chunk);
                 var cw = Math.Min(VirtualWidth, w - cx);

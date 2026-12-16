@@ -1,3 +1,4 @@
+using FreeTown.Rendering.Backdrop;
 using FreeTown.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -28,10 +29,15 @@ public sealed class GroundRenderer
 
     public GroundPainter Painter => _painter;
 
+    /// <summary>Backdrops: a map with one has its ground cut off at the horizon so the sky shows.</summary>
+    public BackdropCatalog Backdrops { get; set; } = BackdropCatalog.Empty;
+
     public Texture2D Bake(TileMap map)
     {
         var seed = (int)StableHash.Of(map.Id);
         var px = _painter.Paint(map.Width, map.Height, map.TileSize, map.TileAt, TileColors.ForId, seed & 0xFFFF);
+        if (map.Backdrop is { } backdrop && Backdrops.TryGet(backdrop.Id, out var def))
+            HorizonCut.Apply(px, map.PixelWidth, map.PixelHeight, backdrop.HorizonPixel(map.TileSize), def.Crest, seed & 0xFFFF);
         var tex = new Texture2D(_device, map.PixelWidth, map.PixelHeight);
         tex.SetData(px);
         return tex;

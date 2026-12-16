@@ -543,6 +543,8 @@ public sealed partial class WorldScene : IScene
             return;
 
         var tile = PlayerTile;
+        if (TryTakeWarp(tile))
+            return;
         _onDoor = _map.TryGetInteractDoor(tile.X, tile.Y, out var door);
         _doorTarget = _onDoor ? door.Target : null;
         _nearbyNpc = NpcTalkProbe.FindTalkTarget(_npcs, _map, tile.X, tile.Y, IsHiddenByDefense);

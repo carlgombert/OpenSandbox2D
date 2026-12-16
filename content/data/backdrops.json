@@ -1,0 +1,54 @@
+{
+  "ridge": {
+    "period": 640,
+    "sky": {
+      "day":   ["skydeep", "crayon", "water", "skymid", "sky", "waterlight", "horizon", "foam", "ice"],
+      "dusk":  ["indigo", "twilight", "dusk", "mauve", "pink", "sunset", "afterglow", "apricot", "peach"],
+      "night": ["abyss", "night", "navy", "indigo", "deepwater", "harbor", "lagoon", "teal", "turquoise"],
+      "curve": 1.25
+    },
+    "stars": { "count": 120, "colors": ["white", "moon", "ice", "frost", "lamplight"], "floor": 34, "bright": 0.1 },
+    "moon": { "x": 0.76, "y": 18, "radius": 6, "lit": "moon", "shade": "mist", "crater": "cloud" },
+    "clouds": {
+      "count": 7, "top": 4, "bottom": 64, "speed": 1.2, "parallax": 0.05,
+      "light": "white", "body": "cloud", "shade": "mist", "underside": "horizon"
+    },
+    "layers": [
+      {
+        "style": "peaks", "parallax": 0.06, "top": 104, "bottom": 58, "peaks": 4, "rough": 0.35, "seed": 3,
+        "hazeRows": 30, "snowLine": 90, "nightDim": 0.0,
+        "colors": { "deep": "dusk", "shade": "coatlight", "base": "periwinkle", "light": "lavender", "rim": "mist",
+                    "haze": "horizon", "snow": "frost", "snowShade": "mist" }
+      },
+      {
+        "style": "peaks", "parallax": 0.16, "top": 76, "bottom": 36, "peaks": 6, "rough": 0.45, "seed": 11,
+        "hazeRows": 22, "nightDim": 0.12,
+        "colors": { "deep": "slategreen", "shade": "verdigris", "base": "jade", "light": "mint", "rim": "seafoam",
+                    "haze": "foam" }
+      },
+      {
+        "style": "forest", "parallax": 0.32, "top": 44, "bottom": 18, "peaks": 5, "rough": 0.4, "seed": 23,
+        "hazeRows": 10, "nightDim": 0.3,
+        "colors": { "deep": "canopydark", "shade": "canopy", "base": "fern", "light": "leafmid", "rim": "leaf",
+                    "haze": "mint" }
+      },
+      {
+        "style": "forest", "parallax": 0.55, "top": 22, "bottom": 6, "peaks": 7, "rough": 0.5, "seed": 37,
+        "nightDim": 0.45,
+        "colors": { "deep": "pinedark", "shade": "thicket", "base": "pine", "light": "pinelight", "rim": "moss" }
+      }
+    ],
+    "tint": [
+      { "hour": 0,    "color": [0.34, 0.4, 0.62] },
+      { "hour": 4.5,  "color": [0.4, 0.42, 0.62] },
+      { "hour": 6,    "color": [0.88, 0.72, 0.7] },
+      { "hour": 8,    "color": [1.0, 0.97, 0.94] },
+      { "hour": 12,   "color": [1.0, 1.0, 1.0] },
+      { "hour": 17.5, "color": [1.0, 0.94, 0.86] },
+      { "hour": 19.2, "color": [0.92, 0.66, 0.6] },
+      { "hour": 21,   "color": [0.42, 0.44, 0.66] },
+      { "hour": 24,   "color": [0.34, 0.4, 0.62] }
+    ],
+    "crest": { "tip": "leafbright", "rim": "meadow", "under": "mossmid", "tuft": "leaflight" }
+  }
+}

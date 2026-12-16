@@ -128,6 +128,8 @@ public static class MapLoader
             }
         }
 
+        var warps = ParseWarps(dto.Id, dto.Width, dto.Height, dto.Warps);
+        var backdrop = ParseBackdrop(dto.Id, dto.Height, dto.Backdrop);
         var lighting = ParseLighting(dto.Id, dto.Lighting);
         var lights = ParseLights(dto.Lights);
         var facadeDecor = ParseFacadeDecor(dto.Id, dto.Width, dto.Height, dto.FacadeDecor);
@@ -146,7 +148,40 @@ public static class MapLoader
             lighting,
             lights,
             facadeDecor,
-            solidBoxes);
+            solidBoxes,
+            warps,
+            backdrop);
+    }
+
+    private static List<MapWarp> ParseWarps(string mapId, int width, int height, List<WarpDto>? list)
+    {
+        var result = new List<MapWarp>();
+        if (list is null)
+            return result;
+
+        foreach (var w in list)
+        {
+            if (string.IsNullOrWhiteSpace(w.Target))
+                throw new InvalidDataException($"Map {mapId}: warp target is required.");
+            var ww = Math.Max(1, w.W);
+            var wh = Math.Max(1, w.H);
+            if (w.X < 0 || w.Y < 0 || w.X + ww > width || w.Y + wh > height)
+                throw new InvalidDataException($"Map {mapId}: warp at ({w.X},{w.Y}) {ww}x{wh} out of bounds.");
+            result.Add(new MapWarp(w.X, w.Y, ww, wh, w.Target.Trim(), w.SpawnX, w.SpawnY));
+        }
+
+        return result;
+    }
+
+    private static MapBackdrop? ParseBackdrop(string mapId, int height, BackdropDto? dto)
+    {
+        if (dto is null)
+            return null;
+        if (string.IsNullOrWhiteSpace(dto.Id))
+            throw new InvalidDataException($"Map {mapId}: backdrop id is required.");
+        if (dto.Horizon < 1 || dto.Horizon >= height)
+            throw new InvalidDataException($"Map {mapId}: backdrop horizon {dto.Horizon} must be inside the map.");
+        return new MapBackdrop(dto.Id.Trim(), dto.Horizon);
     }
 
     private static List<FacadeDecor> ParseFacadeDecor(
@@ -248,6 +283,39 @@ public static class MapLoader
         public List<FacadeDecorDto>? FacadeDecor { get; set; }
         public LightingDto? Lighting { get; set; }
         public List<LightDto>? Lights { get; set; }
+        public List<WarpDto>? Warps { get; set; }
+        public BackdropDto? Backdrop { get; set; }
+    }
+
+    private sealed class WarpDto
+    {
+        [JsonPropertyName("x")]
+        public int X { get; set; }
+
+        [JsonPropertyName("y")]
+        public int Y { get; set; }
+
+        [JsonPropertyName("w")]
+        public int W { get; set; } = 1;
+
+        [JsonPropertyName("h")]
+        public int H { get; set; } = 1;
+
+        public string Target { get; set; } = "";
+
+        [JsonPropertyName("spawnX")]
+        public int SpawnX { get; set; }
+
+        [JsonPropertyName("spawnY")]
+        public int SpawnY { get; set; }
+    }
+
+    private sealed class BackdropDto
+    {
+        public string Id { get; set; } = "";
+
+        /// <summary>First ground row; rows above it are sky.</summary>
+        public int Horizon { get; set; }
     }
 
     private sealed class FacadeDecorDto
