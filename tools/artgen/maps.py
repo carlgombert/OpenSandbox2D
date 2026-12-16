@@ -187,6 +187,9 @@ def town() -> MapBuilder:
         mb.prop(rng.choice(["tree_oak", "tree_linden_b", "tree_poplar", "tree_birch"]), x, H - 1.2, solid=False)
         x += 1.8
 
+    import maps_meadow
+    maps_meadow.town_footbridge(mb)               # bridge over the tracks to the North Meadow (no rng)
+
     mb.spawn = (40, 14)
     for i, d in enumerate(mb.doors):
         DOORS[d["target"]] = (d["x"], d["y"] + 1)
@@ -668,6 +671,8 @@ def generate():
     built += maps_chipotle.generate()
     import maps_homes
     built += maps_homes.generate([m for m in built if not m.id.startswith("interior_")])
+    import maps_meadow
+    built += maps_meadow.generate()
     for mb in built:
         mb.write()
     return built

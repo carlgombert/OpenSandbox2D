@@ -1,0 +1,59 @@
+{
+  "id": "view_telescope",
+  "width": 16,
+  "height": 26,
+  "anchorX": 8,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 5,
+    "y": 22,
+    "w": 7,
+    "h": 4
+  },
+  "shadow": {
+    "mode": "silhouette",
+    "scale": 0.7
+  },
+  "chars": {
+    ".": "",
+    "a": "night",
+    "b": "graphite",
+    "c": "pinedark",
+    "d": "irondark",
+    "e": "slategreen",
+    "f": "lead",
+    "g": "iron",
+    "h": "jade",
+    "i": "verdigris",
+    "j": "steel",
+    "k": "mint"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "....ggggggggg...",
+    "..ddddddddddddd.",
+    "...kkkkkkkkkkk..",
+    "...kiiiiiiiiie..",
+    "...kiiiiiiiiie..",
+    "...kiiiiiiiiie..",
+    "...kiiiiiiiiie..",
+    "...kbbbiiibbbe..",
+    "...kbabiiibabe..",
+    "...ebbbeeebbbe..",
+    "......hhhhh.....",
+    "......hccch.....",
+    "......hhhhh.....",
+    "......hhhhh.....",
+    ".......jgd......",
+    ".......jgd......",
+    ".......jgd......",
+    ".......jgd......",
+    ".......jgd......",
+    ".......jgd......",
+    ".......jgd......",
+    "....jjjjjjjjj...",
+    "....fffffffff...",
+    "....bbbbbbbbb..."
+  ]
+}

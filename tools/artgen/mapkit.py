@@ -52,6 +52,8 @@ class MapBuilder:
         self.doors: list[dict] = []
         self.lights: list[dict] = []
         self.lighting: Optional[dict] = None
+        self.warps: list[dict] = []
+        self.backdrop: Optional[dict] = None
         self.spawn = (w // 2, h // 2)
         self.rng = random.Random(seed)
         self.reserved: set[tuple[int, int]] = set()
@@ -151,6 +153,12 @@ class MapBuilder:
         d = self.doors[door_index]
         return d["x"], d["y"] + 1
 
+    def warp(self, x: int, y: int, w: int, h: int, target: str, sx: int, sy: int) -> dict:
+        """Walk-through exit: stepping into the tile rect changes map (no key press)."""
+        wd = {"x": x, "y": y, "w": w, "h": h, "target": target, "spawnX": sx, "spawnY": sy}
+        self.warps.append(wd)
+        return wd
+
     def light(self, x: float, y: float, radius=56, color=(1.0, 0.85, 0.6), intensity=1.0, night=False):
         self.lights.append({"x": round(x * T + T / 2), "y": round(y * T + T / 2), "radius": radius,
                             "color": list(color), "intensity": intensity, "nightOnly": night})
@@ -190,6 +198,10 @@ class MapBuilder:
         }
         if self.lighting:
             doc["lighting"] = self.lighting
+        if self.warps:
+            doc["warps"] = self.warps
+        if self.backdrop:
+            doc["backdrop"] = self.backdrop
         if self.lights:
             doc["lights"] = self.lights
         path = CONTENT / "maps" / f"{self.id}.json"
