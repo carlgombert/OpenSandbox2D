@@ -1273,12 +1273,13 @@ public sealed partial class WorldScene : IScene
     }
 
     /// <summary>World only (no HUD) — used before lighting multiply.</summary>
-    public void DrawWorld(SpriteBatch spriteBatch)
+    public void DrawWorld(SpriteBatch spriteBatch, bool environmentOnly = false)
     {
         var pixel = _sprites.WhitePixel;
         var ts = _map.TileSize;
         var camX = PixelSnap.SnapCamera(_camera.X);
         var camY = PixelSnap.SnapCamera(_camera.Y);
+        _combat.SetCamera(camX, camY);
         var startTx = Math.Max(0, (int)(camX / ts));
         var startTy = Math.Max(0, (int)(camY / ts));
         var endTx = Math.Min(_map.Width - 1, (int)((camX + Game1.VirtualWidth) / ts));
@@ -1331,11 +1332,13 @@ public sealed partial class WorldScene : IScene
 
         // Shadow pass — under Y-sorted actors/props.
         if (_fx.Shadows)
-            DrawShadows(spriteBatch);
+            DrawShadows(spriteBatch, environmentOnly);
 
         // Blood, pools, resting brass, bullet shadows — under everyone's feet.
-        if (!OverviewPass)
-            _combat.DrawGround(spriteBatch, camX, camY, _npcs, _player, DeadRemoteBodies());
+        Func<float, float, bool>? flPoint = IsArenaFlashlightActive ? IsFlashlightPointVisible : null;
+        Func<float, float, bool>? flEntity = IsArenaFlashlightActive ? IsFlashlightEntityVisible : null;
+        if (!OverviewPass && !environmentOnly)
+            _combat.DrawGround(spriteBatch, camX, camY, _npcs, _player, DeadRemoteBodies(), flPoint);
 
         // Y-sort: buildings + props + actors.
         var drawables = new List<(float sortY, Action draw)>();
@@ -1381,7 +1384,9 @@ public sealed partial class WorldScene : IScene
 
         foreach (var npc in _npcs)
         {
-            if (npc.IsDead || OverviewPass || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
+            if (npc.IsDead || OverviewPass || environmentOnly || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
+                continue;
+            if (flEntity is not null && !flEntity(npc.X + Npc.BodyWidth * 0.5f, npc.Y + Npc.BodyHeight))
                 continue;
             var captured = npc;
             if (npc.InBed)
@@ -1419,7 +1424,7 @@ public sealed partial class WorldScene : IScene
         {
             drawables.Add((_player.Y + Player.BodyHeight, () => DrawBody(
                 spriteBatch,
-                "player",
+                LocalPlayerSpriteId,
                 _player.X,
                 _player.Y,
                 Player.BodyWidth,
@@ -1430,40 +1435,46 @@ public sealed partial class WorldScene : IScene
                 lift: _player.Anim.Lift)));
         }
 
-        AddRemoteDrawables(drawables, spriteBatch);
-
-        AddCutsceneDrawables(drawables, spriteBatch);
-        AddCutsceneActorDrawables(drawables, spriteBatch);
-        AddCritterDrawables(drawables, spriteBatch);
-
-        foreach (var pickup in _pickups)
+        if (!environmentOnly)
         {
-            if (!pickup.Alive)
-                continue;
-            var captured = pickup;
-            if (pickup.IsCash)
-            {
-                drawables.Add((pickup.Y + 3f, () => DrawCoin(spriteBatch, pixel, captured)));
-                continue;
-            }
+            AddRemoteDrawables(drawables, spriteBatch);
 
-            var px = pickup.X;
-            var py = pickup.Y;
-            var icon = _items.GetOrFallback(pickup.ItemId).Icon;
-            var bob = MathF.Round(MathF.Sin(_bobTime * 3f + px * 0.1f) * 1.5f);
-            drawables.Add((py + 6f, () =>
+            AddCutsceneDrawables(drawables, spriteBatch);
+            AddCutsceneActorDrawables(drawables, spriteBatch);
+            AddCritterDrawables(drawables, spriteBatch);
+
+            foreach (var pickup in _pickups)
             {
-                if (!_sprites.TryGet(icon, out var tex))
-                    return;
-                var ux = PixelSnap.ToScreen(px + 3f - tex.Width / 2f, _camera.X);
-                var uy = PixelSnap.ToScreen(py + 5f - tex.Height + bob, _camera.Y);
-                spriteBatch.Draw(tex, new Rectangle(ux, uy, tex.Width, tex.Height), Color.White);
-            }));
+                if (!pickup.Alive)
+                    continue;
+                var captured = pickup;
+                if (pickup.IsCash)
+                {
+                    drawables.Add((pickup.Y + 3f, () => DrawCoin(spriteBatch, pixel, captured)));
+                    continue;
+                }
+
+                var px = pickup.X;
+                var py = pickup.Y;
+                var icon = _items.GetOrFallback(pickup.ItemId).Icon;
+                var bob = MathF.Round(MathF.Sin(_bobTime * 3f + px * 0.1f) * 1.5f);
+                drawables.Add((py + 6f, () =>
+                {
+                    if (!_sprites.TryGet(icon, out var tex))
+                        return;
+                    var ux = PixelSnap.ToScreen(px + 3f - tex.Width / 2f, _camera.X);
+                    var uy = PixelSnap.ToScreen(py + 5f - tex.Height + bob, _camera.Y);
+                    spriteBatch.Draw(tex, new Rectangle(ux, uy, tex.Width, tex.Height), Color.White);
+                }));
+            }
         }
 
-        _combat.AddDrawables(drawables, spriteBatch, _player, _npcs);
+        _combat.AddDrawables(drawables, spriteBatch, _player, _npcs, playerOnly: environmentOnly, entityVisibleAt: flEntity, pointVisibleAt: flPoint);
 
         DrawSorted(drawables);
+
+        if (environmentOnly)
+            return;
 
         _fishing.DrawWorld(spriteBatch, _player, _camera.X, _camera.Y);
         DrawArenaWorldOverlays(spriteBatch);
@@ -1472,7 +1483,7 @@ public sealed partial class WorldScene : IScene
             DrawDecorOverlay(spriteBatch);
 
         // Droplets, chips, smoke and brass in the air.
-        _combat.DrawAir(spriteBatch);
+        _combat.DrawAir(spriteBatch, flPoint);
         DrawCutsceneSmoke(spriteBatch);
     }
 
@@ -1913,7 +1924,7 @@ public sealed partial class WorldScene : IScene
             _map.Height * ts);
     }
 
-    private void DrawShadows(SpriteBatch spriteBatch)
+    private void DrawShadows(SpriteBatch spriteBatch, bool environmentOnly = false)
     {
         var tint = ShadowTint();
 
@@ -1929,18 +1940,29 @@ public sealed partial class WorldScene : IScene
 
         foreach (var prop in EnumerateProps())
             DrawPropShadow(spriteBatch, prop, tint);
+
+        var hidePlayerShadow = _cutscene is { Active: true, PlayerHidden: true } ||
+                               (IsAquariumDefenseActive && _defense.IsPlayerRespawning) ||
+                               IsArenaLocalPlayerDead;
+        if (environmentOnly)
+        {
+            if (!hidePlayerShadow)
+                DrawActorBlob(spriteBatch, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, tint);
+            return;
+        }
+
         DrawCasingCones(spriteBatch);
 
         foreach (var npc in _npcs)
         {
             if (npc.IsDead || npc.InBed || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
                 continue;
+            if (IsArenaFlashlightActive &&
+                !IsFlashlightEntityVisible(npc.X + Npc.BodyWidth * 0.5f, npc.Y + Npc.BodyHeight))
+                continue;
             DrawActorBlob(spriteBatch, npc.X, npc.Y, Npc.BodyWidth, Npc.BodyHeight, tint);
         }
 
-        var hidePlayerShadow = _cutscene is { Active: true, PlayerHidden: true } ||
-                               (IsAquariumDefenseActive && _defense.IsPlayerRespawning) ||
-                               IsArenaLocalPlayerDead;
         if (!hidePlayerShadow)
             DrawActorBlob(spriteBatch, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, tint);
         DrawRemoteShadows(spriteBatch, tint);
@@ -3019,17 +3041,20 @@ public sealed partial class WorldScene : IScene
     }
 
     /// <summary>Tracers, muzzle flashes and sparks: drawn after the lightmap so they glow.</summary>
-    public void DrawGlow(SpriteBatch spriteBatch)
+    public void DrawGlow(SpriteBatch spriteBatch, bool includeHurtVignette = true)
     {
         if (IsCasinoOpen)
             return;
+        Func<float, float, bool>? flPoint = IsArenaFlashlightActive ? IsFlashlightPointVisible : null;
         _combat.DrawGlow(
             spriteBatch,
             PixelSnap.SnapCamera(_camera.X),
             PixelSnap.SnapCamera(_camera.Y),
             Game1.VirtualWidth,
             Game1.VirtualHeight,
-            _player);
+            _player,
+            includeHurtVignette,
+            flPoint);
         _fishing.DrawOverlay(spriteBatch, _player, _camera.X, _camera.Y);
         DrawCutsceneGlow(spriteBatch);
         DrawPoliceGlow(spriteBatch);
@@ -3040,6 +3065,12 @@ public sealed partial class WorldScene : IScene
                 new Rectangle(0, 0, Game1.VirtualWidth, Game1.VirtualHeight),
                 Palette.Named("oxblood") * 0.28f);
         }
+    }
+
+    public void DrawHurtVignette(SpriteBatch spriteBatch)
+    {
+        if (!IsCasinoOpen)
+            _combat.DrawHurtVignette(spriteBatch, Game1.VirtualWidth, Game1.VirtualHeight);
     }
 
     /// <summary>Crosshair reticle drawn above the HUD during free-roam so it functions as the pointer.</summary>

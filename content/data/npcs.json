@@ -45,7 +45,7 @@
         "from": 7,
         "to": 12,
         "place": "bench",
-        "do": "idle"
+        "do": "observe"
       },
       {
         "from": 12,
@@ -57,7 +57,7 @@
         "from": 18,
         "to": 21,
         "place": "bench",
-        "do": "idle"
+        "do": "observe"
       },
       {
         "from": 21,
@@ -71,7 +71,13 @@
         "place": "home",
         "do": "sleep"
       }
-    ]
+    ],
+    "perception": {
+      "sightRange": 195,
+      "sightFovDeg": 155,
+      "peripheralRange": 34,
+      "hearingScale": 1.2
+    }
   },
   {
     "id": "shopkeeper_ivan",
@@ -93,7 +99,8 @@
       "weapon": "npc_pistol",
       "preferredRangeMin": 68,
       "preferredRangeMax": 135,
-      "telegraphSeconds": 0.34
+      "telegraphSeconds": 0.34,
+      "fleeHealthRatio": 0.3
     },
     "places": {
       "home": {
@@ -721,7 +728,14 @@
         "place": "home",
         "do": "sleep"
       }
-    ]
+    ],
+    "perception": {
+      "sightRange": 95,
+      "sightFovDeg": 110,
+      "peripheralRange": 22,
+      "hearingScale": 0.95,
+      "aimReactRange": 95
+    }
   },
   {
     "id": "clerk_boris",
@@ -789,7 +803,7 @@
         "from": 17,
         "to": 23,
         "place": "bar",
-        "do": "idle"
+        "do": "socialize"
       },
       {
         "from": 23,
@@ -797,7 +811,13 @@
         "place": "home",
         "do": "sleep"
       }
-    ]
+    ],
+    "perception": {
+      "sightRange": 155,
+      "sightFovDeg": 140,
+      "hearingScale": 1.3,
+      "aimReactRange": 155
+    }
   },
   {
     "id": "foreman_tamara",
@@ -880,7 +900,15 @@
         "place": "home",
         "do": "sleep"
       }
-    ]
+    ],
+    "combat": {
+      "style": "defensive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 64,
+      "preferredRangeMax": 135,
+      "telegraphSeconds": 0.34,
+      "fleeHealthRatio": 0.3
+    }
   },
   {
     "id": "lifeguard_mitya",
@@ -939,7 +967,13 @@
         "place": "home",
         "do": "sleep"
       }
-    ]
+    ],
+    "perception": {
+      "sightRange": 210,
+      "sightFovDeg": 160,
+      "peripheralRange": 34,
+      "hearingScale": 1.15
+    }
   },
   {
     "id": "baker_dusya",
@@ -1108,7 +1142,13 @@
         "place": "post",
         "do": "patrol"
       }
-    ]
+    ],
+    "perception": {
+      "sightRange": 205,
+      "sightFovDeg": 155,
+      "peripheralRange": 36,
+      "hearingScale": 1.25
+    }
   },
   {
     "id": "receptionist_peter",
@@ -1530,7 +1570,15 @@
         "place": "bar_floor",
         "do": "wander"
       }
-    ]
+    ],
+    "combat": {
+      "style": "defensive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 64,
+      "preferredRangeMax": 135,
+      "telegraphSeconds": 0.34,
+      "fleeHealthRatio": 0.25
+    }
   },
   {
     "id": "friend_carl",
@@ -2206,7 +2254,15 @@
         "place": "lobby",
         "do": "work"
       }
-    ]
+    ],
+    "combat": {
+      "style": "defensive",
+      "weapon": "npc_pistol",
+      "preferredRangeMin": 64,
+      "preferredRangeMax": 135,
+      "telegraphSeconds": 0.34,
+      "fleeHealthRatio": 0.3
+    }
   },
   {
     "id": "sergeant_kovalyov",
@@ -2264,7 +2320,13 @@
         "place": "booth",
         "do": "idle"
       }
-    ]
+    ],
+    "perception": {
+      "sightRange": 210,
+      "sightFovDeg": 160,
+      "peripheralRange": 38,
+      "hearingScale": 1.3
+    }
   },
   {
     "id": "bg_msk_tourist_a",
@@ -2659,7 +2721,13 @@
         "place": "post",
         "do": "work"
       }
-    ]
+    ],
+    "perception": {
+      "sightRange": 200,
+      "sightFovDeg": 155,
+      "peripheralRange": 36,
+      "hearingScale": 1.25
+    }
   },
   {
     "id": "bg_msk_guard_hall",
@@ -2688,7 +2756,13 @@
         "place": "post",
         "do": "wander"
       }
-    ]
+    ],
+    "perception": {
+      "sightRange": 200,
+      "sightFovDeg": 155,
+      "peripheralRange": 36,
+      "hearingScale": 1.25
+    }
   },
   {
     "id": "bg_msk_guard_vault",
@@ -2717,7 +2791,13 @@
         "place": "post",
         "do": "wander"
       }
-    ]
+    ],
+    "perception": {
+      "sightRange": 200,
+      "sightFovDeg": 155,
+      "peripheralRange": 36,
+      "hearingScale": 1.25
+    }
   },
   {
     "id": "bg_msk_guard_monitors",
@@ -2746,7 +2826,13 @@
         "place": "post",
         "do": "work"
       }
-    ]
+    ],
+    "perception": {
+      "sightRange": 200,
+      "sightFovDeg": 155,
+      "peripheralRange": 36,
+      "hearingScale": 1.25
+    }
   },
   {
     "id": "bg_msk_teller_1",
@@ -4000,6 +4086,12 @@
       "preferredRangeMax": 150,
       "telegraphSeconds": 0.28,
       "fireInterval": 0.78
+    },
+    "perception": {
+      "sightRange": 200,
+      "sightFovDeg": 155,
+      "peripheralRange": 36,
+      "hearingScale": 1.25
     }
   },
   {
@@ -4052,6 +4144,12 @@
       "preferredRangeMax": 150,
       "telegraphSeconds": 0.28,
       "fireInterval": 0.78
+    },
+    "perception": {
+      "sightRange": 200,
+      "sightFovDeg": 155,
+      "peripheralRange": 36,
+      "hearingScale": 1.25
     }
   },
   {
@@ -4856,7 +4954,8 @@
       "preferredRangeMin": 48,
       "preferredRangeMax": 150,
       "telegraphSeconds": 0.3,
-      "fireInterval": 0.8
+      "fireInterval": 0.8,
+      "fleeHealthRatio": 0.25
     }
   },
   {
@@ -5296,7 +5395,8 @@
       "preferredRangeMin": 48,
       "preferredRangeMax": 150,
       "telegraphSeconds": 0.3,
-      "fireInterval": 0.8
+      "fireInterval": 0.8,
+      "fleeHealthRatio": 0.3
     }
   },
   {
@@ -5391,7 +5491,8 @@
       "weapon": "npc_pistol",
       "preferredRangeMin": 64,
       "preferredRangeMax": 130,
-      "telegraphSeconds": 0.34
+      "telegraphSeconds": 0.34,
+      "fleeHealthRatio": 0.35
     },
     "places": {
       "counter": {

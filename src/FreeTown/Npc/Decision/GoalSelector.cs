@@ -38,10 +38,16 @@ public static class GoalSelector
                 return new GoalDecision(NpcGoalKind.PoliceArrest, 710f, "police_arrest");
             if (npc.Panic == PanicKind.Fight)
                 return new GoalDecision(NpcGoalKind.Combat, 700f, $"combat:{brain.CombatPhase}");
+            if (brain.WitnessReportTimer > 0f)
+                return new GoalDecision(NpcGoalKind.WitnessFlee, 695f, "witness_calling");
             if (brain.CombatPhase == CombatTacticPhase.Cowering)
                 return new GoalDecision(NpcGoalKind.Cower, 680f, "cornered");
             return new GoalDecision(NpcGoalKind.Flee, 690f, brain.FleeingToDoor ? "flee_door" : "flee");
         }
+
+        // Civilian witness actively calling the militia backs away / ducks indoors even if not yet Alerted
+        if (brain.WitnessReportTimer > 0f && npc.Panic == PanicKind.Flee)
+            return new GoalDecision(NpcGoalKind.WitnessFlee, 685f, "witness_calling");
 
         if (brain.Alert == AlertState.Searching && npc.Panic == PanicKind.Fight)
             return new GoalDecision(NpcGoalKind.SearchLkp, 560f, $"search:{brain.SearchTimer:0.0}s");
@@ -99,17 +105,17 @@ public static class GoalSelector
                         break;
                     case NpcActivity.Socialize:
                         if (brain.ActivePoiId is not null)
-                            Consider(NpcGoalKind.UsePoi, 66f, $"poi:{brain.ActivePoiId}");
+                            Consider(NpcGoalKind.UsePoi, 72f, $"poi:{brain.ActivePoiId}");
                         Consider(NpcGoalKind.Wander, 55f, "social_wander");
                         break;
                     case NpcActivity.Wander:
                         if (brain.ActivePoiId is not null)
-                            Consider(NpcGoalKind.UsePoi, 64f, $"poi:{brain.ActivePoiId}");
+                            Consider(NpcGoalKind.UsePoi, 72f, $"poi:{brain.ActivePoiId}");
                         Consider(NpcGoalKind.Wander, 56f, "wander");
                         break;
                     default:
                         if (brain.ActivePoiId is not null)
-                            Consider(NpcGoalKind.UsePoi, 58f, $"poi:{brain.ActivePoiId}");
+                            Consider(NpcGoalKind.UsePoi, 66f, $"poi:{brain.ActivePoiId}");
                         Consider(NpcGoalKind.Idle, 50f, "idle");
                         break;
                 }

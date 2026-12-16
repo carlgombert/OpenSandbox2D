@@ -2,6 +2,7 @@ using FreeTown.Combat;
 using FreeTown.Core;
 using FreeTown.Economy;
 using FreeTown.Entities;
+using FreeTown.NpcAi;
 using FreeTown.Rendering;
 using FreeTown.World;
 
@@ -280,6 +281,143 @@ public class BodyAnimationTests
         var (dx, dy) = Walk(p, map, 1, 0, 0.2f);
         Assert.Equal(0f, dx);
         Assert.Equal(0f, dy);
+    }
+
+    // ---- NPC movement easing -------------------------------------------------------------------
+
+    [Fact]
+    public void Npc_RampsUpFromAStandstill_ToCruiseSpeed()
+    {
+        var map = Open();
+        var npc = new Npc("walker", "", "Walker", "open", 2, 5, 16, "", "fog");
+        NpcMover.SetPath(npc, new List<(int X, int Y)> { (15, 5) });
+
+        var x0 = npc.X;
+        NpcLocomotion.StepPath(npc, map, Dt, MovePace.Walk);
+        var step1 = npc.X - x0;
+        Assert.True(step1 > 0f);
+        Assert.True(step1 < NpcLocomotion.WalkSpeed * Dt * 0.6f, $"expected gradual start, first step was {step1:0.###}");
+
+        var prevX = npc.X;
+        NpcLocomotion.StepPath(npc, map, Dt, MovePace.Walk);
+        var step2 = npc.X - prevX;
+        Assert.True(step2 > step1, $"expected speed to increase: step1={step1:0.###}, step2={step2:0.###}");
+
+        // After easing completes, NPC reaches full WalkSpeed
+        for (var i = 0; i < 15; i++)
+            NpcLocomotion.StepPath(npc, map, Dt, MovePace.Walk);
+
+        prevX = npc.X;
+        NpcLocomotion.StepPath(npc, map, Dt, MovePace.Walk);
+        Assert.InRange(npc.X - prevX, NpcLocomotion.WalkSpeed * Dt - 0.05f, NpcLocomotion.WalkSpeed * Dt + 0.05f);
+    }
+
+    [Fact]
+    public void Npc_SlowsDownGraduallyWhilePlantingFeet_OnStop()
+    {
+        var map = Open();
+        var npc = new Npc("walker", "", "Walker", "open", 2, 5, 16, "", "fog");
+        NpcMover.SetPath(npc, new List<(int X, int Y)> { (20, 5) });
+
+        // Walk long enough to hit cruise speed and qualify for a foot plant (> 0.2s)
+        for (var i = 0; i < 24; i++)
+        {
+            NpcLocomotion.StepPath(npc, map, Dt, MovePace.Walk);
+            npc.Anim.Tick(Dt, npc.AnimInput);
+        }
+
+        var fullStep = NpcLocomotion.WalkSpeed * Dt;
+        NpcMover.ClearPath(npc);
+
+        // Decelerate while planting feet
+        var stopSteps = new List<float>();
+        var sawPlantWhileDecelerating = false;
+        for (var i = 0; i < 15; i++)
+        {
+            var beforeX = npc.X;
+            NpcLocomotion.StepStop(npc, map, Dt);
+            npc.Anim.Tick(Dt, npc.AnimInput);
+            var d = npc.X - beforeX;
+            if (d > 0.0001f)
+            {
+                stopSteps.Add(d);
+                if (npc.Anim.Column == BodyFrames.Plant)
+                    sawPlantWhileDecelerating = true;
+            }
+        }
+
+        Assert.True(stopSteps.Count >= 3, $"expected multi-frame deceleration, got {stopSteps.Count} frames");
+        Assert.True(stopSteps[0] < fullStep, $"first stop step {stopSteps[0]:0.###} should be slower than cruise {fullStep:0.###}");
+        for (var i = 1; i < stopSteps.Count; i++)
+            Assert.True(stopSteps[i] < stopSteps[i - 1], $"expected monotonic slowdown at frame {i}");
+        Assert.True(sawPlantWhileDecelerating, "expected Plant pose while decelerating");
+        Assert.Equal(0f, npc.VelX);
+        Assert.Equal(0f, npc.VelY);
+    }
+
+    [Fact]
+    public void Npc_CoastsToRestOnPathArrival_AndViaNpcWorldDialogueStop()
+    {
+        var map = Open();
+        var npc = new Npc("arriver", "", "Arriver", "open", 2, 5, 16, "", "fog");
+        NpcMover.SetPath(npc, new List<(int X, int Y)> { (5, 5) });
+
+        for (var i = 0; i < 120 && npc.Path.Count > 0; i++)
+            NpcLocomotion.StepPath(npc, map, Dt, MovePace.Walk);
+
+        Assert.Empty(npc.Path);
+        Assert.False(npc.IsMoving);
+        Assert.True(npc.VelX > 0f, "expected residual braking velocity on the arrival frame");
+
+        var afterArrivalX = npc.X;
+        for (var i = 0; i < 12; i++)
+            NpcLocomotion.StepStop(npc, map, Dt);
+        Assert.True(npc.X > afterArrivalX, "expected NPC to coast slightly to rest after arrival");
+        Assert.Equal(0f, npc.VelX);
+        Assert.Equal(5, npc.TileX(16));
+
+        // DialogueLock interrupting a moving NPC in NpcWorld brakes smoothly instead of halting on 1 frame
+        var places = new Dictionary<string, NpcPlace>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["far"] = new("open", 20, 5)
+        };
+        var schedule = new List<ScheduleBlock> { new(0, 24, "far", NpcActivity.Idle) };
+        var commuter = new Npc("commuter", "", "Commuter", "open", 2, 5, 16, "d", "fog", places: places, schedule: schedule);
+        var world = new NpcWorld([commuter], _ => map);
+        var watching = new[] { new PlayerObservation(0, "open", 2 * 16f, 12 * 16f) };
+        for (var i = 0; i < 20; i++)
+        {
+            var frame = WorldPerceptionFrame.Create(10f, watching);
+            world.TickAll(in frame, Dt);
+        }
+        Assert.True(commuter.VelX > NpcLocomotion.WalkSpeed * 0.8f);
+
+        var xBeforeTalk = commuter.X;
+        var talking = new[] { new PlayerObservation(0, "open", 2 * 16f, 12 * 16f, TalkingToNpcId: "commuter") };
+        var talkFrame = WorldPerceptionFrame.Create(10f, talking);
+        world.TickAll(in talkFrame, Dt);
+        Assert.False(commuter.IsMoving);
+        Assert.True(commuter.X > xBeforeTalk, "expected braking coast on first DialogueLock frame");
+        Assert.True(commuter.VelX > 0f && commuter.VelX < NpcLocomotion.WalkSpeed);
+
+        for (var i = 0; i < 12; i++)
+            world.TickAll(in talkFrame, Dt);
+        Assert.Equal(0f, commuter.VelX);
+    }
+
+    [Fact]
+    public void Npc_WallSoaksVelocity()
+    {
+        var map = Open(10, 10);
+        // Solid wall at column x = 4
+        for (var y = 0; y < 10; y++)
+            map.Collision[y * 10 + 4] = true;
+
+        var npc = new Npc("bumper", "", "Bumper", "open", 2, 5, 16, "", "fog");
+        for (var i = 0; i < 60; i++)
+            NpcLocomotion.StepDirection(npc, map, 1f, 0f, Dt, MovePace.Walk);
+
+        Assert.Equal(0f, npc.VelX);
     }
 
     // ---- Limbs ---------------------------------------------------------------------------------

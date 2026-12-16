@@ -8,7 +8,8 @@ public enum ArenaMatchPhase
 {
     Warmup = 0,
     Playing = 1,
-    PostMatch = 2
+    PostMatch = 2,
+    RoundEnd = 3
 }
 
 public sealed record KillFeedEntry(
@@ -33,6 +34,8 @@ public enum ArenaMatchEventKind
     StreakEarned,
     StreakActivated,
     MortarImpact,
+    RoundEnded,
+    RoundStarted,
     MatchEnded
 }
 
@@ -54,10 +57,15 @@ public sealed class ArenaMatchState
 {
     public const float WarmupSeconds = 3.0f;
     public const float RespawnSeconds = 3.0f;
+    public const float RoundEndSeconds = 3.2f;
     public const float PostMatchSeconds = 10.0f;
     public const float BaseRegenDelay = 3.8f;
     public const float BaseRegenRate = 24f;
     public const float KillFeedDuration = 5.5f;
+    public const string ManhuntHunterName = "Piggy";
+    public const string ManhuntHunterSpriteId = "piggy";
+    public const string ManhuntHunterWeaponId = "combat_knife";
+    public const string ManhuntHuntedWeaponId = "pistol";
 
     private readonly ArenaCatalog _catalog;
     private readonly IReadOnlyDictionary<string, Weapon> _weapons;
@@ -76,6 +84,9 @@ public sealed class ArenaMatchState
     public float TimeRemaining { get; private set; }
     public int AlphaScore { get; set; }
     public int BravoScore { get; set; }
+    public int RoundNumber { get; set; } = 1;
+    public string RoundHeadline { get; set; } = "";
+    public string HunterKey { get; private set; } = "";
     public string WinnerHeadline { get; private set; } = "";
     public ArenaTeam WinningTeam { get; private set; } = ArenaTeam.None;
     public string WinningCombatantKey { get; private set; } = "";
@@ -91,6 +102,37 @@ public sealed class ArenaMatchState
     public IReadOnlyList<ArenaCombatant> Combatants => _combatants;
     public IReadOnlyList<KillFeedEntry> KillFeed => _killFeed;
     public IReadOnlyList<ArenaMatchEvent> Events => _events;
+
+    public ArenaCombatant? Hunter => Find(HunterKey);
+    public bool IsHunter(ArenaCombatant? c) => Config.IsManhunt && c is not null && c.IsManhuntHunter;
+    public bool IsHunterKey(string? key) => Config.IsManhunt && !string.IsNullOrWhiteSpace(key) && string.Equals(key, HunterKey, StringComparison.OrdinalIgnoreCase);
+    public bool IsLocalViewerHunter => IsHunter(FindPlayer(LocalViewerSimId));
+    public int AliveHuntedCount => _combatants.Count(c => c.Alive && !c.IsManhuntHunter);
+    public int TotalHuntedCount => _combatants.Count(c => !c.IsManhuntHunter);
+
+    public static int ManhuntHunterMaxHealth(int huntedCount) =>
+        Math.Clamp(180 + Math.Max(0, huntedCount - 1) * 35, 180, 360);
+
+    public void RegisterManhuntHunter(string key)
+    {
+        HunterKey = key;
+        if (Find(key) is { } c)
+        {
+            c.IsManhuntHunter = true;
+            c.Team = ArenaTeam.Bravo;
+            c.Name = ManhuntHunterName;
+            c.SpriteOverride = ManhuntHunterSpriteId;
+        }
+    }
+
+    public void ApplyGuestRoundState(ArenaMatchPhase phase, float phaseTimer, float timeRemaining, int roundNumber, string roundHeadline)
+    {
+        Phase = phase;
+        PhaseTimer = phaseTimer;
+        TimeRemaining = timeRemaining;
+        RoundNumber = Math.Max(1, roundNumber);
+        RoundHeadline = roundHeadline ?? "";
+    }
 
     public ArenaMatchState(
         ArenaMatchConfig config,
@@ -128,6 +170,9 @@ public sealed class ArenaMatchState
         Medals.Reset();
         AlphaScore = 0;
         BravoScore = 0;
+        RoundNumber = 1;
+        RoundHeadline = "";
+        HunterKey = "";
         Phase = ArenaMatchPhase.Warmup;
         PhaseTimer = WarmupSeconds;
         TimeRemaining = Config.TimeLimitSeconds;
@@ -136,7 +181,9 @@ public sealed class ArenaMatchState
         // Add human players
         foreach (var member in lobby.Members)
         {
-            var team = Config.IsTeamMode ? (member.Team == ArenaTeam.Bravo ? ArenaTeam.Bravo : ArenaTeam.Alpha) : ArenaTeam.None;
+            var team = Config.IsTeamMode
+                ? (member.Team == ArenaTeam.Bravo ? ArenaTeam.Bravo : ArenaTeam.Alpha)
+                : Config.IsManhunt ? ArenaTeam.Alpha : ArenaTeam.None;
             var c = new ArenaCombatant(
                 ArenaCombatant.PlayerKey(member.SimId),
                 member.SimId,
@@ -151,7 +198,7 @@ public sealed class ArenaMatchState
             AddCombatant(c);
         }
 
-        // Spawn bots with balanced teams (TDM) or solo (FFA/Gun Game)
+        // Spawn bots with balanced teams (TDM), hunted (Manhunt), or solo (FFA/Gun Game/Flashlight)
         var callsigns = _catalog.Bots.Callsigns;
         var outfits = _catalog.Bots.Outfits;
         var headgear = _catalog.Bots.Headgear;
@@ -166,7 +213,7 @@ public sealed class ArenaMatchState
             if (i >= callsigns.Count)
                 name = $"{name}-{(i / callsigns.Count) + 1}";
 
-            ArenaTeam team = ArenaTeam.None;
+            ArenaTeam team = Config.IsManhunt ? ArenaTeam.Alpha : ArenaTeam.None;
             if (Config.IsTeamMode)
             {
                 int alpha = _combatants.Count(x => x.Team == ArenaTeam.Alpha);
@@ -191,6 +238,13 @@ public sealed class ArenaMatchState
             AddCombatant(bot);
         }
 
+        if (Config.IsManhunt && _combatants.Count > 0)
+        {
+            AssignManhuntRoles();
+            PrepareManhuntRoundCombatants(tileMap, emitRespawnEvents: false);
+            return;
+        }
+
         // Place initial spawns
         int ts = tileMap?.TileSize ?? 16;
         var placed = new List<CombatantPosition>();
@@ -203,6 +257,53 @@ public sealed class ArenaMatchState
         }
     }
 
+    private void AssignManhuntRoles()
+    {
+        foreach (var c in _combatants)
+        {
+            c.IsManhuntHunter = false;
+            c.Team = ArenaTeam.Alpha;
+            c.SpriteOverride = null;
+        }
+
+        ArenaCombatant? chosen = null;
+        string requested = Config.ManhuntHunterKey?.Trim() ?? "";
+        if (string.Equals(requested, "bot", StringComparison.OrdinalIgnoreCase))
+        {
+            var bots = _combatants.Where(c => c.IsBot).ToList();
+            if (bots.Count > 0)
+                chosen = bots[_rng.Next(bots.Count)];
+        }
+        else if (!string.IsNullOrEmpty(requested) && !string.Equals(requested, "random", StringComparison.OrdinalIgnoreCase))
+        {
+            chosen = Find(requested);
+        }
+
+        chosen ??= _combatants[_rng.Next(_combatants.Count)];
+        RegisterManhuntHunter(chosen.Key);
+    }
+
+    private void PrepareManhuntRoundCombatants(TileMap? tileMap, bool emitRespawnEvents)
+    {
+        int huntedCount = Math.Max(1, _combatants.Count - 1);
+        int hunterMaxHp = ManhuntHunterMaxHealth(huntedCount);
+        int ts = tileMap?.TileSize ?? 16;
+        var placed = new List<CombatantPosition>();
+
+        // Place Hunted first on Alpha spawns, then Piggy far across on Bravo spawns.
+        foreach (var c in _combatants.OrderBy(x => x.IsManhuntHunter ? 1 : 0))
+        {
+            int maxHp = c.IsManhuntHunter ? hunterMaxHp : Config.BaseMaxHealth;
+            c.PrepareForSpawn(maxHp, armorOverride: 0);
+            var tile = ArenaSpawnPicker.PickSpawn(MapDef, tileMap, Config.Mode, c.Team, c.Key, placed, _rng);
+            c.X = (tile.X + 0.5f) * ts;
+            c.Y = (tile.Y + 0.5f) * ts;
+            placed.Add(new CombatantPosition(c.Key, c.Team, c.X, c.Y, true));
+            if (emitRespawnEvents)
+                _events.Add(new ArenaMatchEvent(ArenaMatchEventKind.CombatantRespawned, c.Key, "", "", 0, c.X, c.Y));
+        }
+    }
+
     public void AddCombatant(ArenaCombatant c)
     {
         if (_byKey.ContainsKey(c.Key)) return;
@@ -212,6 +313,11 @@ public sealed class ArenaMatchState
 
     public (string Primary, string Secondary) EffectiveWeaponsFor(ArenaCombatant c)
     {
+        if (Config.IsManhunt)
+        {
+            string w = c.IsManhuntHunter ? ManhuntHunterWeaponId : ManhuntHuntedWeaponId;
+            return (w, w);
+        }
         if (Config.Mode == ArenaModeKind.GunGame)
         {
             string w = _catalog.GunGameWeaponForTier(c.GunGameTier);
@@ -223,7 +329,7 @@ public sealed class ArenaMatchState
     public string ActiveWeaponIdFor(ArenaCombatant c)
     {
         var (pri, sec) = EffectiveWeaponsFor(c);
-        if (Config.Mode == ArenaModeKind.GunGame)
+        if (Config.Mode is ArenaModeKind.GunGame or ArenaModeKind.Manhunt)
             return pri;
         return c.ActivePrimary ? pri : sec;
     }
@@ -232,7 +338,7 @@ public sealed class ArenaMatchState
     {
         if (string.Equals(attacker.Key, victim.Key, StringComparison.OrdinalIgnoreCase))
             return true; // self-damage (RPG)
-        if (!Config.IsTeamMode || Config.FriendlyFire)
+        if (!Config.HasTeams || Config.FriendlyFire)
             return true;
         return attacker.Team != victim.Team;
     }
@@ -253,6 +359,8 @@ public sealed class ArenaMatchState
 
     public void RecordShotForRadar(string shooterKey, float x, float y, string weaponId)
     {
+        if (Config.UsesBlackoutDarkness)
+            return;
         if (_weapons.TryGetValue(weaponId, out var w))
             Radar.RecordShot(shooterKey, x, y, w);
     }
@@ -284,7 +392,7 @@ public sealed class ArenaMatchState
         victim.Health = 0;
         victim.Deaths++;
         victim.CurrentStreak = 0;
-        victim.RespawnTimer = RespawnSeconds;
+        victim.RespawnTimer = Config.IsManhunt ? 0f : RespawnSeconds;
 
         // Assist credit
         if (!string.IsNullOrWhiteSpace(victim.LastDamagedByKey) &&
@@ -292,7 +400,7 @@ public sealed class ArenaMatchState
             !string.Equals(victim.LastDamagedByKey, killer?.Key, StringComparison.OrdinalIgnoreCase))
         {
             var assister = Find(victim.LastDamagedByKey);
-            if (assister is not null && (!Config.IsTeamMode || assister.Team != victim.Team))
+            if (assister is not null && (!Config.HasTeams || assister.Team != victim.Team))
                 assister.Assists++;
         }
 
@@ -312,7 +420,7 @@ public sealed class ArenaMatchState
         }
         else
         {
-            bool teamKill = Config.IsTeamMode && killer!.Team == victim.Team && killer.Team != ArenaTeam.None;
+            bool teamKill = Config.HasTeams && killer!.Team == victim.Team && killer.Team != ArenaTeam.None;
             victim.LastKillerKey = killer!.Key;
             victim.KillerCamX = killer.X;
             victim.KillerCamY = killer.Y;
@@ -364,8 +472,8 @@ public sealed class ArenaMatchState
                     }
                 }
 
-                // Killstreaks (disabled in Gun Game or when modifier off)
-                bool streaksAllowed = Config.KillstreaksEnabled && Config.Mode != ArenaModeKind.GunGame;
+                // Killstreaks (disabled in Gun Game, Manhunt, or when modifier off)
+                bool streaksAllowed = Config.AllowsKillstreaks;
                 var unlocked = Streaks.OnKillEarned(killer, streaksAllowed);
                 if (unlocked != ArenaStreakKind.None)
                 {
@@ -457,6 +565,14 @@ public sealed class ArenaMatchState
             return;
         }
 
+        if (Phase == ArenaMatchPhase.RoundEnd)
+        {
+            PhaseTimer -= dt;
+            if (PhaseTimer <= 0f)
+                StartNextManhuntRound(tileMap);
+            return;
+        }
+
         if (Phase == ArenaMatchPhase.PostMatch)
         {
             PhaseTimer = MathF.Max(0f, PhaseTimer - dt);
@@ -499,6 +615,8 @@ public sealed class ArenaMatchState
 
             if (!c.Alive)
             {
+                if (Config.IsManhunt)
+                    continue; // No mid-round respawns in Manhunt
                 c.RespawnTimer -= dt;
                 if (c.RespawnTimer <= 0f)
                 {
@@ -514,8 +632,8 @@ public sealed class ArenaMatchState
             c.SpawnProtection = MathF.Max(0f, c.SpawnProtection - dt);
             c.TimeSinceDamaged += dt;
 
-            // COD-style automatic health regen (disabled in Hardcore mode)
-            if (!Config.Hardcore && c.Health > 0 && c.Health < c.MaxHealth)
+            // COD-style automatic health regen (disabled in Hardcore and for Manhunt's Piggy boss HP)
+            if (!Config.Hardcore && !(Config.IsManhunt && c.IsManhuntHunter) && c.Health > 0 && c.Health < c.MaxHealth)
             {
                 float delay = BaseRegenDelay * c.Perk.RegenDelayScale;
                 if (c.TimeSinceDamaged >= delay)
@@ -532,7 +650,12 @@ public sealed class ArenaMatchState
         }
 
         if (TimeRemaining <= 0f)
-            EndMatch();
+        {
+            if (Config.IsManhunt)
+                CompleteManhuntRound(hunterWon: false, "TIME UP — HUNTED SURVIVE!");
+            else
+                EndMatch();
+        }
     }
 
     public void CheckWinConditions()
@@ -540,12 +663,21 @@ public sealed class ArenaMatchState
         if (Phase != ArenaMatchPhase.Playing)
             return;
 
+        if (Config.IsManhunt)
+        {
+            if (Hunter is { Alive: false })
+                CompleteManhuntRound(hunterWon: false, "PIGGY SLAIN — HUNTED WIN ROUND!");
+            else if (AliveHuntedCount == 0 && TotalHuntedCount > 0)
+                CompleteManhuntRound(hunterWon: true, "PIGGY CLAIMS THE ROUND!");
+            return;
+        }
+
         if (Config.Mode == ArenaModeKind.TeamDeathmatch)
         {
             if (AlphaScore >= Config.ScoreLimit || BravoScore >= Config.ScoreLimit)
                 EndMatch();
         }
-        else if (Config.Mode == ArenaModeKind.FreeForAll)
+        else if (Config.Mode is ArenaModeKind.FreeForAll or ArenaModeKind.Flashlight)
         {
             if (_combatants.Any(c => c.Kills >= Config.ScoreLimit))
                 EndMatch();
@@ -556,6 +688,42 @@ public sealed class ArenaMatchState
             if (_combatants.Any(c => c.GunGameTier >= targetTier))
                 EndMatch();
         }
+    }
+
+    private void CompleteManhuntRound(bool hunterWon, string headline)
+    {
+        if (Phase != ArenaMatchPhase.Playing)
+            return;
+
+        if (hunterWon) BravoScore++;
+        else AlphaScore++;
+
+        RoundHeadline = headline;
+        _events.Add(new ArenaMatchEvent(ArenaMatchEventKind.RoundEnded, hunterWon ? HunterKey : "", "", headline, hunterWon ? 2 : 1));
+
+        if (BravoScore >= ArenaMatchConfig.ManhuntRoundsToWin || AlphaScore >= ArenaMatchConfig.ManhuntRoundsToWin)
+        {
+            EndMatch();
+        }
+        else
+        {
+            Phase = ArenaMatchPhase.RoundEnd;
+            PhaseTimer = RoundEndSeconds;
+        }
+    }
+
+    private void StartNextManhuntRound(TileMap? tileMap)
+    {
+        RoundNumber++;
+        RoundHeadline = "";
+        _killFeed.Clear();
+        TimeRemaining = Config.TimeLimitSeconds;
+        Phase = ArenaMatchPhase.Warmup;
+        PhaseTimer = WarmupSeconds;
+        _lastCountdownNumber = 4;
+
+        PrepareManhuntRoundCombatants(tileMap, emitRespawnEvents: true);
+        _events.Add(new ArenaMatchEvent(ArenaMatchEventKind.RoundStarted, HunterKey, "", $"Round {RoundNumber}", RoundNumber));
     }
 
     public IReadOnlyList<ArenaCombatant> RankedStandings()
@@ -574,7 +742,26 @@ public sealed class ArenaMatchState
         PhaseTimer = PostMatchSeconds;
 
         var ranked = RankedStandings();
-        if (Config.Mode == ArenaModeKind.TeamDeathmatch)
+        if (Config.IsManhunt)
+        {
+            if (BravoScore > AlphaScore)
+            {
+                WinningTeam = ArenaTeam.Bravo;
+                WinningCombatantKey = HunterKey;
+                WinnerHeadline = $"PIGGY WINS MANHUNT  {BravoScore} - {AlphaScore}";
+            }
+            else if (AlphaScore > BravoScore)
+            {
+                WinningTeam = ArenaTeam.Alpha;
+                WinnerHeadline = $"HUNTED WIN MANHUNT  {AlphaScore} - {BravoScore}";
+            }
+            else
+            {
+                WinningTeam = ArenaTeam.None;
+                WinnerHeadline = $"MANHUNT DRAW  {AlphaScore} - {BravoScore}";
+            }
+        }
+        else if (Config.Mode == ArenaModeKind.TeamDeathmatch)
         {
             if (AlphaScore > BravoScore)
             {
@@ -606,7 +793,7 @@ public sealed class ArenaMatchState
         var local = FindPlayer(LocalViewerSimId);
         if (local is not null)
         {
-            bool won = Config.IsTeamMode
+            bool won = Config.HasTeams
                 ? (WinningTeam != ArenaTeam.None && local.Team == WinningTeam)
                 : string.Equals(WinningCombatantKey, local.Key, StringComparison.OrdinalIgnoreCase);
             int rank = Math.Max(1, ranked.ToList().FindIndex(c => c.Key == local.Key) + 1);

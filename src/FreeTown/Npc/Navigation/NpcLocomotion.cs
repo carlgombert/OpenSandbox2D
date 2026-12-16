@@ -22,6 +22,9 @@ public static class NpcLocomotion
     public const float WalkSpeed = 46f;
     public const float HurrySpeed = 58f;
     public const float SprintSpeed = 72f;
+    /// <summary>Seconds from standing to full speed, and from full speed to a stop (matching <see cref="Player"/>).</summary>
+    public const float StartTime = Player.StartTime;
+    public const float StopTime = Player.StopTime;
     public const float ArriveEpsilon = 2.0f;
     public const float SeparationRadius = 14f;
     public const float SeparationWeight = 0.45f;
@@ -35,6 +38,78 @@ public static class NpcLocomotion
         MovePace.Sprint => SprintSpeed,
         _ => WalkSpeed
     };
+
+    /// <summary>Eases velocity toward the target: a quick start and a quicker stop (matching <see cref="Player"/>).</summary>
+    public static void StepVelocity(Entities.Npc npc, float tx, float ty, float top, float dt)
+    {
+        if (dt <= 0f)
+            return;
+
+        var stopping = tx == 0f && ty == 0f;
+        var rate = MathF.Max(StrollSpeed, top) / (stopping ? StopTime : StartTime);
+        var ex = tx - npc.VelX;
+        var ey = ty - npc.VelY;
+        var err = MathF.Sqrt(ex * ex + ey * ey);
+        var step = rate * dt;
+        if (err <= step || err < 0.0001f)
+        {
+            npc.VelX = tx;
+            npc.VelY = ty;
+            return;
+        }
+
+        npc.VelX += ex / err * step;
+        npc.VelY += ey / err * step;
+    }
+
+    /// <summary>
+    /// Eases residual velocity to zero while sliding cleanly against collision (mirrors <see cref="Player"/>'s stop).
+    /// Keeps <see cref="Entities.Npc.IsMoving"/> false so <see cref="BodyAnimator"/> shows the plant pose.
+    /// </summary>
+    public static void StepStop(Entities.Npc npc, TileMap? map, float dt)
+    {
+        npc.SteppedThisTick = true;
+        npc.IsMoving = false;
+        if (dt <= 0f)
+            return;
+        if (MathF.Abs(npc.VelX) < 0.0001f && MathF.Abs(npc.VelY) < 0.0001f)
+        {
+            npc.VelX = 0f;
+            npc.VelY = 0f;
+            return;
+        }
+
+        StepVelocity(npc, 0f, 0f, 0f, dt);
+        var dx = npc.VelX * dt;
+        var dy = npc.VelY * dt;
+        if (MathF.Abs(dx) < 0.0001f && MathF.Abs(dy) < 0.0001f)
+            return;
+
+        if (map is null)
+        {
+            npc.ResetVelocity();
+            return;
+        }
+
+        var beforeX = npc.X;
+        var beforeY = npc.Y;
+        var x = npc.X;
+        var y = npc.Y;
+        Collision.Move(map, ref x, ref y, Entities.Npc.BodyWidth, Entities.Npc.BodyHeight, dx, dy);
+        npc.X = x;
+        npc.Y = y;
+
+        SoakBlockedVelocity(npc, beforeX, beforeY, dx, dy);
+    }
+
+    internal static void SoakBlockedVelocity(Entities.Npc npc, float beforeX, float beforeY, float dx, float dy)
+    {
+        // A wall soaks up speed on its axis: no running start stored up against it.
+        if (MathF.Abs(dx) > 0.0001f && MathF.Abs(npc.X - beforeX) < MathF.Abs(dx) * 0.5f)
+            npc.VelX = 0f;
+        if (MathF.Abs(dy) > 0.0001f && MathF.Abs(npc.Y - beforeY) < MathF.Abs(dy) * 0.5f)
+            npc.VelY = 0f;
+    }
 
     /// <summary>
     /// Advances <paramref name="npc"/> along its current path with smooth vector steering and optional
@@ -50,9 +125,15 @@ public static class NpcLocomotion
         (float X, float Y)? politeAvoidPos = null,
         bool faceMovement = true)
     {
+        if (dt <= 0f)
+        {
+            npc.SteppedThisTick = true;
+            return false;
+        }
+
         if (npc.Path.Count == 0 || npc.PathIndex >= npc.Path.Count)
         {
-            npc.IsMoving = false;
+            StepStop(npc, map, dt);
             npc.StuckFrames = 0;
             return false;
         }
@@ -73,20 +154,13 @@ public static class NpcLocomotion
 
             if (dist <= MathF.Max(ArriveEpsilon, maxStep * 0.75f))
             {
-                // Only snap if snapping doesn't push into a solid box.
-                if (!Collision.OverlapsSolid(map, targetX, targetY, Entities.Npc.BodyWidth, Entities.Npc.BodyHeight))
-                {
-                    npc.X = targetX;
-                    npc.Y = targetY;
-                }
-
                 npc.PathIndex++;
                 if (npc.PathIndex >= npc.Path.Count)
                 {
                     npc.Path.Clear();
                     npc.PathIndex = 0;
-                    npc.IsMoving = false;
                     npc.StuckFrames = 0;
+                    StepStop(npc, map, dt);
                     StepAnim(npc, false, dt);
                     return false;
                 }
@@ -124,16 +198,23 @@ public static class NpcLocomotion
                 vy = dy / dist;
             }
 
-            var mx = vx * maxStep;
-            var my = vy * maxStep;
+            StepVelocity(npc, vx * speed, vy * speed, speed, dt);
+            var mx = npc.VelX * dt;
+            var my = npc.VelY * dt;
             if (MathF.Abs(mx) > MathF.Abs(dx) && MathF.Sign(mx) == MathF.Sign(dx) && MathF.Abs(dy) < ArriveEpsilon)
                 mx = dx;
             if (MathF.Abs(my) > MathF.Abs(dy) && MathF.Sign(my) == MathF.Sign(dy) && MathF.Abs(dx) < ArriveEpsilon)
                 my = dy;
 
-            var moved = MoveWithCornerSlide(npc, map, mx, my, dx, dy, maxStep);
+            var beforeX = npc.X;
+            var beforeY = npc.Y;
+            var stepLen = MathF.Sqrt(mx * mx + my * my);
+            var moved = MoveWithCornerSlide(npc, map, mx, my, dx, dy, stepLen);
+            SoakBlockedVelocity(npc, beforeX, beforeY, mx, my);
+            npc.SteppedThisTick = true;
+
             if (faceMovement)
-                npc.Facing = WalkAnim.FromDelta(moved ? (npc.X - (targetX - dx)) : dx, moved ? (npc.Y - (targetY - dy)) : dy, npc.Facing);
+                npc.Facing = WalkAnim.FromDelta(moved ? (npc.X - beforeX) : dx, moved ? (npc.Y - beforeY) : dy, npc.Facing);
 
             npc.IsMoving = moved;
             StepAnim(npc, moved, dt);
@@ -149,7 +230,7 @@ public static class NpcLocomotion
             return false;
         }
 
-        npc.IsMoving = false;
+        StepStop(npc, map, dt);
         return false;
     }
 
@@ -163,24 +244,35 @@ public static class NpcLocomotion
         MovePace pace,
         bool faceMovement = true)
     {
+        if (dt <= 0f)
+        {
+            npc.SteppedThisTick = true;
+            return false;
+        }
+
         var len = MathF.Sqrt(dirX * dirX + dirY * dirY);
         if (len < 0.001f)
         {
-            npc.IsMoving = false;
+            StepStop(npc, map, dt);
             StepAnim(npc, false, dt);
             return false;
         }
 
         var vx = dirX / len;
         var vy = dirY / len;
-        var step = SpeedFor(pace) * npc.BodyDamage.MoveSpeedScale * dt;
+        var speed = SpeedFor(pace) * npc.BodyDamage.MoveSpeedScale;
+        StepVelocity(npc, vx * speed, vy * speed, speed, dt);
+        var mx = npc.VelX * dt;
+        var my = npc.VelY * dt;
         var beforeX = npc.X;
         var beforeY = npc.Y;
         var x = npc.X;
         var y = npc.Y;
-        Collision.Move(map, ref x, ref y, Entities.Npc.BodyWidth, Entities.Npc.BodyHeight, vx * step, vy * step);
+        Collision.Move(map, ref x, ref y, Entities.Npc.BodyWidth, Entities.Npc.BodyHeight, mx, my);
         npc.X = x;
         npc.Y = y;
+        SoakBlockedVelocity(npc, beforeX, beforeY, mx, my);
+        npc.SteppedThisTick = true;
 
         var moved = MathF.Abs(npc.X - beforeX) > 0.001f || MathF.Abs(npc.Y - beforeY) > 0.001f;
         if (faceMovement)

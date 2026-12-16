@@ -4,14 +4,17 @@ public enum ArenaModeKind
 {
     TeamDeathmatch = 0,
     FreeForAll = 1,
-    GunGame = 2
+    GunGame = 2,
+    Flashlight = 3,
+    Manhunt = 4
 }
 
 public enum ArenaLightingPreset
 {
     Day = 0,
     Dusk = 1,
-    Night = 2
+    Night = 2,
+    Flashlight = 3
 }
 
 public enum ArenaWeaponRule
@@ -54,15 +57,23 @@ public sealed record ArenaMatchConfig(
     bool Hardcore = false,
     bool HeadshotsOnly = false,
     bool KillstreaksEnabled = true,
-    bool FriendlyFire = false)
+    bool FriendlyFire = false,
+    string ManhuntHunterKey = "")
 {
     public const int MinBots = 0;
     public const int MaxBots = 10;
+    public const int ManhuntRoundsToWin = 2;
+    public const int ManhuntMaxRounds = 3;
 
     public bool IsTeamMode => Mode == ArenaModeKind.TeamDeathmatch;
+    public bool IsManhunt => Mode == ArenaModeKind.Manhunt;
+    public bool HasTeams => Mode is ArenaModeKind.TeamDeathmatch or ArenaModeKind.Manhunt;
+    public bool IsFlashlight => !IsManhunt && (Mode == ArenaModeKind.Flashlight || Lighting == ArenaLightingPreset.Flashlight);
+    public bool UsesBlackoutDarkness => IsFlashlight || IsManhunt;
+    public bool AllowsKillstreaks => KillstreaksEnabled && Mode is not (ArenaModeKind.GunGame or ArenaModeKind.Manhunt);
     public int BaseMaxHealth => Hardcore ? 45 : 100;
     public float DamageScale => Hardcore ? 1.55f : 1f;
-    public bool ShowRadar => !Hardcore;
+    public bool ShowRadar => !Hardcore && !UsesBlackoutDarkness;
 
     public ArenaMatchConfig Sanitize(IReadOnlyList<ArenaMapDef> maps)
     {
@@ -72,17 +83,19 @@ public sealed record ArenaMatchConfig(
         int score = Mode switch
         {
             ArenaModeKind.GunGame => 18,
-            ArenaModeKind.FreeForAll => Math.Clamp(ScoreLimit, 5, 50),
+            ArenaModeKind.Manhunt => ManhuntRoundsToWin,
+            ArenaModeKind.FreeForAll or ArenaModeKind.Flashlight => Math.Clamp(ScoreLimit, 5, 50),
             _ => Math.Clamp(ScoreLimit, 10, 100)
         };
-        int time = Math.Clamp(TimeLimitSeconds, 120, 900);
+        int time = Math.Clamp(TimeLimitSeconds, 60, 900);
         int bots = Math.Clamp(BotCount, MinBots, MaxBots);
         return this with
         {
             MapId = mapId,
             ScoreLimit = score,
             TimeLimitSeconds = time,
-            BotCount = bots
+            BotCount = bots,
+            ManhuntHunterKey = ManhuntHunterKey ?? ""
         };
     }
 
@@ -105,6 +118,8 @@ public sealed record ArenaMatchConfig(
         ArenaModeKind.TeamDeathmatch => "Team Deathmatch",
         ArenaModeKind.FreeForAll => "Free-For-All",
         ArenaModeKind.GunGame => "Gun Game",
+        ArenaModeKind.Flashlight => "Flashlight",
+        ArenaModeKind.Manhunt => "Manhunt",
         _ => mode.ToString()
     };
 
@@ -113,6 +128,8 @@ public sealed record ArenaMatchConfig(
         ArenaModeKind.TeamDeathmatch => "TDM",
         ArenaModeKind.FreeForAll => "FFA",
         ArenaModeKind.GunGame => "GUN GAME",
+        ArenaModeKind.Flashlight => "FLASHLIGHT",
+        ArenaModeKind.Manhunt => "MANHUNT",
         _ => mode.ToString()
     };
 
@@ -121,6 +138,7 @@ public sealed record ArenaMatchConfig(
         ArenaLightingPreset.Day => "Daylight",
         ArenaLightingPreset.Dusk => "Dusk",
         ArenaLightingPreset.Night => "Night Floodlights",
+        ArenaLightingPreset.Flashlight => "Flashlight",
         _ => preset.ToString()
     };
 
@@ -141,6 +159,7 @@ public sealed record ArenaMatchConfig(
         ArenaLightingPreset.Day => 13.0f,
         ArenaLightingPreset.Dusk => 19.2f,
         ArenaLightingPreset.Night => 23.0f,
+        ArenaLightingPreset.Flashlight => 0.0f,
         _ => 13.0f
     };
 }

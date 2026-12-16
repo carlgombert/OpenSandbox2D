@@ -1,17 +1,22 @@
 using FreeTown.Combat;
 using FreeTown.Entities;
+using FreeTown.Police;
 using FreeTown.Rendering;
 using FreeTown.World;
 
 namespace FreeTown.NpcAi;
 
 /// <summary>
-/// Tactical combat controller for fighting NPCs (defensive & aggressive archetypes):
-/// - Claims cover tiles via <see cref="TacticalField.Flood"/> + <see cref="TacticalReservations"/>
-/// - Maintains preferred engagement range and repositions laterally/flanks
-/// - Readable aim telegraph before firing + magazine/reload pacing
-/// - Friendly-fire ray check (sidesteps rather than shooting through allies/civilians)
-/// - Searches Last Known Position when the player breaks LOS, then cleanly lets pursuit die out.
+/// Tactical combat controller for fighting NPCs (defensive, aggressive, and police squad roles):
+/// - Claims directional cover tiles (<see cref="NavGrid.HasCoverAgainst"/>) via <see cref="TacticalField.Flood"/>
+///   and <see cref="TacticalReservations"/>
+/// - Executes a real cover-peek cycle (duck behind LOS-breaking cover on reload, suppression, or burst completion,
+///   then step to an adjacent peek tile to fire)
+/// - Uses angular squad flanking and <see cref="PoliceRole"/> specialization (Interceptor / Flanker / Sweeper)
+/// - Adapts range and burst rhythm to weapon class (shotgun / rifle / pistol) and limb damage
+/// - Sets live <see cref="Entities.Npc.AimTargetX"/>/<see cref="Entities.Npc.AimTargetY"/> for accurate LAN gun rendering
+///   and readable aim telegraphing
+/// - Sidesteps allies in the line of fire and sweeps Last Known Position when LOS breaks.
 /// Pure C#.
 /// </summary>
 public static class CombatTactics
@@ -47,6 +52,8 @@ public static class CombatTactics
              npc.Health.Max > 0 &&
              (float)npc.Health.Current / npc.Health.Max <= prof.FleeHealthRatio))
         {
+            npc.AimTargetX = null;
+            npc.AimTargetY = null;
             FleeTactics.TickFlee(agent, map, nav, scratch, worldGraph, threat.LastSeenX, threat.LastSeenY, dt,
                 peersOnMap, mapLookup, navCache, doorEvents, social, rng, barkPacer, players);
             return;
@@ -55,6 +62,8 @@ public static class CombatTactics
         brain.StatusIcon = NpcStatusIcon.Exclaim;
         brain.TacticalRepathCooldown = MathF.Max(0f, brain.TacticalRepathCooldown - dt);
         brain.PhaseTimer = MathF.Max(0f, brain.PhaseTimer - dt);
+        brain.CoverHoldTimer = MathF.Max(0f, brain.CoverHoldTimer - dt);
+        brain.PeekWindowTimer = MathF.Max(0f, brain.PeekWindowTimer - dt);
         npc.FightCooldown = MathF.Max(0f, npc.FightCooldown - dt);
 
         var cx = npc.X + Entities.Npc.BodyWidth * 0.5f;
@@ -65,24 +74,46 @@ public static class CombatTactics
         var dy = ty - cy;
         var dist = MathF.Sqrt(dx * dx + dy * dy);
         var hasLos = threat.HasDirectLos && nav.HasClearSight(cx, cy, tx, ty);
+        var ts = map.TileSize;
+        var curTx = npc.TileX(ts);
+        var curTy = npc.TileY(ts);
 
-        // Reload handling: duck behind cover while reloading!
+        var weaponKind = ClassifyWeapon(prof.WeaponId);
+        var legWounded = npc.BodyDamage.MoveSpeedScale < 0.8f;
+        var preferCover = prof.Style == CombatStyle.Defensive ||
+                          legWounded ||
+                          (brain.IsPoliceOfficer && brain.SquadRole == PoliceRole.Sweeper);
+
+        var (rangeMin, rangeMax) = EffectiveRanges(prof, weaponKind, brain.IsPoliceOfficer ? brain.SquadRole : null, legWounded);
+        var burstBeforeDuck = BurstLimitFor(prof.Style, weaponKind, brain.IsPoliceOfficer ? brain.SquadRole : null);
+
+        // --- 1. Reload handling: duck behind directional cover while reloading ---
         if (brain.ReloadTimer > 0f)
         {
+            npc.AimTargetX = null;
+            npc.AimTargetY = null;
             brain.ReloadTimer = MathF.Max(0f, brain.ReloadTimer - dt);
             if (brain.ReloadTimer <= 0f)
-                brain.MagShotsLeft = prof.BurstMagSize;
-
-            if (npc.Path.Count == 0 && brain.TacticalRepathCooldown <= 0f)
             {
-                if (TryPlanCoverTile(agent, map, nav, scratch, reservations, tx, ty))
+                brain.MagShotsLeft = prof.BurstMagSize;
+                brain.BurstCountSinceCover = 0;
+            }
+
+            if (hasLos && npc.Path.Count == 0 && brain.TacticalRepathCooldown <= 0f)
+            {
+                if (TryDuckToCover(agent, map, nav, scratch, reservations, tx, ty, maxSteps: TacticalFloodRadius))
                     brain.TacticalRepathCooldown = 1.0f;
             }
 
             if (npc.Path.Count > 0)
-                NpcLocomotion.StepPath(npc, map, dt, MovePace.Hurry, peersOnMap);
+            {
+                var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Hurry, peersOnMap);
+                if (stuck)
+                    NpcMover.ClearPath(npc);
+            }
             else
             {
+                brain.CombatPhase = !hasLos ? CombatTacticPhase.InCover : CombatTacticPhase.Retreating;
                 NpcPanic.FaceToward(npc, tx, ty);
                 NpcLocomotion.StepAnim(npc, false, dt);
             }
@@ -90,13 +121,144 @@ public static class CombatTactics
             return;
         }
 
-        // If we have clear LOS and are within engagement range: telegraph, check friendly fire, shoot!
-        var maxRange = MathF.Max(prof.PreferredRangeMax + 24f, NpcBrain.FightRange);
-        var tooClose = dist < prof.PreferredRangeMin * 0.72f;
+        // --- 2. Actively hunkering in cover (cover-peek cycle) ---
+        if (brain.CombatPhase == CombatTacticPhase.InCover)
+        {
+            if (hasLos)
+            {
+                // Threat flanked our cover! Leave InCover and react immediately.
+                brain.CoverHoldTimer = 0f;
+                brain.CoverTile = null;
+                brain.PeekTile = null;
+                brain.CombatPhase = CombatTacticPhase.Peeking;
+            }
+            else if (brain.CoverHoldTimer > 0f || brain.SuppressionTimer > 0f)
+            {
+                npc.AimTargetX = null;
+                npc.AimTargetY = null;
+                NpcMover.ClearPath(npc);
+                NpcPanic.FaceToward(npc, tx, ty);
+                NpcLocomotion.StepAnim(npc, false, dt);
+                return;
+            }
+            else
+            {
+                // Cover hold done → peek out to an adjacent LOS-clear tile!
+                brain.BurstCountSinceCover = 0;
+                if (nav.TryFindPeekTile(curTx, curTy, tx, ty, out var peekTx, out var peekTy))
+                {
+                    brain.CoverTile = (curTx, curTy);
+                    brain.PeekTile = (peekTx, peekTy);
+                    brain.CombatPhase = CombatTacticPhase.Peeking;
+                    brain.PeekWindowTimer = prof.Style == CombatStyle.Aggressive ? 2.5f : 1.75f;
+                    brain.TelegraphTimer = 0f;
+                    NpcMover.SetPath(npc, [(peekTx, peekTy)]);
+                }
+                else
+                {
+                    brain.CombatPhase = CombatTacticPhase.Flanking;
+                    brain.CoverTile = null;
+                    brain.PeekTile = null;
+                    brain.TacticalRepathCooldown = 0f;
+                }
+            }
+        }
+
+        // --- 3. Moving to directional cover (under suppression, after a burst, or repositioning) ---
+        if (brain.CombatPhase == CombatTacticPhase.MovingToCover && brain.CoverTile is { } targetCover)
+        {
+            var atCover = curTx == targetCover.X && curTy == targetCover.Y;
+            if (atCover && !hasLos)
+            {
+                NpcMover.ClearPath(npc);
+                brain.CombatPhase = CombatTacticPhase.InCover;
+                brain.CoverHoldTimer = MathF.Max(brain.CoverHoldTimer,
+                    brain.SuppressionTimer > 0f ? 1.0f : (preferCover ? 0.95f : 0.6f));
+                brain.TelegraphTimer = 0f;
+                npc.AimTargetX = null;
+                npc.AimTargetY = null;
+                NpcPanic.FaceToward(npc, tx, ty);
+                NpcLocomotion.StepAnim(npc, false, dt);
+                return;
+            }
+
+            if (npc.Path.Count > 0)
+            {
+                npc.AimTargetX = hasLos ? tx : null;
+                npc.AimTargetY = hasLos ? ty : null;
+                var coverPace = prof.Style == CombatStyle.Aggressive && !legWounded ? MovePace.Sprint : MovePace.Hurry;
+                var stuck = NpcLocomotion.StepPath(npc, map, dt, coverPace, peersOnMap, faceMovement: !hasLos);
+                if (hasLos)
+                    NpcPanic.FaceToward(npc, tx, ty);
+                if (stuck)
+                {
+                    NpcMover.ClearPath(npc);
+                    brain.CombatPhase = CombatTacticPhase.Peeking;
+                    brain.CoverTile = null;
+                }
+                else
+                {
+                    return;
+                }
+            }
+            else if (!hasLos)
+            {
+                brain.CombatPhase = CombatTacticPhase.InCover;
+                brain.CoverHoldTimer = MathF.Max(brain.CoverHoldTimer, 0.7f);
+                return;
+            }
+            else
+            {
+                brain.CombatPhase = CombatTacticPhase.Peeking;
+                brain.CoverTile = null;
+            }
+        }
+
+        // --- 4. Suppression / post-burst duck into nearby directional cover ---
+        var wantsCoverDuck = hasLos &&
+                             brain.TacticalRepathCooldown <= 0f &&
+                             (brain.SuppressionTimer > 0f ||
+                              brain.BurstCountSinceCover >= burstBeforeDuck ||
+                              (brain.CoverTile is not null && brain.PeekWindowTimer <= 0f && brain.BurstCountSinceCover > 0));
+
+        if (wantsCoverDuck)
+        {
+            var maxDuckSteps = brain.SuppressionTimer > 0f ? 6 : 4;
+            if (TryDuckToCover(agent, map, nav, scratch, reservations, tx, ty, maxSteps: maxDuckSteps))
+            {
+                brain.CoverHoldTimer = brain.SuppressionTimer > 0f ? 1.1f : (preferCover ? 0.95f : 0.6f);
+                brain.TacticalRepathCooldown = 1.2f;
+                brain.BurstCountSinceCover = 0;
+                return;
+            }
+            else if (brain.BurstCountSinceCover >= burstBeforeDuck)
+            {
+                // No LOS-breaking cover nearby: reset burst counter and laterally reposition instead
+                brain.BurstCountSinceCover = 0;
+            }
+        }
+
+        // --- 5. Clear LOS and within engagement range: telegraph, check friendly fire, shoot! ---
+        var maxRange = MathF.Max(rangeMax + 24f, NpcBrain.FightRange);
+        var tooClose = dist < rangeMin * 0.72f;
         var tooFar = dist > maxRange;
 
         if (hasLos && !tooFar)
         {
+            // Slight velocity lead for aggressive shooters (clamped so we don't aim into a wall)
+            var lead = prof.Style == CombatStyle.Aggressive ? 0.08f : 0f;
+            var aimX = tx + threat.LastSeenVelX * lead;
+            var aimY = ty + threat.LastSeenVelY * lead;
+            if (lead > 0f && !nav.HasClearSight(cx, cy, aimX, aimY))
+            {
+                aimX = tx;
+                aimY = ty;
+            }
+
+            // Publish live aim target so gun rendering tracks the real threat (essential for LAN & telegraphing)
+            npc.AimTargetX = aimX;
+            npc.AimTargetY = aimY;
+
             // Friendly-fire check: if an ally/civilian stands on the bullet line, sidestep instead of shooting them!
             if (IsAllyInLineOfFire(npc, cx, cy, tx, ty, peersOnMap))
             {
@@ -108,17 +270,19 @@ public static class CombatTactics
                 return;
             }
 
-            // If we're actively moving into cover or backing off from point-blank, step along path while facing threat
-            if (npc.Path.Count > 0 && (tooClose || brain.CombatPhase == CombatTacticPhase.MovingToCover))
+            // Step along active flanking/retreat/peek path while keeping weapon trained on threat
+            if (npc.Path.Count > 0 &&
+                (tooClose ||
+                 brain.CombatPhase is CombatTacticPhase.MovingToCover or CombatTacticPhase.Flanking or CombatTacticPhase.Peeking))
             {
-                var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Hurry, peersOnMap, faceMovement: false);
+                var stepPace = brain.CombatPhase == CombatTacticPhase.Peeking ? MovePace.Hurry : MovePace.Hurry;
+                var stuck = NpcLocomotion.StepPath(npc, map, dt, stepPace, peersOnMap, faceMovement: false);
                 NpcPanic.FaceToward(npc, tx, ty);
                 if (stuck)
                     NpcMover.ClearPath(npc);
             }
             else
             {
-                // Hold firing stance & telegraph before firing
                 NpcMover.ClearPath(npc);
                 NpcPanic.FaceToward(npc, tx, ty);
                 NpcLocomotion.StepAnim(npc, false, dt);
@@ -134,32 +298,32 @@ public static class CombatTactics
 
             if (npc.FightCooldown <= 0f)
             {
-                // Slight velocity lead for aggressive shooters
-                var lead = prof.Style == CombatStyle.Aggressive ? 0.08f : 0f;
-                var aimX = tx + threat.LastSeenVelX * lead;
-                var aimY = ty + threat.LastSeenVelY * lead;
                 pendingShots.Add(new ShotRequest(npc.Id, aimX, aimY, prof.WeaponId));
                 npc.FightCooldown = prof.FireInterval;
                 brain.MagShotsLeft--;
+                brain.BurstCountSinceCover++;
 
                 if (brain.MagShotsLeft <= 0)
                 {
                     brain.ReloadTimer = prof.ReloadSeconds;
                     brain.TelegraphTimer = 0f;
                     brain.TacticalRepathCooldown = 0f;
+                    brain.BurstCountSinceCover = 0;
+                }
+                else if (brain.BurstCountSinceCover >= burstBeforeDuck &&
+                         TryDuckToCover(agent, map, nav, scratch, reservations, tx, ty, maxSteps: 5))
+                {
+                    brain.CoverHoldTimer = preferCover ? 0.95f : 0.6f;
+                    brain.TacticalRepathCooldown = 1.1f;
+                    brain.BurstCountSinceCover = 0;
                 }
                 else if (brain.TacticalRepathCooldown <= 0f)
                 {
-                    // Reposition after firing to stay dynamic (seek cover or flank)
-                    if (tooClose || prof.Style == CombatStyle.Defensive)
+                    // Reposition laterally / flank / step into directional cover to avoid static standoffs
+                    if (TryPlanCoverOrVantage(agent, map, nav, scratch, reservations, tx, ty,
+                            preferCover: tooClose || preferCover, rangeMin, rangeMax, peersOnMap))
                     {
-                        if (TryPlanCoverOrVantage(agent, map, nav, scratch, reservations, tx, ty, preferCover: true))
-                            brain.TacticalRepathCooldown = 1.6f;
-                    }
-                    else if (prof.Style == CombatStyle.Aggressive)
-                    {
-                        if (TryPlanCoverOrVantage(agent, map, nav, scratch, reservations, tx, ty, preferCover: false))
-                            brain.TacticalRepathCooldown = 1.8f;
+                        brain.TacticalRepathCooldown = prof.Style == CombatStyle.Aggressive ? 1.6f : 1.8f;
                     }
                 }
             }
@@ -167,21 +331,24 @@ public static class CombatTactics
             return;
         }
 
-        // No clear LOS or out of range → reset telegraph and maneuver into a firing angle / flank!
+        // --- 6. No clear LOS or out of range → reset telegraph and maneuver into a flanking angle / vantage ---
         brain.TelegraphTimer = MathF.Max(0f, brain.TelegraphTimer - dt * 2f);
+        npc.AimTargetX = hasLos ? tx : null;
+        npc.AimTargetY = hasLos ? ty : null;
 
         if (npc.Path.Count == 0 || npc.NeedsRepath || brain.TacticalRepathCooldown <= 0f)
         {
             npc.NeedsRepath = false;
-            brain.TacticalRepathCooldown = 0.9f;
-            if (!TryPlanCoverOrVantage(agent, map, nav, scratch, reservations, tx, ty, preferCover: prof.Style == CombatStyle.Defensive))
+            brain.TacticalRepathCooldown = 0.85f;
+            if (!TryPlanCoverOrVantage(agent, map, nav, scratch, reservations, tx, ty,
+                    preferCover: preferCover, rangeMin, rangeMax, peersOnMap))
             {
                 // Fallback: path directly toward threat's LKP
-                var ts = map.TileSize;
                 var (gx, gy) = nav.ResolveWalkable((int)(tx / ts), (int)(ty / ts));
-                var path = new List<(int X, int Y)>();
-                if (AStarPathfinder.FindPath(nav, scratch, npc.TileX(ts), npc.TileY(ts), gx, gy, path, useTerrainCosts: false))
+                var path = scratch.PathBuffer;
+                if (AStarPathfinder.FindPath(nav, scratch, curTx, curTy, gx, gy, path, useTerrainCosts: false))
                 {
+                    AStarPathfinder.SmoothTilePath(nav, curTx, curTy, path);
                     brain.CombatPhase = CombatTacticPhase.AdvancingLkp;
                     NpcMover.SetPath(npc, path);
                 }
@@ -190,7 +357,9 @@ public static class CombatTactics
 
         if (npc.Path.Count > 0)
         {
-            var chasePace = prof.Style == CombatStyle.Aggressive ? MovePace.Sprint : MovePace.Hurry;
+            var chasePace = prof.Style == CombatStyle.Aggressive || weaponKind == WeaponClassKind.Shotgun
+                ? MovePace.Sprint
+                : MovePace.Hurry;
             var stuck = NpcLocomotion.StepPath(npc, map, dt, chasePace, peersOnMap);
             if (stuck)
             {
@@ -225,8 +394,16 @@ public static class CombatTactics
         brain.StatusIcon = isAggro ? NpcStatusIcon.Exclaim : NpcStatusIcon.Question;
         brain.CombatPhase = CombatTacticPhase.AdvancingLkp;
 
+        var cx = npc.X + Entities.Npc.BodyWidth * 0.5f;
+        var cy = npc.Y + Entities.Npc.BodyHeight * 0.5f;
+        var (fx, fy) = PerceptionSystem.FacingVector(npc.Facing);
+        npc.AimTargetX = cx + fx * 48f;
+        npc.AimTargetY = cy + fy * 48f;
+
         var (gx, gy) = nav.ResolveWalkable((int)(threat.LastSeenX / ts), (int)(threat.LastSeenY / ts));
-        var atLkp = Math.Abs(npc.TileX(ts) - gx) + Math.Abs(npc.TileY(ts) - gy) <= 1;
+        var curTx = npc.TileX(ts);
+        var curTy = npc.TileY(ts);
+        var atLkp = Math.Abs(curTx - gx) + Math.Abs(curTy - gy) <= 1;
 
         if (atLkp)
         {
@@ -239,7 +416,6 @@ public static class CombatTactics
                 var vLen = MathF.Sqrt(vx * vx + vy * vy);
                 if (vLen < 1f)
                 {
-                    var (fx, fy) = PerceptionSystem.FacingVector(npc.Facing);
                     vx = fx;
                     vy = fy;
                     vLen = 1f;
@@ -250,9 +426,10 @@ public static class CombatTactics
                 var (px, py) = nav.ResolveWalkable(projTx, projTy, maxRadius: 4);
                 threat.LastSeenX = px * ts + ts * 0.5f;
                 threat.LastSeenY = py * ts + ts * 0.5f;
-                var sweepPath = new List<(int X, int Y)>();
-                if (AStarPathfinder.FindPath(nav, scratch, npc.TileX(ts), npc.TileY(ts), px, py, sweepPath, useTerrainCosts: false))
+                var sweepPath = scratch.PathBuffer;
+                if (AStarPathfinder.FindPath(nav, scratch, curTx, curTy, px, py, sweepPath, useTerrainCosts: false))
                 {
+                    AStarPathfinder.SmoothTilePath(nav, curTx, curTy, sweepPath);
                     NpcMover.SetPath(npc, sweepPath);
                     return;
                 }
@@ -269,9 +446,12 @@ public static class CombatTactics
         if (npc.Path.Count == 0 || npc.NeedsRepath)
         {
             npc.NeedsRepath = false;
-            var path = new List<(int X, int Y)>();
-            if (AStarPathfinder.FindPath(nav, scratch, npc.TileX(ts), npc.TileY(ts), gx, gy, path, useTerrainCosts: false))
+            var path = scratch.PathBuffer;
+            if (AStarPathfinder.FindPath(nav, scratch, curTx, curTy, gx, gy, path, useTerrainCosts: false))
+            {
+                AStarPathfinder.SmoothTilePath(nav, curTx, curTy, path);
                 NpcMover.SetPath(npc, path);
+            }
         }
 
         if (npc.Path.Count > 0)
@@ -288,7 +468,7 @@ public static class CombatTactics
         }
     }
 
-    /// <summary>Stoic reaction for Ignore NPCs: glance toward disturbance, step 1 tile out of direct fire if needed.</summary>
+    /// <summary>Stoic reaction for Ignore NPCs: glance toward disturbance.</summary>
     public static void TickStoicReact(
         NpcAgent agent,
         TileMap map,
@@ -303,6 +483,41 @@ public static class CombatTactics
         agent.Brain.StatusIcon = NpcStatusIcon.None;
     }
 
+    private static bool TryDuckToCover(
+        NpcAgent agent,
+        TileMap map,
+        NavGrid nav,
+        NavScratch scratch,
+        TacticalReservations reservations,
+        float threatX,
+        float threatY,
+        int maxSteps)
+    {
+        var npc = agent.Entity;
+        var brain = agent.Brain;
+        var ts = map.TileSize;
+        var sx = npc.TileX(ts);
+        var sy = npc.TileY(ts);
+
+        // Reuse remembered cover tile if it is still right next to us and still breaks LOS!
+        if (brain.CoverTile is { } prev &&
+            Math.Abs(prev.X - sx) + Math.Abs(prev.Y - sy) <= 2 &&
+            !nav.IsBlocked(prev.X, prev.Y) &&
+            nav.HasCoverAgainst(prev.X, prev.Y, threatX, threatY))
+        {
+            var (pwx, pwy) = nav.TileCenter(prev.X, prev.Y);
+            if (!nav.HasClearSight(threatX, threatY, pwx, pwy))
+            {
+                brain.CombatPhase = CombatTacticPhase.MovingToCover;
+                if (prev.X != sx || prev.Y != sy)
+                    NpcMover.SetPath(npc, [(prev.X, prev.Y)]);
+                return true;
+            }
+        }
+
+        return TryPlanCoverTile(agent, map, nav, scratch, reservations, threatX, threatY, maxSteps);
+    }
+
     private static bool TryPlanCoverTile(
         NpcAgent agent,
         TileMap map,
@@ -310,36 +525,48 @@ public static class CombatTactics
         NavScratch scratch,
         TacticalReservations reservations,
         float threatX,
-        float threatY)
+        float threatY,
+        int maxSteps = TacticalFloodRadius)
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
         var ts = map.TileSize;
         var sx = npc.TileX(ts);
         var sy = npc.TileY(ts);
-        var reachable = new List<ReachableTile>(TacticalFloodRadius * TacticalFloodRadius * 2);
-        TacticalField.Flood(nav, scratch, sx, sy, TacticalFloodRadius, reachable);
+        var reachable = scratch.FloodBuffer;
+        TacticalField.Flood(nav, scratch, sx, sy, Math.Min(maxSteps, TacticalFloodRadius), reachable);
 
         var bestIdx = -1;
         var bestScore = float.NegativeInfinity;
+        (int X, int Y)? bestPeek = null;
+
         for (var i = 1; i < reachable.Count; i++)
         {
             var r = reachable[i];
-            if (!nav.HasAnyCover(r.X, r.Y))
+            if (!nav.HasCoverAgainst(r.X, r.Y, threatX, threatY))
                 continue;
             if (reservations.IsClaimedByOther(map.Id, r.X, r.Y, npc.Id))
                 continue;
 
             var (wx, wy) = nav.TileCenter(r.X, r.Y);
+            var dist = MathF.Sqrt((wx - threatX) * (wx - threatX) + (wy - threatY) * (wy - threatY));
+            var score = 100f - r.Steps * 11f - MathF.Abs(dist - agent.Combat.PreferredRangeMax) * 0.22f;
+            if (score + 45f <= bestScore)
+                continue;
+
             if (nav.HasClearSight(threatX, threatY, wx, wy))
                 continue; // must actually break LOS from threat
 
-            var dist = MathF.Sqrt((wx - threatX) * (wx - threatX) + (wy - threatY) * (wy - threatY));
-            var score = 100f - r.Steps * 10f - MathF.Abs(dist - agent.Combat.PreferredRangeMax) * 0.25f;
+            // Strongly prefer cover corners that have a 1-step peek tile back onto the target!
+            var hasPeek = nav.TryFindPeekTile(r.X, r.Y, threatX, threatY, out var ptx, out var pty);
+            if (hasPeek)
+                score += 45f;
+
             if (score > bestScore)
             {
                 bestScore = score;
                 bestIdx = i;
+                bestPeek = hasPeek ? (ptx, pty) : null;
             }
         }
 
@@ -350,9 +577,12 @@ public static class CombatTactics
         reservations.ReleaseAllFor(npc.Id);
         reservations.Claim(map.Id, chosen.X, chosen.Y, npc.Id);
         brain.ClaimedTile = (chosen.X, chosen.Y);
+        brain.CoverTile = (chosen.X, chosen.Y);
+        brain.PeekTile = bestPeek;
         brain.CombatPhase = CombatTacticPhase.MovingToCover;
-        var path = new List<(int X, int Y)>(chosen.Steps);
+        var path = scratch.PathBuffer;
         TacticalField.ReconstructPath(reachable, bestIdx, path);
+        AStarPathfinder.SmoothTilePath(nav, sx, sy, path);
         NpcMover.SetPath(npc, path);
         return true;
     }
@@ -365,20 +595,28 @@ public static class CombatTactics
         TacticalReservations reservations,
         float threatX,
         float threatY,
-        bool preferCover)
+        bool preferCover,
+        float rangeMin,
+        float rangeMax,
+        IReadOnlyList<Entities.Npc>? peersOnMap)
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
-        var prof = agent.Combat;
         var ts = map.TileSize;
         var sx = npc.TileX(ts);
         var sy = npc.TileY(ts);
-        var reachable = new List<ReachableTile>(TacticalFloodRadius * TacticalFloodRadius * 2);
+        var reachable = scratch.FloodBuffer;
         TacticalField.Flood(nav, scratch, sx, sy, TacticalFloodRadius, reachable);
 
-        var idealRange = (prof.PreferredRangeMin + prof.PreferredRangeMax) * 0.5f;
+        // Gather bearings of other living fighters around the threat for true angular flanking & spacing.
+        Span<float> allyAngles = stackalloc float[16];
+        var allyAngleCount = CollectFightingAllyAngles(npc, threatX, threatY, peersOnMap, allyAngles);
+        var role = brain.IsPoliceOfficer ? brain.SquadRole : (PoliceRole?)null;
+
+        var idealRange = (rangeMin + rangeMax) * 0.5f;
         var bestIdx = -1;
         var bestScore = float.NegativeInfinity;
+        (int X, int Y)? bestAdjacentCover = null;
 
         for (var i = 1; i < reachable.Count; i++)
         {
@@ -388,25 +626,62 @@ public static class CombatTactics
 
             var (wx, wy) = nav.TileCenter(r.X, r.Y);
             var dist = MathF.Sqrt((wx - threatX) * (wx - threatX) + (wy - threatY) * (wy - threatY));
-            if (dist < prof.PreferredRangeMin * 0.55f || dist > prof.PreferredRangeMax + 40f)
+            if (dist < rangeMin * 0.55f || dist > rangeMax + 44f)
                 continue;
 
-            var clearShot = nav.HasClearSight(wx, wy, threatX, threatY);
-            if (!clearShot)
-                continue;
+            var score = 100f - MathF.Abs(dist - idealRange) * 0.55f - r.Steps * 5.2f;
 
-            var score = 100f - MathF.Abs(dist - idealRange) * 0.55f - r.Steps * 5.5f;
-            if (nav.HasAnyCover(r.X, r.Y))
-                score += preferCover ? 34f : 18f;
+            // Directional cover reward (facing threat, not merely any adjacent wall)
+            if (nav.HasCoverAgainst(r.X, r.Y, threatX, threatY))
+                score += preferCover ? 38f : 22f;
+            else if (nav.HasAnyCover(r.X, r.Y))
+                score += 6f;
 
-            // Bonus for flanking off-axis from our current position (prevents static standoffs)
-            if (r.Steps >= 2)
+            // True angular squad flanking & anti-bunching around the threat
+            if (allyAngleCount > 0)
+            {
+                var candAngle = MathF.Atan2(wy - threatY, wx - threatX);
+                var minGap = MinAngleGap(candAngle, allyAngles[..allyAngleCount]);
+                if (minGap < 0.35f)
+                {
+                    score -= 26f * (1f - minGap / 0.35f);
+                }
+                else
+                {
+                    var flankBonus = role == PoliceRole.Flanker ? 46f : 22f;
+                    var idealFlank = Math.Clamp((minGap - 0.35f) / 1.25f, 0f, 1f);
+                    score += flankBonus * idealFlank;
+                }
+            }
+            else if (r.Steps >= 2)
+            {
                 score += 8f;
+            }
+
+            // Police squad role tactical specialization
+            if (role == PoliceRole.Interceptor)
+                score += MathF.Max(0f, (rangeMax - dist) * 0.18f);
+
+            var maxAdjCoverBonus = (preferCover ? 28f : 16f) + (role == PoliceRole.Sweeper ? 18f : 0f);
+            if (score + maxAdjCoverBonus <= bestScore)
+                continue;
+
+            if (!nav.HasClearSight(wx, wy, threatX, threatY))
+                continue;
+
+            // Peek-corner reward: an adjacent tile provides full LOS-breaking directional cover!
+            (int X, int Y)? adjCover = null;
+            if (TryFindAdjacentCoverTile(nav, r.X, r.Y, threatX, threatY, out var covX, out var covY))
+            {
+                score += maxAdjCoverBonus;
+                adjCover = (covX, covY);
+            }
 
             if (score > bestScore)
             {
                 bestScore = score;
                 bestIdx = i;
+                bestAdjacentCover = adjCover;
             }
         }
 
@@ -417,14 +692,156 @@ public static class CombatTactics
         reservations.ReleaseAllFor(npc.Id);
         reservations.Claim(map.Id, chosen.X, chosen.Y, npc.Id);
         brain.ClaimedTile = (chosen.X, chosen.Y);
-        brain.CombatPhase = preferCover && nav.HasAnyCover(chosen.X, chosen.Y)
-            ? CombatTacticPhase.MovingToCover
+        brain.CoverTile = bestAdjacentCover;
+        brain.PeekTile = bestAdjacentCover is not null ? (chosen.X, chosen.Y) : null;
+        brain.CombatPhase = preferCover && bestAdjacentCover is not null
+            ? CombatTacticPhase.Peeking
             : CombatTacticPhase.Flanking;
+        brain.PeekWindowTimer = agent.Combat.Style == CombatStyle.Aggressive ? 2.4f : 1.75f;
 
-        var path = new List<(int X, int Y)>(chosen.Steps);
+        var path = scratch.PathBuffer;
         TacticalField.ReconstructPath(reachable, bestIdx, path);
+        AStarPathfinder.SmoothTilePath(nav, sx, sy, path);
         NpcMover.SetPath(npc, path);
         return true;
+    }
+
+    private static bool TryFindAdjacentCoverTile(
+        NavGrid nav,
+        int tx,
+        int ty,
+        float threatX,
+        float threatY,
+        out int coverX,
+        out int coverY)
+    {
+        ReadOnlySpan<(int dx, int dy)> dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+        foreach (var (dx, dy) in dirs)
+        {
+            var nx = tx + dx;
+            var ny = ty + dy;
+            if (nav.IsBlocked(nx, ny))
+                continue;
+            if (!nav.HasCoverAgainst(nx, ny, threatX, threatY))
+                continue;
+            var (wx, wy) = nav.TileCenter(nx, ny);
+            if (!nav.HasClearSight(threatX, threatY, wx, wy))
+            {
+                coverX = nx;
+                coverY = ny;
+                return true;
+            }
+        }
+
+        coverX = tx;
+        coverY = ty;
+        return false;
+    }
+
+    private static int CollectFightingAllyAngles(
+        Entities.Npc self,
+        float threatX,
+        float threatY,
+        IReadOnlyList<Entities.Npc>? peers,
+        Span<float> outAngles)
+    {
+        if (peers is null || peers.Count <= 1)
+            return 0;
+
+        var count = 0;
+        for (var i = 0; i < peers.Count && count < outAngles.Length; i++)
+        {
+            var other = peers[i];
+            if (ReferenceEquals(other, self) || other.IsDead || other.Panic != PanicKind.Fight || !other.Alerted)
+                continue;
+            var ox = other.X + Entities.Npc.BodyWidth * 0.5f;
+            var oy = other.Y + Entities.Npc.BodyHeight * 0.5f;
+            outAngles[count++] = MathF.Atan2(oy - threatY, ox - threatX);
+        }
+
+        return count;
+    }
+
+    private static float MinAngleGap(float angle, ReadOnlySpan<float> others)
+    {
+        var best = MathF.PI;
+        for (var i = 0; i < others.Length; i++)
+        {
+            var diff = MathF.Abs(angle - others[i]);
+            if (diff > MathF.PI)
+                diff = MathF.Tau - diff;
+            if (diff < best)
+                best = diff;
+        }
+
+        return best;
+    }
+
+    private enum WeaponClassKind { Pistol, Shotgun, Rifle }
+
+    private static WeaponClassKind ClassifyWeapon(string? weaponId)
+    {
+        if (string.IsNullOrWhiteSpace(weaponId))
+            return WeaponClassKind.Pistol;
+        if (weaponId.Contains("shotgun", StringComparison.OrdinalIgnoreCase))
+            return WeaponClassKind.Shotgun;
+        if (weaponId.Contains("rifle", StringComparison.OrdinalIgnoreCase) ||
+            weaponId.Contains("smg", StringComparison.OrdinalIgnoreCase) ||
+            weaponId.Contains("lmg", StringComparison.OrdinalIgnoreCase) ||
+            weaponId.Contains("val", StringComparison.OrdinalIgnoreCase) ||
+            weaponId.Contains("sniper", StringComparison.OrdinalIgnoreCase))
+            return WeaponClassKind.Rifle;
+        return WeaponClassKind.Pistol;
+    }
+
+    private static (float Min, float Max) EffectiveRanges(
+        CombatProfile prof,
+        WeaponClassKind weaponKind,
+        PoliceRole? role,
+        bool legWounded)
+    {
+        var min = prof.PreferredRangeMin;
+        var max = prof.PreferredRangeMax;
+
+        if (weaponKind == WeaponClassKind.Shotgun)
+        {
+            min *= 0.72f;
+            max *= 0.80f;
+        }
+        else if (weaponKind == WeaponClassKind.Rifle)
+        {
+            min *= 1.08f;
+            max *= 1.15f;
+        }
+
+        if (role == PoliceRole.Interceptor)
+        {
+            min *= 0.78f;
+            max *= 0.84f;
+        }
+        else if (role == PoliceRole.Sweeper)
+        {
+            min *= 1.12f;
+            max *= 1.18f;
+        }
+
+        if (legWounded)
+            max *= 1.15f;
+
+        return (MathF.Max(24f, min), MathF.Max(min + 24f, max));
+    }
+
+    private static int BurstLimitFor(CombatStyle style, WeaponClassKind weaponKind, PoliceRole? role)
+    {
+        var baseLimit = weaponKind switch
+        {
+            WeaponClassKind.Shotgun => 2,
+            WeaponClassKind.Rifle => 4,
+            _ => 3
+        };
+        if (style == CombatStyle.Defensive || role == PoliceRole.Sweeper)
+            baseLimit = Math.Max(2, baseLimit - 1);
+        return baseLimit;
     }
 
     /// <summary>True if another living NPC sits directly along the firing segment toward (targetX, targetY).</summary>

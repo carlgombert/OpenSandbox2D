@@ -116,6 +116,9 @@ public sealed class AquariumDefense
         public FishmanSpec Spec { get; }
         public float FireCooldown { get; set; }
         public float AggroPlayerTimer { get; set; }
+        public float RepathTimer { get; set; }
+        public int MagShotsLeft { get; set; }
+        public float ReloadTimer { get; set; }
         public float StrafeSign { get; set; }
         public float StrafeTimer { get; set; }
         public bool CountedDead { get; set; }
@@ -125,6 +128,7 @@ public sealed class AquariumDefense
             Npc = npc;
             Spec = spec;
             FireCooldown = 0.45f;
+            MagShotsLeft = spec.WeaponId.Contains("shotgun", StringComparison.OrdinalIgnoreCase) ? 4 : 6;
             StrafeSign = strafeSign;
             StrafeTimer = 1.2f;
         }
@@ -132,6 +136,8 @@ public sealed class AquariumDefense
 
     private readonly FishmanSpec[][] _waves;
     private readonly List<FishmanState> _enemies = new();
+    private readonly List<Npc> _livingEnemiesScratch = new(10);
+    private readonly TacticalReservations _reservations = new();
     private readonly List<ShotRequest> _shots = new();
     private readonly Random _rng;
     private Npc? _peter;
@@ -270,6 +276,7 @@ public sealed class AquariumDefense
         foreach (var e in _enemies)
             npcWorld.RemoveDynamicNpc(e.Npc.Id);
         _enemies.Clear();
+        _reservations.Clear();
         if (_peter is not null)
         {
             npcWorld.RemoveDynamicNpc(_peter.Id);
@@ -410,7 +417,7 @@ public sealed class AquariumDefense
         }
 
         UpdatePeter(dt, map, npcWorld);
-        UpdateFishmen(dt, map, player);
+        UpdateFishmen(dt, map, player, npcWorld);
         return _shots;
     }
 
@@ -454,6 +461,10 @@ public sealed class AquariumDefense
         if (_peter is null || _peter.IsDead)
             return;
 
+        var nav = npcWorld.NavCache.GetOrBuild(map);
+        var scratch = npcWorld.NavCache.Scratch;
+        var ts = map.TileSize;
+
         _peterMoveCooldown -= dt;
         _peterBarkTimer -= dt;
 
@@ -476,50 +487,61 @@ public sealed class AquariumDefense
             }
         }
 
-        // If a fishman gets too close (< 64px), Peter scrambles to the farthest cover column spot
-        if (nearest is not null && nearestDistSq < 64f * 64f && _peterMoveCooldown <= 0f)
+        // If exposed or a fishman closes in, scramble via smoothed A* to the safest LOS-broken cover spot!
+        var exposed = nearest is not null &&
+                      nav.HasClearSight(
+                          nearest.Npc.X + Npc.BodyWidth * 0.5f,
+                          nearest.Npc.Y + Npc.BodyHeight * 0.5f,
+                          pcx,
+                          pcy);
+        if (nearest is not null && (nearestDistSq < 84f * 84f || exposed) && _peterMoveCooldown <= 0f)
         {
             var ex = nearest.Npc.X + Npc.BodyWidth * 0.5f;
             var ey = nearest.Npc.Y + Npc.BodyHeight * 0.5f;
             var bestIdx = _peterCoverIdx;
-            var bestDist = -1f;
+            var bestScore = float.NegativeInfinity;
             for (var i = 0; i < PeterCoverSpots.Length; i++)
             {
-                var wx = PeterCoverSpots[i].X * map.TileSize + 8f;
-                var wy = PeterCoverSpots[i].Y * map.TileSize + 8f;
-                var d = (wx - ex) * (wx - ex) + (wy - ey) * (wy - ey);
-                if (d > bestDist)
+                var (sx, sy) = nav.ResolveWalkable(PeterCoverSpots[i].X, PeterCoverSpots[i].Y);
+                var (wx, wy) = nav.TileCenter(sx, sy);
+                var d = Hypot(wx - ex, wy - ey);
+                var score = d;
+                if (!nav.HasClearSight(ex, ey, wx, wy))
+                    score += 120f;
+                if (nav.HasCoverAgainst(sx, sy, ex, ey))
+                    score += 45f;
+                if (score > bestScore)
                 {
-                    bestDist = d;
+                    bestScore = score;
                     bestIdx = i;
                 }
             }
 
             _peterCoverIdx = bestIdx;
-            _peterMoveCooldown = 2.6f;
+            _peterMoveCooldown = 2.4f;
+            var (goalX, goalY) = nav.ResolveWalkable(PeterCoverSpots[_peterCoverIdx].X, PeterCoverSpots[_peterCoverIdx].Y);
+            var curTx = _peter.TileX(ts);
+            var curTy = _peter.TileY(ts);
+            if (curTx != goalX || curTy != goalY)
+            {
+                var path = scratch.PathBuffer;
+                if (AStarPathfinder.FindPath(nav, scratch, curTx, curTy, goalX, goalY, path, useTerrainCosts: false))
+                {
+                    AStarPathfinder.SmoothTilePath(nav, curTx, curTy, path);
+                    NpcMover.SetPath(_peter, path);
+                }
+            }
         }
 
-        var goal = PeterCoverSpots[_peterCoverIdx];
-        var gx = goal.X * map.TileSize + (map.TileSize - Npc.BodyWidth) * 0.5f;
-        var gy = goal.Y * map.TileSize + (map.TileSize - Npc.BodyHeight) * 0.5f;
-        var mdx = gx - _peter.X;
-        var mdy = gy - _peter.Y;
-        var dist = MathF.Sqrt(mdx * mdx + mdy * mdy);
-
-        if (dist > 3f)
+        if (_peter.Path.Count > 0)
         {
-            var step = MathF.Min(dist, PeterSpeed * dt);
-            var nx = _peter.X;
-            var ny = _peter.Y;
-            Collision.Move(map, ref nx, ref ny, Npc.BodyWidth, Npc.BodyHeight, mdx / dist * step, mdy / dist * step);
-            var moved = MathF.Abs(nx - _peter.X) + MathF.Abs(ny - _peter.Y) > 0.05f;
-            _peter.X = nx;
-            _peter.Y = ny;
-            _peter.Facing = WalkAnim.FromDelta(mdx, mdy, _peter.Facing);
-            NpcLocomotion.StepAnim(_peter, moved, dt);
+            var stuck = NpcLocomotion.StepPath(_peter, map, dt, MovePace.Walk);
+            if (stuck)
+                NpcMover.ClearPath(_peter);
         }
         else
         {
+            NpcLocomotion.StepStop(_peter, map, dt);
             if (nearest is not null)
                 NpcPanic.FaceToward(_peter, nearest.Npc.X + Npc.BodyWidth * 0.5f, nearest.Npc.Y + Npc.BodyHeight * 0.5f);
             NpcLocomotion.StepAnim(_peter, false, dt);
@@ -534,12 +556,24 @@ public sealed class AquariumDefense
         }
     }
 
-    private void UpdateFishmen(float dt, TileMap map, Player player)
+    private void UpdateFishmen(float dt, TileMap map, Player player, NpcWorld npcWorld)
     {
+        var nav = npcWorld.NavCache.GetOrBuild(map);
+        var scratch = npcWorld.NavCache.Scratch;
+        var ts = map.TileSize;
         var playerX = player.X + Player.BodyWidth * 0.5f;
         var playerY = player.Y + Player.BodyHeight * 0.5f;
         var peterX = _peter is not null ? _peter.X + Npc.BodyWidth * 0.5f : playerX;
         var peterY = _peter is not null ? _peter.Y + Npc.BodyHeight * 0.5f : playerY;
+
+        _livingEnemiesScratch.Clear();
+        for (var i = 0; i < _enemies.Count; i++)
+        {
+            if (_enemies[i].Npc.IsDead)
+                _reservations.ReleaseAllFor(_enemies[i].Npc.Id);
+            else
+                _livingEnemiesScratch.Add(_enemies[i].Npc);
+        }
 
         foreach (var e in _enemies)
         {
@@ -549,6 +583,7 @@ public sealed class AquariumDefense
 
             e.FireCooldown = MathF.Max(0f, e.FireCooldown - dt);
             e.AggroPlayerTimer = MathF.Max(0f, e.AggroPlayerTimer - dt);
+            e.RepathTimer = MathF.Max(0f, e.RepathTimer - dt);
             e.StrafeTimer -= dt;
             if (e.StrafeTimer <= 0f)
             {
@@ -558,6 +593,8 @@ public sealed class AquariumDefense
 
             var cx = npc.X + Npc.BodyWidth * 0.5f;
             var cy = npc.Y + Npc.BodyHeight * 0.5f;
+            var curTx = npc.TileX(ts);
+            var curTy = npc.TileY(ts);
             var dPlayer = Hypot(playerX - cx, playerY - cy);
             var dPeter = Hypot(peterX - cx, peterY - cy);
 
@@ -570,53 +607,116 @@ public sealed class AquariumDefense
             var ty = targetPeter ? peterY : playerY;
             var dist = targetPeter ? dPeter : dPlayer;
 
+            var hasLos = nav.HasClearSight(cx, cy, tx, ty);
+            var isShotgun = e.Spec.WeaponId.Contains("shotgun", StringComparison.OrdinalIgnoreCase);
+            var pace = e.Spec.MoveSpeed >= 54f ? MovePace.Hurry : MovePace.Walk;
+
+            // Reload behind directional cover when magazine empties
+            if (e.ReloadTimer > 0f)
+            {
+                e.ReloadTimer = MathF.Max(0f, e.ReloadTimer - dt);
+                npc.AimTargetX = null;
+                npc.AimTargetY = null;
+                if (e.ReloadTimer <= 0f)
+                    e.MagShotsLeft = isShotgun ? 4 : 6;
+
+                if (hasLos && npc.Path.Count == 0 && e.RepathTimer <= 0f)
+                {
+                    e.RepathTimer = 1.0f;
+                    var flood = scratch.FloodBuffer;
+                    TacticalField.Flood(nav, scratch, curTx, curTy, 6, flood);
+                    var bestCov = -1;
+                    var bestCovScore = float.NegativeInfinity;
+                    for (var fi = 1; fi < flood.Count; fi++)
+                    {
+                        var r = flood[fi];
+                        if (!nav.HasCoverAgainst(r.X, r.Y, tx, ty) || _reservations.IsClaimedByOther(map.Id, r.X, r.Y, npc.Id))
+                            continue;
+                        var (wx, wy) = nav.TileCenter(r.X, r.Y);
+                        if (nav.HasClearSight(tx, ty, wx, wy))
+                            continue;
+                        var sc = 100f - r.Steps * 10f;
+                        if (sc > bestCovScore)
+                        {
+                            bestCovScore = sc;
+                            bestCov = fi;
+                        }
+                    }
+
+                    if (bestCov > 0)
+                    {
+                        var path = scratch.PathBuffer;
+                        TacticalField.ReconstructPath(flood, bestCov, path);
+                        AStarPathfinder.SmoothTilePath(nav, curTx, curTy, path);
+                        _reservations.ReleaseAllFor(npc.Id);
+                        _reservations.Claim(map.Id, flood[bestCov].X, flood[bestCov].Y, npc.Id);
+                        NpcMover.SetPath(npc, path);
+                    }
+                }
+
+                if (npc.Path.Count > 0)
+                {
+                    if (NpcLocomotion.StepPath(npc, map, dt, pace, _livingEnemiesScratch))
+                        NpcMover.ClearPath(npc);
+                }
+                else
+                {
+                    NpcLocomotion.StepStop(npc, map, dt);
+                    NpcPanic.FaceToward(npc, tx, ty);
+                    NpcLocomotion.StepAnim(npc, false, dt);
+                }
+
+                continue;
+            }
+
             npc.AimTargetX = tx;
             npc.AimTargetY = ty;
             NpcPanic.FaceToward(npc, tx, ty);
 
-            var hasLos = HasLineOfSight(map, cx, cy, tx, ty);
-            var moveX = 0f;
-            var moveY = 0f;
-            if (dist > 0.01f)
+            var desiredMin = isShotgun ? 34f : 56f;
+            var desiredMax = isShotgun ? 96f : 152f;
+
+            if (npc.Path.Count == 0 || e.RepathTimer <= 0f)
             {
-                var ux = (tx - cx) / dist;
-                var uy = (ty - cy) / dist;
-                if (!hasLos || dist > 96f)
+                if (!hasLos || dist > desiredMax || dist < desiredMin)
                 {
-                    moveX = ux;
-                    moveY = uy;
-                }
-                else if (dist < 44f)
-                {
-                    moveX = -ux * 0.7f + (-uy) * e.StrafeSign * 0.7f;
-                    moveY = -uy * 0.7f + ux * e.StrafeSign * 0.7f;
-                }
-                else
-                {
-                    moveX = -uy * e.StrafeSign * 0.65f + ux * 0.25f;
-                    moveY = ux * e.StrafeSign * 0.65f + uy * 0.25f;
+                    e.RepathTimer = 0.85f + (float)_rng.NextDouble() * 0.4f;
+                    var planned = TryPlanFishmanVantage(npc, map, nav, scratch, tx, ty, desiredMin, desiredMax);
+                    if (!planned)
+                    {
+                        var (gx, gy) = nav.ResolveWalkable((int)(tx / ts), (int)(ty / ts));
+                        var path = scratch.PathBuffer;
+                        if (AStarPathfinder.FindPath(nav, scratch, curTx, curTy, gx, gy, path, useTerrainCosts: false))
+                        {
+                            AStarPathfinder.SmoothTilePath(nav, curTx, curTy, path);
+                            NpcMover.SetPath(npc, path);
+                        }
+                    }
                 }
             }
 
-            var mlen = Hypot(moveX, moveY);
-            if (mlen > 0.01f)
+            if (npc.Path.Count > 0)
             {
-                var step = e.Spec.MoveSpeed * npc.BodyDamage.MoveSpeedScale * dt;
-                var nx = npc.X;
-                var ny = npc.Y;
-                Collision.Move(map, ref nx, ref ny, Npc.BodyWidth, Npc.BodyHeight, moveX / mlen * step, moveY / mlen * step);
-                // If blocked by a tank or column while advancing, slide laterally around it!
-                if (MathF.Abs(nx - npc.X) + MathF.Abs(ny - npc.Y) < step * 0.2f)
+                var stuck = NpcLocomotion.StepPath(npc, map, dt, pace, _livingEnemiesScratch, faceMovement: !hasLos);
+                if (hasLos)
+                    NpcPanic.FaceToward(npc, tx, ty);
+                if (stuck)
                 {
-                    Collision.Move(map, ref nx, ref ny, Npc.BodyWidth, Npc.BodyHeight, -moveY / mlen * e.StrafeSign * step, moveX / mlen * e.StrafeSign * step);
+                    NpcMover.ClearPath(npc);
+                    e.RepathTimer = 0f;
                 }
-                var moved = MathF.Abs(nx - npc.X) + MathF.Abs(ny - npc.Y) > 0.05f;
-                npc.X = nx;
-                npc.Y = ny;
-                NpcLocomotion.StepAnim(npc, moved, dt);
+            }
+            else if (hasLos && dist < desiredMin && dist > 0.01f)
+            {
+                var ux = (tx - cx) / dist;
+                var uy = (ty - cy) / dist;
+                NpcLocomotion.StepDirection(npc, map, -ux * 0.7f - uy * e.StrafeSign * 0.7f,
+                    -uy * 0.7f + ux * e.StrafeSign * 0.7f, dt, pace, faceMovement: false);
+                NpcPanic.FaceToward(npc, tx, ty);
             }
             else
             {
+                NpcLocomotion.StepStop(npc, map, dt);
                 NpcLocomotion.StepAnim(npc, false, dt);
             }
 
@@ -624,35 +724,90 @@ public sealed class AquariumDefense
             {
                 _shots.Add(new ShotRequest(npc.Id, tx, ty, e.Spec.WeaponId));
                 e.FireCooldown = e.Spec.FireInterval * (0.85f + (float)_rng.NextDouble() * 0.35f);
+                e.MagShotsLeft--;
+                if (e.MagShotsLeft <= 0)
+                {
+                    e.ReloadTimer = isShotgun ? 1.55f : 1.35f;
+                    e.RepathTimer = 0f;
+                }
             }
         }
     }
 
-    private static bool HasLineOfSight(TileMap map, float x0, float y0, float x1, float y1)
+    private bool TryPlanFishmanVantage(
+        Npc npc,
+        TileMap map,
+        NavGrid nav,
+        NavScratch scratch,
+        float tx,
+        float ty,
+        float desiredMin,
+        float desiredMax)
     {
-        var dx = x1 - x0;
-        var dy = y1 - y0;
-        var len = Hypot(dx, dy);
-        if (len < 1f)
-            return true;
-        var steps = (int)MathF.Ceiling(len / 8f);
         var ts = map.TileSize;
-        for (var i = 1; i < steps; i++)
+        var sx = npc.TileX(ts);
+        var sy = npc.TileY(ts);
+        var flood = scratch.FloodBuffer;
+        TacticalField.Flood(nav, scratch, sx, sy, 8, flood);
+
+        Span<float> allyAngles = stackalloc float[10];
+        var angleCount = 0;
+        for (var i = 0; i < _livingEnemiesScratch.Count && angleCount < allyAngles.Length; i++)
         {
-            var t = (float)i / steps;
-            var px = x0 + dx * t;
-            var py = y0 + dy * t;
-            var tx = (int)(px / ts);
-            var ty = (int)(py / ts);
-            if (map.IsBlocked(tx, ty))
-                return false;
-            foreach (var box in map.SolidBoxes)
+            var other = _livingEnemiesScratch[i];
+            if (ReferenceEquals(other, npc))
+                continue;
+            allyAngles[angleCount++] = MathF.Atan2(other.Y + Npc.BodyHeight * 0.5f - ty, other.X + Npc.BodyWidth * 0.5f - tx);
+        }
+
+        var ideal = (desiredMin + desiredMax) * 0.5f;
+        var bestIdx = -1;
+        var bestScore = float.NegativeInfinity;
+        for (var i = 1; i < flood.Count; i++)
+        {
+            var r = flood[i];
+            if (_reservations.IsClaimedByOther(map.Id, r.X, r.Y, npc.Id))
+                continue;
+            var (wx, wy) = nav.TileCenter(r.X, r.Y);
+            var d = Hypot(wx - tx, wy - ty);
+            if (d < desiredMin * 0.6f || d > 240f)
+                continue;
+            if (!nav.HasClearSight(wx, wy, tx, ty))
+                continue;
+
+            var score = 100f - MathF.Abs(d - ideal) * 0.5f - r.Steps * 5f;
+            if (nav.HasCoverAgainst(r.X, r.Y, tx, ty))
+                score += 24f;
+            if (angleCount > 0)
             {
-                if (px >= box.X && px <= box.X + box.W && py >= box.Y && py <= box.Y + box.H)
-                    return false;
+                var candAngle = MathF.Atan2(wy - ty, wx - tx);
+                var minGap = MathF.PI;
+                for (var a = 0; a < angleCount; a++)
+                {
+                    var diff = MathF.Abs(candAngle - allyAngles[a]);
+                    if (diff > MathF.PI) diff = MathF.Tau - diff;
+                    if (diff < minGap) minGap = diff;
+                }
+                score += minGap < 0.35f ? -18f : MathF.Min(22f, minGap * 15f);
+            }
+
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestIdx = i;
             }
         }
 
+        if (bestIdx <= 0)
+            return false;
+
+        var chosen = flood[bestIdx];
+        _reservations.ReleaseAllFor(npc.Id);
+        _reservations.Claim(map.Id, chosen.X, chosen.Y, npc.Id);
+        var path = scratch.PathBuffer;
+        TacticalField.ReconstructPath(flood, bestIdx, path);
+        AStarPathfinder.SmoothTilePath(nav, sx, sy, path);
+        NpcMover.SetPath(npc, path);
         return true;
     }
 

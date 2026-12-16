@@ -2,6 +2,7 @@ using FreeTown.Arena;
 using FreeTown.Combat;
 using FreeTown.Core;
 using FreeTown.Entities;
+using FreeTown.NpcAi;
 using FreeTown.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -17,6 +18,11 @@ public partial class WorldScene
     private WorldSpot? _nearbyArenaSpot;
     private readonly List<Npc> _arenaNpcs = new();
     private float _arenaPulse;
+    private NavGrid? _flashlightNav;
+    private float _flashlightOriginX;
+    private float _flashlightOriginY;
+    private float _flashlightAimAngle;
+    private bool _flashlightBeamActive;
 
     /// <summary>Interactive spots in the Arena lobby (Armory Loadouts, Match Control Desk).</summary>
     public Func<IReadOnlyList<WorldSpot>>? ArenaSpots { get; set; }
@@ -35,9 +41,129 @@ public partial class WorldScene
     public bool ArenaScoreboardHeld { get; private set; }
 
     public bool IsArenaMatchActive => ArenaMatch is not null;
+    public bool IsArenaFlashlightActive =>
+        ArenaMatch is { } m && (m.Config.IsFlashlight || (m.Config.IsManhunt && !m.IsLocalViewerHunter));
+    public bool IsArenaManhuntHunterView =>
+        ArenaMatch is { Config.IsManhunt: true } m && m.IsLocalViewerHunter;
     public bool IsArenaLocalPlayerDead => ArenaMatch is not null && (ArenaMatch.FindPlayer(ArenaMatch.LocalViewerSimId) is { Alive: false } || _player.Health.IsDead);
     public CombatSystem ArenaCombat => _combat.System;
     public IReadOnlyList<Npc> ArenaSceneNpcs => _arenaNpcs;
+    public NavGrid FlashlightNavGrid => _flashlightNav ??= new NavGrid(_map);
+    private string LocalPlayerSpriteId =>
+        ArenaMatch is { IsLocalViewerHunter: true } ? ArenaMatchState.ManhuntHunterSpriteId : "player";
+
+    public void SyncArenaPlayerSprite() => _combat.Fx.PlayerSpriteId = LocalPlayerSpriteId;
+
+    /// <summary>
+    /// Collects ground-plane sight origins and aim angles for every living Hunted combatant (bots and
+    /// remote LAN players) so Manhunt's Hunter view renders their sweeping flashlight beams and prey halos.
+    /// </summary>
+    public void CollectManhuntHuntedBeams(List<(float X, float Y, float AimAngle)> into)
+    {
+        into.Clear();
+        if (ArenaMatch is not { Config.IsManhunt: true } m)
+            return;
+
+        foreach (var c in m.Combatants)
+        {
+            if (c.IsManhuntHunter || !c.Alive)
+                continue;
+
+            if (c.IsBot)
+            {
+                for (int i = 0; i < _npcs.Count; i++)
+                {
+                    var npc = _npcs[i];
+                    if (!npc.IsArenaBot || npc.IsDead || !string.Equals(npc.Id, c.BotId, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    float hx = npc.X + Npc.BodyWidth * 0.5f;
+                    float hy = npc.Y + Npc.BodyHeight - ArenaFlashlight.SightOffsetAboveFeet;
+                    float aim = npc.AimTargetX is { } ax && npc.AimTargetY is { } ay
+                        ? MathF.Atan2(ay - (npc.Y + Npc.BodyHeight), ax - hx)
+                        : c.AimAngle;
+                    into.Add((hx, hy, aim));
+                    break;
+                }
+            }
+            else if (c.SimId != m.LocalViewerSimId)
+            {
+                foreach (var rp in RemotePlayers)
+                {
+                    if (rp.SimId != c.SimId || !OnThisMap(rp) || rp.State is not { Health: > 0 } s)
+                        continue;
+                    float hx = rp.X + Player.BodyWidth * 0.5f;
+                    float hy = rp.Y + Player.BodyHeight - ArenaFlashlight.SightOffsetAboveFeet;
+                    float dx = s.AimX - hx;
+                    float dy = s.AimY - hy;
+                    var facing = Enum.IsDefined(typeof(Facing), (int)s.Facing) ? (Facing)s.Facing : Facing.South;
+                    float aim = dx * dx + dy * dy > 1f ? MathF.Atan2(dy, dx) : AngleFromFacing(facing);
+                    into.Add((hx, hy, aim));
+                    break;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Computes and caches the local viewer's flashlight origin, aim angle, and active state for this frame.
+    /// Must be called before <see cref="DrawWorld"/> when <see cref="IsArenaFlashlightActive"/> is true.
+    /// </summary>
+    public void SyncFlashlightPose(out float originX, out float originY, out float aimAngle, out bool beamActive)
+    {
+        float footX = _player.X + Player.BodyWidth * 0.5f;
+        float footY = _player.Y + Player.BodyHeight;
+        originX = footX;
+        originY = footY - ArenaFlashlight.SightOffsetAboveFeet;
+
+        if (_combat.HasAim)
+        {
+            float dx = _combat.AimX - footX;
+            float dy = _combat.AimY - (footY - _combat.Config.BulletHeight);
+            aimAngle = dx * dx + dy * dy > 0.25f ? MathF.Atan2(dy, dx) : AngleFromFacing(_player.Facing);
+        }
+        else
+        {
+            aimAngle = AngleFromFacing(_player.Facing);
+        }
+
+        beamActive = !IsArenaLocalPlayerDead && ArenaMatch is { Phase: not ArenaMatchPhase.PostMatch };
+        _flashlightOriginX = originX;
+        _flashlightOriginY = originY;
+        _flashlightAimAngle = aimAngle;
+        _flashlightBeamActive = beamActive;
+
+        if (ArenaMatch?.FindPlayer(ArenaMatch.LocalViewerSimId) is { } local)
+            local.AimAngle = aimAngle;
+    }
+
+    internal bool IsFlashlightEntityVisible(float footX, float footY)
+    {
+        if (!IsArenaFlashlightActive)
+            return true;
+        if (!_flashlightBeamActive)
+            return false;
+        return ArenaFlashlight.CanSeeEntity(
+            FlashlightNavGrid, _flashlightOriginX, _flashlightOriginY, _flashlightAimAngle, footX, footY);
+    }
+
+    internal bool IsFlashlightPointVisible(float wx, float wy)
+    {
+        if (!IsArenaFlashlightActive)
+            return true;
+        if (!_flashlightBeamActive)
+            return false;
+        return ArenaFlashlight.CanSeePointCandidate(
+            FlashlightNavGrid, _flashlightOriginX, _flashlightOriginY, _flashlightAimAngle, wx, wy);
+    }
+
+    private static float AngleFromFacing(Facing f) => f switch
+    {
+        Facing.East => 0f,
+        Facing.South => MathF.PI * 0.5f,
+        Facing.West => MathF.PI,
+        Facing.North => -MathF.PI * 0.5f,
+        _ => 0f
+    };
 
     public void SetArenaNpcs(IEnumerable<Npc> bots)
     {
@@ -128,6 +254,8 @@ public partial class WorldScene
         if (ArenaMatch is null)
             return 1f;
         var local = ArenaMatch.FindPlayer(ArenaMatch.LocalViewerSimId);
+        if (ArenaMatch.Config.IsManhunt)
+            return local is { IsManhuntHunter: true } ? 1.18f : 1.0f;
         return local is null ? 1f : local.Perk.MoveSpeedScale;
     }
 
@@ -139,17 +267,21 @@ public partial class WorldScene
         if (ArenaMatch is null)
         {
             _combat.KeepGunDrawn = false;
+            _combat.Fx.PlayerSpriteId = "player";
             return false;
         }
 
-        if (intent.LoadoutSwap)
+        _combat.Fx.PlayerSpriteId = LocalPlayerSpriteId;
+
+        if (intent.LoadoutSwap && !ArenaMatch.Config.IsManhunt)
             OnArenaLoadoutRequested?.Invoke();
 
         var local = ArenaMatch.FindPlayer(ArenaMatch.LocalViewerSimId);
         // Always keep the local player's active Arena weapon equipped & visible (including during warmup!)
         if (local is not null && local.Alive)
         {
-            if (ArenaMatch.Phase == ArenaMatchPhase.Playing && ArenaMatch.Config.Mode != ArenaModeKind.GunGame)
+            if (ArenaMatch.Phase == ArenaMatchPhase.Playing &&
+                ArenaMatch.Config.Mode is not (ArenaModeKind.GunGame or ArenaModeKind.Manhunt))
             {
                 if (intent.WeaponSlot == 1 && !local.ActivePrimary) local.ActivePrimary = true;
                 else if (intent.WeaponSlot == 2 && local.ActivePrimary) local.ActivePrimary = false;
@@ -170,9 +302,9 @@ public partial class WorldScene
 
         if (ArenaMatch.Phase == ArenaMatchPhase.Playing)
         {
-            if (intent.QuickMelee && !_player.Health.IsDead)
+            if (intent.QuickMelee && !_player.Health.IsDead && !ArenaMatch.Config.IsManhunt)
                 _combat.System.QuickMelee(_player, _map, intent.AimX, intent.AimY);
-            if (intent.ActivateStreak && !_player.Health.IsDead)
+            if (intent.ActivateStreak && !_player.Health.IsDead && ArenaMatch.Config.AllowsKillstreaks)
                 OnArenaStreakRequested?.Invoke(intent.AimX, intent.AimY);
         }
 
@@ -192,7 +324,7 @@ public partial class WorldScene
 
     private bool TryFollowArenaKillerCam()
     {
-        if (ArenaMatch is null)
+        if (ArenaMatch is null || ArenaMatch.Config.UsesBlackoutDarkness)
             return false;
         var local = ArenaMatch.FindPlayer(ArenaMatch.LocalViewerSimId);
         if (local is null || local.Alive || ArenaMatch.Phase != ArenaMatchPhase.Playing)
@@ -231,6 +363,13 @@ public partial class WorldScene
         // Pulsing ground danger rings for active Mortar Strikes
         foreach (var mortar in ArenaMatch.Streaks.ActiveMortars)
         {
+            if (IsArenaFlashlightActive &&
+                !IsFlashlightPointVisible(mortar.CenterX, mortar.CenterY) &&
+                !IsFlashlightPointVisible(mortar.CenterX + mortar.Radius * 0.5f, mortar.CenterY) &&
+                !IsFlashlightPointVisible(mortar.CenterX - mortar.Radius * 0.5f, mortar.CenterY) &&
+                !IsFlashlightPointVisible(mortar.CenterX, mortar.CenterY + mortar.Radius * 0.5f) &&
+                !IsFlashlightPointVisible(mortar.CenterX, mortar.CenterY - mortar.Radius * 0.5f))
+                continue;
             float sx = mortar.CenterX - camX;
             float sy = mortar.CenterY - camY;
             float r = mortar.Radius;
@@ -262,12 +401,33 @@ public partial class WorldScene
             var bot = ArenaMatch.FindBot(npc.Id);
             if (bot is null || !bot.Alive)
                 continue;
+            if (IsArenaFlashlightActive &&
+                !IsFlashlightEntityVisible(npc.X + Npc.BodyWidth * 0.5f, npc.Y + Npc.BodyHeight))
+                continue;
 
-            bool isAlly = ArenaMatch.Config.IsTeamMode && local is not null && bot.Team == local.Team;
-            Color badge = isAlly ? Palette.Named("sky") : Palette.Named("coral");
+            bool isAlly = ArenaMatch.Config.HasTeams && local is not null && bot.Team == local.Team;
+            Color badge = isAlly
+                ? Palette.Named("sky")
+                : bot.IsManhuntHunter ? Palette.Named("signalred") : Palette.Named("coral");
             int bx = PixelSnap.ToScreen(npc.X + Npc.BodyWidth * 0.5f, _camera.X);
             int by = PixelSnap.ToScreen(npc.Y - 12f, _camera.Y);
             DrawChevron(sb, px, bx, by, badge, isAlly);
+        }
+
+        // In Manhunt Hunter view, also mark living remote LAN Hunted players clearly in the dark
+        if (IsArenaManhuntHunterView)
+        {
+            foreach (var rp in RemotePlayers)
+            {
+                if (!OnThisMap(rp) || rp.State is not { Health: > 0 })
+                    continue;
+                var c = ArenaMatch.FindPlayer(rp.SimId);
+                if (c is null || !c.Alive || c.IsManhuntHunter)
+                    continue;
+                int bx = PixelSnap.ToScreen(rp.X + Player.BodyWidth * 0.5f, _camera.X);
+                int by = PixelSnap.ToScreen(rp.Y - 12f, _camera.Y);
+                DrawChevron(sb, px, bx, by, Palette.Named("coral"), pointingUp: false);
+            }
         }
     }
 

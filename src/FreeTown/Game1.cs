@@ -46,6 +46,8 @@ public partial class Game1 : Game
     private RenderTarget2D _sceneTarget = null!;
     private RenderTarget2D _lightTarget = null!;
     private RenderTarget2D _emissiveTarget = null!;
+    private FlashlightRenderer _flashlightRenderer = null!;
+    private readonly List<(float X, float Y, float AimAngle)> _hunterBeamScratch = new(16);
 
     private readonly SceneManager _scenes = new();
     private readonly EventBus _events = new();
@@ -175,6 +177,7 @@ public partial class Game1 : Game
             0,
             RenderTargetUsage.PreserveContents);
         _emissiveTarget = new RenderTarget2D(GraphicsDevice, VirtualWidth, VirtualHeight);
+        _flashlightRenderer = new FlashlightRenderer(GraphicsDevice, VirtualWidth, VirtualHeight);
 
         _repoRoot = FindRepoRoot();
         _mapsDir = Path.Combine(_repoRoot, "content", "maps");
@@ -535,6 +538,26 @@ public partial class Game1 : Game
             _mode = GameMode.Story;
             _dialogueContext.SetFlag("aquarium_glass_broken");
             world.DebugOpenMode("defense", _harness.CenterX, _harness.CenterY);
+        }
+        else if (ui == "arena_lobby")
+        {
+            StageHarnessArenaLobby();
+        }
+        else if (ui == "arena_lobby_manhunt")
+        {
+            StageHarnessArenaLobbyManhunt();
+        }
+        else if (ui == "arena_flashlight")
+        {
+            StageHarnessArenaFlashlight(world);
+        }
+        else if (ui == "arena_manhunt_hunted")
+        {
+            StageHarnessArenaManhunt(world, viewerIsPiggy: false);
+        }
+        else if (ui == "arena_manhunt_piggy")
+        {
+            StageHarnessArenaManhunt(world, viewerIsPiggy: true);
         }
         else if (ui != "hud" && !world.DebugOpenMode(ui, _harness.CenterX, _harness.CenterY))
         {
@@ -909,62 +932,75 @@ public partial class Game1 : Game
 
     private void DrawFrameToSceneTarget(bool includeHud)
     {
-        // 1) World into virtual RT (no HUD).
-        GraphicsDevice.SetRenderTarget(_sceneTarget);
-        GraphicsDevice.Clear(WorldClearColor());
-        _spriteBatch.Begin(
-            samplerState: SamplerState.PointClamp,
-            blendState: BlendState.AlphaBlend);
-        if (_scenes.Current is WorldScene world)
-            world.DrawWorld(_spriteBatch);
-        else
-            _scenes.Draw(_spriteBatch);
-        _spriteBatch.End();
-
-        // 2) Lightmap multiply + emissive (before HUD).
-        if (_renderFx.Lights && _scenes.Current is WorldScene litWorld)
-            ApplyLighting(litWorld);
-
-        // 2-) Sky and mountains behind the lit world, before fades and overlays cover the frame.
-        DrawBackdropBehindWorld();
-
-        // 2a) Combat glow, overhead NPC status badges/barks, and AI debug gizmos (unlit).
-        if (_scenes.Current is WorldScene glowWorld)
+        bool flashlightMode = _scenes.Current is WorldScene flCheck && flCheck.IsArenaFlashlightActive && !_thumbPass;
+        bool hunterVisionMode = !flashlightMode && _scenes.Current is WorldScene hvCheck && hvCheck.IsArenaManhuntHunterView && !_thumbPass;
+        if (flashlightMode)
         {
+            DrawFlashlightWorldToSceneTarget((WorldScene)_scenes.Current!);
+        }
+        else if (hunterVisionMode)
+        {
+            DrawManhuntHunterWorldToSceneTarget((WorldScene)_scenes.Current!);
+        }
+        else
+        {
+            // 1) World into virtual RT (no HUD).
+            GraphicsDevice.SetRenderTarget(_sceneTarget);
+            GraphicsDevice.Clear(WorldClearColor());
             _spriteBatch.Begin(
                 samplerState: SamplerState.PointClamp,
                 blendState: BlendState.AlphaBlend);
-            glowWorld.DrawGlow(_spriteBatch);
-            if (!_thumbPass && !_cutscene.Active && !glowWorld.IsCasinoOpen)
-            {
-                WorldBarkOverlay.DrawPixels(
-                    _spriteBatch,
-                    _sprites.WhitePixel,
-                    _pixelFont,
-                    _npcWorld,
-                    glowWorld.VisibleNpcs,
-                    glowWorld.Camera.X,
-                    glowWorld.Camera.Y,
-                    glowWorld.Player.X,
-                    glowWorld.Player.Y,
-                    UiText.Measurer(_gameFont));
-                _npcDebug.Draw(
-                    _spriteBatch,
-                    _sprites.WhitePixel,
-                    _pixelFont,
-                    _npcWorld,
-                    glowWorld.Map,
-                    glowWorld.VisibleNpcs,
-                    glowWorld.Camera.X,
-                    glowWorld.Camera.Y,
-                    _police);
-            }
-            if (!_thumbPass)
-            {
-                glowWorld.DrawSleepFade(_spriteBatch);
-                glowWorld.DrawDetentionFade(_spriteBatch);
-            }
+            if (_scenes.Current is WorldScene world)
+                world.DrawWorld(_spriteBatch);
+            else
+                _scenes.Draw(_spriteBatch);
             _spriteBatch.End();
+
+            // 2) Lightmap multiply + emissive (before HUD).
+            if (_renderFx.Lights && _scenes.Current is WorldScene litWorld)
+                ApplyLighting(litWorld);
+
+            // 2-) Sky and mountains behind the lit world, before fades and overlays cover the frame.
+            DrawBackdropBehindWorld();
+
+            // 2a) Combat glow, overhead NPC status badges/barks, and AI debug gizmos (unlit).
+            if (_scenes.Current is WorldScene glowWorld)
+            {
+                _spriteBatch.Begin(
+                    samplerState: SamplerState.PointClamp,
+                    blendState: BlendState.AlphaBlend);
+                glowWorld.DrawGlow(_spriteBatch);
+                if (!_thumbPass && !_cutscene.Active && !glowWorld.IsCasinoOpen)
+                {
+                    WorldBarkOverlay.DrawPixels(
+                        _spriteBatch,
+                        _sprites.WhitePixel,
+                        _pixelFont,
+                        _npcWorld,
+                        glowWorld.VisibleNpcs,
+                        glowWorld.Camera.X,
+                        glowWorld.Camera.Y,
+                        glowWorld.Player.X,
+                        glowWorld.Player.Y,
+                        UiText.Measurer(_gameFont));
+                    _npcDebug.Draw(
+                        _spriteBatch,
+                        _sprites.WhitePixel,
+                        _pixelFont,
+                        _npcWorld,
+                        glowWorld.Map,
+                        glowWorld.VisibleNpcs,
+                        glowWorld.Camera.X,
+                        glowWorld.Camera.Y,
+                        _police);
+                }
+                if (!_thumbPass)
+                {
+                    glowWorld.DrawSleepFade(_spriteBatch);
+                    glowWorld.DrawDetentionFade(_spriteBatch);
+                }
+                _spriteBatch.End();
+            }
         }
 
         // 2b) Open casino table covers the world, unlit.
@@ -1006,6 +1042,95 @@ public partial class Game1 : Game
         }
 
         GraphicsDevice.SetRenderTarget(null);
+    }
+
+    private void DrawFlashlightWorldToSceneTarget(WorldScene world)
+    {
+        world.SyncFlashlightPose(out float ox, out float oy, out float aimAngle, out bool beamActive);
+        float camX = PixelSnap.SnapCamera(world.Camera.X);
+        float camY = PixelSnap.SnapCamera(world.Camera.Y);
+        _flashlightRenderer.PrepareFrame(world.Map, world.FlashlightNavGrid, camX, camY, ox, oy, aimAngle, beamActive);
+
+        // Pass A: Static props & map details (+ local player) lit dimly in dark, brightly in cone.
+        GraphicsDevice.SetRenderTarget(_flashlightRenderer.EnvTarget);
+        GraphicsDevice.Clear(Palette.Black);
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
+        world.DrawWorld(_spriteBatch, environmentOnly: true);
+        _spriteBatch.End();
+        _flashlightRenderer.ApplyLight(GraphicsDevice, _spriteBatch, _flashlightRenderer.EnvTarget);
+
+        // Pass B: Full world (visible-LOS characters + gunfire) lit by the same beam + unlit gunfire glow.
+        GraphicsDevice.SetRenderTarget(_sceneTarget);
+        GraphicsDevice.Clear(Palette.Black);
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
+        world.DrawWorld(_spriteBatch, environmentOnly: false);
+        _spriteBatch.End();
+        _flashlightRenderer.ApplyLight(GraphicsDevice, _spriteBatch, _sceneTarget);
+
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
+        world.DrawGlow(_spriteBatch, includeHurtVignette: false);
+        _spriteBatch.End();
+
+        // Pass C: Strict pixel-exact cone mask hides characters & gunfire outside the beam.
+        _flashlightRenderer.CompositeMaskedScene(GraphicsDevice, _spriteBatch, _sceneTarget);
+
+        // Pass D: Unmasked player damage vignette & debug overlays.
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
+        world.DrawHurtVignette(_spriteBatch);
+        if (!_cutscene.Active && !world.IsCasinoOpen)
+        {
+            _npcDebug.Draw(
+                _spriteBatch,
+                _sprites.WhitePixel,
+                _pixelFont,
+                _npcWorld,
+                world.Map,
+                world.VisibleNpcs,
+                world.Camera.X,
+                world.Camera.Y,
+                _police);
+        }
+        world.DrawSleepFade(_spriteBatch);
+        world.DrawDetentionFade(_spriteBatch);
+        _spriteBatch.End();
+    }
+
+    private void DrawManhuntHunterWorldToSceneTarget(WorldScene world)
+    {
+        world.SyncFlashlightPose(out float hx, out float hy, out _, out bool hunterAlive);
+        world.CollectManhuntHuntedBeams(_hunterBeamScratch);
+        float camX = PixelSnap.SnapCamera(world.Camera.X);
+        float camY = PixelSnap.SnapCamera(world.Camera.Y);
+        _flashlightRenderer.PrepareHunterVisionFrame(
+            world.Map, world.FlashlightNavGrid, camX, camY, hx, hy, hunterAlive, _hunterBeamScratch);
+
+        // Full unmasked world (every Hunted character, weapon, corpse, and gunshot is visible to Piggy in the dark).
+        GraphicsDevice.SetRenderTarget(_sceneTarget);
+        GraphicsDevice.Clear(Palette.Black);
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
+        world.DrawWorld(_spriteBatch, environmentOnly: false);
+        _spriteBatch.End();
+        _flashlightRenderer.ApplyLight(GraphicsDevice, _spriteBatch, _sceneTarget);
+
+        // Unlit gunfire glow, tracers, hurt vignette, and debug overlays remain completely visible in the dark.
+        _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
+        world.DrawGlow(_spriteBatch);
+        if (!_cutscene.Active && !world.IsCasinoOpen)
+        {
+            _npcDebug.Draw(
+                _spriteBatch,
+                _sprites.WhitePixel,
+                _pixelFont,
+                _npcWorld,
+                world.Map,
+                world.VisibleNpcs,
+                world.Camera.X,
+                world.Camera.Y,
+                _police);
+        }
+        world.DrawSleepFade(_spriteBatch);
+        world.DrawDetentionFade(_spriteBatch);
+        _spriteBatch.End();
     }
 
     private void CaptureHudState()
@@ -1215,7 +1340,7 @@ public partial class Game1 : Game
         BakeMinimapIfNeeded();
         DrawWorldToSceneTarget();
         if (_scenes.Current is WorldScene { IsCasinoOpen: true } || _hudState is not null || _dialogue.IsActive || _cutscene.Active ||
-            _frontEnd.IsOpen)
+            _frontEnd.IsOpen || IsArenaModalOpen || IsArenaMatchRunning)
         {
             // UI text is screen-space TTF: compose it over the upscaled frame.
             using var composed = new RenderTarget2D(GraphicsDevice, VirtualWidth * scale, VirtualHeight * scale);
@@ -1330,6 +1455,7 @@ public partial class Game1 : Game
         _sceneTarget.Dispose();
         _lightTarget.Dispose();
         _emissiveTarget.Dispose();
+        _flashlightRenderer.Dispose();
         base.UnloadContent();
     }
 

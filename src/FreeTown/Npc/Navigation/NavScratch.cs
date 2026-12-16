@@ -13,6 +13,8 @@ public sealed class NavScratch
     public int[] StepDist = Array.Empty<int>();
     public PriorityQueue<int, float> OpenHeap { get; } = new();
     public Queue<int> BfsQueue { get; } = new();
+    public List<ReachableTile> FloodBuffer { get; } = new(512);
+    public List<(int X, int Y)> PathBuffer { get; } = new(64);
     public int CurrentGen { get; private set; }
 
     public int NextGeneration(int cellCount)

@@ -93,7 +93,7 @@ public static class CommutePlanner
         var atGoal = npc.TileX(ts) == goalX && npc.TileY(ts) == goalY;
 
         if (!isOnActivePlayerMap)
-            return StepOffMapSameMap(agent, map, nav, goalX, goalY, dt);
+            return StepOffMapSameMap(agent, map, nav, navCache, goalX, goalY, dt);
 
         if (atGoal)
         {
@@ -107,7 +107,7 @@ public static class CommutePlanner
             npc.NeedsRepath = false;
             var sx = npc.TileX(ts);
             var sy = npc.TileY(ts);
-            var path = new List<(int X, int Y)>();
+            var path = navCache.Scratch.PathBuffer;
             if (AStarPathfinder.FindPath(nav, navCache.Scratch, sx, sy, goalX, goalY, path,
                     useTerrainCosts: true, penalizedTile: brain.PenalizedTile))
             {
@@ -192,7 +192,7 @@ public static class CommutePlanner
             npc.NeedsRepath = false;
             var sx = npc.TileX(ts);
             var sy = npc.TileY(ts);
-            var path = new List<(int X, int Y)>();
+            var path = navCache.Scratch.PathBuffer;
             if (AStarPathfinder.FindPath(nav, navCache.Scratch, sx, sy, apronX, apronY, path,
                     useTerrainCosts: true, penalizedTile: brain.PenalizedTile))
             {
@@ -241,26 +241,58 @@ public static class CommutePlanner
             brain.OffMapStartX = npc.X;
             brain.OffMapStartY = npc.Y;
             brain.HasOffMapStart = true;
+
+            if (map is not null)
+            {
+                var nav = navCache.GetOrBuild(map);
+                var (ax, ay) = leg.Kind == TravelLegKind.Door
+                    ? ResolveDoorApron(nav, leg.ExitX, leg.ExitY)
+                    : nav.ResolveWalkable(leg.ExitX, leg.ExitY);
+                var path = navCache.Scratch.PathBuffer;
+                if (AStarPathfinder.FindPath(nav, navCache.Scratch, npc.TileX(ts), npc.TileY(ts), ax, ay, path, useTerrainCosts: true) &&
+                    path.Count > 0)
+                {
+                    NpcMover.SetPath(npc, path);
+                    dist = path.Count * ts;
+                }
+            }
+
             brain.OffMapTravelTotal = Math.Max(0.4f, dist / NpcLocomotion.WalkSpeed + leg.EstimatedSeconds);
             brain.OffMapTravelTimer = 0f;
         }
 
         brain.OffMapTravelTimer += dt;
         var u = Math.Clamp(brain.OffMapTravelTimer / brain.OffMapTravelTotal, 0f, 1f);
-        if (map is not null && brain.HasOffMapStart)
+        if (map is not null)
         {
             var nav = navCache.GetOrBuild(map);
-            var (ax, ay) = leg.Kind == TravelLegKind.Door
-                ? ResolveDoorApron(nav, leg.ExitX, leg.ExitY)
-                : nav.ResolveWalkable(leg.ExitX, leg.ExitY);
-            var (tx, ty) = nav.NpcOriginForTile(ax, ay);
-            var ix = brain.OffMapStartX + (tx - brain.OffMapStartX) * u;
-            var iy = brain.OffMapStartY + (ty - brain.OffMapStartY) * u;
-            var (rx, ry) = nav.ResolveWalkable((int)((ix + Entities.Npc.BodyWidth * 0.5f) / ts),
-                (int)((iy + Entities.Npc.BodyHeight * 0.5f) / ts));
-            var (wx, wy) = nav.NpcOriginForTile(rx, ry);
-            npc.X = wx;
-            npc.Y = wy;
+            if (npc.Path.Count > 0)
+            {
+                // Advance along the real walkable A* path so NPCs never materialize inside locked yards/rooms!
+                var idx = Math.Clamp((int)MathF.Floor(u * (npc.Path.Count - 1)), 0, npc.Path.Count - 1);
+                var (ptx, pty) = npc.Path[idx];
+                var (wx, wy) = nav.NpcOriginForTile(ptx, pty);
+                npc.X = wx;
+                npc.Y = wy;
+                npc.PathIndex = idx;
+            }
+            else if (brain.HasOffMapStart)
+            {
+                var (ax, ay) = leg.Kind == TravelLegKind.Door
+                    ? ResolveDoorApron(nav, leg.ExitX, leg.ExitY)
+                    : nav.ResolveWalkable(leg.ExitX, leg.ExitY);
+                var (tx, ty) = nav.NpcOriginForTile(ax, ay);
+                var ix = brain.OffMapStartX + (tx - brain.OffMapStartX) * u;
+                var iy = brain.OffMapStartY + (ty - brain.OffMapStartY) * u;
+                var rx = (int)((ix + Entities.Npc.BodyWidth * 0.5f) / ts);
+                var ry = (int)((iy + Entities.Npc.BodyHeight * 0.5f) / ts);
+                if (!nav.IsBlocked(rx, ry))
+                {
+                    var (wx, wy) = nav.NpcOriginForTile(rx, ry);
+                    npc.X = wx;
+                    npc.Y = wy;
+                }
+            }
         }
 
         if (brain.OffMapTravelTimer >= brain.OffMapTravelTotal)
@@ -276,6 +308,7 @@ public static class CommutePlanner
         NpcAgent agent,
         TileMap map,
         NavGrid nav,
+        NavGridCache navCache,
         int goalX,
         int goalY,
         float dt)
@@ -297,24 +330,48 @@ public static class CommutePlanner
             brain.OffMapStartX = npc.X;
             brain.OffMapStartY = npc.Y;
             brain.HasOffMapStart = true;
+            var path = navCache.Scratch.PathBuffer;
+            if (AStarPathfinder.FindPath(nav, navCache.Scratch, npc.TileX(ts), npc.TileY(ts), goalX, goalY, path, useTerrainCosts: true) &&
+                path.Count > 0)
+            {
+                NpcMover.SetPath(npc, path);
+                dist = path.Count * ts;
+            }
             brain.OffMapTravelTotal = Math.Max(0.25f, dist / NpcLocomotion.WalkSpeed);
             brain.OffMapTravelTimer = 0f;
         }
 
         brain.OffMapTravelTimer += dt;
         var u = Math.Clamp(brain.OffMapTravelTimer / brain.OffMapTravelTotal, 0f, 1f);
-        var ix = brain.OffMapStartX + (gx - brain.OffMapStartX) * u;
-        var iy = brain.OffMapStartY + (gy - brain.OffMapStartY) * u;
-        var (rx, ry) = nav.ResolveWalkable((int)((ix + Entities.Npc.BodyWidth * 0.5f) / ts),
-            (int)((iy + Entities.Npc.BodyHeight * 0.5f) / ts));
-        var (wx, wy) = nav.NpcOriginForTile(rx, ry);
-        npc.X = wx;
-        npc.Y = wy;
+        if (npc.Path.Count > 0)
+        {
+            var idx = Math.Clamp((int)MathF.Floor(u * (npc.Path.Count - 1)), 0, npc.Path.Count - 1);
+            var (ptx, pty) = npc.Path[idx];
+            var (wx, wy) = nav.NpcOriginForTile(ptx, pty);
+            npc.X = wx;
+            npc.Y = wy;
+            npc.PathIndex = idx;
+        }
+        else
+        {
+            var ix = brain.OffMapStartX + (gx - brain.OffMapStartX) * u;
+            var iy = brain.OffMapStartY + (gy - brain.OffMapStartY) * u;
+            var rx = (int)((ix + Entities.Npc.BodyWidth * 0.5f) / ts);
+            var ry = (int)((iy + Entities.Npc.BodyHeight * 0.5f) / ts);
+            if (!nav.IsBlocked(rx, ry))
+            {
+                var (wx, wy) = nav.NpcOriginForTile(rx, ry);
+                npc.X = wx;
+                npc.Y = wy;
+            }
+        }
 
         if (u >= 1f)
         {
+            NpcMover.ClearPath(npc);
             npc.X = gx;
             npc.Y = gy;
+            npc.ResetVelocity();
             brain.OffMapTravelTotal = 0f;
             brain.OffMapTravelTimer = 0f;
             brain.HasOffMapStart = false;
@@ -339,6 +396,8 @@ public static class CommutePlanner
             doorEvents.Add(new NpcDoorEvent(npc.Id, leg.FromMap, leg.ExitX, leg.ExitY, leg.ToMap));
 
         NpcMover.ClearPath(npc);
+        npc.ResetVelocity();
+        npc.Anim.ResetMotion();
         npc.MapId = leg.ToMap;
         var destMap = mapLookup(leg.ToMap);
         var tx = leg.ArriveX;

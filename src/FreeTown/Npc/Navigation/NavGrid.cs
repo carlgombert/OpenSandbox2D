@@ -135,6 +135,96 @@ public sealed class NavGrid : IWalkGrid
 
     public bool HasAnyCover(int tx, int ty) => CoverMask(tx, ty) != 0;
 
+    /// <summary>
+    /// True when tile (tx, ty) has a bullet-blocking wall/prop adjacent on the side facing
+    /// <paramref name="threatX"/>, <paramref name="threatY"/> (not merely a wall behind the NPC).
+    /// </summary>
+    public bool HasCoverAgainst(int tx, int ty, float threatX, float threatY)
+    {
+        var mask = CoverMask(tx, ty);
+        if (mask == 0)
+            return false;
+
+        var (wx, wy) = TileCenter(tx, ty);
+        var dx = threatX - wx;
+        var dy = threatY - wy;
+        var absX = MathF.Abs(dx);
+        var absY = MathF.Abs(dy);
+        if (absX < 1f && absY < 1f)
+            return false;
+
+        // Require cover along the primary direction toward the threat (or either axis on ~45° diagonals).
+        var checkX = absX >= absY * 0.55f;
+        var checkY = absY >= absX * 0.55f;
+        if (checkX)
+        {
+            if (dx > 0f && (mask & CoverEast) != 0) return true;
+            if (dx < 0f && (mask & CoverWest) != 0) return true;
+        }
+        if (checkY)
+        {
+            if (dy > 0f && (mask & CoverSouth) != 0) return true;
+            if (dy < 0f && (mask & CoverNorth) != 0) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Given a LOS-broken cover tile (<paramref name="coverTx"/>, <paramref name="coverTy"/>), finds an
+    /// adjacent walkable tile from which the NPC has clear line of sight to the threat to peek and fire.
+    /// </summary>
+    public bool TryFindPeekTile(
+        int coverTx,
+        int coverTy,
+        float threatX,
+        float threatY,
+        out int peekTx,
+        out int peekTy)
+    {
+        var (cx, cy) = TileCenter(coverTx, coverTy);
+        var toTx = threatX - cx;
+        var toTy = threatY - cy;
+        var toLen = MathF.Sqrt(toTx * toTx + toTy * toTy);
+        if (toLen > 0.01f)
+        {
+            toTx /= toLen;
+            toTy /= toLen;
+        }
+
+        ReadOnlySpan<(int dx, int dy)> dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+        var bestScore = float.NegativeInfinity;
+        peekTx = coverTx;
+        peekTy = coverTy;
+        var found = false;
+
+        foreach (var (dx, dy) in dirs)
+        {
+            var nx = coverTx + dx;
+            var ny = coverTy + dy;
+            if (IsBlocked(nx, ny))
+                continue;
+            var (wx, wy) = TileCenter(nx, ny);
+            if (!HasClearSight(wx, wy, threatX, threatY))
+                continue;
+
+            // Prefer stepping out laterally (perpendicular to threat) rather than stepping straight toward the gun.
+            var forwardDot = dx * toTx + dy * toTy;
+            var score = 10f - MathF.Abs(forwardDot) * 6f - forwardDot * 3f;
+            if (HasAnyCover(nx, ny))
+                score += 2f;
+            if (score > bestScore)
+            {
+                bestScore = score;
+                peekTx = nx;
+                peekTy = ny;
+                found = true;
+            }
+        }
+
+        return found;
+    }
+
     /// <summary>Center of tile (tx, ty) in world pixels.</summary>
     public (float X, float Y) TileCenter(int tx, int ty) =>
         (tx * TileSize + TileSize * 0.5f, ty * TileSize + TileSize * 0.5f);
@@ -224,9 +314,18 @@ public sealed class NavGrid : IWalkGrid
             return false;
 
         var boxes = _map.SolidBoxes;
+        if (boxes.Count == 0)
+            return true;
+
+        var minX = x0 < x1 ? x0 : x1;
+        var maxX = x0 > x1 ? x0 : x1;
+        var minY = y0 < y1 ? y0 : y1;
+        var maxY = y0 > y1 ? y0 : y1;
         for (var i = 0; i < boxes.Count; i++)
         {
             var b = boxes[i];
+            if (b.X > maxX || b.X + b.W < minX || b.Y > maxY || b.Y + b.H < minY)
+                continue;
             if (BulletSweep.SegmentAabb(x0, y0, x1, y1, b.X, b.Y, b.W, b.H, out _, out _, out _))
                 return false;
         }
@@ -248,16 +347,78 @@ public sealed class NavGrid : IWalkGrid
 
         var hw = Entities.Npc.BodyWidth * 0.5f;
         var hh = Entities.Npc.BodyHeight * 0.5f;
-        // Sample at half-tile intervals to test full body AABB against Collision.OverlapsSolid.
-        var step = Math.Max(4f, TileSize * 0.4f);
+        var ts = TileSize;
+        var w = Width;
+        var h = Height;
+        var collision = _map.Collision;
+        var boxes = _map.SolidBoxes;
+
+        var segMinX = (x0 < x1 ? x0 : x1) - hw;
+        var segMaxX = (x0 > x1 ? x0 : x1) + hw;
+        var segMinY = (y0 < y1 ? y0 : y1) - hh;
+        var segMaxY = (y0 > y1 ? y0 : y1) + hh;
+
+        // Collect only the SolidBoxes whose bounds overlap this walk segment (almost always 0-2 instead of all map props!)
+        Span<int> nearBoxes = stackalloc int[16];
+        var nearCount = 0;
+        var overflowBoxes = false;
+        for (var i = 0; i < boxes.Count; i++)
+        {
+            var b = boxes[i];
+            if (b.X >= segMaxX || b.X + b.W <= segMinX || b.Y >= segMaxY || b.Y + b.H <= segMinY)
+                continue;
+            if (nearCount < nearBoxes.Length)
+                nearBoxes[nearCount++] = i;
+            else
+            {
+                overflowBoxes = true;
+                break;
+            }
+        }
+
+        // Sample at half-tile intervals to test full body AABB against tiles and nearby SolidBoxes.
+        var step = Math.Max(4f, ts * 0.4f);
         var count = Math.Max(1, (int)MathF.Ceiling(len / step));
         for (var i = 1; i <= count; i++)
         {
             var t = i / (float)count;
-            var cx = x0 + dx * t;
-            var cy = y0 + dy * t;
-            if (Collision.OverlapsSolid(_map, cx - hw, cy - hh, Entities.Npc.BodyWidth, Entities.Npc.BodyHeight))
+            var left = x0 + dx * t - hw;
+            var top = y0 + dy * t - hh;
+            var right = left + Entities.Npc.BodyWidth - 0.001f;
+            var bottom = top + Entities.Npc.BodyHeight - 0.001f;
+
+            var tx0 = (int)MathF.Floor(left / ts);
+            var tx1 = (int)MathF.Floor(right / ts);
+            var ty0 = (int)MathF.Floor(top / ts);
+            var ty1 = (int)MathF.Floor(bottom / ts);
+            if (tx0 < 0 || ty0 < 0 || tx1 >= w || ty1 >= h)
                 return false;
+            for (var ty = ty0; ty <= ty1; ty++)
+            {
+                var row = ty * w;
+                for (var tx = tx0; tx <= tx1; tx++)
+                {
+                    if (collision[row + tx])
+                        return false;
+                }
+            }
+
+            if (overflowBoxes)
+            {
+                for (var bi = 0; bi < boxes.Count; bi++)
+                {
+                    if (boxes[bi].Intersects(left, top, Entities.Npc.BodyWidth, Entities.Npc.BodyHeight))
+                        return false;
+                }
+            }
+            else
+            {
+                for (var bi = 0; bi < nearCount; bi++)
+                {
+                    if (boxes[nearBoxes[bi]].Intersects(left, top, Entities.Npc.BodyWidth, Entities.Npc.BodyHeight))
+                        return false;
+                }
+            }
         }
 
         return true;

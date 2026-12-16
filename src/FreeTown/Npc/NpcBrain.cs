@@ -31,6 +31,7 @@ public static class NpcBrain
         if (npc.IsDead)
         {
             npc.Mode = NpcMode.Dead;
+            npc.ResetVelocity();
             NpcMover.ClearPath(npc);
             return;
         }
@@ -42,14 +43,19 @@ public static class NpcBrain
         var nav = map is not null ? (navCache is not null ? navCache.GetOrBuild(map) : new NavGrid(map)) : null;
         var scratch = navCache?.Scratch ?? new NavScratch();
 
+        npc.SteppedThisTick = false;
         if (npc.Mode == NpcMode.Panic)
         {
             TickPanic(npc, map, nav, scratch, dt, threatX, threatY, threatMapId, pendingShots, peersOnMap);
-            return;
+        }
+        else
+        {
+            npc.Mode = NpcMode.Schedule;
+            TickSchedule(npc, hour, dt, mapLookup, navCache, scratch, rng, peersOnMap);
         }
 
-        npc.Mode = NpcMode.Schedule;
-        TickSchedule(npc, hour, dt, mapLookup, navCache, scratch, rng, peersOnMap);
+        if (!npc.SteppedThisTick && !npc.InBed && map is not null)
+            NpcLocomotion.StepStop(npc, map, dt);
     }
 
     private static void TickPanic(
@@ -354,6 +360,8 @@ public static class NpcBrain
         npc.X = tx * tileSize + (tileSize - Entities.Npc.BodyWidth) / 2f;
         npc.Y = ty * tileSize + (tileSize - Entities.Npc.BodyHeight) / 2f;
         npc.IsMoving = false;
+        npc.ResetVelocity();
+        npc.Anim.ResetMotion();
         npc.NeedsRepath = false;
     }
 }

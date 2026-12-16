@@ -38,7 +38,7 @@ public sealed class ArenaLobbyScreen
     private static readonly Rectangle BtnStart = new(284, 231, 166, 17);
 
     private static readonly int[] ScoreChoices = { 10, 15, 20, 25, 30, 40, 50 };
-    private static readonly int[] TimeChoices = { 180, 300, 420, 600 };
+    private static readonly int[] TimeChoices = { 120, 180, 300, 420, 600 };
 
     private readonly UiPainter _paint;
     private readonly ArenaCatalog _catalog;
@@ -108,7 +108,7 @@ public sealed class ArenaLobbyScreen
         if (parts.Length == 2 && int.TryParse(parts[1], out int cell))
         {
             int dir = parts[0] == "prev" ? -1 : 1;
-            var updated = StepSetting(cfg, cell, dir);
+            var updated = StepSetting(cfg, lobby, cell, dir);
             if (updated != cfg)
                 return new ArenaLobbyEvent(ArenaLobbyEventKind.ConfigChanged, updated.Sanitize(_catalog.Maps));
         }
@@ -116,8 +116,8 @@ public sealed class ArenaLobbyScreen
         return default;
     }
 
-    // Setting ids: 0=Map, 1=Mode, 2=Lighting, 3=ScoreLimit, 4=TimeLimit, 5=BotCount, 6=BotDifficulty, 7=WeaponRule
-    private ArenaMatchConfig StepSetting(ArenaMatchConfig cfg, int id, int dir)
+    // Setting ids: 0=Map, 1=Mode, 2=Lighting, 3=ScoreLimit, 4=TimeLimit, 5=BotCount, 6=BotDifficulty, 7=WeaponRule/Hunter
+    private ArenaMatchConfig StepSetting(ArenaMatchConfig cfg, ArenaLobbyState lobby, int id, int dir)
     {
         switch (id)
         {
@@ -129,12 +129,21 @@ public sealed class ArenaLobbyScreen
                 return cfg with { MapId = _catalog.Maps[(idx + dir + _catalog.Maps.Count) % _catalog.Maps.Count].Id };
             }
             case 1: // Mode
-                return cfg with { Mode = (ArenaModeKind)(((int)cfg.Mode + dir + 3) % 3) };
+            {
+                var nextMode = (ArenaModeKind)(((int)cfg.Mode + dir + 5) % 5);
+                int nextTime = cfg.TimeLimitSeconds;
+                if (nextMode == ArenaModeKind.Manhunt && cfg.Mode != ArenaModeKind.Manhunt)
+                    nextTime = 120;
+                else if (cfg.Mode == ArenaModeKind.Manhunt && nextMode != ArenaModeKind.Manhunt && cfg.TimeLimitSeconds == 120)
+                    nextTime = 300;
+                return cfg with { Mode = nextMode, TimeLimitSeconds = nextTime };
+            }
             case 2: // Lighting
-                return cfg with { Lighting = (ArenaLightingPreset)(((int)cfg.Lighting + dir + 3) % 3) };
+                if (cfg.Mode is ArenaModeKind.Flashlight or ArenaModeKind.Manhunt) return cfg;
+                return cfg with { Lighting = (ArenaLightingPreset)(((int)cfg.Lighting + dir + 4) % 4) };
             case 3: // Score Limit
             {
-                if (cfg.Mode == ArenaModeKind.GunGame) return cfg;
+                if (cfg.Mode is ArenaModeKind.GunGame or ArenaModeKind.Manhunt) return cfg;
                 int idx = Array.IndexOf(ScoreChoices, cfg.ScoreLimit);
                 if (idx < 0) idx = 3;
                 return cfg with { ScoreLimit = ScoreChoices[(idx + dir + ScoreChoices.Length) % ScoreChoices.Length] };
@@ -149,11 +158,52 @@ public sealed class ArenaLobbyScreen
                 return cfg with { BotCount = Math.Clamp(cfg.BotCount + dir, ArenaMatchConfig.MinBots, ArenaMatchConfig.MaxBots) };
             case 6: // Bot Difficulty
                 return cfg with { BotDifficulty = (BotDifficulty)(((int)cfg.BotDifficulty + dir + 4) % 4) };
-            case 7: // Weapon Rules
+            case 7: // Weapon Rules (or Manhunt Hunter selector)
+            {
+                if (cfg.Mode == ArenaModeKind.Manhunt)
+                {
+                    var choices = BuildHunterChoices(cfg, lobby);
+                    int idx = 0;
+                    for (int i = 0; i < choices.Count; i++)
+                    {
+                        if (string.Equals(choices[i], cfg.ManhuntHunterKey, StringComparison.OrdinalIgnoreCase))
+                        {
+                            idx = i;
+                            break;
+                        }
+                    }
+                    return cfg with { ManhuntHunterKey = choices[(idx + dir + choices.Count) % choices.Count] };
+                }
                 return cfg with { WeaponRule = (ArenaWeaponRule)(((int)cfg.WeaponRule + dir + 6) % 6) };
+            }
             default:
                 return cfg;
         }
+    }
+
+    private static List<string> BuildHunterChoices(ArenaMatchConfig cfg, ArenaLobbyState lobby)
+    {
+        var list = new List<string> { "" }; // Random (Any)
+        foreach (var m in lobby.Members)
+            list.Add(ArenaCombatant.PlayerKey(m.SimId));
+        if (cfg.BotCount > 0)
+            list.Add("bot");
+        return list;
+    }
+
+    private static string FormatHunterChoice(ArenaMatchConfig cfg, ArenaLobbyState lobby, int localSimId)
+    {
+        string key = cfg.ManhuntHunterKey?.Trim() ?? "";
+        if (string.IsNullOrEmpty(key) || string.Equals(key, "random", StringComparison.OrdinalIgnoreCase))
+            return "Random (Any)";
+        if (string.Equals(key, "bot", StringComparison.OrdinalIgnoreCase))
+            return cfg.BotCount > 0 ? "AI Bot (Piggy)" : "Random (Any)";
+        foreach (var m in lobby.Members)
+        {
+            if (string.Equals(ArenaCombatant.PlayerKey(m.SimId), key, StringComparison.OrdinalIgnoreCase))
+                return m.SimId == localSimId ? $"{m.Name} (You)" : m.Name;
+        }
+        return "Random (Any)";
     }
 
     // ------------------------------------------------------------------ layout geometry
@@ -244,7 +294,7 @@ public sealed class ArenaLobbyScreen
 
         // 4 Modifier toggle pills across bottom left
         var cfg = lobby.Config;
-        bool[] mods = { cfg.Hardcore, cfg.HeadshotsOnly, cfg.KillstreaksEnabled, cfg.FriendlyFire };
+        bool[] mods = { cfg.Hardcore, cfg.HeadshotsOnly, cfg.AllowsKillstreaks, cfg.FriendlyFire };
         string[] modKeys = { "mod:hc", "mod:hs", "mod:ks", "mod:ff" };
         for (int i = 0; i < 4; i++)
         {
@@ -264,8 +314,19 @@ public sealed class ArenaLobbyScreen
         foreach (var m in lobby.Members)
         {
             if (ry + 20 > RosterBox.Bottom - 20) break;
-            Color teamCol = !cfg.IsTeamMode ? Palette.Gold
-                : m.Team == ArenaTeam.Bravo ? Palette.Named("coral") : Palette.Named("sky");
+            Color teamCol;
+            if (cfg.IsManhunt)
+            {
+                string pKey = ArenaCombatant.PlayerKey(m.SimId);
+                teamCol = string.Equals(cfg.ManhuntHunterKey, pKey, StringComparison.OrdinalIgnoreCase)
+                    ? Palette.Named("signalred")
+                    : string.IsNullOrWhiteSpace(cfg.ManhuntHunterKey) ? Palette.Gold : Palette.Named("sky");
+            }
+            else
+            {
+                teamCol = !cfg.IsTeamMode ? Palette.Gold
+                    : m.Team == ArenaTeam.Bravo ? Palette.Named("coral") : Palette.Named("sky");
+            }
             _paint.Rect(sb, RosterBox.X + 4, ry, RosterBox.Width - 8, 18, Palette.Named("graphite"));
             _paint.Rect(sb, RosterBox.X + 4, ry, 3, 18, teamCol);
             if (m.Ready)
@@ -306,32 +367,44 @@ public sealed class ArenaLobbyScreen
             t.Draw(descLines[i], 118, 60 + i * 8, HudLayout.Tiny, fog);
         t.Draw($"{mapDef.RecommendedPlayers} players", 268, 78, HudLayout.Tiny, tan, TextAlign.Right);
 
-        // 2x3 Settings Grid + Weapon Rules
-        string[] labels = { "", "GAME MODE", "LIGHTING", "SCORE LIMIT", "TIME LIMIT", "BOT FIGHTERS", "BOT SKILL", "WEAPON RULES" };
+        // 2x3 Settings Grid + Weapon Rules (or Hunter Selector in Manhunt)
+        string[] labels =
+        {
+            "", "GAME MODE", "LIGHTING", "SCORE LIMIT", "TIME LIMIT", "BOT FIGHTERS", "BOT SKILL",
+            cfg.IsManhunt ? "HUNTER (PIGGY)" : "WEAPON RULES"
+        };
         string[] values =
         {
             "",
             ArenaMatchConfig.ModeShort(cfg.Mode),
-            cfg.Lighting == ArenaLightingPreset.Night ? "Night Lights" : ArenaMatchConfig.LightingName(cfg.Lighting),
-            cfg.Mode == ArenaModeKind.GunGame ? $"{_catalog.GunGameLadder.Count} Tiers" : $"{cfg.ScoreLimit} Kills",
-            $"{cfg.TimeLimitSeconds / 60} min",
+            cfg.IsManhunt ? "Night / Cone"
+                : cfg.IsFlashlight ? "Flashlight"
+                : cfg.Lighting == ArenaLightingPreset.Night ? "Night Lights"
+                : ArenaMatchConfig.LightingName(cfg.Lighting),
+            cfg.IsManhunt ? "Best of 3"
+                : cfg.Mode == ArenaModeKind.GunGame ? $"{_catalog.GunGameLadder.Count} Tiers"
+                : $"{cfg.ScoreLimit} Kills",
+            cfg.IsManhunt ? $"{cfg.TimeLimitSeconds / 60}m / rnd" : $"{cfg.TimeLimitSeconds / 60} min",
             cfg.BotCount == 0 ? "None" : $"{cfg.BotCount} Bots",
             cfg.BotDifficulty.ToString(),
-            cfg.Mode == ArenaModeKind.GunGame ? "Gun Game 18-Tier Ladder" : ArenaMatchConfig.WeaponRuleName(cfg.WeaponRule)
+            cfg.IsManhunt ? FormatHunterChoice(cfg, lobby, localSimId)
+                : cfg.Mode == ArenaModeKind.GunGame ? "Gun Game 18-Tier Ladder"
+                : ArenaMatchConfig.WeaponRuleName(cfg.WeaponRule)
         };
 
         for (int id = 1; id < 8; id++)
         {
             var b = CellBounds(id);
             var f = CellField(id);
-            t.Draw(labels[id], b.X, b.Y - 8, HudLayout.Tiny, tan);
-            t.Draw(values[id], f.Center.X, f.Y + 4f, HudLayout.Small, Palette.Paper, TextAlign.Center);
+            t.Draw(labels[id], b.X, b.Y - 8, HudLayout.Tiny, id == 7 && cfg.IsManhunt ? Palette.Named("coral") : tan);
+            Color valCol = id == 7 && cfg.IsManhunt ? Palette.Gold : Palette.Paper;
+            t.Draw(values[id], f.Center.X, f.Y + 4f, HudLayout.Small, valCol, TextAlign.Center);
         }
 
         // Modifiers label + 4 pills
         t.Draw("MATCH MODIFIERS", 30, 222, HudLayout.Tiny, tan);
         string[] modNames = { "Hardcore", "Headshots", "Streaks", "Friendly Fire" };
-        bool[] mods = { cfg.Hardcore, cfg.HeadshotsOnly, cfg.KillstreaksEnabled, cfg.FriendlyFire };
+        bool[] mods = { cfg.Hardcore, cfg.HeadshotsOnly, cfg.AllowsKillstreaks, cfg.FriendlyFire };
         for (int i = 0; i < 4; i++)
         {
             var r = ModPill(i);
@@ -341,7 +414,8 @@ public sealed class ArenaLobbyScreen
         // Roster Panel text
         int totalFighters = lobby.Members.Count + cfg.BotCount;
         t.Draw($"ROSTER ({totalFighters})", RosterBox.X + 6, RosterBox.Y + 4, HudLayout.Tiny, Palette.Gold);
-        t.Draw(cfg.IsTeamMode ? "ALPHA / BRAVO" : "FREE-FOR-ALL", RosterBox.Right - 6, RosterBox.Y + 4, HudLayout.Tiny, tan, TextAlign.Right);
+        string rosterHeader = cfg.IsManhunt ? "1 PIGGY vs HUNTED" : cfg.IsTeamMode ? "ALPHA / BRAVO" : "FREE-FOR-ALL";
+        t.Draw(rosterHeader, RosterBox.Right - 6, RosterBox.Y + 4, HudLayout.Tiny, cfg.IsManhunt ? Palette.Named("coral") : tan, TextAlign.Right);
 
         int ry = RosterBox.Y + 19;
         foreach (var m in lobby.Members)
@@ -349,19 +423,44 @@ public sealed class ArenaLobbyScreen
             if (ry + 20 > RosterBox.Bottom - 20) break;
             string nameTag = m.SimId == localSimId ? $"{m.Name} (You)" : m.Name;
             t.Draw(nameTag, RosterBox.X + 11, ry + 2.5f, HudLayout.Small, Palette.Paper);
-            string sub = m.Loadout.Name.Length > 14 ? m.Loadout.Name[..14] : m.Loadout.Name;
-            t.Draw(sub, RosterBox.X + 11, ry + 10.5f, HudLayout.Tiny, fog);
+            string sub;
+            Color subCol = fog;
+            if (cfg.IsManhunt)
+            {
+                string pKey = ArenaCombatant.PlayerKey(m.SimId);
+                if (string.Equals(cfg.ManhuntHunterKey, pKey, StringComparison.OrdinalIgnoreCase))
+                {
+                    sub = "HUNTER · PIGGY (KNIFE)";
+                    subCol = Palette.Named("coral");
+                }
+                else if (string.IsNullOrWhiteSpace(cfg.ManhuntHunterKey))
+                {
+                    sub = "RANDOM ROLE";
+                }
+                else
+                {
+                    sub = "HUNTED · PISTOL + LIGHT";
+                    subCol = Palette.Named("sky");
+                }
+            }
+            else
+            {
+                sub = m.Loadout.Name.Length > 14 ? m.Loadout.Name[..14] : m.Loadout.Name;
+            }
+            t.Draw(sub, RosterBox.X + 11, ry + 10.5f, HudLayout.Tiny, subCol);
             ry += 21;
         }
 
         string botSummary = cfg.BotCount == 0
             ? "No bots · add bots or LAN player"
-            : $"+ {cfg.BotCount} {cfg.BotDifficulty} bots auto-balanced";
+            : cfg.IsManhunt && string.Equals(cfg.ManhuntHunterKey, "bot", StringComparison.OrdinalIgnoreCase)
+                ? $"+ {cfg.BotCount} bots (1 Piggy, {Math.Max(0, cfg.BotCount - 1)} Hunted)"
+                : $"+ {cfg.BotCount} {cfg.BotDifficulty} bots auto-balanced";
         t.Draw(botSummary, RosterBox.X + 6, RosterBox.Bottom - 12, HudLayout.Tiny, cfg.BotCount == 0 && !lobby.CanStart ? Palette.Named("coral") : fog);
 
         // Action buttons
         var local = lobby.Find(localSimId);
-        string teamTxt = cfg.IsTeamMode ? $"Team: {local?.Team ?? ArenaTeam.Alpha}" : "Solo Mode";
+        string teamTxt = cfg.IsManhunt ? "Manhunt" : cfg.IsTeamMode ? $"Team: {local?.Team ?? ArenaTeam.Alpha}" : "Solo Mode";
         t.Draw(teamTxt, BtnTeam.Center.X, BtnTeam.Y + 4f, HudLayout.Small, cfg.IsTeamMode ? Palette.Paper : Palette.Named("ash"), TextAlign.Center);
         t.Draw("Loadouts", BtnLoadout.Center.X, BtnLoadout.Y + 4f, HudLayout.Small, Palette.Paper, TextAlign.Center);
         t.Draw(local?.Ready == true ? "Ready: ON" : "Ready Up", BtnReady.Center.X, BtnReady.Y + 4f, HudLayout.Small,

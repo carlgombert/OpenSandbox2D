@@ -449,6 +449,10 @@ public sealed class PoliceSystem
         // 1. Advance active civilian witness timers on this player's map
         TickWitnesses(state, in p, px, py, npcWorld, dt);
 
+        // 1b. Civilians who discover a fresh corpse while a player is nearby/armed report it to the militia
+        if (!_config.IsMapExempt(p.MapId) && CrimesIgnored?.Invoke(p.PlayerId, p.MapId) != true)
+            CheckCorpseReports(state, in p, px, py, npcWorld, mapLookup);
+
         // 2. Check if player is brandishing/aiming directly at an on-duty officer
         if (p.GunDrawn && nav is not null && !_config.IsMapExempt(p.MapId))
             CheckAimingAtOfficers(state, in p, px, py, npcWorld, mapLookup);
@@ -720,6 +724,39 @@ public sealed class PoliceSystem
         state.WitnessProgress01 = maxProg;
     }
 
+    private void CheckCorpseReports(
+        WantedState state,
+        in PlayerObservation p,
+        float px,
+        float py,
+        NpcWorld npcWorld,
+        Func<string, TileMap?> mapLookup)
+    {
+        for (var i = 0; i < npcWorld.Agents.Count; i++)
+        {
+            var agent = npcWorld.Agents[i];
+            var npc = agent.Entity;
+            var brain = agent.Brain;
+            if (npc.IsDead || IsLawEnforcement(npc) || npc.Panic == PanicKind.Ignore ||
+                brain.ReactingCorpseId is null || brain.ReportedCorpseToPolice || brain.WitnessReportTimer > 0f ||
+                !string.Equals(npc.MapId, p.MapId, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var dx = px - brain.InvestigateX;
+            var dy = py - brain.InvestigateY;
+            var nearCorpse = dx * dx + dy * dy <= 165f * 165f;
+            if (!nearCorpse && !p.GunDrawn)
+                continue;
+
+            brain.ReportedCorpseToPolice = true;
+            ReportCrime(p.PlayerId, CrimeKind.MurderCivilian, p.MapId, brain.InvestigateX, brain.InvestigateY,
+                npcWorld, mapLookup, forceDirect: false);
+            return;
+        }
+    }
+
     private void CheckAimingAtOfficers(
         WantedState state,
         in PlayerObservation p,
@@ -771,6 +808,8 @@ public sealed class PoliceSystem
         var wasTargetArmed = brain.PoliceTargetArmed;
         brain.IsPoliceOfficer = true;
         brain.PoliceStandingDown = false;
+        if (unit is not null)
+            brain.SquadRole = unit.Role;
 
         var wantsDetain = !isArmed &&
                           state.Stars <= _config.MaxSurrenderStars &&
@@ -1132,6 +1171,7 @@ public sealed class PoliceSystem
 
         var agent = npcWorld.AddDynamicNpc(npc);
         agent.Brain.IsPoliceOfficer = true;
+        agent.Brain.SquadRole = role;
         var wantsDetain = !playerArmed &&
                           state.Stars <= _config.MaxSurrenderStars &&
                           (!state.LethalAuthorized || state.RecentResistanceTimer <= 0f);
@@ -1155,11 +1195,23 @@ public sealed class PoliceSystem
         }
         else
         {
-            // Patrol sweep around the general district when player changed maps unseen
-            var jitterX = ((float)_rng.NextDouble() * 2f - 1f) * 96f;
-            var jitterY = ((float)_rng.NextDouble() * 2f - 1f) * 96f;
-            rec.LastSeenX = Math.Clamp(playerX + jitterX, 16f, map.PixelWidth - 16f);
-            rec.LastSeenY = Math.Clamp(playerY + jitterY, 16f, map.PixelHeight - 16f);
+            // Player changed maps unseen: sweep district landmarks/doors rather than homing onto unseen player coordinates.
+            int sweepTx, sweepTy;
+            if (map.Doors.Count > 0)
+            {
+                var door = map.Doors[_rng.Next(map.Doors.Count)];
+                if (!nav.TryGetDoorApproach(door, out sweepTx, out sweepTy))
+                    (sweepTx, sweepTy) = nav.ResolveWalkable(door.X, door.Y);
+            }
+            else
+            {
+                (sweepTx, sweepTy) = nav.ResolveWalkable(
+                    Math.Clamp(map.SpawnX + _rng.Next(-8, 9), 1, map.Width - 2),
+                    Math.Clamp(map.SpawnY + _rng.Next(-8, 9), 1, map.Height - 2));
+            }
+            var (swx, swy) = nav.TileCenter(sweepTx, sweepTy);
+            rec.LastSeenX = swx;
+            rec.LastSeenY = swy;
         }
         rec.TimeSinceSeen = 0f;
         rec.HasDirectLos = false;

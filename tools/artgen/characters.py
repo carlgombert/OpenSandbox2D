@@ -72,6 +72,8 @@ class Look:
     stripes: Optional[str] = None    # horizontal stripes across the top (striped tee); stripe colour
     nose_ring: Optional[str] = None  # small hoop through the nostril (portrait)
     fish_head: Optional[str] = None  # "carp" or "catfish": scaly fish head with dorsal crest & bulbous eyes
+    pig_head: bool = False           # scary severed pig-mask head (Manhunt hunter "Piggy")
+    bloody_butcher: bool = False     # blood-splattered butcher apron, bloody forearms/hands & apron ties
     letters: Optional[str] = None    # sorority letters across the chest of a crewneck (AXO): letter colour
 
 
@@ -252,6 +254,13 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
                 put(cv, cx, cy, spot)
             put(cv, 5, 13, l); put(cv, 9, 12, l)
             hrow(cv, 5, 10, 15, lk.under or "coal")
+        if lk.bloody_butcher:
+            # butcher apron neck loop, waist tie strings & blood smears across back
+            hrow(cv, 6, 9, 10, "putty")
+            hrow(cv, 5, 10, 15, "linen")
+            put(cv, 7, 15, "putty"); put(cv, 8, 15, "putty")
+            put(cv, 7, 16, "putty"); put(cv, 8, 16, "blood")
+            put(cv, 5, 12, "oxblood"); put(cv, 9, 13, "blood"); put(cv, 6, 14, "oxblood")
         return
     if st in ("shirt", "cardigan", "dress"):
         u = lk.under or lighter(b, 2)
@@ -419,6 +428,24 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
             put(cv, 10, y, ad)
         put(cv, 5, 10, ab); put(cv, 5, 11, ab); put(cv, 10, 10, ab); put(cv, 10, 11, ab)
         hrow(cv, 5, 10, 18 if not lk.skirt else 17, ad)
+        if lk.bloody_butcher:
+            # heavy butcher apron bib, gruesome blood smears, handprint stain & dripping hem
+            block(cv, 5, 11, 10, 19, ab)
+            for y in range(11, 20):
+                put(cv, 10, y, ad)
+            hrow(cv, 5, 10, 19, ad)
+            put(cv, 6, 10, ab); put(cv, 9, 10, ab)
+            # upper chest blood smear & drips
+            put(cv, 6, 12, "blood"); put(cv, 7, 12, "crimson"); put(cv, 8, 12, "blood")
+            put(cv, 6, 13, "oxblood"); put(cv, 7, 13, "blood"); put(cv, 9, 13, "crimson")
+            # soaked mid-apron butcher gore splash
+            put(cv, 5, 14, "blood"); put(cv, 6, 14, "crimson"); put(cv, 7, 14, "oxblood"); put(cv, 8, 14, "blood")
+            put(cv, 6, 15, "blood"); put(cv, 7, 15, "crimson"); put(cv, 8, 15, "oxblood"); put(cv, 9, 15, "blood")
+            put(cv, 5, 16, "oxblood"); put(cv, 7, 16, "blood"); put(cv, 8, 16, "crimson"); put(cv, 9, 16, "oxblood")
+            # bloody drips down the lower apron hem
+            put(cv, 6, 17, "blood"); put(cv, 8, 17, "blood"); put(cv, 9, 17, "crimson")
+            put(cv, 6, 18, "oxblood"); put(cv, 8, 18, "oxblood"); put(cv, 10, 18, "blood")
+            put(cv, 5, 19, "blood"); put(cv, 8, 19, "crimson"); put(cv, 9, 19, "oxblood")
 
 
 def torso_side(cv: Canvas, lk: Look) -> None:
@@ -504,6 +531,17 @@ def torso_side(cv: Canvas, lk: Look) -> None:
         for y in range(12, 19 if not lk.skirt else 18):
             put(cv, 10, y, ab); put(cv, 11, y, ad)
         put(cv, 9, 12, ab)
+        if lk.bloody_butcher:
+            for y in range(11, 20):
+                put(cv, 10, y, ab); put(cv, 11, y, ad)
+            put(cv, 9, 11, ab); put(cv, 9, 15, ad)
+            for (bx, by, bc) in (
+                (10, 12, "blood"), (11, 13, "crimson"), (10, 14, "oxblood"),
+                (11, 14, "blood"), (10, 15, "crimson"), (11, 16, "oxblood"),
+                (10, 17, "blood"), (11, 18, "blood"), (10, 19, "oxblood"),
+                (6, 13, "oxblood"), (7, 15, "blood"),
+            ):
+                put(cv, bx, by, bc)
 
 
 def arms_front(cv: Canvas, lk: Look, f: int) -> None:
@@ -571,8 +609,13 @@ def arms_front(cv: Canvas, lk: Look, f: int) -> None:
             put(cv, xo, 11, lk.epaulettes)
             put(cv, xi, 10, lk.epaulettes)
             put(cv, xi, 11, darker(lk.epaulettes))
-        # hand (tactical officers wear dark gloves)
-        if lk.top_style == "tactical":
+        # hand (tactical officers wear dark gloves; bloody butcher has blood-drenched hands & cuffs)
+        if lk.bloody_butcher:
+            put(cv, xo, end, "blood")
+            put(cv, xi, end, "oxblood")
+            put(cv, xo, end + 1, "crimson")
+            put(cv, xi, end + 1, "blood")
+        elif lk.top_style == "tactical":
             put(cv, xo, end + 1, "charcoal")
             put(cv, xi, end + 1, "soot")
         else:
@@ -620,7 +663,12 @@ def arm_side(cv: Canvas, lk: Look, f: int) -> None:
     if lk.epaulettes:
         put(cv, 7, 10, lk.epaulettes); put(cv, 8, 10, darker(lk.epaulettes))
     hx, hy = pts[-1]
-    if lk.top_style == "tactical":
+    if lk.bloody_butcher:
+        put(cv, hx, hy, "blood")
+        put(cv, hx + 1, hy, "oxblood")
+        put(cv, hx, hy + 1, "crimson")
+        put(cv, hx + 1, hy + 1, "blood")
+    elif lk.top_style == "tactical":
         put(cv, hx, hy + 1, "charcoal")
         put(cv, hx + 1, hy + 1, "soot")
     else:
@@ -713,9 +761,96 @@ def fish_head_side(cv: Canvas, lk: Look) -> None:
         put(cv, 13, 8, "pebble"); put(cv, 14, 9, "slate")
 
 
+def pig_head_front(cv: Canvas, lk: Look, back: bool) -> None:
+    """Scary butcher pig-head mask (south / north): fleshy pig skull, pointed ears, hollow red-lit eyes, snout, tusks, blood."""
+    s0, s1, s2 = lk.skin  # ("lips", "blush", "pinklight")
+    # Pointed/cropped pig ears flaring from the crown
+    put(cv, 3, 0, s1); put(cv, 4, 0, s2)
+    put(cv, 3, 1, s2); put(cv, 4, 1, "salmon"); put(cv, 5, 1, s1)
+    put(cv, 4, 2, s1)
+    put(cv, 12, 0, s0); put(cv, 11, 0, s1)
+    put(cv, 12, 1, s0); put(cv, 11, 1, "lips"); put(cv, 10, 1, s0)
+    put(cv, 11, 2, s0)
+
+    # Heavy fleshy pig head & wide jowls
+    block(cv, 4, 2, 11, 9, s1)
+    put(cv, 3, 5, s1); put(cv, 3, 6, s1); put(cv, 3, 7, s0)
+    put(cv, 12, 5, s0); put(cv, 12, 6, s0); put(cv, 12, 7, "oxblood")
+    hrow(cv, 5, 9, 2, s2); put(cv, 5, 3, s2); put(cv, 4, 4, s2)
+    for y in range(3, 9):
+        put(cv, 11, y, s0)
+    hrow(cv, 4, 11, 9, s0)
+
+    if back:
+        # Back of severed pig mask: coarse dark stitch seam & blood running down the nape
+        for y in range(2, 9):
+            put(cv, 7, y, "oxblood" if y % 2 == 0 else s0)
+            put(cv, 8, y, "coal" if y % 2 == 1 else "blood")
+        put(cv, 5, 6, s2); put(cv, 10, 7, "blood")
+        hrow(cv, 5, 10, 9, "oxblood")
+        put(cv, 6, 9, "blood"); put(cv, 9, 9, "crimson")
+        return
+
+    # Angry furrowed brow & hollow black sockets with glowing blood-red pinprick eyes
+    put(cv, 5, 3, "oxblood"); put(cv, 6, 3, "oxblood")
+    put(cv, 9, 3, "oxblood"); put(cv, 10, 3, "oxblood")
+    put(cv, 4, 4, "void"); put(cv, 5, 4, "void"); put(cv, 6, 4, "signalred")
+    put(cv, 9, 4, "signalred"); put(cv, 10, 4, "void"); put(cv, 11, 4, "void")
+    put(cv, 5, 5, "void"); put(cv, 10, 5, "void")
+
+    # Wide protruding flat pig snout with two gaping nostrils
+    hrow(cv, 6, 9, 5, "peach")
+    put(cv, 5, 6, "salmon"); put(cv, 6, 6, "void"); put(cv, 7, 6, "peach")
+    put(cv, 8, 6, "salmon"); put(cv, 9, 6, "void"); put(cv, 10, 6, "lips")
+    hrow(cv, 6, 9, 7, "lips"); put(cv, 7, 7, "salmon"); put(cv, 8, 7, "salmon")
+
+    # Snarling bloody jaw with upturned boar tusks & dripping gore
+    put(cv, 5, 8, "ivory"); put(cv, 6, 8, "void"); put(cv, 7, 8, "oxblood")
+    put(cv, 8, 8, "void"); put(cv, 9, 8, "oxblood"); put(cv, 10, 8, "ivory")
+    put(cv, 5, 9, "blood"); put(cv, 6, 9, "crimson"); put(cv, 7, 9, "oxblood")
+    put(cv, 8, 9, "blood"); put(cv, 9, 9, "crimson"); put(cv, 10, 9, "oxblood")
+
+
+def pig_head_side(cv: Canvas, lk: Look) -> None:
+    """East-facing pig-head profile: protruding flat snout, glowing red eye, boar tusk, bloody jaw."""
+    s0, s1, s2 = lk.skin
+    # Pointed pig ear perched back-crown
+    put(cv, 5, 0, s2); put(cv, 6, 0, s1)
+    put(cv, 5, 1, s1); put(cv, 6, 1, "salmon"); put(cv, 7, 1, s0)
+    put(cv, 6, 2, s0)
+
+    # Heavy pig skull
+    block(cv, 4, 2, 10, 9, s1)
+    put(cv, 4, 2, None); put(cv, 10, 2, None)
+    hrow(cv, 5, 9, 2, s2); put(cv, 5, 3, s2); put(cv, 6, 3, s2)
+    for y in range(4, 9):
+        put(cv, 4, y, s0)
+    # Neck stitch & blood drip at back of mask
+    put(cv, 4, 7, "oxblood"); put(cv, 5, 8, "blood"); put(cv, 5, 9, "oxblood")
+
+    # Hollow black eye socket + menacing signalred pupil
+    put(cv, 8, 3, "oxblood"); put(cv, 9, 3, "oxblood")
+    put(cv, 8, 4, "void"); put(cv, 9, 4, "signalred"); put(cv, 10, 4, "void")
+    put(cv, 9, 5, "void")
+
+    # Long protruding flat pig snout jutting east
+    block(cv, 11, 5, 13, 7, "salmon")
+    put(cv, 11, 5, "peach"); put(cv, 12, 5, "peach"); put(cv, 13, 5, s1)
+    put(cv, 12, 6, "void"); put(cv, 13, 6, "void")  # nostril on snout tip
+    put(cv, 11, 7, "lips"); put(cv, 12, 7, "lips"); put(cv, 13, 7, s0)
+
+    # Bloody snarling jaw & upturned ivory tusk
+    put(cv, 9, 8, "void"); put(cv, 10, 8, "oxblood"); put(cv, 11, 8, "ivory")
+    hrow(cv, 6, 11, 9, "blood")
+    put(cv, 8, 9, "crimson"); put(cv, 10, 9, "oxblood")
+
+
 def head_front(cv: Canvas, lk: Look, back: bool) -> None:
     if lk.fish_head:
         fish_head_front(cv, lk, back)
+        return
+    if lk.pig_head:
+        pig_head_front(cv, lk, back)
         return
     s0, s1, s2 = lk.skin
     block(cv, 4, 2, 11, 9, s1)
@@ -1080,6 +1215,9 @@ def head_side(cv: Canvas, lk: Look) -> None:
     """Facing east: face on the right, back of the head on the left."""
     if lk.fish_head:
         fish_head_side(cv, lk)
+        return
+    if lk.pig_head:
+        pig_head_side(cv, lk)
         return
     s0, s1, s2 = lk.skin
     hd, hb, hl = lk.hair
@@ -2309,6 +2447,14 @@ LOOKS: dict[str, Look] = {
                           hair=("navy", "lagoon", "turquoise"),
                           top=("oxblood", "maroon", "brickmid"), top_style="tracksuit", stripe="bone",
                           legs=("oxblood", "maroon", "brickmid"), shoes=("coal", "rubber")),
+    # ---- Manhunt Hunter: Piggy (scary severed pig head + bloody butcher apron costume)
+    "piggy": Look(pig_head=True,
+                  bloody_butcher=True,
+                  skin=("lips", "blush", "pinklight"),
+                  hair=("oxblood", "blood", "crimson"),
+                  top=("coal", "soot", "charcoal"), top_style="shirt", under="oxblood",
+                  apron=("linen", "putty"),
+                  legs=("coal", "soot", "charcoal"), shoes=("coal", "rubber")),
 }
 
 

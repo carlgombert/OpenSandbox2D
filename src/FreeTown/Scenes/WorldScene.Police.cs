@@ -2,6 +2,7 @@ using FreeTown.Audio;
 using FreeTown.Combat;
 using FreeTown.Core;
 using FreeTown.Entities;
+using FreeTown.NpcAi;
 using FreeTown.Police;
 using FreeTown.Rendering;
 using FreeTown.Ui;
@@ -140,6 +141,19 @@ public sealed partial class WorldScene
 
     private void NotifyPoliceDoorUsed(Door door)
     {
+        if (!_netGuest)
+        {
+            var ts = _map.TileSize;
+            _npcWorld.PushStimulus(new WorldStimulus(
+                WorldStimulusKind.DoorUsed, _map.Id,
+                door.X * ts + ts * 0.5f, door.Y * ts + ts * 0.5f,
+                Radius: 120f, SourcePlayerId: _player.PlayerId));
+            _npcWorld.PushStimulus(new WorldStimulus(
+                WorldStimulusKind.DoorUsed, door.Target,
+                door.SpawnX * ts + ts * 0.5f, door.SpawnY * ts + ts * 0.5f,
+                Radius: 135f, SourcePlayerId: _player.PlayerId));
+        }
+
         if (_police is null || !_police.Enabled)
             return;
         if (_netGuest)

@@ -1,3 +1,4 @@
+using FreeTown.Arena;
 using FreeTown.Combat;
 using FreeTown.Entities;
 using FreeTown.Net;
@@ -163,6 +164,10 @@ public sealed partial class WorldScene
             var spriteId = RemoteSpriteId(rp);
             var x = rp.X;
             var y = rp.Y;
+            var footX = x + Player.BodyWidth / 2f;
+            var footY = y + Player.BodyHeight;
+            if (IsArenaFlashlightActive && !IsFlashlightEntityVisible(footX, footY))
+                continue;
             if (s.Health <= 0)
             {
                 _combat.AddRemoteCorpse(drawables, spriteBatch, RemoteBody(rp));
@@ -172,16 +177,18 @@ public sealed partial class WorldScene
             _combat.Fx.ClearCorpse(rp.BodyId);
             var facing = Enum.IsDefined(typeof(Facing), (int)s.Facing) ? (Facing)s.Facing : Facing.South;
             var (column, lift) = BodyFrames.Unpack(s.AnimFrame);
-            drawables.Add((y + Player.BodyHeight, () => DrawBody(
+            drawables.Add((footY, () => DrawBody(
                 spriteBatch, spriteId, x, y, Player.BodyWidth, Player.BodyHeight, facing, column, lift: lift, remote: rp)));
             if (s.GunDrawn && !string.IsNullOrEmpty(s.WeaponId))
                 _combat.AddRemoteGun(drawables, spriteBatch, s.WeaponId,
-                    x + Player.BodyWidth / 2f, y + Player.BodyHeight, s.AimX, s.AimY);
+                    footX, footY, s.AimX, s.AimY);
         }
     }
 
     private string RemoteSpriteId(RemotePlayer rp)
     {
+        if (ArenaMatch is { } m && m.IsHunter(m.FindPlayer(rp.SimId)))
+            return ArenaMatchState.ManhuntHunterSpriteId;
         var spriteId = PlayerLookComposer.SpriteIdFor(rp.SimId);
         return _sprites.TryGetCharacter(spriteId, out _, out _) ? spriteId : "player";
     }
@@ -197,7 +204,8 @@ public sealed partial class WorldScene
     {
         foreach (var rp in RemotePlayers)
         {
-            if (OnThisMap(rp) && rp.State!.Health > 0)
+            if (OnThisMap(rp) && rp.State!.Health > 0 &&
+                (!IsArenaFlashlightActive || IsFlashlightEntityVisible(rp.X + Player.BodyWidth / 2f, rp.Y + Player.BodyHeight)))
                 DrawActorBlob(spriteBatch, rp.X, rp.Y, Player.BodyWidth, Player.BodyHeight, tint);
         }
     }

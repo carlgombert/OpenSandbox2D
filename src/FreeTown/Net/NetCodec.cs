@@ -274,6 +274,7 @@ public static class NetCodec
                     w.Write(mem.OutfitId);
                     w.Write(mem.HeadgearId);
                 }
+                w.Write(m.ManhuntHunterKey);
                 break;
             case ArenaMatchStartMessage m:
                 w.Write((byte)Tag.ArenaMatchStart);
@@ -303,6 +304,7 @@ public static class NetCodec
                     w.Write(c.SpawnX);
                     w.Write(c.SpawnY);
                 }
+                w.Write(m.ManhuntHunterKey);
                 break;
             case ArenaMatchSnapshotMessage m:
                 w.Write((byte)Tag.ArenaMatchSnapshot);
@@ -326,6 +328,8 @@ public static class NetCodec
                     w.Write(row.Health);
                     w.Write(row.ArmorHp);
                 }
+                w.Write(m.RoundNumber);
+                w.Write(m.RoundHeadline);
                 break;
             case ArenaPvpHitMessage m:
                 w.Write((byte)Tag.ArenaPvpHit);
@@ -494,7 +498,8 @@ public static class NetCodec
                         r.ReadInt32(), r.ReadString(), r.ReadByte(), r.ReadBoolean(), r.ReadString(),
                         r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString()));
                 }
-                return new ArenaLobbySnapshotMessage(mode, mapId, score, time, bots, diff, light, rule, flags, members);
+                string hunterKey = r.ReadString();
+                return new ArenaLobbySnapshotMessage(mode, mapId, score, time, bots, diff, light, rule, flags, members, hunterKey);
             }
             case Tag.ArenaMatchStart:
             {
@@ -517,7 +522,8 @@ public static class NetCodec
                         r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(),
                         r.ReadSingle(), r.ReadSingle()));
                 }
-                return new ArenaMatchStartMessage(mode, mapId, score, time, bots, diff, light, rule, flags, seed, list);
+                string startHunterKey = r.ReadString();
+                return new ArenaMatchStartMessage(mode, mapId, score, time, bots, diff, light, rule, flags, seed, list, startHunterKey);
             }
             case Tag.ArenaMatchSnapshot:
             {
@@ -535,7 +541,9 @@ public static class NetCodec
                         r.ReadString(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32(),
                         r.ReadInt32(), r.ReadInt32(), r.ReadBoolean(), r.ReadInt32(), r.ReadInt32()));
                 }
-                return new ArenaMatchSnapshotMessage(phase, phaseTimer, timeRem, alpha, bravo, headline, rows);
+                int roundNum = r.ReadInt32();
+                string roundHeadline = r.ReadString();
+                return new ArenaMatchSnapshotMessage(phase, phaseTimer, timeRem, alpha, bravo, headline, rows, roundNum, roundHeadline);
             }
             case Tag.ArenaPvpHit:
                 return new ArenaPvpHitMessage(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadBoolean(), r.ReadBoolean());
