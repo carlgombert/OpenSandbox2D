@@ -222,6 +222,7 @@ public partial class Game1 : Game
         _shadows = new ShadowResources(GraphicsDevice);
         _shadows.BakePropSilhouettes(_props.Defs.Values, _renderFx.SunDirX, _renderFx.SunDirY, _renderFx.Flatten);
         _lightTextures = new LightTextureCache(GraphicsDevice);
+        LoadBackdrops();
         _log.Info($"Tiles: {tileCatalog.Defs.Count} defs, {tileCatalog.Autotiles.Count} autotile sets");
         _log.Info($"Overlays: {_overlays.Rules.Rules.Count} rules; props: {_props.Defs.Count}; decals: {_decals.Defs.Count}");
         _log.Info("Sprites and portraits loaded");
@@ -891,7 +892,7 @@ public partial class Game1 : Game
     {
         // 1) World into virtual RT (no HUD).
         GraphicsDevice.SetRenderTarget(_sceneTarget);
-        GraphicsDevice.Clear(Palette.Black);
+        GraphicsDevice.Clear(WorldClearColor());
         _spriteBatch.Begin(
             samplerState: SamplerState.PointClamp,
             blendState: BlendState.AlphaBlend);
@@ -904,6 +905,9 @@ public partial class Game1 : Game
         // 2) Lightmap multiply + emissive (before HUD).
         if (_renderFx.Lights && _scenes.Current is WorldScene litWorld)
             ApplyLighting(litWorld);
+
+        // 2-) Sky and mountains behind the lit world, before fades and overlays cover the frame.
+        DrawBackdropBehindWorld();
 
         // 2a) Combat glow, overhead NPC status badges/barks, and AI debug gizmos (unlit).
         if (_scenes.Current is WorldScene glowWorld)
@@ -1300,6 +1304,7 @@ public partial class Game1 : Game
         _decals.Dispose();
         _shadows.Dispose();
         _lightTextures.Dispose();
+        _backdrops?.Dispose();
         _sceneTarget.Dispose();
         _lightTarget.Dispose();
         _emissiveTarget.Dispose();
@@ -1815,6 +1820,7 @@ public partial class Game1 : Game
         {
             _renderFx = RenderFxConfig.LoadFromFile(Path.Combine(_dataDir, "render_fx.json"));
             _todLighting = TimeOfDayLighting.LoadFromFile(Path.Combine(_dataDir, "lighting.json"));
+            ReloadBackdrops();
             foreach (var (name, enabled) in _harness.FxOverrides)
                 _renderFx.ApplyOverride(name, enabled);
             if (_harness.Daylight is { } daylight)

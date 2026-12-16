@@ -15,6 +15,10 @@ public sealed class TileMap : Entities.TileMapLike
     public int SpawnX { get; }
     public int SpawnY { get; }
     public IReadOnlyList<Door> Doors { get; }
+    /// <summary>Walk-through exits (bridges, paths off the map edge).</summary>
+    public IReadOnlyList<MapWarp> Warps { get; }
+    /// <summary>Sky and mountains behind the north edge; null for most maps.</summary>
+    public MapBackdrop? Backdrop { get; }
     public IReadOnlyList<MapProp> Objects { get; private set; }
     /// <summary>Pixel AABB solids for map props (not tile-stamped).</summary>
     public IReadOnlyList<WorldSolidBox> SolidBoxes { get; private set; }
@@ -77,7 +81,9 @@ public sealed class TileMap : Entities.TileMapLike
         MapLightingSettings? lighting = null,
         IReadOnlyList<LightDef>? lights = null,
         IReadOnlyList<FacadeDecor>? facadeDecor = null,
-        IReadOnlyList<WorldSolidBox>? solidBoxes = null)
+        IReadOnlyList<WorldSolidBox>? solidBoxes = null,
+        IReadOnlyList<MapWarp>? warps = null,
+        MapBackdrop? backdrop = null)
     {
         if (tiles.Length != width * height)
             throw new ArgumentException("tiles length must equal width * height.");
@@ -93,6 +99,8 @@ public sealed class TileMap : Entities.TileMapLike
         SpawnX = spawnX;
         SpawnY = spawnY;
         Doors = doors ?? Array.Empty<Door>();
+        Warps = warps ?? Array.Empty<MapWarp>();
+        Backdrop = backdrop;
         Objects = objects ?? Array.Empty<MapProp>();
         SolidBoxes = solidBoxes ?? Array.Empty<WorldSolidBox>();
         _propBoxes = SolidBoxes;
@@ -141,6 +149,21 @@ public sealed class TileMap : Entities.TileMapLike
         if (!InBounds(tx, ty))
             return true;
         return Collision[ty * Width + tx];
+    }
+
+    public bool TryGetWarp(int tx, int ty, out MapWarp warp)
+    {
+        foreach (var w in Warps)
+        {
+            if (w.Contains(tx, ty))
+            {
+                warp = w;
+                return true;
+            }
+        }
+
+        warp = default;
+        return false;
     }
 
     public bool TryGetDoor(int tx, int ty, out Door door) =>
