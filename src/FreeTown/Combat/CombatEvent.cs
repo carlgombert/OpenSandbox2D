@@ -23,7 +23,11 @@ public enum CombatEventKind
     /// <summary>A bleeding actor dripped blood onto the ground.</summary>
     BleedDrip,
     /// <summary>A player's bullet struck a soft target (a chicken). <see cref="CombatEvent.TargetId"/> says which.</summary>
-    SoftTargetHit
+    SoftTargetHit,
+    /// <summary>An explosive round or mortar detonated. X/Y = blast epicenter, Radius = blast radius.</summary>
+    Explosion,
+    /// <summary>A melee weapon swung. X/Y = swing origin, Dir = aim.</summary>
+    MeleeSlash
 }
 
 /// <summary>
@@ -42,6 +46,8 @@ public readonly record struct CombatEvent
     public float NormalY { get; init; }
     public string WeaponId { get; init; }
     public Npc? Npc { get; init; }
+    /// <summary>The local player hit (PlayerHit / PlayerKilled): their body takes the same gore as an NPC's.</summary>
+    public Player? Player { get; init; }
     /// <summary>Tile id struck, or -1 for a prop.</summary>
     public int TileId { get; init; }
     /// <summary>The local player fired it (camera kick, hit marker, NPC stimuli).</summary>
@@ -49,6 +55,8 @@ public readonly record struct CombatEvent
     public int Damage { get; init; }
     /// <summary>Simulation id of the player who fired it; -1 for NPCs.</summary>
     public int OwnerPlayerId { get; init; }
+    /// <summary>NPC id of the shooter/attacker when fired by an NPC or Arena bot.</summary>
+    public string? OwnerNpcId { get; init; }
     /// <summary>Fired by another machine's player and replayed here (LAN): show it, never act on it.</summary>
     public bool Remote { get; init; }
     /// <summary>Anatomical zone struck on a body hit.</summary>
@@ -57,6 +65,8 @@ public readonly record struct CombatEvent
     public DismemberedParts Severed { get; init; }
     /// <summary>True when a lethal headshot obliterated the head into gore chunks instead of launching it intact.</summary>
     public bool HeadPopped { get; init; }
+    /// <summary>The severed limb burst apart instead of coming off whole (heavy rounds, close shotgun blasts).</summary>
+    public bool LimbBurst { get; init; }
     /// <summary>True for a critical headshot against an NPC.</summary>
     public bool Critical { get; init; }
     /// <summary>South-facing 16×24 character sprite hit coordinates.</summary>
@@ -67,6 +77,8 @@ public readonly record struct CombatEvent
     public bool PostMortem { get; init; }
     /// <summary>The <see cref="SoftTarget.Id"/> struck, for <see cref="CombatEventKind.SoftTargetHit"/>.</summary>
     public int TargetId { get; init; }
+    /// <summary>Blast radius in world pixels for <see cref="CombatEventKind.Explosion"/>, or melee reach for <see cref="CombatEventKind.MeleeSlash"/>.</summary>
+    public float Radius { get; init; }
 
     public CombatEvent()
     {

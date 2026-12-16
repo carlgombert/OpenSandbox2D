@@ -107,7 +107,7 @@ def gun_counter() -> None:
         cv.set(kx, 7, "ivory")  # register keys
     cv.hline(50, 9, 9, "golddark")  # drawer line
 
-    save(cv, "gun_counter", anchor=(32, 26), hitbox=(-31, -13, 62, 14), shadow=NONE)
+    save(cv, "gun_counter", anchor=(32, 26), hitbox=(1, 13, 62, 14), shadow=NONE)
 
 
 def gun_rack_wall() -> None:
@@ -214,7 +214,7 @@ def gun_safe() -> None:
     cv.vline(15, 19, 7, "gold")
     # brass serial plate at top
     cv.rect(8, 14, 8, 2, "brass")
-    save(cv, "gun_safe", anchor=(12, 32), hitbox=(-10, -10, 20, 10), shadow=BLOB(0.9))
+    save(cv, "gun_safe", anchor=(12, 32), hitbox=(2, 22, 20, 10), shadow=BLOB(0.9))
 
 
 def ammo_crates() -> None:
@@ -231,7 +231,7 @@ def ammo_crates() -> None:
     cv.rect(9, 9, 2, 2, "brass")
     cv.rect(17, 9, 2, 2, "brass")
     cv.hline(12, 10, 4, "khaki")
-    save(cv, "ammo_crates", anchor=(14, 23), hitbox=(-12, -9, 24, 9), shadow=BLOB(0.85))
+    save(cv, "ammo_crates", anchor=(14, 23), hitbox=(2, 14, 24, 9), shadow=BLOB(0.85))
 
 
 def target_poster() -> None:

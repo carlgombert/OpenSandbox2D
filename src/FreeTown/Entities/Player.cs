@@ -13,7 +13,9 @@ public sealed class Player
     public const int DefaultMaxHealth = 100;
     /// <summary>Moderate Shift-sprint speed multiplier (~103.6 px/s).</summary>
     public const float SprintMultiplier = 1.48f;
-    public const float SprintAnimScale = 1.38f;
+    /// <summary>Seconds from standing to full speed, and from full speed to a stop.</summary>
+    public const float StartTime = 0.08f;
+    public const float StopTime = 0.06f;
 
     public int PlayerId { get; }
     public float X { get; private set; }
@@ -21,12 +23,20 @@ public sealed class Player
     public Health Health { get; }
     /// <summary>Player wounds and active bleeding state.</summary>
     public BodyDamageState BodyDamage { get; } = new();
+    /// <summary>How the body is drawn this frame; ticked once a frame by the world.</summary>
+    public BodyAnimator Anim { get; }
     public Facing Facing { get; private set; } = Facing.South;
-    public int AnimFrame { get; private set; }
+    /// <summary>Step phase 0..3 of the walk or run cycle (footsteps).</summary>
+    public int AnimFrame => Anim.Phase;
     public bool IsMoving { get; private set; }
     public bool IsSprinting { get; private set; }
+    /// <summary>Facing follows the crosshair this frame (gun drawn).</summary>
+    public bool IsAiming { get; private set; }
+    /// <summary>Drawn seated (a table or stool) until cleared.</summary>
+    public bool IsSeated { get; set; }
 
-    private float _animTime;
+    private float _vx;
+    private float _vy;
 
     public Player(int playerId, float x, float y, int maxHealth = DefaultMaxHealth)
     {
@@ -35,6 +45,8 @@ public sealed class Player
         Y = y;
         Health = new Health(maxHealth);
         Health.Revived += BodyDamage.Reset;
+        Anim = new BodyAnimator(playerId * 97 + 13);
+        Health.Revived += Anim.GetUp;
     }
 
     public int TileX(int tileSize) => (int)((X + BodyWidth / 2f) / tileSize);
@@ -44,6 +56,8 @@ public sealed class Player
     {
         X = x;
         Y = y;
+        _vx = _vy = 0f;
+        Anim.ResetMotion();
     }
 
     public void SetCutscenePose(float x, float y, Facing facing, bool moving, float dt)
@@ -52,12 +66,14 @@ public sealed class Player
         Y = y;
         Facing = facing;
         IsMoving = moving;
-        var frame = AnimFrame;
-        var anim = _animTime;
-        WalkAnim.Step(moving, dt, ref anim, ref frame);
-        _animTime = anim;
-        AnimFrame = frame;
+        IsSprinting = false;
+        IsAiming = false;
+        _vx = _vy = 0f;
     }
+
+    /// <summary>Animation input for this frame.</summary>
+    public BodyAnimInput AnimInput => new(
+        X, Y, Facing, IsMoving, IsSprinting, BodyDamage.Gait, IsAiming, IsSeated);
 
     /// <summary>Moves by a collision-checked offset (knockback, recoil). Does not animate.</summary>
     public void Push(TileMap map, float dx, float dy)
@@ -76,21 +92,31 @@ public sealed class Player
         if (intent.PlayerId != PlayerId)
             return;
 
-        var wantsSprint = intent.Sprint && !intent.Fire && speedScale >= 0.99f && (intent.MoveX != 0 || intent.MoveY != 0);
-        var sprintScale = wantsSprint ? SprintMultiplier : 1f;
-        var dx = intent.MoveX * Speed * speedScale * sprintScale * dt;
-        var dy = intent.MoveY * Speed * speedScale * sprintScale * dt;
+        var mx = (float)intent.MoveX;
+        var my = (float)intent.MoveY;
+        var len = MathF.Sqrt(mx * mx + my * my);
+        if (len > 0f)
+        {
+            mx /= len;   // diagonals are no faster than straight lines
+            my /= len;
+        }
+
+        if (Anim.IsGettingUp)
+            mx = my = 0f;
+
+        var wantsSprint = intent.Sprint && !intent.Fire && speedScale >= 0.99f && len > 0f && BodyDamage.CanSprint;
+        var top = Speed * speedScale * BodyDamage.MoveSpeedScale * (wantsSprint ? SprintMultiplier : 1f);
+        StepVelocity(mx * top, my * top, top, dt);
+
+        IsAiming = lookFacing is not null;
         Facing = lookFacing ?? WalkAnim.FromIntent(intent.MoveX, intent.MoveY, Facing);
 
-        if (dx == 0 && dy == 0)
+        var dx = _vx * dt;
+        var dy = _vy * dt;
+        if (MathF.Abs(dx) < 0.0001f && MathF.Abs(dy) < 0.0001f)
         {
             IsMoving = false;
             IsSprinting = false;
-            var frame = AnimFrame;
-            var anim = _animTime;
-            WalkAnim.Step(false, dt, ref anim, ref frame);
-            _animTime = anim;
-            AnimFrame = frame;
             return;
         }
 
@@ -102,12 +128,33 @@ public sealed class Player
         X = x;
         Y = y;
 
-        IsMoving = MathF.Abs(X - beforeX) > 0.001f || MathF.Abs(Y - beforeY) > 0.001f;
+        // a wall soaks up speed on its axis: no running start stored up against it
+        if (MathF.Abs(X - beforeX) < MathF.Abs(dx) * 0.5f)
+            _vx = 0f;
+        if (MathF.Abs(Y - beforeY) < MathF.Abs(dy) * 0.5f)
+            _vy = 0f;
+
+        IsMoving = len > 0f && (MathF.Abs(X - beforeX) > 0.001f || MathF.Abs(Y - beforeY) > 0.001f);
         IsSprinting = IsMoving && wantsSprint;
-        var f = AnimFrame;
-        var t = _animTime;
-        WalkAnim.Step(IsMoving, dt * (IsSprinting ? SprintAnimScale : 1f), ref t, ref f);
-        _animTime = t;
-        AnimFrame = f;
+    }
+
+    /// <summary>Velocity eases toward the target: a quick start and a quicker stop.</summary>
+    private void StepVelocity(float tx, float ty, float top, float dt)
+    {
+        var stopping = tx == 0f && ty == 0f;
+        var rate = MathF.Max(Speed, top) / (stopping ? StopTime : StartTime);
+        var ex = tx - _vx;
+        var ey = ty - _vy;
+        var err = MathF.Sqrt(ex * ex + ey * ey);
+        var step = rate * dt;
+        if (err <= step || err < 0.0001f)
+        {
+            _vx = tx;
+            _vy = ty;
+            return;
+        }
+
+        _vx += ex / err * step;
+        _vy += ey / err * step;
     }
 }

@@ -19,7 +19,8 @@ public sealed record LookShopDef(
     string? OwnerId,
     float? OpenHour,
     float? CloseHour,
-    string ClosedEn)
+    string ClosedEn,
+    bool Free = false)
 {
     public bool Sells(LookSlot slot) => Slots.Contains(slot);
 }
@@ -81,7 +82,8 @@ public sealed class LookShopCatalog
                 d.Prompt?.En ?? d.Name?.En ?? d.Id,
                 string.IsNullOrWhiteSpace(d.Owner) ? null : d.Owner,
                 d.Hours?.Open, d.Hours?.Close,
-                d.Closed?.En ?? "Closed."));
+                d.Closed?.En ?? "Closed.",
+                d.Free));
         }
 
         return new LookShopCatalog(list);
@@ -98,6 +100,7 @@ public sealed class LookShopCatalog
         public string? Owner { get; set; }
         public HoursDto? Hours { get; set; }
         public TextDto? Closed { get; set; }
+        public bool Free { get; set; }
     }
 
     private sealed class SpotDto

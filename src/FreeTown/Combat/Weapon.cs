@@ -1,4 +1,15 @@
+using System.Text.Json.Serialization;
+
 namespace FreeTown.Combat;
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum ProjectileKind
+{
+    Bullet,
+    Bolt,
+    Rocket,
+    Blade
+}
 
 /// <summary>
 /// Gun definition loaded from <c>content/data/weapons.json</c>. Pure data: feel, ballistics and art hooks.
@@ -8,13 +19,35 @@ public sealed class Weapon
 {
     public string Id { get; init; } = "";
     public string Name { get; init; } = "";
+    /// <summary>"primary", "secondary", or "npc".</summary>
+    public string LoadoutSlot { get; init; } = "";
+    /// <summary>Weapon class tag ("ar", "burst", "dmr", "smg", "shotgun", "sniper", "lmg", "special", "pistol", "machine_pistol", "launcher", "melee").</summary>
+    public string WeaponClass { get; init; } = "";
+    /// <summary>Held in both hands (long guns, the launcher): with one arm gone it sways badly.</summary>
+    public bool TwoHanded { get; init; }
 
     // Trigger and magazine
     public int Damage { get; init; } = 1;
     public float FireInterval { get; init; } = 0.25f;
     public bool Automatic { get; init; }
+    /// <summary>Shots fired per trigger pull (&gt; 1 = burst fire, e.g. 3 for a 3-round burst rifle).</summary>
+    public int BurstCount { get; init; } = 1;
+    /// <summary>Seconds between individual rounds inside a burst.</summary>
+    public float BurstInterval { get; init; } = 0.055f;
     public int MagazineSize { get; init; } = 12;
     public float ReloadTime { get; init; } = 1f;
+
+    // Melee & Explosives
+    public bool IsMelee { get; init; }
+    /// <summary>Total cleave cone in degrees for melee swings.</summary>
+    public float MeleeArcDegrees { get; init; } = 90f;
+    public ProjectileKind ProjectileKind { get; init; } = ProjectileKind.Bullet;
+    /// <summary>Explosion blast radius in world pixels (0 = non-explosive).</summary>
+    public float BlastRadius { get; init; }
+    /// <summary>Peak explosion damage at epicenter (falls off linearly with distance).</summary>
+    public int BlastDamage { get; init; }
+    /// <summary>Multiplier for blast damage dealt to the shooter themselves.</summary>
+    public float SelfDamageScale { get; init; } = 0.65f;
 
     // Ballistics
     public float ProjectileSpeed { get; init; } = 600f;
@@ -86,6 +119,12 @@ public sealed class Weapon
 
     /// <summary>Muzzle distance from the grip along the barrel, px.</summary>
     public float MuzzleLength => MathF.Max(1f, MuzzleX - GripX);
+
+    /// <summary>True for suppressed/silent weapons that stay off the Arena tactical radar.</summary>
+    public bool IsSuppressed => LoudnessScale < 0.50f;
+
+    /// <summary>True when this weapon fires explosive ordnance.</summary>
+    public bool IsExplosive => BlastRadius > 0f && BlastDamage > 0;
 
     public static float DegToRad(float degrees) => degrees * (MathF.PI / 180f);
 }

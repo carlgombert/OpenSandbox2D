@@ -10,6 +10,7 @@ Practical guide for agents writing or revising NPC dialogue (`content/dialogue/*
 - **Real people, not sitcom mouthpieces.** Humor comes from specific human delusion, social friction, and clashing worldviews—a grease-stained tractor mechanic dead-serious about looksmaxxing, an autistic train conductor who thinks that mechanic is the coolest guy alive, a burnt-out ticket clerk stuck next to an angry Soviet babushka.
 - **No forced redemption arcs.** Do not soften a flawed character with a cute "deep down they're a sweetheart" twist every two lines. Let flawed characters actually be flawed, and let other NPCs react to them naturally (e.g., Lena calling out Nina's bigotry and Ivan's staring).
 - **Connect beats with "but then" or "therefore," seldom "and then."** Story scenes, quests, and cutscene transitions should flow from complications (*but then*) and consequences (*therefore*), never flat chains of unrelated errands (*and then*).
+- **Don't overuse puns, quips or punchlines.** That goes for dialogue, cutscenes, item names and descriptions, toasts, and UI. Item and UI text says plainly what the thing is and does.
 - **English only.** All player-facing dialogue and cutscene text uses `"en"` only. Never add `"ru"` fields to `content/dialogue/` or `content/cutscenes/`.
 
 ---
@@ -23,7 +24,7 @@ When models write game dialogue without guardrails, every character collapses in
 | Pattern | Bad example (cut this) | Why it fails |
 | --- | --- | --- |
 | **Antithesis mic-drop** (*"Not X. Y."* / *"A does X. B does Y."*) | *"I took no pleasure in it. I took the flat."* / *"Poor people call contracts absurd. Rich people read them first."* | Reads like a trailer tagline instead of speech. |
-| **Whimsical deadpan** (Wes-Anderson-lite) | *"A train without a valid timetable is just a very large room."* / *"That's how lifeguards cry."* | Makes every NPC sound like the exact same quirk-bot. |
+| **Whimsical one-liners** (Wes-Anderson-lite) | *"A train without a valid timetable is just a very large room."* / *"That's how lifeguards cry."* | Makes every NPC sound like the exact same quirk-bot. |
 | **Sitcom self-summary** | *"You're officially my favorite person in this building. Which isn't hard. My competition is Nina."* | Sounds like a writer's room punchline, not a tired neighbor. |
 | **Fake-edgy sanitization** | Drunk white-trash bartender whose harshest word is *"old cow,"* or a sleazy financier cracking neat Bond-villain puns (*"I have lawyers in four countries, and one of them is very bored"*). | Pulls punches and breaks immersion. |
 

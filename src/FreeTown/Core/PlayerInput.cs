@@ -118,6 +118,10 @@ public static class PlayerInput
             mapToggle: input.WasPressed(Keys.M),
             menuTab: input.WasPressed(Keys.Tab),
             sprint: input.ShiftDown,
-            surrender: input.WasPressed(Keys.E));
+            surrender: input.WasPressed(Keys.E),
+            quickMelee: input.WasPressed(Keys.V),
+            activateStreak: input.WasPressed(Keys.X),
+            scoreboard: input.IsDown(Keys.Tab),
+            loadoutSwap: input.WasPressed(Keys.L));
     }
 }

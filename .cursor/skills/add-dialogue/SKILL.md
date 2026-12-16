@@ -13,7 +13,7 @@ description: >-
 - One file per character under `content/dialogue/`.
 - **English only** (`en`). Do not add `"ru"` fields in `content/dialogue/` or `content/cutscenes/`.
 - Read [docs/writing-guide.md](../../../docs/writing-guide.md) and [docs/characters.md](../../../docs/characters.md) before writing or revising any dialogue or cutscenes.
-- Write every character in their own distinct voice and worldview. Avoid uniform deadpan quips, antithesis punchlines, sanitized/PG corporate tone, or turning traits into forced parody.
+- Write every character in their own distinct voice and worldview. Don't overuse quips, puns or punchlines. No antithesis mic-drops, no sanitized/PG corporate tone, and no traits turned into forced parody.
 - Keep lines readable for the 480x270 dialogue box (typically 80–240 characters, under ~250).
 - Use only existing portraits (`neutral`, `happy`, `worried`).
 - IDs: lowercase `snake_case`. Preserve existing node IDs, `requires`, `effects`, and test-referenced strings when revising existing graphs.

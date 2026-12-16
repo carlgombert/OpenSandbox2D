@@ -327,6 +327,281 @@ public class GunplayTests
         Assert.Equal(1, splats);
     }
 
+    [Fact]
+    public void GunState_BurstFire_FiresThreeRoundsPerTap_ThenWaitsFireInterval()
+    {
+        var burst = new Weapon
+        {
+            Id = "burst", FireInterval = 0.34f, BurstCount = 3, BurstInterval = 0.055f,
+            MagazineSize = 30, ReloadTime = 1.5f
+        };
+        var gun = new GunState(burst);
+        var fired = 0;
+
+        // Single tap & immediate release must still complete all 3 shots of the burst.
+        if (gun.Update(0.016f, true, false).HasFlag(GunTick.Fired))
+            fired++;
+        for (var i = 0; i < 15; i++)
+        {
+            if (gun.Update(0.016f, false, false).HasFlag(GunTick.Fired))
+                fired++;
+        }
+
+        Assert.Equal(3, fired);
+        Assert.Equal(27, gun.Ammo);
+        Assert.Equal(0, gun.BurstRemaining);
+
+        // Next tap right after burst ends is still gated by inter-burst FireInterval.
+        Assert.False(gun.Update(0.05f, true, false).HasFlag(GunTick.Fired));
+        gun.Update(0.35f, false, false);
+        // After waiting past FireInterval, a fresh tap starts a second 3-round burst.
+        Assert.True(gun.Update(0.016f, true, false).HasFlag(GunTick.Fired));
+        Assert.Equal(2, gun.BurstRemaining);
+    }
+
+    [Fact]
+    public void GunState_BurstFire_CancelReloadAbortsRemainingBurst()
+    {
+        var burst = new Weapon
+        {
+            Id = "burst", FireInterval = 0.34f, BurstCount = 3, BurstInterval = 0.06f,
+            MagazineSize = 30, ReloadTime = 1.5f
+        };
+        var gun = new GunState(burst);
+        Assert.True(gun.Update(0.016f, true, false).HasFlag(GunTick.Fired));
+        Assert.Equal(2, gun.BurstRemaining);
+        gun.CancelReload();
+        Assert.Equal(0, gun.BurstRemaining);
+        for (var i = 0; i < 10; i++)
+            Assert.False(gun.Update(0.02f, false, false).HasFlag(GunTick.Fired));
+        Assert.Equal(29, gun.Ammo);
+    }
+
+    [Fact]
+    public void GunState_ReloadSpeedScale_SpeedsUpReload()
+    {
+        var gun = new GunState(Semi);
+        gun.Update(0.016f, true, false);
+        Assert.True(gun.Update(0.016f, false, true, reloadSpeedScale: 0.7f).HasFlag(GunTick.ReloadStarted));
+        Assert.True(gun.IsReloading);
+        // Should finish by 0.72s (faster than base 1.0s).
+        Assert.True(gun.Update(0.72f, false, false, reloadSpeedScale: 0.7f).HasFlag(GunTick.ReloadFinished));
+        Assert.Equal(Semi.MagazineSize, gun.Ammo);
+    }
+
+    [Fact]
+    public void GunState_MeleeWeapon_NeverConsumesAmmoOrReloads()
+    {
+        var knife = new Weapon { Id = "combat_knife", IsMelee = true, FireInterval = 0.35f, MagazineSize = 1 };
+        var gun = new GunState(knife);
+        for (var i = 0; i < 5; i++)
+        {
+            var t = gun.Update(0.4f, true, false);
+            Assert.True(t.HasFlag(GunTick.Fired));
+            Assert.False(t.HasFlag(GunTick.ReloadStarted));
+            Assert.False(gun.IsReloading);
+            gun.Update(0.02f, false, false);
+        }
+    }
+
+    [Fact]
+    public void CombatSystem_MeleeWeapon_HitsEnemyInArc_AndBlockedByWall()
+    {
+        var map = Map(12, 6);
+        var player = new Player(0, 3 * 16 + 2, 3 * 16 + 2);
+        var nearNpc = new Npc("near", "N", "Near", "m", 4, 3, 16, "", "fog", maxHealth: 60);
+        var behindNpc = new Npc("back", "B", "Back", "m", 2, 3, 16, "", "fog", maxHealth: 60);
+        var sys = System(map);
+        sys.Equip(new Weapon
+        {
+            Id = "combat_knife", IsMelee = true, MeleeArcDegrees = 95f,
+            Damage = 100, Range = 26f, FireInterval = 0.35f
+        });
+
+        // Swing east: hits nearNpc, misses behindNpc.
+        sys.UpdatePlayerGun(player, map, player.X + 40f, player.Y + 6f, true, false, 1 / 60f);
+        sys.Step(1 / 60f, map, new[] { nearNpc, behindNpc }, player);
+
+        Assert.Contains(sys.Events, e => e.Kind == CombatEventKind.MeleeSlash && e.FromPlayer);
+        Assert.True(nearNpc.IsDead);
+        Assert.False(behindNpc.IsDead);
+
+        // Wall between player and target blocks melee cleave.
+        var walled = Map(12, 6, wallColumn: 4);
+        var blockedNpc = new Npc("wall", "W", "Wall", "m", 5, 3, 16, "", "fog", maxHealth: 60);
+        var wsys = System(walled);
+        wsys.Equip(new Weapon
+        {
+            Id = "combat_knife", IsMelee = true, MeleeArcDegrees = 95f,
+            Damage = 100, Range = 40f, FireInterval = 0.35f
+        });
+        wsys.UpdatePlayerGun(player, walled, player.X + 40f, player.Y + 6f, true, false, 1 / 60f);
+        wsys.Step(1 / 60f, walled, new[] { blockedNpc }, player);
+        Assert.False(blockedNpc.IsDead);
+    }
+
+    [Fact]
+    public void CombatSystem_ExplosiveRocket_DamagesRadius_AndWallsShieldTargets()
+    {
+        var map = Map(20, 10, wallColumn: 10);
+        var player = new Player(0, 2 * 16 + 2, 4 * 16 + 2);
+        var exposed = new Npc("exp", "E", "Exposed", "m", 9, 4, 16, "", "fog", maxHealth: 80);
+        var shielded = new Npc("shd", "S", "Shielded", "m", 11, 4, 16, "", "fog", maxHealth: 80);
+        var sys = System(map);
+        sys.Equip(new Weapon
+        {
+            Id = "rpg", Damage = 120, FireInterval = 0.9f, MagazineSize = 1, ReloadTime = 2f,
+            ProjectileKind = ProjectileKind.Rocket, BlastRadius = 48f, BlastDamage = 120,
+            ProjectileSpeed = 320f, Range = 420f
+        });
+
+        // Fire east toward the wall at col 10 (exposed sits just west of wall at col 9, shielded east at col 11).
+        sys.UpdatePlayerGun(player, map, 10 * 16f, 4 * 16f + 6f, true, false, 1 / 60f);
+        for (var i = 0; i < 40; i++)
+            sys.Step(1 / 60f, map, new[] { exposed, shielded }, player);
+
+        Assert.Contains(sys.Events, e => e.Kind == CombatEventKind.Explosion);
+        Assert.True(exposed.IsDead);
+        Assert.False(shielded.IsDead);
+        Assert.Equal(80, shielded.Health.Current);
+    }
+
+    [Fact]
+    public void WeaponsJson_NewArsenal_AllSpritesIconsAndSfxValid()
+    {
+        FreeTown.Rendering.Palette.LoadDefaults();
+        var root = RepoRoot();
+        var weapons = WeaponCatalog.LoadFromFile(Path.Combine(root, "content", "data", "weapons.json"));
+        var items = FreeTown.Economy.ItemCatalog.LoadFromFile(Path.Combine(root, "content", "data", "items.json"));
+        var sfx = SfxRecipe.LoadFromFile(Path.Combine(root, "content", "data", "sfx.json"));
+
+        var expectedNew = new[]
+        {
+            "burst_rifle", "battle_rifle", "as_val", "auto_shotgun", "bolt_sniper",
+            "crossbow", "stechkin", "pb_pistol", "rpg", "ballistic_knife", "combat_knife"
+        };
+
+        foreach (var id in expectedNew)
+        {
+            Assert.True(weapons.TryGetValue(id, out var w), $"Missing weapon {id}");
+            Assert.True(w!.LoadoutSlot is "primary" or "secondary", $"Bad loadoutSlot on {id}: {w.LoadoutSlot}");
+            Assert.True(items.TryGet(id, out _), $"Missing item {id}");
+            Assert.True(sfx.ContainsKey(w.Sound), $"Missing SFX '{w.Sound}' for {id}");
+
+            var spritePath = Path.Combine(root, "content", "sprites", $"{w.Sprite}.sprite.json");
+            Assert.True(File.Exists(spritePath), $"Missing weapon sprite {spritePath}");
+            var sprite = FreeTown.Rendering.SpriteDef.Parse(File.ReadAllText(spritePath));
+            Assert.Equal(w.Sprite, sprite.Id);
+
+            var iconPath = Path.Combine(root, "content", "icons", $"icon_{id}.sprite.json");
+            Assert.True(File.Exists(iconPath), $"Missing weapon icon {iconPath}");
+            var icon = FreeTown.Rendering.SpriteDef.Parse(File.ReadAllText(iconPath));
+            Assert.Equal($"icon_{id}", icon.Id);
+        }
+
+        Assert.Equal(3, weapons["burst_rifle"].BurstCount);
+        Assert.True(weapons["as_val"].IsSuppressed);
+        Assert.True(weapons["pb_pistol"].IsSuppressed);
+        Assert.True(weapons["crossbow"].IsSuppressed);
+        Assert.Equal(ProjectileKind.Bolt, weapons["crossbow"].ProjectileKind);
+        Assert.True(weapons["rpg"].IsExplosive);
+        Assert.Equal(ProjectileKind.Rocket, weapons["rpg"].ProjectileKind);
+        Assert.Equal(ProjectileKind.Blade, weapons["ballistic_knife"].ProjectileKind);
+        Assert.True(weapons["combat_knife"].IsMelee);
+        Assert.True(sfx.ContainsKey("explosion"));
+        Assert.True(sfx.ContainsKey("gore_gib"));
+    }
+
+    [Fact]
+    public void ExplosiveGore_CloseBlastObliteratesAndPostMortemBlastGibsExistingCorpse()
+    {
+        var map = Map(20, 12);
+        var player = new Player(0, 2 * 16f, 5 * 16f);
+        var closeNpc = new Npc("close", "C", "Close", "m", 8, 5, 16, "", "fog", maxHealth: 80);
+        var corpseNpc = new Npc("dead", "D", "Dead", "m", 9, 5, 16, "", "fog", maxHealth: 80);
+        corpseNpc.Health.Damage(80); // Already dead intact corpse!
+        Assert.False(corpseNpc.BodyDamage.IsObliterated);
+
+        var sys = System(map);
+        sys.ResolveExplosion(
+            ex: closeNpc.X + Npc.BodyWidth * 0.5f,
+            ey: closeNpc.Y + Npc.BodyHeight,
+            radius: 56f,
+            blastDamage: 145,
+            selfDamageScale: 0.65f,
+            weaponId: "rpg",
+            ownerPlayerId: 0,
+            isRemote: false,
+            fromAlly: false,
+            map: map,
+            npcs: new[] { closeNpc, corpseNpc },
+            player: player,
+            directNpc: closeNpc);
+
+        // Living close victim is completely obliterated with all limbs + torso shredded
+        Assert.True(closeNpc.IsDead);
+        Assert.True(closeNpc.BodyDamage.IsObliterated);
+        Assert.True(closeNpc.BodyDamage.IsDecapitated);
+        Assert.True(closeNpc.BodyDamage.IsTorsoShredded);
+        Assert.True((closeNpc.BodyDamage.Severed & DismemberedParts.LeftArm) != 0);
+        Assert.True((closeNpc.BodyDamage.Severed & DismemberedParts.RightArm) != 0);
+        Assert.True((closeNpc.BodyDamage.Severed & DismemberedParts.LeftLeg) != 0);
+        Assert.True((closeNpc.BodyDamage.Severed & DismemberedParts.RightLeg) != 0);
+
+        // Already-dead intact corpse caught in the RPG blast is blown apart post-mortem!
+        Assert.True(corpseNpc.BodyDamage.IsObliterated);
+        Assert.Contains(sys.Events, e => e.Npc == corpseNpc && e.PostMortem && (e.Severed & DismemberedParts.Obliterated) != 0);
+    }
+
+    [Fact]
+    public void CombatFx_ObliterationLaunchesMultipleLimbsGibsStreaksAndWallBlood()
+    {
+        FreeTown.Rendering.Palette.LoadDefaults();
+        var root = RepoRoot();
+        var weapons = WeaponCatalog.LoadFromFile(Path.Combine(root, "content", "data", "weapons.json"));
+        var fx = new FreeTown.Rendering.Fx.CombatFx(weapons, new CombatConfig(), null)
+        {
+            // Vertical wall just east of the blast at x = 130 so flying limbs & gibs slam into it!
+            IsSolidWorld = (wx, wy) => wx >= 130f || wx <= 70f
+        };
+
+        var npc = new Npc("target", "T", "Target", "m", 6, 5, 16, "", "fog", maxHealth: 80, spriteId: "player");
+        npc.Health.Damage(80);
+        var all = DismemberedParts.Obliterated | DismemberedParts.Head | DismemberedParts.LeftArm
+            | DismemberedParts.RightArm | DismemberedParts.LeftLeg | DismemberedParts.RightLeg | DismemberedParts.TorsoShredded;
+        npc.BodyDamage.SeverMask(all);
+
+        fx.Handle(new CombatEvent
+        {
+            Kind = CombatEventKind.NpcKilled,
+            X = 100f,
+            Y = 90f,
+            Height = 10f,
+            DirX = 1f,
+            DirY = 0f,
+            Radius = 1f,
+            WeaponId = "rpg",
+            Npc = npc,
+            FromPlayer = true,
+            Damage = 145,
+            Severed = all,
+            Critical = true,
+            WoundSeverity = 3
+        });
+
+        Assert.True(fx.Limbs.Count >= 5, $"Expected all limbs + torn torso launched, got {fx.Limbs.Count}");
+        Assert.True(fx.Gibs.Count >= 20, $"Expected chunky meat/bone gibs, got {fx.Gibs.Count}");
+        Assert.True(fx.Streaks.Count >= 8, $"Expected radial ground blood streaks, got {fx.Streaks.Count}");
+        Assert.True(fx.TryGetCorpse(npc, out var corpse) && corpse.Obliterated);
+
+        // Step physics: limbs & gibs fly into the nearby walls and splatter blood onto them!
+        for (int i = 0; i < 90; i++)
+            fx.Update(1f / 60f);
+
+        Assert.NotEmpty(fx.WallBloods);
+        Assert.NotEmpty(fx.Splats);
+    }
+
     private static CombatSystem System(TileMap map) =>
         new(new CombatConfig(), new Dictionary<string, Weapon>(), map.IsBlocked);
 

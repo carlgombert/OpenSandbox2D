@@ -1,0 +1,28 @@
+{
+  "id": "gun_stechkin",
+  "width": 15,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "W": "woodlight",
+    "b": "bark",
+    "d": "void",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "m": "steeldark",
+    "s": "steel",
+    "w": "woodmid"
+  },
+  "pixels": [
+    "..kkkkkkkkkkkk.",
+    ".khlllllllllllk",
+    ".ksssssssssssdk",
+    ".kmmggggkkkkkk.",
+    ".kgwwk..k......",
+    ".kgwWkkk.......",
+    "..kbwk.........",
+    "..kslk........."
+  ]
+}

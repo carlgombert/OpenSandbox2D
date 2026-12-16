@@ -1,0 +1,24 @@
+{
+  "id": "gun_combat_knife",
+  "width": 14,
+  "height": 6,
+  "chars": {
+    ".": "",
+    "W": "woodlight",
+    "b": "brass",
+    "c": "graphite",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "s": "steel",
+    "w": "woodmid"
+  },
+  "pixels": [
+    "....k.kkkkkk..",
+    "kkkkbhhhhhllk.",
+    "kWWwbhssssshhk",
+    "kwwwbsllllk...",
+    "kkkkbkkkkk....",
+    "....k........."
+  ]
+}

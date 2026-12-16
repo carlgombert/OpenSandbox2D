@@ -26,7 +26,8 @@ public static class ItemUse
 
         used = def;
         var canStopBleed = def.StopsBleed && body is { IsBleeding: true };
-        if (health.Current >= health.Max && !canStopBleed)
+        var canRestore = def.RestoresLimbs && body is not null && body.SeveredLimbs != DismemberedParts.None;
+        if (health.Current >= health.Max && !canStopBleed && !canRestore)
             return ItemUseResult.AlreadyFull;
 
         inventory.TakeFromSlot(inventory.SelectedHotbar, 1);
@@ -37,6 +38,8 @@ public static class ItemUse
                 body.StopBleeding();
             else
                 body.ReduceBleeding(0.45f);
+            if (def.RestoresLimbs)
+                body.RestoreLimbs();
 
             if (health.Current >= health.Max)
                 body.ClearSuperficialWounds();

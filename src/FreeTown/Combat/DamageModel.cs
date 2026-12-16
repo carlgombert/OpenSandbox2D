@@ -9,7 +9,8 @@ public readonly record struct DamageResult(
     DismemberedParts NewlySevered,
     bool HeadPopped,
     float BleedRate,
-    float BleedDuration);
+    float BleedDuration,
+    bool LimbBurst = false);
 
 /// <summary>
 /// Pure damage, falloff, armor penetration, bleeding, and dismemberment rules.
@@ -69,7 +70,7 @@ public static class DamageModel
 
     /// <summary>
     /// Full resolution of one hit: final damage, wound severity, bleeding, and whether a limb/head is severed.
-    /// Protected Story cast NPCs (<paramref name="canKill"/> == false) never dismember.
+    /// Protected Story cast NPCs (<paramref name="canKill"/> == false) never dismember; the player does.
     /// </summary>
     public static DamageResult Evaluate(
         int baseDamage,
@@ -101,9 +102,10 @@ public static class DamageModel
 
         var newlySevered = DismemberedParts.None;
         var headPopped = false;
+        var limbBurst = false;
 
-        // Dismemberment: never on the living player and never on protected Story cast NPCs.
-        if (!isPlayerTarget && canKill)
+        // Dismemberment: the player loses limbs like anyone else; protected Story cast NPCs never do.
+        if (canKill)
         {
             switch (zone)
             {
@@ -140,6 +142,8 @@ public static class DamageModel
                         {
                             newlySevered = part;
                             severity = 3;
+                            // a heavy round or a close shotgun blast doesn't take the limb off whole: it bursts it
+                            limbBurst = effectiveGore >= 1.75f && (damage >= 45 || weapon is { PelletCount: > 1 } || postMortem);
                             // Tearing off a leg or arm deals shock bonus damage on living targets.
                             if (!postMortem && !lethal)
                                 damage += Math.Max(6, (int)(targetMaxHp * 0.14f));
@@ -195,6 +199,7 @@ public static class DamageModel
             newlySevered,
             headPopped,
             bleedRate,
-            bleedDuration);
+            bleedDuration,
+            limbBurst);
     }
 }

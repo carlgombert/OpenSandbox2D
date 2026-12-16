@@ -1,0 +1,37 @@
+{
+  "id": "icon_as_val",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "oxblood",
+    "c": "burgundy",
+    "d": "gunmetal",
+    "e": "irondark",
+    "f": "steeldark",
+    "g": "slate",
+    "h": "iron",
+    "i": "steel",
+    "j": "steelight",
+    "k": "chrome"
+  },
+  "pixels": [
+    "............eiia",
+    "...........eiija",
+    "..........eiifaa",
+    ".........eiifaa.",
+    "........eiifaa..",
+    ".......hiifaa...",
+    "......hkjjaa....",
+    ".....akifaa.....",
+    "....adgffaa.....",
+    "...adadaacaa....",
+    "..adadaabcaa....",
+    ".adadaa..baa....",
+    "adddaa....a.....",
+    ".aaaa...........",
+    "..aa............",
+    "................"
+  ]
+}

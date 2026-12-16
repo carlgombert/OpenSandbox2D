@@ -1,0 +1,22 @@
+{
+  "gunGameLadder": [
+    "pistol",
+    "pb_pistol",
+    "revolver",
+    "stechkin",
+    "smg",
+    "shotgun",
+    "auto_shotgun",
+    "rifle",
+    "burst_rifle",
+    "as_val",
+    "battle_rifle",
+    "lmg",
+    "sniper",
+    "bolt_sniper",
+    "rpg",
+    "crossbow",
+    "ballistic_knife",
+    "combat_knife"
+  ]
+}

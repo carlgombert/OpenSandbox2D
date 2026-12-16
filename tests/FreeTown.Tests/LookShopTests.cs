@@ -134,9 +134,15 @@ public class LookShopTests
             Assert.True(File.Exists(Path.Combine(repo, "content", "maps", s.MapId + ".json")), $"{s.Id}: no map {s.MapId}");
             if (s.OwnerId is not null)
                 Assert.Contains(s.OwnerId, npcIds);
-            foreach (var slot in s.Slots)
-                Assert.All(looks.Options(slot), o => Assert.True(o.Price > 0, $"{slot} {o.Id} has no price"));
+            if (!s.Free)
+            {
+                foreach (var slot in s.Slots)
+                    Assert.All(looks.Options(slot), o =>
+                        Assert.True(o.Price > 0 || (slot == LookSlot.Headgear && o.Id == "none"), $"{slot} {o.Id} has no price"));
+            }
         }
+
+        Assert.Contains(shops.Shops, s => s.Id == "arena_locker" && s.Free && s.MapId == "interior_arena_lobby");
 
         // nobody sells skin: it is picked once, at the start of a game
         Assert.DoesNotContain(shops.Shops, s => s.Sells(LookSlot.Skin));

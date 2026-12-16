@@ -16,7 +16,14 @@ public sealed class Projectile
     /// <summary>Player simulation id (0 local, 100+ remote), or -1 for NPC shots.</summary>
     public int OwnerPlayerId { get; }
     public string? OwnerNpcId { get; init; }
+    /// <summary>Arena team id (-1 = non-arena, 0 = FFA, 1 = Alpha, 2 = Bravo).</summary>
+    public int TeamId { get; init; } = -1;
     public string WeaponId { get; init; } = "";
+    public ProjectileKind Kind { get; init; } = ProjectileKind.Bullet;
+    public float BlastRadius { get; init; }
+    public int BlastDamage { get; init; }
+    public float SelfDamageScale { get; init; } = 0.65f;
+    public bool IsExplosive => BlastRadius > 0f && BlastDamage > 0;
     public float Height { get; init; }
     public float Range { get; init; } = float.MaxValue;
     public float Drag { get; init; }

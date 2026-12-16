@@ -200,6 +200,26 @@ public class PlayerLookTests
         Assert.All(c.Options(LookSlot.Haircut), o => Assert.NotNull(o.Sprite));
         Assert.All(c.Options(LookSlot.Outfit), o => Assert.NotNull(o.Sprite));
         Assert.Equal(c.Default, c.Normalize(c.Default));
+        Assert.Contains(c.Options(LookSlot.Outfit), o => o.Id == "mil_woodland");
+        Assert.Contains(c.Options(LookSlot.Outfit), o => o.Id == "mil_spetsnaz");
+        Assert.Contains(c.Options(LookSlot.Outfit), o => o.Id == "mil_vdv");
+        Assert.Contains(c.Options(LookSlot.Headgear), o => o.Id == "helmet_steel" && o.SuppressHair);
+        Assert.Contains(c.Options(LookSlot.Headgear), o => o.Id == "beret_vdv" && !o.SuppressHair);
+    }
+
+    [Fact]
+    public void Compose_HeadgearLayersOverHair_AndSuppressesHairWhenNull()
+    {
+        var helmet = new Color(70, 90, 60);
+        var body = new[] { Skin, Coat, Skin };
+        var hair = new[] { Hair, Clear, Clear };
+        var head = new[] { helmet, Clear, Clear };
+        var px = PlayerLookComposer.Compose(body, null, hair, new Dictionary<Color, Color>(), new Dictionary<Color, Color>(), null, head);
+        Assert.Equal(new[] { helmet, Coat, Skin }, px);
+
+        // When hair is suppressed (null), headgear still overlays body cleanly.
+        var pxSup = PlayerLookComposer.Compose(body, null, null, new Dictionary<Color, Color>(), new Dictionary<Color, Color>(), null, head);
+        Assert.Equal(new[] { helmet, Coat, Skin }, pxSup);
     }
 
     private static string FindRepoRoot()

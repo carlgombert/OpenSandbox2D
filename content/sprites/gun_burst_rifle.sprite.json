@@ -1,0 +1,29 @@
+{
+  "id": "gun_burst_rifle",
+  "width": 24,
+  "height": 9,
+  "chars": {
+    ".": "",
+    "a": "slate",
+    "c": "graphite",
+    "d": "void",
+    "f": "lagoon",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "m": "steeldark",
+    "s": "steel"
+  },
+  "pixels": [
+    "........kkfk........kk..",
+    "kkk...kkkkkkkkkkkkkkkkk.",
+    "kaak.kghlllllllmsssssssk",
+    "kggkkkgsssssssmagggggsdk",
+    "kgccggggmggkkkkkkkkkkkk.",
+    "kccckkgkkgk..ksk........",
+    ".kkkk.kg.ksk..ksk.......",
+    ".......k..kgk..k........",
+    "...........kk..........."
+  ]
+}

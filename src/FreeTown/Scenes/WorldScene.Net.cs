@@ -3,6 +3,7 @@ using FreeTown.Entities;
 using FreeTown.Net;
 using FreeTown.NpcAi;
 using FreeTown.Rendering;
+using FreeTown.Rendering.Fx;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace FreeTown.Scenes;
@@ -114,6 +115,7 @@ public sealed partial class WorldScene
         switch (e.Kind)
         {
             case CombatEventKind.Shot:
+            case CombatEventKind.MeleeSlash:
                 NetOutbox.Add(new ShotMessage(
                     NetId, _map.Id,
                     _player.X + Player.BodyWidth / 2f, _player.Y + Player.BodyHeight,
@@ -152,21 +154,44 @@ public sealed partial class WorldScene
     {
         foreach (var rp in RemotePlayers)
         {
-            if (!OnThisMap(rp) || rp.State is not { } s || s.Health <= 0)
+            if (!OnThisMap(rp) || rp.State is not { } s)
+            {
+                _combat.Fx.ClearCorpse(rp.BodyId);
                 continue;
-            var spriteId = PlayerLookComposer.SpriteIdFor(rp.SimId);
-            if (!_sprites.TryGetCharacter(spriteId, out _, out _))
-                spriteId = "player";
+            }
+
+            var spriteId = RemoteSpriteId(rp);
             var x = rp.X;
             var y = rp.Y;
+            if (s.Health <= 0)
+            {
+                _combat.AddRemoteCorpse(drawables, spriteBatch, RemoteBody(rp));
+                continue;
+            }
+
+            _combat.Fx.ClearCorpse(rp.BodyId);
             var facing = Enum.IsDefined(typeof(Facing), (int)s.Facing) ? (Facing)s.Facing : Facing.South;
+            var (column, lift) = BodyFrames.Unpack(s.AnimFrame);
             drawables.Add((y + Player.BodyHeight, () => DrawBody(
-                spriteBatch, spriteId, x, y, Player.BodyWidth, Player.BodyHeight, facing, s.AnimFrame)));
+                spriteBatch, spriteId, x, y, Player.BodyWidth, Player.BodyHeight, facing, column, lift: lift, remote: rp)));
             if (s.GunDrawn && !string.IsNullOrEmpty(s.WeaponId))
                 _combat.AddRemoteGun(drawables, spriteBatch, s.WeaponId,
                     x + Player.BodyWidth / 2f, y + Player.BodyHeight, s.AimX, s.AimY);
         }
     }
+
+    private string RemoteSpriteId(RemotePlayer rp)
+    {
+        var spriteId = PlayerLookComposer.SpriteIdFor(rp.SimId);
+        return _sprites.TryGetCharacter(spriteId, out _, out _) ? spriteId : "player";
+    }
+
+    private BodyRef RemoteBody(RemotePlayer rp) =>
+        new(rp.BodyId, RemoteSpriteId(rp), rp.X + Player.BodyWidth / 2f, rp.Y + Player.BodyHeight, rp.Damage);
+
+    /// <summary>LAN players lying dead on this map, for their blood pools.</summary>
+    private IEnumerable<BodyRef> DeadRemoteBodies() =>
+        RemotePlayers.Where(rp => OnThisMap(rp) && rp.State!.Health <= 0).Select(RemoteBody);
 
     private void DrawRemoteShadows(SpriteBatch spriteBatch, Microsoft.Xna.Framework.Color tint)
     {

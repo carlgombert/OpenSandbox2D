@@ -1,0 +1,63 @@
+{
+  "callsigns": [
+    "Volk", "Sokol", "Korshun", "Berkut", "Buran", "Grif",
+    "Skif", "Bars", "Vityaz", "Kobra", "Tigr", "Shkval"
+  ],
+  "outfits": [
+    "mil_fatigues", "mil_woodland", "mil_desert", "mil_arctic",
+    "mil_urban", "mil_spetsnaz", "mil_vdv", "mil_officer"
+  ],
+  "headgear": [
+    "helmet_steel", "helmet_tactical", "balaclava",
+    "beret_vdv", "beret_spetsnaz", "ushanka_mil", "cap_patrol"
+  ],
+  "primaryWeapons": [
+    "rifle", "burst_rifle", "battle_rifle", "as_val",
+    "smg", "shotgun", "auto_shotgun", "sniper", "bolt_sniper", "lmg", "crossbow"
+  ],
+  "secondaryWeapons": [
+    "pistol", "revolver", "stechkin", "pb_pistol", "rpg", "ballistic_knife", "combat_knife"
+  ],
+  "difficulties": [
+    {
+      "id": "Recruit",
+      "reactionSeconds": 0.65,
+      "aimErrorDegrees": 15.0,
+      "fireCadenceScale": 1.45,
+      "moveSpeedScale": 0.85,
+      "sightRange": 230.0,
+      "strafeChance": 0.25,
+      "usesKillstreaks": false
+    },
+    {
+      "id": "Regular",
+      "reactionSeconds": 0.40,
+      "aimErrorDegrees": 9.5,
+      "fireCadenceScale": 1.18,
+      "moveSpeedScale": 0.96,
+      "sightRange": 280.0,
+      "strafeChance": 0.50,
+      "usesKillstreaks": false
+    },
+    {
+      "id": "Hardened",
+      "reactionSeconds": 0.24,
+      "aimErrorDegrees": 5.2,
+      "fireCadenceScale": 1.00,
+      "moveSpeedScale": 1.04,
+      "sightRange": 330.0,
+      "strafeChance": 0.72,
+      "usesKillstreaks": true
+    },
+    {
+      "id": "Veteran",
+      "reactionSeconds": 0.14,
+      "aimErrorDegrees": 2.6,
+      "fireCadenceScale": 0.90,
+      "moveSpeedScale": 1.10,
+      "sightRange": 370.0,
+      "strafeChance": 0.88,
+      "usesKillstreaks": true
+    }
+  ]
+}

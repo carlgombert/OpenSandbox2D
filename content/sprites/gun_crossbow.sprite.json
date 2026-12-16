@@ -1,0 +1,29 @@
+{
+  "id": "gun_crossbow",
+  "width": 19,
+  "height": 9,
+  "chars": {
+    ".": "",
+    "W": "woodlight",
+    "b": "bark",
+    "c": "crimson",
+    "f": "fog",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "s": "steel",
+    "w": "woodmid"
+  },
+  "pixels": [
+    ".........kk........",
+    "........klsk.......",
+    "....kkkkkfgsk......",
+    "kkk.kccWffgslhllhhk",
+    "kWwkwgWWwwggskkkkk.",
+    "kbwwkkggkfggk......",
+    ".kkkk.kgkklsk......",
+    ".......k..kk.......",
+    "..................."
+  ]
+}

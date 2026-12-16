@@ -25,6 +25,8 @@ public sealed class WorldCombat : IDisposable
     private readonly CombatPainter _painter;
     private readonly List<LightDef> _lights = new();
     private float _stance;
+    /// <summary>Clock for the wander of a long gun held one-handed.</summary>
+    private float _sway;
     private float _aimX;
     private float _aimY;
     private bool _hasAim;
@@ -37,7 +39,9 @@ public sealed class WorldCombat : IDisposable
     public IReadOnlyList<CombatEvent> Events => System.Events;
     public bool Frozen => Fx.Frozen;
     /// <summary>Gun out: body faces the crosshair, camera leans, full reticle.</summary>
-    public bool GunDrawn => _stance > 0f && System.Gun is not null;
+    public bool GunDrawn => (KeepGunDrawn || _stance > 0f) && System.Gun is not null;
+    /// <summary>True in Arena matches so the fighter's weapon stays drawn and aimed at all times.</summary>
+    public bool KeepGunDrawn { get; set; }
     public bool HasAim => _hasAim;
     public float AimX => _aimX;
     public float AimY => _aimY;
@@ -61,7 +65,22 @@ public sealed class WorldCombat : IDisposable
         System = new CombatSystem(config, weapons, (tx, ty) =>
             map.IsBlocked(tx, ty) &&
             !(map.InBounds(tx, ty) && passThrough.Contains(TileColors.KeyForId(map.TileAt(tx, ty)) ?? "")));
-        Fx = new CombatFx(weapons, config, sfx);
+        Fx = new CombatFx(weapons, config, sfx)
+        {
+            IsSolidWorld = (wx, wy) =>
+            {
+                var tx = (int)MathF.Floor(wx / map.TileSize);
+                var ty = (int)MathF.Floor(wy / map.TileSize);
+                if (map.IsBlocked(tx, ty))
+                    return true;
+                foreach (var box in map.SolidBoxes)
+                {
+                    if (wx >= box.X && wx <= box.X + box.W && wy >= box.Y && wy <= box.Y + box.H)
+                        return true;
+                }
+                return false;
+            }
+        };
         _painter = new CombatPainter(sprites);
     }
 
@@ -133,6 +152,7 @@ public sealed class WorldCombat : IDisposable
         var (sx, sy) = Shoulder(player);
         Fx.SetListener(sx, sy + _config.BulletHeight);
         Fx.Update(dt);
+        Fx.UpdateProjectiles(System.Projectiles, dt);
         if (bodies)
             Fx.Camera.Update(dt, 0f, 0f);
     }
@@ -148,9 +168,11 @@ public sealed class WorldCombat : IDisposable
     /// <summary>Hit-stop frames: only feedback timers and the camera run.</summary>
     public void UpdatePresentation(float dt, Player player)
     {
+        _sway += dt;
         var (sx, sy) = Shoulder(player);
         Fx.SetListener(sx, sy + _config.BulletHeight);
         Fx.Update(dt);
+        Fx.UpdateProjectiles(System.Projectiles, dt);
 
         float leanX = 0f, leanY = 0f;
         if (GunDrawn && _hasAim)
@@ -188,15 +210,34 @@ public sealed class WorldCombat : IDisposable
 
     // ---- drawing ---------------------------------------------------------------------------
 
-    public void DrawGround(SpriteBatch sb, float camX, float camY, IEnumerable<Npc> npcs)
+    public void DrawGround(
+        SpriteBatch sb, float camX, float camY, IEnumerable<Npc> npcs, Player? player = null,
+        IEnumerable<BodyRef>? deadRemotes = null)
     {
         _painter.SetCamera(camX, camY);
-        _painter.DrawGround(sb, Fx, System.Projectiles, npcs.Where(n => n.IsDead));
+        var dead = npcs.Where(n => n.IsDead).Select(BodyRef.Of);
+        if (player is { Health.IsDead: true })
+            dead = dead.Append(BodyRef.Of(player, Fx.PlayerSpriteId));
+        if (deadRemotes is not null)
+            dead = dead.Concat(deadRemotes);
+        _painter.DrawGround(sb, Fx, System.Projectiles, dead);
     }
 
     /// <summary>Adds corpses, held guns and bullet holes to the scene's Y-sort list.</summary>
     public void AddDrawables(List<(float SortY, Action Draw)> into, SpriteBatch sb, Player player, IEnumerable<Npc> npcs)
     {
+        if (player.Health.IsDead)
+        {
+            // the player's body falls and stays down like anyone else's until the respawn
+            var body = BodyRef.Of(player, Fx.PlayerSpriteId);
+            var corpse = Fx.TryGetCorpse(CombatFx.PlayerBodyId, out var pc) ? pc : null;
+            into.Add((player.Y + Player.BodyHeight - 4f, () => _painter.DrawCorpse(sb, body, corpse)));
+        }
+        else
+        {
+            Fx.ClearCorpse(CombatFx.PlayerBodyId);
+        }
+
         foreach (var npc in npcs)
         {
             if (npc.IsDead)
@@ -208,8 +249,8 @@ public sealed class WorldCombat : IDisposable
 
             Fx.ClearCorpse(npc.Id);
 
-            var npcWeaponId = npc.CombatConfig?.WeaponId ?? _config.NpcWeapon;
-            if (npc.Panic != PanicKind.Fight || !npc.Alerted || npc.WeaponHolstered || npc.BodyDamage.IsDisarmed ||
+            var npcWeaponId = npc.ArenaWeaponId ?? npc.CombatConfig?.WeaponId ?? _config.NpcWeapon;
+            if ((!npc.IsArenaBot && (npc.Panic != PanicKind.Fight || !npc.Alerted)) || npc.WeaponHolstered || npc.BodyDamage.IsDisarmed ||
                 (!_weapons.TryGetValue(npcWeaponId, out var npcGun) && !_weapons.TryGetValue(_config.NpcWeapon, out npcGun)))
                 continue;
             var footX = npc.X + Npc.BodyWidth / 2f;
@@ -236,9 +277,23 @@ public sealed class WorldCombat : IDisposable
             var h = hole;
             into.Add((h.SortY, () => _painter.DrawHole(sb, h)));
         }
+
+        foreach (var wb in Fx.WallBloods)
+        {
+            var b = wb;
+            into.Add((b.SortY, () => _painter.DrawWallBlood(sb, b)));
+        }
     }
 
     /// <summary>Another player's drawn gun (LAN), posed from their foot point toward their crosshair.</summary>
+    /// <summary>A LAN player who died on their own machine: their body falls here too and stays until they respawn.</summary>
+    public void AddRemoteCorpse(List<(float SortY, Action Draw)> into, SpriteBatch sb, BodyRef body)
+    {
+        Fx.EnsureCorpse(body.Id, body.FootX, body.FootY);
+        var corpse = Fx.TryGetCorpse(body.Id, out var c) ? c : null;
+        into.Add((body.FootY - 4f, () => _painter.DrawCorpse(sb, body, corpse)));
+    }
+
     public void AddRemoteGun(List<(float SortY, Action Draw)> into, SpriteBatch sb, string weaponId, float footX, float footY, float aimX, float aimY)
     {
         if (!_weapons.TryGetValue(weaponId, out var weapon))
@@ -309,10 +364,10 @@ public sealed class WorldCombat : IDisposable
             _pointerY,
             true,
             GunDrawn,
-            gap,
-            gun.Ammo,
-            w.MagazineSize,
-            gun.IsReloading,
+            w.IsMelee ? 3 : gap,
+            w.IsMelee ? 1 : gun.Ammo,
+            w.IsMelee ? 0 : w.MagazineSize,
+            !w.IsMelee && gun.IsReloading,
             gun.ReloadProgress,
             Fx.HitMarker,
             Fx.HitMarkerKill,
@@ -325,6 +380,12 @@ public sealed class WorldCombat : IDisposable
             return null;
         var (sx, sy) = Shoulder(player);
         var angle = MathF.Atan2(_aimY - sy, _aimX - sx);
+        if (player.BodyDamage.IsOneArmed && gun.Weapon.TwoHanded)
+        {
+            // a long gun held in one hand wanders
+            angle += MathF.Sin(_sway * 5.3f) * 0.07f + MathF.Sin(_sway * 8.9f) * 0.035f;
+        }
+
         return CombatPainter.Pose(gun.Weapon, sx, sy, angle, Fx.GunRecoil, Fx.GunClimb, Fx.SwapTime);
     }
 

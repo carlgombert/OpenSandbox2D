@@ -25,11 +25,15 @@ public sealed class PlayerLookComposer
     public static string SpriteIdFor(int playerId) => playerId == 0 ? "player" : $"player_{playerId}";
 
     /// <summary>Compose and register the sheet; false (and the old sheet kept) if a layer is missing.</summary>
-    public bool Apply(int playerId, PlayerAppearance look)
+    public bool Apply(int playerId, PlayerAppearance look) => Apply(SpriteIdFor(playerId), look);
+
+    /// <summary>Compose and register a look under an arbitrary sprite id (e.g. player, remote player, or Arena bot).</summary>
+    public bool Apply(string spriteId, PlayerAppearance look)
     {
         look = _catalog.Normalize(look);
         var haircut = _catalog.Selected(look, LookSlot.Haircut);
         var outfit = _catalog.Selected(look, LookSlot.Outfit);
+        var headgear = _catalog.Selected(look, LookSlot.Headgear);
         if (outfit.Sprite is null || haircut.Sprite is null ||
             !_sprites.Characters.TryGetValue(outfit.Sprite, out var body) ||
             !_sprites.Characters.TryGetValue(haircut.Sprite, out var hair))
@@ -41,11 +45,25 @@ public sealed class PlayerLookComposer
         if (hair.Pixels.Length != body.Pixels.Length || (edge is not null && edge.Pixels.Length != body.Pixels.Length))
             return false;
 
+        CharacterDef? head = null;
+        CharacterDef? headEdge = null;
+        if (headgear.Sprite is { } headId && _sprites.Characters.TryGetValue(headId, out var hDef) && hDef.Pixels.Length == body.Pixels.Length)
+            head = hDef;
+        if (headgear.EdgeSprite is { } headEdgeId && _sprites.Characters.TryGetValue(headEdgeId, out var heDef) && heDef.Pixels.Length == body.Pixels.Length)
+            headEdge = heDef;
+
         var skin = MapFor(_catalog.Selected(look, LookSlot.Skin));
         var hairColor = MapFor(_catalog.Selected(look, LookSlot.HairColor));
-        var pixels = Compose(body.Pixels, edge?.Pixels, hair.Pixels, skin, hairColor);
+        var pixels = Compose(
+            body.Pixels,
+            headgear.SuppressHair ? null : edge?.Pixels,
+            headgear.SuppressHair ? null : hair.Pixels,
+            skin,
+            hairColor,
+            headEdge?.Pixels,
+            head?.Pixels);
         _sprites.Register(new CharacterDef(
-            SpriteIdFor(playerId), body.FrameWidth, body.FrameHeight, body.FrameCount, body.DirOrder, pixels));
+            spriteId, body.FrameWidth, body.FrameHeight, body.FrameCount, body.DirOrder, pixels));
         return true;
     }
 
@@ -53,14 +71,34 @@ public sealed class PlayerLookComposer
     public static Color[] Compose(
         Color[] body,
         Color[]? edge,
-        Color[] hair,
+        Color[]? hair,
         IReadOnlyDictionary<Color, Color> skinMap,
-        IReadOnlyDictionary<Color, Color> hairMap)
+        IReadOnlyDictionary<Color, Color> hairMap,
+        Color[]? headgearEdge = null,
+        Color[]? headgear = null)
     {
         var result = new Color[body.Length];
         for (var i = 0; i < body.Length; i++)
         {
-            var c = hair[i].A > 0 ? hair[i]
+            Color c;
+            if (headgear is not null && headgear[i].A > 0)
+            {
+                c = headgear[i];
+                if (skinMap.TryGetValue(c, out var hs))
+                    c = hs;
+                else if (hairMap.TryGetValue(c, out var hh))
+                    c = hh;
+                result[i] = c;
+                continue;
+            }
+
+            if (headgearEdge is not null && headgearEdge[i].A > 0)
+            {
+                result[i] = headgearEdge[i];
+                continue;
+            }
+
+            c = hair is not null && hair[i].A > 0 ? hair[i]
                 : edge is not null && edge[i].A > 0 ? edge[i]
                 : body[i];
             if (c.A > 0)

@@ -1,0 +1,35 @@
+{
+  "id": "icon_stechkin",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "bark",
+    "c": "lead",
+    "d": "iron",
+    "e": "woodmid",
+    "f": "woodlight",
+    "g": "steel",
+    "h": "steelight",
+    "i": "chrome"
+  },
+  "pixels": [
+    "................",
+    ".............d..",
+    ".ddddddddddddid.",
+    "diiiiiiiiiiiiiia",
+    "dihhhhhhhhhhhhha",
+    "chggggggggggggga",
+    "aaddddddddddddda",
+    ".aafffadddaaaaaa",
+    ".aafeeaaaaaa....",
+    ".aafeeaaaaaa....",
+    "aafeeaa..aa.....",
+    "aafeeaa.........",
+    "afbbaa..........",
+    "aghaa...........",
+    "aaaa............",
+    "aaa............."
+  ]
+}

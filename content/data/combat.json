@@ -1,5 +1,9 @@
 {
-  "slots": ["pistol", "shotgun", "rifle", "revolver", "smg", "sawed_off", "sniper", "lmg"],
+  "slots": [
+    "pistol", "shotgun", "rifle", "revolver", "smg", "sawed_off", "sniper", "lmg",
+    "burst_rifle", "battle_rifle", "as_val", "auto_shotgun", "bolt_sniper", "crossbow",
+    "stechkin", "pb_pistol", "rpg", "ballistic_knife", "combat_knife"
+  ],
   "npcWeapon": "npc_pistol",
   "bulletHeight": 9,
   "alertRadius": 180,

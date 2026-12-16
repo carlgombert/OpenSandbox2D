@@ -1,3 +1,5 @@
+using FreeTown.Combat;
+
 namespace FreeTown.Net;
 
 /// <summary>
@@ -25,6 +27,9 @@ public sealed class RemotePlayer
     public float Y { get; private set; }
     public string MapId => State?.MapId ?? "";
     public bool HasState => State is not null;
+    /// <summary>The limbs their owner reports missing, for the damaged sheet and corpse.</summary>
+    public BodyDamageState Damage { get; } = new();
+    public string BodyId => $"__remote{NetId}";
 
     public void Apply(PlayerStateMessage state)
     {
@@ -33,6 +38,7 @@ public sealed class RemotePlayer
                    MathF.Abs(state.X - X) > SnapDistance ||
                    MathF.Abs(state.Y - Y) > SnapDistance;
         State = state;
+        Damage.SetSeveredLimbs((DismemberedParts)state.Severed);
         if (jump)
         {
             X = state.X;

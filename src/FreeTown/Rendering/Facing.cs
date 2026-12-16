@@ -19,7 +19,8 @@ public static class WalkAnim
         if (MathF.Abs(dx) < 0.0001f && MathF.Abs(dy) < 0.0001f)
             return current;
 
-        if (MathF.Abs(dx) >= MathF.Abs(dy))
+        // a true diagonal faces up or down: the side view is only for mostly-sideways motion
+        if (MathF.Abs(dx) > MathF.Abs(dy) + 0.0001f)
             return dx > 0 ? Facing.East : Facing.West;
         return dy > 0 ? Facing.South : Facing.North;
     }

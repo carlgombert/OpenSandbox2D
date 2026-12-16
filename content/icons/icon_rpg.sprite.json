@@ -1,0 +1,39 @@
+{
+  "id": "icon_rpg",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "pinedark",
+    "c": "gunmetal",
+    "d": "irondark",
+    "e": "barkmid",
+    "f": "slategreen",
+    "g": "weed",
+    "h": "olive",
+    "i": "woodmid",
+    "j": "sage",
+    "k": "woodlight",
+    "l": "steel",
+    "m": "steelight"
+  },
+  "pixels": [
+    "...........ffjg.",
+    "..........fjjhhg",
+    ".........bjhhhhg",
+    "........abhhhhhg",
+    ".......dabbhhhg.",
+    "......elmabbaa..",
+    ".....ekklmaaa...",
+    "....ekkkiaa.....",
+    "...dkkiiaa......",
+    "..dlmiiaaaa.....",
+    ".dlmaccaaaa.....",
+    "almaaaaa.a......",
+    "almaa.a.........",
+    "aaaa............",
+    "aaa.............",
+    "................"
+  ]
+}

@@ -6,8 +6,8 @@ namespace FreeTown.Net;
 /// </summary>
 public abstract record NetMessage;
 
-/// <summary>A look as four option ids (see Looks/PlayerAppearance).</summary>
-public sealed record NetLook(string Haircut, string HairColor, string Outfit, string Skin);
+/// <summary>A look as five option ids (see Looks/PlayerAppearance).</summary>
+public sealed record NetLook(string Haircut, string HairColor, string Outfit, string Skin, string Headgear = "none");
 
 /// <summary>Guest → host, first message after connecting.</summary>
 public sealed record HelloMessage(int Version, NetLook Look) : NetMessage;
@@ -49,7 +49,8 @@ public sealed record PlayerStateMessage(
     float AimX,
     float AimY,
     int Health,
-    string TalkingToNpcId) : NetMessage;
+    string TalkingToNpcId,
+    byte Severed = 0) : NetMessage;
 
 /// <summary>A player's gun went off. Every machine on that map replays the bullets.</summary>
 public sealed record ShotMessage(
@@ -93,7 +94,8 @@ public readonly record struct NpcState(
     int Health,
     NpcSpawn? Spawn = null,
     bool Siren = false,
-    bool InBed = false);
+    bool InBed = false,
+    byte Severed = 0);
 
 /// <summary>Host → guests: every NPC, several times a second.</summary>
 public sealed record NpcSnapshotMessage(IReadOnlyList<NpcState> Npcs) : NetMessage;
@@ -159,3 +161,141 @@ public sealed record DoorUsedMessage(
 
 /// <summary>Host → everyone: session rules changed (e.g. police turned on or off).</summary>
 public sealed record SessionRulesMessage(bool PoliceEnabled) : NetMessage;
+
+/// <summary>Player → host → everyone: a player changed their outfit, hair, or headgear.</summary>
+public sealed record PlayerLookMessage(int NetId, NetLook Look) : NetMessage;
+
+// ------------------------------------------------------------------ Arena LAN messages
+
+public enum ArenaLobbyActionKind : byte
+{
+    Join = 1,
+    Leave = 2,
+    ToggleTeam = 3,
+    ToggleReady = 4,
+    UpdateLoadout = 5
+}
+
+public sealed record ArenaLobbyMemberNet(
+    int NetId,
+    string Name,
+    byte Team,
+    bool Ready,
+    string LoadoutName,
+    string PrimaryId,
+    string SecondaryId,
+    string PerkId,
+    string OutfitId,
+    string HeadgearId);
+
+public sealed record ArenaCombatantNet(
+    string Key,
+    int NetId,
+    string BotId,
+    string Name,
+    byte Team,
+    string PrimaryId,
+    string SecondaryId,
+    string PerkId,
+    string OutfitId,
+    string HeadgearId,
+    float SpawnX,
+    float SpawnY);
+
+public sealed record ArenaScoreRowNet(
+    string Key,
+    int Kills,
+    int Deaths,
+    int Assists,
+    int Headshots,
+    int BestStreak,
+    int GunGameTier,
+    bool Alive,
+    int Health,
+    int ArmorHp);
+
+/// <summary>Guest → host: walk-in lobby action (join, leave, switch team, ready, loadout).</summary>
+public sealed record ArenaLobbyActionMessage(
+    int NetId,
+    ArenaLobbyActionKind Kind,
+    byte Value,
+    string Name,
+    string LoadoutName,
+    string PrimaryId,
+    string SecondaryId,
+    string PerkId,
+    string OutfitId,
+    string HeadgearId) : NetMessage;
+
+/// <summary>Host → everyone: authoritative Arena lobby config and walk-in roster.</summary>
+public sealed record ArenaLobbySnapshotMessage(
+    byte Mode,
+    string MapId,
+    int ScoreLimit,
+    int TimeLimitSeconds,
+    int BotCount,
+    byte BotDifficulty,
+    byte Lighting,
+    byte WeaponRule,
+    byte Flags,
+    IReadOnlyList<ArenaLobbyMemberNet> Members) : NetMessage;
+
+/// <summary>Host → lobby players: transition into the battleground map and begin the match.</summary>
+public sealed record ArenaMatchStartMessage(
+    byte Mode,
+    string MapId,
+    int ScoreLimit,
+    int TimeLimitSeconds,
+    int BotCount,
+    byte BotDifficulty,
+    byte Lighting,
+    byte WeaponRule,
+    byte Flags,
+    int Seed,
+    IReadOnlyList<ArenaCombatantNet> Combatants) : NetMessage;
+
+/// <summary>Host → Arena players: periodic score/timer/vitality snapshot.</summary>
+public sealed record ArenaMatchSnapshotMessage(
+    byte Phase,
+    float PhaseTimer,
+    float TimeRemaining,
+    int AlphaScore,
+    int BravoScore,
+    string WinnerHeadline,
+    IReadOnlyList<ArenaScoreRowNet> Rows) : NetMessage;
+
+/// <summary>Guest → host: my shot/melee/blast struck another player during an Arena match.</summary>
+public sealed record ArenaPvpHitMessage(
+    int AttackerNetId,
+    int TargetNetId,
+    int Damage,
+    string WeaponId,
+    bool Headshot,
+    bool DirectImpact) : NetMessage;
+
+/// <summary>Host → Arena players: confirmed kill event for kill feed, medals, killer cam, and Gun Game tiers.</summary>
+public sealed record ArenaKillNoticeMessage(
+    string KillerKey,
+    string VictimKey,
+    string WeaponId,
+    bool Headshot,
+    bool DirectImpact) : NetMessage;
+
+/// <summary>Host → Arena players: respawn coordinates &amp; reset vitality/tier for a player.</summary>
+public sealed record ArenaRespawnNoticeMessage(
+    int TargetNetId,
+    float X,
+    float Y,
+    int Health,
+    int ArmorHp,
+    int GunGameTier) : NetMessage;
+
+/// <summary>Bidirectional: activate a ready killstreak (UAV Recon, Heavy Flak Vest, Mortar Strike).</summary>
+public sealed record ArenaStreakCallMessage(
+    int NetId,
+    byte StreakKind,
+    float TargetX,
+    float TargetY) : NetMessage;
+
+/// <summary>Host → Arena players: return everyone back to the Arena lobby after post-match.</summary>
+public sealed record ArenaMatchReturnMessage() : NetMessage;

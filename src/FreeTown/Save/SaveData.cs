@@ -24,6 +24,8 @@ public sealed class SaveData
     public int Health { get; set; }
     public int Wallet { get; set; }
     public int SelectedHotbar { get; set; }
+    /// <summary>Limbs the player has lost (DismemberedParts arm and leg bits); 0 on older saves.</summary>
+    public int SeveredLimbs { get; set; }
     public List<SavedStack> Inventory { get; set; } = new();
 
     // story
@@ -55,6 +57,7 @@ public sealed class SavedAppearance
     public string HairColor { get; set; } = "";
     public string Outfit { get; set; } = "";
     public string Skin { get; set; } = "";
+    public string Headgear { get; set; } = "none";
 }
 
 /// <summary>A palette-index image: two hex digits per pixel, row-major.</summary>

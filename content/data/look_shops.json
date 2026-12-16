@@ -14,11 +14,21 @@
     "id": "clothes",
     "map": "interior_clothes",
     "name": { "en": "Block 4 Clothes" },
-    "slots": ["outfit"],
+    "slots": ["outfit", "headgear"],
     "spot": { "x": 11, "y": 6, "radius": 1.0 },
     "prompt": { "en": "Fitting booth" },
     "owner": "clerk_vika",
     "hours": { "open": 10, "close": 19 },
     "closed": { "en": "Nobody at the till. Vika works 10:00 to 19:00." }
+  },
+  {
+    "id": "arena_locker",
+    "map": "interior_arena_lobby",
+    "name": { "en": "Quartermaster Gear Locker" },
+    "slots": ["outfit", "headgear"],
+    "spot": { "x": 22.5, "y": 5.5, "radius": 1.6 },
+    "prompt": { "en": "Gear Locker" },
+    "free": true,
+    "closed": { "en": "Locker closed." }
   }
 ]

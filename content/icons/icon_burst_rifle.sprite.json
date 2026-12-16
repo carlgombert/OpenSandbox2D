@@ -1,0 +1,37 @@
+{
+  "id": "icon_burst_rifle",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "abyss",
+    "b": "graphite",
+    "c": "gunmetal",
+    "d": "irondark",
+    "e": "steeldark",
+    "f": "slate",
+    "g": "lagoon",
+    "h": "iron",
+    "i": "steel",
+    "j": "steelight",
+    "k": "chrome"
+  },
+  "pixels": [
+    "..............hk",
+    ".............hkb",
+    ".......aab..hkjb",
+    "......aggbbhkjbb",
+    ".....fgiibdkjbb.",
+    "....fffjjbijbb..",
+    "....ffiiiiebb...",
+    "....fffiiebb....",
+    "...fffcceebb....",
+    "..ffffcbiibbb...",
+    ".ffffcbbdiibb...",
+    "ffffcbb..dibb...",
+    "fffcbb....dbb...",
+    "ffcbb......b....",
+    ".fbb............",
+    "..b............."
+  ]
+}

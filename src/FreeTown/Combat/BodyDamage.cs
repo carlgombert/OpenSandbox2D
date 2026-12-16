@@ -21,7 +21,9 @@ public enum DismemberedParts : byte
     RightArm = 1 << 2,
     LeftLeg = 1 << 3,
     RightLeg = 1 << 4,
-    TorsoShredded = 1 << 5
+    TorsoShredded = 1 << 5,
+    /// <summary>Completely blown apart by a close explosive blast; no intact corpse remains.</summary>
+    Obliterated = 1 << 6
 }
 
 /// <summary>
@@ -72,10 +74,28 @@ public sealed class BodyDamageState
     public bool HasMissingArm => (Severed & (DismemberedParts.LeftArm | DismemberedParts.RightArm)) != 0;
     public bool HasMissingLeg => (Severed & (DismemberedParts.LeftLeg | DismemberedParts.RightLeg)) != 0;
     public bool IsTorsoShredded => (Severed & DismemberedParts.TorsoShredded) != 0;
+    public bool IsObliterated => (Severed & DismemberedParts.Obliterated) != 0;
 
-    /// <summary>Armed NPCs hold their gun in their right hand; losing it (or both arms) disarms them.</summary>
-    public bool IsDisarmed => (Severed & DismemberedParts.RightArm) != 0 ||
-                              (Severed & (DismemberedParts.LeftArm | DismemberedParts.RightArm)) == (DismemberedParts.LeftArm | DismemberedParts.RightArm);
+    /// <summary>Both arms gone: no weapons at all, player or NPC.</summary>
+    public bool IsDisarmed => (Severed & BothArms) == BothArms;
+
+    /// <summary>Exactly one arm gone: guns still work, two-handed ones sway badly.</summary>
+    public bool IsOneArmed => HasMissingArm && !IsDisarmed;
+
+    private const DismemberedParts BothArms = DismemberedParts.LeftArm | DismemberedParts.RightArm;
+    private const DismemberedParts BothLegs = DismemberedParts.LeftLeg | DismemberedParts.RightLeg;
+
+    /// <summary>Spread multiplier for a gun in these hands: one arm can't steady a long gun.</summary>
+    public float HandlingSpreadScale(bool twoHanded) => IsOneArmed ? (twoHanded ? 2.4f : 1.35f) : 1f;
+
+    /// <summary>How the body gets around: on two legs, hopping on one, or crawling on none.</summary>
+    public Gait Gait =>
+        (Severed & BothLegs) == BothLegs ? Gait.Crawl
+        : HasMissingLeg ? Gait.Hop
+        : Gait.Normal;
+
+    /// <summary>Sprinting needs two working legs.</summary>
+    public bool CanSprint => Gait == Gait.Normal && LeftLegDamage < 28 && RightLegDamage < 28;
 
     public bool IsCrippled => HasMissingLeg || LeftLegDamage >= 28 || RightLegDamage >= 28;
 
@@ -84,8 +104,10 @@ public sealed class BodyDamageState
     {
         get
         {
-            if (HasMissingLeg)
-                return 0.16f;
+            if (Gait == Gait.Crawl)
+                return 0.18f;
+            if (Gait == Gait.Hop)
+                return 0.42f;
             var leftHurt = LeftLegDamage >= 28;
             var rightHurt = RightLegDamage >= 28;
             if (leftHurt && rightHurt)
@@ -164,6 +186,17 @@ public sealed class BodyDamageState
         return true;
     }
 
+    /// <summary>Severs any flags in <paramref name="parts"/> not already severed, returning only the newly added flags.</summary>
+    public DismemberedParts SeverMask(DismemberedParts parts)
+    {
+        var added = parts & ~Severed;
+        if (added == DismemberedParts.None)
+            return DismemberedParts.None;
+        Severed |= added;
+        Version++;
+        return added;
+    }
+
     public void AddBleed(float rate, float duration)
     {
         if (rate <= 0f || duration <= 0f)
@@ -237,6 +270,39 @@ public sealed class BodyDamageState
             Version++;
         }
     }
+
+    /// <summary>
+    /// Puts severed limbs back (field dressing). The head and torso are not limbs: a body missing those is dead anyway.
+    /// Wounds on the restored limbs go with them.
+    /// </summary>
+    public bool RestoreLimbs()
+    {
+        var limbs = Severed & (BothArms | BothLegs);
+        if (limbs == DismemberedParts.None)
+            return false;
+        Severed &= ~limbs;
+        _wounds.RemoveAll(w => (limbs & PartForZone(w.Zone)) != 0);
+        if ((limbs & DismemberedParts.LeftArm) != 0) LeftArmDamage = 0;
+        if ((limbs & DismemberedParts.RightArm) != 0) RightArmDamage = 0;
+        if ((limbs & DismemberedParts.LeftLeg) != 0) LeftLegDamage = 0;
+        if ((limbs & DismemberedParts.RightLeg) != 0) RightLegDamage = 0;
+        Version++;
+        return true;
+    }
+
+    /// <summary>Loads saved or synced limb loss: exactly <paramref name="limbs"/> are missing afterwards.</summary>
+    public void SetSeveredLimbs(DismemberedParts limbs)
+    {
+        limbs &= BothArms | BothLegs;
+        var next = (Severed & ~(BothArms | BothLegs)) | limbs;
+        if (next == Severed)
+            return;
+        Severed = next;
+        Version++;
+    }
+
+    /// <summary>The limbs (arms and legs) currently missing.</summary>
+    public DismemberedParts SeveredLimbs => Severed & (BothArms | BothLegs);
 
     public void Reset()
     {

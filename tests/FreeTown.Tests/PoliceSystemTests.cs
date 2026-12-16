@@ -88,7 +88,7 @@ public class PoliceSystemTests
         var root = doc.RootElement;
         Assert.Equal(16, root.GetProperty("frameWidth").GetInt32());
         Assert.Equal(24, root.GetProperty("frameHeight").GetInt32());
-        Assert.Equal(4, root.GetProperty("frameCount").GetInt32());
+        Assert.Equal(FreeTown.Rendering.BodyFrames.Count, root.GetProperty("frameCount").GetInt32());
         var chars = new Dictionary<char, string>();
         foreach (var p in root.GetProperty("chars").EnumerateObject())
         {
@@ -102,7 +102,7 @@ public class PoliceSystemTests
         Assert.Equal(96, rows.Count);
         foreach (var row in rows)
         {
-            Assert.Equal(64, row.Length);
+            Assert.Equal(16 * FreeTown.Rendering.BodyFrames.Count, row.Length);
             foreach (var ch in row)
                 Assert.True(chars.ContainsKey(ch));
         }

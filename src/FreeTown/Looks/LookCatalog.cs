@@ -14,7 +14,8 @@ public sealed record LookOption(
     string? EdgeSprite = null,
     string? Swatch = null,
     IReadOnlyDictionary<string, string>? Remap = null,
-    int Price = 0)
+    int Price = 0,
+    bool SuppressHair = false)
 {
     public IReadOnlyDictionary<string, string> Colors => Remap ?? EmptyRemap;
 
@@ -28,19 +29,27 @@ public sealed class LookCatalog
 
     public PlayerAppearance Default { get; }
 
+    private static readonly IReadOnlyList<LookOption> DefaultHeadgearList = new[]
+    {
+        new LookOption("none", "None")
+    };
+
     public LookCatalog(
         IReadOnlyList<LookOption> haircuts,
         IReadOnlyList<LookOption> hairColors,
         IReadOnlyList<LookOption> outfits,
         IReadOnlyList<LookOption> skins,
-        PlayerAppearance? fallback = null)
+        PlayerAppearance? fallback = null,
+        IReadOnlyList<LookOption>? headgear = null)
     {
+        var headList = headgear is { Count: > 0 } ? headgear : DefaultHeadgearList;
         _options = new Dictionary<LookSlot, IReadOnlyList<LookOption>>
         {
             [LookSlot.Haircut] = haircuts,
             [LookSlot.HairColor] = hairColors,
             [LookSlot.Outfit] = outfits,
-            [LookSlot.Skin] = skins
+            [LookSlot.Skin] = skins,
+            [LookSlot.Headgear] = headList
         };
         foreach (var (slot, list) in _options)
         {
@@ -51,7 +60,7 @@ public sealed class LookCatalog
                 throw new InvalidDataException($"player_looks.json: {slot} '{dup.Key}' listed twice.");
         }
 
-        var first = new PlayerAppearance(haircuts[0].Id, hairColors[0].Id, outfits[0].Id, skins[0].Id);
+        var first = new PlayerAppearance(haircuts[0].Id, hairColors[0].Id, outfits[0].Id, skins[0].Id, headList[0].Id);
         Default = fallback is null ? first : Normalize(fallback, first);
     }
 
@@ -107,7 +116,8 @@ public sealed class LookCatalog
         Options(LookSlot.Haircut)[pick(Options(LookSlot.Haircut).Count)].Id,
         Options(LookSlot.HairColor)[pick(Options(LookSlot.HairColor).Count)].Id,
         Options(LookSlot.Outfit)[pick(Options(LookSlot.Outfit).Count)].Id,
-        Options(LookSlot.Skin)[pick(Options(LookSlot.Skin).Count)].Id);
+        Options(LookSlot.Skin)[pick(Options(LookSlot.Skin).Count)].Id,
+        Options(LookSlot.Headgear)[pick(Options(LookSlot.Headgear).Count)].Id);
 
     public static LookCatalog LoadFromFile(string path)
     {
@@ -126,13 +136,14 @@ public sealed class LookCatalog
         static List<LookOption> Map(List<OptionDto>? list) =>
             (list ?? new List<OptionDto>())
             .Where(o => !string.IsNullOrWhiteSpace(o.Id))
-            .Select(o => new LookOption(o.Id!, o.Name?.En ?? o.Id!, o.Sprite, o.Edge, o.Swatch, o.Remap, Math.Max(0, o.Price)))
+            .Select(o => new LookOption(o.Id!, o.Name?.En ?? o.Id!, o.Sprite, o.Edge, o.Swatch, o.Remap, Math.Max(0, o.Price), o.SuppressHair))
             .ToList();
 
         PlayerAppearance? fallback = dto.Default is { } d
-            ? new PlayerAppearance(d.Haircut ?? "", d.HairColor ?? "", d.Outfit ?? "", d.Skin ?? "")
+            ? new PlayerAppearance(d.Haircut ?? "", d.HairColor ?? "", d.Outfit ?? "", d.Skin ?? "", string.IsNullOrWhiteSpace(d.Headgear) ? "none" : d.Headgear!)
             : null;
-        return new LookCatalog(Map(dto.Haircuts), Map(dto.HairColors), Map(dto.Outfits), Map(dto.Skins), fallback);
+        var headgear = Map(dto.Headgear);
+        return new LookCatalog(Map(dto.Haircuts), Map(dto.HairColors), Map(dto.Outfits), Map(dto.Skins), fallback, headgear.Count > 0 ? headgear : null);
     }
 
     private sealed class CatalogDto
@@ -142,6 +153,7 @@ public sealed class LookCatalog
         public List<OptionDto>? HairColors { get; set; }
         public List<OptionDto>? Outfits { get; set; }
         public List<OptionDto>? Skins { get; set; }
+        public List<OptionDto>? Headgear { get; set; }
     }
 
     private sealed class DefaultDto
@@ -150,6 +162,7 @@ public sealed class LookCatalog
         public string? HairColor { get; set; }
         public string? Outfit { get; set; }
         public string? Skin { get; set; }
+        public string? Headgear { get; set; }
     }
 
     private sealed class OptionDto
@@ -161,6 +174,7 @@ public sealed class LookCatalog
         public string? Swatch { get; set; }
         public Dictionary<string, string>? Remap { get; set; }
         public int Price { get; set; }
+        public bool SuppressHair { get; set; }
     }
 
     private sealed class TextDto

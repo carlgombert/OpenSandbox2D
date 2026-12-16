@@ -1,0 +1,27 @@
+{
+  "id": "gun_as_val",
+  "width": 24,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "c": "graphite",
+    "d": "void",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "m": "steeldark",
+    "p": "burgundy",
+    "s": "steel"
+  },
+  "pixels": [
+    ".......kkkkkkkkkkkkkkkk.",
+    "kkkkk..kghlllssssssssssk",
+    "kssgskkgcsssmgggggggggdk",
+    "k.kskgkgcmmmmkkkkkkkkkk.",
+    "kkkk..kgkkgk.kpk........",
+    "......kg..k..kpk........",
+    ".......k.....kck........",
+    "..............k........."
+  ]
+}

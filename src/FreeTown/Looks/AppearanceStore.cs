@@ -16,7 +16,8 @@ public static class AppearanceStore
         var all = ReadAll(path);
         if (!all.TryGetValue(playerId.ToString(), out var dto) || dto is null)
             return false;
-        look = new PlayerAppearance(dto.Haircut ?? "", dto.HairColor ?? "", dto.Outfit ?? "", dto.Skin ?? "");
+        look = new PlayerAppearance(dto.Haircut ?? "", dto.HairColor ?? "", dto.Outfit ?? "", dto.Skin ?? "",
+            string.IsNullOrWhiteSpace(dto.Headgear) ? "none" : dto.Headgear!);
         return true;
     }
 
@@ -29,7 +30,8 @@ public static class AppearanceStore
             Haircut = look.Haircut,
             HairColor = look.HairColor,
             Outfit = look.Outfit,
-            Skin = look.Skin
+            Skin = look.Skin,
+            Headgear = look.Headgear
         };
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir))
@@ -67,5 +69,6 @@ public static class AppearanceStore
         public string? HairColor { get; set; }
         public string? Outfit { get; set; }
         public string? Skin { get; set; }
+        public string? Headgear { get; set; }
     }
 }

@@ -1,0 +1,42 @@
+{
+  "id": "icon_bolt_sniper",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "abyss",
+    "c": "graphite",
+    "d": "pinedark",
+    "e": "irondark",
+    "f": "slategreen",
+    "g": "weed",
+    "h": "lead",
+    "i": "lagoon",
+    "j": "olive",
+    "k": "iron",
+    "l": "sage",
+    "m": "steel",
+    "n": "neoncyan",
+    "o": "steelight",
+    "p": "chrome"
+  },
+  "pixels": [
+    ".............kpk",
+    "............kpoh",
+    "......bbc..kpocc",
+    ".....biicckpocc.",
+    "....binmcepocc..",
+    "...biiccemlcc...",
+    "....bccemlcc....",
+    ".....cemjcc.....",
+    "....ffmkkcc.....",
+    "...flljhkc......",
+    "..fldjchkc......",
+    ".flddccacc......",
+    "fljdcc..c.......",
+    "gjdcc...........",
+    ".gcc............",
+    "..c............."
+  ]
+}

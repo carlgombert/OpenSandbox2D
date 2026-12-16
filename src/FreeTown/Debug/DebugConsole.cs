@@ -23,6 +23,7 @@ public sealed class DebugConsole
 
     /// <summary><c>lan host | lan join &lt;address&gt; | lan leave | lan status</c>; set by the game.</summary>
     public Func<string[], string>? OnLan { get; set; }
+    public Func<string[], string>? OnArena { get; set; }
     /// <summary><c>give &lt;itemId|guns&gt; [count]</c>; set by the game.</summary>
     public Func<string[], string>? OnGive { get; set; }
     private string _buffer = string.Empty;
@@ -160,6 +161,9 @@ public sealed class DebugConsole
                 break;
             case "lan":
                 _history.Add(OnLan is null ? "lan: unavailable" : OnLan(parts[1..]));
+                break;
+            case "arena":
+                _history.Add(OnArena is null ? "arena: unavailable" : OnArena(parts[1..]));
                 break;
             case "story":
                 _history.Add(_onStory is null ? "story: unavailable" : _onStory(parts[1..]));

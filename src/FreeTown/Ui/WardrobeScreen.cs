@@ -20,13 +20,13 @@ public enum WardrobeEvent
 /// What the wardrobe screen is for: building a character at the start of a game (every slot, free,
 /// cannot be backed out of), or a visit to the barber / clothes shop (only its slots, priced).
 /// </summary>
-public sealed record WardrobeSession(string Title, IReadOnlyList<LookSlot> Slots, bool Priced)
+public sealed record WardrobeSession(string Title, IReadOnlyList<LookSlot> Slots, bool Priced, bool CanCancel = true)
 {
-    public static readonly LookSlot[] AllSlots = { LookSlot.Haircut, LookSlot.HairColor, LookSlot.Outfit, LookSlot.Skin };
+    public static readonly LookSlot[] AllSlots = { LookSlot.Haircut, LookSlot.HairColor, LookSlot.Outfit, LookSlot.Headgear, LookSlot.Skin };
 
-    public static WardrobeSession Creator { get; } = new("Who are you?", AllSlots, Priced: false);
+    public static WardrobeSession Creator { get; } = new("Who are you?", AllSlots, Priced: false, CanCancel: false);
 
-    public static WardrobeSession Shop(LookShopDef shop) => new(shop.NameEn, shop.Slots, Priced: true);
+    public static WardrobeSession Shop(LookShopDef shop) => new(shop.NameEn, shop.Slots, Priced: !shop.Free, CanCancel: true);
 }
 
 /// <summary>
@@ -118,17 +118,17 @@ public sealed class WardrobeScreen
 
     // ------------------------------------------------------------------ layout
 
-    private static int RowTop(int row) => RowY + row * RowPitch;
+    private int RowTop(int row) => (Rows.Count >= 5 ? 47 : RowY) + row * (Rows.Count >= 5 ? 31 : RowPitch);
 
     private static bool IsChips(LookSlot slot) => slot is LookSlot.HairColor or LookSlot.Skin;
 
-    private static Rectangle Prev(int row) => new(RowX, RowTop(row) + 10, 16, 16);
+    private Rectangle Prev(int row) => new(RowX, RowTop(row) + 9, 16, 15);
 
-    private static Rectangle Next(int row) => new(RowX + 200, RowTop(row) + 10, 16, 16);
+    private Rectangle Next(int row) => new(RowX + 200, RowTop(row) + 9, 16, 15);
 
-    private static Rectangle Field(int row) => new(RowX + 20, RowTop(row) + 10, 176, 16);
+    private Rectangle Field(int row) => new(RowX + 20, RowTop(row) + 9, 176, 15);
 
-    /// <summary>The receipt under the rows in a shop (barber: two rows, clothes: one).</summary>
+    /// <summary>The receipt under the rows in a shop (barber: two rows, clothes: two).</summary>
     private Rectangle Receipt => new(RowX, RowTop(Rows.Count) + 4, 216, 200 - RowTop(Rows.Count));
 
     private Rectangle Chip(int row, int i)
@@ -136,7 +136,7 @@ public sealed class WardrobeScreen
         var n = _catalog.Options(Rows[row]).Count;
         var span = n * ChipPitch - 4;
         var x0 = Field(row).Center.X - span / 2;
-        return new Rectangle(x0 + i * ChipPitch, RowTop(row) + 10, 16, 16);
+        return new Rectangle(x0 + i * ChipPitch, RowTop(row) + 9, 16, 15);
     }
 
     // ------------------------------------------------------------------ input
@@ -152,7 +152,7 @@ public sealed class WardrobeScreen
             _keyboard = false;
 
         if (ui.Cancel)
-            return _session.Priced ? WardrobeEvent.Cancel : WardrobeEvent.None;
+            return _session.CanCancel ? WardrobeEvent.Cancel : WardrobeEvent.None;
         if (ui.Confirm && !ui.Click)
             return TryConfirm();
 
@@ -170,7 +170,7 @@ public sealed class WardrobeScreen
             case "confirm":
                 return TryConfirm();
             case "second":
-                return _session.Priced ? WardrobeEvent.Cancel : Set(RandomLook());
+                return _session.CanCancel ? WardrobeEvent.Cancel : Set(RandomLook());
             case "turn-":
             case "turn+":
                 _manualTurn = true;
@@ -320,6 +320,7 @@ public sealed class WardrobeScreen
         LookSlot.Haircut => "HAIRCUT",
         LookSlot.HairColor => "HAIR COLOUR",
         LookSlot.Outfit => "OUTFIT",
+        LookSlot.Headgear => "HEADGEAR",
         _ => "SKIN"
     };
 
@@ -328,6 +329,7 @@ public sealed class WardrobeScreen
         LookSlot.Haircut => "Cut",
         LookSlot.HairColor => "Colour",
         LookSlot.Outfit => "Outfit",
+        LookSlot.Headgear => "Gear",
         _ => "Skin"
     };
 
@@ -403,15 +405,22 @@ public sealed class WardrobeScreen
         if (_session.Priced)
             DrawReceipt(t, tan);
 
-        if (_session.Priced)
+        if (_session.CanCancel)
         {
             t.Draw("Leave", SecondButton.Center.X, SecondButton.Y + 4.5f, HudLayout.Body, Palette.Paper, TextAlign.Center);
             var total = Total;
-            t.Draw(total > 0 ? $"Pay ${total}" : "Done", ConfirmButton.Center.X, ConfirmButton.Y + 4.5f, HudLayout.Body,
+            t.Draw(_session.Priced && total > 0 ? $"Pay ${total}" : "Done", ConfirmButton.Center.X, ConfirmButton.Y + 4.5f, HudLayout.Body,
                 CanConfirm ? Palette.Paper : Palette.Named("ash"), TextAlign.Center);
-            var broke = _brokeFlash > 0f;
-            t.Draw(broke ? $"Not enough money. You have ${Balance}" : $"You have ${Balance}",
-                Window.Center.X + 50, Window.Bottom - 12, HudLayout.Tiny, broke ? Palette.Named("coral") : fog, TextAlign.Center);
+            if (_session.Priced)
+            {
+                var broke = _brokeFlash > 0f;
+                t.Draw(broke ? $"Not enough money. You have ${Balance}" : $"You have ${Balance}",
+                    Window.Center.X + 50, Window.Bottom - 12, HudLayout.Tiny, broke ? Palette.Named("coral") : fog, TextAlign.Center);
+            }
+            else
+            {
+                t.Draw("Arena quartermaster · free issue", Window.Center.X + 50, Window.Bottom - 12, HudLayout.Tiny, fog, TextAlign.Center);
+            }
         }
         else
         {

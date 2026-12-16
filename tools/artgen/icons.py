@@ -233,6 +233,270 @@ def lmg() -> Canvas:
     return finish(grid(rows, key))
 
 
+def burst_rifle() -> Canvas:
+    rows = [
+        "...............h",
+        "..............hk",
+        ".............hlk",
+        ".......ffk..hlk.",
+        "......fssk.hlk..",
+        ".....aallkslk...",
+        ".....assssmk....",
+        ".....aassmk.....",
+        "....aaggmmk.....",
+        "...aaagksskk....",
+        "..aaagk..ssk....",
+        ".aaagk....sk....",
+        ".aagk......k....",
+        ".agk............",
+        "..k.............",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "m": "steeldark",
+           "a": "slate", "g": "gunmetal", "f": "lagoon", "k": "graphite"}
+    return finish(grid(rows, key))
+
+
+def battle_rifle() -> Canvas:
+    rows = [
+        "...............h",
+        "..............hk",
+        ".............hlk",
+        "............hlk.",
+        "...........hlkh.",
+        "..........slkhk.",
+        ".........sWlk...",
+        "........sWWk....",
+        ".......sWWmk....",
+        ".....WWWwmmk....",
+        "....WWWwwk......",
+        "...WWWwwk.......",
+        "..WWWwbk........",
+        ".WWwwbk.........",
+        ".Wbbkk..........",
+        "..kk............",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "m": "steeldark", "k": "graphite",
+           "W": "woodlight", "w": "woodmid", "b": "bark"}
+    return finish(grid(rows, key))
+
+
+def as_val() -> Canvas:
+    rows = [
+        ".............ss.",
+        "............sslk",
+        "...........ssmk.",
+        "..........ssmk..",
+        ".........ssmk...",
+        "........ssmk....",
+        ".......hllk.....",
+        "......hsmk......",
+        ".....gammk......",
+        "....g.gk.pk.....",
+        "...g.gk..pk.....",
+        "..g.gk....k.....",
+        ".gggk...........",
+        "..kk............",
+        "................",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "m": "steeldark",
+           "a": "slate", "g": "gunmetal", "p": "burgundy", "k": "graphite"}
+    return finish(grid(rows, key))
+
+
+def auto_shotgun() -> Canvas:
+    rows = [
+        "..............hh",
+        ".............hlk",
+        "............hlsk",
+        "...........hlsk.",
+        "..........hlsk..",
+        ".........assk...",
+        "........assmk...",
+        ".......aammk....",
+        "......aagmk.....",
+        ".....aaagksrk...",
+        "....aaagk.sgk...",
+        "...aaggk..sgk...",
+        "..aaggk....k....",
+        ".aagk...........",
+        "..kk............",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "m": "steeldark",
+           "a": "slate", "g": "gunmetal", "r": "crimson", "k": "graphite"}
+    return finish(grid(rows, key))
+
+
+def bolt_sniper() -> Canvas:
+    rows = [
+        "..............h.",
+        ".............hl.",
+        "............hlk.",
+        "......ffk..hlk..",
+        ".....fcsk.hlk...",
+        "....ffkk.sak....",
+        ".....kk.sak.....",
+        ".......sok......",
+        "......sddk......",
+        "....aaomd.......",
+        "...a.okmd.......",
+        "..a.pk..k.......",
+        ".aopk...........",
+        ".opk............",
+        "..k.............",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "d": "iron", "m": "lead", "k": "graphite",
+           "f": "lagoon", "c": "neoncyan", "a": "sage", "o": "olive", "p": "pinedark"}
+    return finish(grid(rows, key))
+
+
+def crossbow() -> Canvas:
+    rows = [
+        "................",
+        "......hh........",
+        ".....hlsk....h..",
+        "......fsk...hl..",
+        ".......fsk.hsk..",
+        "........fsWsk...",
+        "........rWWk....",
+        ".......wWWksk...",
+        "......wWWkf.sk..",
+        ".....wWWk.ffhsk.",
+        "....wWWk....hlk.",
+        "...wbbk......h..",
+        "..wbbk..........",
+        ".wbbk...........",
+        "..kk............",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "f": "fog", "r": "crimson", "k": "graphite",
+           "W": "woodlight", "w": "woodmid", "b": "bark"}
+    return finish(grid(rows, key))
+
+
+def stechkin() -> Canvas:
+    rows = [
+        "................",
+        "................",
+        ".............h..",
+        ".hhhhhhhhhhhhhh.",
+        ".hlllllllllllllk",
+        ".lsssssssssssssk",
+        ".kdddddddddddddk",
+        "..kWWWkdddk.....",
+        "..kWwwk.k.k.....",
+        "..kWwwk..kk.....",
+        ".kWwwk..........",
+        ".kWwwk..........",
+        "kWbbk...........",
+        "kslk............",
+        "kkk.............",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "d": "iron", "k": "graphite",
+           "W": "woodlight", "w": "woodmid", "b": "bark"}
+    return finish(grid(rows, key))
+
+
+def pb_pistol() -> Canvas:
+    rows = [
+        "................",
+        "................",
+        "................",
+        ".hhhhhsssssssss.",
+        ".hllllgggggggggk",
+        ".lsssmmmmmmmmmmk",
+        ".kddddgggggggggk",
+        "..kgggkddk......",
+        "..kgagk.kk......",
+        ".kgagk..........",
+        ".kgagk..........",
+        "kgagk...........",
+        "kggk............",
+        "kkk.............",
+        "................",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "m": "steeldark", "d": "iron",
+           "a": "slate", "g": "gunmetal", "k": "graphite"}
+    return finish(grid(rows, key))
+
+
+def rpg() -> Canvas:
+    rows = [
+        ".............a..",
+        "...........aaoo.",
+        "..........aoooo.",
+        ".........pooooo.",
+        "........kppooo..",
+        ".......slkppk...",
+        "......WWslk.....",
+        ".....WWWwk......",
+        "....WWwwk.......",
+        "...slwwk.k......",
+        "..slkgg..k......",
+        ".slk..k.........",
+        "kslk............",
+        "kkk.............",
+        "................",
+        "................",
+    ]
+    key = {"a": "sage", "o": "olive", "p": "pinedark", "l": "steelight", "s": "steel", "g": "gunmetal",
+           "k": "graphite", "W": "woodlight", "w": "woodmid"}
+    return finish(grid(rows, key))
+
+
+def ballistic_knife() -> Canvas:
+    rows = [
+        "..............h.",
+        ".............hh.",
+        "............hll.",
+        "...........hlls.",
+        "..........hlls..",
+        ".........hlls...",
+        "........hlls....",
+        ".......hlls.....",
+        "......kssk......",
+        ".....kaoak......",
+        "....kaopk.......",
+        "...kaopk........",
+        "..koopk.........",
+        ".kpppk..........",
+        "..kkk...........",
+        "................",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel",
+           "a": "sage", "o": "olive", "p": "pinedark", "k": "graphite"}
+    return finish(grid(rows, key))
+
+
+def combat_knife() -> Canvas:
+    rows = [
+        "..............h.",
+        ".............hh.",
+        "............hll.",
+        "...........hllsk",
+        "..........hllsk.",
+        ".........hllsk..",
+        "........hllsk...",
+        ".......hllsk....",
+        ".....bbllsk.....",
+        "......bbbk......",
+        ".....kWWbb......",
+        "....kWwk........",
+        "...kWwk.........",
+        "..kWwk..........",
+        ".kbbk...........",
+        "..kk............",
+    ]
+    key = {"h": "chrome", "l": "steelight", "s": "steel", "b": "brass",
+           "W": "woodlight", "w": "woodmid", "k": "graphite"}
+    return finish(grid(rows, key))
+
+
 def wrench() -> Canvas:
     rows = [
         "................",
@@ -627,6 +891,17 @@ ICONS = {
     "icon_sawed_off": sawed_off,
     "icon_sniper": sniper,
     "icon_lmg": lmg,
+    "icon_burst_rifle": burst_rifle,
+    "icon_battle_rifle": battle_rifle,
+    "icon_as_val": as_val,
+    "icon_auto_shotgun": auto_shotgun,
+    "icon_bolt_sniper": bolt_sniper,
+    "icon_crossbow": crossbow,
+    "icon_stechkin": stechkin,
+    "icon_pb_pistol": pb_pistol,
+    "icon_rpg": rpg,
+    "icon_ballistic_knife": ballistic_knife,
+    "icon_combat_knife": combat_knife,
     "icon_bread": bread,
     "icon_kvass": kvass,
     "icon_coin": coin,

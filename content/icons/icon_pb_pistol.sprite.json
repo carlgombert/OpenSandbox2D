@@ -1,0 +1,36 @@
+{
+  "id": "icon_pb_pistol",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "gunmetal",
+    "c": "irondark",
+    "d": "steeldark",
+    "e": "slate",
+    "f": "lead",
+    "g": "iron",
+    "h": "steel",
+    "i": "steelight",
+    "j": "chrome"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".gggggccccccccc.",
+    "gjjjjjhhhhhhhhha",
+    "gjiiiibbbbbbbbba",
+    "fihhhdddddddddda",
+    "aaggggbbbbbbbbba",
+    ".aabbbaggaaaaaaa",
+    ".aabebaaaaa.....",
+    "aabebaa.aa......",
+    "aabebaa.........",
+    "abebaa..........",
+    "abbaa...........",
+    "aaaa............",
+    "aaa.............",
+    "................"
+  ]
+}

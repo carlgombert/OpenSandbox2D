@@ -128,7 +128,7 @@ public class GoreAndDamageTests
         Assert.True(headVictim.BodyDamage.IsDecapitated);
         Assert.Contains(sys.Events, e => e.Kind == CombatEventKind.NpcKilled && e.Critical && (e.Severed & DismemberedParts.Head) != 0);
 
-        // 2) Shooting right arm of a tough officer severs it and disarms them
+        // 2) Shooting right arm of a tough officer severs it: one-armed, still armed (only losing both arms disarms)
         var armVictim = new Npc("a", "", "Officer", "m", 10, 4, 16, "", "navy", PanicKind.Fight, maxHealth: 180);
         sys.ClearEvents();
         sys.Reset();
@@ -140,7 +140,8 @@ public class GoreAndDamageTests
             sys.Step(1 / 60f, map, new[] { armVictim }, player);
 
         Assert.True((armVictim.BodyDamage.Severed & DismemberedParts.RightArm) != 0, "Expected sniper arm shot to sever right arm.");
-        Assert.True(armVictim.BodyDamage.IsDisarmed);
+        Assert.False(armVictim.BodyDamage.IsDisarmed);
+        Assert.True(armVictim.BodyDamage.IsOneArmed);
         Assert.True(armVictim.BodyDamage.Wounds.Count > 0);
 
         // 3) Shooting leg cripples movement speed and severs leg

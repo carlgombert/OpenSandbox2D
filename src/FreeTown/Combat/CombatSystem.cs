@@ -20,9 +20,21 @@ public sealed class CombatSystem
     private readonly List<CombatEvent> _events = new();
     private readonly List<float> _angles = new();
     private readonly List<Knock> _knocks = new();
+    private readonly List<PendingMelee> _pendingMelees = new();
+    private readonly List<PendingExplosion> _pendingExplosions = new();
     private readonly Random _rng;
     private float _playerInvulnerable;
+    /// <summary>The shot whose pellets already struck the player: the rest of that blast lands too, i-frames or not.</summary>
+    private int _volleyShotId;
+    private float _quickMeleeCooldown;
     private int _nextShotId;
+
+    /// <summary>Reload duration multiplier (e.g. 1.35 with Sleight of Hand perk).</summary>
+    public float ReloadSpeedScale { get; set; } = 1f;
+    /// <summary>Optional Arena match combat rules (null outside Arena matches).</summary>
+    public ArenaCombatRules? ArenaRules { get; set; }
+
+    public void SetPlayerInvulnerable(float seconds) => _playerInvulnerable = MathF.Max(_playerInvulnerable, seconds);
 
     public IReadOnlyList<Projectile> Projectiles => _projectiles;
     public IReadOnlyList<CombatEvent> Events => _events;
@@ -120,8 +132,8 @@ public sealed class CombatSystem
         var gun = Gun;
         if (gun is null)
             return GunTick.None;
-        var spread = gun.SpreadDegrees;
-        var tick = gun.Update(dt, trigger, reload);
+        var spread = gun.SpreadDegrees * player.BodyDamage.HandlingSpreadScale(gun.Weapon.TwoHanded);
+        var tick = gun.Update(dt, trigger, reload, ReloadSpeedScale);
         var footX = player.X + Player.BodyWidth / 2f;
         var footY = player.Y + Player.BodyHeight;
 
@@ -142,11 +154,31 @@ public sealed class CombatSystem
         return tick;
     }
 
+    /// <summary>Quick melee cleave (e.g. [V] in Arena) using the combat knife regardless of equipped gun.</summary>
+    public bool QuickMelee(Player player, TileMap map, float aimX, float aimY)
+    {
+        if (_quickMeleeCooldown > 0f || player.Health.IsDead)
+            return false;
+        if (!_weapons.TryGetValue("combat_knife", out var knife))
+            return false;
+        var footX = player.X + Player.BodyWidth / 2f;
+        var footY = player.Y + Player.BodyHeight;
+        if (!TryAimDirection(footX, footY - _config.BulletHeight, aimX, aimY, out var dirX, out var dirY))
+        {
+            dirX = 0f;
+            dirY = 1f;
+        }
+        _quickMeleeCooldown = MathF.Max(0.35f, knife.FireInterval);
+        Fire(footX, footY, dirX, dirY, knife, 0f, player.PlayerId, null, map, hasAim: true, aimX: aimX, aimY: aimY);
+        return true;
+    }
+
     /// <summary>An NPC fires its equipped weapon (or default sidearm) at a ground point.</summary>
     public void FireNpc(Npc npc, float targetX, float targetY, TileMap map, string? weaponId = null)
     {
         var chosenId = string.IsNullOrWhiteSpace(weaponId) ? _config.NpcWeapon : weaponId;
-        if (npc.IsDead || (!_weapons.TryGetValue(chosenId, out var weapon) && !_weapons.TryGetValue(_config.NpcWeapon, out weapon)))
+        if (npc.IsDead || npc.BodyDamage.IsDisarmed ||
+            (!_weapons.TryGetValue(chosenId, out var weapon) && !_weapons.TryGetValue(_config.NpcWeapon, out weapon)))
             return;
         var footX = npc.X + Npc.BodyWidth / 2f;
         var footY = npc.Y + Npc.BodyHeight;
@@ -155,7 +187,7 @@ public sealed class CombatSystem
         var len = MathF.Sqrt(dx * dx + dy * dy);
         if (len < 0.001f)
             return;
-        Fire(footX, footY, dx / len, dy / len, weapon, weapon.SpreadMin, -1, npc, map);
+        Fire(footX, footY, dx / len, dy / len, weapon, weapon.SpreadMin * npc.BodyDamage.HandlingSpreadScale(weapon.TwoHanded), -1, npc, map);
     }
 
     /// <summary>
@@ -307,9 +339,38 @@ public sealed class CombatSystem
     public void Step(float dt, TileMap map, IReadOnlyList<Npc> npcs, Player player)
     {
         _playerInvulnerable = MathF.Max(0f, _playerInvulnerable - dt);
+        _quickMeleeCooldown = MathF.Max(0f, _quickMeleeCooldown - dt);
+        ResolvePendingMelees(map, npcs, player);
+        ResolvePendingExplosions(map, npcs, player);
         StepKnocks(dt, map, player);
         StepBleeding(dt, npcs, player);
         StepProjectiles(dt, map, npcs, player);
+    }
+
+    private int ResolveShooterTeam(int ownerPlayerId, Npc? shooter)
+    {
+        if (ArenaRules is null)
+            return -1;
+        if (shooter is not null)
+            return shooter.ArenaTeam;
+        if (ownerPlayerId >= 0)
+        {
+            if (Net.NetProtocol.IsRemoteSimId(ownerPlayerId))
+                return ArenaRules.RemotePlayerTeam?.Invoke(ownerPlayerId) ?? 0;
+            return ArenaRules.LocalTeam;
+        }
+        return 0;
+    }
+
+    private bool ArenaCanHitTeam(int attackerTeam, int targetTeam)
+    {
+        if (ArenaRules is null)
+            return true;
+        if (ArenaRules.FriendlyFire)
+            return true;
+        if (attackerTeam <= 0 || targetTeam <= 0)
+            return true;
+        return attackerTeam != targetTeam;
     }
 
     /// <summary>Respawn: clear the air, refill every magazine.</summary>
@@ -317,7 +378,10 @@ public sealed class CombatSystem
     {
         _projectiles.Clear();
         _knocks.Clear();
+        _pendingMelees.Clear();
+        _pendingExplosions.Clear();
         _playerInvulnerable = 0f;
+        _volleyShotId = 0;
         foreach (var g in _guns.Values)
             g.Refill();
         _events.Clear();
@@ -355,11 +419,40 @@ public sealed class CombatSystem
         bool harmless = false,
         string? stopAtNpcId = null)
     {
+        var fromPlayer = IsLocalOwner(ownerPlayerId);
+        var isRemote = Net.NetProtocol.IsRemoteSimId(ownerPlayerId);
+        var shotId = ++_nextShotId;
+
+        if (weapon.IsMelee)
+        {
+            _events.Add(new CombatEvent
+            {
+                Kind = CombatEventKind.MeleeSlash,
+                X = footX,
+                Y = footY,
+                Height = _config.BulletHeight,
+                DirX = dirX,
+                DirY = dirY,
+                Radius = weapon.Range,
+                WeaponId = weapon.Id,
+                FromPlayer = fromPlayer,
+                Npc = shooter,
+                OwnerPlayerId = ownerPlayerId,
+                Remote = isRemote
+            });
+            if (!harmless)
+            {
+                _pendingMelees.Add(new PendingMelee(
+                    footX, footY, dirX, dirY, weapon, ownerPlayerId, shooter,
+                    shooter is { IsMissionAlly: true }, isRemote, ResolveShooterTeam(ownerPlayerId, shooter)));
+            }
+
+            return;
+        }
+
         var reach = weapon.HoldDistance + weapon.MuzzleLength;
         var muzzleX = footX + dirX * reach;
         var muzzleY = footY + dirY * reach;
-        var fromPlayer = IsLocalOwner(ownerPlayerId);
-        var shotId = ++_nextShotId;
 
         _events.Add(new CombatEvent
         {
@@ -373,13 +466,22 @@ public sealed class CombatSystem
             FromPlayer = fromPlayer,
             Npc = shooter,
             OwnerPlayerId = ownerPlayerId,
-            Remote = Net.NetProtocol.IsRemoteSimId(ownerPlayerId)
+            Remote = isRemote
         });
 
-        // Gun barrel poking through a wall: the shot hits the wall right there.
+        // Gun barrel poking through a wall: the shot hits the wall right there (explosive rounds detonate!).
         if (FirstWall(map, footX, footY, muzzleX, muzzleY, out var wt, out var wnx, out var wny, out var tileId))
         {
-            AddWallImpact(footX + (muzzleX - footX) * wt, footY + (muzzleY - footY) * wt, dirX, dirY, wnx, wny, tileId, weapon.Id, ownerPlayerId);
+            var wx = footX + (muzzleX - footX) * wt;
+            var wy = footY + (muzzleY - footY) * wt;
+            AddWallImpact(wx, wy, dirX, dirY, wnx, wny, tileId, weapon.Id, ownerPlayerId);
+            if (weapon.IsExplosive && !harmless)
+            {
+                _pendingExplosions.Add(new PendingExplosion(
+                    wx + wnx * 2f, wy + wny * 2f, weapon.BlastRadius, weapon.BlastDamage, weapon.SelfDamageScale,
+                    weapon.Id, ownerPlayerId, shooter?.Id, ResolveShooterTeam(ownerPlayerId, shooter), isRemote, shooter is { IsMissionAlly: true }));
+            }
+
             return;
         }
 
@@ -409,7 +511,12 @@ public sealed class CombatSystem
                 ownerPlayerId)
             {
                 OwnerNpcId = shooter?.Id,
+                TeamId = ResolveShooterTeam(ownerPlayerId, shooter),
                 WeaponId = weapon.Id,
+                Kind = weapon.ProjectileKind,
+                BlastRadius = weapon.BlastRadius,
+                BlastDamage = weapon.BlastDamage,
+                SelfDamageScale = weapon.SelfDamageScale,
                 Height = _config.BulletHeight,
                 Range = weapon.Range,
                 Drag = weapon.Drag,
@@ -466,14 +573,28 @@ public sealed class CombatSystem
             }
         }
 
-        if ((p.FromPlayer || p.FromAlly) && !p.Harmless)
+        if ((p.FromPlayer || p.FromAlly || ArenaRules is not null) && !p.Harmless)
         {
             foreach (var npc in npcs)
             {
                 // Allow remaining pellets of a killing blast (or rapid fire within 0.22s of collapse) to tear into the falling body.
                 var fallingCorpse = npc.IsDead && p.Pellet && npc.BodyDamage.TimeSinceDeath <= 0.22f && CanKill(npc);
-                if ((npc.IsDead && !fallingCorpse) || npc.IsMissionAlly || (p.FromAlly && !npc.IsMissionEnemy))
+                if (npc.IsDead && !fallingCorpse)
                     continue;
+                if (ArenaRules is not null)
+                {
+                    if (string.Equals(npc.Id, p.OwnerNpcId, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (!ArenaCanHitTeam(p.TeamId, npc.ArenaTeam))
+                        continue;
+                    if (ArenaRules.IsBotInvulnerable?.Invoke(npc.Id) == true)
+                        continue;
+                }
+                else
+                {
+                    if (npc.IsMissionAlly || (p.FromAlly && !npc.IsMissionEnemy))
+                        continue;
+                }
                 var box = Hurtbox.ForNpc(npc, p.Height);
                 if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
                     t < bestT)
@@ -486,9 +607,12 @@ public sealed class CombatSystem
         }
 
         // Anyone's bullet but your own can hit you: NPC shots, and other players' replayed shots (LAN).
-        if (p.OwnerPlayerId != player.PlayerId && !p.FromAlly && !p.Harmless)
+        var canHitLocalPlayer = p.OwnerPlayerId != player.PlayerId && !p.FromAlly && !p.Harmless
+            && (ArenaRules is null || ArenaCanHitTeam(p.TeamId, ArenaRules.LocalTeam));
+        if (canHitLocalPlayer)
         {
-            if (_playerInvulnerable <= 0f && !player.Health.IsDead)
+            var sameVolley = p.Pellet && p.ShotId != 0 && p.ShotId == _volleyShotId;
+            if ((_playerInvulnerable <= 0f || sameVolley) && !player.Health.IsDead)
             {
                 var box = Hurtbox.ForPlayer(player, p.Height);
                 if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
@@ -501,17 +625,20 @@ public sealed class CombatSystem
 
             // Enemy gunfire can also hit mission VIP allies (e.g. Peter during #PROTECTPETER).
             // Players' bullets (a LAN partner's included) never do: the NPC loop above skips allies for them.
-            foreach (var npc in npcs)
+            if (ArenaRules is null)
             {
-                if (p.FromPlayer || npc.IsDead || !npc.IsMissionAlly)
-                    continue;
-                var box = Hurtbox.ForNpc(npc, p.Height);
-                if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
-                    t < bestT)
+                foreach (var npc in npcs)
                 {
-                    bestT = t;
-                    hitKind = 2;
-                    hitNpc = npc;
+                    if (p.FromPlayer || npc.IsDead || !npc.IsMissionAlly)
+                        continue;
+                    var box = Hurtbox.ForNpc(npc, p.Height);
+                    if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
+                        t < bestT)
+                    {
+                        bestT = t;
+                        hitKind = 2;
+                        hitNpc = npc;
+                    }
                 }
             }
         }
@@ -534,6 +661,12 @@ public sealed class CombatSystem
         {
             if (body.SimId == p.OwnerPlayerId || p.FromAlly)
                 continue;
+            if (ArenaRules is not null)
+            {
+                var targetTeam = ArenaRules.RemotePlayerTeam?.Invoke(body.SimId) ?? 0;
+                if (!ArenaCanHitTeam(p.TeamId, targetTeam))
+                    continue;
+            }
             var box = Hurtbox.ForPlayerFoot(body.FootX, body.FootY, p.Height);
             if (BulletSweep.SegmentAabb(p.PrevX, p.PrevY, p.X, p.Y, box.X, box.Y, box.W, box.H, out var t, out _, out _) &&
                 t < bestT)
@@ -555,6 +688,20 @@ public sealed class CombatSystem
             p.X = hx;
             p.Y = hy;
             p.Alive = false;
+            if (p.IsExplosive && !p.Harmless)
+            {
+                // Offset wall detonations slightly off the surface so cover-shield raycasts don't start inside the wall.
+                var ex = hitKind == 1 ? hx + nx * 2f : hx;
+                var ey = hitKind == 1 ? hy + ny * 2f : hy;
+                if (hitKind == 1)
+                    AddWallImpact(hx, hy, dirX, dirY, nx, ny, tileId, p.WeaponId, p.OwnerPlayerId);
+                ResolveExplosion(ex, ey, p.BlastRadius, p.BlastDamage, p.SelfDamageScale, p.WeaponId,
+                    p.OwnerPlayerId, p.IsRemote, p.FromAlly, map, npcs, player,
+                    directNpc: hitKind == 2 ? hitNpc : null, directPlayer: hitKind == 3,
+                    ownerNpcId: p.OwnerNpcId, attackerTeam: p.TeamId);
+                return;
+            }
+
             switch (hitKind)
             {
                 case 1:
@@ -579,6 +726,7 @@ public sealed class CombatSystem
                         FromPlayer = p.FromLocalPlayer,
                         Damage = p.Damage,
                         OwnerPlayerId = p.OwnerPlayerId,
+                        OwnerNpcId = p.OwnerNpcId,
                         Remote = p.IsRemote,
                         TileId = hitBody.SimId
                     });
@@ -607,6 +755,14 @@ public sealed class CombatSystem
         if (p.Traveled >= p.Range || (p.Drag > 0f && speed < MinPelletSpeed))
         {
             p.Alive = false;
+            if (p.IsExplosive && !p.Harmless)
+            {
+                ResolveExplosion(p.X, p.Y, p.BlastRadius, p.BlastDamage, p.SelfDamageScale, p.WeaponId,
+                    p.OwnerPlayerId, p.IsRemote, p.FromAlly, map, npcs, player,
+                    ownerNpcId: p.OwnerNpcId, attackerTeam: p.TeamId);
+                return;
+            }
+
             _events.Add(new CombatEvent
             {
                 Kind = CombatEventKind.Fizzle,
@@ -646,12 +802,29 @@ public sealed class CombatSystem
             npc.BodyDamage, isPlayerTarget: false, canKill: canKill,
             postMortem: postMortem, rng: _rng);
 
+        var appliedDamage = result.Damage;
+        if (ArenaRules is not null)
+        {
+            if (ArenaRules.HeadshotsOnly && loc.Zone != HitZone.Head && p.Kind == ProjectileKind.Bullet)
+                appliedDamage = 0;
+            else if (appliedDamage > 0)
+            {
+                appliedDamage = Math.Max(1, (int)MathF.Round(appliedDamage * ArenaRules.DamageScale));
+                if (loc.Zone != HitZone.Head && npc.ArenaArmorHp > 0 && deals && !postMortem)
+                {
+                    int absorbed = Math.Min(npc.ArenaArmorHp, appliedDamage);
+                    npc.ArenaArmorHp -= absorbed;
+                    appliedDamage -= absorbed;
+                }
+            }
+        }
+
         var newlySevered = DismemberedParts.None;
         if (deals)
         {
-            if (!postMortem)
+            if (!postMortem && appliedDamage > 0)
             {
-                npc.Health.Damage(result.Damage, minHealth: canKill ? 0 : 1);
+                npc.Health.Damage(appliedDamage, minHealth: canKill ? 0 : 1);
                 if (npc.IsDead)
                     npc.BodyDamage.TimeSinceDeath = 0f;
             }
@@ -695,18 +868,65 @@ public sealed class CombatSystem
             Npc = npc,
             FromPlayer = p.FromLocalPlayer,
             // A replayed remote bullet is only a show: zero damage marks it so nobody acts on it twice.
-            Damage = p.IsRemote || postMortem ? 0 : result.Damage,
+            Damage = p.IsRemote || postMortem ? 0 : appliedDamage,
             OwnerPlayerId = p.OwnerPlayerId,
+            OwnerNpcId = p.OwnerNpcId,
             Remote = p.IsRemote,
             HitZone = result.Zone,
             Severed = newlySevered,
             HeadPopped = result.HeadPopped,
+            LimbBurst = newlySevered != DismemberedParts.None && result.LimbBurst,
             Critical = result.Critical,
             SpriteHitX = loc.SpriteX,
             SpriteHitY = loc.SpriteY,
             WoundSeverity = result.WoundSeverity,
             PostMortem = postMortem
         });
+    }
+
+    /// <summary>
+    /// A blast that kills (or hits an already dead body) tears it apart by how close it was: obliterated at the core,
+    /// two or three limbs mid-range, one at the edge. Same for NPCs and the player.
+    /// </summary>
+    private DismemberedParts SeverInBlastKill(BodyDamageState body, bool isDirect, float t, bool wasAlreadyDead, out bool headPopped)
+    {
+        headPopped = false;
+        if (isDirect || t >= 0.56f)
+        {
+            var allParts = DismemberedParts.Obliterated
+                | DismemberedParts.Head
+                | DismemberedParts.LeftArm
+                | DismemberedParts.RightArm
+                | DismemberedParts.LeftLeg
+                | DismemberedParts.RightLeg
+                | DismemberedParts.TorsoShredded;
+            var severed = body.SeverMask(allParts);
+            headPopped = (severed & DismemberedParts.Head) != 0 && isDirect && _rng.NextDouble() < 0.40;
+            return severed;
+        }
+
+        if (t >= 0.28f)
+        {
+            var toSever = DismemberedParts.TorsoShredded;
+            DismemberedParts[] limbPool =
+            {
+                DismemberedParts.LeftLeg,
+                DismemberedParts.RightLeg,
+                DismemberedParts.LeftArm,
+                DismemberedParts.RightArm,
+                DismemberedParts.Head
+            };
+            var count = t >= 0.44f ? 3 : 2;
+            var start = _rng.Next(limbPool.Length);
+            for (var k = 0; k < count; k++)
+                toSever |= limbPool[(start + k) % limbPool.Length];
+            return body.SeverMask(toSever);
+        }
+
+        if (wasAlreadyDead)
+            return DismemberedParts.None;
+        var part = _rng.Next(2) == 0 ? DismemberedParts.LeftLeg : DismemberedParts.RightArm;
+        return body.SeverMask(part);
     }
 
     private void HitPlayer(Player player, Projectile p, float x, float y, float dirX, float dirY)
@@ -724,18 +944,42 @@ public sealed class CombatSystem
         var result = DamageModel.Evaluate(
             p.Damage, loc.Zone, p.Traveled, weapon,
             player.Health.Current, player.Health.Max, targetArmor: 0f,
-            player.BodyDamage, isPlayerTarget: true, canKill: false,
+            player.BodyDamage, isPlayerTarget: true, canKill: true,
             postMortem: false, rng: _rng);
 
-        player.Health.Damage(result.Damage);
-        if (player.Health.Max >= 20)
+        var appliedDamage = result.Damage;
+        if (ArenaRules is not null)
         {
-            player.BodyDamage.RecordHit(
-                result.Zone, result.Damage, loc.SpriteX, loc.SpriteY, result.WoundSeverity,
-                (byte)_rng.Next(256), result.BleedRate, result.BleedDuration);
+            if (ArenaRules.HeadshotsOnly && loc.Zone != HitZone.Head && p.Kind == ProjectileKind.Bullet)
+                appliedDamage = 0;
+            else if (appliedDamage > 0)
+            {
+                appliedDamage = Math.Max(1, (int)MathF.Round(appliedDamage * ArenaRules.DamageScale));
+                if (loc.Zone != HitZone.Head && ArenaRules.LocalPlayerArmorAbsorb is not null)
+                    appliedDamage = ArenaRules.LocalPlayerArmorAbsorb(appliedDamage);
+            }
         }
 
-        _playerInvulnerable = _config.PlayerInvulnerable;
+        if (appliedDamage > 0)
+            player.Health.Damage(appliedDamage);
+        var playerSevered = DismemberedParts.None;
+        if (player.Health.Max >= 20 && appliedDamage > 0)
+        {
+            player.BodyDamage.RecordHit(
+                result.Zone, appliedDamage, loc.SpriteX, loc.SpriteY, result.WoundSeverity,
+                (byte)_rng.Next(256), result.BleedRate, result.BleedDuration);
+            // limbs come off the player exactly as they do off anyone else
+            if (result.NewlySevered != DismemberedParts.None && player.BodyDamage.Sever(result.NewlySevered))
+                playerSevered = result.NewlySevered;
+            if (!player.Health.IsDead &&
+                (playerSevered & (DismemberedParts.LeftLeg | DismemberedParts.RightLeg)) != 0 &&
+                player.Health.Current <= player.Health.Max / 3)
+                player.Health.Damage(player.Health.Current);   // losing a leg on top of bad wounds is shock
+        }
+
+        _playerInvulnerable = ArenaRules is not null ? 0.08f : _config.PlayerInvulnerable;
+        // a point-blank shotgun hits the player with every pellet, the way it hits anyone else
+        _volleyShotId = p.Pellet ? p.ShotId : 0;
         AddKnock(null, dirX * _config.PlayerHitKnockback, dirY * _config.PlayerHitKnockback);
         var hitHeight = Math.Clamp(footY - loc.DrawHitY, 2f, 22f);
         _events.Add(new CombatEvent
@@ -748,14 +992,47 @@ public sealed class CombatSystem
             DirY = dirY,
             WeaponId = p.WeaponId,
             FromPlayer = false,
-            Damage = result.Damage,
+            Damage = appliedDamage,
             OwnerPlayerId = p.OwnerPlayerId,
+            OwnerNpcId = p.OwnerNpcId,
             Remote = p.IsRemote,
             HitZone = result.Zone,
+            Critical = loc.Zone == HitZone.Head,
+            Player = player,
+            Severed = playerSevered,
+            HeadPopped = playerSevered != DismemberedParts.None && result.HeadPopped,
+            LimbBurst = playerSevered != DismemberedParts.None && result.LimbBurst,
             SpriteHitX = loc.SpriteX,
             SpriteHitY = loc.SpriteY,
             WoundSeverity = result.WoundSeverity
         });
+    }
+
+    /// <summary>
+    /// Harness: <paramref name="weaponId"/> fires point-blank into the player from the west, its path
+    /// <paramref name="groundOffset"/> px from the feet (-9 the head, 0 the body, +6 the legs). Every pellet lands.
+    /// </summary>
+    public bool DebugShootPlayer(Player player, string weaponId, float groundOffset)
+    {
+        if (!_weapons.TryGetValue(weaponId, out var w))
+            return false;
+        var footX = player.X + Player.BodyWidth / 2f;
+        var y = player.Y + Player.BodyHeight + groundOffset;
+        var shotId = ++_nextShotId;
+        for (var i = 0; i < Math.Max(1, w.PelletCount) && !player.Health.IsDead; i++)
+        {
+            var p = new Projectile(footX - 14f, y, 1f, 0f, w.Damage, -1)
+            {
+                WeaponId = w.Id,
+                Height = _config.BulletHeight,
+                Pellet = w.PelletCount > 1,
+                ShotId = shotId,
+                OwnerNpcId = "__harness"
+            };
+            HitPlayer(player, p, footX - 4f, y, 1f, 0f);
+        }
+
+        return true;
     }
 
     private void StepBleeding(float dt, IReadOnlyList<Npc> npcs, Player player)
@@ -787,7 +1064,8 @@ public sealed class CombatSystem
                 });
             }
 
-            if (dmg > 0 && AppliesNpcDamage)
+            // Arena: wounds drip but don't tick damage (a bleed-out kill has no shooter to credit).
+            if (dmg > 0 && AppliesNpcDamage && ArenaRules is null)
             {
                 npc.Health.Damage(dmg, minHealth: CanKill(npc) ? 0 : 1);
                 if (npc.IsDead)
@@ -825,7 +1103,7 @@ public sealed class CombatSystem
                 });
             }
 
-            if (dmg > 0)
+            if (dmg > 0 && ArenaRules is null)
             {
                 player.Health.Damage(dmg);
                 if (player.Health.IsDead)
@@ -833,6 +1111,7 @@ public sealed class CombatSystem
                     _events.Add(new CombatEvent
                     {
                         Kind = CombatEventKind.PlayerKilled,
+                        Player = player,
                         X = px,
                         Y = py,
                         Height = _config.BulletHeight,
@@ -947,7 +1226,544 @@ public sealed class CombatSystem
         }
     }
 
+    /// <summary>
+    /// Shared wall-shielded radial explosion solver used by RPG-7 rockets and Mortar Strikes.
+    /// Damages living NPCs, the local player (scaled by <paramref name="selfDamageScale"/> if self-inflicted),
+    /// remote players, and soft targets within <paramref name="radius"/> px.
+    /// </summary>
+    public void ResolveExplosion(
+        float ex,
+        float ey,
+        float radius,
+        int blastDamage,
+        float selfDamageScale,
+        string weaponId,
+        int ownerPlayerId,
+        bool isRemote,
+        bool fromAlly,
+        TileMap map,
+        IReadOnlyList<Npc> npcs,
+        Player player,
+        Npc? directNpc = null,
+        bool directPlayer = false,
+        string? ownerNpcId = null,
+        int attackerTeam = -1)
+    {
+        if (radius <= 0f || blastDamage <= 0)
+            return;
+
+        var fromLocal = IsLocalOwner(ownerPlayerId);
+        var fromPlayer = ownerPlayerId >= 0;
+        var weapon = _weapons.TryGetValue(weaponId, out var w) ? w : null;
+        var knockBase = weapon?.Knockback ?? 160f;
+        var dmgScale = ArenaRules?.DamageScale ?? 1f;
+
+        _events.Add(new CombatEvent
+        {
+            Kind = CombatEventKind.Explosion,
+            X = ex,
+            Y = ey,
+            Height = _config.BulletHeight * 0.65f,
+            Radius = radius,
+            Damage = blastDamage,
+            WeaponId = weaponId,
+            FromPlayer = fromLocal,
+            OwnerPlayerId = ownerPlayerId,
+            OwnerNpcId = ownerNpcId,
+            Remote = isRemote
+        });
+
+        var dealsNpc = AppliesNpcDamage && !isRemote;
+
+        if (fromPlayer || fromAlly || ArenaRules is not null)
+        {
+            foreach (var npc in npcs)
+            {
+                var wasAlreadyDead = npc.IsDead;
+                var canKill = CanKill(npc);
+                // Already-dead corpses caught in a subsequent blast can still be blown apart into gibs!
+                if (wasAlreadyDead && (!canKill || npc.BodyDamage.IsObliterated))
+                    continue;
+                var selfNpc = ownerNpcId is not null && string.Equals(npc.Id, ownerNpcId, StringComparison.OrdinalIgnoreCase);
+                if (!wasAlreadyDead)
+                {
+                    if (ArenaRules is not null)
+                    {
+                        if (!selfNpc && !ArenaCanHitTeam(attackerTeam, npc.ArenaTeam))
+                            continue;
+                        if (ArenaRules.IsBotInvulnerable?.Invoke(npc.Id) == true)
+                            continue;
+                    }
+                    else if (npc.IsMissionAlly || (fromAlly && !npc.IsMissionEnemy))
+                    {
+                        continue;
+                    }
+                }
+                var cx = npc.X + Npc.BodyWidth * 0.5f;
+                var cy = npc.Y + Npc.BodyHeight;
+                var dx = cx - ex;
+                var dy = cy - ey;
+                var dist = MathF.Sqrt(dx * dx + dy * dy);
+                var isDirect = ReferenceEquals(npc, directNpc);
+                if (!isDirect && dist > radius + 6f)
+                    continue;
+                if (!isDirect && FirstWall(map, ex, ey, cx, cy, out _, out _, out _, out _))
+                    continue;
+
+                var t = isDirect ? 1f : Math.Clamp(1f - dist / radius, 0f, 1f);
+                // Outer blasts only re-gib existing corpses if reasonably close
+                if (wasAlreadyDead && t < 0.35f)
+                    continue;
+
+                var scale = selfNpc ? selfDamageScale : 1f;
+                if (scale <= 0f) continue;
+                var dmg = wasAlreadyDead ? 0 : Math.Max(1, (int)MathF.Round(blastDamage * (0.3f + 0.7f * t) * scale * dmgScale));
+                if (!wasAlreadyDead && ArenaRules is not null && npc.ArenaArmorHp > 0 && dealsNpc)
+                {
+                    int absorbed = Math.Min(npc.ArenaArmorHp, dmg);
+                    npc.ArenaArmorHp -= absorbed;
+                    dmg -= absorbed;
+                }
+                var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (0f, 1f);
+                var newlySevered = DismemberedParts.None;
+                var headPopped = false;
+
+                if (dealsNpc)
+                {
+                    if (!wasAlreadyDead && dmg > 0)
+                    {
+                        npc.Health.Damage(dmg, minHealth: canKill ? 0 : 1);
+                        if (npc.IsDead)
+                            npc.BodyDamage.TimeSinceDeath = 0f;
+                    }
+
+                    if (canKill && npc.Health.Max >= 20)
+                    {
+                        if (!wasAlreadyDead)
+                        {
+                            var sev = (byte)(dmg >= 55 ? 3 : dmg >= 25 ? 2 : 1);
+                            npc.BodyDamage.RecordHit(HitZone.Torso, dmg, 8, 13, sev, (byte)_rng.Next(256),
+                                bleedRate: 6f, bleedDuration: 8f);
+                            // Shrapnel peppers limbs/head on heavy blasts
+                            if (t >= 0.45f)
+                            {
+                                npc.BodyDamage.RecordHit(HitZone.LeftArm, dmg / 3, 4, 12, 2, (byte)_rng.Next(256), 2f, 5f);
+                                npc.BodyDamage.RecordHit(HitZone.RightLeg, dmg / 3, 6, 19, 2, (byte)_rng.Next(256), 2f, 5f);
+                            }
+                        }
+
+                        if (npc.IsDead)
+                            newlySevered = SeverInBlastKill(npc.BodyDamage, isDirect, t, wasAlreadyDead, out headPopped);
+                    }
+
+                    var blastKnockMult = npc.IsDead
+                        ? (npc.BodyDamage.IsObliterated ? 0.25f : _config.DeathKnockbackScale * 2.1f)
+                        : 1.45f;
+                    var push = knockBase * (0.45f + 0.85f * t) * blastKnockMult;
+                    AddKnock(npc, nx * push, ny * push);
+                }
+
+                var killed = dealsNpc && !wasAlreadyDead && npc.IsDead;
+                _events.Add(new CombatEvent
+                {
+                    Kind = killed ? CombatEventKind.NpcKilled : CombatEventKind.NpcHit,
+                    X = cx,
+                    Y = cy,
+                    Height = _config.BulletHeight,
+                    DirX = nx,
+                    DirY = ny,
+                    Radius = MathF.Max(0.15f, t), // Blast intensity 0..1 for explosive gore/ragdoll scaling
+                    WeaponId = weaponId,
+                    Npc = npc,
+                    FromPlayer = fromLocal,
+                    Damage = isRemote || wasAlreadyDead ? 0 : dmg,
+                    OwnerPlayerId = ownerPlayerId,
+                    OwnerNpcId = ownerNpcId,
+                    Remote = isRemote,
+                    HitZone = HitZone.Torso,
+                    Severed = newlySevered,
+                    HeadPopped = headPopped,
+                    Critical = isDirect,
+                    PostMortem = wasAlreadyDead,
+                    SpriteHitX = 8,
+                    SpriteHitY = 13,
+                    WoundSeverity = 3
+                });
+            }
+        }
+
+        // Player blast damage (including self-damage from close-range RPGs!).
+        var blastCanHitPlayer = !fromAlly && !player.Health.IsDead && _playerInvulnerable <= 0f
+            && (ArenaRules is null || ownerPlayerId == player.PlayerId || ArenaCanHitTeam(attackerTeam, ArenaRules.LocalTeam));
+        if (blastCanHitPlayer)
+        {
+            var selfHit = ownerPlayerId == player.PlayerId;
+            var scale = selfHit ? selfDamageScale : 1f;
+            if (scale > 0f)
+            {
+                var px = player.X + Player.BodyWidth * 0.5f;
+                var py = player.Y + Player.BodyHeight;
+                var dx = px - ex;
+                var dy = py - ey;
+                var dist = MathF.Sqrt(dx * dx + dy * dy);
+                if (directPlayer || (dist <= radius + 6f && !FirstWall(map, ex, ey, px, py, out _, out _, out _, out _)))
+                {
+                    var t = directPlayer ? 1f : Math.Clamp(1f - dist / radius, 0f, 1f);
+                    var dmg = Math.Max(1, (int)MathF.Round(blastDamage * (0.3f + 0.7f * t) * scale * dmgScale));
+                    if (ArenaRules?.LocalPlayerArmorAbsorb is not null)
+                        dmg = ArenaRules.LocalPlayerArmorAbsorb(dmg);
+                    var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (0f, 1f);
+                    if (dmg > 0)
+                        player.Health.Damage(dmg);
+                    if (player.Health.Max >= 20 && dmg > 0)
+                    {
+                        // same wounds an NPC takes from this blast: a bleeding torso, shrapnel in the limbs up close
+                        var sev = (byte)(dmg >= 55 ? 3 : dmg >= 25 ? 2 : 1);
+                        player.BodyDamage.RecordHit(HitZone.Torso, dmg, 8, 13, sev, (byte)_rng.Next(256),
+                            bleedRate: 6f, bleedDuration: 8f);
+                        if (t >= 0.45f)
+                        {
+                            player.BodyDamage.RecordHit(HitZone.LeftArm, dmg / 3, 4, 12, 2, (byte)_rng.Next(256), 2f, 5f);
+                            player.BodyDamage.RecordHit(HitZone.RightLeg, dmg / 3, 6, 19, 2, (byte)_rng.Next(256), 2f, 5f);
+                        }
+                    }
+                    var blastSevered = DismemberedParts.None;
+                    var blastHeadPopped = false;
+                    if (player.Health.IsDead && player.Health.Max >= 20)
+                        blastSevered = SeverInBlastKill(player.BodyDamage, directPlayer, t, wasAlreadyDead: false, out blastHeadPopped);
+                    _playerInvulnerable = ArenaRules is not null ? 0.1f : _config.PlayerInvulnerable;
+                    AddKnock(null, nx * _config.PlayerHitKnockback * (0.5f + 0.8f * t), ny * _config.PlayerHitKnockback * (0.5f + 0.8f * t));
+                    _events.Add(new CombatEvent
+                    {
+                        Kind = player.Health.IsDead ? CombatEventKind.PlayerKilled : CombatEventKind.PlayerHit,
+                        X = px,
+                        Y = py,
+                        Height = _config.BulletHeight,
+                        DirX = nx,
+                        DirY = ny,
+                        WeaponId = weaponId,
+                        FromPlayer = false,
+                        Damage = dmg,
+                        OwnerPlayerId = ownerPlayerId,
+                        OwnerNpcId = ownerNpcId,
+                        Remote = isRemote,
+                        HitZone = HitZone.Torso,
+                        Critical = directPlayer,
+                        Radius = MathF.Max(0.15f, t),
+                        Player = player,
+                        Severed = blastSevered,
+                        HeadPopped = blastHeadPopped,
+                        SpriteHitX = 8,
+                        SpriteHitY = 13,
+                        WoundSeverity = (byte)(dmg >= 45 ? 3 : 2)
+                    });
+                }
+            }
+        }
+
+        if (!fromAlly)
+        {
+            foreach (var body in RemoteBodies)
+            {
+                if (ArenaRules is not null && body.SimId != ownerPlayerId)
+                {
+                    var targetTeam = ArenaRules.RemotePlayerTeam?.Invoke(body.SimId) ?? 0;
+                    if (!ArenaCanHitTeam(attackerTeam, targetTeam))
+                        continue;
+                }
+                var dx = body.FootX - ex;
+                var dy = body.FootY - ey;
+                var dist = MathF.Sqrt(dx * dx + dy * dy);
+                if (dist > radius + 6f || FirstWall(map, ex, ey, body.FootX, body.FootY, out _, out _, out _, out _))
+                    continue;
+                var t = Math.Clamp(1f - dist / radius, 0f, 1f);
+                var scale = body.SimId == ownerPlayerId ? selfDamageScale : 1f;
+                if (scale <= 0f)
+                    continue;
+                var dmg = Math.Max(1, (int)MathF.Round(blastDamage * (0.3f + 0.7f * t) * scale * dmgScale));
+                var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (0f, 1f);
+                _events.Add(new CombatEvent
+                {
+                    Kind = CombatEventKind.RemotePlayerHit,
+                    X = body.FootX,
+                    Y = body.FootY,
+                    Height = _config.BulletHeight,
+                    DirX = nx,
+                    DirY = ny,
+                    WeaponId = weaponId,
+                    FromPlayer = fromLocal,
+                    Damage = dmg,
+                    OwnerPlayerId = ownerPlayerId,
+                    OwnerNpcId = ownerNpcId,
+                    Remote = isRemote,
+                    TileId = body.SimId
+                });
+            }
+        }
+
+        if (fromPlayer)
+        {
+            foreach (var soft in SoftTargets)
+            {
+                var sx = soft.X + soft.W * 0.5f;
+                var sy = soft.Y + soft.H * 0.5f;
+                var dx = sx - ex;
+                var dy = sy - ey;
+                var dist = MathF.Sqrt(dx * dx + dy * dy);
+                if (dist > radius + 6f || FirstWall(map, ex, ey, sx, sy, out _, out _, out _, out _))
+                    continue;
+                var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (0f, 1f);
+                _events.Add(new CombatEvent
+                {
+                    Kind = CombatEventKind.SoftTargetHit,
+                    X = sx,
+                    Y = sy,
+                    Height = _config.BulletHeight,
+                    DirX = nx,
+                    DirY = ny,
+                    WeaponId = weaponId,
+                    FromPlayer = fromLocal,
+                    OwnerPlayerId = ownerPlayerId,
+                    Remote = isRemote,
+                    TargetId = soft.Id
+                });
+            }
+        }
+    }
+
+    private void ResolvePendingExplosions(TileMap map, IReadOnlyList<Npc> npcs, Player player)
+    {
+        if (_pendingExplosions.Count == 0)
+            return;
+        for (var i = 0; i < _pendingExplosions.Count; i++)
+        {
+            var e = _pendingExplosions[i];
+            ResolveExplosion(e.X, e.Y, e.Radius, e.Damage, e.SelfDamageScale, e.WeaponId,
+                e.OwnerPlayerId, e.IsRemote, e.FromAlly, map, npcs, player,
+                ownerNpcId: e.OwnerNpcId, attackerTeam: e.TeamId);
+        }
+
+        _pendingExplosions.Clear();
+    }
+
+    private void ResolvePendingMelees(TileMap map, IReadOnlyList<Npc> npcs, Player player)
+    {
+        if (_pendingMelees.Count == 0)
+            return;
+        for (var i = 0; i < _pendingMelees.Count; i++)
+            ResolveMelee(_pendingMelees[i], map, npcs, player);
+        _pendingMelees.Clear();
+    }
+
+    private void ResolveMelee(PendingMelee m, TileMap map, IReadOnlyList<Npc> npcs, Player player)
+    {
+        var w = m.Weapon;
+        var reach = w.Range;
+        var minDot = MathF.Cos(Weapon.DegToRad(w.MeleeArcDegrees * 0.5f));
+        var fromLocal = IsLocalOwner(m.OwnerPlayerId);
+        var fromPlayer = m.OwnerPlayerId >= 0;
+        var dealsNpc = AppliesNpcDamage && !m.IsRemote;
+
+        bool InArc(float tx, float ty, float pad, out float dx, out float dy, out float dist)
+        {
+            dx = tx - m.FootX;
+            dy = ty - m.FootY;
+            dist = MathF.Sqrt(dx * dx + dy * dy);
+            if (dist > reach + pad)
+                return false;
+            if (dist > 3f)
+            {
+                var dot = (dx * m.DirX + dy * m.DirY) / dist;
+                if (dot < minDot)
+                    return false;
+            }
+
+            return !FirstWall(map, m.FootX, m.FootY, tx, ty, out _, out _, out _, out _);
+        }
+
+        if (fromPlayer || m.FromAlly || ArenaRules is not null)
+        {
+            foreach (var npc in npcs)
+            {
+                if (npc.IsDead || ReferenceEquals(npc, m.Shooter))
+                    continue;
+                if (ArenaRules is not null)
+                {
+                    if (!ArenaCanHitTeam(m.TeamId, npc.ArenaTeam))
+                        continue;
+                    if (ArenaRules.IsBotInvulnerable?.Invoke(npc.Id) == true)
+                        continue;
+                }
+                else if (npc.IsMissionAlly || (m.FromAlly && !npc.IsMissionEnemy))
+                {
+                    continue;
+                }
+                var cx = npc.X + Npc.BodyWidth * 0.5f;
+                var cy = npc.Y + Npc.BodyHeight;
+                if (!InArc(cx, cy, 7f, out var dx, out var dy, out var dist))
+                    continue;
+
+                var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (m.DirX, m.DirY);
+                var canKill = CanKill(npc);
+                var meleeDmg = Math.Max(1, (int)MathF.Round(w.Damage * (ArenaRules?.DamageScale ?? 1f)));
+                if (dealsNpc)
+                {
+                    npc.Health.Damage(meleeDmg, minHealth: canKill ? 0 : 1);
+                    if (npc.IsDead)
+                        npc.BodyDamage.TimeSinceDeath = 0f;
+                    if (canKill && npc.Health.Max >= 20)
+                    {
+                        npc.BodyDamage.RecordHit(HitZone.Torso, meleeDmg, 8, 12, 3, (byte)_rng.Next(256),
+                            bleedRate: w.BleedRate, bleedDuration: 8f);
+                    }
+
+                    var push = w.Knockback * (npc.IsDead ? _config.DeathKnockbackScale : 1f);
+                    AddKnock(npc, nx * push, ny * push);
+                }
+
+                var killed = dealsNpc && npc.IsDead;
+                _events.Add(new CombatEvent
+                {
+                    Kind = killed ? CombatEventKind.NpcKilled : CombatEventKind.NpcHit,
+                    X = cx,
+                    Y = cy,
+                    Height = _config.BulletHeight,
+                    DirX = nx,
+                    DirY = ny,
+                    WeaponId = w.Id,
+                    Npc = npc,
+                    FromPlayer = fromLocal,
+                    Damage = m.IsRemote ? 0 : meleeDmg,
+                    OwnerPlayerId = m.OwnerPlayerId,
+                    OwnerNpcId = m.Shooter?.Id,
+                    Remote = m.IsRemote,
+                    HitZone = HitZone.Torso,
+                    SpriteHitX = 8,
+                    SpriteHitY = 12,
+                    WoundSeverity = 3
+                });
+            }
+        }
+
+        var meleeCanHitPlayer = m.OwnerPlayerId != player.PlayerId && !m.FromAlly && !player.Health.IsDead && _playerInvulnerable <= 0f
+            && (ArenaRules is null || ArenaCanHitTeam(m.TeamId, ArenaRules.LocalTeam));
+        if (meleeCanHitPlayer)
+        {
+            var px = player.X + Player.BodyWidth * 0.5f;
+            var py = player.Y + Player.BodyHeight;
+            if (InArc(px, py, 7f, out var dx, out var dy, out var dist))
+            {
+                var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (m.DirX, m.DirY);
+                var meleeDmg = Math.Max(1, (int)MathF.Round(w.Damage * (ArenaRules?.DamageScale ?? 1f)));
+                player.Health.Damage(meleeDmg);
+                if (player.Health.Max >= 20)
+                    player.BodyDamage.RecordHit(HitZone.Torso, meleeDmg, 8, 12, 3, (byte)_rng.Next(256), w.BleedRate, 6f);
+                _playerInvulnerable = ArenaRules is not null ? 0.12f : _config.PlayerInvulnerable;
+                AddKnock(null, nx * _config.PlayerHitKnockback, ny * _config.PlayerHitKnockback);
+                _events.Add(new CombatEvent
+                {
+                    Kind = player.Health.IsDead ? CombatEventKind.PlayerKilled : CombatEventKind.PlayerHit,
+                    Player = player,
+                    X = px,
+                    Y = py,
+                    Height = _config.BulletHeight,
+                    DirX = nx,
+                    DirY = ny,
+                    WeaponId = w.Id,
+                    FromPlayer = false,
+                    Damage = meleeDmg,
+                    OwnerPlayerId = m.OwnerPlayerId,
+                    OwnerNpcId = m.Shooter?.Id,
+                    Remote = m.IsRemote,
+                    HitZone = HitZone.Torso,
+                    SpriteHitX = 8,
+                    SpriteHitY = 12,
+                    WoundSeverity = 3
+                });
+            }
+        }
+
+        if (!m.FromAlly)
+        {
+            foreach (var body in RemoteBodies)
+            {
+                if (body.SimId == m.OwnerPlayerId)
+                    continue;
+                if (ArenaRules is not null)
+                {
+                    var targetTeam = ArenaRules.RemotePlayerTeam?.Invoke(body.SimId) ?? 0;
+                    if (!ArenaCanHitTeam(m.TeamId, targetTeam))
+                        continue;
+                }
+                if (!InArc(body.FootX, body.FootY, 7f, out var dx, out var dy, out var dist))
+                    continue;
+                var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (m.DirX, m.DirY);
+                var meleeDmg = Math.Max(1, (int)MathF.Round(w.Damage * (ArenaRules?.DamageScale ?? 1f)));
+                _events.Add(new CombatEvent
+                {
+                    Kind = CombatEventKind.RemotePlayerHit,
+                    X = body.FootX,
+                    Y = body.FootY,
+                    Height = _config.BulletHeight,
+                    DirX = nx,
+                    DirY = ny,
+                    WeaponId = w.Id,
+                    FromPlayer = fromLocal,
+                    Damage = meleeDmg,
+                    OwnerPlayerId = m.OwnerPlayerId,
+                    OwnerNpcId = m.Shooter?.Id,
+                    Remote = m.IsRemote,
+                    TileId = body.SimId
+                });
+            }
+        }
+
+        if (fromPlayer)
+        {
+            foreach (var soft in SoftTargets)
+            {
+                var sx = soft.X + soft.W * 0.5f;
+                var sy = soft.Y + soft.H * 0.5f;
+                if (!InArc(sx, sy, 5f, out var dx, out var dy, out var dist))
+                    continue;
+                var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (m.DirX, m.DirY);
+                _events.Add(new CombatEvent
+                {
+                    Kind = CombatEventKind.SoftTargetHit,
+                    X = sx,
+                    Y = sy,
+                    Height = _config.BulletHeight,
+                    DirX = nx,
+                    DirY = ny,
+                    WeaponId = w.Id,
+                    FromPlayer = fromLocal,
+                    OwnerPlayerId = m.OwnerPlayerId,
+                    Remote = m.IsRemote,
+                    TargetId = soft.Id
+                });
+            }
+        }
+    }
+
     private readonly record struct Knock(Npc? Npc, float Vx, float Vy);
+    private readonly record struct PendingMelee(
+        float FootX, float FootY, float DirX, float DirY, Weapon Weapon,
+        int OwnerPlayerId, Npc? Shooter, bool FromAlly, bool IsRemote, int TeamId = -1);
+    private readonly record struct PendingExplosion(
+        float X, float Y, float Radius, int Damage, float SelfDamageScale,
+        string WeaponId, int OwnerPlayerId, string? OwnerNpcId, int TeamId, bool IsRemote, bool FromAlly);
+}
+
+/// <summary>Arena-specific combat rule overrides active only during an Arena match.</summary>
+public sealed class ArenaCombatRules
+{
+    public int LocalTeam { get; set; }
+    public bool FriendlyFire { get; set; }
+    public bool HeadshotsOnly { get; set; }
+    public float DamageScale { get; set; } = 1f;
+    public Func<int, int>? RemotePlayerTeam { get; set; }
+    public Func<string, bool>? IsBotInvulnerable { get; set; }
+    public Func<int, int>? LocalPlayerArmorAbsorb { get; set; }
 }
 
 /// <summary>Another player's avatar as a bullet target: their simulation id and foot point (LAN).</summary>

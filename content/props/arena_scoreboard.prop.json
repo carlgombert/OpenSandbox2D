@@ -1,0 +1,42 @@
+{
+  "id": "arena_scoreboard",
+  "width": 56,
+  "height": 20,
+  "anchorX": 28,
+  "anchorY": 20,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "soot",
+    "c": "night",
+    "d": "graphite",
+    "e": "crimson",
+    "f": "signalred",
+    "g": "neonblue",
+    "h": "steel",
+    "i": "sky",
+    "j": "signalyellow"
+  },
+  "pixels": [
+    "........................................................",
+    ".hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.",
+    ".hddddddddddddddddddddddddddddddddddddddddddddddddddddh.",
+    ".haccccccccccccccccccccccaaaaaaccccccccccccccccccccccah.",
+    ".haccccccccccccccccccccccaaaaaaccccccccccccccccccccccah.",
+    ".hacccccccicciccciiccccccaaaaaaccccccffccffccfcfcccccah.",
+    ".haccccccicicicccicicccccabbbbaccccccfcfcfcfcfcfcccccah.",
+    ".hacccccciiiciccciiccccccabbbbaccccccffccffccfcfcccccah.",
+    ".haccccccicicicccicccccccabjbbaccccccfcfcfcfcfcfcccccah.",
+    ".hacccccciciciiicicccccccabbbbaccccccffccfcfccfccccccah.",
+    ".haccccccccccccccccccccccabbbbaccccccccccccccccccccccah.",
+    ".haccccccccccccccccccccccabjbbaccccccccccccccccccccccah.",
+    ".haccccccccccccccccccccccabbbbaccccccccccccccccccccccah.",
+    ".hacccggggggggggggggggcccabbbbaccceeeeeeeeeeeeeeeecccah.",
+    ".haccccccccccccccccccccccaaaaaaccccccccccccccccccccccah.",
+    ".haccccccccccccccccccccccaaaaaaccccccccccccccccccccccah.",
+    ".haccccccccccccccccccccccaaaaaaccccccccccccccccccccccah.",
+    ".haaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaah.",
+    ".hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.",
+    "........................................................"
+  ]
+}

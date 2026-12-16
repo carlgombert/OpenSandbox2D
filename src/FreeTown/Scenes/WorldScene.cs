@@ -503,8 +503,11 @@ public sealed partial class WorldScene : IScene
             return;
         }
 
-        UpdateHotbar(input.LocalPlayer);
-        _combat.Equip(CurrentWeapon());
+        if (!IsArenaMatchActive)
+        {
+            UpdateHotbar(input.LocalPlayer);
+            _combat.Equip(HandsFor(CurrentWeapon()));
+        }
         if (!StepCombat(input.LocalPlayer, dt))
         {
             FollowCamera();
@@ -512,13 +515,19 @@ public sealed partial class WorldScene : IScene
         }
 
         FollowCamera();
+        if (IsArenaMatchActive)
+        {
+            ClearNearbyPrompts();
+            return;
+        }
+
         UpdateAquariumDefense(dt);
         UpdateEncounter(dt);
         UpdateWalk(dt);
         UpdateStacks(dt);
         UpdateCasing(dt);
         UpdateCritters(dt);
-        if ((IsAquariumDefenseActive && _defense.IsPlayerRespawning) || IsEncounterPlayerDown)
+        if ((IsAquariumDefenseActive && _defense.IsPlayerRespawning) || IsEncounterPlayerDown || IsPlayerDowned)
         {
             ClearNearbyPrompts();
             return;
@@ -542,6 +551,7 @@ public sealed partial class WorldScene : IScene
         _nearbySpot = FindNearbySpot();
         _nearDrill = FindNearDrill();
         _nearbyLookShop = FindNearbyLookShop();
+        _nearbyArenaSpot = FindNearbyArenaSpot();
         _nearbyBed = (_decor is not null && _furniture is not null &&
                       FurnitureUseProbe.FindAdjacent(_decor, _furniture, tile.X, tile.Y, "sleep") is not null) ||
                      FindNearbyUsableProp("sleep") is not null;
@@ -557,6 +567,12 @@ public sealed partial class WorldScene : IScene
         _queuedInteract = false;
         if (!interact)
             return;
+
+        // a hand goes out to the counter, the handle, the sign
+        if (_nearbyNpc is null && (_onDoor || _nearbyReadable is not null || _nearbyVendor is not null ||
+                                   _nearbyCasinoTable is not null || _nearbyFishDesk is not null || _nearbyExhibit is not null ||
+                                   _nearbyLookShop is not null || _nearbyStation is not null || _nearbySpot is not null || _nearbyBed))
+            _player.Anim.Reach();
 
         if (TryStartCasingNote())
             return;
@@ -608,6 +624,12 @@ public sealed partial class WorldScene : IScene
         if (_nearbyLookShop is not null)
         {
             _events.Publish(new LookShopRequest(_nearbyLookShop.Id, _player.PlayerId));
+            return;
+        }
+
+        if (_nearbyArenaSpot is not null)
+        {
+            _events.Publish(new ArenaSpotRequest(_nearbyArenaSpot.Id, _player.PlayerId));
             return;
         }
 
@@ -708,6 +730,7 @@ public sealed partial class WorldScene : IScene
         _nearbyCasinoTable = null;
         _nearbyExhibit = null;
         _nearbyLookShop = null;
+        _nearbyArenaSpot = null;
         _nearbyFishDesk = null;
         _nearStacksCrank = false;
         _queuedInteract = false;
@@ -1303,7 +1326,7 @@ public sealed partial class WorldScene : IScene
 
         // Blood, pools, resting brass, bullet shadows — under everyone's feet.
         if (!OverviewPass)
-            _combat.DrawGround(spriteBatch, camX, camY, _npcs);
+            _combat.DrawGround(spriteBatch, camX, camY, _npcs, _player, DeadRemoteBodies());
 
         // Y-sort: buildings + props + actors.
         var drawables = new List<(float sortY, Action draw)>();
@@ -1367,9 +1390,10 @@ public sealed partial class WorldScene : IScene
                 captured.Y,
                 Npc.BodyWidth,
                 Npc.BodyHeight,
-                captured.Facing,
-                captured.AnimFrame,
-                captured)));
+                captured.Anim.Facing,
+                captured.Anim.Column,
+                captured,
+                lift: captured.Anim.Lift)));
         }
 
         if (OverviewPass)
@@ -1379,7 +1403,9 @@ public sealed partial class WorldScene : IScene
         }
 
         var hidePlayer = _cutscene is { Active: true, PlayerHidden: true } ||
-                         (IsAquariumDefenseActive && _defense.IsPlayerRespawning);
+                         _player.Health.IsDead ||
+                         (IsAquariumDefenseActive && _defense.IsPlayerRespawning) ||
+                         IsArenaLocalPlayerDead;
         if (!hidePlayer)
         {
             drawables.Add((_player.Y + Player.BodyHeight, () => DrawBody(
@@ -1389,9 +1415,10 @@ public sealed partial class WorldScene : IScene
                 _player.Y,
                 Player.BodyWidth,
                 Player.BodyHeight,
-                _player.Facing,
-                _player.AnimFrame,
-                flashPlayer: true)));
+                _player.Anim.Facing,
+                _player.Anim.Column,
+                flashPlayer: true,
+                lift: _player.Anim.Lift)));
         }
 
         AddRemoteDrawables(drawables, spriteBatch);
@@ -1430,6 +1457,7 @@ public sealed partial class WorldScene : IScene
         DrawSorted(drawables);
 
         _fishing.DrawWorld(spriteBatch, _player, _camera.X, _camera.Y);
+        DrawArenaWorldOverlays(spriteBatch);
 
         if (_decorateMode)
             DrawDecorOverlay(spriteBatch);
@@ -1493,6 +1521,9 @@ public sealed partial class WorldScene : IScene
             HpCurrent = _player.Health.Current,
             HpMax = _player.Health.Max,
             PlayerBleeding = _player.BodyDamage.IsBleeding,
+            RespawnSecondsLeft = RespawnSecondsLeft,
+            RespawnSecondsTotal = RespawnSecondsTotal,
+            RespawnTitleEn = IsEncounterPlayerDown ? "DOWN" : null,
             Wallet = _wallet.Balance,
             MapId = _map.Id,
             Hour = _getHour(),
@@ -1521,23 +1552,8 @@ public sealed partial class WorldScene : IScene
     {
         var hints = new List<HudHint>();
         string? notice = null;
-        if (_decor is not null)
-            hints.Add(new HudHint("F", "Decorate", MenuVerb.ToggleDecorate));
-        else if (_shop is not null)
-        {
-            hints.Add(new HudHint("F", "Shop", MenuVerb.ToggleDecorate));
-            if (_shopClosedTimer > 0f || !IsShopOpenNow())
-                notice = $"Closed · open {_shop.OpenHour:0}:00–{_shop.CloseHour:0}:00";
-        }
-        else
-        {
-            if (_blackjack is not null)
-                hints.Add(new HudHint("F", "Blackjack"));
-            if (_roulette is not null)
-                hints.Add(new HudHint("G", "Roulette"));
-            if (_slots is not null)
-                hints.Add(new HudHint("V", "Slots"));
-        }
+        if (_shop is not null && (_shopClosedTimer > 0f || !IsShopOpenNow()))
+            notice = $"Closed · open {_shop.OpenHour:0}:00–{_shop.CloseHour:0}:00";
 
         var prompt = HudPrompt.None;
         string? target = null;
@@ -1557,6 +1573,8 @@ public sealed partial class WorldScene : IScene
             (prompt, target) = (HudPrompt.Use, _nearbySpot.PromptEn);
         else if (_nearbyLookShop is not null)
             (prompt, target) = (HudPrompt.Use, _nearbyLookShop.PromptEn);
+        else if (_nearbyArenaSpot is not null)
+            (prompt, target) = (HudPrompt.Use, _nearbyArenaSpot.PromptEn);
         else if (_nearbyExhibit is not null)
             (prompt, target) = (HudPrompt.Watch, _nearbyExhibit.NameEn);
         else if (_nearbyFishDesk is not null)
@@ -1912,7 +1930,8 @@ public sealed partial class WorldScene : IScene
         }
 
         var hidePlayerShadow = _cutscene is { Active: true, PlayerHidden: true } ||
-                               (IsAquariumDefenseActive && _defense.IsPlayerRespawning);
+                               (IsAquariumDefenseActive && _defense.IsPlayerRespawning) ||
+                               IsArenaLocalPlayerDead;
         if (!hidePlayerShadow)
             DrawActorBlob(spriteBatch, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, tint);
         DrawRemoteShadows(spriteBatch, tint);
@@ -2149,6 +2168,8 @@ public sealed partial class WorldScene : IScene
 
     private void FollowCamera()
     {
+        if (TryFollowArenaKillerCam())
+            return;
         if (IsAquariumDefenseActive && _defense.IsPlayerRespawning && _defense.PeterWorldCenter is { } peter)
         {
             _camera.Follow(
@@ -2434,7 +2455,9 @@ public sealed partial class WorldScene : IScene
         Facing facing,
         int animFrame,
         Npc? flashNpc = null,
-        bool flashPlayer = false)
+        bool flashPlayer = false,
+        int lift = 0,
+        Net.RemotePlayer? remote = null)
     {
         CharacterDef sheet;
         Texture2D tex;
@@ -2444,6 +2467,8 @@ public sealed partial class WorldScene : IScene
             hasDamaged = _combat.TryGetDamagedCharacter(flashNpc.Id, spriteId, flashNpc.BodyDamage, out sheet, out tex, out damagedSil);
         else if (flashPlayer && _player.BodyDamage.Version > 0)
             hasDamaged = _combat.TryGetDamagedCharacter("__player", spriteId, _player.BodyDamage, out sheet, out tex, out damagedSil);
+        else if (remote is { Damage.Version: > 0 })
+            hasDamaged = _combat.TryGetDamagedCharacter(remote.BodyId, spriteId, remote.Damage, out sheet, out tex, out damagedSil);
         else
             (sheet, tex) = (null!, null!);
 
@@ -2451,7 +2476,7 @@ public sealed partial class WorldScene : IScene
         {
             var src = sheet.SourceRect(facing, animFrame);
             var drawX = PixelSnap.ToScreen(worldX + (bodyW - sheet.FrameWidth) / 2f, _camera.X);
-            var drawY = PixelSnap.ToScreen(worldY + bodyH - sheet.FrameHeight, _camera.Y);
+            var drawY = PixelSnap.ToScreen(worldY + bodyH - sheet.FrameHeight - lift, _camera.Y);
             var dest = new Rectangle(drawX, drawY, sheet.FrameWidth, sheet.FrameHeight);
             spriteBatch.Draw(tex, dest, src, Color.White);
             if (flashNpc is not null || flashPlayer)
@@ -2559,6 +2584,7 @@ public sealed partial class WorldScene : IScene
                 _npcs.Add(npc);
         }
 
+        AppendArenaNpcs();
         _overlayNpc = _npcs.FirstOrDefault(n => !n.IsDead && !n.IsBackground);
     }
 
@@ -2646,8 +2672,9 @@ public sealed partial class WorldScene : IScene
             return false;
         }
 
-        if ((IsAquariumDefenseActive && _defense.IsPlayerRespawning) || IsEncounterPlayerDown)
+        if ((IsAquariumDefenseActive && _defense.IsPlayerRespawning) || IsEncounterPlayerDown || IsPlayerDowned)
         {
+            TickDeath(dt);
             _combat.Equip(null);
             _combat.Simulate(PlayerIntent.None(intent.PlayerId), _player, _npcs, dt);
             HandleCombatEvents();
@@ -2656,8 +2683,11 @@ public sealed partial class WorldScene : IScene
             return true;
         }
 
+        if (HandleArenaPreCombat(intent, dt))
+            return true;
+
         var (look, speed) = _combat.PrepareMove(intent, _player);
-        _player.Update(_map, intent, dt, lookOverride ?? look, speed * CarrySpeedScale());
+        _player.Update(_map, intent, dt, lookOverride ?? look, speed * CarrySpeedScale() * ArenaMoveSpeedScale());
         PlayFootstep();
         _combat.Simulate(intent, _player, _npcs, dt);
         HandleCombatEvents();
@@ -2665,7 +2695,7 @@ public sealed partial class WorldScene : IScene
         UpdatePickups(dt);
         CollectPickups(dt);
 
-        if (_player.Health.IsDead)
+        if (_player.Health.IsDead && !IsArenaMatchActive)
             RespawnPlayer();
         return true;
     }
@@ -2677,12 +2707,25 @@ public sealed partial class WorldScene : IScene
         var py = _player.Y + Player.BodyHeight * 0.5f;
         foreach (var e in _combat.Events)
         {
+            OnArenaCombatEvent?.Invoke(e);
             QueueNetEvent(e);
+            FlinchFrom(in e);
             if (_netGuest)
                 continue;   // a LAN guest's NPCs and police belong to the host: no local stimuli, crime or loot
             ReportCombatCrime(in e, px, py);
             switch (e.Kind)
             {
+                case CombatEventKind.Explosion when e.FromPlayer:
+                {
+                    _npcWorld.PushStimulus(new WorldStimulus(
+                        WorldStimulusKind.Gunshot,
+                        _map.Id,
+                        e.X,
+                        e.Y,
+                        Radius: MathF.Max(_combat.Config.AlertRadius * 1.9f, e.Radius * 5f),
+                        SourcePlayerId: _player.PlayerId));
+                    break;
+                }
                 case CombatEventKind.Shot when e.FromPlayer:
                 {
                     var loudnessScale = _weapons.TryGetValue(e.WeaponId, out var w) ? w.LoudnessScale : 1f;
@@ -2878,6 +2921,7 @@ public sealed partial class WorldScene : IScene
                 continue;
             pickup.Alive = false;
             _pickups.RemoveAt(i);
+            _player.Anim.Reach();
         }
     }
 
@@ -2918,10 +2962,12 @@ public sealed partial class WorldScene : IScene
             return;
         }
 
+        if (IsPlayerDowned)
+            return;
+        // the body stays where it fell for a few seconds; the police lose interest in a corpse right away
         OnPlayerDeathPolicePenalty();
-        _player.SetPosition(_spawnX, _spawnY);
-        _player.Health.ReviveFull();
-        _combat.Reset();
+        _deathTimer = RespawnSeconds;
+        _combat.Equip(null);
         _footsteps.Reset();
     }
 

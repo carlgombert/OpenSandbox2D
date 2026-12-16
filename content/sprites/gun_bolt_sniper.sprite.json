@@ -1,0 +1,30 @@
+{
+  "id": "gun_bolt_sniper",
+  "width": 27,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "a": "sage",
+    "b": "brass",
+    "c": "neoncyan",
+    "d": "void",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "m": "steeldark",
+    "o": "olive",
+    "p": "pinedark",
+    "s": "steel"
+  },
+  "pixels": [
+    ".......kkkbbkkkk...........",
+    "......kgccllllcgk..........",
+    "kkkk..kkggk..kggkkkkkkkkkk.",
+    "kaaokkkhllllllllsssssssssdk",
+    "koooookgmmggssskkkkkkkkkkk.",
+    "kop.ookgk.kgggkpoooossssk..",
+    "kppookkg..kggk.kkkkk..kk...",
+    ".kkkkk.k...kkk............."
+  ]
+}

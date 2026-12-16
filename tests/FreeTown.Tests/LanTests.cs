@@ -21,6 +21,7 @@ public class LanTests
             new PlayerJoinedMessage(2, Look),
             new PlayerLeftMessage(3),
             new PlayerStateMessage(1, "town_center", 12.5f, -3f, 2, 3, true, true, "rifle", 40f, 50f, 4, "baker_dusya"),
+            new PlayerStateMessage(2, "town_center", 1f, 2f, 0, 0x2e, true, false, "", 0f, 0f, 0, "", Severed: 0x14),
             new ShotMessage(1, "town_center", 10f, 20f, 0.6f, -0.8f, "shotgun"),
             new NpcHitMessage(2, "bg_courtyard_a", 2, 50f, 1f, 0f, "pistol"),
             new NpcShotMessage("guard_a", 100f, 200f, "npc_pistol"),
@@ -31,11 +32,57 @@ public class LanTests
             new PoliceRequestMessage(1, PoliceRequestKind.Surrender),
             new DoorUsedMessage(2, "town_center", 10, 11, "interior_bar", 5, 6),
             new SessionRulesMessage(false),
-            new SessionRulesMessage(true)
+            new SessionRulesMessage(true),
+            new PlayerLookMessage(1, new NetLook("short", "brown", "mil_woodland", "olive", "helmet_steel")),
+            new ArenaLobbyActionMessage(2, ArenaLobbyActionKind.Join, 1, "P2", "Burst Ops", "burst_rifle", "stechkin", "lightweight", "mil_spetsnaz", "helmet_tactical"),
+            new ArenaPvpHitMessage(1, 2, 34, "as_val", true, false),
+            new ArenaKillNoticeMessage("p:0", "b:arena_bot_1", "crossbow", true, true),
+            new ArenaRespawnNoticeMessage(2, 128.5f, 240.25f, 100, 40, 7),
+            new ArenaStreakCallMessage(0, 7, 320f, 180f),
+            new ArenaMatchReturnMessage()
         };
 
         foreach (var m in messages)
             Assert.Equal(m, NetCodec.Decode(NetCodec.Encode(m)));
+    }
+
+    [Fact]
+    public void Codec_RoundTrips_ArenaLobbyAndMatchLists()
+    {
+        var lobby = new ArenaLobbySnapshotMessage(
+            Mode: 2, MapId: "arena_killhouse", ScoreLimit: 18, TimeLimitSeconds: 300,
+            BotCount: 6, BotDifficulty: 2, Lighting: 2, WeaponRule: 0, Flags: 5,
+            Members: new[]
+            {
+                new ArenaLobbyMemberNet(0, "Host", 1, true, "Assault", "rifle", "pistol", "sleight_of_hand", "mil_woodland", "helmet_steel"),
+                new ArenaLobbyMemberNet(1, "P2", 2, false, "Ghost Recon", "as_val", "pb_pistol", "ghost", "mil_urban", "balaclava")
+            });
+        var lobbyBack = Assert.IsType<ArenaLobbySnapshotMessage>(NetCodec.Decode(NetCodec.Encode(lobby)));
+        Assert.Equal(lobby.MapId, lobbyBack.MapId);
+        Assert.Equal(lobby.Members, lobbyBack.Members);
+
+        var start = new ArenaMatchStartMessage(
+            Mode: 0, MapId: "arena_pitch", ScoreLimit: 25, TimeLimitSeconds: 300,
+            BotCount: 4, BotDifficulty: 1, Lighting: 2, WeaponRule: 0, Flags: 4, Seed: 123,
+            Combatants: new[]
+            {
+                new ArenaCombatantNet("p:0", 0, "", "Host", 1, "rifle", "pistol", "sleight_of_hand", "mil_woodland", "helmet_steel", 96f, 144f),
+                new ArenaCombatantNet("b:arena_bot_1", -1, "arena_bot_1", "Volk", 2, "burst_rifle", "rpg", "ballistic_plate", "mil_vdv", "beret_vdv", 544f, 144f)
+            });
+        var startBack = Assert.IsType<ArenaMatchStartMessage>(NetCodec.Decode(NetCodec.Encode(start)));
+        Assert.Equal(start.Seed, startBack.Seed);
+        Assert.Equal(start.Combatants, startBack.Combatants);
+
+        var snap = new ArenaMatchSnapshotMessage(
+            Phase: 1, PhaseTimer: 0f, TimeRemaining: 214.5f, AlphaScore: 12, BravoScore: 9, WinnerHeadline: "",
+            Rows: new[]
+            {
+                new ArenaScoreRowNet("p:0", 8, 2, 1, 3, 5, 0, true, 100, 40),
+                new ArenaScoreRowNet("b:arena_bot_1", 4, 5, 0, 1, 2, 0, false, 0, 0)
+            });
+        var snapBack = Assert.IsType<ArenaMatchSnapshotMessage>(NetCodec.Decode(NetCodec.Encode(snap)));
+        Assert.Equal(snap.AlphaScore, snapBack.AlphaScore);
+        Assert.Equal(snap.Rows, snapBack.Rows);
     }
 
     [Fact]
@@ -66,7 +113,8 @@ public class LanTests
             new NpcState("b", "interior_bar", 5f, 6f, 0, 0, false, true, 0),
             new NpcState("police_x_1", "town_center", 7f, 8f, 2, 1, true, true, 4,
                 new NpcSpawn("Militsioner", "npc_police", "navy", 4, true, "npc_pistol"), Siren: true),
-            new NpcState("c", "interior_nina", 30f, 61f, 0, 0, false, false, 2, InBed: true)
+            new NpcState("c", "interior_nina", 30f, 61f, 0, 0, false, false, 2, InBed: true),
+            new NpcState("d", "town_center", 9f, 9f, 1, 0x0e, true, false, 40, Severed: 0x18)
         });
 
         var back = Assert.IsType<NpcSnapshotMessage>(NetCodec.Decode(NetCodec.Encode(snap)));
