@@ -118,6 +118,18 @@
       "requires": {"any": [{"flag": "carl_chipotle_next"}, {"flag": "chipotle_started"}, {"notFlag": ["prologue_pending", "prologue_done"]}]}
     },
     {
+      "id": "arena",
+      "name": {"en": "Malaya Sportivnaya Arena"},
+      "map": "arena_exterior",
+      "tileX": 32,
+      "tileY": 7,
+      "spawnX": 28,
+      "spawnY": 9,
+      "platformX": 28.0,
+      "lineOrder": 7,
+      "requires": {"any": [{"flag": "train_finalized"}, {"notFlag": ["prologue_pending", "prologue_done"]}]}
+    },
+    {
       "id": "moscow",
       "name": {"en": "Moscow"},
       "map": "interior_moscow_station",

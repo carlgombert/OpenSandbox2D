@@ -31,7 +31,7 @@ public sealed class MenuTabs
         var x = Window.X + 10;
         for (var i = 0; i < Tabs.Length; i++)
         {
-            var w = (int)MathF.Ceiling(measure.Measure(Tabs[i].Label, HudLayout.Body)) + 26;
+            var w = (int)MathF.Ceiling(measure.Measure(Tabs[i].Label, HudLayout.Body)) + 16;
             _rects[i] = new Rectangle(x, TabY, w, TabH);
             x += w + 2;
         }
@@ -76,10 +76,6 @@ public sealed class MenuTabs
             var hovered = i == _hover && !on;
             _paint.Rect(sb, fill, Palette.Named(on ? "maroon" : hovered ? "gunmetal" : "graphite"));
             _paint.Rect(sb, fill.X, fill.Y, fill.Width, 1, Palette.Named(on ? "crimson" : hovered ? "gunsmoke" : "gunmetal"));
-            // key letter cap
-            var cap = new Rectangle(fill.Right - 10, fill.Y + 2, 8, 8);
-            _paint.Rect(sb, cap, Palette.Named(on ? "oxblood" : "soot"));
-            _paint.Rect(sb, cap.X, cap.Bottom - 1, cap.Width, 1, Palette.Black * 0.5f);
         }
     }
 
@@ -90,8 +86,7 @@ public sealed class MenuTabs
             var r = _rects[i];
             var on = Tabs[i].Tab == active;
             var y = (on ? r.Y : r.Y + 2) + 4f;
-            t.Draw(Tabs[i].Label, r.X + 6, y, HudLayout.Body, on ? Palette.Gold : i == _hover ? Palette.Paper : Palette.Named("fog"));
-            t.Draw(Tabs[i].Key, r.Right - 7.5f, y + 1f, HudLayout.Tiny, on ? Palette.Named("honey") : Palette.Named("tan"), TextAlign.Center);
+            t.Draw(Tabs[i].Label, r.Center.X, y, HudLayout.Body, on ? Palette.Gold : i == _hover ? Palette.Paper : Palette.Named("fog"), TextAlign.Center);
         }
     }
 }

@@ -49,13 +49,14 @@ public sealed class NpcSync
     /// <param name="sirenOn">Host: whether this NPC's siren lights are on (a militia unit with sirens, not standing down).</param>
     public static NpcSnapshotMessage Capture(IEnumerable<Npc> npcs, Func<Npc, bool>? sirenOn = null) =>
         new(npcs.Select(n => new NpcState(
-            n.Id, n.MapId, n.X, n.Y, (byte)n.Facing, (byte)Math.Clamp(n.AnimFrame, 0, 255), n.IsMoving, n.Alerted,
+            n.Id, n.MapId, n.X, n.Y, (byte)n.Anim.Facing, n.Anim.Packed, n.IsMoving, n.Alerted,
             n.Health.Current,
             n.IsDynamic
-                ? new NpcSpawn(n.NameEn, n.SpriteId, n.ColorKey, n.Health.Max, n.IsPolice, n.CombatConfig?.WeaponId ?? "")
+                ? new NpcSpawn(n.NameEn, n.SpriteId, n.ColorKey, n.Health.Max, n.IsPolice, n.ArenaWeaponId ?? n.CombatConfig?.WeaponId ?? "")
                 : null,
             sirenOn?.Invoke(n) ?? false,
-            n.InBed)).ToList());
+            n.InBed,
+            (byte)n.BodyDamage.SeveredLimbs)).ToList());
 
     /// <summary>Guest: remember the targets; positions jump when the NPC changed map or is far off.</summary>
     public void Apply(NpcSnapshotMessage snapshot, INpcRoster roster)
@@ -86,10 +87,12 @@ public sealed class NpcSync
 
             npc.Facing = Enum.IsDefined(typeof(Facing), (int)s.Facing) ? (Facing)s.Facing : npc.Facing;
             npc.AnimFrame = s.AnimFrame;
+            npc.Anim.SetRemote(s.AnimFrame, npc.Facing);
             npc.IsMoving = s.Moving;
             npc.InBed = s.InBed;
             npc.Alerted = s.Alerted;
             npc.Health.Set(s.Health);
+            npc.BodyDamage.SetSeveredLimbs((DismemberedParts)s.Severed);
             _targets[s.Id] = s;
             if (!s.Siren)
                 _sirens.Remove(s.Id);

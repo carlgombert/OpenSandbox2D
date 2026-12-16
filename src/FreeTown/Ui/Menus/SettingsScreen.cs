@@ -229,32 +229,36 @@ public sealed class SettingsScreen : IMenuScreen
     }
 }
 
-/// <summary>Read-only list of the keys.</summary>
+/// <summary>Read-only list of all game, UI, and Arena controls.</summary>
 public sealed class ControlsScreen : IMenuScreen
 {
     private static readonly (string Key, string What)[] Keys =
     {
         ("WASD / Arrows", "Walk"),
-        ("Enter / Space", "Talk, use, open doors"),
-        ("Left mouse", "Shoot, click menus"),
-        ("1 - 9 / Wheel", "Pick a hotbar slot"),
-        ("R", "Reload"),
-        ("I", "Bag"),
-        ("Q", "Drop the held item"),
-        ("F", "Decorate your room"),
-        ("H", "Hit (blackjack)"),
-        ("Esc", "Close a menu, pause"),
+        ("Shift", "Sprint"),
+        ("E / Space / Enter", "Talk, use, open doors"),
+        ("Left mouse", "Shoot, attack, click UI"),
+        ("1 - 9 / Wheel", "Hotbar / Arena weapons"),
+        ("R", "Reload weapon"),
+        ("I / J / M", "Bag · Journal · Map"),
+        ("Q", "Drop held item"),
+        ("F", "Decorate / Shop / Blackjack"),
+        ("G / V", "Roulette / Slots · Quick Melee"),
+        ("Tab (Arena)", "Hold for Match Scoreboard"),
+        ("X (Arena)", "Activate Killstreak"),
+        ("L (Arena)", "Loadouts / Switch Class"),
+        ("Esc", "Close menu / Pause"),
         ("F2", "Screenshot")
     };
 
-    private const int W = 260;
-    private readonly Rectangle _win = MenuArt.Centered(W, 30 + Keys.Length * 12 + 28);
+    private const int W = 286;
+    private readonly Rectangle _win = MenuArt.Centered(W, 28 + Keys.Length * 11 + 26);
     private readonly ButtonSet _back = new();
 
     public ControlsScreen()
     {
         _back.Set(new[] { new MenuButton("back", "Back") },
-            new[] { new Rectangle(_win.X + (W - 80) / 2, _win.Bottom - 24, 80, 18) });
+            new[] { new Rectangle(_win.X + (W - 80) / 2, _win.Bottom - 22, 80, 17) });
     }
 
     public bool Dims => true;
@@ -272,7 +276,7 @@ public sealed class ControlsScreen : IMenuScreen
         for (var i = 0; i < Keys.Length; i++)
         {
             if (i % 2 == 0)
-                p.Rect(sb, _win.X + 8, _win.Y + 22 + i * 12, W - 16, 12, Palette.Named("soot") * 0.8f);
+                p.Rect(sb, _win.X + 8, _win.Y + 20 + i * 11, W - 16, 11, Palette.Named("soot") * 0.8f);
         }
 
         _back.DrawPixels(sb, p);
@@ -283,9 +287,9 @@ public sealed class ControlsScreen : IMenuScreen
         t.Draw("Controls", _win.X + 16, _win.Y + 5f, HudLayout.Body, Palette.Named("cream"));
         for (var i = 0; i < Keys.Length; i++)
         {
-            var y = _win.Y + 24.5f + i * 12;
+            var y = _win.Y + 22f + i * 11;
             t.Draw(Keys[i].Key, _win.X + 14, y, HudLayout.Small, Palette.Named("gold"));
-            t.Draw(Keys[i].What, _win.X + 110, y, HudLayout.Small, Palette.Named("paper"));
+            t.Draw(Keys[i].What, _win.X + 114, y, HudLayout.Small, Palette.Named("paper"));
         }
 
         _back.DrawText(in t);

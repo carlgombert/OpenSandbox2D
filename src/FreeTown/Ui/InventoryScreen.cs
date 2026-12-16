@@ -52,14 +52,7 @@ public sealed class InventoryScreen
         _measure = measure;
         _sfx = sfx;
         _toast = toast;
-        _help = new[]
-        {
-            new KeyHint(measure, "Shift", "Move"),
-            new KeyHint(measure, "R-Click", "Split"),
-            new KeyHint(measure, "1-9", "To hotbar"),
-            new KeyHint(measure, "Q", "Drop one"),
-            new KeyHint(measure, "I", "Close")
-        };
+        _help = Array.Empty<KeyHint>();
     }
 
     public bool IsOpen { get; private set; }

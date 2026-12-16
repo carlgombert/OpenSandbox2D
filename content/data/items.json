@@ -88,6 +88,127 @@
     }
   },
   {
+    "id": "burst_rifle",
+    "name": {
+      "en": "AN-94 Burst Rifle"
+    },
+    "category": "weapon",
+    "weapon": "burst_rifle",
+    "description": {
+      "en": "Experimental three-round hyper-burst rifle. Lands tight salvos before recoil climbs."
+    }
+  },
+  {
+    "id": "battle_rifle",
+    "name": {
+      "en": "SKS Carbine"
+    },
+    "category": "weapon",
+    "weapon": "battle_rifle",
+    "description": {
+      "en": "Ten-round semi-auto surplus carbine. Hard-hitting, accurate, and punches straight through vests."
+    }
+  },
+  {
+    "id": "as_val",
+    "name": {
+      "en": "AS Val"
+    },
+    "category": "weapon",
+    "weapon": "as_val",
+    "description": {
+      "en": "Integrally suppressed spetsnaz assault rifle. Whisper-quiet, fast, and stays off tactical radar."
+    }
+  },
+  {
+    "id": "auto_shotgun",
+    "name": {
+      "en": "Saiga-12 Shotgun"
+    },
+    "category": "weapon",
+    "weapon": "auto_shotgun",
+    "description": {
+      "en": "Box-fed semi-automatic twelve-gauge. Cycles fast enough to clear a room in two seconds."
+    }
+  },
+  {
+    "id": "bolt_sniper",
+    "name": {
+      "en": "SV-98 Bolt Sniper"
+    },
+    "category": "weapon",
+    "weapon": "bolt_sniper",
+    "description": {
+      "en": "Heavy bolt-action precision rifle. Slow to cycle, devastating at any distance."
+    }
+  },
+  {
+    "id": "crossbow",
+    "name": {
+      "en": "Field Crossbow"
+    },
+    "category": "weapon",
+    "weapon": "crossbow",
+    "description": {
+      "en": "Steel-limbed tactical crossbow. Dead silent, single lethal bolt, zero muzzle flash."
+    }
+  },
+  {
+    "id": "stechkin",
+    "name": {
+      "en": "Stechkin APS"
+    },
+    "category": "weapon",
+    "weapon": "stechkin",
+    "description": {
+      "en": "Full-auto machine pistol with a twenty-round mag. Wild up close, light on your feet."
+    }
+  },
+  {
+    "id": "pb_pistol",
+    "name": {
+      "en": "PB Silenced Pistol"
+    },
+    "category": "weapon",
+    "weapon": "pb_pistol",
+    "description": {
+      "en": "Integrally silenced service sidearm. Crisp accuracy and stays off enemy radar."
+    }
+  },
+  {
+    "id": "rpg",
+    "name": {
+      "en": "RPG-7 Launcher"
+    },
+    "category": "weapon",
+    "weapon": "rpg",
+    "description": {
+      "en": "Shoulder-fired anti-armor rocket launcher. Watch your backblast and don't fire point-blank."
+    }
+  },
+  {
+    "id": "ballistic_knife",
+    "name": {
+      "en": "Ballistic Knife"
+    },
+    "category": "weapon",
+    "weapon": "ballistic_knife",
+    "description": {
+      "en": "Spring-loaded spetsnaz blade launcher. Fires a silent, lethal steel dagger across the lane."
+    }
+  },
+  {
+    "id": "combat_knife",
+    "name": {
+      "en": "Combat Knife"
+    },
+    "category": "weapon",
+    "weapon": "combat_knife",
+    "description": {
+      "en": "Heavy-bladed field knife. Silent, never needs ammo, and humiliates targets in Gun Game."
+    }
+  },
+  {
     "id": "bread",
     "name": {
       "ru": "Хлеб",
@@ -497,7 +618,8 @@
       "en": "An army pressure bandage from Petya's back room. Stops bleeding immediately and restores 65 health."
     },
     "heal": 65,
-    "stopsBleed": true
+    "stopsBleed": true,
+    "restoresLimbs": true
   },
   {
     "id": "bolt_cutters",

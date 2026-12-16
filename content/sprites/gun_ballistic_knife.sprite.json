@@ -1,0 +1,24 @@
+{
+  "id": "gun_ballistic_knife",
+  "width": 14,
+  "height": 6,
+  "chars": {
+    ".": "",
+    "a": "sage",
+    "c": "graphite",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "o": "olive",
+    "p": "pinedark",
+    "s": "steel"
+  },
+  "pixels": [
+    "......kkkkk...",
+    "kkkkkkhhhhllk.",
+    "kaaaalssssshhk",
+    "koooosllllllk.",
+    "kppppckkkkk...",
+    "kkkkkk........"
+  ]
+}

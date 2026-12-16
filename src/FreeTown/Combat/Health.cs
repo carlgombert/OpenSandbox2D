@@ -2,11 +2,14 @@ namespace FreeTown.Combat;
 
 public sealed class Health
 {
-    public int Max { get; }
+    public int Max { get; private set; }
     public int Current { get; private set; }
     public bool IsDead => Current <= 0;
 
-    /// <summary>Raised when <see cref="ReviveFull"/> restores the entity to full health.</summary>
+    /// <summary>
+    /// Raised when a dead entity comes back (<see cref="ReviveFull"/> from death, or any <see cref="SetMaxAndRevive"/>):
+    /// body damage resets and the body gets up. Healing a living entity to full does not raise it.
+    /// </summary>
     public event Action? Revived;
 
     public Health(int max)
@@ -34,6 +37,15 @@ public sealed class Health
 
     public void ReviveFull()
     {
+        var wasDead = IsDead;
+        Current = Max;
+        if (wasDead)
+            Revived?.Invoke();
+    }
+
+    public void SetMaxAndRevive(int max)
+    {
+        Max = Math.Max(1, max);
         Current = Max;
         Revived?.Invoke();
     }

@@ -25,6 +25,10 @@ public sealed partial class WorldScene
     private bool _detainSurrendered;
     private float _sirenAnimTime;
 
+    public static bool IsArenaMap(string mapId) =>
+        mapId.StartsWith("arena_", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(mapId, "interior_arena_lobby", StringComparison.OrdinalIgnoreCase);
+
     public bool IsDetained => _detention.Active;
 
     public void BindPolice(PoliceSystem police, Func<string, TileMap?> mapLookup)
@@ -95,7 +99,7 @@ public sealed partial class WorldScene
     {
         if (_police is null || !_police.Enabled || _mapLookup is null)
             return;
-        if (IsAquariumDefenseActive || IsEncounterActive || e.Npc is { IsMissionEnemy: true } or { IsMissionAlly: true })
+        if (IsAquariumDefenseActive || IsEncounterActive || IsArenaMap(_map.Id) || e.Npc is { IsMissionEnemy: true } or { IsMissionAlly: true })
             return;
 
         switch (e.Kind)

@@ -51,10 +51,13 @@ public sealed class CombatPainter : IDisposable
         SpriteBatch sb,
         CombatFx fx,
         IReadOnlyList<Projectile> projectiles,
-        IEnumerable<Npc> dead)
+        IEnumerable<BodyRef> dead)
     {
-        foreach (var npc in dead)
-            DrawPool(sb, npc, fx.TryGetCorpse(npc, out var c) ? c : null);
+        foreach (var m in fx.Scorches)
+            DrawScorch(sb, m);
+
+        foreach (var body in dead)
+            DrawPool(sb, body, fx.TryGetCorpse(body.Id, out var c) ? c : null);
 
         foreach (var limb in fx.Limbs)
         {
@@ -65,12 +68,23 @@ public sealed class CombatPainter : IDisposable
         foreach (var s in fx.Splats)
             DrawSplat(sb, s);
 
+        foreach (var st in fx.Streaks)
+            DrawBloodStreak(sb, st);
+
         foreach (ref readonly var p in fx.Particles.Items)
         {
             if (p.Resting)
                 DrawResting(sb, p);
             else if (p.Kind is ParticleKind.Casing or ParticleKind.Shell or ParticleKind.Blood or ParticleKind.Gore && p.Z > 1f)
                 Dot(sb, p.X, p.Y, Palette.Black * 0.3f); // tiny shadow under falling brass, blood and gore
+        }
+
+        foreach (var g in fx.Gibs)
+        {
+            if (g.Resting)
+                DrawGib(sb, g);
+            else if (g.Z > 1f)
+                sb.Draw(Px, new Rectangle(ToX(g.X) - 1, ToY(g.Y), 3, 2), Palette.Black * 0.3f);
         }
 
         foreach (var limb in fx.Limbs)
@@ -92,6 +106,25 @@ public sealed class CombatPainter : IDisposable
         }
     }
 
+    private void DrawScorch(SpriteBatch sb, ScorchMark m)
+    {
+        var rx = MathF.Max(4f, m.Radius);
+        var ry = rx * 0.55f;
+        var seed = (uint)m.Seed | 1u;
+        var core = Palette.Named("coal") * 0.65f;
+        var rim = Palette.Named("soot") * 0.4f;
+        var step = rx > 16f ? 2 : 1;
+        for (var y = -(int)ry - 1; y <= (int)ry + 1; y += step)
+        for (var x = -(int)rx - 1; x <= (int)rx + 1; x += step)
+        {
+            var d = (x * x) / (rx * rx) + (y * y) / (ry * ry);
+            var cell = seed ^ (uint)((x + 64) * 73856093) ^ (uint)((y + 64) * 19349663);
+            if (d > 0.78f + Next(ref cell) * 0.35f)
+                continue;
+            sb.Draw(Px, new Rectangle(ToX(m.X + x), ToY(m.Y + y), step, step), d < 0.4f ? core : rim);
+        }
+    }
+
     private void DrawSplat(SpriteBatch sb, Splat s)
     {
         var h = (uint)s.Seed | 1u;
@@ -106,34 +139,121 @@ public sealed class CombatPainter : IDisposable
         }
     }
 
-    private void DrawPool(SpriteBatch sb, Npc npc, Corpse? corpse)
+    private void DrawPool(SpriteBatch sb, BodyRef body, Corpse? corpse)
     {
         var grow = corpse?.Pool ?? 1f;
         if (grow <= 0.02f)
             return;
-        var dir = corpse?.Dir ?? CorpseDir(npc);
+        var damage = body.Damage;
+        var oblit = damage.IsObliterated || (corpse?.Obliterated == true);
+        var dir = corpse?.Dir ?? CorpseDir(body.Id);
         var ease = 1f - (1f - grow) * (1f - grow);
-        var extra = npc.BodyDamage.IsDecapitated ? 2.8f : (npc.BodyDamage.Severed != DismemberedParts.None ? 1.5f : 0f);
-        var rx = 2f + (8f + extra) * ease;
-        var ry = rx * 0.5f;
-        var cx = npc.X + Npc.BodyWidth / 2f + dir * (npc.BodyDamage.IsDecapitated ? 11f : 9f);
-        var cy = npc.Y + Npc.BodyHeight + 1f;
-        var seed = (uint)StableHash.Of(npc.Id) | 1u;
+        var extra = oblit ? 6.5f : damage.IsDecapitated ? 2.8f : (damage.Severed != DismemberedParts.None ? 1.5f : 0f);
+        var rx = (oblit ? 4.5f : 2f) + (8f + extra) * ease;
+        var ry = rx * 0.54f;
+        var cx = oblit
+            ? body.FootX
+            : body.FootX + dir * (damage.IsDecapitated ? 11f : 9f);
+        var cy = body.FootY + 1f;
+        var seed = (uint)StableHash.Of(body.Id) | 1u;
         var dark = Palette.Named("oxblood");
         var mid = Palette.Blood;
+        var bright = Palette.Named("crimson");
         for (var y = -(int)ry - 1; y <= (int)ry + 1; y++)
         for (var x = -(int)rx - 1; x <= (int)rx + 1; x++)
         {
             var d = (x * x) / (rx * rx) + (y * y) / (ry * ry);
             var cell = seed ^ (uint)((x + 64) * 73856093) ^ (uint)((y + 64) * 19349663);
-            var wobble = Next(ref cell) * 0.35f;
+            var wobble = Next(ref cell) * (oblit ? 0.52f : 0.35f);
             if (d > 0.85f + wobble)
                 continue;
-            Dot(sb, cx + x, cy + y, d < 0.35f ? dark : mid);
+            var col = d < 0.35f ? dark : (oblit && d > 0.72f ? bright : mid);
+            Dot(sb, cx + x, cy + y, col);
         }
 
         if (rx > 4f)
-            Dot(sb, cx - rx * 0.35f, cy - ry * 0.35f, Palette.Named("crimson"));
+            Dot(sb, cx - rx * 0.35f, cy - ry * 0.35f, bright);
+        if (oblit)
+        {
+            // Exposed bone & torn tissue flecks in the blast gore crater
+            Dot(sb, cx - 2f, cy - 1f, Palette.Named("bone"));
+            Dot(sb, cx + 3f, cy + 1f, Palette.Named("salmon"));
+            Dot(sb, cx + 1f, cy - 2f, Palette.Named("maroon"));
+        }
+    }
+
+    private void DrawBloodStreak(SpriteBatch sb, BloodStreak st)
+    {
+        var h = (uint)st.Seed | 1u;
+        var steps = Math.Max(3, (int)MathF.Ceiling(st.Length));
+        var ox = Palette.Named("oxblood");
+        var bl = Palette.Blood;
+        var cr = Palette.Named("crimson");
+        for (var i = 0; i <= steps; i++)
+        {
+            var t = i / (float)steps;
+            var px = st.X + st.DirX * (st.Length * t);
+            var py = st.Y + st.DirY * (st.Length * t);
+            var jitter = (Next(ref h) - 0.5f) * 1.4f;
+            var col = t < 0.35f ? ox : (t < 0.75f ? bl : cr * 0.85f);
+            Dot(sb, px - st.DirY * jitter, py + st.DirX * jitter, col);
+            if (t < 0.55f)
+                Dot(sb, px + st.DirY * 0.8f, py - st.DirX * 0.8f, bl);
+        }
+    }
+
+    public void DrawGib(SpriteBatch sb, GoreGib g)
+    {
+        var x = g.X;
+        var y = g.Y - g.Z;
+        var flip = ((int)MathF.Abs(g.Angle * 2f) & 1) == 0;
+        switch (g.Kind)
+        {
+            case 1: // Rib / bone splinter
+                Dot(sb, x, y, Palette.Named("bone"));
+                Dot(sb, x + (flip ? 1 : -1), y, Palette.Named("ivory"));
+                Dot(sb, x + (flip ? 2 : -2), y + 1, Palette.Blood);
+                break;
+            case 2: // Viscera / organ chunk
+                Dot(sb, x, y, Palette.Named("maroon"));
+                Dot(sb, x + 1, y, Palette.Named("crimson"));
+                Dot(sb, x, y + 1, Palette.Named("oxblood"));
+                Dot(sb, x + 1, y + 1, Palette.Blood);
+                break;
+            case 3: // Skull shard
+                Dot(sb, x, y, Palette.Named("ivory"));
+                Dot(sb, x + 1, y, Palette.Named("bone"));
+                Dot(sb, x, y + 1, Palette.Named("oxblood"));
+                break;
+            default: // Chunky meat gib
+                Dot(sb, x, y, Palette.Named("oxblood"));
+                Dot(sb, x + 1, y, Palette.Blood);
+                Dot(sb, x + (flip ? 2 : -1), y, Palette.Named("crimson"));
+                Dot(sb, x + (flip ? 1 : 0), y + 1, Palette.Named("salmon"));
+                break;
+        }
+    }
+
+    public void DrawWallBlood(SpriteBatch sb, WallBlood wb)
+    {
+        var h = (uint)wb.Seed | 1u;
+        var ox = Palette.Named("oxblood");
+        var bl = Palette.Blood;
+        var cr = Palette.Named("crimson");
+        var r = wb.Size + 1;
+        Dot(sb, wb.X, wb.Y, ox);
+        Dot(sb, wb.X + 1, wb.Y, bl);
+        Dot(sb, wb.X - 1, wb.Y + 1, cr);
+        for (var i = 0; i < wb.Size * 3; i++)
+        {
+            var dx = (Next(ref h) * 2f - 1f) * r;
+            var dy = (Next(ref h) * 2f - 1f) * r;
+            Dot(sb, wb.X + dx, wb.Y + dy, i % 3 == 0 ? ox : bl);
+        }
+        // Vertical gravity blood drip running down the wall face
+        var dripLen = 2 + (int)(Next(ref h) * (wb.Size + 2));
+        for (var d = 1; d <= dripLen; d++)
+            Dot(sb, wb.X, wb.Y + d, d == dripLen ? cr : bl);
     }
 
     private void DrawLimbPool(SpriteBatch sb, SeveredLimb limb)
@@ -201,18 +321,23 @@ public sealed class CombatPainter : IDisposable
     // ---- Y-sorted pieces -------------------------------------------------------------------
 
     /// <summary>Fallen (or falling) body: the south frame toppled around the feet, with visible wounds and dismemberment.</summary>
-    public void DrawCorpse(SpriteBatch sb, Npc npc, Corpse? corpse)
+    public void DrawCorpse(SpriteBatch sb, Npc npc, Corpse? corpse) => DrawCorpse(sb, BodyRef.Of(npc), corpse);
+
+    public void DrawCorpse(SpriteBatch sb, BodyRef body, Corpse? corpse)
     {
+        if (body.Damage.IsObliterated || corpse?.Obliterated == true)
+            return;
+
         CharacterDef sheet;
         Texture2D tex;
         Texture2D? sil = null;
-        if (_gore.TryGetDamagedCharacter(_sprites, npc.Id, npc.SpriteId, npc.BodyDamage, out sheet, out tex, out sil))
+        if (_gore.TryGetDamagedCharacter(_sprites, body.Id, body.SpriteId, body.Damage, out sheet, out tex, out sil))
         {
             // Uses cached damaged sheet & silhouette!
         }
-        else if (_sprites.TryGetCharacter(npc.SpriteId, out sheet, out tex))
+        else if (_sprites.TryGetCharacter(body.SpriteId, out sheet, out tex))
         {
-            _sprites.TryGetCharacterSilhouette(npc.SpriteId, out sil);
+            _sprites.TryGetCharacterSilhouette(body.SpriteId, out sil);
         }
         else
         {
@@ -220,12 +345,22 @@ public sealed class CombatPainter : IDisposable
         }
 
         var fall = corpse?.Fall ?? 1f;
-        var dir = corpse?.Dir ?? CorpseDir(npc);
-        var angle = fall >= 1f ? dir * MathHelper.PiOver2 : dir * MathHelper.PiOver2 * fall * fall;
-        var hop = fall < 1f ? MathF.Sin(fall * MathF.PI) * 2f : 0f;
+        var dir = corpse?.Dir ?? CorpseDir(body.Id);
+        var launchZ = corpse?.Z ?? 0f;
+        var angle = corpse is { BlastLaunched: true } && launchZ > 0.5f
+            ? dir * MathHelper.PiOver2 + corpse.TumbleAngle
+            : (fall >= 1f ? dir * MathHelper.PiOver2 : dir * MathHelper.PiOver2 * fall * fall);
+        var hop = launchZ > 0f ? launchZ : (fall < 1f ? MathF.Sin(fall * MathF.PI) * 2f : 0f);
         var src = sheet.SourceRect(Facing.South, 0);
-        var footX = npc.X + Npc.BodyWidth / 2f;
-        var footY = npc.Y + Npc.BodyHeight;
+        var footX = body.FootX;
+        var footY = body.FootY;
+        if (corpse is not null)
+        {
+            corpse.LastX = footX;
+            corpse.LastY = footY;
+        }
+        if (launchZ > 1f)
+            sb.Draw(Px, new Rectangle(ToX(footX) - 5, ToY(footY) - 1, 10, 3), Palette.Black * 0.38f);
         var pos = new Vector2(ToX(footX), ToY(footY - 1f - hop));
         var origin = new Vector2(sheet.FrameWidth / 2f, sheet.FrameHeight - 1f);
         sb.Draw(tex, pos, src, Color.White, angle, origin, 1f, SpriteEffects.None, 0f);
@@ -339,11 +474,17 @@ public sealed class CombatPainter : IDisposable
             }
         }
 
-        // Tumbling airborne severed limbs draw cleanly above actors until they land!
+        // Tumbling airborne severed limbs and chunky gibs draw cleanly above actors until they land!
         foreach (var limb in fx.Limbs)
         {
             if (!limb.Resting)
                 DrawSeveredLimb(sb, limb);
+        }
+
+        foreach (var gib in fx.Gibs)
+        {
+            if (!gib.Resting)
+                DrawGib(sb, gib);
         }
     }
 
@@ -382,6 +523,12 @@ public sealed class CombatPainter : IDisposable
             else
                 DrawFlash(sb, f);
         }
+
+        foreach (var sl in fx.Slashes)
+            DrawSlash(sb, sl);
+
+        foreach (var ex in fx.Explosions)
+            DrawExplosion(sb, ex);
     }
 
     private void DrawTracer(SpriteBatch sb, Projectile p)
@@ -393,6 +540,62 @@ public sealed class CombatPainter : IDisposable
         var dy = p.Vy / speed;
         var hx = p.X;
         var hy = p.Y - p.Height;
+
+        switch (p.Kind)
+        {
+            case ProjectileKind.Bolt:
+            {
+                // Fletched crossbow bolt: steel tip, dark wood shaft, crimson tail feather.
+                Dot(sb, hx, hy, Palette.Named("chrome"));
+                Dot(sb, hx - dx * 1f, hy - dy * 1f, Palette.Named("steelight"));
+                for (var s = 2f; s <= 6f; s += 1f)
+                    Dot(sb, hx - dx * s, hy - dy * s, Palette.Named("woodmid"));
+                Dot(sb, hx - dx * 7f, hy - dy * 7f, Palette.Named("crimson"));
+                Dot(sb, hx - dx * 7.5f - dy * 1f, hy - dy * 7.5f + dx * 1f, Palette.Named("paper") * 0.85f);
+                Dot(sb, hx - dx * 7.5f + dy * 1f, hy - dy * 7.5f - dx * 1f, Palette.Named("paper") * 0.85f);
+                return;
+            }
+            case ProjectileKind.Blade:
+            {
+                // Flying ballistic knife blade: gleaming steel tip + charcoal handle.
+                Dot(sb, hx, hy, Palette.White);
+                Dot(sb, hx - dx * 1f, hy - dy * 1f, Palette.Named("chrome"));
+                Dot(sb, hx - dx * 2f, hy - dy * 2f, Palette.Named("steelight"));
+                Dot(sb, hx - dx * 3f, hy - dy * 3f, Palette.Named("steel"));
+                Dot(sb, hx - dx * 4.5f, hy - dy * 4.5f, Palette.Named("graphite"));
+                Dot(sb, hx - dx * 5.5f, hy - dy * 5.5f, Palette.Named("coal"));
+                return;
+            }
+            case ProjectileKind.Rocket:
+            {
+                // RPG-7 warhead + blazing exhaust flame.
+                var px = -dy;
+                var py = dx;
+                Dot(sb, hx + dx * 1f, hy + dy * 1f, Palette.Named("olive"));
+                Dot(sb, hx, hy, Palette.Named("pinedark"));
+                Dot(sb, hx + px * 0.8f, hy + py * 0.8f, Palette.Named("olive"));
+                Dot(sb, hx - px * 0.8f, hy - py * 0.8f, Palette.Named("pinedark"));
+                Dot(sb, hx - dx * 1.5f, hy - dy * 1.5f, Palette.Named("steel"));
+                Dot(sb, hx - dx * 3f, hy - dy * 3f, Palette.Named("graphite"));
+                // Rocket thruster flame
+                for (var s = 4f; s <= 11f; s += 0.7f)
+                {
+                    var t = (s - 4f) / 7f;
+                    var c = t < 0.3f ? Palette.White
+                        : t < 0.6f ? Palette.Named("signalyellow")
+                        : Palette.Named("burntorange") * (1f - t * 0.5f);
+                    Dot(sb, hx - dx * s, hy - dy * s, c);
+                    if (t < 0.5f)
+                    {
+                        Dot(sb, hx - dx * s + px * 0.8f, hy - dy * s + py * 0.8f, Palette.Named("amber"));
+                        Dot(sb, hx - dx * s - px * 0.8f, hy - dy * s - py * 0.8f, Palette.Named("amber"));
+                    }
+                }
+
+                return;
+            }
+        }
+
         var len = MathF.Min(p.Traveled + 2f, Math.Clamp(speed * 0.028f, 5f, 24f)) * (p.Pellet ? 0.5f : 1f);
         var tail = Palette.Named("burntorange");
         var body = Palette.Named("amber");
@@ -410,6 +613,67 @@ public sealed class CombatPainter : IDisposable
         {
             // Fat hot head: one extra pixel across the line.
             Dot(sb, hx - dy * 0.6f, hy + dx * 0.6f, neck);
+        }
+    }
+
+    private void DrawSlash(SpriteBatch sb, MeleeSlashFx sl)
+    {
+        var k = sl.Life / sl.MaxLife; // 1 -> 0
+        var progress = 1f - k;
+        var half = sl.ArcRad * 0.5f;
+        var reach = sl.Reach * 0.78f;
+        var ox = sl.X;
+        var oy = sl.Y - sl.Height;
+        var steps = 16;
+        for (var i = 0; i <= steps; i++)
+        {
+            var u = i / (float)steps; // 0..1 across sweep
+            // Sweep trails slightly behind the leading tip.
+            if (u > progress * 1.35f + 0.15f)
+                continue;
+            var a = sl.Angle - half + sl.ArcRad * u;
+            var c = MathF.Cos(a);
+            var s = MathF.Sin(a);
+            var alpha = k * (0.4f + 0.6f * u);
+            Dot(sb, ox + c * reach, oy + s * reach, Palette.White * alpha);
+            Dot(sb, ox + c * (reach - 1.5f), oy + s * (reach - 1.5f), Palette.Named("steelight") * alpha * 0.85f);
+            Dot(sb, ox + c * (reach - 3f), oy + s * (reach - 3f), Palette.Named("fog") * alpha * 0.45f);
+        }
+    }
+
+    private void DrawExplosion(SpriteBatch sb, ExplosionFx ex)
+    {
+        var k = ex.Life / ex.MaxLife; // 1 -> 0
+        var progress = 1f - k;
+        var cx = ex.X;
+        var cy = ex.Y - ex.Height;
+
+        // Expanding shockwave ring.
+        var ringR = ex.Radius * (0.25f + 0.85f * MathF.Sqrt(progress));
+        var ringColor = progress < 0.35f ? Palette.Named("signalyellow") * k : Palette.Named("amber") * (k * 0.8f);
+        var ringSteps = Math.Max(16, (int)(ringR * 2.2f));
+        for (var i = 0; i < ringSteps; i++)
+        {
+            var a = (i / (float)ringSteps) * MathF.Tau;
+            Dot(sb, cx + MathF.Cos(a) * ringR, cy + MathF.Sin(a) * ringR * 0.68f, ringColor);
+        }
+
+        // Hot pixel fireball core (shrinks & cools over lifetime).
+        if (k <= 0.15f)
+            return;
+        var fireR = ex.Radius * 0.58f * MathF.Sin(MathF.Min(1f, progress * 1.45f) * MathF.PI * 0.65f + 0.35f) * k;
+        var step = fireR > 12f ? 2 : 1;
+        for (var y = -(int)fireR; y <= (int)fireR; y += step)
+        for (var x = -(int)fireR; x <= (int)fireR; x += step)
+        {
+            var d = MathF.Sqrt(x * x + (y * 1.35f) * (y * 1.35f)) / MathF.Max(1f, fireR);
+            if (d > 1f)
+                continue;
+            var col = d < 0.32f && k > 0.55f ? Palette.White
+                : d < 0.58f ? Palette.Named("signalyellow")
+                : d < 0.82f ? Palette.Named("amber")
+                : Palette.Named("burntorange");
+            sb.Draw(Px, new Rectangle(ToX(cx + x), ToY(cy + y), step, step), col * Math.Clamp(k * 1.3f, 0f, 1f));
         }
     }
 
@@ -509,21 +773,24 @@ public sealed class CombatPainter : IDisposable
             }
         }
 
-        // Ammo gauge to the right of the reticle; reload bar below.
-        var gx = x + g + tick + 4;
-        const int gaugeH = 11;
-        sb.Draw(Px, new Rectangle(gx - 1, y - gaugeH / 2 - 1, 4, gaugeH + 2), ink * 0.85f);
-        if (st.Reloading)
+        // Ammo gauge to the right of the reticle (hidden for melee weapons).
+        if (st.MagazineSize > 0 || st.Reloading)
         {
-            var fill = (int)MathF.Round(gaugeH * st.ReloadProgress);
-            sb.Draw(Px, new Rectangle(gx, y + gaugeH / 2 + 1 - fill, 2, fill), Palette.Gold);
-        }
-        else if (st.MagazineSize > 0)
-        {
-            var frac = st.Ammo / (float)st.MagazineSize;
-            var fill = st.Ammo > 0 ? Math.Max(1, (int)MathF.Round(gaugeH * frac)) : 0;
-            var gaugeColor = frac <= 0.25f ? Palette.Named("signalred") : Palette.Named("lamplight");
-            sb.Draw(Px, new Rectangle(gx, y + gaugeH / 2 + 1 - fill, 2, fill), gaugeColor);
+            var gx = x + g + tick + 4;
+            const int gaugeH = 11;
+            sb.Draw(Px, new Rectangle(gx - 1, y - gaugeH / 2 - 1, 4, gaugeH + 2), ink * 0.85f);
+            if (st.Reloading)
+            {
+                var fill = (int)MathF.Round(gaugeH * st.ReloadProgress);
+                sb.Draw(Px, new Rectangle(gx, y + gaugeH / 2 + 1 - fill, 2, fill), Palette.Gold);
+            }
+            else if (st.MagazineSize > 0)
+            {
+                var frac = st.Ammo / (float)st.MagazineSize;
+                var fill = st.Ammo > 0 ? Math.Max(1, (int)MathF.Round(gaugeH * frac)) : 0;
+                var gaugeColor = frac <= 0.25f ? Palette.Named("signalred") : Palette.Named("lamplight");
+                sb.Draw(Px, new Rectangle(gx, y + gaugeH / 2 + 1 - fill, 2, fill), gaugeColor);
+            }
         }
     }
 
@@ -547,7 +814,9 @@ public sealed class CombatPainter : IDisposable
 
     // ---- helpers ---------------------------------------------------------------------------
 
-    public static int CorpseDir(Npc npc) => (StableHash.Of(npc.Id) & 1) == 0 ? 1 : -1;
+    public static int CorpseDir(Npc npc) => CorpseDir(npc.Id);
+
+    public static int CorpseDir(string id) => (StableHash.Of(id) & 1) == 0 ? 1 : -1;
 
     private int ToX(float wx) => PixelSnap.ToScreen(wx, _camX);
     private int ToY(float wy) => PixelSnap.ToScreen(wy, _camY);

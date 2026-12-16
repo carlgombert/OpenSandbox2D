@@ -29,6 +29,10 @@ public sealed class HarnessArgs
     public string? Combat { get; init; }
     /// <summary>Fish on the map's spot before the shot: ready|charge|cast|wait|bite|reel|catch.</summary>
     public string? Fishing { get; init; }
+    /// <summary>Body pose lineup: comma-separated sprite ids, each optionally <c>@limbs</c> (larm+rarm+lleg+rleg).</summary>
+    public string? Poses { get; init; }
+    /// <summary>Kill the player for a screenshot: weapon[:head|body|leg|blast[:seconds]].</summary>
+    public string? Death { get; init; }
     /// <summary>Run a cutscene to a timestamp before the shot: "train:from:to[:seconds]" or "id[:seconds]".</summary>
     public string? Cutscene { get; init; }
     /// <summary>Run the NPC AI for this many game seconds at <see cref="Hour"/> before the shot (to see schedules play out).</summary>
@@ -72,6 +76,8 @@ public sealed class HarnessArgs
             string? menu = null;
             string? combat = null;
             string? fishing = null;
+            string? poses = null;
+            string? death = null;
             string? cutscene = null;
             float? settle = null;
             var flags = new List<string>();
@@ -148,6 +154,26 @@ public sealed class HarnessArgs
 
                     combat = args[++i];
                 }
+                else if (flag == "--poses")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--poses requires sprite[@larm+rarm+lleg+rleg],...";
+                        return false;
+                    }
+
+                    poses = args[++i];
+                }
+                else if (flag == "--death")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--death requires weapon[:head|body|leg|blast[:seconds]].";
+                        return false;
+                    }
+
+                    death = args[++i];
+                }
                 else if (flag == "--fishing")
                 {
                     if (i + 1 >= args.Length)
@@ -223,6 +249,8 @@ public sealed class HarnessArgs
                 Menu = menu,
                 Combat = combat,
                 Fishing = fishing,
+                Poses = poses,
+                Death = death,
                 Cutscene = cutscene,
                 Settle = settle,
                 Flags = flags,
@@ -277,7 +305,7 @@ public sealed class HarnessArgs
     public const string HelpText =
         """
         Free Town harness:
-          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|sleep|dialogue[:npc]] [--combat weapon[:seconds]] [--settle seconds] [--flags a,b,...]
+          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|sleep|dialogue[:npc]] [--combat weapon[:seconds]] [--settle seconds] [--flags a,b,...] [--poses sprite[@limbs],...] [--death weapon[:head|body|leg|blast[:seconds]]]
           --contact-sheet <outPath.png>
           --check-pixel-snap [outPath.png]
         """;

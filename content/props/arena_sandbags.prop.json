@@ -1,0 +1,44 @@
+{
+  "id": "arena_sandbags",
+  "width": 48,
+  "height": 20,
+  "anchorX": 24,
+  "anchorY": 19,
+  "hitbox": {
+    "x": 2,
+    "y": 11,
+    "w": 44,
+    "h": 8
+  },
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "umber",
+    "c": "sepia",
+    "d": "toast",
+    "e": "tan",
+    "f": "biscuit"
+  },
+  "pixels": [
+    "................................................",
+    "................................................",
+    "..aaaaaaaaaa.aaaaaaaaaa.aaaaaaaaaa.aaaaaaaaaa...",
+    ".adeeeeeeeedaeffffffffeadeeeeeeeedaeffffffffea..",
+    ".abddddddddbaceeeeeeeecabddddddddbaceeeeeeeeca..",
+    ".abdbddddddbaceceeeeeecabdbddddddbaceceeeeeeca..",
+    ".abddddddbdbaceeeeeececabddddddbdbaceeeeeececa..",
+    ".abddddddddbfceeeeeeeecebddddddddbfceeeeeeeeca..",
+    ".abbbbbbbbbbeccccccccccdbbbbbbbbbbecccccccccca..",
+    "..aaaaceceeeeeecabdbddddddbaceceeeeeecaaaaaaa...",
+    ".....aceeeeeececabddddddbdbaceeeeeececa.........",
+    "..aaaaceeeeeeeecabddddddddbaceeeeeeeecaaaaaaa...",
+    ".adeeeccccccccccfbbbbbbbbbbeccccccccccffffffea..",
+    ".abddddddddbaceeeeeeeecabddddddddbaceeeeeeeeca..",
+    ".abdbddddddbaceceeeeeecabdbddddddbaceceeeeeeca..",
+    ".abddddddbdbaceeeeeececabddddddbdbaceeeeeececa..",
+    ".abddddddddbaceeeeeeeecabddddddddbaceeeeeeeeca..",
+    ".abbbbbbbbbbaccccccccccabbbbbbbbbbacccccccccca..",
+    "..aaaaaaaaaa.aaaaaaaaaa.aaaaaaaaaa.aaaaaaaaaa...",
+    "................................................"
+  ]
+}

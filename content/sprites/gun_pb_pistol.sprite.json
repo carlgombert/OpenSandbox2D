@@ -1,0 +1,26 @@
+{
+  "id": "gun_pb_pistol",
+  "width": 16,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "c": "graphite",
+    "d": "void",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "m": "steeldark",
+    "s": "steel"
+  },
+  "pixels": [
+    "..kkkkkkkkkkkkk.",
+    ".khlsssggggggggk",
+    ".kssmmmcccccccck",
+    ".kmmggkkkkkkkkk.",
+    ".kggck.k........",
+    ".kggckkk........",
+    "..kgck..........",
+    "...kk..........."
+  ]
+}

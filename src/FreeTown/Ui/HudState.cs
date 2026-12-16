@@ -79,6 +79,11 @@ public sealed record HudState
     public int HpCurrent { get; init; }
     public int HpMax { get; init; }
     public bool PlayerBleeding { get; init; }
+    /// <summary>Seconds until a downed or dead player gets up; null while alive.</summary>
+    public float? RespawnSecondsLeft { get; init; }
+    public float RespawnSecondsTotal { get; init; }
+    /// <summary>"YOU DIED", or "DOWN" where you are only knocked down.</summary>
+    public string? RespawnTitleEn { get; init; }
     public int Wallet { get; init; }
     public string MapId { get; init; } = "";
     public float Hour { get; init; }

@@ -27,14 +27,25 @@
     "note": { "en": "Surplus firearms and field supplies. Cash only." },
     "owner": "gun_clerk",
     "stock": [
+      { "item": "combat_knife", "price": 20 },
       { "item": "pistol", "price": 25 },
+      { "item": "pb_pistol", "price": 55 },
       { "item": "revolver", "price": 65 },
+      { "item": "stechkin", "price": 85 },
       { "item": "sawed_off", "price": 75 },
       { "item": "shotgun", "price": 95 },
+      { "item": "auto_shotgun", "price": 145 },
       { "item": "smg", "price": 120 },
+      { "item": "battle_rifle", "price": 140 },
       { "item": "rifle", "price": 160 },
+      { "item": "burst_rifle", "price": 185 },
+      { "item": "as_val", "price": 200 },
+      { "item": "crossbow", "price": 150 },
+      { "item": "ballistic_knife", "price": 135 },
       { "item": "sniper", "price": 210 },
+      { "item": "bolt_sniper", "price": 260 },
       { "item": "lmg", "price": 250 },
+      { "item": "rpg", "price": 320 },
       { "item": "field_dressing", "price": 20 }
     ]
   }

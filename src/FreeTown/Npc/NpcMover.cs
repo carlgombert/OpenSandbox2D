@@ -44,10 +44,11 @@ public static class NpcMover
         dx /= dist;
         dy /= dist;
         float mx = 0f, my = 0f;
+        var speed = WalkSpeed * npc.BodyDamage.MoveSpeedScale;
         if (MathF.Abs(dx) >= MathF.Abs(dy))
-            mx = MathF.Sign(dx) * WalkSpeed * dt;
+            mx = MathF.Sign(dx) * speed * dt;
         else
-            my = MathF.Sign(dy) * WalkSpeed * dt;
+            my = MathF.Sign(dy) * speed * dt;
 
         npc.Facing = WalkAnim.FromDelta(mx, my, npc.Facing);
         var beforeX = npc.X;

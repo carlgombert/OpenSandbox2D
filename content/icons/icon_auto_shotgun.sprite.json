@@ -1,0 +1,37 @@
+{
+  "id": "icon_auto_shotgun",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "oxblood",
+    "c": "gunmetal",
+    "d": "irondark",
+    "e": "crimson",
+    "f": "steeldark",
+    "g": "slate",
+    "h": "iron",
+    "i": "steel",
+    "j": "steelight",
+    "k": "chrome"
+  },
+  "pixels": [
+    ".............hkk",
+    "............hkja",
+    "...........hkjia",
+    "..........hkjiaa",
+    ".........gkjiaa.",
+    "........ggiiaa..",
+    ".......ggiifaa..",
+    "......gggffaa...",
+    ".....gggcfaba...",
+    "....ggggcaieaa..",
+    "...ggggcaaicaa..",
+    "..gggccaadicaa..",
+    ".gggccaa..daa...",
+    "gggcaaa....a....",
+    ".gaaa...........",
+    "..aa............"
+  ]
+}

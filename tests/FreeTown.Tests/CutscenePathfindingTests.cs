@@ -174,6 +174,7 @@ public class CutscenePathfindingTests
                         _ => Facing.South
                     };
                     player.SetCutscenePose(m.TileX * 16f, m.TileY * 16f, facing, m.Moving, dt);
+                    player.Anim.Tick(dt, player.AnimInput);   // the world ticks every body once a frame
                     if (m.Moving)
                         seenFrames.Add(player.AnimFrame);
                 }

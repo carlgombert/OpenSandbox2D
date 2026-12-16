@@ -1,0 +1,28 @@
+{
+  "id": "gun_auto_shotgun",
+  "width": 23,
+  "height": 9,
+  "chars": {
+    ".": "",
+    "c": "graphite",
+    "d": "void",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "m": "steeldark",
+    "r": "crimson",
+    "s": "steel"
+  },
+  "pixels": [
+    "...................kk..",
+    "kkk...kkkkkkkkkkkkkkkk.",
+    "kggk.kghlllllllsssssssk",
+    "ksskkkcgsssssssmmmmmmdk",
+    "kgmmggggmggkkkkkkkkkkk.",
+    "kccckkgkkgk.ksrk.......",
+    ".kkkk.kg..k.ksgk.......",
+    ".......k....kggk.......",
+    ".............kk........"
+  ]
+}

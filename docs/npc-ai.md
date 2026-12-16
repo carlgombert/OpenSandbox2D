@@ -19,7 +19,7 @@ Host-authoritative, pure-C# layered AI under `src/FreeTown/Npc/` (namespace `Fre
 4. **Tactical Combat & Door-Seeking Panic (`Npc/Combat/`)**
    - `FleeTactics`: panicked civilians actively flee toward and **through nearby safe doors** into interiors, shelter briefly until panic dies out, or `Cower` when cornered.
    - `CombatTactics` + `TacticalReservations`: defensive & aggressive archetypes claim non-overlapping cover/vantage tiles, **telegraph shots** before firing, pace magazines/reloads, sidestep allies in the line of fire, support per-NPC weapons (`ShotRequest.WeaponId`), and briefly sweep `LastSeenPos` when LOS breaks before letting pursuit die out.
-   - `Ignore` (`Stoic`) NPCs stay deadpan, glance toward gunfire/aim, and drop character barks.
+   - `Ignore` (`Stoic`) NPCs stay calm, glance toward gunfire/aim, and drop character barks.
 5. **Goal Arbitration, POIs & Social Town Life (`Npc/Decision/`, `Npc/Social/`)**
    - `GoalSelector`: priority-banded utility arbiter with inertia (`Dead / DialogueLock` > `Combat / Flee / Cower / Search / Stoic` > `WarnAim / Corpse / Investigate` > `Commute / Schedule / SocialChat / UsePoi / Wander / Idle`).
    - Dialogue pauses the speaking NPC, faces the player, and tracks `BusyWithPlayerId` for LAN.

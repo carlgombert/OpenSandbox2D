@@ -47,5 +47,10 @@
   "interior_walter_2": "Walter Library: Reading Room",
   "interior_walter_3": "Walter Library: Stacks",
   "interior_walter_4": "Walter Library: Catalog Hall",
-  "interior_chipotle": "Chipotle"
+  "interior_chipotle": "Chipotle",
+  "arena_exterior": "Malaya Sportivnaya Arena",
+  "interior_arena_lobby": "Arena Concourse",
+  "arena_pitch": "Arena: Center Court",
+  "arena_killhouse": "Arena: Killhouse 14",
+  "arena_yard": "Arena: Depot Courtyard"
 }

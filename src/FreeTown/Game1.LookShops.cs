@@ -69,9 +69,11 @@ public partial class Game1
         Haircut = look.Haircut,
         HairColor = look.HairColor,
         Outfit = look.Outfit,
-        Skin = look.Skin
+        Skin = look.Skin,
+        Headgear = look.Headgear
     };
 
     private static PlayerAppearance FromSaved(SavedAppearance saved) =>
-        new(saved.Haircut, saved.HairColor, saved.Outfit, saved.Skin);
+        new(saved.Haircut, saved.HairColor, saved.Outfit, saved.Skin,
+            string.IsNullOrWhiteSpace(saved.Headgear) ? "none" : saved.Headgear);
 }

@@ -27,6 +27,7 @@ public sealed class GameHud
     private readonly EncounterBannerView _encounter;
     private readonly ObjectiveCalloutView _callout;
     private readonly CasingBannerView _casing;
+    private readonly RespawnBannerView _respawn;
     private readonly HotbarView _hotbar;
     private readonly ToastFeed _toasts;
     private readonly ObjectiveView _objective;
@@ -61,6 +62,7 @@ public sealed class GameHud
         _encounter = new EncounterBannerView(paint);
         _callout = new ObjectiveCalloutView(paint, _measure);
         _casing = new CasingBannerView(paint);
+        _respawn = new RespawnBannerView(paint);
         _hotbar = new HotbarView(paint, inv, items);
         _toasts = new ToastFeed(paint, _measure);
         _objective = new ObjectiveView(paint, _measure);
@@ -244,18 +246,7 @@ public sealed class GameHud
     /// <summary>Shop is a full window; the rest of the HUD steps aside like it does for the bag.</summary>
     private static bool Modal(HudState s) => s.Mode == HudMode.Shop;
 
-    private List<KeyHint> LeftHints()
-    {
-        var list = new List<KeyHint>
-        {
-            new(_measure, "I", "Bag") { Action = MenuVerb.OpenBag },
-            new(_measure, "J", "Journal") { Action = MenuVerb.OpenJournal },
-            new(_measure, "M", "Map") { Action = MenuVerb.OpenMap }
-        };
-        if (_inv.SelectedStack is { } st && ItemDrop.CanDrop(_items, st.Id))
-            list.Add(new KeyHint(_measure, "Q", "Drop"));
-        return list;
-    }
+    private List<KeyHint> LeftHints() => new();
 
     private List<KeyHint> RightHints(HudState s) =>
         s.Mode is HudMode.None or HudMode.Fishing
@@ -398,6 +389,7 @@ public sealed class GameHud
             _encounter.DrawPixels(sb, s);
             _callout.DrawPixels(sb, s);
             _casing.DrawPixels(sb, s);
+            _respawn.DrawPixels(sb, s);
             if (s.Mode == HudMode.Decorate)
                 _tray.DrawPixels(sb, s);
             else
@@ -482,6 +474,7 @@ public sealed class GameHud
             _encounter.DrawText(t, s);
             _callout.DrawText(t, s);
             _casing.DrawText(t, s);
+            _respawn.DrawText(t, s);
             if (s.Mode == HudMode.Decorate)
                 _tray.DrawText(t, s);
             else

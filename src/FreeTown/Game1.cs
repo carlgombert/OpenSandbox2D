@@ -1,4 +1,5 @@
-﻿using FreeTown.Audio;
+﻿using FreeTown.Arena;
+using FreeTown.Audio;
 using FreeTown.Casino;
 using FreeTown.Combat;
 using FreeTown.Core;
@@ -280,6 +281,7 @@ public partial class Game1 : Game
         _wardrobe = new WardrobeFlow(_gameHud, lookComposer, looks, _wallet, 0, _log.Error);
         _wardrobe.LookChanged += OnWardrobeLookChanged;
         _wardrobe.LookChanged += _ => RememberLook();
+        _wardrobe.LookChanged += _ => BroadcastLocalLook();
         _wardrobe.Created += OnCharacterCreated;
         _wardrobe.SetLook(LegacyLook());     // the last character played, until a save is loaded
         _lookShops = LookShopCatalog.LoadFromFile(Path.Combine(_dataDir, "look_shops.json"));
@@ -303,7 +305,8 @@ public partial class Game1 : Game
             OnConsoleNpc,
             OnConsoleWanted)
         {
-            OnGive = OnConsoleGive
+            OnGive = OnConsoleGive,
+            OnArena = OnConsoleArena
         };
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
@@ -317,6 +320,7 @@ public partial class Game1 : Game
 
         InitFrontEnd();
         InitLan(lookComposer);
+        InitArena(looks, lookComposer);
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
         {
             ShowTitle();
@@ -369,6 +373,10 @@ public partial class Game1 : Game
                         _log.Error($"Harness: unknown weapon '{parts[0]}'");
                 }
 
+                if (_harness.Poses is { } poses)
+                    world.DebugStagePoses(poses, _harness.CenterX, _harness.CenterY);
+                if (_harness.Death is { } death && !world.DebugStageDeath(death, _harness.CenterX, _harness.CenterY, _weapons))
+                    _log.Error($"Harness: unknown weapon in --death '{death}'");
                 if (_harness.Fishing is { } fishPhase && !world.DebugStageFishing(fishPhase))
                     _log.Error($"Harness: no fishing spot on {_harness.MapId}");
                 if (_harness.Ui is { } ui)
@@ -602,6 +610,10 @@ public partial class Game1 : Game
             {
                 if (_wardrobe.IsOpen)
                     _wardrobe.Close();
+                else if (IsArenaModalOpen)
+                {
+                    // Handled by UpdateArenaModals via PlayerIntent.Cancel.
+                }
                 else if (_gameHud.IsBagOpen)
                     DropFromBag(_gameHud.CloseBag());
                 else if (_cutscene.Active)
@@ -729,7 +741,11 @@ public partial class Game1 : Game
                 _wardrobe.Update(intent);
                 intent = PlayerIntent.None(intent.PlayerId);
             }
-            else if (!_console.IsOpen && _scenes.Current is WorldScene { IsCasinoOpen: false } && ToggleMenuFromKeys(intent))
+            else if (UpdateArenaModals(dt, intent))
+            {
+                intent = PlayerIntent.None(intent.PlayerId);
+            }
+            else if (!_console.IsOpen && !IsArenaMatchRunning && _scenes.Current is WorldScene { IsCasinoOpen: false } && ToggleMenuFromKeys(intent))
             {
                 intent = PlayerIntent.None(intent.PlayerId);
             }
@@ -745,7 +761,7 @@ public partial class Game1 : Game
                 intent = PlayerIntent.None(intent.PlayerId);
             }
 
-            if (!_console.IsOpen && !_gameHud.IsBagOpen && !_wardrobe.IsOpen && _hudState is { } menuState &&
+            if (!_console.IsOpen && !_gameHud.IsBagOpen && !_wardrobe.IsOpen && !IsArenaMatchRunning && _hudState is { } menuState &&
                 _scenes.Current is WorldScene menuWorld)
             {
                 var menu = _gameHud.UpdateMenu(intent, menuState);
@@ -762,7 +778,7 @@ public partial class Game1 : Game
             }
 
             if (_scenes.Current is WorldScene aimWorld)
-                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || _wardrobe.IsOpen || _frontEnd.IsOpen;
+                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || _wardrobe.IsOpen || IsArenaModalOpen || _frontEnd.IsOpen || (_arenaMatch?.Phase == ArenaMatchPhase.PostMatch);
 
             var frame = new FrameInput(intent);
 
@@ -771,10 +787,13 @@ public partial class Game1 : Game
                 TimeSpan.FromSeconds(dt));
 
             _scenes.Update(scaled, in frame);
+            UpdateArenaMatch(dt, intent);
             RunStoryIfFree();
             SyncCursorVisibility();
         }
 
+        if (_scenes.Current is WorldScene bodyWorld)
+            bodyWorld.TickBodies(dt, _npcWorld.All);
         _gameHud.Update(dt);
         UpdateAmbient((float)gameTime.ElapsedGameTime.TotalSeconds, paused: false);
         base.Update(gameTime);
@@ -992,11 +1011,12 @@ public partial class Game1 : Game
 
     private void DrawUiPixels()
     {
-        if (_hudState is null && !_dialogue.IsActive && !_cutscene.Active)
+        if (_hudState is null && !_dialogue.IsActive && !_cutscene.Active && !IsArenaModalOpen && !IsArenaMatchRunning)
             return;
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
-        if (_hudState is { } state && !_cutscene.Active)
+        if (_hudState is { } state && !_cutscene.Active && !IsArenaMatchRunning && !IsArenaModalOpen)
             _gameHud.DrawPixels(_spriteBatch, state, _dialogue.IsActive);
+        DrawArenaPixels();
         // Cutscene chrome first: a cutscene can open a dialogue, which must sit above the letterbox.
         if (_cutscene.Active)
             _cutsceneOverlay.DrawPixels(_spriteBatch, _cutscene);
@@ -1022,8 +1042,9 @@ public partial class Game1 : Game
         }
         if (_scenes.Current is WorldScene { IsCasinoOpen: true } casinoWorld)
             casinoWorld.DrawCasinoText(_spriteBatch, _gameFont, dest);
-        if (_hudState is { } state && !_cutscene.Active)
+        if (_hudState is { } state && !_cutscene.Active && !IsArenaMatchRunning && !IsArenaModalOpen)
             _gameHud.DrawText(text, state, _dialogue.IsActive);
+        DrawArenaText(text);
         if (_cutscene.Active)
             _cutsceneOverlay.DrawText(text, _cutscene);
         if (_dialogue.IsActive)
@@ -1140,8 +1161,9 @@ public partial class Game1 : Game
 
     private void SyncLightingFromClock()
     {
-        _lightingSample = _todLighting.Evaluate(_clock.Hour);
-        if (_clock.DaylightOverride is { } d)
+        var effectiveHour = ArenaLightingHourOverride ?? _clock.Hour;
+        _lightingSample = _todLighting.Evaluate(effectiveHour);
+        if (ArenaLightingHourOverride is null && _clock.DaylightOverride is { } d)
             _renderFx.SetDaylight(d);
         else
             _renderFx.SetDaylight(_lightingSample.Daylight);
@@ -1402,7 +1424,7 @@ public partial class Game1 : Game
             consoleOpen: _console.IsOpen,
             dialogueActive: _dialogue.IsActive,
             bagOpen: _gameHud.IsBagOpen,
-            wardrobeOpen: _wardrobe.IsOpen,
+            wardrobeOpen: _wardrobe.IsOpen || IsArenaModalOpen || (_arenaMatch?.Phase == ArenaMatchPhase.PostMatch),
             inWorld: world is not null,
             worldClickableUiOpen: world is { HasClickableUi: true });
         OsCursor.Apply(this, show, forceSdl);
@@ -1417,7 +1439,9 @@ public partial class Game1 : Game
         try
         {
             var map = MapLoader.LoadFromFile(path, _props.Defs);
-            _scenes.ChangeScene(CreateWorldScene(map, request.SpawnX, request.SpawnY));
+            var next = CreateWorldScene(map, request.SpawnX, request.SpawnY);
+            CarryLimbs(_scenes.Current as WorldScene, next);
+            _scenes.ChangeScene(next);
             _mapCache[map.Id] = map;
             _log.Info($"Scene -> World ({map.Id}) spawn {request.SpawnX},{request.SpawnY} npcs={_npcWorld.All.Count}");
         }
@@ -1581,6 +1605,7 @@ public partial class Game1 : Game
         {
             var map = MapLoader.LoadFromFile(path, _props.Defs);
             var world = CreateWorldScene(map, spawnX, spawnY);
+            CarryLimbs(_scenes.Current as WorldScene, world);
             if (_cutscene.Active)
                 world.BindCutscene(_cutscene);
             _scenes.ChangeScene(world);
@@ -1724,10 +1749,18 @@ public partial class Game1 : Game
         WireStacks(world);
         WireLookShops(world);
         WireLanWorld(world);
+        WireArena(world);
         world.BindPolice(_police, LookupMap);
         world.LastWakeHour = _lastWakeHour;
         world.WakeHourChosen = h => _lastWakeHour = h;
         return world;
+    }
+
+    /// <summary>A lost limb stays lost through doors and map switches (each map builds a fresh player).</summary>
+    private static void CarryLimbs(WorldScene? from, WorldScene to)
+    {
+        if (from is not null)
+            to.Player.BodyDamage.SetSeveredLimbs(from.Player.BodyDamage.SeveredLimbs);
     }
 
     private TileMap? LookupMap(string mapId)

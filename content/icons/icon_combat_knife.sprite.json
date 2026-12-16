@@ -1,0 +1,35 @@
+{
+  "id": "icon_combat_knife",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "soil",
+    "c": "iron",
+    "d": "woodmid",
+    "e": "woodlight",
+    "f": "steel",
+    "g": "brass",
+    "h": "steelight",
+    "i": "chrome"
+  },
+  "pixels": [
+    ".............cic",
+    "............ciic",
+    "...........cihha",
+    "..........cihhfa",
+    ".........cihhfaa",
+    "........cihhfaa.",
+    ".......cihhfaa..",
+    ".....bbihhfaa...",
+    "....bgghhfaa....",
+    ".....agggaa.....",
+    "....aaeeggb.....",
+    "...aaedaab......",
+    "..aaedaa........",
+    ".aaedaa.........",
+    "aaggaa..........",
+    ".aaaa..........."
+  ]
+}

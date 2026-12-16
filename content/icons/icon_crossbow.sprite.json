@@ -1,0 +1,39 @@
+{
+  "id": "icon_crossbow",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "bark",
+    "c": "barkmid",
+    "d": "crimson",
+    "e": "lead",
+    "f": "iron",
+    "g": "woodmid",
+    "h": "woodlight",
+    "i": "concrete",
+    "j": "steel",
+    "k": "fog",
+    "l": "steelight",
+    "m": "chrome"
+  },
+  "pixels": [
+    "......ff........",
+    ".....fmma....f..",
+    "....fmljaa..fmf.",
+    ".....fkjaa.fmle.",
+    "......ikjacmjaa.",
+    ".......ikjhjaa..",
+    ".......bdhhaa...",
+    "......bghhajaa..",
+    ".....bghhakijaa.",
+    "....bghhaakkmjaa",
+    "...bghhaa.iimlaa",
+    "..bgbbaa....fmf.",
+    ".bgbbaa......f..",
+    "bgbbaa..........",
+    ".baaa...........",
+    "..aa............"
+  ]
+}

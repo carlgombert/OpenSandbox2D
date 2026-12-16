@@ -71,7 +71,8 @@ public sealed class ItemCatalog
                 d.Heal,
                 d.Heavy,
                 d.Droppable,
-                d.StopsBleed));
+                d.StopsBleed,
+                d.RestoresLimbs));
         }
 
         return new ItemCatalog(list);
@@ -97,6 +98,7 @@ public sealed class ItemCatalog
         public string? Weapon { get; set; }
         public int Heal { get; set; }
         public bool StopsBleed { get; set; }
+        public bool RestoresLimbs { get; set; }
         public float Heavy { get; set; }
         public bool? Droppable { get; set; }
     }

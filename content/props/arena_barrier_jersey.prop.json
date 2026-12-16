@@ -1,0 +1,44 @@
+{
+  "id": "arena_barrier_jersey",
+  "width": 32,
+  "height": 18,
+  "anchorX": 16,
+  "anchorY": 17,
+  "hitbox": {
+    "x": 1,
+    "y": 10,
+    "w": 30,
+    "h": 7
+  },
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "graphite",
+    "c": "cinder",
+    "d": "pavement",
+    "e": "concrete",
+    "f": "fog",
+    "g": "signalyellow",
+    "h": "silver"
+  },
+  "pixels": [
+    "................................",
+    "................................",
+    "..aaaaaaaaaaaaaaaaaaaaaaaaaaaa..",
+    ".ahhhhhhhhhhhhhhhhhhhhhhhhhhhha.",
+    ".affgggaafgggaafgggaafgggaafffa.",
+    ".affgggaafgggaafgggaafgggaafffa.",
+    ".affffffffffffffffffffffffffffa.",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeeeceeeeeeeeceeeeeeeeceeeeeea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "aeeeeeeeeeeeeeeeeeeeeeeeeeeeeeea",
+    "dddddddddddddddddddddddddddddddd",
+    "dddddddaddddddddaddddddddadddddd",
+    "dddddddddddddddddddddddddddddddd",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

@@ -15,6 +15,27 @@ from pix import Canvas, darker, lighter, write_character
 
 FW, FH = 16, 24
 DIRS = ("south", "east", "west", "north")
+# Sheet columns (src/FreeTown/Rendering/BodyFrames.cs): 0-3 walk, 4-7 run, 8 breathe/crouch, 9 plant, 10 flinch,
+# 11 reach, 12 sit, 13 kneel, 14-15 crawl.
+FRAMES = 16
+
+
+class _Pose:
+    """Overrides the body-part drawers read while a pose frame is drawn (defaults = the walk cycle)."""
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.lift = 1          # front/back view: how high a stepping foot comes up
+        self.swing = 1         # front/back view: arm swing in px
+        self.side_swing = 2    # side view: hand travel in px
+        self.wide = False      # side view: long running stride
+        self.arm_raise = 0     # arms pulled up (flinch)
+        self.no_legs = False
+        self.skip_arm = None   # "l" / "r" in front views, "side" in side view: drawn by the pose instead
+
+
+P = _Pose()
 
 Ramp3 = tuple[str, str, str]  # dark, base, light
 
@@ -73,8 +94,8 @@ def block(cv, x0, y0, x1, y1, c):
 def legs_front(cv: Canvas, lk: Look, f: int, back: bool) -> None:
     """South / north legs. f1 lifts the left foot, f3 the right."""
     d, b, l = lk.legs
-    lift_l = 1 if f == 1 else 0
-    lift_r = 1 if f == 3 else 0
+    lift_l = P.lift if f == 1 else 0
+    lift_r = P.lift if f == 3 else 0
     top = 16
     for side, (x0, x1), lift in (("l", (5, 7), lift_l), ("r", (8, 10), lift_r)):
         bottom = 20 - lift
@@ -131,6 +152,8 @@ def legs_side(cv: Canvas, lk: Look, f: int) -> None:
         return
     near_front = f == 1
     legs = [((5, 7), (4, 6), False), ((8, 10), (9, 11), True)]  # (thigh xs, shoe xs, is_front)
+    if P.wide:
+        legs = [((4, 6), (2, 4), False), ((9, 11), (10, 12), True)]
     # draw far leg first, near leg last
     order = sorted(legs, key=lambda t: t[2] == near_front)
     for (x0, x1), (s_a, s_b), front in order:
@@ -149,8 +172,13 @@ def legs_side(cv: Canvas, lk: Look, f: int) -> None:
             if lk.stripe and near:
                 for y in range(18, 21):
                     put(cv, x0 + 1, y, lk.stripe)
-        hrow(cv, s_a, s_b, 21, s1 if near else s0)
-        hrow(cv, s_a, s_b, 22, s0)
+        up = 1 if P.wide and not front else 0
+        if up:
+            put(cv, x0, 20, None); put(cv, x1, 20, None)
+        hrow(cv, s_a, s_b, 21 - up, s1 if near else s0)
+        hrow(cv, s_a, s_b, 22 - up, s0)
+        if up:
+            hrow(cv, s_a, s_b, 22, None)
         if front:
             put(cv, s_b, 21, lighter(s1) if near else s1)
 
@@ -189,7 +217,7 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
         # belt line
         hrow(cv, 5, 10, 15, lk.legs[0])
         if not back:
-            put(cv, 7, 15, "brass" if lk.top_style in ("uniform", "overalls") else lk.legs[0])
+            put(cv, 7, 15, "brass" if lk.top_style in ("uniform", "overalls", "camo") else lk.legs[0])
     st = lk.top_style
     if back:
         if st == "turtleneck":
@@ -217,6 +245,13 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
             fu = lk.under or "cream"
             hrow(cv, 5, 10, 10, fu); put(cv, 10, 10, darker(fu))
             hrow(cv, 5, 10, 12, d); hrow(cv, 5, 10, 14, d)
+        elif st == "camo":
+            # mottled BDU back + cross webbing belt
+            spot = lk.accent or d
+            for (cx, cy) in ((5, 11), (6, 12), (9, 11), (10, 13), (6, 14), (8, 13)):
+                put(cv, cx, cy, spot)
+            put(cv, 5, 13, l); put(cv, 9, 12, l)
+            hrow(cv, 5, 10, 15, lk.under or "coal")
         return
     if st in ("shirt", "cardigan", "dress"):
         u = lk.under or lighter(b, 2)
@@ -239,7 +274,8 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
     elif st in ("jacket", "suit", "coat"):
         u = lk.under or "bone"
         for y in range(10, bottom):
-            put(cv, 7, y, u); put(cv, 8, y, u)
+            cu = lk.under_b if (st == "jacket" and lk.under_b and y % 2 == 1) else u
+            put(cv, 7, y, cu); put(cv, 8, y, cu)
         put(cv, 6, 10, l); put(cv, 9, 10, d)
         put(cv, 6, 11, d); put(cv, 9, 11, d)
         if st == "suit" and lk.accent:
@@ -267,6 +303,19 @@ def torso_front(cv: Canvas, lk: Look, back: bool) -> None:
         put(cv, 5, 11, l); put(cv, 10, 11, d)
         hrow(cv, 5, 10, 15, "coal")
         put(cv, 7, 15, lk.accent or "steel"); put(cv, 8, 15, "steeldark")
+    elif st == "camo":
+        # mottled combat BDU with chest rig straps & ammo pouches
+        spot = lk.accent or d
+        rig = lk.under or "coal"
+        hrow(cv, 6, 9, 10, d)
+        for (cx, cy) in ((5, 11), (6, 13), (9, 11), (10, 12), (8, 14)):
+            put(cv, cx, cy, spot)
+        put(cv, 5, 12, l); put(cv, 9, 13, l)
+        for y in range(10, 15):
+            put(cv, 6, y, rig); put(cv, 9, y, rig)
+        hrow(cv, 5, 6, 13, d); hrow(cv, 9, 10, 13, d)
+        hrow(cv, 5, 10, 15, rig)
+        put(cv, 7, 15, "brass"); put(cv, 8, 15, "brassdark")
     elif st == "overalls":
         ld, lb, ll = lk.legs
         u, u2 = lk.under or "bone", lk.under_b or "navy"
@@ -416,6 +465,13 @@ def torso_side(cv: Canvas, lk: Look) -> None:
         put(cv, 10, 11, l); put(cv, 10, 12, l); put(cv, 10, 13, d); put(cv, 10, 14, b)
         hrow(cv, 5, 10, 15, "coal")
         put(cv, 10, 15, lk.accent or "steel")
+    elif st == "camo":
+        spot = lk.accent or d
+        rig = lk.under or "coal"
+        put(cv, 6, 11, spot); put(cv, 9, 12, spot); put(cv, 7, 14, spot)
+        put(cv, 10, 11, rig); put(cv, 10, 12, rig); put(cv, 10, 13, d)
+        hrow(cv, 5, 10, 15, rig)
+        put(cv, 10, 15, "brass")
     elif st == "turtleneck":
         hrow(cv, 6, 10, 10, l); put(cv, 6, 10, d)
         if lk.stripe:
@@ -461,26 +517,30 @@ def arms_front(cv: Canvas, lk: Look, f: int) -> None:
     if lk.top_style == "tank":
         # bare arms: skin all the way, lit on the left
         for side in ("l", "r"):
+            if P.skip_arm in (side, "both"):
+                continue
             swing = 0
             if f == 1:
-                swing = -1 if side == "l" else 1
+                swing = -P.swing if side == "l" else P.swing
             elif f == 3:
-                swing = 1 if side == "l" else -1
+                swing = P.swing if side == "l" else -P.swing
             xo, xi = (2, 3) if side == "l" else (13, 12)
-            end = sleeve_end + swing
+            end = sleeve_end + swing - P.arm_raise
             for y in range(11, end + 2):
                 put(cv, xo, y, lk.skin[2] if side == "l" else lk.skin[1])
                 put(cv, xi, y, lk.skin[1] if side == "l" else lk.skin[0])
             put(cv, xi, 10, lk.skin[1])
         return
     for side in ("l", "r"):
+        if P.skip_arm in (side, "both"):
+            continue
         swing = 0
         if f == 1:
-            swing = -1 if side == "l" else 1
+            swing = -P.swing if side == "l" else P.swing
         elif f == 3:
-            swing = 1 if side == "l" else -1
+            swing = P.swing if side == "l" else -P.swing
         xo, xi = (2, 3) if side == "l" else (13, 12)
-        end = sleeve_end + swing
+        end = sleeve_end + swing - P.arm_raise
         for y in range(11, end + 1):
             if short and y >= 13:
                 c_o, c_i = lk.skin[1], lk.skin[0]
@@ -525,18 +585,20 @@ def arm_side(cv: Canvas, lk: Look, f: int) -> None:
     if lk.top_style == "vest":
         sb = lk.under or "bone"
         d, b, l = darker(sb), sb, lighter(sb)
-    hand_dx = {0: 0, 1: 2, 2: 0, 3: -2}[f]
+    if P.skip_arm == "side":
+        return
+    hand_dx = {0: 0, 1: P.side_swing, 2: 0, 3: -P.side_swing}[f] - (1 if P.arm_raise else 0)
     short = lk.top_style == "overalls"
     fur_cuff = lk.top_style == "furcoat"
     if lk.top_style == "tank":
-        for y in range(11, 17):
+        for y in range(11, 17 - P.arm_raise):
             t = (y - 11) / 4
             x = round(7 + hand_dx * min(1.0, t))
             put(cv, x, y, lk.skin[1])
             put(cv, x + 1, y, lk.skin[0])
         return
     pts = []
-    for y in range(11, 16):
+    for y in range(11, 16 - P.arm_raise):
         t = (y - 11) / 4
         pts.append((round(7 + hand_dx * t), y))
     for i, (x, y) in enumerate(pts):
@@ -849,6 +911,35 @@ def hat_front(cv: Canvas, lk: Look, back: bool) -> None:
         else:
             put(cv, 8, 0, acc); put(cv, 11, 1, acc); put(cv, 11, 2, acc); put(cv, 11, 3, acc)
         return
+    if st == "steel_helmet":
+        # Classic SSh-68 rounded Soviet olive steel helmet dome + brow flare + chinstrap
+        block(cv, 4, 0, 11, 3, b)
+        hrow(cv, 5, 10, 0, b); put(cv, 4, 0, None); put(cv, 11, 0, None)
+        hrow(cv, 5, 7, 1, l); put(cv, 5, 2, l); put(cv, 6, 0, l)
+        for y in range(1, 4):
+            put(cv, 11, y, d)
+        hrow(cv, 3, 12, 3, b); hrow(cv, 3, 12, 4, d); put(cv, 3, 3, l); put(cv, 12, 3, d)
+        if not back:
+            put(cv, 4, 5, acc); put(cv, 11, 5, acc)
+            put(cv, 4, 6, acc); put(cv, 11, 6, acc)
+        else:
+            block(cv, 4, 4, 11, 7, b)
+            for y in range(4, 8):
+                put(cv, 11, y, d)
+            hrow(cv, 5, 10, 7, d)
+        return
+    if st == "balaclava_mask":
+        # Full tactical ski-mask covering crown, cheeks, and chin; crisp eye slit in front
+        block(cv, 4, 1, 11, 9, b)
+        hrow(cv, 5, 10, 1, l); put(cv, 4, 2, l)
+        for y in range(2, 10):
+            put(cv, 11, y, d)
+        hrow(cv, 5, 10, 9, d)
+        if not back:
+            hrow(cv, 5, 10, 5, lk.skin[1]); hrow(cv, 5, 10, 6, lk.skin[1])
+            put(cv, 6, 6, lk.eye); put(cv, 9, 6, lk.eye)
+            hrow(cv, 6, 9, 8, acc)
+        return
     if st == "riot_helmet":
         # Rounded OMON ballistic helmet with ear guards, tinted polycarbonate visor, and balaclava
         block(cv, 4, 0, 11, 4, b)
@@ -1104,6 +1195,22 @@ def head_side(cv: Canvas, lk: Look) -> None:
             hrow(cv, 6, 11, 1, b); put(cv, 6, 1, l); put(cv, 11, 1, d)
             hrow(cv, 6, 11, 2, b); put(cv, 11, 2, d)
             put(cv, 8, 0, acc); put(cv, 5, 1, acc); put(cv, 5, 2, acc); put(cv, 5, 3, acc)
+        elif st == "steel_helmet":
+            block(cv, 5, 0, 11, 3, b); put(cv, 5, 0, None); put(cv, 11, 0, None)
+            hrow(cv, 6, 8, 1, l); put(cv, 6, 0, l)
+            block(cv, 4, 2, 7, 6, b)
+            for y in range(2, 7):
+                put(cv, 4, y, d)
+            hrow(cv, 4, 12, 3, b); hrow(cv, 4, 12, 4, d); put(cv, 12, 3, l)
+            put(cv, 8, 5, acc); put(cv, 8, 6, acc); put(cv, 9, 7, acc)
+        elif st == "balaclava_mask":
+            block(cv, 5, 1, 11, 9, b); hrow(cv, 6, 10, 1, l)
+            for y in range(2, 10):
+                put(cv, 5, y, d)
+            hrow(cv, 6, 11, 9, d)
+            put(cv, 12, 6, b); put(cv, 12, 7, d)
+            put(cv, 10, 5, lk.skin[1]); put(cv, 11, 5, lk.skin[1])
+            put(cv, 10, 6, lk.skin[1]); put(cv, 11, 6, lk.eye)
         elif st == "riot_helmet":
             # Side profile of OMON ballistic helmet + protruding visor shield + rear neck guard
             block(cv, 5, 0, 11, 4, b); put(cv, 5, 0, None); put(cv, 11, 0, None)
@@ -1300,24 +1407,29 @@ def hotdog_side(cv: Canvas, lk: Look, f: int) -> None:
 
 
 # ---------------------------------------------------------------- frames
-def frame(lk: Look, direction: str, f: int, outline: bool = True) -> Canvas:
+def _body(lk: Look, direction: str, f: int) -> Canvas:
+    """One raw frame (no outline; the west view is drawn east-facing and mirrored later)."""
     cv = Canvas(FW, FH)
     if lk.top_style == "hotdog":
         if direction in ("south", "north"):
             back = direction == "north"
-            legs_front(cv, lk, f, back)
+            if not P.no_legs:
+                legs_front(cv, lk, f, back)
             hotdog_front(cv, lk, f, back)
         else:
-            legs_side(cv, lk, f)
+            if not P.no_legs:
+                legs_side(cv, lk, f)
             hotdog_side(cv, lk, f)
     elif direction in ("south", "north"):
         back = direction == "north"
-        legs_front(cv, lk, f, back)
+        if not P.no_legs:
+            legs_front(cv, lk, f, back)
         torso_front(cv, lk, back)
         arms_front(cv, lk, f)
         head_front(cv, lk, back)
     else:
-        legs_side(cv, lk, f)
+        if not P.no_legs:
+            legs_side(cv, lk, f)
         torso_side(cv, lk)
         head_side(cv, lk)
         arm_side(cv, lk, f)
@@ -1339,6 +1451,15 @@ def frame(lk: Look, direction: str, f: int, outline: bool = True) -> Canvas:
                 c = cv.get(x, y)
                 if c in to_skin:
                     cv.set(x, y, to_skin[c])
+    return cv
+
+
+def frame(lk: Look, direction: str, f: int, outline: bool = True) -> Canvas:
+    """Column f of the sheet (see FRAMES) for one direction."""
+    try:
+        cv = _body(lk, direction, f) if f < 4 else _pose(lk, direction, f)
+    finally:
+        P.reset()
     if outline:
         cv.outline(None, darken=2)
     if direction == "west":
@@ -1348,10 +1469,224 @@ def frame(lk: Look, direction: str, f: int, outline: bool = True) -> Canvas:
     return cv
 
 
+# ---------------------------------------------------------------- poses
+def _shift(cv: Canvas, y0: int, y1: int, dx: int, dy: int) -> None:
+    """Move rows y0..y1 by (dx, dy); moved pixels cover what is under them."""
+    rows = [[cv.get(x, y) for x in range(cv.w)] for y in range(y0, y1 + 1)]
+    for y in range(y0, y1 + 1):
+        for x in range(cv.w):
+            cv.set(x, y, None)
+    # whatever is left below the moved block (legs) stays; the block is pasted over it
+    for i, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c is not None and cv.inb(x + dx, y0 + i + dy):
+                cv.set(x + dx, y0 + i + dy, c)
+
+
+def _restore_under(cv: Canvas, base: Canvas, y0: int, y1: int) -> None:
+    """Where a shift left holes in rows y0..y1, show the unshifted body (legs under a lowered torso)."""
+    for y in range(y0, y1 + 1):
+        for x in range(cv.w):
+            if cv.get(x, y) is None and base.get(x, y) is not None:
+                cv.set(x, y, base.get(x, y))
+
+
+def _upper_shift(lk: Look, direction: str, f: int, dx: int, dy: int, top_row: int = 15) -> Canvas:
+    """The walk frame f with head, torso and arms (rows 0..top_row) moved by (dx, dy) over the legs."""
+    cv = _body(lk, direction, f)
+    legs = cv.copy()
+    for y in range(0, top_row + 1):
+        for x in range(cv.w):
+            legs.set(x, y, None)
+    _shift(cv, 0, top_row, dx, dy)
+    _restore_under(cv, legs, top_row + 1, FH - 1)
+    return cv
+
+
+def _sleeve(lk: Look) -> tuple[str, str, str]:
+    """Outer sleeve, inner sleeve and hand colours for an arm the pose draws itself."""
+    d, b, l = lk.top
+    if lk.top_style == "vest":
+        sb = lk.under or "bone"
+        d, b, l = darker(sb), sb, lighter(sb)
+    if lk.top_style in ("tank", "hotdog"):
+        return lk.skin[1], lk.skin[0], lk.skin[1]
+    if lk.top_style == "tactical":
+        sd, sb, sl = lk.legs
+        return sb, sd, "charcoal"
+    return b, d, lk.skin[1]
+
+
+def _side_legs_bent(cv: Canvas, lk: Look, hip_y: int, kneel: bool) -> None:
+    """Side-view legs folded under a lowered body: the near thigh forward, shin down; a kneel drops the far knee."""
+    d, b, l = lk.legs
+    s0, s1 = lk.shoes
+    if lk.skirt:
+        sk = lk.stockings or lk.skin[0]
+        d, b, l = darker(sk), sk, sk
+    # near thigh out in front, shin straight down to the floor
+    hrow(cv, 6, 11, hip_y, l)
+    hrow(cv, 6, 11, hip_y + 1, b)
+    for y in range(hip_y + 2, 21):
+        put(cv, 10, y, b); put(cv, 11, y, d)
+    hrow(cv, 10, 12, 21, s1)
+    hrow(cv, 10, 12, 22, s0)
+    if kneel:
+        # far knee on the ground, shin back along the floor, toe behind
+        hrow(cv, 4, 7, 21, d)
+        hrow(cv, 4, 7, 22, d)
+        put(cv, 3, 22, s0); put(cv, 3, 21, s1)
+
+
+def _blood_stump(cv: Canvas, pts: list[tuple[int, int]]) -> None:
+    for i, (x, y) in enumerate(pts):
+        if cv.inb(x, y):
+            cv.set(x, y, "blood" if i % 2 == 0 else "oxblood")
+
+
+def _crawl(lk: Look, direction: str, f: int) -> Canvas:
+    """Prone, legs gone, pulling along on the arms. f 0 or 1: which arm reaches."""
+    P.no_legs = True
+    side = direction in ("east", "west")
+    src = _body(lk, "east" if side else "north", 0)
+    hand_o, hand_i, hand = _sleeve(lk)
+    cv = Canvas(FW, FH)
+    if side:
+        # lie the side view down: head toward the facing, back up, belly on the floor
+        rot = Canvas(16, 16)
+        for y in range(16):
+            for x in range(16):
+                c = src.get(x, y)
+                if c is not None:
+                    rot.set(15 - y, x, c)
+        # fixed placement (never from the bounding box: hair must land on the same pixels for every outfit)
+        drag = 0 if f == 0 else 1
+        oy = 9
+        ox = -1 + drag
+        for y in range(16):
+            for x in range(16):
+                c = rot.get(x, y)
+                if c is not None:
+                    cv.put(x + ox, y + oy, c)
+        floor = 22
+        if f == 0:
+            # near arm stretched out past the head, hand flat on the ground
+            for x in range(9, 15):
+                put(cv, x, floor - 1, hand_o)
+            put(cv, 15, floor - 1, hand); put(cv, 15, floor, hand)
+        else:
+            # elbow planted under the chest, pulling
+            put(cv, 10, floor - 2, hand_o); put(cv, 11, floor - 1, hand_o)
+            put(cv, 12, floor, hand); put(cv, 13, floor, hand)
+        # stumps at the hips
+        hip_x = 1 + ox
+        _blood_stump(cv, [(hip_x, floor - 2), (hip_x, floor - 1), (hip_x - 1, floor - 1)])
+        return cv
+
+    # north / south: seen from above, a squashed back of the head and back, arms out ahead of the head
+    P.skip_arm = "both"
+    src = _body(lk, "north", 0)
+    head = [src_row for src_row in (0, 2, 3, 5, 6, 8, 9)]
+    back = [11, 12, 14, 15]
+    reach_l = f == 0
+    toward = direction == "south"
+
+    def paste(rows: list[int], top: int, flip: bool) -> None:
+        order = list(reversed(rows)) if flip else rows
+        for i, sy in enumerate(order):
+            for x in range(16):
+                c = src.get(x, sy)
+                if c is not None:
+                    cv.set(x, top + i, c)
+
+    def arm(x: int, inward: int, y_from: int, y_to: int) -> None:
+        step = 1 if y_to >= y_from else -1
+        for y in range(y_from, y_to + step, step):
+            put(cv, x, y, hand_o)
+            put(cv, x + inward, y, hand_i)
+        put(cv, x, y_to + step, hand)
+        put(cv, x + inward, y_to + step, hand)
+
+    if toward:
+        paste(back, 9, False)          # back up top, hips furthest from the viewer
+        paste(head, 13, True)          # crown of the head toward the viewer
+        arm(3, 1, 12, 21 if reach_l else 16, )
+        arm(11, 1, 12, 16 if reach_l else 21)
+        _blood_stump(cv, [(6, 8), (9, 8), (7, 8), (8, 8)])
+    else:
+        paste(head, 7, False)
+        paste(back, 14, False)
+        arm(3, 1, 15, 6 if reach_l else 10)
+        arm(11, 1, 15, 10 if reach_l else 6)
+        _blood_stump(cv, [(6, 18), (9, 18), (7, 18), (8, 18)])
+    return cv
+
+
+def _reach(lk: Look, direction: str) -> Canvas:
+    """One hand out at chest height: a door handle, a counter, something on the ground ahead."""
+    o, i, hand = _sleeve(lk)
+    if direction in ("east", "west"):
+        P.skip_arm = "side"
+        cv = _body(lk, direction, 0)
+        for x in range(7, 13):
+            put(cv, x, 11, o)
+            put(cv, x, 12, i)
+        put(cv, 13, 11, hand); put(cv, 13, 12, hand)
+        return cv
+    if direction == "south":
+        P.skip_arm = "r"
+        cv = _body(lk, direction, 0)
+        # forearm comes toward the viewer: short sleeve, hand in front of the chest
+        put(cv, 13, 11, o); put(cv, 12, 11, i)
+        put(cv, 12, 12, o); put(cv, 11, 12, i)
+        put(cv, 11, 13, hand); put(cv, 10, 13, hand)
+        return cv
+    P.skip_arm = "l"   # north: the far arm reaches ahead, hidden behind the body except the shoulder
+    cv = _body(lk, direction, 0)
+    put(cv, 2, 11, o); put(cv, 3, 11, i); put(cv, 2, 12, o)
+    return cv
+
+
+def _pose(lk: Look, direction: str, col: int) -> Canvas:
+    side = direction in ("east", "west")
+    if 4 <= col <= 7:
+        # run: big strides and arm pumps, leaning into it
+        P.lift, P.swing, P.side_swing, P.wide = 2, 2, 3, True
+        phase = col - 4
+        if side:
+            return _upper_shift(lk, direction, phase, 1, 0, top_row=16)
+        return _body(lk, direction, phase)
+    if col == 8:      # breathe out / crouch
+        return _upper_shift(lk, direction, 0, 0, 1)
+    if col == 9:      # plant: a stride's weight thrown back on stopping
+        if side:
+            return _upper_shift(lk, direction, 1, -1, 1, top_row=16)
+        return _upper_shift(lk, direction, 0, 0, 1)
+    if col == 10:     # flinch: arms up, head and shoulders pulled in
+        P.arm_raise = 2
+        if side:
+            return _upper_shift(lk, direction, 0, -1, 1, top_row=16)
+        return _upper_shift(lk, direction, 0, 0, 1)
+    if col == 11:
+        return _reach(lk, direction)
+    if col in (12, 13):   # sit / kneel: hips dropped to the floor
+        kneel = col == 13
+        if side:
+            P.no_legs = True
+            cv = _body(lk, direction, 0)
+            _shift(cv, 0, 16, 1 if kneel else 0, 3)
+            _side_legs_bent(cv, lk, 19, kneel)
+            return cv
+        return _upper_shift(lk, direction, 1 if kneel else 0, 0, 3)
+    if col in (14, 15):
+        return _crawl(lk, direction, col - 14)
+    return _body(lk, direction, 0)
+
+
 def sheet_for(lk: Look) -> Canvas:
-    cv = Canvas(FW * 4, FH * 4)
+    cv = Canvas(FW * FRAMES, FH * 4)
     for di, d in enumerate(DIRS):
-        for f in range(4):
+        for f in range(FRAMES):
             cv.blit(frame(lk, d, f), f * FW, di * FH)
     return cv
 
@@ -1981,7 +2316,7 @@ def generate() -> list[tuple[str, Canvas]]:
     out = []
     for cid, lk in LOOKS.items():
         cv = sheet_for(lk)
-        write_character(cv, cid, FW, FH, 4)
+        write_character(cv, cid, FW, FH, FRAMES)
         out.append((cid, cv))
     return out
 

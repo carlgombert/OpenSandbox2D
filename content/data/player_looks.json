@@ -3,7 +3,8 @@
     "haircut": "short",
     "hairColor": "brown",
     "outfit": "jacket",
-    "skin": "light"
+    "skin": "light",
+    "headgear": "none"
   },
   "haircuts": [
     {
@@ -395,6 +396,70 @@
       },
       "price": 300,
       "sprite": "player_body_furcoat"
+    },
+    {
+      "id": "mil_fatigues",
+      "name": {
+        "en": "Olive fatigues"
+      },
+      "price": 95,
+      "sprite": "player_body_mil_fatigues"
+    },
+    {
+      "id": "mil_woodland",
+      "name": {
+        "en": "Woodland camo"
+      },
+      "price": 135,
+      "sprite": "player_body_mil_woodland"
+    },
+    {
+      "id": "mil_desert",
+      "name": {
+        "en": "Desert camo"
+      },
+      "price": 135,
+      "sprite": "player_body_mil_desert"
+    },
+    {
+      "id": "mil_arctic",
+      "name": {
+        "en": "Arctic camo"
+      },
+      "price": 145,
+      "sprite": "player_body_mil_arctic"
+    },
+    {
+      "id": "mil_urban",
+      "name": {
+        "en": "Urban tactical"
+      },
+      "price": 150,
+      "sprite": "player_body_mil_urban"
+    },
+    {
+      "id": "mil_spetsnaz",
+      "name": {
+        "en": "Spetsnaz armor"
+      },
+      "price": 220,
+      "sprite": "player_body_mil_spetsnaz"
+    },
+    {
+      "id": "mil_vdv",
+      "name": {
+        "en": "VDV paratrooper"
+      },
+      "price": 165,
+      "sprite": "player_body_mil_vdv"
+    },
+    {
+      "id": "mil_officer",
+      "name": {
+        "en": "Field officer"
+      },
+      "price": 190,
+      "sprite": "player_body_mil_officer"
     }
   ],
   "skins": [
@@ -482,6 +547,86 @@
         "skinmid": "bark",
         "coatlight": "skindark"
       }
+    }
+  ],
+  "headgear": [
+    {
+      "id": "none",
+      "name": {
+        "en": "None"
+      },
+      "price": 0,
+      "suppressHair": false
+    },
+    {
+      "id": "helmet_steel",
+      "name": {
+        "en": "SSh-68 steel helmet"
+      },
+      "price": 75,
+      "sprite": "player_head_helmet_steel",
+      "edge": "player_head_helmet_steel_edge",
+      "suppressHair": true
+    },
+    {
+      "id": "helmet_tactical",
+      "name": {
+        "en": "Ballistic helmet"
+      },
+      "price": 140,
+      "sprite": "player_head_helmet_tactical",
+      "edge": "player_head_helmet_tactical_edge",
+      "suppressHair": true
+    },
+    {
+      "id": "balaclava",
+      "name": {
+        "en": "Tactical balaclava"
+      },
+      "price": 55,
+      "sprite": "player_head_balaclava",
+      "edge": "player_head_balaclava_edge",
+      "suppressHair": true
+    },
+    {
+      "id": "beret_vdv",
+      "name": {
+        "en": "VDV blue beret"
+      },
+      "price": 65,
+      "sprite": "player_head_beret_vdv",
+      "edge": "player_head_beret_vdv_edge",
+      "suppressHair": false
+    },
+    {
+      "id": "beret_spetsnaz",
+      "name": {
+        "en": "Spetsnaz beret"
+      },
+      "price": 65,
+      "sprite": "player_head_beret_spetsnaz",
+      "edge": "player_head_beret_spetsnaz_edge",
+      "suppressHair": false
+    },
+    {
+      "id": "ushanka_mil",
+      "name": {
+        "en": "Military ushanka"
+      },
+      "price": 70,
+      "sprite": "player_head_ushanka_mil",
+      "edge": "player_head_ushanka_mil_edge",
+      "suppressHair": false
+    },
+    {
+      "id": "cap_patrol",
+      "name": {
+        "en": "Patrol field cap"
+      },
+      "price": 50,
+      "sprite": "player_head_cap_patrol",
+      "edge": "player_head_cap_patrol_edge",
+      "suppressHair": false
     }
   ]
 }

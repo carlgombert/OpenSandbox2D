@@ -4,8 +4,8 @@ using Microsoft.Xna.Framework;
 namespace FreeTown.Rendering;
 
 /// <summary>
-/// 4-direction walk sheet: dirs × frames packed left-to-right, top-to-bottom.
-/// Row order: south, east, west, north. Columns: walk frames 0..frameCount-1.
+/// 4-direction body sheet: dirs × frames packed left-to-right, top-to-bottom.
+/// Row order: south, east, west, north. Columns: see <see cref="BodyFrames"/> (walk, run, idle and pose frames).
 /// </summary>
 public sealed class CharacterDef
 {
@@ -68,7 +68,7 @@ public sealed class CharacterDef
 
     public Rectangle SourceRect(Facing facing, int frame)
     {
-        frame = Math.Clamp(frame, 0, FrameCount - 1);
+        frame = BodyFrames.Resolve(frame, FrameCount);
         var row = DirRow(facing);
         return new Rectangle(frame * FrameWidth, row * FrameHeight, FrameWidth, FrameHeight);
     }

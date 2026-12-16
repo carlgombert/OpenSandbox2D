@@ -22,7 +22,17 @@ public static class NetCodec
         PoliceEvent = 13,
         PoliceRequest = 14,
         DoorUsed = 15,
-        SessionRules = 16
+        SessionRules = 16,
+        PlayerLook = 17,
+        ArenaLobbyAction = 18,
+        ArenaLobbySnapshot = 19,
+        ArenaMatchStart = 20,
+        ArenaMatchSnapshot = 21,
+        ArenaPvpHit = 22,
+        ArenaKillNotice = 23,
+        ArenaRespawnNotice = 24,
+        ArenaStreakCall = 25,
+        ArenaMatchReturn = 26
     }
 
     private const int MaxListCount = 4096;
@@ -109,6 +119,7 @@ public static class NetCodec
                 w.Write(m.AimY);
                 w.Write(m.Health);
                 w.Write(m.TalkingToNpcId);
+                w.Write(m.Severed);
                 break;
             case ShotMessage m:
                 w.Write((byte)Tag.Shot);
@@ -153,6 +164,7 @@ public static class NetCodec
                     w.Write(n.Health);
                     w.Write(n.Siren);
                     w.Write(n.InBed);
+                    w.Write(n.Severed);
                     w.Write(n.Spawn is not null);
                     if (n.Spawn is { } sp)
                     {
@@ -219,6 +231,138 @@ public static class NetCodec
                 w.Write((byte)Tag.SessionRules);
                 w.Write(m.PoliceEnabled);
                 break;
+            case PlayerLookMessage m:
+                w.Write((byte)Tag.PlayerLook);
+                w.Write(m.NetId);
+                WriteLook(w, m.Look);
+                break;
+            case ArenaLobbyActionMessage m:
+                w.Write((byte)Tag.ArenaLobbyAction);
+                w.Write(m.NetId);
+                w.Write((byte)m.Kind);
+                w.Write(m.Value);
+                w.Write(m.Name);
+                w.Write(m.LoadoutName);
+                w.Write(m.PrimaryId);
+                w.Write(m.SecondaryId);
+                w.Write(m.PerkId);
+                w.Write(m.OutfitId);
+                w.Write(m.HeadgearId);
+                break;
+            case ArenaLobbySnapshotMessage m:
+                w.Write((byte)Tag.ArenaLobbySnapshot);
+                w.Write(m.Mode);
+                w.Write(m.MapId);
+                w.Write(m.ScoreLimit);
+                w.Write(m.TimeLimitSeconds);
+                w.Write(m.BotCount);
+                w.Write(m.BotDifficulty);
+                w.Write(m.Lighting);
+                w.Write(m.WeaponRule);
+                w.Write(m.Flags);
+                w.Write(m.Members.Count);
+                foreach (var mem in m.Members)
+                {
+                    w.Write(mem.NetId);
+                    w.Write(mem.Name);
+                    w.Write(mem.Team);
+                    w.Write(mem.Ready);
+                    w.Write(mem.LoadoutName);
+                    w.Write(mem.PrimaryId);
+                    w.Write(mem.SecondaryId);
+                    w.Write(mem.PerkId);
+                    w.Write(mem.OutfitId);
+                    w.Write(mem.HeadgearId);
+                }
+                break;
+            case ArenaMatchStartMessage m:
+                w.Write((byte)Tag.ArenaMatchStart);
+                w.Write(m.Mode);
+                w.Write(m.MapId);
+                w.Write(m.ScoreLimit);
+                w.Write(m.TimeLimitSeconds);
+                w.Write(m.BotCount);
+                w.Write(m.BotDifficulty);
+                w.Write(m.Lighting);
+                w.Write(m.WeaponRule);
+                w.Write(m.Flags);
+                w.Write(m.Seed);
+                w.Write(m.Combatants.Count);
+                foreach (var c in m.Combatants)
+                {
+                    w.Write(c.Key);
+                    w.Write(c.NetId);
+                    w.Write(c.BotId);
+                    w.Write(c.Name);
+                    w.Write(c.Team);
+                    w.Write(c.PrimaryId);
+                    w.Write(c.SecondaryId);
+                    w.Write(c.PerkId);
+                    w.Write(c.OutfitId);
+                    w.Write(c.HeadgearId);
+                    w.Write(c.SpawnX);
+                    w.Write(c.SpawnY);
+                }
+                break;
+            case ArenaMatchSnapshotMessage m:
+                w.Write((byte)Tag.ArenaMatchSnapshot);
+                w.Write(m.Phase);
+                w.Write(m.PhaseTimer);
+                w.Write(m.TimeRemaining);
+                w.Write(m.AlphaScore);
+                w.Write(m.BravoScore);
+                w.Write(m.WinnerHeadline);
+                w.Write(m.Rows.Count);
+                foreach (var row in m.Rows)
+                {
+                    w.Write(row.Key);
+                    w.Write(row.Kills);
+                    w.Write(row.Deaths);
+                    w.Write(row.Assists);
+                    w.Write(row.Headshots);
+                    w.Write(row.BestStreak);
+                    w.Write(row.GunGameTier);
+                    w.Write(row.Alive);
+                    w.Write(row.Health);
+                    w.Write(row.ArmorHp);
+                }
+                break;
+            case ArenaPvpHitMessage m:
+                w.Write((byte)Tag.ArenaPvpHit);
+                w.Write(m.AttackerNetId);
+                w.Write(m.TargetNetId);
+                w.Write(m.Damage);
+                w.Write(m.WeaponId);
+                w.Write(m.Headshot);
+                w.Write(m.DirectImpact);
+                break;
+            case ArenaKillNoticeMessage m:
+                w.Write((byte)Tag.ArenaKillNotice);
+                w.Write(m.KillerKey);
+                w.Write(m.VictimKey);
+                w.Write(m.WeaponId);
+                w.Write(m.Headshot);
+                w.Write(m.DirectImpact);
+                break;
+            case ArenaRespawnNoticeMessage m:
+                w.Write((byte)Tag.ArenaRespawnNotice);
+                w.Write(m.TargetNetId);
+                w.Write(m.X);
+                w.Write(m.Y);
+                w.Write(m.Health);
+                w.Write(m.ArmorHp);
+                w.Write(m.GunGameTier);
+                break;
+            case ArenaStreakCallMessage m:
+                w.Write((byte)Tag.ArenaStreakCall);
+                w.Write(m.NetId);
+                w.Write(m.StreakKind);
+                w.Write(m.TargetX);
+                w.Write(m.TargetY);
+                break;
+            case ArenaMatchReturnMessage:
+                w.Write((byte)Tag.ArenaMatchReturn);
+                break;
             default:
                 throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
         }
@@ -260,7 +404,7 @@ public static class NetCodec
                 return new PlayerStateMessage(
                     r.ReadInt32(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadByte(), r.ReadByte(),
                     r.ReadBoolean(), r.ReadBoolean(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadInt32(),
-                    r.ReadString());
+                    r.ReadString(), r.ReadByte());
             case Tag.Shot:
                 return new ShotMessage(
                     r.ReadInt32(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
@@ -279,7 +423,7 @@ public static class NetCodec
                 {
                     var state = new NpcState(
                         r.ReadString(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadByte(), r.ReadByte(),
-                        r.ReadBoolean(), r.ReadBoolean(), r.ReadInt32()) { Siren = r.ReadBoolean(), InBed = r.ReadBoolean() };
+                        r.ReadBoolean(), r.ReadBoolean(), r.ReadInt32()) { Siren = r.ReadBoolean(), InBed = r.ReadBoolean(), Severed = r.ReadByte() };
                     if (r.ReadBoolean())
                     {
                         state = state with
@@ -319,6 +463,90 @@ public static class NetCodec
                     r.ReadInt32());
             case Tag.SessionRules:
                 return new SessionRulesMessage(r.ReadBoolean());
+            case Tag.PlayerLook:
+                return new PlayerLookMessage(r.ReadInt32(), ReadLook(r));
+            case Tag.ArenaLobbyAction:
+            {
+                var netId = r.ReadInt32();
+                var kind = r.ReadByte();
+                if (!Enum.IsDefined(typeof(ArenaLobbyActionKind), kind))
+                    throw new InvalidDataException($"Unknown arena lobby action {kind}");
+                return new ArenaLobbyActionMessage(
+                    netId, (ArenaLobbyActionKind)kind, r.ReadByte(), r.ReadString(), r.ReadString(),
+                    r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString());
+            }
+            case Tag.ArenaLobbySnapshot:
+            {
+                byte mode = r.ReadByte();
+                string mapId = r.ReadString();
+                int score = r.ReadInt32();
+                int time = r.ReadInt32();
+                int bots = r.ReadInt32();
+                byte diff = r.ReadByte();
+                byte light = r.ReadByte();
+                byte rule = r.ReadByte();
+                byte flags = r.ReadByte();
+                int count = ReadCount(r);
+                var members = new List<ArenaLobbyMemberNet>(count);
+                for (int i = 0; i < count; i++)
+                {
+                    members.Add(new ArenaLobbyMemberNet(
+                        r.ReadInt32(), r.ReadString(), r.ReadByte(), r.ReadBoolean(), r.ReadString(),
+                        r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString()));
+                }
+                return new ArenaLobbySnapshotMessage(mode, mapId, score, time, bots, diff, light, rule, flags, members);
+            }
+            case Tag.ArenaMatchStart:
+            {
+                byte mode = r.ReadByte();
+                string mapId = r.ReadString();
+                int score = r.ReadInt32();
+                int time = r.ReadInt32();
+                int bots = r.ReadInt32();
+                byte diff = r.ReadByte();
+                byte light = r.ReadByte();
+                byte rule = r.ReadByte();
+                byte flags = r.ReadByte();
+                int seed = r.ReadInt32();
+                int count = ReadCount(r);
+                var list = new List<ArenaCombatantNet>(count);
+                for (int i = 0; i < count; i++)
+                {
+                    list.Add(new ArenaCombatantNet(
+                        r.ReadString(), r.ReadInt32(), r.ReadString(), r.ReadString(), r.ReadByte(),
+                        r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(),
+                        r.ReadSingle(), r.ReadSingle()));
+                }
+                return new ArenaMatchStartMessage(mode, mapId, score, time, bots, diff, light, rule, flags, seed, list);
+            }
+            case Tag.ArenaMatchSnapshot:
+            {
+                byte phase = r.ReadByte();
+                float phaseTimer = r.ReadSingle();
+                float timeRem = r.ReadSingle();
+                int alpha = r.ReadInt32();
+                int bravo = r.ReadInt32();
+                string headline = r.ReadString();
+                int count = ReadCount(r);
+                var rows = new List<ArenaScoreRowNet>(count);
+                for (int i = 0; i < count; i++)
+                {
+                    rows.Add(new ArenaScoreRowNet(
+                        r.ReadString(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32(),
+                        r.ReadInt32(), r.ReadInt32(), r.ReadBoolean(), r.ReadInt32(), r.ReadInt32()));
+                }
+                return new ArenaMatchSnapshotMessage(phase, phaseTimer, timeRem, alpha, bravo, headline, rows);
+            }
+            case Tag.ArenaPvpHit:
+                return new ArenaPvpHitMessage(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadBoolean(), r.ReadBoolean());
+            case Tag.ArenaKillNotice:
+                return new ArenaKillNoticeMessage(r.ReadString(), r.ReadString(), r.ReadString(), r.ReadBoolean(), r.ReadBoolean());
+            case Tag.ArenaRespawnNotice:
+                return new ArenaRespawnNoticeMessage(r.ReadInt32(), r.ReadSingle(), r.ReadSingle(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32());
+            case Tag.ArenaStreakCall:
+                return new ArenaStreakCallMessage(r.ReadInt32(), r.ReadByte(), r.ReadSingle(), r.ReadSingle());
+            case Tag.ArenaMatchReturn:
+                return new ArenaMatchReturnMessage();
             default:
                 throw new InvalidDataException($"Unknown message tag {(byte)tag}");
         }
@@ -338,7 +566,9 @@ public static class NetCodec
         w.Write(look.HairColor);
         w.Write(look.Outfit);
         w.Write(look.Skin);
+        w.Write(string.IsNullOrWhiteSpace(look.Headgear) ? "none" : look.Headgear);
     }
 
-    private static NetLook ReadLook(BinaryReader r) => new(r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString());
+    private static NetLook ReadLook(BinaryReader r) =>
+        new(r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString(), r.ReadString());
 }

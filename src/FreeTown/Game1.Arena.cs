@@ -1,0 +1,1066 @@
+using FreeTown.Arena;
+using FreeTown.Audio;
+using FreeTown.Combat;
+using FreeTown.Core;
+using FreeTown.Entities;
+using FreeTown.Looks;
+using FreeTown.Net;
+using FreeTown.Rendering;
+using FreeTown.Scenes;
+using FreeTown.Ui;
+using FreeTown.Ui.Arena;
+using FreeTown.World;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace FreeTown;
+
+/// <summary>
+/// Malaya Sportivnaya Arena coordinator: walk-in lobby, saved 5-slot loadouts,
+/// battleground match lifecycle (TDM / FFA / Gun Game), bot fighters, tactical radar,
+/// killstreaks, arcade medals, Sandbox Prize Purse, and LAN multiplayer sync.
+/// </summary>
+public partial class Game1
+{
+    public const string ArenaLobbyMapId = "interior_arena_lobby";
+    private const int ArenaLobbyX = 14, ArenaLobbyY = 14;
+
+    private ArenaCatalog _arenaCatalog = null!;
+    private LookCatalog _lookCatalog = null!;
+    private LoadoutProfile _arenaLoadouts = new();
+    private readonly ArenaLobbyState _arenaLobby = new();
+    private readonly ArenaBotBrain _arenaBotBrain = new();
+
+    private LoadoutScreen _loadoutScreen = null!;
+    private ArenaLobbyScreen _arenaLobbyScreen = null!;
+    private ArenaHudView _arenaHudView = null!;
+    private ArenaRadarView _arenaRadarView = null!;
+    private ArenaMedalView _arenaMedalView = null!;
+
+    private ArenaMatchState? _arenaMatch;
+    private readonly List<Npc> _arenaBotNpcs = new();
+    private PlayerAppearance? _arenaSavedLook;
+    private bool _inArenaLobbyMap;
+    private bool _reopenLobbyAfterLoadout;
+    private float _arenaNetSnapTimer;
+    private int _arenaMatchSeed = 101;
+
+    private bool IsArenaModalOpen => _loadoutScreen is { IsOpen: true } || _arenaLobbyScreen is { IsOpen: true };
+    private bool IsArenaMatchRunning => _arenaMatch is not null;
+
+    /// <summary>Overrides time-of-day lighting during an Arena match for Day / Dusk / Night Floodlights.</summary>
+    private float? ArenaLightingHourOverride =>
+        _arenaMatch is not null ? ArenaMatchConfig.LightingHour(_arenaMatch.Config.Lighting) : null;
+
+    private void InitArena(LookCatalog looks, PlayerLookComposer composer)
+    {
+        _lookCatalog = looks;
+        _arenaCatalog = ArenaCatalog.LoadFromDataDir(_dataDir);
+        _arenaLoadouts = LoadoutStore.LoadOrDefault(LoadoutStore.PathFor(_savesDir), 0, _weapons, looks);
+
+        _loadoutScreen = new LoadoutScreen(_uiPainter, _weapons, looks, composer);
+        _arenaLobbyScreen = new ArenaLobbyScreen(_uiPainter, _arenaCatalog, LookupMap);
+        _arenaHudView = new ArenaHudView(_uiPainter, _weapons, _arenaCatalog);
+        _arenaRadarView = new ArenaRadarView(_uiPainter);
+        _arenaMedalView = new ArenaMedalView(_uiPainter);
+
+        _events.Subscribe<ArenaSpotRequest>(OnArenaSpot);
+        Window.TextInput += (_, e) =>
+        {
+            if (_loadoutScreen is { IsRenaming: true })
+                _loadoutScreen.HandleTextChar(e.Character);
+        };
+    }
+
+    private void WireArena(WorldScene world)
+    {
+        bool isLobby = string.Equals(world.Map.Id, ArenaLobbyMapId, StringComparison.OrdinalIgnoreCase);
+        bool isBattleground = _arenaCatalog.IsBattlegroundMap(world.Map.Id);
+
+        if (isLobby)
+        {
+            world.ArenaSpots = () => new[]
+            {
+                new WorldSpot("armory_bench", 5.5f, 5.2f, 2.2f, "Armory Loadouts"),
+                new WorldSpot("match_desk", 14.0f, 5.2f, 2.4f, "Match Control Desk")
+            };
+
+            if (!_inArenaLobbyMap)
+            {
+                _inArenaLobbyMap = true;
+                JoinLocalArenaLobby();
+            }
+        }
+        else
+        {
+            world.ArenaSpots = null;
+            if (_inArenaLobbyMap && !isBattleground)
+            {
+                _inArenaLobbyMap = false;
+                LeaveLocalArenaLobby();
+            }
+        }
+
+        if (isBattleground && _arenaMatch is not null)
+            AttachArenaMatchToScene(world);
+    }
+
+    private string LocalArenaName => LanActive ? NetProtocol.PlayerLabel(LocalNetId) : "Player";
+    private int LocalArenaSimId => IsLanGuest ? LocalNetId : 0;
+
+    private void JoinLocalArenaLobby()
+    {
+        var active = _arenaLoadouts.Active;
+        if (IsLanGuest)
+        {
+            SendArenaLobbyAction(ArenaLobbyActionKind.Join, 0);
+            return;
+        }
+
+        _arenaLobby.JoinOrUpdate(LocalArenaSimId, LocalArenaName, active, _arenaLoadouts.ActiveIndex, _wardrobe.Look);
+        BroadcastArenaLobbySnapshot();
+    }
+
+    private void LeaveLocalArenaLobby()
+    {
+        if (IsLanGuest)
+        {
+            SendArenaLobbyAction(ArenaLobbyActionKind.Leave, 0);
+            return;
+        }
+
+        _arenaLobby.Leave(LocalArenaSimId);
+        BroadcastArenaLobbySnapshot();
+    }
+
+    private void OnArenaSpot(ArenaSpotRequest req)
+    {
+        if (IsArenaModalOpen || _wardrobe.IsOpen || _dialogue.IsActive || _cutscene.Active)
+            return;
+
+        if (_gameHud.IsBagOpen)
+            DropFromBag(_gameHud.CloseBag());
+
+        _sfx?.Play(WorldSfx.UiOpen, 0.8f);
+        if (req.SpotId == "armory_bench")
+        {
+            _reopenLobbyAfterLoadout = false;
+            _loadoutScreen.Open(_arenaLoadouts, _wardrobe.Look);
+        }
+        else if (req.SpotId == "match_desk")
+        {
+            // Ensure local player is in the lobby roster when interacting with the desk
+            if (!IsLanGuest && _arenaLobby.Find(LocalArenaSimId) is null)
+                JoinLocalArenaLobby();
+            _arenaLobbyScreen.Open();
+        }
+    }
+
+    // ------------------------------------------------------------------ Modal & Match Update
+
+    private bool UpdateArenaModals(float dt, in PlayerIntent intent)
+    {
+        if (_loadoutScreen.IsOpen)
+        {
+            _loadoutScreen.Tick(dt);
+            var ev = _loadoutScreen.Handle(UiInput.From(intent));
+            if (ev == LoadoutEvent.Changed)
+                _sfx?.Play(WorldSfx.UiMove, 0.5f);
+            else if (ev == LoadoutEvent.Saved)
+            {
+                _arenaLoadouts = _loadoutScreen.WorkingProfile;
+                try { LoadoutStore.Save(LoadoutStore.PathFor(_savesDir), 0, _arenaLoadouts); }
+                catch (IOException ex) { _log.Error($"Loadouts: save failed ({ex.Message})"); }
+                _sfx?.Play(WorldSfx.UiClick, 0.8f);
+
+                ApplyActiveLoadoutUpdate();
+                if (_reopenLobbyAfterLoadout)
+                {
+                    _reopenLobbyAfterLoadout = false;
+                    _arenaLobbyScreen.Open();
+                }
+            }
+            else if (ev == LoadoutEvent.Closed)
+            {
+                _sfx?.Play(WorldSfx.UiClose, 0.7f);
+                if (_reopenLobbyAfterLoadout)
+                {
+                    _reopenLobbyAfterLoadout = false;
+                    _arenaLobbyScreen.Open();
+                }
+            }
+            return true;
+        }
+
+        if (_arenaLobbyScreen.IsOpen)
+        {
+            bool canEdit = !IsLanGuest;
+            var ev = _arenaLobbyScreen.Handle(UiInput.From(intent), _arenaLobby, LocalArenaSimId, canEdit);
+            switch (ev.Kind)
+            {
+                case ArenaLobbyEventKind.ConfigChanged when ev.NewConfig is not null && canEdit:
+                    _arenaLobby.Config = ev.NewConfig;
+                    _sfx?.Play(WorldSfx.UiMove, 0.5f);
+                    BroadcastArenaLobbySnapshot();
+                    break;
+                case ArenaLobbyEventKind.TeamToggled:
+                    _sfx?.Play(WorldSfx.UiMove, 0.6f);
+                    if (IsLanGuest)
+                        SendArenaLobbyAction(ArenaLobbyActionKind.ToggleTeam, 0);
+                    else if (_arenaLobby.Find(LocalArenaSimId) is { } m)
+                    {
+                        _arenaLobby.SetTeam(LocalArenaSimId, m.Team == ArenaTeam.Alpha ? ArenaTeam.Bravo : ArenaTeam.Alpha);
+                        BroadcastArenaLobbySnapshot();
+                    }
+                    break;
+                case ArenaLobbyEventKind.ReadyToggled:
+                    _sfx?.Play(WorldSfx.UiClick, 0.6f);
+                    if (IsLanGuest)
+                        SendArenaLobbyAction(ArenaLobbyActionKind.ToggleReady, 0);
+                    else if (_arenaLobby.Find(LocalArenaSimId) is { } m)
+                    {
+                        _arenaLobby.SetReady(LocalArenaSimId, !m.Ready);
+                        BroadcastArenaLobbySnapshot();
+                    }
+                    break;
+                case ArenaLobbyEventKind.OpenLoadout:
+                    _arenaLobbyScreen.Close();
+                    _reopenLobbyAfterLoadout = true;
+                    _loadoutScreen.Open(_arenaLoadouts, _wardrobe.Look);
+                    break;
+                case ArenaLobbyEventKind.StartMatch when canEdit && _arenaLobby.CanStart:
+                    _arenaLobbyScreen.Close();
+                    StartArenaMatchAsHost();
+                    break;
+                case ArenaLobbyEventKind.Closed:
+                    _sfx?.Play(WorldSfx.UiClose, 0.7f);
+                    break;
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    private void ApplyActiveLoadoutUpdate()
+    {
+        var active = _arenaLoadouts.Active;
+        if (IsLanGuest)
+        {
+            SendArenaLobbyAction(ArenaLobbyActionKind.UpdateLoadout, (byte)_arenaLoadouts.ActiveIndex);
+        }
+        else if (_arenaLobby.Find(LocalArenaSimId) is not null)
+        {
+            _arenaLobby.SetLoadout(LocalArenaSimId, active, _arenaLoadouts.ActiveIndex);
+            BroadcastArenaLobbySnapshot();
+        }
+
+        if (_arenaMatch is not null && _arenaMatch.FindPlayer(LocalArenaSimId) is { } local)
+        {
+            local.Loadout = active;
+            if (_scenes.Current is WorldScene world && local.Alive && _arenaMatch.Config.Mode != ArenaModeKind.GunGame)
+                world.EquipArenaWeapon(_arenaMatch.ActiveWeaponIdFor(local));
+        }
+    }
+
+    private void UpdateArenaMatch(float dt, in PlayerIntent intent)
+    {
+        if (_arenaMatch is null || _scenes.Current is not WorldScene world)
+            return;
+
+        _arenaRadarView.Tick(dt);
+        _arenaHudView.Tick(dt);
+
+        if (_arenaMatch.Phase == ArenaMatchPhase.PostMatch)
+        {
+            if (!_arenaMatch.LocalPayoutClaimed && _arenaMatch.LocalPayout.Total > 0)
+            {
+                _arenaMatch.LocalPayoutClaimed = true;
+                _wallet.Add(_arenaMatch.LocalPayout.Total);
+                _gameHud.Toast(new HudToast($"Arena Prize Purse: +${_arenaMatch.LocalPayout.Total}"));
+            }
+
+            _arenaMatch.Step(dt, world.Map);
+            bool clickedReturn = _arenaHudView.HandlePostMatchInput(UiInput.From(intent), _arenaMatch);
+            if (!IsLanGuest && (clickedReturn || _arenaMatch.PhaseTimer <= 0f))
+                ReturnFromArenaMatch();
+            else if (IsLanGuest && clickedReturn)
+                ReturnFromArenaMatch();
+            return;
+        }
+
+        // Sync local player's position & HP with the match combatant
+        var local = _arenaMatch.FindPlayer(LocalArenaSimId);
+        if (local is not null)
+        {
+            local.X = world.Player.X + Player.BodyWidth * 0.5f;
+            local.Y = world.Player.Y + Player.BodyHeight;
+            // Bullets land on the world body; carry that damage into the match before it steps.
+            // (A LAN guest's vitals come from the host snapshot instead.)
+            if (local.Alive && !IsLanGuest)
+                ArenaVitalsSync.PullDamage(local, world.Player.Health.Current, worldArmor: null);
+        }
+
+        // Sync remote LAN players' positions
+        foreach (var rp in _remotes.Values)
+        {
+            if (_arenaMatch.FindPlayer(rp.SimId) is { } rc)
+            {
+                rc.X = rp.X + Player.BodyWidth * 0.5f;
+                rc.Y = rp.Y + Player.BodyHeight;
+            }
+        }
+
+        // Host / Solo runs bot AI and authoritative match stepping
+        if (!IsLanGuest)
+        {
+            _arenaBotBrain.StepAll(dt, world.Map, _arenaMatch, _arenaCatalog.Bots, _weapons, _arenaBotNpcs, world.ArenaCombat);
+            foreach (var npc in _arenaBotNpcs)
+            {
+                if (_arenaMatch.FindBot(npc.Id) is { } bc && bc.Alive)
+                    ArenaVitalsSync.PullDamage(bc, npc.Health.Current, npc.ArenaArmorHp);
+            }
+
+            _arenaMatch.Step(dt, world.Map);
+            PushArenaRegen(world, local);
+            ProcessArenaMatchEvents(world);
+
+            if (IsLanHost && Tick(ref _arenaNetSnapTimer, dt, 0.20f))
+                BroadcastArenaMatchSnapshot();
+        }
+        else
+        {
+            // Guest ticks local medal popups, radar fade, and kill feed decay cleanly
+            _arenaMatch.Medals.Step(dt);
+            _arenaMatch.Radar.Step(
+                dt,
+                local is not null && _arenaMatch.Streaks.HasUavFor(local.Key, local.Team, _arenaMatch.Config.IsTeamMode),
+                local?.Key ?? "",
+                local?.Team ?? ArenaTeam.None,
+                _arenaMatch.Config.IsTeamMode,
+                _arenaMatch.Combatants);
+            _arenaMatch.Streaks.Step(dt);
+        }
+    }
+
+    /// <summary>After the match steps: regen and streak armor flow back onto the world bodies.</summary>
+    private void PushArenaRegen(WorldScene world, ArenaCombatant? local)
+    {
+        if (_arenaMatch is null) return;
+        // A dead body is skipped: a respawn revives it and resets the sync point.
+        if (local is { Alive: true } && !world.Player.Health.IsDead)
+        {
+            world.Player.Health.Heal(ArenaVitalsSync.RegenOwed(local, world.Player.Health.Current));
+            ArenaVitalsSync.MarkSynced(local, world.Player.Health.Current, worldArmor: null);
+        }
+        foreach (var npc in _arenaBotNpcs)
+        {
+            if (_arenaMatch.FindBot(npc.Id) is not { Alive: true } bc || npc.IsDead)
+                continue;
+            npc.Health.Heal(ArenaVitalsSync.RegenOwed(bc, npc.Health.Current));
+            npc.ArenaArmorHp = bc.ArmorHp;
+            ArenaVitalsSync.MarkSynced(bc, npc.Health.Current, npc.ArenaArmorHp);
+        }
+    }
+
+    private void ProcessArenaMatchEvents(WorldScene world)
+    {
+        if (_arenaMatch is null) return;
+        foreach (var ev in _arenaMatch.Events)
+        {
+            switch (ev.Kind)
+            {
+                case ArenaMatchEventKind.CountdownTick:
+                    _sfx?.Play("arena_countdown", 0.85f);
+                    break;
+                case ArenaMatchEventKind.MatchStarted:
+                    _sfx?.Play("arena_start", 0.95f);
+                    break;
+                case ArenaMatchEventKind.CombatantKilled:
+                    if (IsLanHost)
+                    {
+                        _netHost!.Broadcast(new ArenaKillNoticeMessage(
+                            ev.ActorKey, ev.TargetKey, ev.Detail, ev.Value != 0, false));
+                        BroadcastArenaMatchSnapshot();
+                    }
+                    break;
+                case ArenaMatchEventKind.CombatantRespawned:
+                    HandleCombatantRespawn(world, ev.ActorKey, ev.X, ev.Y);
+                    break;
+                case ArenaMatchEventKind.GunGameTierChanged:
+                    if (_arenaMatch.Find(ev.ActorKey) is { } tc && !tc.IsBot && tc.SimId == LocalArenaSimId)
+                    {
+                        if (!string.IsNullOrEmpty(ev.Detail))
+                            world.EquipArenaWeapon(ev.Detail);
+                        _sfx?.Play("arena_tier_up", 0.85f);
+                    }
+                    break;
+                case ArenaMatchEventKind.StreakEarned:
+                    if (_arenaMatch.Find(ev.ActorKey) is { } sc && !sc.IsBot && sc.SimId == LocalArenaSimId)
+                        _sfx?.Play("arena_medal", 0.90f);
+                    break;
+                case ArenaMatchEventKind.StreakActivated:
+                    PlayStreakSfx((ArenaStreakKind)ev.Value);
+                    break;
+                case ArenaMatchEventKind.MortarImpact:
+                {
+                    var owner = _arenaMatch.Find(ev.ActorKey);
+                    world.TriggerArenaMortarExplosion(
+                        ev.X, ev.Y,
+                        ArenaStreakSystem.MortarShellBlastRadius,
+                        ArenaStreakSystem.MortarShellDamage,
+                        owner?.SimId ?? -1,
+                        owner?.BotId,
+                        (int)(owner?.Team ?? ArenaTeam.None));
+                    break;
+                }
+                case ArenaMatchEventKind.MatchEnded:
+                    _sfx?.Play("arena_match_end", 0.95f);
+                    if (IsLanHost)
+                        BroadcastArenaMatchSnapshot();
+                    break;
+            }
+        }
+        _arenaMatch.ClearEvents();
+    }
+
+    private void HandleCombatantRespawn(WorldScene world, string key, float x, float y)
+    {
+        if (_arenaMatch is null) return;
+        var c = _arenaMatch.Find(key);
+        if (c is null) return;
+
+        if (!c.IsBot && c.SimId == LocalArenaSimId)
+        {
+            world.Player.Health.SetMaxAndRevive(c.MaxHealth);
+            world.Player.BodyDamage.Reset();
+            world.TeleportPlayerFeet(x, y);
+            world.ArenaCombat.SetPlayerInvulnerable(2.0f);
+            world.RefillArenaWeapons();
+            world.EquipArenaWeapon(_arenaMatch.ActiveWeaponIdFor(c));
+        }
+        else if (c.IsBot)
+        {
+            var npc = _arenaBotNpcs.FirstOrDefault(n => string.Equals(n.Id, c.BotId, StringComparison.OrdinalIgnoreCase));
+            if (npc is not null)
+            {
+                npc.Health.SetMaxAndRevive(c.MaxHealth);
+                npc.BodyDamage.Reset();
+                npc.X = x - Npc.BodyWidth * 0.5f;
+                npc.Y = y - Npc.BodyHeight;
+                npc.ArenaArmorHp = c.ArmorHp;
+                npc.ArenaWeaponId = _arenaMatch.ActiveWeaponIdFor(c);
+            }
+        }
+        else if (IsLanHost && !c.IsBot)
+        {
+            _netHost!.Broadcast(new ArenaRespawnNoticeMessage(c.SimId, x, y, c.MaxHealth, c.ArmorHp, c.GunGameTier));
+        }
+    }
+
+    private void PlayStreakSfx(ArenaStreakKind kind)
+    {
+        switch (kind)
+        {
+            case ArenaStreakKind.UavRecon: _sfx?.Play("arena_uav", 0.85f); break;
+            case ArenaStreakKind.HeavyFlakVest: _sfx?.Play("arena_flak", 0.85f); break;
+            case ArenaStreakKind.MortarStrike: _sfx?.Play("arena_mortar_whistle", 0.95f); break;
+        }
+    }
+
+    // ------------------------------------------------------------------ Match Lifecycle
+
+    private void StartArenaMatchAsHost()
+    {
+        _arenaMatchSeed++;
+        var cfg = _arenaLobby.Config.Sanitize(_arenaCatalog.Maps);
+        _arenaLobby.Config = cfg;
+
+        if (_arenaLobby.Find(LocalArenaSimId) is null)
+            JoinLocalArenaLobby();
+        else
+            _arenaLobby.SetLoadout(LocalArenaSimId, _arenaLoadouts.Active, _arenaLoadouts.ActiveIndex);
+
+        var tileMap = LookupMap(cfg.MapId);
+        _arenaMatch = new ArenaMatchState(cfg, _arenaCatalog, _weapons, _lookCatalog, seed: _arenaMatchSeed)
+        {
+            LocalViewerSimId = LocalArenaSimId
+        };
+        _arenaMatch.InitializeFromLobby(_arenaLobby, tileMap);
+        _arenaBotBrain.Reset();
+
+        // Broadcast ArenaMatchStartMessage to LAN guests
+        if (IsLanHost)
+        {
+            var nets = _arenaMatch.Combatants.Select(c => new ArenaCombatantNet(
+                c.Key, c.SimId, c.BotId ?? "", c.Name, (byte)c.Team,
+                c.Loadout.PrimaryWeaponId, c.Loadout.SecondaryWeaponId, c.Loadout.PerkId,
+                c.Loadout.OutfitId ?? "", c.Loadout.HeadgearId ?? "", c.X, c.Y)).ToList();
+            _netHost!.Broadcast(new ArenaMatchStartMessage(
+                (byte)cfg.Mode, cfg.MapId, cfg.ScoreLimit, cfg.TimeLimitSeconds, cfg.BotCount,
+                (byte)cfg.BotDifficulty, (byte)cfg.Lighting, (byte)cfg.WeaponRule, PackConfigFlags(cfg),
+                _arenaMatchSeed, nets));
+        }
+
+        EnterArenaBattleground();
+    }
+
+    private void EnterArenaBattleground()
+    {
+        if (_arenaMatch is null) return;
+
+        // Snapshot player look and apply loadout military outfit/headgear override if configured
+        _arenaSavedLook ??= _wardrobe.Look;
+        var overrideLook = LoadoutCatalog.ApplyLookOverride(_arenaSavedLook, _arenaLoadouts.Active, _lookCatalog);
+        if (overrideLook != _wardrobe.Look)
+            _wardrobe.SetLook(overrideLook);
+
+        var local = _arenaMatch.FindPlayer(LocalArenaSimId);
+        int spawnTileX = local is not null ? Math.Max(2, (int)(local.X / 16f)) : 6;
+        int spawnTileY = local is not null ? Math.Max(2, (int)(local.Y / 16f)) : 6;
+
+        SyncLightingFromClock();
+        _events.Publish(new MapChangeRequest(_arenaMatch.Config.MapId, spawnTileX, spawnTileY));
+    }
+
+    private void AttachArenaMatchToScene(WorldScene world)
+    {
+        if (_arenaMatch is null) return;
+
+        world.ArenaMatch = _arenaMatch;
+        _arenaBotNpcs.Clear();
+
+        // Spawn composed military bot NPCs for this battleground
+        foreach (var c in _arenaMatch.Combatants)
+        {
+            if (!c.IsBot) continue;
+            string spriteId = c.BotId!;
+            var botLook = c.Look ?? LoadoutCatalog.ApplyLookOverride(_lookCatalog.Default, c.Loadout, _lookCatalog);
+            if (!_lookComposer.Apply(spriteId, botLook))
+            {
+                _log.Error($"Arena bot sprite compose failed for {spriteId}, falling back to player sprite");
+                spriteId = "player";
+            }
+
+            int tx = Math.Clamp((int)(c.X / world.Map.TileSize), 1, world.Map.Width - 2);
+            int ty = Math.Clamp((int)(c.Y / world.Map.TileSize), 1, world.Map.Height - 2);
+            var npc = new Npc(
+                c.BotId!, c.Name, c.Name, world.Map.Id, tx, ty, world.Map.TileSize,
+                dialogueId: "", colorKey: c.Team == ArenaTeam.Bravo ? "coral" : "sky",
+                panic: PanicKind.Fight, isBackground: false, maxHealth: c.MaxHealth, spriteId: spriteId)
+            {
+                IsDynamic = true,
+                ArenaTeam = (int)c.Team,
+                ArenaWeaponId = _arenaMatch.ActiveWeaponIdFor(c),
+                ArenaArmorHp = c.ArmorHp,
+                Alerted = true,
+                X = c.X - Npc.BodyWidth * 0.5f,
+                Y = c.Y - Npc.BodyHeight
+            };
+            _arenaBotNpcs.Add(npc);
+        }
+        world.SetArenaNpcs(_arenaBotNpcs);
+
+        // Configure Arena combat rules
+        var local = _arenaMatch.FindPlayer(LocalArenaSimId);
+        world.ArenaCombat.ArenaRules = new ArenaCombatRules
+        {
+            LocalTeam = (int)(local?.Team ?? ArenaTeam.None),
+            FriendlyFire = _arenaMatch.Config.FriendlyFire,
+            HeadshotsOnly = _arenaMatch.Config.HeadshotsOnly,
+            DamageScale = _arenaMatch.Config.DamageScale,
+            RemotePlayerTeam = simId => (int)(_arenaMatch.FindPlayer(simId)?.Team ?? ArenaTeam.None),
+            IsBotInvulnerable = botId => _arenaMatch.FindBot(botId)?.SpawnProtection > 0f,
+            LocalPlayerArmorAbsorb = dmg => local is null ? dmg : local.AbsorbArmorDamage(dmg)
+        };
+
+        if (local is not null)
+        {
+            world.Player.Health.SetMaxAndRevive(local.MaxHealth);
+            world.Player.BodyDamage.Reset();
+            world.TeleportPlayerFeet(local.X, local.Y);
+            world.ArenaCombat.SetPlayerInvulnerable(2.0f);
+            world.EquipArenaWeapon(_arenaMatch.ActiveWeaponIdFor(local));
+        }
+
+        world.OnArenaCombatEvent = OnArenaCombatEvent;
+        world.OnArenaStreakRequested = OnLocalStreakRequested;
+        world.OnArenaLoadoutRequested = () =>
+        {
+            if (!_loadoutScreen.IsOpen)
+            {
+                _reopenLobbyAfterLoadout = false;
+                _loadoutScreen.Open(_arenaLoadouts, _arenaSavedLook ?? _wardrobe.Look);
+            }
+        };
+
+        SyncLightingFromClock();
+        _log.Info($"Arena match started: {_arenaMatch.Config.Mode} on {_arenaMatch.Config.MapId} ({_arenaMatch.Combatants.Count} fighters)");
+    }
+
+    private void OnLocalStreakRequested(float aimX, float aimY)
+    {
+        if (_arenaMatch is null) return;
+        var local = _arenaMatch.FindPlayer(LocalArenaSimId);
+        if (local is null) return;
+
+        var ready = ArenaStreakSystem.HighestReady(local);
+        if (ready == ArenaStreakKind.None) return;
+
+        if (IsLanGuest)
+        {
+            _netClient!.Send(new ArenaStreakCallMessage(LocalNetId, (byte)ready, aimX, aimY));
+            return;
+        }
+
+        var activated = _arenaMatch.TryActivateStreak(local.Key, aimX, aimY);
+        if (activated != ArenaStreakKind.None && IsLanHost)
+            _netHost!.Broadcast(new ArenaStreakCallMessage(LocalNetId, (byte)activated, aimX, aimY));
+    }
+
+    private void OnArenaCombatEvent(CombatEvent e)
+    {
+        if (_arenaMatch is null) return;
+
+        // Tactical radar gunfire pings
+        if (e.Kind == CombatEventKind.Shot)
+        {
+            string shooterKey = e.OwnerNpcId is not null
+                ? ArenaCombatant.BotKey(e.OwnerNpcId)
+                : ArenaCombatant.PlayerKey(e.OwnerPlayerId);
+            _arenaMatch.RecordShotForRadar(shooterKey, e.X, e.Y, e.WeaponId);
+            return;
+        }
+
+        string attackerKey = e.OwnerNpcId is not null
+            ? ArenaCombatant.BotKey(e.OwnerNpcId)
+            : (e.OwnerPlayerId >= 0 ? ArenaCombatant.PlayerKey(e.OwnerPlayerId) : "");
+
+        // LAN Guest reports PvP hits to Host
+        if (IsLanGuest && e.Kind == CombatEventKind.RemotePlayerHit && e.FromPlayer && e.Damage > 0)
+        {
+            _netClient!.Send(new ArenaPvpHitMessage(
+                LocalNetId, e.TileId, e.Damage, e.WeaponId,
+                e.HitZone == HitZone.Head, e.Critical));
+            return;
+        }
+
+        if (IsLanGuest)
+            return; // Host arbitrates all kills and scores
+
+        switch (e.Kind)
+        {
+            case CombatEventKind.NpcHit when e.Npc is { IsArenaBot: true } && e.Damage > 0:
+                _arenaMatch.RecordDamage(attackerKey, ArenaCombatant.BotKey(e.Npc.Id), e.Damage);
+                break;
+
+            case CombatEventKind.NpcKilled when e.Npc is { IsArenaBot: true }:
+                _arenaMatch.RecordKill(
+                    attackerKey,
+                    ArenaCombatant.BotKey(e.Npc.Id),
+                    e.WeaponId,
+                    headshot: e.HitZone == HitZone.Head,
+                    directImpact: e.Critical && _weapons.TryGetValue(e.WeaponId, out var w1) && w1.IsExplosive);
+                break;
+
+            case CombatEventKind.PlayerHit when e.Damage > 0:
+                _arenaMatch.RecordDamage(attackerKey, ArenaCombatant.PlayerKey(LocalArenaSimId), e.Damage);
+                break;
+
+            case CombatEventKind.PlayerKilled:
+                _arenaMatch.RecordKill(
+                    attackerKey,
+                    ArenaCombatant.PlayerKey(LocalArenaSimId),
+                    e.WeaponId,
+                    headshot: e.HitZone == HitZone.Head,
+                    directImpact: e.Critical && _weapons.TryGetValue(e.WeaponId, out var w2) && w2.IsExplosive);
+                break;
+
+            case CombatEventKind.RemotePlayerHit when e.Damage > 0:
+                ApplyHostArenaPvpDamage(attackerKey, e.TileId, e.Damage, e.WeaponId, e.HitZone == HitZone.Head, e.Critical);
+                break;
+        }
+    }
+
+    private void ApplyHostArenaPvpDamage(string attackerKey, int targetSimId, int damage, string weaponId, bool headshot, bool directImpact)
+    {
+        if (_arenaMatch is null) return;
+        var target = _arenaMatch.FindPlayer(targetSimId);
+        if (target is null || !target.Alive || target.SpawnProtection > 0f)
+            return;
+
+        int dmg = headshot ? damage : target.AbsorbArmorDamage(damage);
+        _arenaMatch.RecordDamage(attackerKey, target.Key, dmg);
+        target.Health = Math.Max(0, target.Health - dmg);
+        if (target.Health <= 0)
+            _arenaMatch.RecordKill(attackerKey, target.Key, weaponId, headshot, directImpact);
+    }
+
+    /// <summary>
+    /// The session is ending (quit to title, load, new game): drop any match and lobby seat without travelling,
+    /// so the next world entered is plain town again.
+    /// </summary>
+    private void AbandonArena()
+    {
+        _arenaMatch = null;
+        _arenaBotNpcs.Clear();
+        _arenaBotBrain.Reset();
+        _arenaLobby.ClearMembers();
+        _inArenaLobbyMap = false;
+        _reopenLobbyAfterLoadout = false;
+        if (_arenaSavedLook is not null)
+        {
+            _wardrobe.SetLook(_arenaSavedLook);
+            _arenaSavedLook = null;
+        }
+
+        if (_loadoutScreen is { IsOpen: true }) _loadoutScreen.Close();
+        if (_arenaLobbyScreen is { IsOpen: true }) _arenaLobbyScreen.Close();
+    }
+
+    /// <summary>A save made mid-match (or an old save on a battleground) resumes in the lobby, out of uniform.</summary>
+    private bool IsArenaBattleground(string mapId) => _arenaCatalog is not null && _arenaCatalog.IsBattlegroundMap(mapId);
+
+    // ------------------------------------------------------------------ IFrontEndHost (Arena)
+    public bool InArenaMatch => _arenaMatch is not null && _scenes.Current is WorldScene;
+
+    public bool LeavingArenaEndsItForAll => IsLanHost;
+
+    public void LeaveArenaMatch()
+    {
+        if (!InArenaMatch)
+            return;
+        _frontEnd.Close();
+        _log.Info("Arena: left the match early");
+        ReturnFromArenaMatch();
+    }
+
+    private void ReturnFromArenaMatch()
+    {
+        bool wasHost = IsLanHost;
+        _arenaMatch = null;
+        _arenaBotNpcs.Clear();
+        _arenaBotBrain.Reset();
+        _arenaLobby.ResetReady();
+
+        if (_arenaSavedLook is not null)
+        {
+            _wardrobe.SetLook(_arenaSavedLook);
+            _arenaSavedLook = null;
+        }
+
+        if (_scenes.Current is WorldScene world)
+        {
+            world.ArenaMatch = null;
+            world.ClearArenaNpcs();
+            world.ArenaCombat.ArenaRules = null;
+            world.Player.Health.SetMaxAndRevive(Player.DefaultMaxHealth);
+            world.Player.BodyDamage.Reset();
+        }
+
+        if (wasHost)
+        {
+            _netHost!.Broadcast(new ArenaMatchReturnMessage());
+            BroadcastArenaLobbySnapshot();
+        }
+
+        SyncLightingFromClock();
+        _events.Publish(new MapChangeRequest(ArenaLobbyMapId, ArenaLobbyX, ArenaLobbyY));
+    }
+
+    // ------------------------------------------------------------------ Drawing
+
+    private void DrawArenaPixels()
+    {
+        if (_arenaMatch is not null && _scenes.Current is WorldScene world && !_cutscene.Active && !_frontEnd.IsOpen)
+        {
+            _arenaRadarView.DrawPixels(_spriteBatch, _arenaMatch, world.Map, LocalArenaSimId);
+            _arenaMedalView.DrawPixels(_spriteBatch, _arenaMatch, LocalArenaSimId);
+            _arenaHudView.DrawPixels(_spriteBatch, _arenaMatch, LocalArenaSimId, world.ArenaCombat.Gun, world.ArenaScoreboardHeld);
+        }
+
+        if (_arenaLobbyScreen is { IsOpen: true })
+            _arenaLobbyScreen.DrawPixels(_spriteBatch, _arenaLobby, LocalArenaSimId, canEditConfig: !IsLanGuest);
+        if (_loadoutScreen is { IsOpen: true })
+            _loadoutScreen.DrawPixels(_spriteBatch);
+    }
+
+    private void DrawArenaText(in UiText text)
+    {
+        if (_arenaMatch is not null && _scenes.Current is WorldScene world && !_cutscene.Active && !_frontEnd.IsOpen)
+        {
+            _arenaRadarView.DrawText(text, _arenaMatch, LocalArenaSimId);
+            _arenaMedalView.DrawText(text, _arenaMatch, LocalArenaSimId);
+            _arenaHudView.DrawText(text, _arenaMatch, LocalArenaSimId, world.ArenaCombat.Gun, world.ArenaScoreboardHeld);
+        }
+
+        if (_arenaLobbyScreen is { IsOpen: true })
+            _arenaLobbyScreen.DrawText(text, _arenaLobby, LocalArenaSimId, canEditConfig: !IsLanGuest);
+        if (_loadoutScreen is { IsOpen: true })
+            _loadoutScreen.DrawText(text);
+    }
+
+    // ------------------------------------------------------------------ LAN Sync Helpers
+
+    private static byte PackConfigFlags(ArenaMatchConfig c)
+    {
+        byte f = 0;
+        if (c.Hardcore) f |= 1;
+        if (c.HeadshotsOnly) f |= 2;
+        if (c.KillstreaksEnabled) f |= 4;
+        if (c.FriendlyFire) f |= 8;
+        return f;
+    }
+
+    private static ArenaMatchConfig UnpackConfig(
+        byte mode, string mapId, int score, int time, int bots, byte diff, byte light, byte rule, byte flags) =>
+        new(
+            Mode: (ArenaModeKind)Math.Clamp((int)mode, 0, 2),
+            MapId: mapId,
+            ScoreLimit: score,
+            TimeLimitSeconds: time,
+            BotCount: bots,
+            BotDifficulty: (BotDifficulty)Math.Clamp((int)diff, 0, 3),
+            Lighting: (ArenaLightingPreset)Math.Clamp((int)light, 0, 2),
+            WeaponRule: (ArenaWeaponRule)Math.Clamp((int)rule, 0, 5),
+            Hardcore: (flags & 1) != 0,
+            HeadshotsOnly: (flags & 2) != 0,
+            KillstreaksEnabled: (flags & 4) != 0,
+            FriendlyFire: (flags & 8) != 0);
+
+    private void SendArenaLobbyAction(ArenaLobbyActionKind kind, byte value)
+    {
+        if (_netClient is null || !_lanJoined) return;
+        var l = _arenaLoadouts.Active;
+        _netClient.Send(new ArenaLobbyActionMessage(
+            LocalNetId, kind, value, LocalArenaName, l.Name,
+            l.PrimaryWeaponId, l.SecondaryWeaponId, l.PerkId,
+            l.OutfitId ?? "", l.HeadgearId ?? ""));
+    }
+
+    private void BroadcastArenaLobbySnapshot()
+    {
+        if (!IsLanHost) return;
+        var cfg = _arenaLobby.Config;
+        var members = _arenaLobby.Members.Select(m => new ArenaLobbyMemberNet(
+            m.SimId, m.Name, (byte)m.Team, m.Ready, m.Loadout.Name,
+            m.Loadout.PrimaryWeaponId, m.Loadout.SecondaryWeaponId, m.Loadout.PerkId,
+            m.Loadout.OutfitId ?? "", m.Loadout.HeadgearId ?? "")).ToList();
+        _netHost!.Broadcast(new ArenaLobbySnapshotMessage(
+            (byte)cfg.Mode, cfg.MapId, cfg.ScoreLimit, cfg.TimeLimitSeconds, cfg.BotCount,
+            (byte)cfg.BotDifficulty, (byte)cfg.Lighting, (byte)cfg.WeaponRule, PackConfigFlags(cfg), members));
+    }
+
+    private void BroadcastArenaMatchSnapshot()
+    {
+        if (!IsLanHost || _arenaMatch is null) return;
+        var rows = _arenaMatch.Combatants.Select(c => new ArenaScoreRowNet(
+            c.Key, c.Kills, c.Deaths, c.Assists, c.Headshots, c.BestStreak,
+            c.GunGameTier, c.Alive, c.Health, c.ArmorHp)).ToList();
+        _netHost!.Broadcast(new ArenaMatchSnapshotMessage(
+            (byte)_arenaMatch.Phase, _arenaMatch.PhaseTimer, _arenaMatch.TimeRemaining,
+            _arenaMatch.AlphaScore, _arenaMatch.BravoScore, _arenaMatch.WinnerHeadline, rows));
+    }
+
+    private bool HandleHostArenaNetMessage(int netId, NetMessage message)
+    {
+        switch (message)
+        {
+            case ArenaLobbyActionMessage act:
+            {
+                var loadout = LoadoutCatalog.Sanitize(
+                    new LoadoutDef($"lan_{netId}", act.LoadoutName, act.PrimaryId, act.SecondaryId, act.PerkId,
+                        string.IsNullOrEmpty(act.OutfitId) ? null : act.OutfitId,
+                        string.IsNullOrEmpty(act.HeadgearId) ? null : act.HeadgearId),
+                    0, _weapons, _lookCatalog);
+                switch (act.Kind)
+                {
+                    case ArenaLobbyActionKind.Join:
+                        _arenaLobby.JoinOrUpdate(netId, string.IsNullOrWhiteSpace(act.Name) ? NetProtocol.PlayerLabel(netId) : act.Name, loadout);
+                        break;
+                    case ArenaLobbyActionKind.Leave:
+                        _arenaLobby.Leave(netId);
+                        break;
+                    case ArenaLobbyActionKind.ToggleTeam:
+                        if (_arenaLobby.Find(netId) is { } tm)
+                            _arenaLobby.SetTeam(netId, tm.Team == ArenaTeam.Alpha ? ArenaTeam.Bravo : ArenaTeam.Alpha);
+                        break;
+                    case ArenaLobbyActionKind.ToggleReady:
+                        if (_arenaLobby.Find(netId) is { } rm)
+                            _arenaLobby.SetReady(netId, !rm.Ready);
+                        break;
+                    case ArenaLobbyActionKind.UpdateLoadout:
+                        _arenaLobby.SetLoadout(netId, loadout, act.Value);
+                        break;
+                }
+                BroadcastArenaLobbySnapshot();
+                return true;
+            }
+            case ArenaPvpHitMessage hit:
+                ApplyHostArenaPvpDamage(ArenaCombatant.PlayerKey(netId), hit.TargetNetId, Math.Min(hit.Damage, 250), hit.WeaponId, hit.Headshot, hit.DirectImpact);
+                return true;
+            case ArenaStreakCallMessage streak:
+                if (_arenaMatch is not null)
+                {
+                    var activated = _arenaMatch.TryActivateStreak(ArenaCombatant.PlayerKey(netId), streak.TargetX, streak.TargetY);
+                    if (activated != ArenaStreakKind.None)
+                        _netHost!.Broadcast(new ArenaStreakCallMessage(netId, (byte)activated, streak.TargetX, streak.TargetY));
+                }
+                return true;
+        }
+        return false;
+    }
+
+    private bool HandleGuestArenaNetMessage(NetMessage message)
+    {
+        switch (message)
+        {
+            case ArenaLobbySnapshotMessage snap:
+                _arenaLobby.Config = UnpackConfig(snap.Mode, snap.MapId, snap.ScoreLimit, snap.TimeLimitSeconds,
+                    snap.BotCount, snap.BotDifficulty, snap.Lighting, snap.WeaponRule, snap.Flags);
+                foreach (var old in _arenaLobby.Members.Select(m => m.SimId).ToList())
+                    _arenaLobby.Leave(old);
+                foreach (var m in snap.Members)
+                {
+                    var ld = new LoadoutDef($"lan_{m.NetId}", m.LoadoutName, m.PrimaryId, m.SecondaryId, m.PerkId,
+                        string.IsNullOrEmpty(m.OutfitId) ? null : m.OutfitId,
+                        string.IsNullOrEmpty(m.HeadgearId) ? null : m.HeadgearId);
+                    var added = _arenaLobby.JoinOrUpdate(m.NetId, m.Name, ld);
+                    added.Team = (ArenaTeam)m.Team;
+                    added.Ready = m.Ready;
+                }
+                return true;
+
+            case ArenaMatchStartMessage start:
+            {
+                _arenaLobbyScreen.Close();
+                _loadoutScreen.Close();
+                var cfg = UnpackConfig(start.Mode, start.MapId, start.ScoreLimit, start.TimeLimitSeconds,
+                    start.BotCount, start.BotDifficulty, start.Lighting, start.WeaponRule, start.Flags);
+                _arenaMatch = new ArenaMatchState(cfg, _arenaCatalog, _weapons, _lookCatalog, start.Seed)
+                {
+                    LocalViewerSimId = LocalNetId
+                };
+                foreach (var c in start.Combatants)
+                {
+                    var ld = new LoadoutDef(c.Key, c.Name, c.PrimaryId, c.SecondaryId, c.PerkId,
+                        string.IsNullOrEmpty(c.OutfitId) ? null : c.OutfitId,
+                        string.IsNullOrEmpty(c.HeadgearId) ? null : c.HeadgearId);
+                    var combatant = new ArenaCombatant(c.Key, c.NetId, string.IsNullOrEmpty(c.BotId) ? null : c.BotId, c.Name, (ArenaTeam)c.Team, ld)
+                    {
+                        X = c.SpawnX,
+                        Y = c.SpawnY
+                    };
+                    combatant.PrepareForSpawn(cfg.BaseMaxHealth);
+                    _arenaMatch.AddCombatant(combatant);
+                }
+                EnterArenaBattleground();
+                return true;
+            }
+
+            case ArenaMatchSnapshotMessage snap when _arenaMatch is not null:
+                _arenaMatch.AlphaScore = snap.AlphaScore;
+                _arenaMatch.BravoScore = snap.BravoScore;
+                foreach (var row in snap.Rows)
+                {
+                    if (_arenaMatch.Find(row.Key) is { } c)
+                    {
+                        c.Kills = row.Kills;
+                        c.Deaths = row.Deaths;
+                        c.Assists = row.Assists;
+                        c.Headshots = row.Headshots;
+                        c.BestStreak = row.BestStreak;
+                        c.GunGameTier = row.GunGameTier;
+                        c.Alive = row.Alive;
+                        c.Health = row.Health;
+                        c.ArmorHp = row.ArmorHp;
+                        // The host owns a guest's vitals: mirror them onto the local body.
+                        if (!c.IsBot && c.SimId == LocalArenaSimId && row.Alive &&
+                            _scenes.Current is WorldScene gw && !gw.Player.Health.IsDead)
+                            gw.Player.Health.Set(row.Health);
+                    }
+                }
+                if ((ArenaMatchPhase)snap.Phase == ArenaMatchPhase.PostMatch && _arenaMatch.Phase != ArenaMatchPhase.PostMatch)
+                    _arenaMatch.EndMatch();
+                return true;
+
+            case ArenaKillNoticeMessage kill when _arenaMatch is not null:
+                _arenaMatch.RecordKill(kill.KillerKey, kill.VictimKey, kill.WeaponId, kill.Headshot, kill.DirectImpact);
+                return true;
+
+            case ArenaRespawnNoticeMessage resp when _arenaMatch is not null && resp.TargetNetId == LocalNetId:
+                if (_scenes.Current is WorldScene w && _arenaMatch.FindPlayer(LocalNetId) is { } lc)
+                {
+                    lc.GunGameTier = resp.GunGameTier;
+                    lc.PrepareForSpawn(_arenaMatch.Config.BaseMaxHealth);
+                    lc.ArmorHp = resp.ArmorHp;
+                    HandleCombatantRespawn(w, lc.Key, resp.X, resp.Y);
+                }
+                return true;
+
+            case ArenaStreakCallMessage streak when _arenaMatch is not null:
+                _arenaMatch.TryActivateStreak(ArenaCombatant.PlayerKey(streak.NetId), streak.TargetX, streak.TargetY);
+                PlayStreakSfx((ArenaStreakKind)streak.StreakKind);
+                return true;
+
+            case ArenaMatchReturnMessage:
+                if (_arenaMatch is not null)
+                    ReturnFromArenaMatch();
+                return true;
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ Debug Console
+
+    private string OnConsoleArena(string[] args)
+    {
+        if (args.Length == 0)
+            return "arena goto | arena start <tdm|ffa|gungame> [pitch|killhouse|yard] | arena bots <0-10> [diff]";
+
+        var sub = args[0].ToLowerInvariant();
+        if (sub == "goto")
+        {
+            _events.Publish(new MapChangeRequest(ArenaLobbyMapId, ArenaLobbyX, ArenaLobbyY));
+            return "Teleported to Malaya Sportivnaya Arena Lobby.";
+        }
+        if (sub == "bots")
+        {
+            int count = args.Length >= 2 && int.TryParse(args[1], out var n) ? Math.Clamp(n, 0, 10) : 5;
+            var diff = _arenaLobby.Config.BotDifficulty;
+            if (args.Length >= 3 && Enum.TryParse<BotDifficulty>(args[2], true, out var d))
+                diff = d;
+            _arenaLobby.Config = _arenaLobby.Config with { BotCount = count, BotDifficulty = diff };
+            BroadcastArenaLobbySnapshot();
+            return $"Arena bots set to {count} ({diff}).";
+        }
+        if (sub == "start")
+        {
+            var mode = ArenaModeKind.TeamDeathmatch;
+            if (args.Length >= 2)
+            {
+                mode = args[1].ToLowerInvariant() switch
+                {
+                    "ffa" => ArenaModeKind.FreeForAll,
+                    "gg" or "gungame" => ArenaModeKind.GunGame,
+                    _ => ArenaModeKind.TeamDeathmatch
+                };
+            }
+            string mapId = _arenaLobby.Config.MapId;
+            if (args.Length >= 3)
+            {
+                mapId = args[2].ToLowerInvariant() switch
+                {
+                    "killhouse" => "arena_killhouse",
+                    "yard" => "arena_yard",
+                    "pitch" => "arena_pitch",
+                    _ => args[2]
+                };
+            }
+            int bots = Math.Max(1, _arenaLobby.Config.BotCount);
+            _arenaLobby.Config = _arenaLobby.Config with { Mode = mode, MapId = mapId, BotCount = bots };
+            StartArenaMatchAsHost();
+            return $"Started Arena {mode} on {mapId} with {bots} bots.";
+        }
+        return "Unknown arena command. Try: arena goto | arena start tdm pitch | arena bots 6 hardened";
+    }
+}

@@ -32,6 +32,13 @@ public sealed class Npc
     public bool IsMissionEnemy { get; init; }
     /// <summary>True for friendly mission VIP/escort NPCs (e.g. Peter during #PROTECTPETER): immune to player fire, vulnerable to enemies.</summary>
     public bool IsMissionAlly { get; init; }
+    /// <summary>Arena team id: -1 = overworld NPC, 0 = FFA bot, 1 = Alpha, 2 = Bravo.</summary>
+    public int ArenaTeam { get; set; } = -1;
+    public bool IsArenaBot => ArenaTeam >= 0;
+    /// <summary>Active weapon id held by an Arena bot (for rendering and LAN sync).</summary>
+    public string? ArenaWeaponId { get; set; }
+    /// <summary>Absorptive armor shield HP for Arena bots (Ballistic Plate / Heavy Flak Vest).</summary>
+    public int ArenaArmorHp { get; set; }
     /// <summary>Optional explicit world aim point for held gun rendering (overrides aiming at the player).</summary>
     public float? AimTargetX { get; set; }
     public float? AimTargetY { get; set; }
@@ -52,6 +59,14 @@ public sealed class Npc
     public int AnimFrame { get; set; }
     public bool IsMoving { get; set; }
     public float AnimTime { get; set; }
+    /// <summary>How the body is drawn this frame (run, idle breathing, flinch, gait); ticked once a frame by the world.</summary>
+    public BodyAnimator Anim { get; }
+    /// <summary>Drawn seated until cleared.</summary>
+    public bool IsSeated { get; set; }
+
+    /// <summary>Animation input for this frame. Speed decides walk or run.</summary>
+    public BodyAnimInput AnimInput => new(
+        X, Y, Facing, IsMoving, null, BodyDamage.Gait, Aiming: false, Seated: IsSeated && !IsMoving);
 
     /// <summary>Lying in a bed asleep. X/Y are then on the mattress (see NpcAi.BedRest).</summary>
     public bool InBed { get; set; }
@@ -80,7 +95,7 @@ public sealed class Npc
     public bool IsDead => Health.IsDead;
     public bool CanTalk => !IsDead && !IsBackground && !IsDynamic && !string.IsNullOrWhiteSpace(DialogueId);
     /// <summary>Only random non-talkable NPCs, dynamic officers, and mission combatants/VIPs can be killed in Story mode.</summary>
-    public bool CanBeKilled => IsDynamic || IsBackground || IsMissionEnemy || IsMissionAlly || string.IsNullOrWhiteSpace(DialogueId);
+    public bool CanBeKilled => IsDynamic || IsBackground || IsMissionEnemy || IsMissionAlly || IsArenaBot || string.IsNullOrWhiteSpace(DialogueId);
     /// <summary>Named talkable cast character (protected in Story mode; killable with respawn in Free Play).</summary>
     public bool IsCastCharacter => !CanBeKilled;
 
@@ -120,6 +135,8 @@ public sealed class Npc
         Tier = isBackground ? NpcTier.Background : tier;
         Health = new Health(maxHealth);
         Health.Revived += BodyDamage.Reset;
+        Anim = new BodyAnimator((int)(StableHash.Of(id) & 0xffff));
+        Health.Revived += Anim.GetUp;
         X = tileX * tileSize + (tileSize - BodyWidth) / 2f;
         Y = tileY * tileSize + (tileSize - BodyHeight) / 2f;
         Places = places ?? new Dictionary<string, NpcPlace>(StringComparer.OrdinalIgnoreCase);

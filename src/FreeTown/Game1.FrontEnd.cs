@@ -1,3 +1,4 @@
+using FreeTown.Combat;
 using FreeTown.Debug;
 using FreeTown.Economy;
 using FreeTown.Entities;
@@ -142,8 +143,13 @@ public partial class Game1 : IFrontEndHost
         _wardrobe.SetLook(data.Appearance is { } look ? FromSaved(look) : LegacyLook());
         RememberLook();
         _saveStore.LoadSessionFrom(slot);
-        if (!EnterWorld(data.MapId, data.TileX, data.TileY))
+        var (mapId, tileX, tileY) = IsArenaBattleground(data.MapId)
+            ? (ArenaLobbyMapId, ArenaLobbyX, ArenaLobbyY)
+            : (data.MapId, data.TileX, data.TileY);
+        if (!EnterWorld(mapId, tileX, tileY))
             return;
+        if (_scenes.Current is WorldScene loaded)
+            loaded.Player.BodyDamage.SetSeveredLimbs((DismemberedParts)data.SeveredLimbs);
         _activeSlot = slot;
         _playSeconds = data.PlaySeconds;
         _playSecondsAtSave = _playSeconds;
@@ -191,6 +197,7 @@ public partial class Game1 : IFrontEndHost
     private void ShowTitle()
     {
         LeaveLan();
+        AbandonArena();
         _dialogue.Stop();
         if (_cutscene.Active)
             _cutscene.Skip();
@@ -261,6 +268,7 @@ public partial class Game1 : IFrontEndHost
         if (_wardrobe.IsOpen)
             _wardrobe.Close();
         _frontEnd.Close();
+        AbandonArena();
 
         _wallet.Set(StartingCash);
         _wardrobe.ResetLook();
@@ -305,20 +313,26 @@ public partial class Game1 : IFrontEndHost
     private SaveData CaptureSave(WorldScene world)
     {
         var tile = world.PlayerTile;
+        // Mid-match: the match isn't saved, so resume in the Arena lobby in your own clothes, healed.
+        var inArena = _arenaMatch is not null || IsArenaBattleground(world.Map.Id);
+        var mapId = inArena ? ArenaLobbyMapId : world.Map.Id;
+        if (inArena)
+            tile = new Point(ArenaLobbyX, ArenaLobbyY);
         var data = new SaveData
         {
             SavedAtUtc = DateTime.UtcNow,
             PlaySeconds = _playSeconds,
             Day = _clock.Day,
             Hour = _clock.Hour,
-            MapId = world.Map.Id,
+            MapId = mapId,
             TileX = tile.X,
             TileY = tile.Y,
-            LocationName = _locationNames.For(world.Map.Id),
+            LocationName = _locationNames.For(mapId),
             Mode = GameModes.ToId(_mode),
             PoliceEnabled = _mode == GameMode.FreePlay ? _freePlayPolice : false,
-            Health = world.Player.Health.Current,
+            Health = inArena ? Player.DefaultMaxHealth : world.Player.Health.Current,
             Wallet = _wallet.Balance,
+            SeveredLimbs = inArena ? 0 : (int)world.Player.BodyDamage.SeveredLimbs,
             SelectedHotbar = _inventory.SelectedHotbar,
             Flags = _dialogueContext.Flags.OrderBy(f => f, StringComparer.Ordinal).ToList(),
             Stats = new Dictionary<string, int>(_dialogueContext.Stats),
@@ -326,7 +340,7 @@ public partial class Game1 : IFrontEndHost
                 .Where(n => n.IsDead && !n.IsDynamic && !(_mode == GameMode.FreePlay && n.IsCastCharacter))
                 .Select(n => n.Id)
                 .ToList(),
-            Appearance = ToSaved(_wardrobe.Look)
+            Appearance = ToSaved(inArena ? _arenaSavedLook ?? _wardrobe.Look : _wardrobe.Look)
         };
         for (var i = 0; i < Inventory.Size; i++)
         {

@@ -34,6 +34,9 @@ public static class BodyGoreRaster
             {
                 var ox = col * fw;
                 var oy = row * fh;
+                // crawl frames lie on the ground (legs already gone, stumps drawn in): the standing-pose cuts don't fit
+                if (col is >= BodyFrames.Crawl and < BodyFrames.Crawl + 2)
+                    continue;
 
                 // 1) Visible wounds & bloodstains on opaque body pixels.
                 foreach (var w in damage.Wounds)
@@ -115,6 +118,9 @@ public static class BodyGoreRaster
             case DismemberedParts.LeftLeg:
                 x0 = 8; y0 = 16; width = 4; height = 8;
                 break;
+            case DismemberedParts.TorsoShredded:
+                x0 = 4; y0 = 10; width = 8; height = 7;
+                break;
             default:
                 x0 = 6; y0 = 11; width = 4; height = 4;
                 break;
@@ -139,6 +145,25 @@ public static class BodyGoreRaster
                     if (height >= 2 && buf[(height - 2) * width + x].A > 0 && x is >= 4 and <= 7)
                         buf[(height - 2) * width + x] = cBlood;
                 }
+            }
+        }
+        else if (part == DismemberedParts.TorsoShredded)
+        {
+            // Torn chest/ribcage chunk: paint bloody ragged edges + exposed pale rib bones!
+            for (var x = 0; x < width; x++)
+            {
+                if (buf[x].A > 0)
+                    buf[x] = x is 3 or 4 ? cBone : (x % 2 == 0 ? cOxblood : cCrimson);
+                var bot = (height - 1) * width + x;
+                if (buf[bot].A > 0)
+                    buf[bot] = x is 2 or 4 or 5 ? cBone : (x % 2 == 0 ? cCrimson : cOxblood);
+                if (height >= 3 && buf[(height - 2) * width + x].A > 0 && x is >= 1 and <= 6)
+                    buf[(height - 2) * width + x] = x % 2 == 0 ? cBlood : cOxblood;
+            }
+            for (var y = 1; y < height - 1; y++)
+            {
+                if (buf[y * width].A > 0) buf[y * width] = cOxblood;
+                if (buf[y * width + width - 1].A > 0) buf[y * width + width - 1] = cCrimson;
             }
         }
         else

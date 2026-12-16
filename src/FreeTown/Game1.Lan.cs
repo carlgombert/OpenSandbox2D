@@ -204,6 +204,8 @@ public partial class Game1
                 case GuestLeft l:
                     _remotes.Remove(l.NetId);
                     ClearGuestWarrant(l.NetId);
+                    if (_arenaLobby.Leave(l.NetId))
+                        BroadcastArenaLobbySnapshot();
                     host.Broadcast(new PlayerLeftMessage(l.NetId));
                     _gameHud.Toast(new HudToast($"{NetProtocol.PlayerLabel(l.NetId)} left"));
                     _log.Info($"LAN: guest {l.NetId} left ({l.Reason})");
@@ -222,7 +224,10 @@ public partial class Game1
         if (Tick(ref _lanStateTimer, dt, NetProtocol.PlayerStateInterval) && LocalState() is { } state)
             host.Broadcast(state);
         if (Tick(ref _lanNpcTimer, dt, NetProtocol.NpcSnapshotInterval))
-            host.Broadcast(NpcSync.Capture(_npcWorld.All, SirenOn));
+        {
+            var allNpcs = _arenaBotNpcs.Count > 0 ? _npcWorld.All.Concat(_arenaBotNpcs) : _npcWorld.All;
+            host.Broadcast(NpcSync.Capture(allNpcs, SirenOn));
+        }
         if (Tick(ref _lanClockTimer, dt, NetProtocol.ClockInterval))
             host.Broadcast(new ClockMessage(_clock.Day, _clock.Hour));
     }
@@ -269,6 +274,18 @@ public partial class Game1
                 break;
             case DoorUsedMessage door:
                 OnGuestDoorUsed(netId, door);
+                break;
+            case PlayerLookMessage look:
+                var normalized = look with { NetId = netId };
+                if (_remotes.TryGetValue(netId, out var rpl))
+                {
+                    rpl.Look = normalized.Look;
+                    rpl.LookDirty = true;
+                }
+                host.Broadcast(normalized, exceptNetId: netId);
+                break;
+            default:
+                HandleHostArenaNetMessage(netId, message);
                 break;
         }
     }
@@ -368,6 +385,26 @@ public partial class Game1
                 break;
             case NpcSnapshotMessage snap when _lanJoined:
                 _npcSync.Apply(snap, new NpcWorldRoster(_npcWorld));
+                if (_arenaBotNpcs.Count > 0)
+                {
+                    foreach (var s in snap.Npcs)
+                    {
+                        var bot = _arenaBotNpcs.FirstOrDefault(n => string.Equals(n.Id, s.Id, StringComparison.OrdinalIgnoreCase));
+                        if (bot is null) continue;
+                        bot.X = s.X;
+                        bot.Y = s.Y;
+                        bot.Facing = Enum.IsDefined(typeof(Facing), (int)s.Facing) ? (Facing)s.Facing : bot.Facing;
+                        bot.AnimFrame = s.AnimFrame;
+                        bot.Anim.SetRemote(s.AnimFrame, bot.Facing);
+                        bot.IsMoving = s.Moving;
+                        if (s.Spawn is not null && !string.IsNullOrEmpty(s.Spawn.WeaponId))
+                            bot.ArenaWeaponId = s.Spawn.WeaponId;
+                        if (s.Health <= 0 && !bot.IsDead)
+                            bot.Health.Damage(bot.Health.Current);
+                        else if (s.Health > 0 && bot.IsDead)
+                            bot.Health.SetMaxAndRevive(Math.Max(bot.Health.Max, s.Health));
+                    }
+                }
                 break;
             case NpcShotMessage ns when _lanJoined:
                 _lanNpcShots.Add(new ShotRequest(ns.NpcId, ns.TargetX, ns.TargetY,
@@ -382,12 +419,23 @@ public partial class Game1
             case SessionRulesMessage rules when _lanJoined:
                 ApplyHostPoliceRule(rules.PoliceEnabled);
                 break;
+            case PlayerLookMessage look when look.NetId != LocalNetId:
+                if (_remotes.TryGetValue(look.NetId, out var rpl))
+                {
+                    rpl.Look = look.Look;
+                    rpl.LookDirty = true;
+                }
+                break;
             case ClockMessage c when _lanJoined:
                 if (c.Day != _clock.Day || MathF.Abs(c.Hour - _clock.Hour) > 0.05f)
                 {
                     _clock.Restore(c.Day, c.Hour);
                     SyncLightingFromClock();
                 }
+                break;
+            default:
+                if (_lanJoined)
+                    HandleGuestArenaNetMessage(message);
                 break;
         }
     }
@@ -491,15 +539,16 @@ public partial class Game1
             world.Map.Id,
             p.X,
             p.Y,
-            (byte)p.Facing,
-            (byte)Math.Clamp(p.AnimFrame, 0, 255),
+            (byte)p.Anim.Facing,
+            p.Anim.Packed,
             p.IsMoving,
             combat.GunDrawn && combat.HasAim,
             world.EquippedWeaponId ?? "",
             combat.AimX,
             combat.AimY,
             p.Health.Current,
-            _dialogue.IsActive ? _talkingNpcId ?? "" : "");
+            _dialogue.IsActive ? _talkingNpcId ?? "" : "",
+            (byte)p.BodyDamage.SeveredLimbs);
     }
 
     private static bool Tick(ref float timer, float dt, float interval)
@@ -513,9 +562,21 @@ public partial class Game1
         return true;
     }
 
-    private static NetLook ToNetLook(PlayerAppearance a) => new(a.Haircut, a.HairColor, a.Outfit, a.Skin);
+    private static NetLook ToNetLook(PlayerAppearance a) => new(a.Haircut, a.HairColor, a.Outfit, a.Skin, a.Headgear);
 
-    private static PlayerAppearance FromNetLook(NetLook l) => new(l.Haircut, l.HairColor, l.Outfit, l.Skin);
+    private static PlayerAppearance FromNetLook(NetLook l) => new(l.Haircut, l.HairColor, l.Outfit, l.Skin,
+        string.IsNullOrWhiteSpace(l.Headgear) ? "none" : l.Headgear);
+
+    private void BroadcastLocalLook()
+    {
+        if (!LanActive)
+            return;
+        var msg = new PlayerLookMessage(LocalNetId, ToNetLook(_wardrobe.Look));
+        if (_netHost is not null)
+            _netHost.Broadcast(msg);
+        else
+            _netClient?.Send(msg);
+    }
 
     private string OnConsoleLan(string[] args)
     {

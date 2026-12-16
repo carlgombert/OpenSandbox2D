@@ -1,0 +1,37 @@
+{
+  "id": "icon_battle_rifle",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "bark",
+    "c": "irondark",
+    "d": "barkmid",
+    "e": "steeldark",
+    "f": "iron",
+    "g": "woodmid",
+    "h": "woodlight",
+    "i": "steel",
+    "j": "steelight",
+    "k": "chrome"
+  },
+  "pixels": [
+    "..............fk",
+    ".............fka",
+    "............fkja",
+    "...........fkjaa",
+    "..........ckjakf",
+    ".........cijakaa",
+    "........cihjaaa.",
+    ".......cihhaa...",
+    ".....ddihheaa...",
+    "....dhhhgeeaa...",
+    "...dhhhggaaa....",
+    "..dhhhggaa......",
+    ".dhhhgbaa.......",
+    "dhhggbaa........",
+    "dhbbaaa.........",
+    ".daaaa.........."
+  ]
+}

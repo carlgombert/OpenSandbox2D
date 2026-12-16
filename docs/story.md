@@ -492,7 +492,7 @@ All locked until **First Departure**.
 The story continues past Chapter 6; none of the following is decided. These are directions from earlier discussion, kept here so they are not lost.
 
 - **Dolgov's ladder.** His favors escalate and the player rises in his organization. Open: whether Madame Barbu works for him (it would make the home debt part of a larger ledger).
-- **Homecoming.** The heist makes the player wanted, and the heat follows them to Rîbniţa. The town covers for you, in a deadpan way.
+- **Homecoming.** The heist makes the player wanted, and the heat follows them to Rîbniţa. The town covers for you.
 - **The finale gag: On Time.** The original bet, paid off at scale.
 - **Through Service.** The 6:40 and the Express as an ongoing railway management loop.
 - **The railway as the "rest."** An earlier idea was that the final page left Grisha's share of the railway to the player. Parking space 14 replaced it for now.

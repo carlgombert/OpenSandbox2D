@@ -31,6 +31,14 @@ public interface IFrontEndHost
     /// <summary>Puts the player back where they came into the current map, clear of walls and props.</summary>
     void Unstick();
 
+    // ---- Arena
+    /// <summary>An Arena match is running: the pause menu offers "Leave Match".</summary>
+    bool InArenaMatch { get; }
+    /// <summary>LAN host: leaving ends the match for every player.</summary>
+    bool LeavingArenaEndsItForAll { get; }
+    /// <summary>Forfeit the match and walk back into the Arena lobby.</summary>
+    void LeaveArenaMatch();
+
     // ---- Police
     /// <summary>Whether police are currently enabled (always false in Story mode; host-owned in LAN).</summary>
     bool PoliceEnabled { get; }

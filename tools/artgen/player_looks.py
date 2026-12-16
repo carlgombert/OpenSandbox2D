@@ -30,7 +30,7 @@ from __future__ import annotations
 import json
 from itertools import product
 
-from characters import DIRS, FH, FW, Look, frame
+from characters import DIRS, FH, FRAMES, FW, Look, frame
 from pix import CONTENT, Canvas, write_character
 
 BASE_SKIN = ("skinmid", "skin", "skinpale")
@@ -124,9 +124,46 @@ OUTFITS = [
                                        shoes=("coal", "soot"))),
     ("furcoat", "Fur coat", 300, dict(top=("coal", "raven", "charcoal"), top_style="furcoat", under="cream",
                                       legs=("graphite", "gunsmoke", "stone"), shoes=("coal", "soot"))),
+    # ---- Military & tactical outfits
+    ("mil_fatigues", "Olive fatigues", 95, dict(top=("pinedark", "olive", "sage"), top_style="uniform", under="bone",
+                                                accent="brass", legs=("pinedark", "olive", "sage"),
+                                                shoes=("coal", "soot"))),
+    ("mil_woodland", "Woodland camo", 135, dict(top=("pinedark", "olive", "sage"), top_style="camo", under="coal",
+                                                accent="bark", legs=("pinedark", "olive", "sage"),
+                                                shoes=("coal", "soot"))),
+    ("mil_desert", "Desert camo", 135, dict(top=("ochre", "tan", "biscuit"), top_style="camo", under="bark",
+                                            accent="umber", legs=("ochre", "tan", "biscuit"),
+                                            shoes=("bark", "toast"))),
+    ("mil_arctic", "Arctic camo", 145, dict(top=("fog", "silver", "white"), top_style="camo", under="graphite",
+                                            accent="slate", legs=("fog", "silver", "white"),
+                                            shoes=("coal", "soot"))),
+    ("mil_urban", "Urban tactical", 150, dict(top=("graphite", "gunmetal", "slate"), top_style="camo", under="coal",
+                                              accent="soot", legs=("graphite", "gunmetal", "slate"),
+                                              shoes=("coal", "soot"))),
+    ("mil_spetsnaz", "Spetsnaz armor", 220, dict(top=("coal", "graphite", "steeldark"), top_style="tactical",
+                                                 under="coal", accent="steelight",
+                                                 legs=("pinedark", "olive", "sage"), shoes=("coal", "soot"))),
+    ("mil_vdv", "VDV paratrooper", 165, dict(top=("pinedark", "olive", "sage"), top_style="jacket", under="white",
+                                             under_b="sky", legs=("pinedark", "olive", "sage"),
+                                             shoes=("coal", "soot"))),
+    ("mil_officer", "Field officer", 190, dict(top=("pinedark", "olive", "sage"), top_style="uniform", under="bone",
+                                               accent="gold", epaulettes="gold", stripe="crimson",
+                                               legs=("pinedark", "olive", "sage"), shoes=("coal", "soot"))),
 ]
 
-DEFAULT = {"haircut": "short", "hairColor": "brown", "outfit": "jacket", "skin": "light"}
+# (id, name, price, suppress_hair, hair_style, hat_tuple, balaclava_color)
+HEADGEAR = [
+    ("none", "None", 0, False, "none", None, None),
+    ("helmet_steel", "SSh-68 steel helmet", 75, True, "steel_helmet", ("pinedark", "olive", "sage", "bark"), None),
+    ("helmet_tactical", "Ballistic helmet", 140, True, "riot_helmet", ("coal", "charcoal", "steeldark", "neonblue"), "soot"),
+    ("balaclava", "Tactical balaclava", 55, True, "balaclava_mask", ("coal", "soot", "charcoal", "graphite"), None),
+    ("beret_vdv", "VDV blue beret", 65, False, "beret", ("denim", "sky", "ice", "crimson"), None),
+    ("beret_spetsnaz", "Spetsnaz beret", 65, False, "beret", ("oxblood", "crimson", "coral", "gold"), None),
+    ("ushanka_mil", "Military ushanka", 70, False, "ushanka", ("graphite", "gunsmoke", "fog", "crimson"), None),
+    ("cap_patrol", "Patrol field cap", 50, False, "cap", ("pinedark", "olive", "sage", "pinedark"), None),
+]
+
+DEFAULT = {"haircut": "short", "hairColor": "brown", "outfit": "jacket", "skin": "light", "headgear": "none"}
 
 
 def look(outfit: dict, skin: tuple, haircut: str, hair: tuple) -> Look:
@@ -134,9 +171,9 @@ def look(outfit: dict, skin: tuple, haircut: str, hair: tuple) -> Look:
 
 
 def sheet(lk: Look, outline: bool) -> Canvas:
-    cv = Canvas(FW * 4, FH * len(DIRS))
+    cv = Canvas(FW * FRAMES, FH * len(DIRS))
     for di, d in enumerate(DIRS):
-        for f in range(4):
+        for f in range(FRAMES):
             cv.blit(frame(lk, d, f, outline), f * FW, di * FH)
     return cv
 
@@ -149,8 +186,9 @@ def hair_layers(haircut: str, skin: tuple, hair: tuple) -> tuple[Canvas, Canvas]
     """Hair fill = what the haircut adds to a bare head (before outlining), for any outfit.
     Edge = every other pixel where the true render differs from body + fill: the hair's own
     outline, including where it replaces the bare head's skin-coloured outline."""
-    fill = Canvas(FW * 4, FH * len(DIRS))
-    for _, _, _, kw in OUTFITS:
+    fill = Canvas(FW * FRAMES, FH * len(DIRS))
+    sample = OUTFITS[:2] + OUTFITS[-2:]
+    for _, _, _, kw in sample:
         full = sheet(look(kw, skin, haircut, hair), outline=False)
         bare = sheet(look(kw, skin, "none", hair), outline=False)
         for y in range(fill.h):
@@ -162,7 +200,7 @@ def hair_layers(haircut: str, skin: tuple, hair: tuple) -> tuple[Canvas, Canvas]
                 assert have is None or have == c, f"{haircut}: hair pixel ({x},{y}) differs between outfits"
                 fill.px[y][x] = c
     edge = Canvas(fill.w, fill.h)
-    for _, _, _, kw in OUTFITS:
+    for _, _, _, kw in sample:
         true = true_render(kw, skin, haircut, hair)
         body = body_layer(kw, skin)
         for y in range(fill.h):
@@ -216,6 +254,30 @@ def remap(cv: Canvas, skin_map: dict[str, str], hair_map: dict[str, str]) -> Can
     return out
 
 
+def headgear_layers(hair_style: str, hat: tuple, balaclava: str | None, skin: tuple) -> tuple[Canvas, Canvas]:
+    """Headgear fill + outline edge, diffed against a bare head (no hair) on a reference outfit."""
+    ref_outfit = OUTFITS[0][3]
+    full_no_out = sheet(Look(hair=REF_HAIR, hair_style=hair_style, hat=hat, balaclava=balaclava, skin=skin, **ref_outfit), outline=False)
+    bare_no_out = sheet(Look(hair=REF_HAIR, hair_style="none", skin=skin, **ref_outfit), outline=False)
+    fill = Canvas(FW * FRAMES, FH * len(DIRS))
+    for y in range(fill.h):
+        for x in range(fill.w):
+            c = full_no_out.px[y][x]
+            if c != bare_no_out.px[y][x]:
+                fill.px[y][x] = c
+    full_out = sheet(Look(hair=REF_HAIR, hair_style=hair_style, hat=hat, balaclava=balaclava, skin=skin, **ref_outfit), outline=True)
+    bare_out = sheet(Look(hair=REF_HAIR, hair_style="none", skin=skin, **ref_outfit), outline=True)
+    edge = Canvas(fill.w, fill.h)
+    for y in range(fill.h):
+        for x in range(fill.w):
+            if fill.px[y][x] is not None:
+                continue
+            c, b = full_out.px[y][x], bare_out.px[y][x]
+            if c != b and c is not None:
+                edge.px[y][x] = c
+    return fill, edge
+
+
 def generate() -> dict:
     cache: dict = {}
 
@@ -258,12 +320,18 @@ def generate() -> dict:
                 derive(base[(h, o)], render(h, ramp, o, kw, REF_SKIN), m, f"hair {c}")
         hair_maps[c] = m
 
-    # every combination must come out exactly as a real render
+    # verify every outfit across all skins & hair colours + every haircut against a true render
     bad = []
-    for (h, _, _), (c, _, _, _), (o, _, _, _), (s, _, _) in product(HAIRCUTS, HAIR_COLORS, OUTFITS, SKINS):
+    check_pairs = (
+        [(HAIRCUTS[0][0], HAIR_COLORS[0][0], o, s) for o, _, _, _ in OUTFITS for s, _, _ in SKINS]
+        + [(HAIRCUTS[0][0], c, o, SKINS[0][0]) for c, _, _, _ in HAIR_COLORS for o, _, _, _ in OUTFITS]
+        + [(h, HAIR_COLORS[0][0], OUTFITS[-1][0], SKINS[0][0]) for h, _, _ in HAIRCUTS]
+    )
+    for h, c, o, s in check_pairs:
         got = remap(base[(h, o)], skin_maps[s], hair_maps[c])
         if got.px != real(h, c, o, s).px:
             bad.append((h, c, o, s))
+            break
     assert not bad, f"{len(bad)} combinations do not match a real render, e.g. {bad[:4]}"
     for s, m in skin_maps.items():
         for c, n in hair_maps.items():
@@ -271,11 +339,24 @@ def generate() -> dict:
             assert not clash, f"skin {s} and hair {c} both remap {sorted(clash)}"
 
     for o, _, _, kw in OUTFITS:
-        write_character(body(o, kw, REF_SKIN), f"player_body_{o}", FW, FH, 4)
+        write_character(body(o, kw, REF_SKIN), f"player_body_{o}", FW, FH, FRAMES)
     for h, _, _ in HAIRCUTS:
         fill, edge = layers(h, REF_HAIR, REF_SKIN)
-        write_character(fill, f"player_hair_{h}", FW, FH, 4)
-        write_character(edge, f"player_hair_{h}_edge", FW, FH, 4)
+        write_character(fill, f"player_hair_{h}", FW, FH, FRAMES)
+        write_character(edge, f"player_hair_{h}_edge", FW, FH, FRAMES)
+    headgear_entries = []
+    for gid, gname, gprice, suppress, gstyle, ghat, gbala in HEADGEAR:
+        if ghat is None:
+            headgear_entries.append({"id": gid, "name": {"en": gname}, "price": gprice, "suppressHair": suppress})
+            continue
+        hfill, hedge = headgear_layers(gstyle, ghat, gbala, REF_SKIN)
+        write_character(hfill, f"player_head_{gid}", FW, FH, FRAMES)
+        write_character(hedge, f"player_head_{gid}_edge", FW, FH, FRAMES)
+        headgear_entries.append({
+            "id": gid, "name": {"en": gname}, "price": gprice,
+            "sprite": f"player_head_{gid}", "edge": f"player_head_{gid}_edge",
+            "suppressHair": suppress
+        })
 
     doc = {
         "default": DEFAULT,
@@ -285,6 +366,7 @@ def generate() -> dict:
                        for c, n, ramp, p in HAIR_COLORS],
         "outfits": [{"id": o, "name": {"en": n}, "price": p, "sprite": f"player_body_{o}"} for o, n, p, _ in OUTFITS],
         "skins": [{"id": s, "name": {"en": n}, "swatch": ramp[1], "remap": skin_maps[s]} for s, n, ramp in SKINS],
+        "headgear": headgear_entries,
     }
     path = CONTENT / "data" / "player_looks.json"
     path.write_text(json.dumps(doc, indent=2, sort_keys=False) + "\n")

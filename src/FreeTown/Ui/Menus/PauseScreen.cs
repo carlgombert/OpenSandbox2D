@@ -8,7 +8,7 @@ namespace FreeTown.Ui.Menus;
 /// <summary>Esc in the world: a column of actions and a card about the game in progress.</summary>
 public sealed class PauseScreen : IMenuScreen
 {
-    private const int W = 300, H = 208;
+    private const int W = 300, H = 224;
     private readonly ButtonSet _buttons = new();
     private readonly Rectangle _win = MenuArt.Centered(W, H);
     private readonly FrontEnd _fe;
@@ -32,7 +32,10 @@ public sealed class PauseScreen : IMenuScreen
             new MenuButton("save", "Save Game", _fe.Host.CanSave),
             new MenuButton("load", "Load Game", _fe.Host.Saves.List().Any(s => s.Data is not null)),
             new MenuButton("settings", "Settings"),
-            new MenuButton("unstuck", "Get Unstuck", _fe.Host.CanUnstick),
+            new MenuButton("controls", "Controls"),
+            _fe.Host.InArenaMatch
+                ? new MenuButton("leavematch", "Leave Match")
+                : new MenuButton("unstuck", "Get Unstuck", _fe.Host.CanUnstick),
             _shownHosting
                 ? new MenuButton("lan", "Close LAN Game")
                 : new MenuButton("lan", "Open to LAN", _fe.Host.CanHostLan),
@@ -41,8 +44,8 @@ public sealed class PauseScreen : IMenuScreen
             new MenuButton("quit", "Quit Game")
         };
         var x = _win.X + 12;
-        var y0 = _win.Y + 24;
-        _buttons.Set(items, items.Select((_, i) => new Rectangle(x, y0 + i * 20, 112, 18)));
+        var y0 = _win.Y + 22;
+        _buttons.Set(items, items.Select((_, i) => new Rectangle(x, y0 + i * 19, 112, 17)));
         if (focus >= 0 && focus < items.Length && items[focus].Enabled)
             _buttons.Focus = focus;
     }
@@ -75,6 +78,16 @@ public sealed class PauseScreen : IMenuScreen
                 break;
             case "settings":
                 fe.Push(new SettingsScreen(fe));
+                break;
+            case "controls":
+                fe.Push(new ControlsScreen());
+                break;
+            case "leavematch":
+                fe.Push(new ConfirmScreen("Leave the match?",
+                    fe.Host.LeavingArenaEndsItForAll
+                        ? "You're hosting: this ends the match for everyone. No prize purse is paid."
+                        : "You forfeit the match and its prize purse, and walk back to the Arena lobby.",
+                    "Leave", "Stay", fe.Host.LeaveArenaMatch, danger: true));
                 break;
             case "unstuck":
                 fe.Host.Unstick();

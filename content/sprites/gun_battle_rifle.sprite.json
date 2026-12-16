@@ -1,0 +1,28 @@
+{
+  "id": "gun_battle_rifle",
+  "width": 25,
+  "height": 8,
+  "chars": {
+    ".": "",
+    "W": "woodlight",
+    "b": "bark",
+    "d": "void",
+    "g": "gunmetal",
+    "h": "chrome",
+    "k": "ink",
+    "l": "steelight",
+    "m": "steeldark",
+    "s": "steel",
+    "w": "woodmid"
+  },
+  "pixels": [
+    ".......................k.",
+    "......kkkkkkkkkkkkkkkkkk.",
+    "kkk..kgllllllllssssssssdk",
+    "kWwkkgWwwwwwwssmmhllllkk.",
+    "kwwwkWwwwwwwwkkkk.kkkk...",
+    "kbwwwwwwbbkkk.ksk........",
+    ".kkkkkkk.......k.........",
+    "........................."
+  ]
+}

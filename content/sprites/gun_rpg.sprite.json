@@ -1,0 +1,30 @@
+{
+  "id": "gun_rpg",
+  "width": 26,
+  "height": 9,
+  "chars": {
+    ".": "",
+    "W": "woodlight",
+    "a": "sage",
+    "b": "bark",
+    "c": "graphite",
+    "g": "gunmetal",
+    "k": "ink",
+    "l": "steelight",
+    "o": "olive",
+    "p": "pinedark",
+    "s": "steel",
+    "w": "woodmid"
+  },
+  "pixels": [
+    "....................kk....",
+    "kk.................kaok...",
+    "kckkkkkkkkkkkkkkkkkpoaook.",
+    "kcllssWWWWWWWsssssspoooook",
+    "kcssccwwwwwwwccccccpoooook",
+    "kckkkkkkkkkkkkkkkkkpopppk.",
+    "kk.....kgk..kgk....kppk...",
+    ".......kck..kck.....kk....",
+    "........k....k............"
+  ]
+}
