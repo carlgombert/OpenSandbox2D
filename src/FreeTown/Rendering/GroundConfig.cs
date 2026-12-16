@@ -26,6 +26,8 @@ public sealed class GroundConfig
     public string WaterShadow { get; init; } = "harbor";
     public string Foam { get; init; } = "foam";
     public string FoamSoft { get; init; } = "waterlight";
+    /// <summary>Lake bed, submerged ledge and animated surface colors.</summary>
+    public WaterLook Water { get; init; } = new();
 
     public static GroundConfig LoadFromFile(string path) => Parse(File.ReadAllText(path));
 
@@ -62,7 +64,9 @@ public sealed class GroundConfig
                 FringeBody = m.Fringe?.Body,
                 FringeRoot = m.Fringe?.Root,
                 StripeColor = m.Stripe?.Color,
-                StripeInset = m.Stripe?.Inset ?? 0
+                StripeInset = m.Stripe?.Inset ?? 0,
+                Bank = m.Bank ?? new List<string>(),
+                Wet = m.Wet
             };
         }
 
@@ -101,7 +105,8 @@ public sealed class GroundConfig
             Bank = dto.WaterEdge?.Bank ?? new List<string> { "soil", "soildark", "mud" },
             WaterShadow = dto.WaterEdge?.Shadow ?? "harbor",
             Foam = dto.WaterEdge?.Foam ?? "foam",
-            FoamSoft = dto.WaterEdge?.FoamSoft ?? "waterlight"
+            FoamSoft = dto.WaterEdge?.FoamSoft ?? "waterlight",
+            Water = WaterLook.From(dto.WaterEdge)
         };
     }
 
@@ -139,6 +144,10 @@ public sealed class GroundConfig
         public bool Water { get; set; }
         public FringeDto? Fringe { get; set; }
         public StripeDto? Stripe { get; set; }
+        /// <summary>Earth face shown above the waterline when this terrain is a north shore (top row first).</summary>
+        public List<string>? Bank { get; set; }
+        /// <summary>Darker lip where this terrain touches water on its other sides.</summary>
+        public string? Wet { get; set; }
     }
 
     private sealed class FringeDto
@@ -162,7 +171,7 @@ public sealed class GroundConfig
         public string? Lip { get; set; }
     }
 
-    private sealed class WaterDto
+    internal sealed class WaterDto
     {
         public List<string>? Bank { get; set; }
         public string? Shadow { get; set; }
@@ -170,6 +179,103 @@ public sealed class GroundConfig
 
         [JsonPropertyName("foamSoft")]
         public string? FoamSoft { get; set; }
+
+        public WaterSurfaceDto? Surface { get; set; }
+        public WaterLedgeDto? Ledge { get; set; }
+        public WaterRippleDto? Ripple { get; set; }
+        public WaterDecorDto? Decor { get; set; }
+    }
+
+    internal sealed class WaterSurfaceDto
+    {
+        public string? Base { get; set; }
+        public string? Dark { get; set; }
+        public string? Light { get; set; }
+        public string? Deep { get; set; }
+    }
+
+    internal sealed class WaterLedgeDto
+    {
+        public List<string>? Stone { get; set; }
+        public string? Light { get; set; }
+        public string? Crack { get; set; }
+        public string? Tint { get; set; }
+        public string? Drop { get; set; }
+        public int[]? Height { get; set; }
+        public int[]? Side { get; set; }
+    }
+
+    internal sealed class WaterRippleDto
+    {
+        public string? Deep { get; set; }
+        public string? Shallow { get; set; }
+        public string? Glint { get; set; }
+        public string? Line { get; set; }
+        public string? Crest { get; set; }
+    }
+
+    internal sealed class WaterDecorDto
+    {
+        public List<string>? Rock { get; set; }
+        public List<string>? Weed { get; set; }
+        public string? Pebble { get; set; }
+    }
+
+    /// <summary>Water colors by palette name, with code defaults for every field.</summary>
+    public sealed class WaterLook
+    {
+        public string Base { get; init; } = "water";
+        public string Dark { get; init; } = "skydeep";
+        public string Light { get; init; } = "neonblue";
+        public string Deep { get; init; } = "river";
+        public IReadOnlyList<string> Stone { get; init; } = new[] { "coolgrey", "steel" };
+        public string StoneLight { get; init; } = "tin";
+        public string Crack { get; init; } = "iron";
+        public string Tint { get; init; } = "skymid";
+        public string Drop { get; init; } = "skydeep";
+        public int LedgeMin { get; init; } = 7;
+        public int LedgeMax { get; init; } = 11;
+        public int SideMin { get; init; } = 2;
+        public int SideMax { get; init; } = 3;
+        public string RippleDeep { get; init; } = "waterlight";
+        public string RippleShallow { get; init; } = "horizon";
+        public string Glint { get; init; } = "white";
+        public string FoamLine { get; init; } = "foam";
+        public string FoamCrest { get; init; } = "ice";
+        public IReadOnlyList<string> Rock { get; init; } = new[] { "horizon", "skymid", "skydeep" };
+        public IReadOnlyList<string> Weed { get; init; } = new[] { "verdigris", "seagreen" };
+        public string Pebble { get; init; } = "harbor";
+
+        internal static WaterLook From(WaterDto? w)
+        {
+            var d = new WaterLook();
+            if (w is null)
+                return d;
+            return new WaterLook
+            {
+                Base = w.Surface?.Base ?? d.Base,
+                Dark = w.Surface?.Dark ?? d.Dark,
+                Light = w.Surface?.Light ?? d.Light,
+                Deep = w.Surface?.Deep ?? d.Deep,
+                Stone = w.Ledge?.Stone is { Count: > 0 } st ? st : d.Stone,
+                StoneLight = w.Ledge?.Light ?? d.StoneLight,
+                Crack = w.Ledge?.Crack ?? d.Crack,
+                Tint = w.Ledge?.Tint ?? d.Tint,
+                Drop = w.Ledge?.Drop ?? d.Drop,
+                LedgeMin = w.Ledge?.Height is { Length: 2 } lh ? lh[0] : d.LedgeMin,
+                LedgeMax = w.Ledge?.Height is { Length: 2 } lh2 ? lh2[1] : d.LedgeMax,
+                SideMin = w.Ledge?.Side is { Length: 2 } sd ? sd[0] : d.SideMin,
+                SideMax = w.Ledge?.Side is { Length: 2 } sd2 ? sd2[1] : d.SideMax,
+                RippleDeep = w.Ripple?.Deep ?? d.RippleDeep,
+                RippleShallow = w.Ripple?.Shallow ?? d.RippleShallow,
+                Glint = w.Ripple?.Glint ?? d.Glint,
+                FoamLine = w.Ripple?.Line ?? d.FoamLine,
+                FoamCrest = w.Ripple?.Crest ?? d.FoamCrest,
+                Rock = w.Decor?.Rock is { Count: 3 } r ? r : d.Rock,
+                Weed = w.Decor?.Weed is { Count: > 0 } wd ? wd : d.Weed,
+                Pebble = w.Decor?.Pebble ?? d.Pebble
+            };
+        }
     }
 }
 
@@ -199,4 +305,10 @@ public sealed class GroundMaterial
     public string? FringeRoot { get; init; }
     public string? StripeColor { get; init; }
     public int StripeInset { get; init; }
+    /// <summary>Earth face above the waterline when this terrain is a north shore (top row first).</summary>
+    public IReadOnlyList<string> Bank { get; init; } = Array.Empty<string>();
+    /// <summary>Lip color where this terrain touches water to its west, east or north.</summary>
+    public string? Wet { get; init; }
+    /// <summary>Low terrain with its own face (docks): water under it gets shade, not a bank or ledge.</summary>
+    public bool IsPier => Face.Count > 0 && Height <= 2;
 }

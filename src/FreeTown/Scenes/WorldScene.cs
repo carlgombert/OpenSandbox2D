@@ -81,6 +81,7 @@ public sealed partial class WorldScene : IScene
     private Texture2D? _mapShadow;
     private readonly GroundRenderer? _groundRenderer;
     private Texture2D? _ground;
+    private WaterLayer? _water;
     /// <summary>Tile indices covered by building-prop footprints (not drawn as tiles).</summary>
     private readonly HashSet<int> _buildingTiles = new();
     private readonly List<(MapProp Prop, PropDef Def)> _buildingProps = new();
@@ -285,7 +286,8 @@ public sealed partial class WorldScene : IScene
 
         _groundFx = GroundFxBake.Build(map, fx, TileColors.KeyForId);
         IndexBuildings();
-        _ground = _groundRenderer?.Bake(map);
+        if (_groundRenderer is not null)
+            _ground = _groundRenderer.Bake(map, out _water);
         BakeMapShadow();
         BakeLights();
 
@@ -317,6 +319,8 @@ public sealed partial class WorldScene : IScene
         _mapShadow = null;
         _ground?.Dispose();
         _ground = null;
+        _water?.Dispose();
+        _water = null;
         _combat.Dispose();
     }
 
@@ -1292,6 +1296,9 @@ public sealed partial class WorldScene : IScene
                 new Rectangle(src.X - icx, src.Y - icy, src.Width, src.Height),
                 src,
                 Color.White);
+            // Moving surface: foam, lapping, ripples (the map bake keeps the still bed).
+            if (!OverviewPass)
+                _water?.Draw(spriteBatch, icx, icy, Game1.VirtualWidth, Game1.VirtualHeight, _bobTime);
             for (var ty = startTy; ty <= endTy; ty++)
             for (var tx = startTx; tx <= endTx; tx++)
             {
