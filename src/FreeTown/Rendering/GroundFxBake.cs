@@ -86,6 +86,8 @@ public sealed class GroundFxBake
 
                 if (!fx.Decals)
                     continue;
+                if (map.Backdrop is { } sky && sky.IsSky(ty))
+                    continue;
                 if (BuildingPerspective.IsStructure(terrainId))
                     continue;
                 if (map.TryGetDoor(tx, ty, out _))
