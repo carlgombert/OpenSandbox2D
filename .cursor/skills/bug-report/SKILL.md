@@ -1,7 +1,7 @@
 ---
 name: bug-report
 description: >-
-  Fixes Free Town bugs from playtest evidence using debug overlay coordinates,
+  Fixes OpenSandbox2D bugs from playtest evidence using debug overlay coordinates,
   screenshots, and logs. Use when the user reports a visual bug, crash,
   collision issue, dialogue glitch, or pastes an F2 screenshot / exception.
 ---

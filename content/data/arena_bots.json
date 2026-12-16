@@ -58,6 +58,16 @@
       "sightRange": 370.0,
       "strafeChance": 0.88,
       "usesKillstreaks": true
+    },
+    {
+      "id": "Neural",
+      "reactionSeconds": 0.12,
+      "aimErrorDegrees": 2.2,
+      "fireCadenceScale": 0.88,
+      "moveSpeedScale": 1.10,
+      "sightRange": 370.0,
+      "strafeChance": 0.90,
+      "usesKillstreaks": true
     }
   ]
 }

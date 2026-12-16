@@ -1,4 +1,4 @@
-# Free Town tools
+# OpenSandbox2D tools
 
 ## Art Studio (palette-index JSON)
 
@@ -6,7 +6,7 @@ Edits the **live** art system from [`docs/art.md`](../docs/art.md): char→palet
 
 ```bash
 # from repo root
-dotnet run --project tools/FreeTown.ArtStudio
+dotnet run --project tools/OpenSandbox2D.ArtStudio
 ```
 
 ### New asset wizard
@@ -71,5 +71,5 @@ Reload catalog after saving tiles so the map preview picks up new art.
 
 | Project | Role |
 | --- | --- |
-| `FreeTown.Art` | Char grids, tile/character/portrait/map JSON, autotile preview catalog |
-| `FreeTown.ArtStudio` | Avalonia UI |
+| `OpenSandbox2D.Art` | Char grids, tile/character/portrait/map JSON, autotile preview catalog |
+| `OpenSandbox2D.ArtStudio` | Avalonia UI |

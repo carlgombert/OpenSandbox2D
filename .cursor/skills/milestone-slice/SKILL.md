@@ -1,7 +1,7 @@
 ---
 name: milestone-slice
 description: >-
-  Implements one verifiable Free Town feature slice for the current milestone.
+  Implements one verifiable OpenSandbox2D feature slice for the current milestone.
   Use when starting or continuing milestone work, scaffolding systems, or when
   the user asks for the next slice of Setup, Walk, Talk, Shoot, Decorate,
   Gamble, Ride, LAN, Fill, or Polish.

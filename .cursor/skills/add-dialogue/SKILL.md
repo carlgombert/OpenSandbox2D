@@ -1,7 +1,7 @@
 ---
 name: add-dialogue
 description: >-
-  Adds or edits Free Town dialogue JSON graphs for NPCs. Use when creating
+  Adds or edits OpenSandbox2D dialogue JSON graphs for NPCs. Use when creating
   characters, conversation nodes, choices, conditions, or effects, or when the
   user mentions dialogue, babushka, or content/dialogue.
 ---

@@ -1,7 +1,7 @@
 ---
 name: create-tile
 description: >-
-  Creates or edits Free Town palette-index tile JSON and autotile sets. Use when
+  Creates or edits OpenSandbox2D palette-index tile JSON and autotile sets. Use when
   adding terrain art, fixing tile seams, authoring .tile.json / .autotile.json,
   or when the user mentions tiles, tilesets, autotile, or content/tiles.
 ---
@@ -17,7 +17,7 @@ description: >-
 - Ground seams: prefer **overlays** (`content/tiles/overlays/` + `tile_edges.json`) over new edge tile variants.
 - Freestanding trees/furniture are **props** (`content/props/`), not terrain tiles.
 - Default size **16**. Rows and row length must equal `size`.
-- Prefer editing JSON directly; Art Studio (`tools/FreeTown.ArtStudio`) is also valid for the same format. Do not invent RGB in tile files.
+- Prefer editing JSON directly; Art Studio (`tools/OpenSandbox2D.ArtStudio`) is also valid for the same format. Do not invent RGB in tile files.
 - Keep existing ids in `content/data/tile_kinds.json` stable; append new kinds with the next free id.
 - Every kind needs `ru` + `en` names and a palette key. Add art under `content/tiles/` and wire autotile or `singles.json`.
 - Feel free to add town/interior variety (dirt, cobble, furniture, flora, rails, etc.).

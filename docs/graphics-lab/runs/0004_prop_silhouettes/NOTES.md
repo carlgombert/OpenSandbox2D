@@ -12,6 +12,6 @@
 ## Files
 
 - `content/maps/town_center.json` (restore four corner buildings; keep irregular shore)
-- `src/FreeTown/Rendering/PropShadowSettings.cs`
+- `src/OpenSandbox2D/Rendering/PropShadowSettings.cs`
 - `content/props/*.prop.json` (plaza/outdoor → silhouette)
-- `tests/FreeTown.Tests/ShadowTests.cs`
+- `tests/OpenSandbox2D.Tests/ShadowTests.cs`

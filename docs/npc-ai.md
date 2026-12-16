@@ -1,6 +1,6 @@
 # NPC AI
 
-Host-authoritative, pure-C# layered AI under `src/FreeTown/Npc/` (namespace `FreeTown.NpcAi`), keyed by `PlayerId` so solo play and LAN co-op share one simulation path. Dead NPCs stop AI.
+Host-authoritative, pure-C# layered AI under `src/OpenSandbox2D/Npc/` (namespace `OpenSandbox2D.NpcAi`), keyed by `PlayerId` so solo play and LAN co-op share one simulation path. Dead NPCs stop AI.
 
 ## Architecture Pipeline
 
