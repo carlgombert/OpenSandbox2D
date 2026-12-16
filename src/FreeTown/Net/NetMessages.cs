@@ -238,7 +238,8 @@ public sealed record ArenaLobbySnapshotMessage(
     byte Lighting,
     byte WeaponRule,
     byte Flags,
-    IReadOnlyList<ArenaLobbyMemberNet> Members) : NetMessage;
+    IReadOnlyList<ArenaLobbyMemberNet> Members,
+    string ManhuntHunterKey = "") : NetMessage;
 
 /// <summary>Host → lobby players: transition into the battleground map and begin the match.</summary>
 public sealed record ArenaMatchStartMessage(
@@ -252,7 +253,8 @@ public sealed record ArenaMatchStartMessage(
     byte WeaponRule,
     byte Flags,
     int Seed,
-    IReadOnlyList<ArenaCombatantNet> Combatants) : NetMessage;
+    IReadOnlyList<ArenaCombatantNet> Combatants,
+    string ManhuntHunterKey = "") : NetMessage;
 
 /// <summary>Host → Arena players: periodic score/timer/vitality snapshot.</summary>
 public sealed record ArenaMatchSnapshotMessage(
@@ -262,7 +264,9 @@ public sealed record ArenaMatchSnapshotMessage(
     int AlphaScore,
     int BravoScore,
     string WinnerHeadline,
-    IReadOnlyList<ArenaScoreRowNet> Rows) : NetMessage;
+    IReadOnlyList<ArenaScoreRowNet> Rows,
+    int RoundNumber = 1,
+    string RoundHeadline = "") : NetMessage;
 
 /// <summary>Guest → host: my shot/melee/blast struck another player during an Arena match.</summary>
 public sealed record ArenaPvpHitMessage(

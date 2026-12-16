@@ -20,7 +20,8 @@ public static class ArenaSpawnPicker
         IReadOnlyList<CombatantPosition> actors,
         Random rng)
     {
-        IReadOnlyList<TileCoord> pool = mode == ArenaModeKind.TeamDeathmatch
+        bool teamSpawns = mode is ArenaModeKind.TeamDeathmatch or ArenaModeKind.Manhunt;
+        IReadOnlyList<TileCoord> pool = teamSpawns
             ? (team == ArenaTeam.Bravo ? mapDef.BravoSpawns : mapDef.AlphaSpawns)
             : mapDef.FfaSpawns;
         if (pool.Count == 0)
@@ -52,7 +53,7 @@ public static class ArenaSpawnPicker
                 float dx = a.X - cx;
                 float dy = a.Y - cy;
                 float dist = MathF.Sqrt(dx * dx + dy * dy);
-                bool isEnemy = mode != ArenaModeKind.TeamDeathmatch || team == ArenaTeam.None || a.Team != team;
+                bool isEnemy = !teamSpawns || team == ArenaTeam.None || a.Team != team;
 
                 if (isEnemy)
                 {

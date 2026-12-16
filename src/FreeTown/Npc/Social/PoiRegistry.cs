@@ -50,7 +50,7 @@ public sealed class PoiRegistry
 
             var propTx = (int)MathF.Floor(obj.X / ts);
             var propTy = (int)MathF.Floor((obj.Y - 2f) / ts);
-            if (!TryFindStandTile(nav, propTx, propTy, out var sx, out var sy, out var face))
+            if (!TryFindStandTile(nav, propTx, propTy, kind, out var sx, out var sy, out var face))
                 continue;
             if (!usedStandTiles.Add((sx, sy)))
                 continue;
@@ -85,14 +85,16 @@ public sealed class PoiRegistry
         float hour,
         int maxTileDist,
         Random rng,
-        out MapPoi? picked)
+        out MapPoi? picked,
+        NpcActivity activity = NpcActivity.Wander)
     {
         picked = null;
         var pois = ForMap(map, nav);
         if (pois.Count == 0)
             return false;
 
-        var candidates = new List<MapPoi>(8);
+        var candidates = new List<(MapPoi Poi, int Weight)>(8);
+        var totalWeight = 0;
         for (var i = 0; i < pois.Count; i++)
         {
             var poi = pois[i];
@@ -104,17 +106,60 @@ public sealed class PoiRegistry
             if (_occupied.TryGetValue(poi.Id, out var holder) &&
                 !string.Equals(holder, npcId, StringComparison.OrdinalIgnoreCase))
                 continue;
-            candidates.Add(poi);
+            var w = WeightFor(poi.Kind, activity);
+            candidates.Add((poi, w));
+            totalWeight += w;
         }
 
-        if (candidates.Count == 0)
+        if (candidates.Count == 0 || totalWeight <= 0)
             return false;
 
-        picked = candidates[rng.Next(candidates.Count)];
+        var roll = rng.Next(totalWeight);
+        picked = candidates[candidates.Count - 1].Poi;
+        var acc = 0;
+        for (var i = 0; i < candidates.Count; i++)
+        {
+            acc += candidates[i].Weight;
+            if (roll < acc)
+            {
+                picked = candidates[i].Poi;
+                break;
+            }
+        }
+
         ReleaseAllFor(npcId);
         _occupied[picked.Id] = npcId;
         return true;
     }
+
+    public static float DurationFor(PoiKind kind, Random rng) => kind switch
+    {
+        PoiKind.Bench => 7.0f + (float)rng.NextDouble() * 5.0f,
+        PoiKind.Drink or PoiKind.Casino => 6.0f + (float)rng.NextDouble() * 4.5f,
+        PoiKind.Mourn => 6.0f + (float)rng.NextDouble() * 3.5f,
+        PoiKind.Shop => 3.5f + (float)rng.NextDouble() * 2.5f,
+        _ => 4.5f + (float)rng.NextDouble() * 3.5f
+    };
+
+    public static string BarkTagFor(PoiKind kind) => kind switch
+    {
+        PoiKind.Bench => "poi_bench",
+        PoiKind.Shop => "poi_shop",
+        PoiKind.Drink => "poi_drink",
+        PoiKind.Casino => "poi_casino",
+        PoiKind.Mourn => "poi_mourn",
+        _ => "poi_browse"
+    };
+
+    private static int WeightFor(PoiKind kind, NpcActivity activity) => (activity, kind) switch
+    {
+        (NpcActivity.Socialize, PoiKind.Drink or PoiKind.Casino) => 5,
+        (NpcActivity.Socialize, PoiKind.Bench or PoiKind.Shop) => 3,
+        (NpcActivity.Socialize, PoiKind.Mourn) => 1,
+        (NpcActivity.Idle, PoiKind.Bench or PoiKind.Browse) => 4,
+        (NpcActivity.Idle, PoiKind.Drink or PoiKind.Shop) => 3,
+        _ => 2
+    };
 
     public void ReleaseAllFor(string npcId)
     {
@@ -171,19 +216,34 @@ public sealed class PoiRegistry
         return false;
     }
 
-    private static bool TryFindStandTile(NavGrid nav, int propTx, int propTy, out int sx, out int sy, out Facing face)
+    private static bool TryFindStandTile(
+        NavGrid nav,
+        int propTx,
+        int propTy,
+        PoiKind kind,
+        out int sx,
+        out int sy,
+        out Facing face)
     {
-        // Prefer standing south of the prop facing north (reads cleanly in 3/4 view), then east/west/north.
-        ReadOnlySpan<(int dx, int dy, Facing f)> checks =
-        [
-            (0, 1, Facing.North),
-            (0, 2, Facing.North),
-            (-1, 1, Facing.North),
-            (1, 1, Facing.North),
-            (-1, 0, Facing.East),
-            (1, 0, Facing.West),
-            (0, -1, Facing.South)
-        ];
+        // Benches read best in 3/4 view when resting in front facing outward (South); other props face toward the prop.
+        ReadOnlySpan<(int dx, int dy, Facing f)> checks = kind == PoiKind.Bench
+            ? [
+                (0, 1, Facing.South),
+                (-1, 1, Facing.South),
+                (1, 1, Facing.South),
+                (0, 2, Facing.South),
+                (-1, 0, Facing.South),
+                (1, 0, Facing.South)
+            ]
+            : [
+                (0, 1, Facing.North),
+                (0, 2, Facing.North),
+                (-1, 1, Facing.North),
+                (1, 1, Facing.North),
+                (-1, 0, Facing.East),
+                (1, 0, Facing.West),
+                (0, -1, Facing.South)
+            ];
         foreach (var (dx, dy, f) in checks)
         {
             var nx = propTx + dx;

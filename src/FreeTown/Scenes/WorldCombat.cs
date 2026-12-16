@@ -210,9 +210,12 @@ public sealed class WorldCombat : IDisposable
 
     // ---- drawing ---------------------------------------------------------------------------
 
+    public void SetCamera(float camX, float camY) => _painter.SetCamera(camX, camY);
+
     public void DrawGround(
         SpriteBatch sb, float camX, float camY, IEnumerable<Npc> npcs, Player? player = null,
-        IEnumerable<BodyRef>? deadRemotes = null)
+        IEnumerable<BodyRef>? deadRemotes = null,
+        Func<float, float, bool>? visibleAt = null)
     {
         _painter.SetCamera(camX, camY);
         var dead = npcs.Where(n => n.IsDead).Select(BodyRef.Of);
@@ -220,12 +223,30 @@ public sealed class WorldCombat : IDisposable
             dead = dead.Append(BodyRef.Of(player, Fx.PlayerSpriteId));
         if (deadRemotes is not null)
             dead = dead.Concat(deadRemotes);
-        _painter.DrawGround(sb, Fx, System.Projectiles, dead);
+        _painter.DrawGround(sb, Fx, System.Projectiles, dead, visibleAt);
     }
 
     /// <summary>Adds corpses, held guns and bullet holes to the scene's Y-sort list.</summary>
-    public void AddDrawables(List<(float SortY, Action Draw)> into, SpriteBatch sb, Player player, IEnumerable<Npc> npcs)
+    public void AddDrawables(
+        List<(float SortY, Action Draw)> into,
+        SpriteBatch sb,
+        Player player,
+        IEnumerable<Npc> npcs,
+        bool playerOnly = false,
+        Func<float, float, bool>? entityVisibleAt = null,
+        Func<float, float, bool>? pointVisibleAt = null)
     {
+        if (playerOnly)
+        {
+            if (!player.Health.IsDead && PlayerGunPose(player) is { } ownPose && System.Gun is { } ownGun)
+            {
+                var behind = MathF.Sin(ownPose.Angle) < -0.4f;
+                var footY = player.Y + Player.BodyHeight;
+                into.Add((footY + (behind ? -0.01f : 0.01f), () => _painter.DrawGun(sb, ownGun.Weapon, ownPose)));
+            }
+            return;
+        }
+
         if (player.Health.IsDead)
         {
             // the player's body falls and stays down like anyone else's until the respawn
@@ -240,21 +261,25 @@ public sealed class WorldCombat : IDisposable
 
         foreach (var npc in npcs)
         {
+            var footX = npc.X + Npc.BodyWidth / 2f;
+            var footY = npc.Y + Npc.BodyHeight;
             if (npc.IsDead)
             {
+                if (entityVisibleAt is not null && !entityVisibleAt(footX, footY))
+                    continue;
                 var corpse = Fx.TryGetCorpse(npc, out var c) ? c : null;
-                into.Add((npc.Y + Npc.BodyHeight - 4f, () => _painter.DrawCorpse(sb, npc, corpse)));
+                into.Add((footY - 4f, () => _painter.DrawCorpse(sb, npc, corpse)));
                 continue;
             }
 
             Fx.ClearCorpse(npc.Id);
+            if (entityVisibleAt is not null && !entityVisibleAt(footX, footY))
+                continue;
 
             var npcWeaponId = npc.ArenaWeaponId ?? npc.CombatConfig?.WeaponId ?? _config.NpcWeapon;
             if ((!npc.IsArenaBot && (npc.Panic != PanicKind.Fight || !npc.Alerted)) || npc.WeaponHolstered || npc.BodyDamage.IsDisarmed ||
                 (!_weapons.TryGetValue(npcWeaponId, out var npcGun) && !_weapons.TryGetValue(_config.NpcWeapon, out npcGun)))
                 continue;
-            var footX = npc.X + Npc.BodyWidth / 2f;
-            var footY = npc.Y + Npc.BodyHeight;
             var targetX = npc.AimTargetX ?? (player.X + Player.BodyWidth / 2f);
             var targetY = (npc.AimTargetY ?? (player.Y + Player.BodyHeight)) - _config.BulletHeight;
             var angle = MathF.Atan2(targetY - (footY - _config.BulletHeight), targetX - footX);
@@ -275,12 +300,16 @@ public sealed class WorldCombat : IDisposable
         foreach (var hole in Fx.Holes)
         {
             var h = hole;
+            if (pointVisibleAt is not null && !pointVisibleAt(h.X, h.SortY))
+                continue;
             into.Add((h.SortY, () => _painter.DrawHole(sb, h)));
         }
 
         foreach (var wb in Fx.WallBloods)
         {
             var b = wb;
+            if (pointVisibleAt is not null && !pointVisibleAt(b.X, b.SortY))
+                continue;
             into.Add((b.SortY, () => _painter.DrawWallBlood(sb, b)));
         }
     }
@@ -322,15 +351,27 @@ public sealed class WorldCombat : IDisposable
             _painter.DrawBodyFlash(sb, spriteId, dest, src, Palette.White * 0.35f, customSilhouette);
     }
 
-    public void DrawAir(SpriteBatch sb) => _painter.DrawAir(sb, Fx);
+    public void DrawAir(SpriteBatch sb, Func<float, float, bool>? visibleAt = null) => _painter.DrawAir(sb, Fx, visibleAt);
 
     /// <summary>After the lightmap: tracers, flashes, sparks, and hurt vignette.</summary>
-    public void DrawGlow(SpriteBatch sb, float camX, float camY, int viewWidth, int viewHeight, Player player)
+    public void DrawGlow(
+        SpriteBatch sb,
+        float camX,
+        float camY,
+        int viewWidth,
+        int viewHeight,
+        Player player,
+        bool includeHurtVignette = true,
+        Func<float, float, bool>? visibleAt = null)
     {
         _painter.SetCamera(camX, camY);
-        _painter.DrawGlow(sb, Fx, System.Projectiles, PlayerGunPose(player));
-        _painter.DrawHurtVignette(sb, Fx.HurtVignette, viewWidth, viewHeight);
+        _painter.DrawGlow(sb, Fx, System.Projectiles, PlayerGunPose(player), visibleAt);
+        if (includeHurtVignette)
+            _painter.DrawHurtVignette(sb, Fx.HurtVignette, viewWidth, viewHeight);
     }
+
+    public void DrawHurtVignette(SpriteBatch sb, int viewWidth, int viewHeight) =>
+        _painter.DrawHurtVignette(sb, Fx.HurtVignette, viewWidth, viewHeight);
 
     /// <summary>In-world crosshair reticle, drawn above the HUD during free-roam.</summary>
     public void DrawCrosshair(SpriteBatch sb, Player player)

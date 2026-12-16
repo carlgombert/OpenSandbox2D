@@ -29,6 +29,7 @@ public enum NpcGoalKind
     Dead,
     DialogueLock,
     Flee,
+    WitnessFlee,
     Cower,
     Combat,
     PoliceArrest,
@@ -185,6 +186,13 @@ public sealed class NpcBlackboard
     public float TacticalRepathCooldown { get; set; }
     public float PanicShoutCooldown { get; set; }
     public (int X, int Y)? ClaimedTile { get; set; }
+    public (int X, int Y)? CoverTile { get; set; }
+    public (int X, int Y)? PeekTile { get; set; }
+    public float SuppressionTimer { get; set; }
+    public float CoverHoldTimer { get; set; }
+    public float PeekWindowTimer { get; set; }
+    public int BurstCountSinceCover { get; set; }
+    public PoliceRole SquadRole { get; set; } = PoliceRole.Interceptor;
     public (int X, int Y)? PenalizedTile { get; set; }
     public float PenaltyTimer { get; set; }
     public string? FleeDoorTargetMap { get; set; }
@@ -206,10 +214,20 @@ public sealed class NpcBlackboard
     public string? ActivePoiId { get; set; }
     public float PoiTimer { get; set; }
     public float PoiCooldown { get; set; }
+    public bool PoiSpokeThisVisit { get; set; }
     public string? SocialPartnerId { get; set; }
     public string? SocialLinkId { get; set; }
+    public bool SocialApproaching { get; set; }
+    public string? EmergentReplyText { get; set; }
     public int SocialLineIndex { get; set; }
     public float SocialLineTimer { get; set; }
+    public float WatchOverrideTimer { get; set; }
+    public float IdleGlanceTimer { get; set; }
+    public string? AvoidingNpcId { get; set; }
+    public float AvoidTimer { get; set; }
+    public float GreetingCooldown { get; set; }
+    public float DoorYieldCooldown { get; set; }
+    public bool ReportedCorpseToPolice { get; set; }
     public const float AmbientBarkGapSeconds = 6.0f;
     public const float ReactiveBarkGapSeconds = 4.0f;
     public const float SocialBarkGapSeconds = 0.35f;
@@ -283,6 +301,12 @@ public sealed class NpcBlackboard
         IndoorsHideTimer = 0f;
         StoicFlinchTimer = 0f;
         ClaimedTile = null;
+        CoverTile = null;
+        PeekTile = null;
+        SuppressionTimer = 0f;
+        CoverHoldTimer = 0f;
+        PeekWindowTimer = 0f;
+        BurstCountSinceCover = 0;
         ActiveBark = null;
         BarkCooldown = 0f;
         LastBarkKind = BarkKind.Ambient;
@@ -293,6 +317,12 @@ public sealed class NpcBlackboard
         WitnessReportTimer = 0f;
         WitnessedCrimePlayerId = null;
         WitnessedCrimeKind = CrimeKind.None;
+        WatchOverrideTimer = 0f;
+        AvoidingNpcId = null;
+        AvoidTimer = 0f;
+        SocialApproaching = false;
+        EmergentReplyText = null;
+        PoiSpokeThisVisit = false;
     }
 
     public bool CanSpeak(BarkKind kind, bool force = false)

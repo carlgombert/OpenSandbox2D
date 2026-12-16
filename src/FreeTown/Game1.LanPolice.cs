@@ -1,5 +1,6 @@
 using FreeTown.Entities;
 using FreeTown.Net;
+using FreeTown.NpcAi;
 using FreeTown.Police;
 using FreeTown.Scenes;
 
@@ -77,9 +78,20 @@ public partial class Game1
         }
     }
 
-    private void OnGuestDoorUsed(int netId, DoorUsedMessage door) =>
-        _police.NotifyPlayerUsedDoor(NetProtocol.SimIdFor(netId), door.FromMapId, door.DoorX, door.DoorY,
+    private void OnGuestDoorUsed(int netId, DoorUsedMessage door)
+    {
+        var simId = NetProtocol.SimIdFor(netId);
+        _npcWorld.PushStimulus(new WorldStimulus(
+            WorldStimulusKind.DoorUsed, door.FromMapId,
+            door.DoorX * 16f + 8f, door.DoorY * 16f + 8f,
+            Radius: 120f, SourcePlayerId: simId));
+        _npcWorld.PushStimulus(new WorldStimulus(
+            WorldStimulusKind.DoorUsed, door.ToMapId,
+            door.ArriveX * 16f + 8f, door.ArriveY * 16f + 8f,
+            Radius: 135f, SourcePlayerId: simId));
+        _police.NotifyPlayerUsedDoor(simId, door.FromMapId, door.DoorX, door.DoorY,
             door.ToMapId, door.ArriveX, door.ArriveY, _npcWorld);
+    }
 
     /// <summary>A guest left: their chase ends and their officers go home.</summary>
     private void ClearGuestWarrant(int netId) =>

@@ -74,7 +74,7 @@ public static class FleeTactics
         {
             npc.NeedsRepath = false;
             brain.TacticalRepathCooldown = 0.75f;
-            PlanEscape(agent, map, nav, scratch, worldGraph, sx, sy, cx, cy, threatX, threatY, social, rng);
+            PlanEscape(agent, map, nav, scratch, worldGraph, sx, sy, cx, cy, threatX, threatY, social, rng, barkPacer, players);
         }
 
         if (brain.CombatPhase == CombatTacticPhase.Cowering)
@@ -123,7 +123,7 @@ public static class FleeTactics
     {
         var npc = agent.Entity;
         var brain = agent.Brain;
-        var reachable = new List<ReachableTile>(FleeFloodRadius * FleeFloodRadius * 2);
+        var reachable = scratch.FloodBuffer;
         TacticalField.Flood(nav, scratch, sx, sy, FleeFloodRadius, reachable);
 
         var curDist2 = (cx - threatX) * (cx - threatX) + (cy - threatY) * (cy - threatY);
@@ -167,10 +167,6 @@ public static class FleeTactics
             var dist2 = ddx * ddx + ddy * ddy;
 
             var score = dist2;
-            // Big reward for breaking line of sight behind a building/wall
-            var blockedFromThreat = !nav.HasClearSight(threatX, threatY, wx, wy);
-            if (blockedFromThreat)
-                score += 90f * 90f;
 
             // Penalize paths that start out moving toward the threat
             var mvX = wx - cx;
@@ -197,6 +193,15 @@ public static class FleeTactics
                     doorHere = leg;
                 }
             }
+
+            // Prune expensive LOS raycast when even the full LOS-break bonus cannot beat bestScore
+            const float losBreakBonus = 90f * 90f;
+            if (score + losBreakBonus <= bestScore)
+                continue;
+
+            // Big reward for breaking line of sight behind a building/wall
+            if (!nav.HasClearSight(threatX, threatY, wx, wy))
+                score += losBreakBonus;
 
             if (score > bestScore)
             {
@@ -239,8 +244,9 @@ public static class FleeTactics
             brain.FleeDoorTargetMap = null;
         }
 
-        var path = new List<(int X, int Y)>(picked.Steps);
+        var path = scratch.PathBuffer;
         TacticalField.ReconstructPath(reachable, bestIdx, path);
+        AStarPathfinder.SmoothTilePath(nav, sx, sy, path);
         NpcMover.SetPath(npc, path);
     }
 
@@ -257,6 +263,8 @@ public static class FleeTactics
 
         doorEvents.Add(new NpcDoorEvent(npc.Id, fromMap.Id, brain.FleeDoorX, brain.FleeDoorY, targetMapId));
         NpcMover.ClearPath(npc);
+        npc.ResetVelocity();
+        npc.Anim.ResetMotion();
         npc.MapId = targetMapId;
         brain.FleeingToDoor = false;
         brain.FleeDoorTargetMap = null;
@@ -268,10 +276,30 @@ public static class FleeTactics
         if (destMap is not null)
         {
             var nav = navCache.GetOrBuild(destMap);
-            // Step a couple tiles away from the entrance doorway inside the safe room if possible
+            // Step 3-4 walkable tiles deeper inside the safe room so fleeing civilians never bottleneck the doorway!
             (tx, ty) = nav.ResolveWalkable(tx, ty);
-            if (!nav.IsBlocked(tx, ty - 1))
-                ty -= 1;
+            var flood = navCache.Scratch.FloodBuffer;
+            TacticalField.Flood(nav, navCache.Scratch, tx, ty, 4, flood);
+            if (flood.Count > 1)
+            {
+                var bestIdx = 0;
+                var bestScore = -1;
+                for (var i = 1; i < flood.Count; i++)
+                {
+                    var r = flood[i];
+                    var score = r.Steps * 10 + (nav.HasAnyCover(r.X, r.Y) ? 5 : 0);
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        bestIdx = i;
+                    }
+                }
+                if (bestIdx > 0)
+                {
+                    tx = flood[bestIdx].X;
+                    ty = flood[bestIdx].Y;
+                }
+            }
             var (wx, wy) = nav.NpcOriginForTile(tx, ty);
             npc.X = wx;
             npc.Y = wy;

@@ -47,9 +47,11 @@ public partial class Game1
     private bool IsArenaModalOpen => _loadoutScreen is { IsOpen: true } || _arenaLobbyScreen is { IsOpen: true };
     private bool IsArenaMatchRunning => _arenaMatch is not null;
 
-    /// <summary>Overrides time-of-day lighting during an Arena match for Day / Dusk / Night Floodlights.</summary>
+    /// <summary>Overrides time-of-day lighting during an Arena match for Day / Dusk / Night Floodlights / Flashlight / Manhunt.</summary>
     private float? ArenaLightingHourOverride =>
-        _arenaMatch is not null ? ArenaMatchConfig.LightingHour(_arenaMatch.Config.Lighting) : null;
+        _arenaMatch is not null
+            ? ArenaMatchConfig.LightingHour(_arenaMatch.Config.UsesBlackoutDarkness ? ArenaLightingPreset.Flashlight : _arenaMatch.Config.Lighting)
+            : null;
 
     private void InitArena(LookCatalog looks, PlayerLookComposer composer)
     {
@@ -257,7 +259,8 @@ public partial class Game1
         if (_arenaMatch is not null && _arenaMatch.FindPlayer(LocalArenaSimId) is { } local)
         {
             local.Loadout = active;
-            if (_scenes.Current is WorldScene world && local.Alive && _arenaMatch.Config.Mode != ArenaModeKind.GunGame)
+            if (_scenes.Current is WorldScene world && local.Alive &&
+                _arenaMatch.Config.Mode is not (ArenaModeKind.GunGame or ArenaModeKind.Manhunt))
                 world.EquipArenaWeapon(_arenaMatch.ActiveWeaponIdFor(local));
         }
     }
@@ -413,6 +416,18 @@ public partial class Game1
                         (int)(owner?.Team ?? ArenaTeam.None));
                     break;
                 }
+                case ArenaMatchEventKind.RoundEnded:
+                    _sfx?.Play("arena_match_end", 0.85f);
+                    if (IsLanHost)
+                        BroadcastArenaMatchSnapshot();
+                    break;
+                case ArenaMatchEventKind.RoundStarted:
+                    _sfx?.Play("arena_start", 0.90f);
+                    _arenaBotBrain.Reset();
+                    world.RefillArenaWeapons();
+                    if (IsLanHost)
+                        BroadcastArenaMatchSnapshot();
+                    break;
                 case ArenaMatchEventKind.MatchEnded:
                     _sfx?.Play("arena_match_end", 0.95f);
                     if (IsLanHost)
@@ -449,6 +464,8 @@ public partial class Game1
                 npc.Y = y - Npc.BodyHeight;
                 npc.ArenaArmorHp = c.ArmorHp;
                 npc.ArenaWeaponId = _arenaMatch.ActiveWeaponIdFor(c);
+                npc.Path.Clear();
+                npc.PathIndex = 0;
             }
         }
         else if (IsLanHost && !c.IsBot)
@@ -498,7 +515,7 @@ public partial class Game1
             _netHost!.Broadcast(new ArenaMatchStartMessage(
                 (byte)cfg.Mode, cfg.MapId, cfg.ScoreLimit, cfg.TimeLimitSeconds, cfg.BotCount,
                 (byte)cfg.BotDifficulty, (byte)cfg.Lighting, (byte)cfg.WeaponRule, PackConfigFlags(cfg),
-                _arenaMatchSeed, nets));
+                _arenaMatchSeed, nets, cfg.ManhuntHunterKey));
         }
 
         EnterArenaBattleground();
@@ -527,18 +544,27 @@ public partial class Game1
         if (_arenaMatch is null) return;
 
         world.ArenaMatch = _arenaMatch;
+        world.SyncArenaPlayerSprite();
         _arenaBotNpcs.Clear();
 
-        // Spawn composed military bot NPCs for this battleground
+        // Spawn composed military bot NPCs (or Piggy override in Manhunt) for this battleground
         foreach (var c in _arenaMatch.Combatants)
         {
             if (!c.IsBot) continue;
-            string spriteId = c.BotId!;
-            var botLook = c.Look ?? LoadoutCatalog.ApplyLookOverride(_lookCatalog.Default, c.Loadout, _lookCatalog);
-            if (!_lookComposer.Apply(spriteId, botLook))
+            string spriteId;
+            if (!string.IsNullOrEmpty(c.SpriteOverride))
             {
-                _log.Error($"Arena bot sprite compose failed for {spriteId}, falling back to player sprite");
-                spriteId = "player";
+                spriteId = c.SpriteOverride!;
+            }
+            else
+            {
+                spriteId = c.BotId!;
+                var botLook = c.Look ?? LoadoutCatalog.ApplyLookOverride(_lookCatalog.Default, c.Loadout, _lookCatalog);
+                if (!_lookComposer.Apply(spriteId, botLook))
+                {
+                    _log.Error($"Arena bot sprite compose failed for {spriteId}, falling back to player sprite");
+                    spriteId = "player";
+                }
             }
 
             int tx = Math.Clamp((int)(c.X / world.Map.TileSize), 1, world.Map.Width - 2);
@@ -586,7 +612,7 @@ public partial class Game1
         world.OnArenaStreakRequested = OnLocalStreakRequested;
         world.OnArenaLoadoutRequested = () =>
         {
-            if (!_loadoutScreen.IsOpen)
+            if (!_loadoutScreen.IsOpen && _arenaMatch is not { Config.IsManhunt: true })
             {
                 _reopenLobbyAfterLoadout = false;
                 _loadoutScreen.Open(_arenaLoadouts, _arenaSavedLook ?? _wardrobe.Look);
@@ -715,6 +741,11 @@ public partial class Game1
 
         if (_loadoutScreen is { IsOpen: true }) _loadoutScreen.Close();
         if (_arenaLobbyScreen is { IsOpen: true }) _arenaLobbyScreen.Close();
+        if (_scenes.Current is WorldScene activeWorld)
+        {
+            activeWorld.ArenaMatch = null;
+            activeWorld.SyncArenaPlayerSprite();
+        }
     }
 
     /// <summary>A save made mid-match (or an old save on a battleground) resumes in the lobby, out of uniform.</summary>
@@ -751,6 +782,7 @@ public partial class Game1
         if (_scenes.Current is WorldScene world)
         {
             world.ArenaMatch = null;
+            world.SyncArenaPlayerSprite();
             world.ClearArenaNpcs();
             world.ArenaCombat.ArenaRules = null;
             world.Player.Health.SetMaxAndRevive(Player.DefaultMaxHealth);
@@ -812,20 +844,22 @@ public partial class Game1
     }
 
     private static ArenaMatchConfig UnpackConfig(
-        byte mode, string mapId, int score, int time, int bots, byte diff, byte light, byte rule, byte flags) =>
+        byte mode, string mapId, int score, int time, int bots, byte diff, byte light, byte rule, byte flags,
+        string manhuntHunterKey = "") =>
         new(
-            Mode: (ArenaModeKind)Math.Clamp((int)mode, 0, 2),
+            Mode: (ArenaModeKind)Math.Clamp((int)mode, 0, 4),
             MapId: mapId,
             ScoreLimit: score,
             TimeLimitSeconds: time,
             BotCount: bots,
             BotDifficulty: (BotDifficulty)Math.Clamp((int)diff, 0, 3),
-            Lighting: (ArenaLightingPreset)Math.Clamp((int)light, 0, 2),
+            Lighting: (ArenaLightingPreset)Math.Clamp((int)light, 0, 3),
             WeaponRule: (ArenaWeaponRule)Math.Clamp((int)rule, 0, 5),
             Hardcore: (flags & 1) != 0,
             HeadshotsOnly: (flags & 2) != 0,
             KillstreaksEnabled: (flags & 4) != 0,
-            FriendlyFire: (flags & 8) != 0);
+            FriendlyFire: (flags & 8) != 0,
+            ManhuntHunterKey: manhuntHunterKey ?? "");
 
     private void SendArenaLobbyAction(ArenaLobbyActionKind kind, byte value)
     {
@@ -847,7 +881,8 @@ public partial class Game1
             m.Loadout.OutfitId ?? "", m.Loadout.HeadgearId ?? "")).ToList();
         _netHost!.Broadcast(new ArenaLobbySnapshotMessage(
             (byte)cfg.Mode, cfg.MapId, cfg.ScoreLimit, cfg.TimeLimitSeconds, cfg.BotCount,
-            (byte)cfg.BotDifficulty, (byte)cfg.Lighting, (byte)cfg.WeaponRule, PackConfigFlags(cfg), members));
+            (byte)cfg.BotDifficulty, (byte)cfg.Lighting, (byte)cfg.WeaponRule, PackConfigFlags(cfg), members,
+            cfg.ManhuntHunterKey));
     }
 
     private void BroadcastArenaMatchSnapshot()
@@ -858,7 +893,8 @@ public partial class Game1
             c.GunGameTier, c.Alive, c.Health, c.ArmorHp)).ToList();
         _netHost!.Broadcast(new ArenaMatchSnapshotMessage(
             (byte)_arenaMatch.Phase, _arenaMatch.PhaseTimer, _arenaMatch.TimeRemaining,
-            _arenaMatch.AlphaScore, _arenaMatch.BravoScore, _arenaMatch.WinnerHeadline, rows));
+            _arenaMatch.AlphaScore, _arenaMatch.BravoScore, _arenaMatch.WinnerHeadline, rows,
+            _arenaMatch.RoundNumber, _arenaMatch.RoundHeadline));
     }
 
     private bool HandleHostArenaNetMessage(int netId, NetMessage message)
@@ -916,7 +952,7 @@ public partial class Game1
         {
             case ArenaLobbySnapshotMessage snap:
                 _arenaLobby.Config = UnpackConfig(snap.Mode, snap.MapId, snap.ScoreLimit, snap.TimeLimitSeconds,
-                    snap.BotCount, snap.BotDifficulty, snap.Lighting, snap.WeaponRule, snap.Flags);
+                    snap.BotCount, snap.BotDifficulty, snap.Lighting, snap.WeaponRule, snap.Flags, snap.ManhuntHunterKey);
                 foreach (var old in _arenaLobby.Members.Select(m => m.SimId).ToList())
                     _arenaLobby.Leave(old);
                 foreach (var m in snap.Members)
@@ -935,23 +971,31 @@ public partial class Game1
                 _arenaLobbyScreen.Close();
                 _loadoutScreen.Close();
                 var cfg = UnpackConfig(start.Mode, start.MapId, start.ScoreLimit, start.TimeLimitSeconds,
-                    start.BotCount, start.BotDifficulty, start.Lighting, start.WeaponRule, start.Flags);
+                    start.BotCount, start.BotDifficulty, start.Lighting, start.WeaponRule, start.Flags, start.ManhuntHunterKey);
                 _arenaMatch = new ArenaMatchState(cfg, _arenaCatalog, _weapons, _lookCatalog, start.Seed)
                 {
                     LocalViewerSimId = LocalNetId
                 };
+                int huntedCount = Math.Max(1, start.Combatants.Count(x => (ArenaTeam)x.Team != ArenaTeam.Bravo));
+                int hunterMaxHp = ArenaMatchState.ManhuntHunterMaxHealth(huntedCount);
                 foreach (var c in start.Combatants)
                 {
                     var ld = new LoadoutDef(c.Key, c.Name, c.PrimaryId, c.SecondaryId, c.PerkId,
                         string.IsNullOrEmpty(c.OutfitId) ? null : c.OutfitId,
                         string.IsNullOrEmpty(c.HeadgearId) ? null : c.HeadgearId);
-                    var combatant = new ArenaCombatant(c.Key, c.NetId, string.IsNullOrEmpty(c.BotId) ? null : c.BotId, c.Name, (ArenaTeam)c.Team, ld)
+                    var team = (ArenaTeam)c.Team;
+                    var combatant = new ArenaCombatant(c.Key, c.NetId, string.IsNullOrEmpty(c.BotId) ? null : c.BotId, c.Name, team, ld)
                     {
                         X = c.SpawnX,
                         Y = c.SpawnY
                     };
-                    combatant.PrepareForSpawn(cfg.BaseMaxHealth);
+                    if (cfg.IsManhunt)
+                        combatant.PrepareForSpawn(team == ArenaTeam.Bravo ? hunterMaxHp : cfg.BaseMaxHealth, armorOverride: 0);
+                    else
+                        combatant.PrepareForSpawn(cfg.BaseMaxHealth);
                     _arenaMatch.AddCombatant(combatant);
+                    if (cfg.IsManhunt && team == ArenaTeam.Bravo)
+                        _arenaMatch.RegisterManhuntHunter(combatant.Key);
                 }
                 EnterArenaBattleground();
                 return true;
@@ -960,6 +1004,9 @@ public partial class Game1
             case ArenaMatchSnapshotMessage snap when _arenaMatch is not null:
                 _arenaMatch.AlphaScore = snap.AlphaScore;
                 _arenaMatch.BravoScore = snap.BravoScore;
+                var snapPhase = (ArenaMatchPhase)snap.Phase;
+                if (snapPhase != ArenaMatchPhase.PostMatch)
+                    _arenaMatch.ApplyGuestRoundState(snapPhase, snap.PhaseTimer, snap.TimeRemaining, snap.RoundNumber, snap.RoundHeadline);
                 foreach (var row in snap.Rows)
                 {
                     if (_arenaMatch.Find(row.Key) is { } c)
@@ -979,7 +1026,7 @@ public partial class Game1
                             gw.Player.Health.Set(row.Health);
                     }
                 }
-                if ((ArenaMatchPhase)snap.Phase == ArenaMatchPhase.PostMatch && _arenaMatch.Phase != ArenaMatchPhase.PostMatch)
+                if (snapPhase == ArenaMatchPhase.PostMatch && _arenaMatch.Phase != ArenaMatchPhase.PostMatch)
                     _arenaMatch.EndMatch();
                 return true;
 
@@ -991,8 +1038,7 @@ public partial class Game1
                 if (_scenes.Current is WorldScene w && _arenaMatch.FindPlayer(LocalNetId) is { } lc)
                 {
                     lc.GunGameTier = resp.GunGameTier;
-                    lc.PrepareForSpawn(_arenaMatch.Config.BaseMaxHealth);
-                    lc.ArmorHp = resp.ArmorHp;
+                    lc.PrepareForSpawn(resp.Health > 0 ? resp.Health : _arenaMatch.Config.BaseMaxHealth, armorOverride: resp.ArmorHp);
                     HandleCombatantRespawn(w, lc.Key, resp.X, resp.Y);
                 }
                 return true;
@@ -1015,7 +1061,7 @@ public partial class Game1
     private string OnConsoleArena(string[] args)
     {
         if (args.Length == 0)
-            return "arena goto | arena start <tdm|ffa|gungame> [pitch|killhouse|yard] | arena bots <0-10> [diff]";
+            return "arena goto | arena start <tdm|ffa|gungame|flashlight|manhunt> [pitch|killhouse|yard] [random|me|bot] | arena bots <0-10> [diff]";
 
         var sub = args[0].ToLowerInvariant();
         if (sub == "goto")
@@ -1042,6 +1088,8 @@ public partial class Game1
                 {
                     "ffa" => ArenaModeKind.FreeForAll,
                     "gg" or "gungame" => ArenaModeKind.GunGame,
+                    "flashlight" or "flash" or "fl" => ArenaModeKind.Flashlight,
+                    "manhunt" or "mh" or "piggy" => ArenaModeKind.Manhunt,
                     _ => ArenaModeKind.TeamDeathmatch
                 };
             }
@@ -1056,11 +1104,248 @@ public partial class Game1
                     _ => args[2]
                 };
             }
+            string hunterKey = _arenaLobby.Config.ManhuntHunterKey;
+            if (mode == ArenaModeKind.Manhunt && args.Length >= 4)
+            {
+                hunterKey = args[3].ToLowerInvariant() switch
+                {
+                    "me" or "player" or "self" => ArenaCombatant.PlayerKey(LocalArenaSimId),
+                    "bot" or "ai" => "bot",
+                    "random" or "any" => "",
+                    _ => args[3]
+                };
+            }
             int bots = Math.Max(1, _arenaLobby.Config.BotCount);
-            _arenaLobby.Config = _arenaLobby.Config with { Mode = mode, MapId = mapId, BotCount = bots };
+            int timeLimit = mode == ArenaModeKind.Manhunt ? 120 : _arenaLobby.Config.TimeLimitSeconds;
+            _arenaLobby.Config = _arenaLobby.Config with
+            {
+                Mode = mode,
+                MapId = mapId,
+                BotCount = bots,
+                TimeLimitSeconds = timeLimit,
+                ManhuntHunterKey = hunterKey
+            };
             StartArenaMatchAsHost();
             return $"Started Arena {mode} on {mapId} with {bots} bots.";
         }
-        return "Unknown arena command. Try: arena goto | arena start tdm pitch | arena bots 6 hardened";
+        return "Unknown arena command. Try: arena goto | arena start manhunt killhouse me | arena bots 6 hardened";
+    }
+
+    // ------------------------------------------------------------------ Screenshot Harness Staging
+
+    private void StageHarnessArenaLobby()
+    {
+        JoinLocalArenaLobby();
+        _arenaLobby.Config = _arenaLobby.Config with
+        {
+            Mode = ArenaModeKind.Flashlight,
+            MapId = "arena_killhouse",
+            BotCount = 5
+        };
+        _arenaLobbyScreen.Open();
+    }
+
+    private void StageHarnessArenaFlashlight(WorldScene world)
+    {
+        JoinLocalArenaLobby();
+        var cfg = new ArenaMatchConfig(
+            Mode: ArenaModeKind.Flashlight,
+            MapId: world.Map.Id,
+            ScoreLimit: 20,
+            BotCount: 3,
+            BotDifficulty: BotDifficulty.Hardened,
+            Lighting: ArenaLightingPreset.Flashlight);
+        _arenaLobby.Config = cfg;
+        _arenaMatch = new ArenaMatchState(cfg, _arenaCatalog, _weapons, _lookCatalog, seed: 42)
+        {
+            LocalViewerSimId = LocalArenaSimId
+        };
+        _arenaMatch.InitializeFromLobby(_arenaLobby, world.Map);
+        for (int i = 0; i < 35; i++)
+            _arenaMatch.Step(0.1f, world.Map);
+
+        AttachArenaMatchToScene(world);
+
+        float cx = _harness.CenterX;
+        float cy = _harness.CenterY;
+        world.TeleportPlayerFeet(cx, cy);
+        world.CenterCamera(cx, cy);
+        world.Combat.KeepGunDrawn = true;
+        var aimIntent = new PlayerIntent(
+            0, 0, 0, false,
+            pointerActive: true,
+            pointerX: Game1.VirtualWidth / 2f + 100f,
+            pointerY: Game1.VirtualHeight / 2f - 8f,
+            aimX: cx + 100f,
+            aimY: cy - 8f);
+        world.Combat.UpdatePointer(aimIntent);
+        world.Player.Update(world.Map, aimIntent, 0.016f, Facing.East);
+
+        // Place Bot 0 in front of player inside the cone (firing!), Bot 1 & Bot 2 in the dark (also firing!).
+        if (_arenaBotNpcs.Count >= 1)
+        {
+            var b0 = _arenaBotNpcs[0];
+            b0.X = cx + 92f - Npc.BodyWidth * 0.5f;
+            b0.Y = cy - 4f - Npc.BodyHeight;
+            b0.Facing = Facing.West;
+            b0.AimTargetX = cx;
+            b0.AimTargetY = cy;
+            world.ArenaCombat.FireNpc(b0, cx, cy, world.Map, "rifle");
+        }
+        if (_arenaBotNpcs.Count >= 2)
+        {
+            var b1 = _arenaBotNpcs[1];
+            b1.X = cx - 88f - Npc.BodyWidth * 0.5f;
+            b1.Y = cy + 36f - Npc.BodyHeight;
+            b1.Facing = Facing.East;
+            b1.AimTargetX = cx - 20f;
+            b1.AimTargetY = cy + 36f;
+            world.ArenaCombat.FireNpc(b1, cx - 20f, cy + 36f, world.Map, "rifle");
+        }
+        if (_arenaBotNpcs.Count >= 3)
+        {
+            var b2 = _arenaBotNpcs[2];
+            b2.X = cx - 40f - Npc.BodyWidth * 0.5f;
+            b2.Y = cy - 64f - Npc.BodyHeight;
+            b2.Facing = Facing.South;
+            b2.AimTargetX = cx - 40f;
+            b2.AimTargetY = cy;
+            world.ArenaCombat.FireNpc(b2, cx - 40f, cy, world.Map, "shotgun");
+        }
+
+        // Step a tiny slice so live tracers and muzzle flashes are mid-flight on the captured frame.
+        world.ArenaCombat.Step(0.025f, world.Map, world.VisibleNpcs, world.Player);
+        world.Combat.FinishFrame(0.025f, world.Player);
+        world.TickBodies(0.016f, _arenaBotNpcs);
+    }
+
+    private void StageHarnessArenaLobbyManhunt()
+    {
+        JoinLocalArenaLobby();
+        _arenaLobby.Config = _arenaLobby.Config with
+        {
+            Mode = ArenaModeKind.Manhunt,
+            MapId = "arena_killhouse",
+            TimeLimitSeconds = 120,
+            BotCount = 5,
+            ManhuntHunterKey = ArenaCombatant.PlayerKey(LocalArenaSimId)
+        };
+        _arenaLobbyScreen.Open();
+    }
+
+    private void StageHarnessArenaManhunt(WorldScene world, bool viewerIsPiggy)
+    {
+        JoinLocalArenaLobby();
+        string hunterKey = viewerIsPiggy ? ArenaCombatant.PlayerKey(LocalArenaSimId) : "bot";
+        var cfg = new ArenaMatchConfig(
+            Mode: ArenaModeKind.Manhunt,
+            MapId: world.Map.Id,
+            ScoreLimit: ArenaMatchConfig.ManhuntRoundsToWin,
+            TimeLimitSeconds: 120,
+            BotCount: 4,
+            BotDifficulty: BotDifficulty.Hardened,
+            Lighting: ArenaLightingPreset.Flashlight,
+            ManhuntHunterKey: hunterKey);
+        _arenaLobby.Config = cfg;
+        _arenaMatch = new ArenaMatchState(cfg, _arenaCatalog, _weapons, _lookCatalog, seed: 77)
+        {
+            LocalViewerSimId = LocalArenaSimId
+        };
+        _arenaMatch.InitializeFromLobby(_arenaLobby, world.Map);
+        for (int i = 0; i < 35; i++)
+            _arenaMatch.Step(0.1f, world.Map);
+
+        AttachArenaMatchToScene(world);
+
+        float cx = _harness.CenterX;
+        float cy = _harness.CenterY;
+        world.TeleportPlayerFeet(cx, cy);
+        world.CenterCamera(cx, cy);
+        world.Combat.KeepGunDrawn = true;
+
+        var aimIntent = new PlayerIntent(
+            0, 0, 0, false,
+            pointerActive: true,
+            pointerX: Game1.VirtualWidth / 2f + 90f,
+            pointerY: Game1.VirtualHeight / 2f - 4f,
+            aimX: cx + 90f,
+            aimY: cy - 4f);
+        world.Combat.UpdatePointer(aimIntent);
+        world.Player.Update(world.Map, aimIntent, 0.016f, Facing.East);
+
+        if (!viewerIsPiggy)
+        {
+            // Hunted view: shine flashlight directly onto bloody Piggy charging with knife,
+            // while another Hunted bot fires in the dark outside the cone (staying invisible!).
+            var piggyNpc = _arenaBotNpcs.FirstOrDefault(n => _arenaMatch.IsHunter(_arenaMatch.FindBot(n.Id)));
+            var others = _arenaBotNpcs.Where(n => !ReferenceEquals(n, piggyNpc)).ToList();
+
+            if (piggyNpc is not null)
+            {
+                piggyNpc.X = cx + 62f - Npc.BodyWidth * 0.5f;
+                piggyNpc.Y = cy - 2f - Npc.BodyHeight;
+                piggyNpc.Facing = Facing.West;
+                piggyNpc.AimTargetX = cx;
+                piggyNpc.AimTargetY = cy;
+                if (_arenaMatch.FindBot(piggyNpc.Id) is { } pc) { pc.X = cx + 62f; pc.Y = cy - 2f; }
+            }
+            if (others.Count >= 1)
+            {
+                var h0 = others[0];
+                h0.X = cx - 78f - Npc.BodyWidth * 0.5f;
+                h0.Y = cy + 32f - Npc.BodyHeight;
+                h0.Facing = Facing.East;
+                h0.AimTargetX = cx - 12f;
+                h0.AimTargetY = cy + 32f;
+                if (_arenaMatch.FindBot(h0.Id) is { } hc) { hc.X = cx - 78f; hc.Y = cy + 32f; hc.AimAngle = 0f; }
+                world.ArenaCombat.FireNpc(h0, cx - 12f, cy + 32f, world.Map, "pistol");
+            }
+            if (others.Count >= 2)
+            {
+                var h1 = others[1];
+                h1.X = cx - 32f - Npc.BodyWidth * 0.5f;
+                h1.Y = cy - 68f - Npc.BodyHeight;
+                h1.Facing = Facing.South;
+                h1.AimTargetX = cx - 32f;
+                h1.AimTargetY = cy;
+                if (_arenaMatch.FindBot(h1.Id) is { } hc) { hc.X = cx - 32f; hc.Y = cy - 68f; hc.AimAngle = MathF.PI * 0.5f; }
+            }
+        }
+        else
+        {
+            // Piggy Hunter view: local player IS Piggy in bloody butcher outfit with knife,
+            // seeing ALL living Hunted survivors + their sweeping flashlight beams + pistol fire in the dark!
+            var placements = new (float dx, float dy, Facing face, float aimDx, float aimDy, bool fire)[]
+            {
+                (96f, -12f, Facing.West, -80f, 10f, true),
+                (-102f, 36f, Facing.East, 85f, -24f, false),
+                (18f, -72f, Facing.South, 45f, 80f, false),
+                (-74f, -54f, Facing.South, -18f, 90f, true)
+            };
+            for (int i = 0; i < Math.Min(_arenaBotNpcs.Count, placements.Length); i++)
+            {
+                var (dx, dy, face, adx, ady, fire) = placements[i];
+                var h = _arenaBotNpcs[i];
+                float hx = cx + dx;
+                float hy = cy + dy;
+                h.X = hx - Npc.BodyWidth * 0.5f;
+                h.Y = hy - Npc.BodyHeight;
+                h.Facing = face;
+                h.AimTargetX = hx + adx;
+                h.AimTargetY = hy + ady;
+                if (_arenaMatch.FindBot(h.Id) is { } hc)
+                {
+                    hc.X = hx;
+                    hc.Y = hy;
+                    hc.AimAngle = MathF.Atan2(ady, adx);
+                }
+                if (fire)
+                    world.ArenaCombat.FireNpc(h, hx + adx, hy + ady, world.Map, "pistol");
+            }
+        }
+
+        world.ArenaCombat.Step(0.025f, world.Map, world.VisibleNpcs, world.Player);
+        world.Combat.FinishFrame(0.025f, world.Player);
+        world.TickBodies(0.016f, _arenaBotNpcs);
     }
 }

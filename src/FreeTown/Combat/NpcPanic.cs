@@ -51,13 +51,17 @@ public static class NpcPanic
         dy /= len;
         // Prefer axis-aligned flee for tile collision stability.
         var fleeSpeed = FleeSpeed * npc.BodyDamage.MoveSpeedScale;
-        float mx = 0f, my = 0f;
+        float tvx = 0f, tvy = 0f;
         if (MathF.Abs(dx) >= MathF.Abs(dy))
-            mx = MathF.Sign(dx) * fleeSpeed * dt;
+            tvx = MathF.Sign(dx) * fleeSpeed;
         else
-            my = MathF.Sign(dy) * fleeSpeed * dt;
+            tvy = MathF.Sign(dy) * fleeSpeed;
 
-        npc.Facing = WalkAnim.FromDelta(mx, my, npc.Facing);
+        FreeTown.NpcAi.NpcLocomotion.StepVelocity(npc, tvx, tvy, fleeSpeed, dt);
+        var mx = npc.VelX * dt;
+        var my = npc.VelY * dt;
+
+        npc.Facing = WalkAnim.FromDelta(tvx, tvy, npc.Facing);
 
         var beforeX = npc.X;
         var beforeY = npc.Y;
@@ -66,6 +70,8 @@ public static class NpcPanic
         Collision.Move(map, ref x, ref y, Npc.BodyWidth, Npc.BodyHeight, mx, my);
         npc.X = x;
         npc.Y = y;
+        FreeTown.NpcAi.NpcLocomotion.SoakBlockedVelocity(npc, beforeX, beforeY, mx, my);
+        npc.SteppedThisTick = true;
 
         npc.IsMoving = MathF.Abs(npc.X - beforeX) > 0.001f || MathF.Abs(npc.Y - beforeY) > 0.001f;
         var frame = npc.AnimFrame;

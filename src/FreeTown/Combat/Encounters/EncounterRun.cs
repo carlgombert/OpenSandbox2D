@@ -31,12 +31,19 @@ public sealed class EncounterRun
         public required Npc Npc { get; init; }
         public required EncounterMember Def { get; init; }
         public float FireCooldown { get; set; }
+        public float TelegraphTimer { get; set; }
+        public int MagShotsLeft { get; set; } = 6;
+        public float ReloadTimer { get; set; }
+        public int BurstCount { get; set; }
+        public float CoverHoldTimer { get; set; }
+        public float SuppressionTimer { get; set; }
+        public (int X, int Y)? CoverTile { get; set; }
+        public CombatTacticPhase Phase { get; set; } = CombatTacticPhase.None;
         public float StrafeSign { get; set; } = 1f;
         public float StrafeTimer { get; set; }
         public bool Roused { get; set; }
         /// <summary>Standing quietly at the post: the group's <c>calmUntil</c> does not hold yet and nobody was hit.</summary>
         public bool Calm { get; set; }
-        public List<(int X, int Y)> Path { get; set; } = new();
         public float RepathTimer { get; set; }
         public bool Counted { get; set; }
     }
@@ -46,6 +53,7 @@ public sealed class EncounterRun
         public required Npc Npc { get; init; }
         public required EncounterAlly Def { get; init; }
         public float FireCooldown { get; set; }
+        public float RepathTimer { get; set; }
         public float BarkTimer { get; set; } = 4f;
         /// <summary>Next line of <see cref="EncounterAlly.Barks"/>: they go in order, then round again.</summary>
         public int NextBark { get; set; }
@@ -58,6 +66,9 @@ public sealed class EncounterRun
     private readonly List<AllyRun> _allies = new();
     private readonly List<EncounterAlly> _pendingAllies = new();
     private readonly List<ShotRequest> _shots = new();
+    private readonly TacticalReservations _reservations = new();
+    private readonly List<Npc> _livingFightersScratch = new(16);
+    private readonly List<Npc> _livingAlliesScratch = new(6);
     private readonly Queue<string> _toasts = new();
     private readonly Queue<(string NpcId, string Text)> _barks = new();
     private readonly Queue<string> _clearedGroups = new();
@@ -186,6 +197,7 @@ public sealed class EncounterRun
 
         _allies.Clear();
         _pendingAllies.Clear();
+        _reservations.Clear();
         Active = false;
         _respawnTimer = 0f;
     }
@@ -274,8 +286,14 @@ public sealed class EncounterRun
         foreach (var g in _groups)
         {
             if (g.Fighters.Any(f => f.Npc.Id == npcId))
+            {
                 foreach (var f in g.Fighters)
+                {
                     f.Roused = true;
+                    if (string.Equals(f.Npc.Id, npcId, StringComparison.OrdinalIgnoreCase))
+                        f.SuppressionTimer = MathF.Max(f.SuppressionTimer, 0.9f);
+                }
+            }
         }
     }
 
@@ -428,7 +446,7 @@ public sealed class EncounterRun
 
         UpdateCalm(holds);
         UpdateFighters(dt, map, player, npcs);
-        UpdateAllies(dt, map, player);
+        UpdateAllies(dt, map, player, npcs);
 
         if (Def.EndWhen is null && _groups.All(g => g.State == GroupState.Cleared) && (Def.Drill is null || DrillDone))
         {
@@ -559,25 +577,42 @@ public sealed class EncounterRun
         if (FacingFrom(m.Facing) is { } facing)
             npc.Facing = facing;
         npcs.AddDynamicNpc(npc);
+        var isShotgun = m.Weapon.Contains("shotgun", StringComparison.OrdinalIgnoreCase);
         g.Fighters.Add(new Fighter
         {
             Npc = npc,
             Def = m,
             Calm = g.Def.CalmUntil is not null,
-            FireCooldown = 0.6f + (float)_rng.NextDouble() * m.FireInterval,
+            MagShotsLeft = isShotgun ? 4 : 6,
+            FireCooldown = 0.55f + (float)_rng.NextDouble() * m.FireInterval,
             StrafeSign = _seq % 2 == 0 ? 1f : -1f,
             StrafeTimer = 1f + (float)_rng.NextDouble()
         });
     }
 
-    // ------------------------------------------------------------------ AI
+    // ------------------------------------------------------------------ AI (shared NpcAi stack)
 
     private void UpdateFighters(float dt, TileMap map, Player player, NpcWorld npcs)
     {
+        var nav = npcs.NavCache.GetOrBuild(map);
+        var scratch = npcs.NavCache.Scratch;
         var ts = map.TileSize;
         var playerX = player.X + Player.BodyWidth * 0.5f;
         var playerY = player.Y + Player.BodyHeight * 0.5f;
         var playerDown = player.Health.IsDead || _respawnTimer > 0f;
+
+        _livingFightersScratch.Clear();
+        foreach (var g in _groups)
+        {
+            foreach (var f in g.Fighters)
+            {
+                if (f.Npc.IsDead)
+                    _reservations.ReleaseAllFor(f.Npc.Id);
+                else
+                    _livingFightersScratch.Add(f.Npc);
+            }
+        }
+
         foreach (var g in _groups)
         {
             foreach (var f in g.Fighters)
@@ -587,7 +622,8 @@ public sealed class EncounterRun
                     continue;
                 if (f.Calm)
                 {
-                    // on the machine: no aiming, no shooting, feet planted, facing their post
+                    NpcMover.ClearPath(npc);
+                    NpcLocomotion.StepStop(npc, map, dt);
                     NpcLocomotion.StepAnim(npc, false, dt);
                     if (FacingFrom(f.Def.Facing) is { } post)
                         npc.Facing = post;
@@ -595,7 +631,9 @@ public sealed class EncounterRun
                 }
 
                 f.FireCooldown = MathF.Max(0f, f.FireCooldown - dt);
-                f.RepathTimer -= dt;
+                f.RepathTimer = MathF.Max(0f, f.RepathTimer - dt);
+                f.CoverHoldTimer = MathF.Max(0f, f.CoverHoldTimer - dt);
+                f.SuppressionTimer = MathF.Max(0f, f.SuppressionTimer - dt);
                 f.StrafeTimer -= dt;
                 if (f.StrafeTimer <= 0f)
                 {
@@ -605,6 +643,8 @@ public sealed class EncounterRun
 
                 var cx = npc.X + Npc.BodyWidth * 0.5f;
                 var cy = npc.Y + Npc.BodyHeight * 0.5f;
+                var curTx = npc.TileX(ts);
+                var curTy = npc.TileY(ts);
 
                 // target: the player, or the nearest ally if the player is down or the ally is much closer
                 var tx = playerX;
@@ -627,75 +667,375 @@ public sealed class EncounterRun
 
                 if (playerDown && _allies.Count == 0)
                 {
+                    NpcLocomotion.StepStop(npc, map, dt);
                     NpcLocomotion.StepAnim(npc, false, dt);
                     continue;
                 }
 
-                var los = Los(map, cx, cy, tx, ty);
+                var los = nav.HasClearSight(cx, cy, tx, ty);
                 if (!f.Roused && (dist <= f.Def.AggroTiles * ts || (los && dist <= f.Def.Range * 0.7f)))
                     f.Roused = true;
+
+                var isShotgun = f.Def.Weapon.Contains("shotgun", StringComparison.OrdinalIgnoreCase);
+                var magSize = isShotgun ? 4 : 6;
+                var burstLimit = isShotgun ? 2 : 3;
+                var pace = PaceFromSpeed(f.Def.Speed);
+
+                // 1. Reload handling: duck behind directional cover while reloading
+                if (f.ReloadTimer > 0f)
+                {
+                    f.ReloadTimer = MathF.Max(0f, f.ReloadTimer - dt);
+                    npc.AimTargetX = null;
+                    npc.AimTargetY = null;
+                    if (f.ReloadTimer <= 0f)
+                    {
+                        f.MagShotsLeft = magSize;
+                        f.BurstCount = 0;
+                    }
+
+                    if (!f.Def.Hold && los && npc.Path.Count == 0 && f.RepathTimer <= 0f)
+                    {
+                        if (TryPlanFighterCover(f, map, nav, scratch, tx, ty, maxSteps: 6))
+                            f.RepathTimer = 1.0f;
+                    }
+
+                    if (npc.Path.Count > 0)
+                    {
+                        if (NpcLocomotion.StepPath(npc, map, dt, pace, _livingFightersScratch))
+                            NpcMover.ClearPath(npc);
+                    }
+                    else
+                    {
+                        NpcLocomotion.StepStop(npc, map, dt);
+                        NpcPanic.FaceToward(npc, tx, ty);
+                        NpcLocomotion.StepAnim(npc, false, dt);
+                    }
+
+                    continue;
+                }
+
+                // 2. Cover-peek cycle for mobile fighters
+                if (!f.Def.Hold && f.Phase == CombatTacticPhase.InCover)
+                {
+                    if (los)
+                    {
+                        f.Phase = CombatTacticPhase.Peeking;
+                        f.CoverHoldTimer = 0f;
+                    }
+                    else if (f.CoverHoldTimer > 0f || f.SuppressionTimer > 0f)
+                    {
+                        npc.AimTargetX = null;
+                        npc.AimTargetY = null;
+                        NpcMover.ClearPath(npc);
+                        NpcLocomotion.StepStop(npc, map, dt);
+                        NpcPanic.FaceToward(npc, tx, ty);
+                        NpcLocomotion.StepAnim(npc, false, dt);
+                        continue;
+                    }
+                    else
+                    {
+                        f.BurstCount = 0;
+                        if (nav.TryFindPeekTile(curTx, curTy, tx, ty, out var peekTx, out var peekTy))
+                        {
+                            f.CoverTile = (curTx, curTy);
+                            f.Phase = CombatTacticPhase.Peeking;
+                            f.TelegraphTimer = 0f;
+                            NpcMover.SetPath(npc, [(peekTx, peekTy)]);
+                        }
+                        else
+                        {
+                            f.Phase = CombatTacticPhase.Flanking;
+                            f.CoverTile = null;
+                            f.RepathTimer = 0f;
+                        }
+                    }
+                }
+
+                if (!f.Def.Hold && f.Phase == CombatTacticPhase.MovingToCover && f.CoverTile is { } cov)
+                {
+                    if (curTx == cov.X && curTy == cov.Y && !los)
+                    {
+                        NpcMover.ClearPath(npc);
+                        NpcLocomotion.StepStop(npc, map, dt);
+                        f.Phase = CombatTacticPhase.InCover;
+                        f.CoverHoldTimer = MathF.Max(f.CoverHoldTimer, f.SuppressionTimer > 0f ? 0.9f : 0.65f);
+                        npc.AimTargetX = null;
+                        npc.AimTargetY = null;
+                        NpcPanic.FaceToward(npc, tx, ty);
+                        NpcLocomotion.StepAnim(npc, false, dt);
+                        continue;
+                    }
+
+                    if (npc.Path.Count > 0)
+                    {
+                        npc.AimTargetX = los ? tx : null;
+                        npc.AimTargetY = los ? ty : null;
+                        var stuck = NpcLocomotion.StepPath(npc, map, dt, pace, _livingFightersScratch, faceMovement: !los);
+                        if (los)
+                            NpcPanic.FaceToward(npc, tx, ty);
+                        if (!stuck)
+                            continue;
+                        NpcMover.ClearPath(npc);
+                    }
+
+                    f.Phase = CombatTacticPhase.Peeking;
+                }
+
+                // 3. Duck to directional cover after a burst or when suppressed by incoming fire
+                if (!f.Def.Hold && f.Roused && los && f.RepathTimer <= 0f &&
+                    (f.BurstCount >= burstLimit || (f.SuppressionTimer > 0f && npc.Health.Current < npc.Health.Max * 0.7f)))
+                {
+                    if (TryPlanFighterCover(f, map, nav, scratch, tx, ty, maxSteps: 5))
+                    {
+                        f.CoverHoldTimer = f.SuppressionTimer > 0f ? 0.9f : 0.65f;
+                        f.RepathTimer = 1.1f;
+                        f.BurstCount = 0;
+                        continue;
+                    }
+                    f.BurstCount = 0;
+                }
 
                 npc.AimTargetX = tx;
                 npc.AimTargetY = ty;
                 if (f.Roused || los)
                     NpcPanic.FaceToward(npc, tx, ty);
 
-                // movement: holders keep their post; the rest advance, strafe, back off when close
-                float mx = 0f, my = 0f;
+                // 4. Movement: holders keep post; mobile fighters take directional cover/flanks or advance via smoothed A*
                 if (f.Roused && (!f.Def.Hold || !los))
                 {
-                    if (!los || dist > 150f)
-                    {
-                        if (!los && f.RepathTimer <= 0f)
-                        {
-                            f.RepathTimer = 0.7f + (float)_rng.NextDouble() * 0.3f;
-                            var nav = npcs.NavCache.GetOrBuild(map);
-                            f.Path = GridPathfinder.FindPath(nav, (int)(cx / ts), (int)(cy / ts), (int)(tx / ts), (int)(ty / ts));
-                        }
+                    var desiredMin = isShotgun ? 34f : 56f;
+                    var desiredMax = isShotgun ? MathF.Min(f.Def.Range, 110f) : MathF.Min(f.Def.Range, 160f);
 
-                        if (!los && f.Path.Count > 1)
+                    if (npc.Path.Count == 0 || f.RepathTimer <= 0f)
+                    {
+                        if (!los || dist > desiredMax || dist < desiredMin)
                         {
-                            var next = f.Path[1];
-                            var nx = next.X * ts + ts * 0.5f;
-                            var ny = next.Y * ts + ts * 0.5f;
-                            if (Hypot(nx - cx, ny - cy) < 5f)
-                                f.Path.RemoveAt(0);
-                            mx = nx - cx;
-                            my = ny - cy;
-                        }
-                        else
-                        {
-                            mx = tx - cx;
-                            my = ty - cy;
+                            f.RepathTimer = 0.75f + (float)_rng.NextDouble() * 0.35f;
+                            if (!TryPlanFighterVantage(f, map, nav, scratch, tx, ty, desiredMin, desiredMax))
+                            {
+                                var (gx, gy) = nav.ResolveWalkable((int)(tx / ts), (int)(ty / ts));
+                                var path = scratch.PathBuffer;
+                                if (AStarPathfinder.FindPath(nav, scratch, curTx, curTy, gx, gy, path, useTerrainCosts: false))
+                                {
+                                    AStarPathfinder.SmoothTilePath(nav, curTx, curTy, path);
+                                    NpcMover.SetPath(npc, path);
+                                }
+                            }
                         }
                     }
-                    else if (dist < 48f)
+
+                    if (npc.Path.Count > 0)
                     {
-                        var ux = (tx - cx) / dist;
-                        var uy = (ty - cy) / dist;
-                        mx = -ux * 0.7f - uy * f.StrafeSign * 0.7f;
-                        my = -uy * 0.7f + ux * f.StrafeSign * 0.7f;
+                        var stuck = NpcLocomotion.StepPath(npc, map, dt, pace, _livingFightersScratch, faceMovement: !los);
+                        if (los)
+                            NpcPanic.FaceToward(npc, tx, ty);
+                        if (stuck)
+                        {
+                            NpcMover.ClearPath(npc);
+                            f.RepathTimer = 0f;
+                        }
+                    }
+                    else if (los && dist < desiredMin)
+                    {
+                        var ux = (tx - cx) / MathF.Max(1f, dist);
+                        var uy = (ty - cy) / MathF.Max(1f, dist);
+                        NpcLocomotion.StepDirection(npc, map, -ux * 0.7f - uy * f.StrafeSign * 0.6f,
+                            -uy * 0.7f + ux * f.StrafeSign * 0.6f, dt, pace, faceMovement: false);
+                        NpcPanic.FaceToward(npc, tx, ty);
                     }
                     else
                     {
-                        var ux = (tx - cx) / dist;
-                        var uy = (ty - cy) / dist;
-                        mx = -uy * f.StrafeSign * 0.7f + ux * 0.2f;
-                        my = ux * f.StrafeSign * 0.7f + uy * 0.2f;
+                        NpcLocomotion.StepStop(npc, map, dt);
+                        NpcLocomotion.StepAnim(npc, false, dt);
                     }
                 }
+                else
+                {
+                    NpcMover.ClearPath(npc);
+                    NpcLocomotion.StepStop(npc, map, dt);
+                    NpcLocomotion.StepAnim(npc, false, dt);
+                }
 
-                Step(npc, map, mx, my, f.Def.Speed * npc.BodyDamage.MoveSpeedScale * dt, f.StrafeSign, dt);
-
-                if (!npc.BodyDamage.IsDisarmed && los && dist <= f.Def.Range && f.FireCooldown <= 0f && (f.Roused || dist <= f.Def.Range * 0.8f))
+                // 5. Telegraph + fire with magazine pacing
+                if (!npc.BodyDamage.IsDisarmed && los && dist <= f.Def.Range && (f.Roused || dist <= f.Def.Range * 0.8f))
                 {
                     f.Roused = true;
-                    _shots.Add(new ShotRequest(npc.Id, tx + Jitter(6f), ty + Jitter(6f), f.Def.Weapon));
-                    f.FireCooldown = f.Def.FireInterval * (0.85f + (float)_rng.NextDouble() * 0.4f);
+                    if (f.TelegraphTimer < 0.2f)
+                    {
+                        f.TelegraphTimer += dt;
+                    }
+                    else if (f.FireCooldown <= 0f)
+                    {
+                        _shots.Add(new ShotRequest(npc.Id, tx + Jitter(6f), ty + Jitter(6f), f.Def.Weapon));
+                        f.FireCooldown = f.Def.FireInterval * (0.85f + (float)_rng.NextDouble() * 0.4f);
+                        f.MagShotsLeft--;
+                        f.BurstCount++;
+                        if (f.MagShotsLeft <= 0)
+                        {
+                            f.ReloadTimer = isShotgun ? 1.6f : 1.35f;
+                            f.TelegraphTimer = 0f;
+                            f.RepathTimer = 0f;
+                        }
+                    }
+                }
+                else
+                {
+                    f.TelegraphTimer = MathF.Max(0f, f.TelegraphTimer - dt * 2f);
                 }
             }
         }
     }
+
+    private bool TryPlanFighterCover(Fighter f, TileMap map, NavGrid nav, NavScratch scratch, float tx, float ty, int maxSteps)
+    {
+        var npc = f.Npc;
+        var ts = map.TileSize;
+        var sx = npc.TileX(ts);
+        var sy = npc.TileY(ts);
+
+        if (f.CoverTile is { } prev &&
+            Math.Abs(prev.X - sx) + Math.Abs(prev.Y - sy) <= 2 &&
+            !nav.IsBlocked(prev.X, prev.Y) &&
+            nav.HasCoverAgainst(prev.X, prev.Y, tx, ty))
+        {
+            var (pwx, pwy) = nav.TileCenter(prev.X, prev.Y);
+            if (!nav.HasClearSight(tx, ty, pwx, pwy))
+            {
+                f.Phase = CombatTacticPhase.MovingToCover;
+                if (prev.X != sx || prev.Y != sy)
+                    NpcMover.SetPath(npc, [(prev.X, prev.Y)]);
+                return true;
+            }
+        }
+
+        var reachable = scratch.FloodBuffer;
+        TacticalField.Flood(nav, scratch, sx, sy, maxSteps, reachable);
+
+        var bestIdx = -1;
+        var bestScore = float.NegativeInfinity;
+        for (var i = 1; i < reachable.Count; i++)
+        {
+            var r = reachable[i];
+            if (!nav.HasCoverAgainst(r.X, r.Y, tx, ty))
+                continue;
+            if (_reservations.IsClaimedByOther(map.Id, r.X, r.Y, npc.Id))
+                continue;
+            var (wx, wy) = nav.TileCenter(r.X, r.Y);
+            if (nav.HasClearSight(tx, ty, wx, wy))
+                continue;
+
+            var score = 100f - r.Steps * 12f;
+            if (nav.TryFindPeekTile(r.X, r.Y, tx, ty, out _, out _))
+                score += 40f;
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestIdx = i;
+            }
+        }
+
+        if (bestIdx <= 0)
+            return false;
+
+        var chosen = reachable[bestIdx];
+        _reservations.ReleaseAllFor(npc.Id);
+        _reservations.Claim(map.Id, chosen.X, chosen.Y, npc.Id);
+        f.CoverTile = (chosen.X, chosen.Y);
+        f.Phase = CombatTacticPhase.MovingToCover;
+        var path = scratch.PathBuffer;
+        TacticalField.ReconstructPath(reachable, bestIdx, path);
+        AStarPathfinder.SmoothTilePath(nav, sx, sy, path);
+        NpcMover.SetPath(npc, path);
+        return true;
+    }
+
+    private bool TryPlanFighterVantage(
+        Fighter f,
+        TileMap map,
+        NavGrid nav,
+        NavScratch scratch,
+        float tx,
+        float ty,
+        float desiredMin,
+        float desiredMax)
+    {
+        var npc = f.Npc;
+        var ts = map.TileSize;
+        var sx = npc.TileX(ts);
+        var sy = npc.TileY(ts);
+        var reachable = scratch.FloodBuffer;
+        TacticalField.Flood(nav, scratch, sx, sy, 8, reachable);
+
+        Span<float> allyAngles = stackalloc float[16];
+        var angleCount = 0;
+        for (var i = 0; i < _livingFightersScratch.Count && angleCount < allyAngles.Length; i++)
+        {
+            var other = _livingFightersScratch[i];
+            if (ReferenceEquals(other, npc))
+                continue;
+            allyAngles[angleCount++] = MathF.Atan2(other.Y + Npc.BodyHeight * 0.5f - ty, other.X + Npc.BodyWidth * 0.5f - tx);
+        }
+
+        var ideal = (desiredMin + desiredMax) * 0.5f;
+        var bestIdx = -1;
+        var bestScore = float.NegativeInfinity;
+        for (var i = 1; i < reachable.Count; i++)
+        {
+            var r = reachable[i];
+            if (_reservations.IsClaimedByOther(map.Id, r.X, r.Y, npc.Id))
+                continue;
+            var (wx, wy) = nav.TileCenter(r.X, r.Y);
+            var d = Hypot(wx - tx, wy - ty);
+            if (d < desiredMin * 0.6f || d > f.Def.Range)
+                continue;
+            if (!nav.HasClearSight(wx, wy, tx, ty))
+                continue;
+
+            var score = 100f - MathF.Abs(d - ideal) * 0.5f - r.Steps * 5.5f;
+            if (nav.HasCoverAgainst(r.X, r.Y, tx, ty))
+                score += 28f;
+
+            if (angleCount > 0)
+            {
+                var candAngle = MathF.Atan2(wy - ty, wx - tx);
+                var minGap = MathF.PI;
+                for (var a = 0; a < angleCount; a++)
+                {
+                    var diff = MathF.Abs(candAngle - allyAngles[a]);
+                    if (diff > MathF.PI) diff = MathF.Tau - diff;
+                    if (diff < minGap) minGap = diff;
+                }
+                score += minGap < 0.35f ? -20f : MathF.Min(24f, minGap * 16f);
+            }
+
+            if (score > bestScore)
+            {
+                bestScore = score;
+                bestIdx = i;
+            }
+        }
+
+        if (bestIdx <= 0)
+            return false;
+
+        var chosen = reachable[bestIdx];
+        _reservations.ReleaseAllFor(npc.Id);
+        _reservations.Claim(map.Id, chosen.X, chosen.Y, npc.Id);
+        f.Phase = CombatTacticPhase.Flanking;
+        var path = scratch.PathBuffer;
+        TacticalField.ReconstructPath(reachable, bestIdx, path);
+        AStarPathfinder.SmoothTilePath(nav, sx, sy, path);
+        NpcMover.SetPath(npc, path);
+        return true;
+    }
+
+    private static MovePace PaceFromSpeed(float speed) => speed switch
+    {
+        >= 64f => MovePace.Sprint,
+        >= 52f => MovePace.Hurry,
+        >= 38f => MovePace.Walk,
+        _ => MovePace.Stroll
+    };
 
     /// <summary>Where friend <paramref name="index"/> stands relative to the player, in tiles.</summary>
     private static (float X, float Y) AllySlot(int index) => (index % 4) switch
@@ -706,24 +1046,29 @@ public sealed class EncounterRun
         _ => (-1.8f, -0.6f)
     };
 
-    private void UpdateAllies(float dt, TileMap map, Player player)
+    private void UpdateAllies(float dt, TileMap map, Player player, NpcWorld npcs)
     {
+        var nav = npcs.NavCache.GetOrBuild(map);
+        var scratch = npcs.NavCache.Scratch;
         var ts = map.TileSize;
         var playerX = player.X + Player.BodyWidth * 0.5f;
         var playerY = player.Y + Player.BodyHeight * 0.5f;
         var holster = AlliesHolstered();
+
+        _livingAlliesScratch.Clear();
+        for (var i = 0; i < _allies.Count; i++)
+            _livingAlliesScratch.Add(_allies[i].Npc);
+
         for (var ai = 0; ai < _allies.Count; ai++)
         {
             var a = _allies[ai];
             var npc = a.Npc;
-            // each friend keeps their own spot at the player's shoulder (back-left, back-right, behind...) and their
-            // own pace, so two friends never walk as one
             var slot = AllySlot(ai);
             var (slotX, slotY) = (slot.X * ts, slot.Y * ts);
-            var pace = 1f + 0.12f * (ai % 3) - 0.06f;
             if (holster is { } h)
                 npc.WeaponHolstered = h;
             a.FireCooldown = MathF.Max(0f, a.FireCooldown - dt);
+            a.RepathTimer = MathF.Max(0f, a.RepathTimer - dt);
             a.BarkTimer -= dt;
 
             // never dies: at a fifth of their health they duck for a few seconds and get up again
@@ -731,6 +1076,7 @@ public sealed class EncounterRun
             {
                 npc.Health.ReviveFull();
                 a.DownTimer = 3.5f;
+                NpcMover.ClearPath(npc);
                 _barks.Enqueue((npc.Id, "I'm hit — I'm fine, I'm fine!"));
             }
 
@@ -740,20 +1086,25 @@ public sealed class EncounterRun
             if (dp > ts * 14f)
             {
                 // fell too far behind: catch up out of sight
-                var (rx, ry) = Collision.ResolveWalkableSpawn(map, (int)((playerX + slotX) / ts), (int)((playerY + slotY) / ts));
-                npc.X = rx * ts + (ts - Npc.BodyWidth) * 0.5f;
-                npc.Y = ry * ts + (ts - Npc.BodyHeight) * 0.5f;
+                var (rx, ry) = nav.ResolveWalkable((int)((playerX + slotX) / ts), (int)((playerY + slotY) / ts));
+                var (wx, wy) = nav.NpcOriginForTile(rx, ry);
+                npc.X = wx;
+                npc.Y = wy;
+                NpcMover.ClearPath(npc);
+                npc.ResetVelocity();
+                npc.Anim.ResetMotion();
                 continue;
             }
 
             if (a.DownTimer > 0f)
             {
                 a.DownTimer -= dt;
+                NpcLocomotion.StepStop(npc, map, dt);
                 NpcLocomotion.StepAnim(npc, false, dt);
                 continue;
             }
 
-            // nearest visible enemy
+            // nearest visible enemy (unified NavGrid LOS)
             Npc? target = null;
             var best = 230f;
             foreach (var g in _groups)
@@ -765,7 +1116,7 @@ public sealed class EncounterRun
                     var ex = f.Npc.X + Npc.BodyWidth * 0.5f;
                     var ey = f.Npc.Y + Npc.BodyHeight * 0.5f;
                     var d = Hypot(ex - cx, ey - cy);
-                    if (d < best && Los(map, cx, cy, ex, ey))
+                    if (d < best && nav.HasClearSight(cx, cy, ex, ey))
                     {
                         best = d;
                         target = f.Npc;
@@ -773,34 +1124,71 @@ public sealed class EncounterRun
                 }
             }
 
-            // keep to their spot behind the player's shoulder
-            float mx = 0f, my = 0f;
-            var gx = playerX + slotX - cx;
-            var gy = playerY + slotY - cy;
-            if (Hypot(gx, gy) > ts * (0.9f + 0.25f * ai))
-            {
-                mx = gx;
-                my = gy;
-            }
+            // Navigate to shoulder slot (or nearby directional cover when fighting) using smoothed A* + NpcLocomotion!
+            var desiredWorldX = playerX + slotX;
+            var desiredWorldY = playerY + slotY;
+            var distToGoal = Hypot(desiredWorldX - cx, desiredWorldY - cy);
+            var pace = dp > ts * 5f ? MovePace.Sprint : MovePace.Hurry;
 
-            // and step apart if they bump into another friend
-            for (var oi = 0; oi < _allies.Count; oi++)
+            if (a.RepathTimer <= 0f && (distToGoal > ts * (1.1f + 0.2f * ai) || (target is not null && !nav.HasCoverAgainst(npc.TileX(ts), npc.TileY(ts), target.X + Npc.BodyWidth * 0.5f, target.Y + Npc.BodyHeight * 0.5f))))
             {
-                if (oi == ai)
-                    continue;
-                var o = _allies[oi].Npc;
-                var sx = cx - (o.X + Npc.BodyWidth * 0.5f);
-                var sy = cy - (o.Y + Npc.BodyHeight * 0.5f);
-                var sd = Hypot(sx, sy);
-                if (sd < ts * 1.1f)
+                a.RepathTimer = 0.7f;
+                var (goalTx, goalTy) = nav.ResolveWalkable((int)(desiredWorldX / ts), (int)(desiredWorldY / ts));
+
+                if (target is not null && dp <= ts * 5.5f)
                 {
-                    var push = sd < 0.01f ? (ai < oi ? -1f : 1f) : 1f / sd;
-                    mx += (sd < 0.01f ? push : sx * push) * ts;
-                    my += sd < 0.01f ? 0f : sy * push * ts * 0.5f;
+                    var ex = target.X + Npc.BodyWidth * 0.5f;
+                    var ey = target.Y + Npc.BodyHeight * 0.5f;
+                    var flood = scratch.FloodBuffer;
+                    TacticalField.Flood(nav, scratch, goalTx, goalTy, 3, flood);
+                    var bestCovScore = float.NegativeInfinity;
+                    for (var fi = 0; fi < flood.Count; fi++)
+                    {
+                        var r = flood[fi];
+                        if (_reservations.IsClaimedByOther(map.Id, r.X, r.Y, npc.Id))
+                            continue;
+                        var (fwx, fwy) = nav.TileCenter(r.X, r.Y);
+                        if (!nav.HasClearSight(fwx, fwy, ex, ey))
+                            continue;
+                        var sc = 20f - r.Steps * 4f + (nav.HasCoverAgainst(r.X, r.Y, ex, ey) ? 24f : 0f);
+                        if (sc > bestCovScore)
+                        {
+                            bestCovScore = sc;
+                            goalTx = r.X;
+                            goalTy = r.Y;
+                        }
+                    }
+                }
+
+                var sx = npc.TileX(ts);
+                var sy = npc.TileY(ts);
+                if (sx != goalTx || sy != goalTy)
+                {
+                    var path = scratch.PathBuffer;
+                    if (AStarPathfinder.FindPath(nav, scratch, sx, sy, goalTx, goalTy, path, useTerrainCosts: false))
+                    {
+                        AStarPathfinder.SmoothTilePath(nav, sx, sy, path);
+                        _reservations.ReleaseAllFor(npc.Id);
+                        _reservations.Claim(map.Id, goalTx, goalTy, npc.Id);
+                        NpcMover.SetPath(npc, path);
+                    }
                 }
             }
 
-            Step(npc, map, mx, my, (dp > ts * 5f ? 80f : 60f) * pace * dt, 1f, dt);
+            if (npc.Path.Count > 0)
+            {
+                var stuck = NpcLocomotion.StepPath(npc, map, dt, pace, _livingAlliesScratch, (playerX, playerY), faceMovement: target is null);
+                if (stuck)
+                {
+                    NpcMover.ClearPath(npc);
+                    a.RepathTimer = 0f;
+                }
+            }
+            else
+            {
+                NpcLocomotion.StepStop(npc, map, dt);
+                NpcLocomotion.StepAnim(npc, false, dt);
+            }
 
             if (target is not null)
             {
@@ -823,16 +1211,7 @@ public sealed class EncounterRun
             }
             else
             {
-                if (mx != 0f || my != 0f)
-                    npc.Facing = WalkAnim.FromDelta(mx, my, npc.Facing);
-                // nothing to shoot: the gun points where they're facing (never at the player)
-                var (fx, fy) = npc.Facing switch
-                {
-                    Facing.North => (0f, -1f),
-                    Facing.East => (1f, 0f),
-                    Facing.West => (-1f, 0f),
-                    _ => (0f, 1f)
-                };
+                var (fx, fy) = PerceptionSystem.FacingVector(npc.Facing);
                 npc.AimTargetX = cx + fx * ts * 3f;
                 npc.AimTargetY = npc.Y + Npc.BodyHeight + fy * ts * 3f;
             }
@@ -848,53 +1227,7 @@ public sealed class EncounterRun
         _ => null
     };
 
-    private static void Step(Npc npc, TileMap map, float mx, float my, float step, float slideSign, float dt)
-    {
-        var len = Hypot(mx, my);
-        if (len < 0.01f)
-        {
-            NpcLocomotion.StepAnim(npc, false, dt);
-            return;
-        }
-
-        var nx = npc.X;
-        var ny = npc.Y;
-        Collision.Move(map, ref nx, ref ny, Npc.BodyWidth, Npc.BodyHeight, mx / len * step, my / len * step);
-        if (MathF.Abs(nx - npc.X) + MathF.Abs(ny - npc.Y) < step * 0.2f)
-            Collision.Move(map, ref nx, ref ny, Npc.BodyWidth, Npc.BodyHeight, -my / len * slideSign * step, mx / len * slideSign * step);
-        var moved = MathF.Abs(nx - npc.X) + MathF.Abs(ny - npc.Y) > 0.05f;
-        npc.X = nx;
-        npc.Y = ny;
-        NpcLocomotion.StepAnim(npc, moved, dt);
-    }
-
     private float Jitter(float r) => ((float)_rng.NextDouble() * 2f - 1f) * r;
-
-    private static bool Los(TileMap map, float x0, float y0, float x1, float y1)
-    {
-        var dx = x1 - x0;
-        var dy = y1 - y0;
-        var len = Hypot(dx, dy);
-        if (len < 1f)
-            return true;
-        var steps = (int)MathF.Ceiling(len / 8f);
-        var ts = map.TileSize;
-        for (var i = 1; i < steps; i++)
-        {
-            var t = (float)i / steps;
-            var px = x0 + dx * t;
-            var py = y0 + dy * t;
-            if (map.IsBlocked((int)(px / ts), (int)(py / ts)))
-                return false;
-            foreach (var box in map.SolidBoxes)
-            {
-                if (px >= box.X && px <= box.X + box.W && py >= box.Y && py <= box.Y + box.H)
-                    return false;
-            }
-        }
-
-        return true;
-    }
 
     private static float Hypot(float x, float y) => MathF.Sqrt(x * x + y * y);
 }

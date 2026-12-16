@@ -53,6 +53,11 @@ public sealed class Npc
     public BodyDamageState BodyDamage { get; } = new();
     public float X { get; set; }
     public float Y { get; set; }
+    /// <summary>Current velocity in px/s for gradual start/stop easing (mirrors Player).</summary>
+    public float VelX { get; set; }
+    public float VelY { get; set; }
+    /// <summary>True once a movement or braking step has run for this NPC during the current AI tick.</summary>
+    internal bool SteppedThisTick { get; set; }
     public bool Alerted { get; set; }
     public float FightCooldown { get; set; }
     public Facing Facing { get; set; } = Facing.South;
@@ -147,6 +152,13 @@ public sealed class Npc
 
     public int TileX(int tileSize) => (int)((X + BodyWidth / 2f) / tileSize);
     public int TileY(int tileSize) => (int)((Y + BodyHeight / 2f) / tileSize);
+
+    /// <summary>Clears carried momentum (teleports, door transitions, death, bed).</summary>
+    public void ResetVelocity()
+    {
+        VelX = 0f;
+        VelY = 0f;
+    }
 
     public bool IsAdjacentTo(int playerTileX, int playerTileY, int tileSize)
     {

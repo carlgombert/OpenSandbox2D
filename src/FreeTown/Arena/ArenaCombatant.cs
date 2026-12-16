@@ -15,6 +15,10 @@ public sealed class ArenaCombatant
     public ArenaTeam Team { get; set; }
     public LoadoutDef Loadout { get; set; }
     public PlayerAppearance? Look { get; set; }
+    /// <summary>True for the single Hunter ("Piggy") in Manhunt mode.</summary>
+    public bool IsManhuntHunter { get; set; }
+    /// <summary>Optional fixed character sprite id (e.g. "piggy") overriding composed player/bot looks.</summary>
+    public string? SpriteOverride { get; set; }
 
     // Scoreboard counters
     public int Kills { get; set; }
@@ -64,6 +68,8 @@ public sealed class ArenaCombatant
     // World position snapshot (updated every tick for radar, spawn picker, and bot AI)
     public float X { get; set; }
     public float Y { get; set; }
+    /// <summary>Current aim direction in radians (used by Flashlight mode cone vision).</summary>
+    public float AimAngle { get; set; }
 
     public ArenaCombatant(string key, int simId, string? botId, string name, ArenaTeam team, LoadoutDef loadout)
     {
@@ -91,13 +97,13 @@ public sealed class ArenaCombatant
         return incoming - absorbed;
     }
 
-    public void PrepareForSpawn(int baseMaxHealth)
+    public void PrepareForSpawn(int baseMaxHealth, int? armorOverride = null)
     {
         Alive = true;
         MaxHealth = baseMaxHealth;
         Health = baseMaxHealth;
-        ArmorHp = Perk.StartingArmor;
-        MaxArmorHp = Math.Max(60, Perk.StartingArmor);
+        ArmorHp = armorOverride ?? Perk.StartingArmor;
+        MaxArmorHp = Math.Max(60, ArmorHp);
         TimeSinceDamaged = 99f;
         RegenCarry = 0f;
         SyncedHealth = Health;

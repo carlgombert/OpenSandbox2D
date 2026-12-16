@@ -8,25 +8,43 @@
       "corpse": ["My God...", "Somebody call someone!", "Not here..."],
       "aimedAt": ["Put that down!", "Watch where you point that!", "Are you crazy?"],
       "stoicShot": ["Take that outside.", "Not in here."],
-      "stoicHit": ["Excuse me.", "Watch it."]
+      "stoicHit": ["Excuse me.", "Watch it."],
+      "door_welcome": ["Come in, close the door.", "Yes? What do you need?", "Door sticks a little."],
+      "gun_indoors": ["Hey—keep that holstered in here.", "Put that away inside, please.", "Not indoors, friend."],
+      "greet": ["Morning.", "Cold out today.", "Still waiting on the bus?", "Same weather as yesterday.", "Quiet afternoon."],
+      "greet_reply": ["Could be worse.", "Tell me about it.", "Always something.", "At least it is not raining.", "Yeah, same here."],
+      "work": ["Let me check the ledger.", "Where did I put that stamp...", "Long shift today."],
+      "poi_bench": ["Good spot to rest the knees.", "Five minutes, then back to it."],
+      "poi_shop": ["Wonder if they got fresh bread.", "Prices went up again."],
+      "poi_drink": ["Need something warm.", "Just a quick one."],
+      "poi_casino": ["This machine owes me.", "One more spin."],
+      "poi_browse": ["Same old notices.", "Nobody reads these anyway."],
+      "poi_mourn": ["Rest easy.", "Time moves fast."]
     },
     "babushka_nina": {
       "suspicious": ["Hooligans again.", "No respect in this courtyard."],
       "flee": ["Lord have mercy!", "Bandits!"],
       "cower": ["Leave an old woman alone!"],
       "corpse": ["Right in front of Block 7! Disgraceful."],
-      "aimedAt": ["Point that at your own mother, hooligan!"]
+      "aimedAt": ["Point that at your own mother, hooligan!"],
+      "poi_bench": ["I see everything from this bench.", "Nobody sweeps this courtyard anymore."]
     },
     "shopkeeper_ivan": {
       "suspicious": ["Uh—hello? Everything okay out there?"],
       "combat": ["You think I'm a pushover?!", "Get out of my store!"],
-      "aimedAt": ["Whoa—easy, man, put it away!"]
+      "aimedAt": ["Whoa—easy, man, put it away!"],
+      "door_welcome": ["Welcome! Browse whatever you need.", "Hey—mind the bell on the door."],
+      "gun_indoors": ["Whoa, man, holster that in the shop!"],
+      "work": ["Inventory never lines up...", "Need to restock the shelves."]
     },
     "bartender_olga": {
       "stoicShot": ["Take it outside, sweetheart.", "You break a glass, you're paying."],
       "stoicHit": ["Hey! Watch the apron, baby."],
       "aimedAt": ["Put the toy away before you hurt yourself, honey."],
-      "corpse": ["Great. Now I gotta mop around that."]
+      "corpse": ["Great. Now I gotta mop around that."],
+      "door_welcome": ["Close the door, you're letting the draft in.", "Bar's open, sweetheart."],
+      "gun_indoors": ["Safety on, honey. Keep it off the bar."],
+      "work": ["Glasses don't wash themselves.", "Another slow evening."]
     },
     "conductor_pavel": {
       "stoicShot": ["Discharge of firearms is prohibited on station property.", "Keep clear of the yellow line."],
@@ -46,7 +64,9 @@
     "casino_barbu": {
       "stoicShot": ["Not on my floor.", "Security is on break. Do not test me."],
       "aimedAt": ["Lower it. You cannot afford the bullet."],
-      "corpse": ["Remove that from the carpet."]
+      "corpse": ["Remove that from the carpet."],
+      "door_welcome": ["Step inside. House rules apply."],
+      "gun_indoors": ["Check the hardware at the door, please."]
     },
     "joffery_hopstein": {
       "stoicShot": ["Let's all stay civilized here.", "Honestly, very tacky."],

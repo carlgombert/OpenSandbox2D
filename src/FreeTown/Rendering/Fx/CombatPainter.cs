@@ -51,28 +51,43 @@ public sealed class CombatPainter : IDisposable
         SpriteBatch sb,
         CombatFx fx,
         IReadOnlyList<Projectile> projectiles,
-        IEnumerable<BodyRef> dead)
+        IEnumerable<BodyRef> dead,
+        Func<float, float, bool>? visibleAt = null)
     {
         foreach (var m in fx.Scorches)
-            DrawScorch(sb, m);
+        {
+            if (visibleAt is null || visibleAt(m.X, m.Y))
+                DrawScorch(sb, m);
+        }
 
         foreach (var body in dead)
-            DrawPool(sb, body, fx.TryGetCorpse(body.Id, out var c) ? c : null);
+        {
+            if (visibleAt is null || visibleAt(body.FootX, body.FootY))
+                DrawPool(sb, body, fx.TryGetCorpse(body.Id, out var c) ? c : null);
+        }
 
         foreach (var limb in fx.Limbs)
         {
-            if (limb.Resting && limb.Pool > 0.02f)
+            if (limb.Resting && limb.Pool > 0.02f && (visibleAt is null || visibleAt(limb.X, limb.Y)))
                 DrawLimbPool(sb, limb);
         }
 
         foreach (var s in fx.Splats)
-            DrawSplat(sb, s);
+        {
+            if (visibleAt is null || visibleAt(s.X, s.Y))
+                DrawSplat(sb, s);
+        }
 
         foreach (var st in fx.Streaks)
-            DrawBloodStreak(sb, st);
+        {
+            if (visibleAt is null || visibleAt(st.X, st.Y))
+                DrawBloodStreak(sb, st);
+        }
 
         foreach (ref readonly var p in fx.Particles.Items)
         {
+            if (visibleAt is not null && !visibleAt(p.X, p.Y))
+                continue;
             if (p.Resting)
                 DrawResting(sb, p);
             else if (p.Kind is ParticleKind.Casing or ParticleKind.Shell or ParticleKind.Blood or ParticleKind.Gore && p.Z > 1f)
@@ -81,6 +96,8 @@ public sealed class CombatPainter : IDisposable
 
         foreach (var g in fx.Gibs)
         {
+            if (visibleAt is not null && !visibleAt(g.X, g.Y))
+                continue;
             if (g.Resting)
                 DrawGib(sb, g);
             else if (g.Z > 1f)
@@ -89,6 +106,8 @@ public sealed class CombatPainter : IDisposable
 
         foreach (var limb in fx.Limbs)
         {
+            if (visibleAt is not null && !visibleAt(limb.X, limb.Y))
+                continue;
             if (limb.Resting)
                 DrawSeveredLimb(sb, limb);
             else if (limb.Z > 1f)
@@ -99,6 +118,8 @@ public sealed class CombatPainter : IDisposable
         foreach (var p in projectiles)
         {
             if (!p.Alive)
+                continue;
+            if (visibleAt is not null && !visibleAt(p.X, p.Y))
                 continue;
             Dot(sb, p.X, p.Y, shadow);
             if (!p.Pellet)
@@ -423,11 +444,13 @@ public sealed class CombatPainter : IDisposable
 
     // ---- air layer (over actors, under lighting) -------------------------------------------
 
-    public void DrawAir(SpriteBatch sb, CombatFx fx)
+    public void DrawAir(SpriteBatch sb, CombatFx fx, Func<float, float, bool>? visibleAt = null)
     {
         foreach (ref readonly var p in fx.Particles.Items)
         {
             if (p.Resting || p.Kind == ParticleKind.Spark)
+                continue;
+            if (visibleAt is not null && !visibleAt(p.X, p.Y))
                 continue;
             var x = p.X;
             var y = p.Y - p.Z;
@@ -477,13 +500,13 @@ public sealed class CombatPainter : IDisposable
         // Tumbling airborne severed limbs and chunky gibs draw cleanly above actors until they land!
         foreach (var limb in fx.Limbs)
         {
-            if (!limb.Resting)
+            if (!limb.Resting && (visibleAt is null || visibleAt(limb.X, limb.Y)))
                 DrawSeveredLimb(sb, limb);
         }
 
         foreach (var gib in fx.Gibs)
         {
-            if (!gib.Resting)
+            if (!gib.Resting && (visibleAt is null || visibleAt(gib.X, gib.Y)))
                 DrawGib(sb, gib);
         }
     }
@@ -491,17 +514,27 @@ public sealed class CombatPainter : IDisposable
     // ---- glow layer (after the lightmap: stays bright at night) ----------------------------
 
     /// <param name="playerMuzzle">The player's gun tip this frame: their flashes ride the recoiling barrel.</param>
-    public void DrawGlow(SpriteBatch sb, CombatFx fx, IReadOnlyList<Projectile> projectiles, GunPose? playerMuzzle)
+    public void DrawGlow(
+        SpriteBatch sb,
+        CombatFx fx,
+        IReadOnlyList<Projectile> projectiles,
+        GunPose? playerMuzzle,
+        Func<float, float, bool>? visibleAt = null)
     {
         foreach (var p in projectiles)
         {
-            if (p.Alive)
-                DrawTracer(sb, p);
+            if (!p.Alive)
+                continue;
+            if (visibleAt is not null && !IsProjectileVisible(p, visibleAt))
+                continue;
+            DrawTracer(sb, p);
         }
 
         foreach (ref readonly var p in fx.Particles.Items)
         {
             if (p.Kind != ParticleKind.Spark || p.Resting)
+                continue;
+            if (visibleAt is not null && !visibleAt(p.X, p.Y))
                 continue;
             var age = p.Age01;
             var color = age < 0.3f ? Palette.White
@@ -519,16 +552,48 @@ public sealed class CombatPainter : IDisposable
         foreach (var f in fx.Flashes)
         {
             if (!f.Enemy && playerMuzzle is { } m)
+            {
                 DrawFlash(sb, f with { X = m.TipX, Y = m.TipY, Angle = m.Angle });
-            else
+            }
+            else if (visibleAt is null || visibleAt(f.X, f.Y + 9f))
+            {
                 DrawFlash(sb, f);
+            }
         }
 
         foreach (var sl in fx.Slashes)
-            DrawSlash(sb, sl);
+        {
+            if (visibleAt is null || visibleAt(sl.X, sl.Y))
+                DrawSlash(sb, sl);
+        }
 
         foreach (var ex in fx.Explosions)
-            DrawExplosion(sb, ex);
+        {
+            if (visibleAt is null || IsExplosionVisible(ex, visibleAt))
+                DrawExplosion(sb, ex);
+        }
+    }
+
+    private static bool IsProjectileVisible(Projectile p, Func<float, float, bool> visibleAt)
+    {
+        if (visibleAt(p.X, p.Y))
+            return true;
+        var speed = p.Speed;
+        if (speed < 1f)
+            return false;
+        var dx = p.Vx / speed;
+        var dy = p.Vy / speed;
+        var len = MathF.Min(p.Traveled + 2f, Math.Clamp(speed * 0.028f, 5f, 24f));
+        return visibleAt(p.X - dx * len, p.Y - dy * len);
+    }
+
+    private static bool IsExplosionVisible(ExplosionFx ex, Func<float, float, bool> visibleAt)
+    {
+        if (visibleAt(ex.X, ex.Y))
+            return true;
+        var r = ex.Radius * 0.5f;
+        return visibleAt(ex.X + r, ex.Y) || visibleAt(ex.X - r, ex.Y) ||
+               visibleAt(ex.X, ex.Y + r) || visibleAt(ex.X, ex.Y - r);
     }
 
     private void DrawTracer(SpriteBatch sb, Projectile p)

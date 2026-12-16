@@ -51,7 +51,18 @@ public sealed class ArenaHudView
 
         if (match.Phase == ArenaMatchPhase.Warmup)
         {
-            var box = new Rectangle(HudLayout.W / 2 - 84, HudLayout.H / 2 - 26, 168, 44);
+            var box = match.Config.IsManhunt
+                ? new Rectangle(HudLayout.W / 2 - 104, HudLayout.H / 2 - 30, 208, 54)
+                : new Rectangle(HudLayout.W / 2 - 84, HudLayout.H / 2 - 26, 168, 44);
+            _paint.Panel(sb, box, PanelStyle.Plaque);
+            Color topAccent = match.Config.IsManhunt && match.IsHunter(match.FindPlayer(localSimId))
+                ? Palette.Named("signalred")
+                : Palette.Gold;
+            _paint.Rect(sb, box.X + 2, box.Y + 1, box.Width - 4, 2, topAccent);
+        }
+        else if (match.Phase == ArenaMatchPhase.RoundEnd)
+        {
+            var box = new Rectangle(HudLayout.W / 2 - 116, HudLayout.H / 2 - 30, 232, 54);
             _paint.Panel(sb, box, PanelStyle.Plaque);
             _paint.Rect(sb, box.X + 2, box.Y + 1, box.Width - 4, 2, Palette.Gold);
         }
@@ -72,8 +83,11 @@ public sealed class ArenaHudView
             var bar = new Rectangle(HudLayout.W / 2 - 118, HudLayout.H - 46, 236, 34);
             _paint.Panel(sb, bar, PanelStyle.Plaque);
             _paint.Rect(sb, bar.X + 2, bar.Y + 1, bar.Width - 4, 2, Palette.Named("coral"));
-            float pct = 1f - Math.Clamp(local.RespawnTimer / ArenaMatchState.RespawnSeconds, 0f, 1f);
-            _paint.Rect(sb, bar.X + 10, bar.Bottom - 7, (int)((bar.Width - 20) * pct), 3, Palette.Gold);
+            if (!match.Config.IsManhunt)
+            {
+                float pct = 1f - Math.Clamp(local.RespawnTimer / ArenaMatchState.RespawnSeconds, 0f, 1f);
+                _paint.Rect(sb, bar.X + 10, bar.Bottom - 7, (int)((bar.Width - 20) * pct), 3, Palette.Gold);
+            }
         }
 
         if (showScoreboard)
@@ -88,8 +102,34 @@ public sealed class ArenaHudView
         if (match.Phase == ArenaMatchPhase.Warmup)
         {
             int count = Math.Max(1, (int)MathF.Ceiling(match.PhaseTimer));
-            t.Draw(ArenaMatchConfig.ModeName(match.Config.Mode).ToUpperInvariant(), HudLayout.W / 2, HudLayout.H / 2 - 19, HudLayout.Tiny, Palette.Gold, TextAlign.Center);
-            t.Draw($"MATCH STARTS IN {count}", HudLayout.W / 2, HudLayout.H / 2 - 5, 9.5f, Palette.Paper, TextAlign.Center);
+            if (match.Config.IsManhunt)
+            {
+                bool isPiggy = match.IsHunter(match.FindPlayer(localSimId));
+                t.Draw($"MANHUNT  ·  ROUND {match.RoundNumber}  (BEST OF 3)",
+                    HudLayout.W / 2, HudLayout.H / 2 - 23, HudLayout.Tiny, Palette.Gold, TextAlign.Center);
+                string roleLine = isPiggy
+                    ? "YOU ARE PIGGY  —  HUNT THEM ALL"
+                    : "YOU ARE HUNTED  —  SURVIVE PIGGY";
+                t.Draw(roleLine, HudLayout.W / 2, HudLayout.H / 2 - 12, HudLayout.Small,
+                    isPiggy ? Palette.Named("coral") : Palette.Named("sky"), TextAlign.Center);
+                t.Draw($"ROUND STARTS IN {count}", HudLayout.W / 2, HudLayout.H / 2 + 2, 9.5f, Palette.Paper, TextAlign.Center);
+            }
+            else
+            {
+                string modeHeader = match.Config.IsFlashlight && match.Config.Mode != ArenaModeKind.Flashlight
+                    ? $"{ArenaMatchConfig.ModeName(match.Config.Mode).ToUpperInvariant()} · FLASHLIGHT"
+                    : ArenaMatchConfig.ModeName(match.Config.Mode).ToUpperInvariant();
+                t.Draw(modeHeader, HudLayout.W / 2, HudLayout.H / 2 - 19, HudLayout.Tiny, Palette.Gold, TextAlign.Center);
+                t.Draw($"MATCH STARTS IN {count}", HudLayout.W / 2, HudLayout.H / 2 - 5, 9.5f, Palette.Paper, TextAlign.Center);
+            }
+        }
+        else if (match.Phase == ArenaMatchPhase.RoundEnd)
+        {
+            int nextSecs = Math.Max(1, (int)MathF.Ceiling(match.PhaseTimer));
+            t.Draw(match.RoundHeadline, HudLayout.W / 2, HudLayout.H / 2 - 22, HudLayout.Small, Palette.Gold, TextAlign.Center);
+            t.Draw($"HUNTED {match.AlphaScore}  -  {match.BravoScore} PIGGY",
+                HudLayout.W / 2, HudLayout.H / 2 - 7, HudLayout.Body, Palette.Paper, TextAlign.Center);
+            t.Draw($"Next round in {nextSecs}s", HudLayout.W / 2, HudLayout.H / 2 + 10, HudLayout.Tiny, Palette.Named("fog"), TextAlign.Center);
         }
         else if (match.Phase == ArenaMatchPhase.PostMatch)
         {
@@ -109,7 +149,10 @@ public sealed class ArenaHudView
             string by = string.IsNullOrWhiteSpace(local.KillerCamName) ? "ELIMINATED"
                 : $"ELIMINATED BY {local.KillerCamName.ToUpperInvariant()}  ·  {local.KillerCamWeapon}";
             t.Draw(by, HudLayout.W / 2, cy, HudLayout.Small, Palette.Named("coral"), TextAlign.Center);
-            t.Draw($"Respawning in {MathF.Ceiling(MathF.Max(0.1f, local.RespawnTimer)):0}s", HudLayout.W / 2, cy + 12, HudLayout.Tiny, Palette.Paper, TextAlign.Center);
+            string sub = match.Config.IsManhunt
+                ? $"Waiting for round end  ·  {match.AliveHuntedCount}/{match.TotalHuntedCount} Hunted alive"
+                : $"Respawning in {MathF.Ceiling(MathF.Max(0.1f, local.RespawnTimer)):0}s";
+            t.Draw(sub, HudLayout.W / 2, cy + 12, HudLayout.Tiny, Palette.Paper, TextAlign.Center);
         }
 
         if (showScoreboard)
@@ -120,7 +163,8 @@ public sealed class ArenaHudView
 
     private void DrawVitalsPixels(SpriteBatch sb, ArenaMatchState match, ArenaCombatant local)
     {
-        Color teamCol = !match.Config.IsTeamMode ? Palette.Gold
+        Color teamCol = !match.Config.HasTeams ? Palette.Gold
+            : local.IsManhuntHunter ? Palette.Named("signalred")
             : local.Team == ArenaTeam.Bravo ? Palette.Named("coral") : Palette.Named("sky");
 
         _paint.Panel(sb, VitalsBox, PanelStyle.Plaque);
@@ -128,7 +172,8 @@ public sealed class ArenaHudView
 
         float hpPct = Math.Clamp(local.Health / (float)Math.Max(1, local.MaxHealth), 0f, 1f);
         bool lowHp = hpPct <= 0.30f;
-        bool regening = !match.Config.Hardcore && local.Health < local.MaxHealth &&
+        bool regening = !match.Config.Hardcore && !(match.Config.IsManhunt && local.IsManhuntHunter) &&
+            local.Health < local.MaxHealth &&
             local.TimeSinceDamaged >= ArenaMatchState.BaseRegenDelay * local.Perk.RegenDelayScale;
 
         var hpTrack = new Rectangle(VitalsBox.X + 9, VitalsBox.Y + 7, 88, 8);
@@ -168,18 +213,29 @@ public sealed class ArenaHudView
         else if (match.Config.Hardcore)
             t.Draw("HC", VitalsBox.Right - 7, VitalsBox.Y + 16.5f, HudLayout.Tiny, Palette.Named("coral"), TextAlign.Right);
 
-        t.Draw(local.Perk.ShortTag, VitalsBox.X + 9, VitalsBox.Y + 29, HudLayout.Tiny, Palette.Gold);
-        string streakTxt = local.CurrentStreak > 0 ? $"STREAK {local.CurrentStreak}"
-            : (match.Config.IsTeamMode ? local.Team.ToString().ToUpperInvariant() : "SOLO");
-        t.Draw(streakTxt, VitalsBox.Right - 7, VitalsBox.Y + 29, HudLayout.Tiny,
-            local.CurrentStreak >= 3 ? Palette.Gold : Palette.Named("fog"), TextAlign.Right);
+        if (match.Config.IsManhunt)
+        {
+            string roleTag = local.IsManhuntHunter ? "PIGGY · HUNTER" : "HUNTED";
+            Color roleCol = local.IsManhuntHunter ? Palette.Named("coral") : Palette.Named("sky");
+            t.Draw(roleTag, VitalsBox.X + 9, VitalsBox.Y + 29, HudLayout.Tiny, roleCol);
+            t.Draw($"{match.AliveHuntedCount}/{match.TotalHuntedCount} ALIVE", VitalsBox.Right - 7, VitalsBox.Y + 29,
+                HudLayout.Tiny, Palette.Gold, TextAlign.Right);
+        }
+        else
+        {
+            t.Draw(local.Perk.ShortTag, VitalsBox.X + 9, VitalsBox.Y + 29, HudLayout.Tiny, Palette.Gold);
+            string streakTxt = local.CurrentStreak > 0 ? $"STREAK {local.CurrentStreak}"
+                : (match.Config.IsTeamMode ? local.Team.ToString().ToUpperInvariant() : "SOLO");
+            t.Draw(streakTxt, VitalsBox.Right - 7, VitalsBox.Y + 29, HudLayout.Tiny,
+                local.CurrentStreak >= 3 ? Palette.Gold : Palette.Named("fog"), TextAlign.Right);
+        }
     }
 
     // ------------------------------------------------------------------ Bottom-Right Weapon, Ammo & Streaks
 
     private void DrawWeaponAndStreaksPixels(SpriteBatch sb, ArenaMatchState match, ArenaCombatant local, GunState? activeGun)
     {
-        if (match.Config.KillstreaksEnabled && match.Config.Mode != ArenaModeKind.GunGame)
+        if (match.Config.AllowsKillstreaks)
         {
             _paint.Panel(sb, StreakStrip, PanelStyle.Plaque);
             bool[] ready = { local.UavReady, local.FlakReady, local.MortarReady };
@@ -228,7 +284,7 @@ public sealed class ArenaHudView
 
         // Bottom divider + Primary/Secondary highlight
         _paint.Rect(sb, WeaponBox.X + 5, WeaponBox.Bottom - 13, WeaponBox.Width - 10, 1, Palette.Named("coal"));
-        if (match.Config.Mode != ArenaModeKind.GunGame)
+        if (match.Config.Mode is not (ArenaModeKind.GunGame or ArenaModeKind.Manhunt))
         {
             var hl = local.ActivePrimary
                 ? new Rectangle(WeaponBox.X + 5, WeaponBox.Bottom - 12, 70, 9)
@@ -239,7 +295,7 @@ public sealed class ArenaHudView
 
     private void DrawWeaponAndStreaksText(in UiText t, ArenaMatchState match, ArenaCombatant local, GunState? activeGun)
     {
-        if (match.Config.KillstreaksEnabled && match.Config.Mode != ArenaModeKind.GunGame)
+        if (match.Config.AllowsKillstreaks)
         {
             string[] names = { "3 UAV", "5 FLAK", "7 MORTAR" };
             bool[] ready = { local.UavReady, local.FlakReady, local.MortarReady };
@@ -278,8 +334,14 @@ public sealed class ArenaHudView
         if (w is not null)
             t.Draw(LoadoutCatalog.FireModeTag(w), WeaponBox.Right - 8, WeaponBox.Y + 19f, HudLayout.Tiny, Palette.Named("fog"), TextAlign.Right);
 
-        // Bottom strip: Primary / Secondary OR Next Gun Game tier
-        if (match.Config.Mode == ArenaModeKind.GunGame)
+        // Bottom strip: Manhunt role gear / Gun Game next tier / Primary & Secondary
+        if (match.Config.IsManhunt)
+        {
+            string gearTxt = local.IsManhuntHunter ? "BUTCHER KNIFE  ·  NIGHT SIGHT" : "PISTOL  ·  FLASHLIGHT CONE";
+            Color gearCol = local.IsManhuntHunter ? Palette.Named("coral") : Palette.Gold;
+            t.Draw(gearTxt, WeaponBox.Center.X, WeaponBox.Bottom - 10.5f, HudLayout.Tiny, gearCol, TextAlign.Center);
+        }
+        else if (match.Config.Mode == ArenaModeKind.GunGame)
         {
             int nextTier = local.GunGameTier + 1;
             string nextTxt = nextTier < _catalog.GunGameLadder.Count
@@ -306,7 +368,7 @@ public sealed class ArenaHudView
     private void DrawTopBarPixels(SpriteBatch sb, ArenaMatchState match)
     {
         _paint.Panel(sb, TopBar, PanelStyle.Plaque);
-        if (match.Config.IsTeamMode)
+        if (match.Config.HasTeams)
         {
             _paint.Rect(sb, TopBar.X + 3, TopBar.Y + 3, 66, TopBar.Height - 6, Palette.Named("sky") * 0.25f);
             _paint.Rect(sb, TopBar.Right - 69, TopBar.Y + 3, 66, TopBar.Height - 6, Palette.Named("coral") * 0.25f);
@@ -320,7 +382,13 @@ public sealed class ArenaHudView
         string clock = $"{mins}:{secs:00}";
         int cx = TopBar.Center.X;
 
-        if (match.Config.Mode == ArenaModeKind.TeamDeathmatch)
+        if (match.Config.Mode == ArenaModeKind.Manhunt)
+        {
+            t.Draw($"HUNTED {match.AlphaScore}", TopBar.X + 36, 11.5f, HudLayout.Small, Palette.Named("sky"), TextAlign.Center);
+            t.Draw($"R{match.RoundNumber} · {clock}", cx, 11.5f, HudLayout.Small, Palette.Paper, TextAlign.Center);
+            t.Draw($"{match.BravoScore} PIGGY", TopBar.Right - 36, 11.5f, HudLayout.Small, Palette.Named("coral"), TextAlign.Center);
+        }
+        else if (match.Config.Mode == ArenaModeKind.TeamDeathmatch)
         {
             t.Draw($"ALPHA {match.AlphaScore}", TopBar.X + 36, 11.5f, HudLayout.Small, Palette.Named("sky"), TextAlign.Center);
             t.Draw(clock, cx, 11f, HudLayout.Body, Palette.Paper, TextAlign.Center);
@@ -395,7 +463,8 @@ public sealed class ArenaHudView
                 _paint.Rect(sb, box.X + 8, ry - 1, box.Width - 16, 13, Palette.Gold * 0.20f);
             else if (i % 2 == 0)
                 _paint.Rect(sb, box.X + 8, ry - 1, box.Width - 16, 13, Palette.Named("soot") * 0.55f);
-            Color stripe = !match.Config.IsTeamMode ? Palette.Gold
+            Color stripe = !match.Config.HasTeams ? Palette.Gold
+                : c.IsManhuntHunter ? Palette.Named("signalred")
                 : c.Team == ArenaTeam.Bravo ? Palette.Named("coral") : Palette.Named("sky");
             _paint.Rect(sb, box.X + 8, ry, 3, 11, stripe);
             ry += 14;
@@ -405,7 +474,10 @@ public sealed class ArenaHudView
     private void DrawScoreboardText(in UiText t, ArenaMatchState match, int localSimId)
     {
         var box = new Rectangle(60, 40, 360, 188);
-        t.Draw($"{ArenaMatchConfig.ModeName(match.Config.Mode).ToUpperInvariant()}  ·  {match.MapDef.NameEn.ToUpperInvariant()}",
+        string sbMode = match.Config.IsFlashlight && match.Config.Mode != ArenaModeKind.Flashlight
+            ? $"{ArenaMatchConfig.ModeName(match.Config.Mode).ToUpperInvariant()} · FLASHLIGHT"
+            : ArenaMatchConfig.ModeName(match.Config.Mode).ToUpperInvariant();
+        t.Draw($"{sbMode}  ·  {match.MapDef.NameEn.ToUpperInvariant()}",
             box.X + 12, box.Y + 5.5f, 7.5f, Palette.Gold);
 
         var tan = Palette.Named("tan");
@@ -423,8 +495,10 @@ public sealed class ArenaHudView
         {
             var c = rows[i];
             bool isLocal = !c.IsBot && c.SimId == localSimId;
-            Color col = isLocal ? Palette.Gold : Palette.Paper;
-            string tag = c.IsBot ? $"{c.Name} [BOT]" : c.Name;
+            Color col = isLocal ? Palette.Gold : c.IsManhuntHunter ? Palette.Named("coral") : Palette.Paper;
+            string tag = c.IsManhuntHunter
+                ? (c.IsBot ? $"{c.Name} [HUNTER·BOT]" : $"{c.Name} [HUNTER]")
+                : (c.IsBot ? $"{c.Name} [BOT]" : c.Name);
             t.Draw(tag, box.X + 16, ry, HudLayout.Small, col);
             int primaryVal = match.Config.Mode == ArenaModeKind.GunGame ? c.GunGameTier : c.Kills;
             t.Draw(primaryVal.ToString(), box.X + 196, ry, HudLayout.Small, col, TextAlign.Right);

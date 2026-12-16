@@ -149,7 +149,7 @@ public sealed class WalkRun
             }
             else
             {
-                npc.IsMoving = false;
+                NpcLocomotion.StepStop(npc, map, dt);
                 npc.AnimFrame = 0;
                 if (!leading || npc.Path.Count == 0)
                 {

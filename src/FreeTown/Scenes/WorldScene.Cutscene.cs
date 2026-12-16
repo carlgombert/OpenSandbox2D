@@ -124,6 +124,7 @@ public sealed partial class WorldScene
         npc.Y = tileY * ts + (ts - Npc.BodyHeight) / 2f;
         npc.Facing = ParseCutsceneFacing(facing, npc.Facing);
         npc.IsMoving = moving;
+        npc.ResetVelocity();
         // Walk back to the schedule spot once the cutscene lets go (the brain only re-paths on request).
         NpcAi.NpcMover.ClearPath(npc);
         npc.NeedsRepath = true;

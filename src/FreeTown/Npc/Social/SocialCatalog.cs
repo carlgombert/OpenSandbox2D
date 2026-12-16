@@ -55,6 +55,11 @@ public sealed class SocialCatalog
         new Dictionary<string, Dictionary<string, string[]>>(StringComparer.OrdinalIgnoreCase),
         new List<SocialLinkDef>());
 
+    public bool HasBarkTag(string tag) =>
+        _barks.TryGetValue("default", out var def) &&
+        def.TryGetValue(tag, out var lines) &&
+        lines.Length > 0;
+
     public string? PickBark(string npcId, string tag, Random rng)
     {
         if (_barks.TryGetValue(npcId, out var specific) &&

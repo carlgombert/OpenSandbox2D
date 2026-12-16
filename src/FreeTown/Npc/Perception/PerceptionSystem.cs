@@ -50,6 +50,7 @@ public static class PerceptionSystem
         brain.BarkCooldown = MathF.Max(0f, brain.BarkCooldown - dt);
         brain.PanicShoutCooldown = MathF.Max(0f, brain.PanicShoutCooldown - dt);
         brain.StoicFlinchTimer = MathF.Max(0f, brain.StoicFlinchTimer - dt);
+        brain.SuppressionTimer = MathF.Max(0f, brain.SuppressionTimer - dt);
         if (brain.PenaltyTimer > 0f)
         {
             brain.PenaltyTimer = MathF.Max(0f, brain.PenaltyTimer - dt);
@@ -133,6 +134,20 @@ public static class PerceptionSystem
                     {
                         HandleAimedAt(agent, p, px, py, dist, frame.Players, social, rng, barkPacer);
                     }
+                }
+                else if (p.GunDrawn &&
+                         !isOutdoor &&
+                         dist <= 96f &&
+                         inCone &&
+                         brain.Alert == AlertState.Unaware &&
+                         brain.GreetingCooldown <= 0f &&
+                         !npc.IsDynamic)
+                {
+                    // Ambient uneasiness when a player walks around indoors with a drawn firearm (without false-alerting)
+                    brain.WatchOverrideTimer = MathF.Max(brain.WatchOverrideTimer, 2.2f);
+                    brain.GreetingCooldown = 16f;
+                    NpcPanic.FaceToward(npc, px, py);
+                    TrySpeak(agent, social, "gun_indoors", BarkKind.Ambient, rng, frame.Players, barkPacer);
                 }
             }
 
@@ -292,6 +307,9 @@ public static class PerceptionSystem
                     rec.TimeSinceSeen = 0f;
                     rec.ThreatScore = 1f;
                     rec.HighestReason = ThreatReason.ShotAtMe;
+                    if (npc.Panic == PanicKind.Fight)
+                        brain.SuppressionTimer = MathF.Max(brain.SuppressionTimer,
+                            agent.Combat.Style == CombatStyle.Defensive ? 1.5f : 0.85f);
                     RaiseAlert(agent, s.SourcePlayerId, social, rng, frame.Players, barkPacer);
                 }
             }
@@ -320,6 +338,39 @@ public static class PerceptionSystem
                     rec.ThreatScore = 1f;
                     rec.HighestReason = ThreatReason.WitnessedViolence;
                     RaiseAlert(agent, s.SourcePlayerId, social, rng, frame.Players, barkPacer);
+                }
+            }
+            else if (s.Kind == WorldStimulusKind.DoorUsed)
+            {
+                if (brain.Alert is AlertState.Searching or AlertState.Cautious && npc.Panic == PanicKind.Fight)
+                {
+                    // Searching or cautious guard/officer hears a nearby door open and pivots toward it!
+                    if (s.SourcePlayerId >= 0 && brain.Threats.TryGetValue(s.SourcePlayerId, out var trec))
+                    {
+                        trec.LastSeenMapId = s.MapId;
+                        trec.LastSeenX = s.X;
+                        trec.LastSeenY = s.Y;
+                        trec.TimeSinceSeen = 0f;
+                        brain.SearchExtrapolated = false;
+                        brain.SearchTimer = MathF.Max(brain.SearchTimer, 6.0f);
+                        npc.NeedsRepath = true;
+                    }
+                    else
+                    {
+                        RaiseSuspicious(agent, s.MapId, s.X, s.Y, social, rng, frame.Players, barkPacer);
+                    }
+                }
+                else if (brain.Alert == AlertState.Unaware &&
+                         brain.BusyWithPlayerId is null &&
+                         brain.GreetingCooldown <= 0f &&
+                         npc.Activity == NpcActivity.Work &&
+                         npc.MapId.StartsWith("interior", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Shopkeeper / clerk / bartender glances toward the entrance and greets arriving customer
+                    NpcPanic.FaceToward(npc, s.X, s.Y);
+                    brain.WatchOverrideTimer = MathF.Max(brain.WatchOverrideTimer, 2.4f);
+                    brain.GreetingCooldown = 18f;
+                    TrySpeak(agent, social, "door_welcome", BarkKind.Ambient, rng, frame.Players, barkPacer);
                 }
             }
             else if (s.Kind == WorldStimulusKind.PanicShout && s.ContagionDepth < MaxContagionDepth)
@@ -382,6 +433,13 @@ public static class PerceptionSystem
             rec.HasDirectLos = true;
             rec.ThreatScore = 1f;
             rec.HighestReason = ThreatReason.HitMe;
+            if (agent.Entity.Panic == PanicKind.Fight)
+            {
+                var lowHp = agent.Entity.Health.Max > 0 &&
+                            (float)agent.Entity.Health.Current / agent.Entity.Health.Max <= 0.65f;
+                if (agent.Combat.Style == CombatStyle.Defensive || lowHp)
+                    brain.SuppressionTimer = MathF.Max(brain.SuppressionTimer, 1.25f);
+            }
             RaiseAlert(agent, attackerPlayerId, social, rng, null, barkPacer);
         }
     }
@@ -491,6 +549,7 @@ public static class PerceptionSystem
 
             brain.SeenCorpseIds.Add(other.Id);
             brain.ReactingCorpseId = other.Id;
+            brain.ReportedCorpseToPolice = false;
             brain.HasInvestigateTarget = true;
             brain.InvestigateMapId = npc.MapId;
             brain.InvestigateX = ox;
@@ -799,10 +858,18 @@ public static class PerceptionSystem
         brain.SearchExtrapolated = false;
         brain.CombatPhase = CombatTacticPhase.None;
         brain.TelegraphTimer = 0f;
+        brain.SuppressionTimer = 0f;
+        brain.CoverHoldTimer = 0f;
+        brain.PeekWindowTimer = 0f;
+        brain.BurstCountSinceCover = 0;
+        brain.CoverTile = null;
+        brain.PeekTile = null;
         brain.FleeingToDoor = false;
         brain.EscapedIndoors = false;
         brain.ClaimedTile = null;
         brain.HasInvestigateTarget = false;
+        npc.AimTargetX = null;
+        npc.AimTargetY = null;
     }
 
     public static float MaxAlertFor(NpcAgent agent) =>
