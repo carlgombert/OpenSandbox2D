@@ -12,7 +12,7 @@
 ## Files
 
 - `content/sprites/*.character.json`
-- `src/FreeTown/Entities/Player.cs`, `Npc.cs` (body AABB if needed)
+- `src/OpenSandbox2D/Entities/Player.cs`, `Npc.cs` (body AABB if needed)
 - `content/maps/town_center.json` (overlap cleanup — secondary)
 
 ## Human reject + fix

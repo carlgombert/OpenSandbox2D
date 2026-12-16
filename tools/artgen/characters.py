@@ -15,7 +15,7 @@ from pix import Canvas, darker, lighter, write_character
 
 FW, FH = 16, 24
 DIRS = ("south", "east", "west", "north")
-# Sheet columns (src/FreeTown/Rendering/BodyFrames.cs): 0-3 walk, 4-7 run, 8 breathe/crouch, 9 plant, 10 flinch,
+# Sheet columns (src/OpenSandbox2D/Rendering/BodyFrames.cs): 0-3 walk, 4-7 run, 8 breathe/crouch, 9 plant, 10 flinch,
 # 11 reach, 12 sit, 13 kneel, 14-15 crawl.
 FRAMES = 16
 

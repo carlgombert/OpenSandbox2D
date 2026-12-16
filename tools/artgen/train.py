@@ -1,4 +1,4 @@
-"""Soviet-style 3/4 top-down train sprites ("The 6:40") for Free Town cutscenes.
+"""Soviet-style 3/4 top-down train sprites ("The 6:40") for OpenSandbox2D cutscenes.
 
 Run: python3 tools/artgen/train.py [--preview /path/to/preview.png]
 

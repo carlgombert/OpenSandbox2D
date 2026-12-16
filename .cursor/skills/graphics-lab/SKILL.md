@@ -1,7 +1,7 @@
 ---
 name: graphics-lab
 description: >-
-  Recursive Free Town graphics self-improvement loop. Compares game shots to
+  Recursive OpenSandbox2D graphics self-improvement loop. Compares game shots to
   craft references (image.png, image2.png), scores a rubric, picks a method
   layer (map, tiles, props, actors, FX, pipeline), experiments once, then
   keep/revert. Use when improving look, art direction, visual polish, reference

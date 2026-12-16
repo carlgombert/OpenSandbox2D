@@ -18,7 +18,7 @@ Prefer the .NET 8 SDK. This repo pins `8.0.428` in `global.json`. If bare `dotne
 ~/.dotnet/dotnet build
 ~/.dotnet/dotnet test
 ./scripts/run.sh
-# or: ~/.dotnet/dotnet run --project src/FreeTown
+# or: ~/.dotnet/dotnet run --project src/OpenSandbox2D
 ```
 
 Put `export PATH="$HOME/.dotnet:$PATH"` in your shell rc so plain `dotnet` resolves correctly.

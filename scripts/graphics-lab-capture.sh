@@ -21,7 +21,7 @@ fi
 mkdir -p "$OUT"
 cd "$ROOT"
 
-echo "Building FreeTown…"
+echo "Building OpenSandbox2D…"
 "$DOTNET" build -c Release --nologo -v q
 
 run_shot() {
@@ -29,7 +29,7 @@ run_shot() {
   local path="$OUT/${name}.png"
   echo "  shot $name ($map @ $center) → $path"
   local -a cmd=(
-    "$DOTNET" run --project src/FreeTown -c Release --no-build --
+    "$DOTNET" run --project src/OpenSandbox2D -c Release --no-build --
     --shot "$map" "$center" "$path" --hour 12 --scale 2
   )
   if ((${#PASS_THROUGH[@]} > 0)); then

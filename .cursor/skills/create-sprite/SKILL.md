@@ -1,7 +1,7 @@
 ---
 name: create-sprite
 description: >-
-  Creates or edits Free Town palette-index character sprites and dialogue
+  Creates or edits OpenSandbox2D palette-index character sprites and dialogue
   portraits. Use when adding NPC/player bodies, 3/4 view sprites, walk cycles,
   facing directions, portraits, or content/sprites / content/portraits.
 ---
@@ -56,4 +56,4 @@ Wire in `npcs.json`: `"sprite": "npc_ivan"`, `"portrait": "ivan"`.
 ## Reference
 
 - [docs/art.md](../../../docs/art.md)
-- `WalkAnim` / `CharacterDef` in `src/FreeTown/Rendering/`
+- `WalkAnim` / `CharacterDef` in `src/OpenSandbox2D/Rendering/`

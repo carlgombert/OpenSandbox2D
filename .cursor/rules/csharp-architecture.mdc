@@ -1,5 +1,5 @@
 ---
-description: C# architecture for Free Town scenes and systems
+description: C# architecture for OpenSandbox2D scenes and systems
 globs: "**/*.cs"
 alwaysApply: false
 ---

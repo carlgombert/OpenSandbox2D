@@ -1,6 +1,6 @@
 # Free Town art — agent pixel system
 
-All game art is **palette-index JSON**, not PNGs. Agents author and diff it as text. Humans can use **Art Studio** (`dotnet run --project tools/FreeTown.ArtStudio`) for the same files — New asset wizard, tile kinds, pixel/autotile/map/prop editors.
+All game art is **palette-index JSON**, not PNGs. Agents author and diff it as text. Humans can use **Art Studio** (`dotnet run --project tools/OpenSandbox2D.ArtStudio`) for the same files — New asset wizard, tile kinds, pixel/autotile/map/prop editors.
 
 **Perspective:** **not** flat top-down. Use a **3/4 top-down orthographic projection** (three-quarters view). Characters: south face, north back, east/west profile. Buildings: ground facade + upper wall + roof. Freestanding props are **not** forced into 16×16 cells.
 

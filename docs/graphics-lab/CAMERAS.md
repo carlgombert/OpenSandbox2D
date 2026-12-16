@@ -20,7 +20,7 @@ From repo root (prefer `~/.dotnet/dotnet` if needed):
 
 ```bash
 dotnet build -c Release
-dotnet run --project src/FreeTown -c Release --no-build -- \
+dotnet run --project src/OpenSandbox2D -c Release --no-build -- \
   --shot town_center 384,260 docs/graphics-lab/runs/NNNN_slug/plaza.png \
   --hour 12 --scale 2
 ```

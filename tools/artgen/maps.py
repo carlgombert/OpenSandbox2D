@@ -1,4 +1,4 @@
-"""All Free Town maps, authored in code. Run: python3 maps.py
+"""All OpenSandbox2D maps, authored in code. Run: python3 maps.py
 
 Coordinates are tiles. Buildings: footprint top-left; the sprite rises above
 the footprint by its facade height, so leave open ground north of tall blocks.

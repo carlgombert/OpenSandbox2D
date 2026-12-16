@@ -11,10 +11,10 @@
 
 ## Files
 
-- `src/FreeTown/Rendering/Autotile.cs`
-- `src/FreeTown/World/{TileMap,MapLoader}.cs`
-- `src/FreeTown/Scenes/WorldScene.cs`
-- `src/FreeTown/Rendering/OverlayAtlas.cs` (load windows/)
+- `src/OpenSandbox2D/Rendering/Autotile.cs`
+- `src/OpenSandbox2D/World/{TileMap,MapLoader}.cs`
+- `src/OpenSandbox2D/Scenes/WorldScene.cs`
+- `src/OpenSandbox2D/Rendering/OverlayAtlas.cs` (load windows/)
 - `content/tiles/building_*.tile.json`
 - `content/tiles/windows/*.overlay.json`
 - `content/maps/town_center.json`

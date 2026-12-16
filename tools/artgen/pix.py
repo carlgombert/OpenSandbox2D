@@ -1,4 +1,4 @@
-"""Palette-index pixel canvas for Free Town art generation.
+"""Palette-index pixel canvas for OpenSandbox2D art generation.
 
 Every pixel is a palette *name* from content/data/palette.json (or None for
 transparent). Output goes to the game's existing JSON formats (prop / tile /

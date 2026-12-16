@@ -1,5 +1,5 @@
 {
-  "//": "Lead walks (src/FreeTown/Story/StoryWalks.cs): stand-ins for the walkers lead the player along route in single file, wait when the player is more than waitDistance tiles behind, and go on within resumeDistance.",
+  "//": "Lead walks (src/OpenSandbox2D/Story/StoryWalks.cs): stand-ins for the walkers lead the player along route in single file, wait when the player is more than waitDistance tiles behind, and go on within resumeDistance.",
   "walks": [
     {
       "id": "como_walk",

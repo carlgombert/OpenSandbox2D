@@ -93,7 +93,7 @@ Before writing JSON, define five things and check them against [characters.md](c
 When revising an existing file:
 - **Keep `id`, `character`, `start`, and all existing node IDs** unless code/story explicitly changes.
 - **Preserve every `requires` and `effects` entry** (`item`, `flag`, `stat`, `min`, `takeItem`, `giveItem`, `setFlag`).
-- **Check unit test string assertions before editing.** In `tests/FreeTown.Tests/DialogueRunnerTests.cs`, automated tests currently match exact substrings in:
+- **Check unit test string assertions before editing.** In `tests/OpenSandbox2D.Tests/DialogueRunnerTests.cs`, automated tests currently match exact substrings in:
   - `mechanic_sergei.json`: `"brought a wrench"` (choice in `greet`), `"coin"` (body in `wrench_thanks`).
   - `epstein_island.json`: `"What can you help with?"`, `"I'm interested."`, `"About that job."`, `"How much?"`, `"I'll take the coin."`, `"I left it where you said."`, `"I opened it."`, `"kiosk"` (`job_accept`), `"second coin"` (`job_done`).
 

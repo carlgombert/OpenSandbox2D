@@ -11,4 +11,4 @@ else
   echo "No dotnet SDK found. Install .NET 8 or ensure ~/.dotnet/dotnet exists." >&2
   exit 1
 fi
-exec "$DOTNET" run --project "$ROOT/src/FreeTown" "$@"
+exec "$DOTNET" run --project "$ROOT/src/OpenSandbox2D" "$@"

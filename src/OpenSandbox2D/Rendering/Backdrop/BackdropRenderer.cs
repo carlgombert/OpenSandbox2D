@@ -1,0 +1,249 @@
+using OpenSandbox2D.World;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+namespace OpenSandbox2D.Rendering.Backdrop;
+
+/// <summary>
+/// Draws a map's backdrop behind the finished, lit world. The world leaves its sky rows transparent;
+/// the backdrop is painted into its own target (sky, stars, moon, clouds, then land far to near) and
+/// laid under the world with a destination-alpha blend, so trees and people in front keep their lighting
+/// while the sky keeps its own day, dusk and night colors.
+/// </summary>
+public sealed class BackdropRenderer : IDisposable
+{
+    /// <summary>Fills only where the destination is still transparent.</summary>
+    private static readonly BlendState Behind = new()
+    {
+        ColorSourceBlend = Blend.InverseDestinationAlpha,
+        ColorDestinationBlend = Blend.One,
+        ColorBlendFunction = BlendFunction.Add,
+        AlphaSourceBlend = Blend.InverseDestinationAlpha,
+        AlphaDestinationBlend = Blend.One,
+        AlphaBlendFunction = BlendFunction.Add
+    };
+
+    private readonly GraphicsDevice _device;
+    private readonly Texture2D _pixel;
+    private readonly int _viewW;
+    private readonly int _viewH;
+    private readonly Dictionary<(string Id, int Horizon), Baked> _baked = new();
+    private RenderTarget2D? _target;
+
+    public BackdropCatalog Catalog { get; private set; }
+
+    public BackdropRenderer(GraphicsDevice device, BackdropCatalog catalog, Texture2D whitePixel, int viewW, int viewH)
+    {
+        _device = device;
+        Catalog = catalog;
+        _pixel = whitePixel;
+        _viewW = viewW;
+        _viewH = viewH;
+    }
+
+    /// <summary>Swap in edited backdrops (F5 reload); textures rebake on next draw.</summary>
+    public void Reload(BackdropCatalog catalog)
+    {
+        Catalog = catalog;
+        foreach (var b in _baked.Values)
+            b.Dispose();
+        _baked.Clear();
+    }
+
+    /// <summary>True when this map's sky is on screen (the world should clear to transparent).</summary>
+    public bool Shows(TileMap map, float cameraY) =>
+        map.Backdrop is { } b &&
+        Catalog.TryGet(b.Id, out _) &&
+        b.HorizonPixel(map.TileSize) - PixelSnap.SnapCamera(cameraY) > 0;
+
+    public void DrawBehind(
+        SpriteBatch sb,
+        RenderTarget2D sceneTarget,
+        TileMap map,
+        float cameraX,
+        float cameraY,
+        float hour,
+        float seconds)
+    {
+        if (map.Backdrop is not { } backdrop || !Catalog.TryGet(backdrop.Id, out var def))
+            return;
+        var camX = (int)PixelSnap.SnapCamera(cameraX);
+        var camY = (int)PixelSnap.SnapCamera(cameraY);
+        var horizonPx = backdrop.HorizonPixel(map.TileSize);
+        var horizon = horizonPx - camY;
+        if (horizon <= -RidgePainter.Below)
+            return;
+
+        var baked = Bake(def, horizonPx + RidgePainter.Below);
+        _target ??= new RenderTarget2D(_device, _viewW, _viewH);
+        _device.SetRenderTarget(_target);
+        _device.Clear(Color.Transparent);
+        sb.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
+        Paint(sb, def, baked, camX, camY, horizon, hour, seconds);
+        sb.End();
+
+        _device.SetRenderTarget(sceneTarget);
+        sb.Begin(samplerState: SamplerState.PointClamp, blendState: Behind);
+        sb.Draw(_target, Vector2.Zero, Color.White);
+        sb.End();
+    }
+
+    private void Paint(SpriteBatch sb, BackdropDef def, Baked baked, int camX, int camY, int horizon, float hour, float seconds)
+    {
+        var weights = SkyPhase.At(hour);
+        var (duskAlpha, nightAlpha) = SkyPhase.LayerAlphas(weights);
+        var skyTop = -camY;
+        // Everything is painted a few rows past the horizon; the ground's lip covers the overlap.
+        var floor = horizon + RidgePainter.Below;
+
+        // Sky: day, then dusk and night washed over it.
+        DrawSky(sb, baked.Day, skyTop, floor, 1f);
+        if (baked.Dusk is { } dusk && duskAlpha > 0.003f && weights.Day + weights.Dusk > 0.003f)
+            DrawSky(sb, dusk, skyTop, floor, duskAlpha);
+        if (baked.Night is { } night && nightAlpha > 0.003f)
+            DrawSky(sb, night, skyTop, floor, nightAlpha);
+
+        // Stars and moon fade in with the night (a few show at deep dusk).
+        var starAlpha = Math.Clamp(weights.Night + weights.Dusk * 0.25f, 0f, 1f);
+        if (starAlpha > 0.01f && def.Stars is not null)
+            DrawStars(sb, baked, def.Period, camX, skyTop, horizon, starAlpha, seconds);
+        if (baked.Moon is { } moon && def.Moon is { } moonDef && weights.Night > 0.01f)
+        {
+            var mx = (int)(moonDef.X * _viewW) - moon.Width / 2 - (int)(camX * 0.02f);
+            var my = skyTop + moonDef.Y;
+            if (my + moon.Height < horizon)
+                sb.Draw(moon, new Rectangle(mx, my, moon.Width, moon.Height), Color.White * weights.Night);
+        }
+
+        var (tr, tg, tb) = SkyPhase.Tint(def.Tint, hour);
+        var tint = new Color(tr, tg, tb);
+
+        if (baked.Clouds is { } clouds && def.Clouds is { } cd)
+        {
+            var cloudAlpha = 1f - weights.Night * 0.55f;
+            var off = (int)MathF.Floor(seconds * cd.Speed - camX * cd.Parallax);
+            DrawLooped(sb, clouds, off, skyTop, horizon, tint * cloudAlpha);
+        }
+
+        for (var i = 0; i < baked.Layers.Count; i++)
+        {
+            var layer = baked.Layers[i];
+            var parallax = def.Layers[i].Parallax;
+            var off = -(int)MathF.Floor(camX * parallax);
+            var dim = 1f - Math.Clamp(def.Layers[i].NightDim, 0f, 1f) * weights.Night;
+            var layerTint = new Color(tr * dim, tg * dim, tb * dim);
+            DrawLooped(sb, layer, off, floor - layer.Height, floor, layerTint);
+        }
+    }
+
+    private void DrawSky(SpriteBatch sb, Texture2D sky, int top, int horizon, float alpha)
+    {
+        var color = Color.White * alpha;
+        // Above the map's top edge (small maps centred in the view): stretch the top row.
+        if (top > 0)
+            sb.Draw(sky, new Rectangle(0, 0, _viewW, top), new Rectangle(0, 0, sky.Width, 1), color);
+        for (var x = 0; x < _viewW; x += sky.Width)
+            DrawClipped(sb, sky, x, top, horizon, color);
+    }
+
+    private void DrawLooped(SpriteBatch sb, Texture2D tex, int offset, int top, int clipBottom, Color color)
+    {
+        var start = -PeriodicNoise.Mod(-offset, tex.Width);
+        if (start > 0)
+            start -= tex.Width;
+        for (var x = start; x < _viewW; x += tex.Width)
+            DrawClipped(sb, tex, x, top, clipBottom, color);
+    }
+
+    private static void DrawClipped(SpriteBatch sb, Texture2D tex, int x, int y, int clipBottom, Color color)
+    {
+        var h = Math.Min(tex.Height, clipBottom - y);
+        if (h <= 0)
+            return;
+        sb.Draw(tex, new Rectangle(x, y, tex.Width, h), new Rectangle(0, 0, tex.Width, h), color);
+    }
+
+    private void DrawStars(SpriteBatch sb, Baked baked, int period, int camX, int skyTop, int horizon, float alpha, float seconds)
+    {
+        var shift = (int)(camX * 0.02f);
+        foreach (var s in baked.Stars)
+        {
+            var twinkle = 0.55f + 0.45f * MathF.Sin(seconds * s.Rate + s.Phase);
+            var a = alpha * (s.Bright ? 0.75f + 0.25f * twinkle : twinkle);
+            var y = skyTop + s.Y;
+            if (y < 0 || y >= horizon - 2)
+                continue;
+            for (var x = PeriodicNoise.Mod(s.X - shift, period); x < _viewW; x += period)
+            {
+                sb.Draw(_pixel, new Rectangle(x, y, 1, 1), s.Color * a);
+                if (!s.Bright)
+                    continue;
+                var arm = s.Color * (a * 0.45f);
+                sb.Draw(_pixel, new Rectangle(x - 1, y, 1, 1), arm);
+                sb.Draw(_pixel, new Rectangle(x + 1, y, 1, 1), arm);
+                sb.Draw(_pixel, new Rectangle(x, y - 1, 1, 1), arm);
+                sb.Draw(_pixel, new Rectangle(x, y + 1, 1, 1), arm);
+            }
+        }
+    }
+
+    private Baked Bake(BackdropDef def, int horizonPx)
+    {
+        var key = (def.Id, horizonPx);
+        if (_baked.TryGetValue(key, out var b))
+            return b;
+
+        var seed = (int)(StableHash.Of(def.Id) & 0xFFFF);
+        b = new Baked
+        {
+            Day = Upload(SkyPainter.Gradient(def.Sky.Day, horizonPx, def.Sky.Curve)),
+            Dusk = def.Sky.Dusk.Count > 0 ? Upload(SkyPainter.Gradient(def.Sky.Dusk, horizonPx, def.Sky.Curve)) : null,
+            Night = def.Sky.Night.Count > 0 ? Upload(SkyPainter.Gradient(def.Sky.Night, horizonPx, def.Sky.Curve)) : null,
+            Clouds = def.Clouds is { Count: > 0 } c ? Upload(SkyPainter.Clouds(c, def.Period, seed + 101)) : null,
+            Moon = def.Moon is { } m ? Upload(SkyPainter.Moon(m)) : null,
+            Stars = def.Stars is { } s ? SkyPainter.Stars(s, def.Period, horizonPx, seed + 202) : new List<SkyPainter.Star>()
+        };
+        foreach (var layer in def.Layers)
+            b.Layers.Add(Upload(RidgePainter.Paint(layer, def.Period)));
+        _baked[key] = b;
+        return b;
+    }
+
+    private Texture2D Upload(PaintedStrip strip)
+    {
+        var tex = new Texture2D(_device, strip.Width, strip.Height);
+        tex.SetData(strip.Pixels);
+        return tex;
+    }
+
+    public void Dispose()
+    {
+        foreach (var b in _baked.Values)
+            b.Dispose();
+        _baked.Clear();
+        _target?.Dispose();
+        _target = null;
+    }
+
+    private sealed class Baked : IDisposable
+    {
+        public Texture2D Day = null!;
+        public Texture2D? Dusk;
+        public Texture2D? Night;
+        public Texture2D? Clouds;
+        public Texture2D? Moon;
+        public List<SkyPainter.Star> Stars = new();
+        public readonly List<Texture2D> Layers = new();
+
+        public void Dispose()
+        {
+            Day.Dispose();
+            Dusk?.Dispose();
+            Night?.Dispose();
+            Clouds?.Dispose();
+            Moon?.Dispose();
+            foreach (var l in Layers)
+                l.Dispose();
+        }
+    }
+}

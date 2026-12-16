@@ -1,5 +1,5 @@
 {
-  "//": "People the story keeps dead (src/FreeTown/Story/StoryDeaths.cs). While 'while' holds they lie at map (x, y) with 'severed' gone and never respawn; they get up when it stops holding.",
+  "//": "People the story keeps dead (src/OpenSandbox2D/Story/StoryDeaths.cs). While 'while' holds they lie at map (x, y) with 'severed' gone and never respawn; they get up when it stops holding.",
   "deaths": [
     {
       "npc": "roommate_morrie",

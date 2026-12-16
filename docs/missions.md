@@ -16,7 +16,7 @@ flags ──> conditions ──> missions (journal, HUD tracker)
 - **Beats make things happen.** A beat says "when this is true, play that cutscene". Beats are how the world reaches the player: entering a place, a time of day, a flag.
 - **Cutscenes change the world.** `set_flag`, `give_item`, `set_time` and `load_map` steps are the real story changes. Skipping a cutscene still applies them.
 
-The `StoryDirector` (`src/FreeTown/Story/`) runs every frame the player is free: no cutscene, dialogue, open menu, shop, table or console. A story event never interrupts another one. When a cutscene ends, the director runs again in the same frame, so a follow-on beat starts without a gap and keeps the letterbox.
+The `StoryDirector` (`src/OpenSandbox2D/Story/`) runs every frame the player is free: no cutscene, dialogue, open menu, shop, table or console. A story event never interrupts another one. When a cutscene ends, the director runs again in the same frame, so a follow-on beat starts without a gap and keeps the letterbox.
 
 ## Files
 

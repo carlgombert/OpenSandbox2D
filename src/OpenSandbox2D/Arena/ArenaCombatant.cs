@@ -1,0 +1,115 @@
+using OpenSandbox2D.Looks;
+
+namespace OpenSandbox2D.Arena;
+
+/// <summary>
+/// Per-combatant runtime state inside an Arena match (shared uniformly by human players and AI bots).
+/// </summary>
+public sealed class ArenaCombatant
+{
+    public string Key { get; }
+    public int SimId { get; }
+    public string? BotId { get; }
+    public string Name { get; set; }
+    public bool IsBot => BotId is not null;
+    public ArenaTeam Team { get; set; }
+    public LoadoutDef Loadout { get; set; }
+    public PlayerAppearance? Look { get; set; }
+    /// <summary>True for the single Hunter ("Piggy") in Manhunt mode.</summary>
+    public bool IsManhuntHunter { get; set; }
+    /// <summary>Optional fixed character sprite id (e.g. "piggy") overriding composed player/bot looks.</summary>
+    public string? SpriteOverride { get; set; }
+
+    // Scoreboard counters
+    public int Kills { get; set; }
+    public int Deaths { get; set; }
+    public int Assists { get; set; }
+    public int Headshots { get; set; }
+    public int MeleeKills { get; set; }
+    public int ExplosiveKills { get; set; }
+    public int CurrentStreak { get; set; }
+    public int BestStreak { get; set; }
+    public int GunGameTier { get; set; }
+
+    // Combatant live vitality / timers
+    public bool Alive { get; set; } = true;
+    public int Health { get; set; } = 100;
+    public int MaxHealth { get; set; } = 100;
+    public int ArmorHp { get; set; }
+    public int MaxArmorHp { get; set; } = 100;
+    public float TimeSinceDamaged { get; set; } = 99f;
+    public float RegenCarry { get; set; }
+
+    /// <summary>World body vitals at the last sync (see <see cref="ArenaVitalsSync"/>).</summary>
+    public int SyncedHealth { get; set; } = 100;
+    public int SyncedArmor { get; set; }
+    public float RespawnTimer { get; set; }
+    public float SpawnProtection { get; set; }
+    public bool ActivePrimary { get; set; } = true;
+
+    // Last damage / killer tracking (for Assists, Revenge medal, and Killer Camera Pan)
+    public string? LastDamagedByKey { get; set; }
+    public float LastDamagedByTime { get; set; }
+    public string? LastKillerKey { get; set; }
+    public float KillerCamX { get; set; }
+    public float KillerCamY { get; set; }
+    public string KillerCamName { get; set; } = "";
+    public string KillerCamWeapon { get; set; } = "";
+
+    // Killstreak flags (reset on death? In COD, earned streaks persist until used, while streak counter resets on death!)
+    public bool UavReady { get; set; }
+    public bool FlakReady { get; set; }
+    public bool MortarReady { get; set; }
+
+    // Recent multi-kill tracking
+    public int RapidKillCount { get; set; }
+    public float RapidKillWindow { get; set; }
+
+    // World position snapshot (updated every tick for radar, spawn picker, and bot AI)
+    public float X { get; set; }
+    public float Y { get; set; }
+    /// <summary>Current aim direction in radians (used by Flashlight mode cone vision).</summary>
+    public float AimAngle { get; set; }
+
+    public ArenaCombatant(string key, int simId, string? botId, string name, ArenaTeam team, LoadoutDef loadout)
+    {
+        Key = key;
+        SimId = simId;
+        BotId = botId;
+        Name = name;
+        Team = team;
+        Loadout = loadout;
+    }
+
+    public static string PlayerKey(int simId) => $"p:{simId}";
+    public static string BotKey(string botId) => $"b:{botId}";
+
+    public float KdRatio => Deaths == 0 ? Kills : (float)Kills / Deaths;
+
+    public ArenaPerkDef Perk => ArenaPerks.Get(Loadout.PerkId);
+
+    public int AbsorbArmorDamage(int incoming)
+    {
+        if (incoming <= 0 || ArmorHp <= 0)
+            return incoming;
+        int absorbed = Math.Min(ArmorHp, incoming);
+        ArmorHp -= absorbed;
+        return incoming - absorbed;
+    }
+
+    public void PrepareForSpawn(int baseMaxHealth, int? armorOverride = null)
+    {
+        Alive = true;
+        MaxHealth = baseMaxHealth;
+        Health = baseMaxHealth;
+        ArmorHp = armorOverride ?? Perk.StartingArmor;
+        MaxArmorHp = Math.Max(60, ArmorHp);
+        TimeSinceDamaged = 99f;
+        RegenCarry = 0f;
+        SyncedHealth = Health;
+        SyncedArmor = ArmorHp;
+        RespawnTimer = 0f;
+        SpawnProtection = 2.0f;
+        ActivePrimary = true;
+    }
+}
