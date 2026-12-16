@@ -1,0 +1,819 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\definecolor{scripted}{HTML}{8C8C8C}
+\definecolor{neural}{HTML}{2F5D8C}
+\definecolor{accent}{HTML}{B4462F}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator*{\E}{\mathbb{E}}
+
+\title{\textbf{One Recurrent Policy for Five Arena Modes:\\
+Imitation, Curriculum PPO and Prioritized Self-Play\\
+in a 2D Tactical Shooter}}
+\author{Carl Gombert\\[2pt]\small OpenSandbox2D}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We train a single recurrent policy to control bots in the arena of \emph{OpenSandbox2D}, a 2D
+top-down sandbox game. The arena has five rule sets (Team Deathmatch, Free-for-All, Gun Game, a
+lights-out Flashlight mode and an asymmetric Manhunt mode), 18 weapons and three maps. The agent
+receives a 72-dimensional egocentric observation, passes it through a 128-unit GRU, and outputs
+three factored categorical actions for movement, aiming and combat at 20\,Hz. Training runs inside
+the game's own simulation code, executed headless, and proceeds in three stages: behavioural cloning
+from the game's strongest scripted bot, PPO against a curriculum of scripted difficulties, and
+prioritized fictitious self-play against frozen snapshots. The cloned policy reaches 99.2\% offline
+accuracy on the combat head. That is barely above the 97.9\% obtained by always predicting
+\emph{hold fire}, and in closed-loop evaluation the cloned policy never fires. Reinforcement
+learning removes this failure. After 147{,}456 environment steps the final policy rates 1301 Elo
+in a ten-contender round robin, against 1261 for the strongest scripted bot. Across 13
+evaluation suites it records an overall kill/death ratio of 1.28. Inference is
+hand-written C\# with no machine-learning runtime and no per-tick heap allocation. It matches
+PyTorch to within $5\times10^{-6}$ on the deployed weights. We report the evaluation protocol in
+detail, including its weaknesses: small match counts, a single training seed, and an approximate
+Elo fit.
+\end{abstract}
+
+\section{Introduction}
+
+Bots in action games are usually scripted. The arena in \emph{OpenSandbox2D} ships four
+scripted difficulties (Recruit, Regular, Hardened and Veteran) built from hand-written rules for
+cover, flanking, peek-and-fire timing, weapon-dependent engagement range and flashlight sweeping.
+Each new rule set or weapon multiplies the cases a scripted brain has to handle, and the
+behaviour that results is easy to predict.
+
+This report describes a learned alternative, which the game ships as a fifth difficulty
+called \emph{Neural} (\code{BotDifficulty.Neural} in the code). Three design constraints shaped
+it:
+\begin{enumerate}
+  \item \textbf{One policy for everything.} A single set of weights must play all five modes,
+        with any weapon, on any map, including both roles of the asymmetric Manhunt mode.
+  \item \textbf{Same senses as everyone else.} The neural bot gets no privileged information.
+        It is subject to the same line-of-sight and flashlight-cone visibility rules as players
+        and scripted bots, and to the same radar blackout in the dark modes.
+  \item \textbf{No ML runtime in the game.} Inference must run in plain C\# inside the game loop,
+        without allocations, and must agree with the training framework numerically.
+\end{enumerate}
+
+\noindent Our contributions are:
+\begin{itemize}
+  \item an observation and factored action design that combines low-level control (strafing,
+        turning, firing) with two navigation primitives (path to target, path to cover) supplied
+        by the game's existing planner (\S\ref{sec:agent});
+  \item a training setup that uses the game's own simulation code, run headless and served to
+        Python workers over a binary pipe, so there is no separate training simulator to drift
+        away from the game (\S\ref{sec:system});
+  \item a three-stage pipeline of behavioural cloning, curriculum PPO and prioritized
+        fictitious self-play (\S\ref{sec:training}), and an evaluation that documents a clear
+        case of imitation-learning failure caused by class imbalance (\S\ref{sec:results}).
+\end{itemize}
+
+\section{Environment}
+\label{sec:env}
+
+\subsection{The arena}
+
+Matches take place on three tile maps with walls, crates and other solid props. A combatant has
+health, optional armour, a primary and a secondary weapon, and a killstreak meter. Bullets are
+resolved by swept segment tests against tiles and axis-aligned prop boxes. Damage depends on
+distance, armour penetration and the body part hit, so a leg hit slows the target (a
+\emph{move speed scale} the agent observes). Bots respawn after 3\,s.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lp{0.62\linewidth}c@{}}
+\toprule
+Mode & Rules & Bots \\
+\midrule
+Team Deathmatch & Two teams; most team kills wins. Radar shows recent gunfire. & 6 \\
+Free-for-All & Every bot for itself; most kills wins. & 4 \\
+Gun Game & Each kill advances the killer along a fixed ladder of weapons; first to finish wins. & 4 \\
+Flashlight & Lights out. A combatant can only see enemies inside its own flashlight cone
+             (half-angle $28^\circ$) and not behind walls. No radar. & 4 \\
+Manhunt & One melee \emph{hunter} against flashlight-carrying survivors, played in rounds.
+          Survivors win a round by lasting it out. No radar. & 5 \\
+\bottomrule
+\end{tabular}
+\caption{Arena modes. ``Bots'' is the match size used for training and evaluation.}
+\label{tab:modes}
+\end{table}
+
+Weapon rules restrict the loadout. Besides the standard rule there are Pistols Only, Shotguns
+Only, Snipers Only, Knives and Crossbows, and RPG Mayhem. The 18 trainable weapons cover
+pistols, a revolver, machine pistols, an SMG, pump and automatic shotguns, assault, burst and
+battle rifles, a suppressed rifle, an LMG, two sniper rifles, an RPG, a crossbow and two knives.
+
+\subsection{Partial observability}
+
+Walls block sight in every mode. In Flashlight mode, and for Manhunt survivors, an enemy is
+visible only inside the observer's beam. The environment is therefore a POMDP
+$(\mathcal S,\mathcal A,P,R,\Omega,O,\gamma)$. The true state $s_t$ contains every combatant's
+position, health, ammunition, reload timer and projectile, and the agent only receives
+$o_t\sim O(\cdot\mid s_t)$. An enemy that leaves the beam is gone from $o_t$ in the next frame.
+Acting well requires memory of where threats were, which motivates a recurrent policy
+$\pi_\theta(a_t\mid o_{1:t})$ that summarizes history in a hidden state $h_t$.
+
+\subsection{Scripted opponents}
+
+The four scripted difficulties share one rule-based brain with different reaction times, aim
+error, aggression and use of cover. Veteran, the strongest, takes directional cover against the
+last known threat position, flanks along A* paths, peeks and fires on timers, and keeps a
+preferred engagement range for its weapon class. It serves as the expert for imitation and as
+the anchor opponent throughout training.
+
+\section{Agent}
+\label{sec:agent}
+
+\subsection{Observation}
+
+Every 50\,ms the game writes a 72-float observation into a stack buffer
+(Table~\ref{tab:obs}). All positions are relative to the agent and scaled to roughly
+$[-1.5,1.5]$, so the policy has no absolute coordinates to memorize and can transfer between maps.
+The two enemy slots are filled only with enemies the agent can actually see under the mode's
+visibility rule. The last-known-position slot keeps a lost enemy's position for up to 4\,s.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}r@{\,}lp{0.66\linewidth}@{}}
+\toprule
+\multicolumn{2}{@{}l}{Index} & Contents (normalization) \\
+\midrule
+0&--7   & health fraction; armour$/100$; move-speed scale (leg damage); velocity $v_x,v_y$ $/100$;
+          $\cos$ and $\sin$ of aim angle; recently damaged \\
+8&--19  & magazine fraction; reloading; ready to fire; weapon class one-hot (melee, pistol,
+          shotgun, rifle family, sniper, explosive); range$/360$; suppressed; killstreak ready \\
+20&--26 & mode one-hot (TDM, FFA, Gun Game, Flashlight, Manhunt); is hunter; uses cone vision \\
+27&--38 & 12 radial rays at $30^\circ$ spacing: free distance to the first wall or solid prop,
+          as a fraction of 128\,px \\
+39&--43 & cover adjacent on N, E, S, W; currently covered from the last known threat \\
+44&--51 & first visible enemy: present; $\Delta x,\Delta y$ $/260$; distance$/320$; $\sin,\cos$ of
+          bearing relative to aim; health fraction; is hunter \\
+52&--56 & second visible enemy: present; $\Delta x,\Delta y$ $/260$; distance$/320$; health fraction \\
+57&--60 & last known enemy position: present; $\Delta x,\Delta y$ $/320$; age$/4$\,s \\
+61&--64 & nearest radar ping (gunfire or UAV): present; $\Delta x,\Delta y$ $/320$; freshness.
+          Zero in Flashlight and Manhunt \\
+65&--67 & unit direction to the next A* waypoint; path exists \\
+68&--71 & nearest living ally (team modes): present; $\Delta x,\Delta y$ $/260$; distance$/320$ \\
+\bottomrule
+\end{tabular}
+\caption{The 72-dimensional observation $o_t$. Booleans are 0 or 1.}
+\label{tab:obs}
+\end{table}
+
+\subsection{Factored action space}
+
+The policy chooses three actions per tick, one from each head:
+\begin{itemize}
+  \item \textbf{Move (11):} eight compass directions; stop; \emph{pursue}, which follows the
+        game's A* path toward the visible target, the last known position or a patrol point;
+        and \emph{take cover}, which moves to the nearest tile covered from the current threat,
+        found with a bounded breadth-first search.
+  \item \textbf{Aim (7):} lock onto the visible target (with the same weapon-dependent aim error
+        as scripted bots); turn left or right, fast or slow; hold; look toward the last known
+        position or along the movement direction.
+  \item \textbf{Combat (5):} hold fire; fire; reload; swap weapon; trigger a killstreak.
+\end{itemize}
+Assuming the heads are conditionally independent given $h_t$,
+\begin{equation}
+\pi_\theta(a\mid h_t)=\pi^{\text{move}}_\theta(a^{m}\mid h_t)\,
+                      \pi^{\text{aim}}_\theta(a^{a}\mid h_t)\,
+                      \pi^{\text{combat}}_\theta(a^{c}\mid h_t),
+\end{equation}
+which needs $11+7+5=23$ logits instead of $11\cdot7\cdot5=385$. It also lets the agent combine
+actions freely, for example \emph{take cover} with \emph{lock target} and \emph{fire}. The two
+navigation primitives spare the network from learning path planning, so its capacity goes to
+deciding when to advance, hide or shoot.
+
+\subsection{Network}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=6mm and 9mm,
+  box/.style={draw,rounded corners=2pt,minimum height=8mm,inner sep=4pt,font=\small,align=center},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+  \node[box,fill=gray!8] (obs) {$o_t$\\[-1pt]\scriptsize 72};
+  \node[box,right=of obs] (enc) {Linear + $\tanh$\\[-1pt]\scriptsize $72\!\to\!128$};
+  \node[box,right=of enc,fill=neural!12] (gru) {GRU cell\\[-1pt]\scriptsize 128};
+  \node[box,right=14mm of gru,yshift=11mm] (mv) {move\\[-1pt]\scriptsize 11 logits};
+  \node[box,right=14mm of gru] (aim) {aim\\[-1pt]\scriptsize 7 logits};
+  \node[box,right=14mm of gru,yshift=-11mm] (cb) {combat\\[-1pt]\scriptsize 5 logits};
+  \node[box,dashed,below=9mm of gru] (val) {critic $V_\phi$\\[-1pt]\scriptsize $128\!\to\!64\!\to\!1$};
+  \draw[arr] (obs) -- (enc);
+  \draw[arr] (enc) -- node[above,font=\scriptsize]{$x_t$} (gru);
+  \draw[arr] (gru.east) -- ++(4mm,0) |- (mv.west);
+  \draw[arr] (gru.east) -- (aim.west);
+  \draw[arr] (gru.east) -- ++(4mm,0) |- (cb.west);
+  \draw[arr,dashed] (gru) -- node[right,font=\scriptsize]{$h_t$} (val);
+  \draw[arr] (gru.north) -- ++(0,6mm) -| ++(-9mm,-6mm) node[pos=0.25,above,font=\scriptsize]{$h_{t-1}$}
+             -- ($(gru.west)+(0,2.5mm)$);
+\end{tikzpicture}
+\caption{The actor (solid) is exported to the game. The critic (dashed) exists only during
+training. The hidden state is reset to zero when the bot respawns or a Manhunt round starts.}
+\label{fig:arch}
+\end{figure}
+
+The actor (Figure~\ref{fig:arch}) is
+\begin{align}
+x_t &= \tanh(W_{e}o_t+b_{e}), \notag\\
+r_t &= \sigma(W_{ir}x_t+b_{ir}+W_{hr}h_{t-1}+b_{hr}),\qquad
+z_t  = \sigma(W_{iz}x_t+b_{iz}+W_{hz}h_{t-1}+b_{hz}), \notag\\
+n_t &= \tanh\!\big(W_{in}x_t+b_{in}+r_t\odot(W_{hn}h_{t-1}+b_{hn})\big),\qquad
+h_t  = (1-z_t)\odot n_t+z_t\odot h_{t-1}, \label{eq:gru}\\
+\ell^{k}_t &= W_k h_t+b_k,\qquad k\in\{\text{move},\text{aim},\text{combat}\}. \notag
+\end{align}
+Equation~\eqref{eq:gru} is PyTorch's \code{GRUCell} with gate order $(r,z,n)$. The actor has
+111{,}383 parameters: 9{,}344 in the encoder, 99{,}072 in the GRU and 2{,}967 in the heads.
+During PPO a critic $V_\phi(h_t)=w_2^\top\tanh(W_1h_t+b_1)+b_2$ with 64 hidden units shares the
+encoder and GRU. In the game, actions are sampled from $\operatorname{softmax}(\ell/\tau)$ with
+temperature $\tau=0.40$, which gives varied play. Evaluation uses $\tau=0.15$ and the league
+uses $\tau=0.25$.
+
+\subsection{Inference in the game}
+
+The game evaluates the actor in C\# in \code{ArenaNeuralPolicy.Act}. All intermediates
+(encoder output, gate pre-activations, logits, probabilities) live in \code{stackalloc} spans, and
+the hidden state is a per-bot array owned by the bot's memory, so a decision allocates nothing on
+the managed heap. The weights are shipped as little-endian float32 tensors, base64-encoded in a
+594\,KB JSON file, in PyTorch's row-major layout.
+
+To check agreement with PyTorch, both implementations run the same four-step input sequence from
+a zero hidden state and we compare all 23 logits at each step. The maximum absolute difference is
+$1.4\times10^{-8}$ for randomly initialized weights and $4.8\times10^{-6}$ for the deployed
+weights, whose logits are larger. Both are float32 rounding differences, and neither changes the
+sampled action in practice. The training script runs this check before it starts and aborts above
+$10^{-4}$.
+
+\section{Training system}
+\label{sec:system}
+
+Learned game agents are often trained in a simplified re-implementation of the game, which then
+behaves differently from the real one. We avoid that by training against the game's own
+simulation code. The arena rules, combat resolution, navigation grids, flashlight visibility and
+the scripted brains are plain C\# with no rendering dependencies. A separate console program,
+\code{ArenaGym}, links them directly and runs matches without graphics.
+
+\paragraph{Stepping.} One environment step is one 20\,Hz decision for the learner, simulated as
+two 25\,ms physics substeps. All other bots are driven by their own brains inside the C\#
+process: scripted bots by difficulty, and neural opponents by a frozen policy loaded into the
+worker. While the learner is dead or a Manhunt round is ending, the worker advances the simulation
+internally until the learner is alive and the round is in play. Every transition in the rollout
+buffer is therefore a decision the learner actually made. Rewards that occur during the skipped
+time (round wins and losses) are added to the next step.
+
+\paragraph{Protocol.} Python starts $N=8$ worker processes and talks to them over
+\code{stdin}/\code{stdout} with fixed little-endian records. There are four operations:
+\code{RESET} (seed, mode, map, weapon rule, role, opponent difficulty or policy slot, episode
+length), \code{STEP} (three action indices, returning reward, done flags and the next
+observation), \code{LOAD\_POLICY} (load a frozen snapshot into a numbered slot) and \code{QUIT}.
+Because self-play opponents run natively in the workers, only the learner's forward pass happens
+in Python. Measured throughput was 1.1--4.1 thousand steps per second across the 8 workers on an
+Apple Silicon CPU, about 55--200 times real time.
+
+\section{Training}
+\label{sec:training}
+
+\subsection{Reward}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Event & Reward \\
+\midrule
+Kill / death & $+1.50$ / $-1.20$ \\
+Damage dealt / taken (per hit point) & $+0.012$ / $-0.008$ \\
+Match won / lost (all modes but Manhunt) & $+1.25$ / $-0.40$ \\
+Manhunt round won / lost & $+1.50$ / $-1.00$ \\
+Gun Game: advance one weapon tier & $+0.35$ \\
+Manhunt hunter: close distance $\Delta d$ to nearest survivor & $0.35\cdot\clip(\Delta d/64,\,-0.02,\,0.025)$ \\
+Manhunt hunter: enemy visible & $+0.004$ \\
+Manhunt survivor: alive / enemy visible & $+0.0045$ / $+0.003$ \\
+Other modes: enemy visible & $+0.002$ \\
+Other modes: no enemy visible and speed $<12$\,px/s for over 2.5\,s & $-0.004$ \\
+\bottomrule
+\end{tabular}
+\caption{Per-step reward. Shaping terms are small next to kills and wins. Per-step amounts are
+paid every 50\,ms.}
+\label{tab:reward}
+\end{table}
+
+Table~\ref{tab:reward} lists the reward. Kills, deaths and wins carry the objective. Damage terms
+give a denser signal for winning trades. The Manhunt terms exist because both roles are otherwise
+very sparse: a hunter may chase for many seconds before landing a hit, and a survivor's only
+outcome is the end of the round. The stall penalty discourages standing still in a corner when no
+enemy is in view.
+
+\subsection{Stage 1: behavioural cloning}
+
+Starting from random weights, an agent almost never kills anyone, so the reward signal is close
+to zero. We therefore start from imitation. Eighty Veteran-versus-Veteran matches across all
+modes, weapon rules and maps (45\,s each) yield 1{,}360 single-life trajectories with 247{,}657
+steps. The expert's actions are recorded in the agent's action space by quantizing its movement
+into the 8 directions and logging its navigation and combat choices. Trajectories are cut into
+overlapping windows of 32 steps (stride 16), giving 13{,}506 sequences, and the recurrent policy
+is trained to minimize
+\begin{equation}
+\mathcal L_{\text{BC}}(\theta)=-\E_{(o,a^\ast)\sim\mathcal D}\Big[\textstyle\sum_{k}
+  w_k(a^{\ast k}_t)\log\pi^{k}_\theta(a^{\ast k}_t\mid h_t)\Big],
+\end{equation}
+with class weights $w$ applied only to the combat head. They are
+$w(c)=\clip\big(\sqrt{n_{\max}/n_c},1,4\big)$, where $n_c$ is the count of class $c$. We use AdamW
+(learning rate $2.5\times10^{-3}$, weight decay $10^{-4}$, cosine schedule), 14 epochs, batches
+of 64 sequences, and gradient clipping at 1.0.
+
+The demonstrations are very unbalanced (Table~\ref{tab:bcdist}). The expert holds fire on 97.9\%
+of ticks, pursues on 75.7\% and looks along its movement direction on 66.8\%. These figures
+matter for reading the accuracies in \S\ref{sec:results}.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrlrlr@{}}
+\toprule
+\multicolumn{2}{c}{Combat} & \multicolumn{2}{c}{Move} & \multicolumn{2}{c}{Aim} \\
+\cmidrule(r){1-2}\cmidrule(lr){3-4}\cmidrule(l){5-6}
+hold fire & 97.93 & pursue & 75.73 & look along move & 66.77 \\
+fire & 1.65 & 8 directions & 19.48 & lock target & 21.98 \\
+reload & 0.37 & take cover & 4.04 & turn (4 kinds) & 11.25 \\
+swap / streak & 0.05 & stop & 0.75 & hold & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{Action distribution of the Veteran demonstrations, in percent of 247{,}657 steps.}
+\label{tab:bcdist}
+\end{table}
+
+\subsection{Stage 2: curriculum PPO}
+
+From the cloned weights we run recurrent PPO~\cite{schulman2017ppo} against scripted opponents of
+increasing difficulty: Recruit, Regular, Hardened, then Veteran, for 8 updates each. One update
+collects $T=256$ steps from each of the 8 workers (2{,}048 transitions). Advantages use
+GAE~\cite{schulman2016gae} with $\gamma=0.99$ and $\lambda=0.95$:
+\begin{equation}
+\delta_t=r_t+\gamma(1-d_t)V_\phi(h_{t+1})-V_\phi(h_t),\qquad
+\hat A_t=\sum_{l\ge0}(\gamma\lambda)^l\delta_{t+l},
+\end{equation}
+normalized per update to zero mean and unit variance. The value target is
+$\hat R_t=\hat A_t+V_\phi(h_t)$ (before normalization). The loss is
+\begin{equation}
+\mathcal L=-\E_t\!\Big[\min\big(\rho_t\hat A_t,\ \clip(\rho_t,1\!-\!\epsilon,1\!+\!\epsilon)\hat A_t\big)\Big]
+ +\tfrac14\E_t\big[(V_\phi(h_t)-\hat R_t)^2\big]
+ -c_e\,\E_t\big[\mathcal H(\pi_\theta)\big]
+ +c_{\text{KL}}\,\overline{D}_{\text{KL}}\big(\pi_{\text{BC}}\,\|\,\pi_\theta\big),
+\label{eq:loss}
+\end{equation}
+where $\rho_t=\pi_\theta(a_t\mid h_t)/\pi_{\theta_{\text{old}}}(a_t\mid h_t)$ is the ratio of
+joint action probabilities, $\epsilon=0.2$, and $\mathcal H$ is the sum of the three heads'
+entropies. The last term keeps the policy near the frozen cloned policy $\pi_{\text{BC}}$ early
+on, and both its weight and the entropy weight decay over the curriculum
+(Table~\ref{tab:hparams}).
+
+Sequences are trained with truncated backpropagation through time over 32-step chunks. Each
+chunk starts from the hidden state recorded during the rollout, and a mask zeroes the hidden state
+wherever the bot respawned inside the chunk, matching the reset in the game. Each update runs 4
+epochs of 4 minibatches (16 chunks each) with Adam ($3\times10^{-4}$, $\epsilon=10^{-5}$) and
+gradient clipping at 0.5. A snapshot of the policy is frozen after every curriculum stage and
+added to the league used in Stage 3.
+
+Episodes are drawn from a fixed task mixture. Maps rotate through all three. Modes are
+Free-for-All with a random forced weapon (16\%), Team Deathmatch with a random forced weapon
+(14\%), Gun Game (14\%), Flashlight (18\%, with a random weapon rule or forced weapon), Manhunt as
+hunter (11\%) and as survivor (11\%), and a Free-for-All or Team Deathmatch match under a
+non-standard weapon rule (16\%).
+
+\subsection{Stage 3: prioritized fictitious self-play}
+
+Skill in shooters is not transitive. A policy trained only against its latest self can forget
+how to beat older styles and cycle between strategies. Fictitious play avoids this by responding
+to the whole history of opponents, and \emph{prioritized} fictitious self-play
+(PFSP)~\cite{vinyals2019alphastar} weights that history toward opponents the learner still
+struggles with. Each Stage 3 episode draws its opponents as follows:
+\begin{itemize}
+  \item 22\%: scripted Veteran bots, as a fixed anchor;
+  \item 43\%: the most recent frozen snapshot;
+  \item 35\%: a snapshot $i$ from the league, sampled with probability
+        $\propto(1-w_i)^2+0.1$, where $w_i$ is the learner's running win rate against it
+        (0.5 before any games).
+\end{itemize}
+When opponents are a snapshot, every other bot in the match runs that snapshot. Five generations
+of 8 updates follow, each adding its final weights to the league. The learning rate drops to
+$2\times10^{-4}$, and the KL and entropy weights to 0.003 and 0.007.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& Stage 2 (curriculum) & Stage 3 (self-play) \\
+\midrule
+Updates & $4\times8$ & $5\times8$ \\
+Transitions & 65{,}536 & 81{,}920 \\
+Learning rate (Adam) & $3\times10^{-4}$ & $2\times10^{-4}$ \\
+KL weight $c_{\text{KL}}$ (nominal) & 0.020, 0.015, 0.010, 0.006 & 0.003 \\
+Entropy weight $c_e$ & 0.012, 0.010, 0.009, 0.008 & 0.007 \\
+\midrule
+\multicolumn{3}{@{}l}{Shared: $N=8$ workers, $T=256$ steps per worker, BPTT chunk 32,} \\
+\multicolumn{3}{@{}l}{4 epochs $\times$ 4 minibatches, $\epsilon=0.2$, $\gamma=0.99$, $\lambda=0.95$, grad clip 0.5} \\
+\bottomrule
+\end{tabular}
+\caption{PPO hyperparameters. The four Stage 2 values apply to the Recruit, Regular, Hardened and
+Veteran stages in order. The whole run, including behavioural cloning, took about 5.5 minutes on
+a laptop CPU.}
+\label{tab:hparams}
+\end{table}
+
+\paragraph{A note on the KL weight.} In our implementation the KL term is computed with PyTorch's
+\code{kl\_div(\ldots, reduction="batchmean")} over tensors of shape (time, batch, actions), which
+already divides by the chunk length. It is then divided by (chunk length $\times$ batch) again.
+The term that actually enters the loss is therefore the per-step KL divided by 32, and the
+effective weights are $c_{\text{KL}}/32$. The anchor to the cloned policy was correspondingly
+weak. We report the nominal values so the configuration can be reproduced exactly, and flag this
+as something to correct in future runs.
+
+\section{Evaluation protocol}
+
+\paragraph{Suites.} We evaluate the cloned policy (generation 0) and the final policy
+(generation 9) on 13 suites (Table~\ref{tab:suites}). Each suite fixes the mode, weapon rule,
+role and opponent difficulty. The learner controls one bot and scripted bots of the given
+difficulty fill the rest of the match. Matches last 75\,s at temperature 0.15. Generation 0 played
+4 matches per suite and generation 9 played 6. Win means the learner (or its team) won the match;
+in Free-for-All with four players, chance level is 25\%. In Manhunt as survivor, winning means
+surviving the round.
+
+\paragraph{League.} Ten contenders take part: the four scripted difficulties and six neural
+checkpoints (generations 0, 1, 4, 7, 8 and 9). For each ordered pair $(i,j)$, contender $i$
+controls one bot and every other bot in the match is contender $j$. They play 4 matches of 55\,s,
+cycling through Free-for-All, Flashlight, Team Deathmatch and Gun Game and through the three maps,
+under the standard weapon rule at temperature 0.25. That makes 360 matches. The win rate $W_{ij}$
+is the fraction of those 4 matches that $i$ won.
+
+\paragraph{Ratings.} Ratings are fitted iteratively. Pairwise scores are symmetrized as
+$S_{ij}=\tfrac12\big(W_{ij}+1-W_{ji}\big)$, and starting from 1200 for everyone we apply 80 rounds of
+\begin{equation}
+R_i\leftarrow R_i+\frac{24}{n-1}\sum_{j\ne i}\Big(S_{ij}-\frac{1}{1+10^{(R_j-R_i)/400}}\Big),
+\end{equation}
+then shift all ratings so that Recruit is 1000. This is a damped fixed-point iteration toward
+Elo-consistent ratings, not a maximum-likelihood Bradley--Terry fit, and it reports no
+uncertainty. Since every $W_{ij}$ comes from 4 matches, differences of a few dozen points are
+within noise.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Behavioural cloning learns to never shoot}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.62\linewidth, height=5.2cm,
+  xlabel={epoch}, ylabel={offline accuracy (\%)},
+  xmin=1, xmax=14, ymin=60, ymax=100,
+  legend pos=south east, legend style={font=\scriptsize,draw=none,fill=none},
+  tick label style={font=\scriptsize}, label style={font=\small},
+  grid=major, grid style={gray!20}]
+  \pgfplotstableread{data/bc.dat}\bc
+  \addplot[thick,accent] table[x=epoch,y=combat]{\bc};
+  \addlegendentry{combat}
+  \addplot[thick,neural] table[x=epoch,y=move]{\bc};
+  \addlegendentry{move}
+  \addplot[thick,scripted] table[x=epoch,y=aim]{\bc};
+  \addlegendentry{aim}
+  \addplot[accent,dashed,domain=1:14] {97.93};
+  \addplot[neural,dashed,domain=1:14] {75.73};
+  \addplot[scripted,dashed,domain=1:14] {66.77};
+\end{axis}
+\end{tikzpicture}
+\caption{Behavioural cloning accuracy per head on the demonstration set. Dashed lines show what
+always predicting the most common class would score. The combat head ends 1.3 points above that
+baseline.}
+\label{fig:bc}
+\end{figure}
+
+After 14 epochs the cloned policy predicts the expert's movement, aim and combat actions with
+99.0\%, 95.2\% and 99.2\% accuracy (Figure~\ref{fig:bc}). In closed loop it is the weakest
+contender in the league (810 Elo) and does not score a single kill in any evaluation suite. The
+action counts explain why: across all 56{,}022 decisions generation 0 made during evaluation, it
+chose \emph{fire} zero times.
+
+Two known effects combine here. First, the combat accuracy is mostly the majority class. Always
+predicting \emph{hold fire} already scores 97.9\%, so 99.2\% says little about whether the policy
+learned when to shoot. The class weights (capped at 4) were not enough to push the rare
+\emph{fire} logits above \emph{hold fire} in live play. Second, the usual compounding error of
+behavioural cloning~\cite{ross2011dagger} applies: small mistakes take the agent into states
+the expert never visited, where its predictions are worse still. A policy that never shoots also
+never creates the engagement states in which the expert fires. The cloned policy is still useful
+as a starting point. It moves, navigates and aims like the expert, and Stage 2 only has to learn
+when to pull the trigger.
+
+\subsection{Learning curves and behaviour}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.95\linewidth, height=5.4cm,
+  xlabel={PPO update}, ylabel={share of decisions (\%)},
+  xmin=0.5, xmax=72.5, ymin=0, ymax=80, clip=false,
+  legend style={font=\scriptsize,draw=none,at={(0.5,-0.28)},anchor=north},
+  legend columns=4,
+  tick label style={font=\scriptsize}, label style={font=\small},
+  extra x ticks={8.5,16.5,24.5,32.5,40.5,48.5,56.5,64.5},
+  extra x tick labels={},
+  extra x tick style={grid=major,grid style={gray!45,dashed},major tick length=0pt}]
+  \pgfplotstableread{data/ppo.dat}\ppo
+  \addplot[thick,accent] table[x=i,y=fire]{\ppo};      \addlegendentry{fire}
+  \addplot[thick,neural] table[x=i,y=pursuit]{\ppo};   \addlegendentry{pursue}
+  \addplot[thick,scripted] table[x=i,y=scan]{\ppo};    \addlegendentry{turn / scan}
+  \addplot[thick,olive] table[x=i,y=cover]{\ppo};      \addlegendentry{take cover}
+  \node[font=\tiny,anchor=south] at (axis cs:4.5,80) {Rec};
+  \node[font=\tiny,anchor=south] at (axis cs:12.5,80) {Reg};
+  \node[font=\tiny,anchor=south] at (axis cs:20.5,80) {Hard};
+  \node[font=\tiny,anchor=south] at (axis cs:28.5,80) {Vet};
+  \node[font=\tiny,anchor=south] at (axis cs:52.5,80) {self-play generations 1--5};
+\end{axis}
+\end{tikzpicture}
+\caption{Share of the learner's decisions per PPO update (2{,}048 decisions each). Dashed lines
+separate the curriculum stages and the self-play generations. Each update samples different modes
+and opponents, so the curves are noisy.}
+\label{fig:drift}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Move} & \multicolumn{2}{c}{Aim} & \multicolumn{2}{c}{Combat} & \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Phase & strafe & pursue & cover & stop & lock & turn & fire & swap & $\mathcal H$ \\
+\midrule
+Curriculum: Recruit  & 46.2 & 39.4 & 12.8 & 1.6 & 46.2 & 13.8 &  3.2 & 0.8 & 0.47 \\
+Curriculum: Regular  & 34.8 & 46.8 & 17.5 & 0.9 & 33.3 & 15.3 &  3.3 & 0.5 & 0.54 \\
+Curriculum: Hardened & 33.0 & 41.9 & 24.1 & 1.0 & 33.1 & 22.1 &  4.2 & 0.7 & 0.73 \\
+Curriculum: Veteran  & 34.4 & 50.3 & 15.1 & 0.2 & 29.2 & 28.0 & 10.2 & 1.0 & 0.95 \\
+Self-play gen.~1     & 24.4 & 61.4 & 14.0 & 0.1 & 21.1 & 30.5 &  7.4 & 0.9 & 0.84 \\
+Self-play gen.~2     & 34.9 & 49.4 & 15.5 & 0.2 & 35.5 & 22.2 & 17.5 & 1.5 & 0.87 \\
+Self-play gen.~3     & 37.8 & 55.1 &  6.8 & 0.4 & 32.2 & 30.3 & 17.2 & 3.0 & 0.94 \\
+Self-play gen.~4     & 31.1 & 59.3 &  9.5 & 0.1 & 26.0 & 35.8 & 19.0 & 3.1 & 1.08 \\
+Self-play gen.~5     & 23.5 & 68.4 &  8.0 & 0.1 & 21.1 & 40.1 & 15.2 & 2.6 & 1.05 \\
+\bottomrule
+\end{tabular}
+\caption{Action shares (\%) per training phase, pooled over the phase's 8 updates, and mean summed
+entropy $\mathcal H$ of the three heads. ``Turn'' is the four turning actions; aim shares do not sum
+to 100 because \emph{hold} and \emph{look along move} are omitted.}
+\label{tab:drift}
+\end{table}
+
+Figure~\ref{fig:drift} and Table~\ref{tab:drift} show how the policy's behaviour changed during
+reinforcement learning. Three changes stand out.
+\begin{itemize}
+  \item \textbf{It learned to shoot.} The fire share rose from 3.2\% in the first curriculum stage
+        to between 15\% and 19\% in self-play, about ten times the expert's 1.65\%. The expert
+        shoots rarely because its separate aim and timing logic makes each shot count. The
+        learned policy fires more often and relies on volume.
+  \item \textbf{It turned more and locked on less.} Turning actions rose from 13.8\% to 40.1\%
+        while target lock fell from 46.2\% to 21.1\%. Visibility in Flashlight and Manhunt depends
+        on where the agent points its light, so sweeping the beam is how it finds enemies.
+  \item \textbf{Cover use rose, then gave way to pursuit.} Against Hardened bots the cover share
+        peaked at 24.1\%. In self-play it fell to 7--10\% while pursuit rose to 68.4\%. Against
+        copies of itself, closing in quickly paid off better than holding position.
+\end{itemize}
+Entropy roughly doubled over training (0.47 to 1.05 nats summed over the heads), so the final
+policy is less deterministic than the cloned one. This is consistent with the entropy bonus and
+the weak KL anchor described in \S\ref{sec:training}.
+
+\subsection{League ratings}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, bar width=7pt,
+  width=0.7\linewidth, height=6.2cm,
+  xmin=700, xmax=1360,
+  xlabel={Elo (Recruit $=1000$)},
+  symbolic y coords={Gen0-BC,Gen1-Rec,Recruit,Gen4-Vet,Regular,Hardened,Veteran,Gen8-SP4,Gen7-SP3,Gen9-SP5},
+  ytick={Gen0-BC,Gen1-Rec,Recruit,Gen4-Vet,Regular,Hardened,Veteran,Gen8-SP4,Gen7-SP3,Gen9-SP5},
+  y tick label style={font=\scriptsize\ttfamily}, bar shift=0pt,
+  x tick label style={font=\scriptsize}, label style={font=\small},
+  nodes near coords, nodes near coords style={font=\tiny},
+  point meta=explicit symbolic,
+  enlarge y limits=0.07, grid=major, grid style={gray!20}]
+  \addplot[fill=scripted,draw=none] coordinates
+    {(1000,Recruit) [1000] (1146.1,Regular) [1146] (1222.3,Hardened) [1222] (1261.2,Veteran) [1261]};
+  \addplot[fill=neural,draw=none] coordinates
+    {(810,Gen0-BC) [810] (834.6,Gen1-Rec) [835] (1088.9,Gen4-Vet) [1089] (1281,Gen7-SP3) [1281] (1271,Gen8-SP4) [1271] (1301.1,Gen9-SP5) [1301]};
+\end{axis}
+\end{tikzpicture}
+\caption{League ratings. Grey bars are scripted difficulties, blue bars are neural checkpoints
+(generation number and the stage that produced it). With 4 matches per ordered pair, gaps of a
+few dozen points are not significant.}
+\label{fig:elo}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}l*{10}{r}@{}}
+\toprule
+$i \backslash j$ & Rec & Reg & Hard & Vet & G0 & G1 & G4 & G7 & G8 & G9 \\
+\midrule
+Recruit  &  -- &   0 &  25 &   0 & 100 & 100 &  25 &  25 &   0 &   0 \\
+Regular  & 100 &  -- &  50 &  25 & 100 & 100 &  50 &  25 &   0 &   0 \\
+Hardened & 100 & 100 &  -- &  25 & 100 & 100 &  50 &  25 &   0 &   0 \\
+Veteran  & 100 &  75 &  50 &  -- & 100 & 100 & 100 &   0 &   0 &  50 \\
+Gen0-BC  &   0 &   0 &   0 &   0 &  -- &  50 &  25 &   0 &  25 &   0 \\
+Gen1-Rec &  25 &  25 &  25 &   0 &  50 &  -- &  25 &   0 &   0 &   0 \\
+Gen4-Vet &  25 &  25 &  25 &  50 & 100 & 100 &  -- &   0 &  25 &  25 \\
+Gen7-SP3 &  75 &  50 &  25 &  50 & 100 & 100 &  75 &  -- &  50 &   0 \\
+Gen8-SP4 & 100 &  50 &   0 &  25 & 100 & 100 &  50 &   0 &  -- &  75 \\
+Gen9-SP5 &  75 &  75 &  50 &  50 & 100 & 100 &  75 &  50 &  25 &  -- \\
+\bottomrule
+\end{tabular}
+\caption{League win rates $W_{ij}$ (\%): one bot of contender $i$ against a field of contender
+$j$, 4 matches per cell. The matrix is not antisymmetric because the two directions are different
+matches.}
+\label{tab:league}
+\end{table}
+
+Figure~\ref{fig:elo} and Table~\ref{tab:league} show the league. Ratings rise through each stage:
+810 after cloning, 835 after the first curriculum stage, 1089 at the end of the curriculum, and
+1271--1301 for the three self-play checkpoints. The final checkpoint is rated 40 points above
+Veteran and 1301 overall. It wins at least half its matches against every contender except
+generation~8. With 4 matches per cell, the ordering among Veteran and the three self-play
+checkpoints is not reliable. What the data does support is that the self-play policies play at
+Veteran level and are clearly above the curriculum checkpoint and the other scripted
+difficulties. The win matrix also shows non-transitive pairs, which is the situation PFSP
+is designed for: generation~8 beats generation~9 in 75\% of matches, yet loses every match
+against generation~7 and against Hardened.
+
+\subsection{Per-suite evaluation}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Gen.~0 (cloned)} & \multicolumn{4}{c}{Gen.~9 (final)} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-7}
+Suite & win\% & deaths & win\% & kills / deaths & K/D & dmg ratio \\
+\midrule
+FFA vs Recruit         &   0 & 4.50 & 66.7 & 8.00 / 1.33 & 6.00 & 6.81 \\
+FFA vs Regular         &   0 & 5.00 & 16.7 & 5.17 / 3.00 & 1.72 & 2.09 \\
+FFA vs Hardened        &   0 & 5.25 & 33.3 & 6.67 / 3.17 & 2.11 & 2.79 \\
+FFA vs Veteran         &   0 & 6.50 &  0.0 & 3.67 / 5.50 & 0.67 & 0.75 \\
+TDM vs Veteran         &  25 & 6.00 & 66.7 & 7.33 / 3.83 & 1.91 & 1.36 \\
+Gun Game vs Veteran    &   0 & 5.00 & 16.7 & 4.67 / 4.17 & 1.12 & 1.05 \\
+Flashlight vs Veteran  &   0 & 2.25 &  0.0 & 2.50 / 1.67 & 1.50 & 1.45 \\
+Manhunt hunter vs Vet. &   0 & 2.00 &  0.0 & 0.33 / 1.50 & 0.22 & 0.00 \\
+Manhunt survivor vs Vet.& 100 & 0.50 & 83.3 & 0.83 / 1.00 & 0.83 & --$^\dagger$ \\
+Snipers only vs Vet.   &   0 & 6.75 &  0.0 & 5.50 / 5.83 & 0.94 & 0.24 \\
+Shotguns only vs Vet.  &   0 & 6.25 & 33.3 & 4.83 / 4.00 & 1.21 & 1.10 \\
+Knives \& crossbows vs Vet. & 0 & 5.00 & 0.0 & 4.67 / 5.50 & 0.85 & 0.12 \\
+RPG mayhem vs Vet.     &   0 & 6.00 &  0.0 & 3.50 / 4.50 & 0.78 & 0.18 \\
+\midrule
+Overall                & 9.6 & 4.69 & 24.4 & 4.44 / 3.46 & 1.28 & 1.25 \\
+\bottomrule
+\end{tabular}
+\caption{Evaluation suites. Generation 0 never killed, so its kills, K/D and damage ratio are all
+zero and omitted. Damage ratio is damage dealt over damage taken.
+$^\dagger$Survivors rarely take damage before winning the round, so the ratio (1096) is not
+meaningful.}
+\label{tab:suites}
+\end{table}
+
+Table~\ref{tab:suites} breaks the final policy's performance down by suite. Against Veteran it
+has a K/D above 1 in Team Deathmatch (1.91, two thirds of matches won), Flashlight (1.50), Shotguns
+Only (1.21) and Gun Game (1.12). It dominates Recruit (6.00) and beats Hardened (2.11). It is
+below Veteran in four-player Free-for-All with the standard rule (0.67) and under the Snipers,
+Knives and Crossbows, and RPG rules, where the K/D sits between 0.78 and 0.94 but the damage
+ratio falls to 0.12--0.24. That combination suggests the agent finishes off weakened enemies but
+loses long-range or splash exchanges. These are the rules where engagement distance and
+projectile type matter most, and our observation encodes weapon class but not, for example, an
+enemy's weapon or splash radius.
+
+Two Manhunt results need care. As survivor, even the cloned policy wins every round: it never
+fires and simply survives. The survivor win rate therefore mostly reflects how hard the hunter
+role is, not survivor skill, and the more telling number is that the final policy kills the
+hunter 0.83 times per match. As hunter, the final policy has a K/D of 0.22 against four Veteran
+survivors. The hunter must close distance with a knife against four flashlight-armed shooters,
+so it gets almost no reward until it lands a hit, and this is the weakest mode by a wide margin.
+
+\section{Limitations}
+
+\begin{itemize}
+  \item \textbf{Statistical power.} Suites use 4--6 matches and league cells use 4. We report
+        point estimates without confidence intervals, from a single training seed. The direction
+        of the main results (cloning fails, RL fixes it, self-play reaches Veteran level) is
+        consistent across suites and ratings. Precise differences between the top contenders are
+        not established.
+  \item \textbf{Rating method.} The Elo fit is an iterative approximation, not a maximum
+        likelihood estimate, and each match pits one contender against a field of the other
+        contender rather than one against one.
+  \item \textbf{Small compute.} The whole run used 147{,}456 reinforcement-learning transitions,
+        about two hours of game time, and took minutes on a laptop CPU. We have not studied how
+        results scale with more experience or more self-play generations.
+  \item \textbf{Weak anchor.} The KL weight was effectively 32 times smaller than configured. We
+        do not know whether a properly weighted anchor would have retained more of the expert's
+        cover use and accurate fire.
+  \item \textbf{Hunter role.} The melee hunter remains poor. A dedicated curriculum (for
+        example, starting against fewer or weaker survivors) or more of the task mix assigned to
+        that role would be the first thing to try.
+\end{itemize}
+
+\section{Related work}
+
+The training objectives come from the standard policy-gradient
+toolkit~\cite{sutton2000pg,schulman2016gae,schulman2017ppo}, applied to a GRU
+policy~\cite{cho2014gru} as in recurrent value and policy methods for partially observable
+games~\cite{hausknecht2015drqn}. Starting reinforcement learning from behavioural cloning and
+anchoring it with a KL term follows AlphaStar~\cite{vinyals2019alphastar}, from which we also
+take prioritized fictitious self-play. Our failure case for cloning is an instance of the
+compounding-error problem analysed by Ross et al.~\cite{ross2011dagger}, made worse here by
+heavy class imbalance. Ordering opponents from easy to hard is a form of curriculum
+learning~\cite{bengio2009curriculum}. Multi-agent PPO with a centralized critic~\cite{yu2022mappo}
+is a natural extension for team modes.
+
+\section{Conclusion}
+
+A 111{,}000-parameter recurrent policy, trained for minutes against the game's own simulation
+code, plays all five arena modes at roughly the level of the game's best scripted bot and runs
+in the game without a machine-learning runtime. Behavioural cloning alone looked excellent by
+accuracy and produced an agent that never fired. Reinforcement learning against a curriculum, and
+then against its own past versions, turned it into a competitive player. The clearest next steps
+are fixing the KL weighting, training the hunter role specifically, and evaluating with enough
+matches to put error bars on the ratings.
+
+\begin{thebibliography}{10}\small
+\bibitem{bengio2009curriculum}
+Y.~Bengio, J.~Louradour, R.~Collobert and J.~Weston.
+\newblock Curriculum learning.
+\newblock In \emph{ICML}, 2009.
+
+\bibitem{cho2014gru}
+K.~Cho, B.~van Merri\"enboer, C.~Gulcehre, D.~Bahdanau, F.~Bougares, H.~Schwenk and Y.~Bengio.
+\newblock Learning phrase representations using {RNN} encoder--decoder for statistical machine
+translation.
+\newblock In \emph{EMNLP}, 2014.
+
+\bibitem{hausknecht2015drqn}
+M.~Hausknecht and P.~Stone.
+\newblock Deep recurrent {Q}-learning for partially observable {MDP}s.
+\newblock In \emph{AAAI Fall Symposium Series}, 2015.
+
+\bibitem{ross2011dagger}
+S.~Ross, G.~Gordon and D.~Bagnell.
+\newblock A reduction of imitation learning and structured prediction to no-regret online learning.
+\newblock In \emph{AISTATS}, 2011.
+
+\bibitem{schulman2016gae}
+J.~Schulman, P.~Moritz, S.~Levine, M.~Jordan and P.~Abbeel.
+\newblock High-dimensional continuous control using generalized advantage estimation.
+\newblock In \emph{ICLR}, 2016.
+
+\bibitem{schulman2017ppo}
+J.~Schulman, F.~Wolski, P.~Dhariwal, A.~Radford and O.~Klimov.
+\newblock Proximal policy optimization algorithms.
+\newblock arXiv:1707.06347, 2017.
+
+\bibitem{sutton2000pg}
+R.~S. Sutton, D.~McAllester, S.~Singh and Y.~Mansour.
+\newblock Policy gradient methods for reinforcement learning with function approximation.
+\newblock In \emph{NeurIPS}, 2000.
+
+\bibitem{vinyals2019alphastar}
+O.~Vinyals, I.~Babuschkin, W.~M. Czarnecki et al.
+\newblock Grandmaster level in {StarCraft II} using multi-agent reinforcement learning.
+\newblock \emph{Nature}, 575:350--354, 2019.
+
+\bibitem{yu2022mappo}
+C.~Yu, A.~Velu, E.~Vinitsky, J.~Gao, Y.~Wang, A.~Bayen and Y.~Wu.
+\newblock The surprising effectiveness of {PPO} in cooperative multi-agent games.
+\newblock In \emph{NeurIPS Datasets and Benchmarks}, 2022.
+\end{thebibliography}
+
+\end{document}
