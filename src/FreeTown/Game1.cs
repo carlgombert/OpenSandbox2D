@@ -179,16 +179,17 @@ public partial class Game1 : Game
         _emissiveTarget = new RenderTarget2D(GraphicsDevice, VirtualWidth, VirtualHeight);
         _flashlightRenderer = new FlashlightRenderer(GraphicsDevice, VirtualWidth, VirtualHeight);
 
-        _repoRoot = FindRepoRoot();
+        var paths = GamePaths.Resolve();
+        _repoRoot = paths.ContentRoot;
         _mapsDir = Path.Combine(_repoRoot, "content", "maps");
         _dialogueDir = Path.Combine(_repoRoot, "content", "dialogue");
         _dataDir = Path.Combine(_repoRoot, "content", "data");
-        _savesDir = Path.Combine(_repoRoot, "saves");
+        _savesDir = Path.Combine(paths.UserRoot, "saves");
         Directory.CreateDirectory(_savesDir);
-        var logPath = Path.Combine(_repoRoot, "logs", "game.log");
-        var shotDir = Path.Combine(_repoRoot, "screenshots");
+        var logPath = Path.Combine(paths.UserRoot, "logs", "game.log");
+        var shotDir = Path.Combine(paths.UserRoot, "screenshots");
         _log = new GameLog(logPath);
-        _log.Info("Game starting");
+        _log.Info(paths.Packaged ? $"Game starting (content {paths.ContentRoot}, user data {paths.UserRoot})" : "Game starting");
 
         Palette.Load(Path.Combine(_dataDir, "palette.json"));
         TileColors.Load(Path.Combine(_dataDir, "tile_kinds.json"));
@@ -2094,19 +2095,5 @@ public partial class Game1 : Game
             VirtualWidth,
             VirtualHeight);
         return new Rectangle(r.X, r.Y, r.Width, r.Height);
-    }
-
-    private static string FindRepoRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null)
-        {
-            if (File.Exists(Path.Combine(dir.FullName, "FreeTown.sln")) ||
-                File.Exists(Path.Combine(dir.FullName, "AGENTS.md")))
-                return dir.FullName;
-            dir = dir.Parent;
-        }
-
-        return Directory.GetCurrentDirectory();
     }
 }

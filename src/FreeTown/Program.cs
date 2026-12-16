@@ -1,9 +1,10 @@
+using FreeTown.Core;
 using FreeTown.Debug;
 using FreeTown.Rendering;
 
 if (args is ["--gen-ground-fx"])
 {
-    var root = FindRepoRoot();
+    var root = GamePaths.Resolve().ContentRoot;
     Palette.Load(Path.Combine(root, "content", "data", "palette.json"));
     var cfg = RenderFxConfig.LoadFromFile(Path.Combine(root, "content", "data", "render_fx.json"));
     var tilesDir = Path.Combine(root, "content", "tiles");
@@ -28,17 +29,3 @@ if (!HarnessArgs.TryParse(args, out var harness, out var error))
 using var game = new FreeTown.Game1(harness);
 game.Run();
 return game.HarnessExitCode;
-
-static string FindRepoRoot()
-{
-    var dir = new DirectoryInfo(AppContext.BaseDirectory);
-    while (dir is not null)
-    {
-        if (File.Exists(Path.Combine(dir.FullName, "FreeTown.sln")) ||
-            File.Exists(Path.Combine(dir.FullName, "AGENTS.md")))
-            return dir.FullName;
-        dir = dir.Parent;
-    }
-
-    return Directory.GetCurrentDirectory();
-}
