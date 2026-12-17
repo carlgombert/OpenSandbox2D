@@ -28,6 +28,32 @@ public sealed class NpcWorldRoster : INpcRoster
 }
 
 /// <summary>
+/// A fixed list as an <see cref="INpcRoster"/> (a guest's Arena bots): found and steered, never added or removed
+/// here, since the match creates and clears them.
+/// </summary>
+public sealed class FixedNpcRoster : INpcRoster
+{
+    private readonly IReadOnlyList<Npc> _npcs;
+
+    public FixedNpcRoster(IReadOnlyList<Npc> npcs) => _npcs = npcs;
+
+    public Npc? Find(string id)
+    {
+        foreach (var n in _npcs)
+        {
+            if (string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase))
+                return n;
+        }
+
+        return null;
+    }
+
+    public IEnumerable<Npc> Dynamic => Array.Empty<Npc>();
+    public void AddDynamic(Npc npc) { }
+    public void RemoveDynamic(string id) { }
+}
+
+/// <summary>
 /// Both ends of NPC replication. The host packs every NPC into a snapshot; a guest steers its copies toward
 /// the latest snapshot each frame (its own NPC AI does not run). NPCs the host spawned at runtime (militia
 /// officers) arrive with <see cref="NpcSpawn"/> and are created on the guest, then removed when they drop out. Pure.

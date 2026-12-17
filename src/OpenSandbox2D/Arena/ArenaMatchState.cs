@@ -66,6 +66,11 @@ public sealed class ArenaMatchState
     public const string ManhuntHunterSpriteId = "piggy";
     public const string ManhuntHunterWeaponId = "combat_knife";
     public const string ManhuntHuntedWeaponId = "pistol";
+    /// <summary>Every Arena bot's NPC id starts with this (arena_bot_1, arena_bot_2, ...).</summary>
+    public const string BotIdPrefix = "arena_bot_";
+
+    public static bool IsArenaBotId(string? npcId) =>
+        npcId is not null && npcId.StartsWith(BotIdPrefix, StringComparison.OrdinalIgnoreCase);
 
     private readonly ArenaCatalog _catalog;
     private readonly IReadOnlyDictionary<string, Weapon> _weapons;
@@ -110,7 +115,7 @@ public sealed class ArenaMatchState
     public bool IsHunterKey(string? key) => Config.IsManhunt && !string.IsNullOrWhiteSpace(key) && string.Equals(key, HunterKey, StringComparison.OrdinalIgnoreCase);
     public bool IsLocalViewerHunter => IsHunter(FindPlayer(LocalViewerSimId));
     public int AliveHuntedCount => _combatants.Count(c => c.Alive && !c.IsManhuntHunter);
-    public int TotalHuntedCount => _combatants.Count(c => !c.IsManhuntHunter);
+    public int TotalHuntedCount => _combatants.Count(c => !c.IsManhuntHunter && !c.Departed);
 
     public static int ManhuntHunterMaxHealth(int huntedCount) =>
         Math.Clamp(180 + Math.Max(0, huntedCount - 1) * 35, 180, 360);
@@ -223,7 +228,7 @@ public sealed class ArenaMatchState
 
         for (int i = 0; i < Config.BotCount; i++)
         {
-            string botId = $"arena_bot_{i + 1}";
+            string botId = $"{BotIdPrefix}{i + 1}";
             string name = callsigns.Count > 0 ? callsigns[i % callsigns.Count] : $"Bot {i + 1}";
             if (i >= callsigns.Count)
                 name = $"{name}-{(i / callsigns.Count) + 1}";
@@ -308,6 +313,8 @@ public sealed class ArenaMatchState
         // Place Hunted first on Alpha spawns, then Piggy far across on Bravo spawns.
         foreach (var c in _combatants.OrderBy(x => x.IsManhuntHunter ? 1 : 0))
         {
+            if (c.Departed)
+                continue;
             int maxHp = c.IsManhuntHunter ? hunterMaxHp : Config.BaseMaxHealth;
             c.PrepareForSpawn(maxHp, armorOverride: 0);
             var tile = ArenaSpawnPicker.PickSpawn(MapDef, tileMap, Config.Mode, c.Team, c.Key, placed, _rng);
@@ -530,6 +537,78 @@ public sealed class ArenaMatchState
         CheckWinConditions();
     }
 
+    /// <summary>
+    /// LAN host: a player left the battleground (quit the match, walked out, disconnected). They stop counting:
+    /// no respawn, no Manhunt head count, and bots stop hunting their last position.
+    /// </summary>
+    public bool MarkDeparted(string key)
+    {
+        var c = Find(key);
+        if (c is null || c.IsBot || c.Departed)
+            return false;
+        c.Departed = true;
+        c.Alive = false;
+        c.Health = 0;
+        c.ArmorHp = 0;
+        c.RespawnTimer = 0f;
+        CheckWinConditions();
+        return true;
+    }
+
+    /// <summary>
+    /// LAN guest: the host confirmed a kill. Mirrors what the player sees (kill feed, killer cam, medals, the
+    /// victim falling) without touching scores, which arrive in the host's snapshot. Never ends the match.
+    /// </summary>
+    public void ApplyRemoteKill(string? killerKey, string victimKey, string weaponId, bool headshot, bool directImpact)
+    {
+        var victim = Find(victimKey);
+        if (victim is null)
+            return;
+        var killer = Find(killerKey);
+        bool isSelfKill = killer is null || string.Equals(killer.Key, victim.Key, StringComparison.OrdinalIgnoreCase);
+        _weapons.TryGetValue(weaponId, out var weapon);
+        bool isMelee = weapon?.IsMelee == true || string.Equals(weaponId, "combat_knife", StringComparison.OrdinalIgnoreCase);
+        bool isExplosive = weapon?.IsExplosive == true || string.Equals(weaponId, "mortar", StringComparison.OrdinalIgnoreCase);
+        string weaponName = string.Equals(weaponId, "mortar", StringComparison.OrdinalIgnoreCase)
+            ? "Mortar Strike"
+            : weapon?.Name ?? weaponId;
+
+        int victimPrevStreak = victim.CurrentStreak;
+        victim.Alive = false;
+        victim.Health = 0;
+        victim.CurrentStreak = 0;
+        var cam = isSelfKill ? victim : killer!;
+        victim.KillerCamX = cam.X;
+        victim.KillerCamY = cam.Y;
+        victim.KillerCamName = cam.Name;
+        victim.KillerCamWeapon = weaponName;
+        if (!isSelfKill)
+            victim.LastKillerKey = killer!.Key;
+
+        bool teamKill = !isSelfKill && Config.HasTeams && killer!.Team == victim.Team && killer.Team != ArenaTeam.None;
+        if (!isSelfKill && !teamKill)
+        {
+            killer!.CurrentStreak++;
+            killer.RapidKillCount = killer.RapidKillWindow > 0f ? killer.RapidKillCount + 1 : 1;
+            killer.RapidKillWindow = ArenaMedalTracker.MultiKillWindow;
+            bool isLocal = !killer.IsBot && killer.SimId == LocalViewerSimId;
+            Medals.RecordKill(killer, victim, headshot, isMelee, directImpact, victimPrevStreak, false, isLocal);
+        }
+
+        _killFeed.Insert(0, new KillFeedEntry(
+            cam.Name, cam.Team, victim.Name, victim.Team, weaponName, headshot, isMelee, isExplosive, false, KillFeedDuration));
+        if (_killFeed.Count > 5)
+            _killFeed.RemoveAt(_killFeed.Count - 1);
+    }
+
+    /// <summary>LAN guest: the host started a killstreak for <paramref name="combatantKey"/>; run it here too.</summary>
+    public void ApplyRemoteStreak(string combatantKey, ArenaStreakKind kind, float targetX, float targetY)
+    {
+        if (kind == ArenaStreakKind.None || Find(combatantKey) is not { } c)
+            return;
+        Streaks.Activate(kind, c, targetX, targetY);   // clears the ready flag it spends
+    }
+
     public ArenaStreakKind TryActivateStreak(string combatantKey, float targetX, float targetY)
     {
         if (Phase != ArenaMatchPhase.Playing)
@@ -550,6 +629,31 @@ public sealed class ArenaMatchState
                 targetY));
         }
         return kind;
+    }
+
+    /// <summary>
+    /// What a LAN guest's copy runs each frame (the host steps the real match): medal popups, kill feed decay
+    /// and multi-kill windows.
+    /// </summary>
+    public void StepPresentation(float dt)
+    {
+        Medals.Step(dt);
+
+        for (int i = _killFeed.Count - 1; i >= 0; i--)
+        {
+            var e = _killFeed[i] with { Remaining = _killFeed[i].Remaining - dt };
+            if (e.Remaining <= 0f) _killFeed.RemoveAt(i);
+            else _killFeed[i] = e;
+        }
+
+        foreach (var c in _combatants)
+        {
+            if (c.RapidKillWindow > 0f)
+            {
+                c.RapidKillWindow = MathF.Max(0f, c.RapidKillWindow - dt);
+                if (c.RapidKillWindow <= 0f) c.RapidKillCount = 0;
+            }
+        }
     }
 
     public void Step(float dt, TileMap? tileMap)
@@ -631,8 +735,8 @@ public sealed class ArenaMatchState
 
             if (!c.Alive)
             {
-                if (Config.IsManhunt)
-                    continue; // No mid-round respawns in Manhunt
+                if (Config.IsManhunt || c.Departed)
+                    continue; // No mid-round respawns in Manhunt; a player who left is gone
                 c.RespawnTimer -= dt;
                 if (c.RespawnTimer <= 0f)
                 {
