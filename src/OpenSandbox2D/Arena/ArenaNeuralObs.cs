@@ -6,14 +6,43 @@ using OpenSandbox2D.World;
 namespace OpenSandbox2D.Arena;
 
 /// <summary>
-/// Builds the ego-centric, mode- and weapon-aware 72-float observation vector consumed identically
-/// by both live <see cref="ArenaBotBrain"/> neural inference and headless RL training/BC collection.
+/// Builds the ego-centric, mode- and weapon-aware observation vector (<see cref="ArenaNeuralPolicy.ObsDim"/> floats)
+/// consumed identically by live <see cref="ArenaBotBrain"/> neural inference and by headless RL training.
 /// Pure C#, zero heap allocations.
+/// <para>Layout:
+/// [0..7] self vitals and kinematics, [8..19] own weapon state and class, [20..26] mode and role,
+/// [27..38] 12 radial wall rays, [39..43] cover mask, [44..51] primary visible enemy, [52..56] secondary
+/// visible enemy, [57..60] last-known enemy position, [61..64] radar ping, [65..67] A* guide direction,
+/// [68..71] nearest ally, [72..77] primary enemy weapon class, [78..83] secondary enemy weapon class.</para>
 /// </summary>
 public static class ArenaNeuralObs
 {
     public const float MaxRaycastDist = 128f;
     private const int RadialRayCount = 12;
+
+    /// <summary>Number of weapon classes in every weapon one-hot block.</summary>
+    public const int WeaponClassCount = 6;
+    public const int OwnWeaponClassOffset = 11;
+    public const int PrimaryEnemyWeaponOffset = 72;
+    public const int SecondaryEnemyWeaponOffset = 78;
+
+    /// <summary>
+    /// Weapon class used by all one-hot weapon blocks: 0 melee, 1 pistol, 2 shotgun, 3 rifle/SMG/LMG/crossbow,
+    /// 4 sniper, 5 explosive. Returns -1 when there is no weapon.
+    /// </summary>
+    public static int WeaponClassIndex(Weapon? w)
+    {
+        if (w is null) return -1;
+        if (w.IsMelee) return 0;
+        if (w.IsExplosive) return 5;
+        if (w.PelletCount > 1) return 2;
+        if (string.Equals(w.WeaponClass, "sniper", StringComparison.OrdinalIgnoreCase)) return 4;
+        if (string.Equals(w.WeaponClass, "pistol", StringComparison.OrdinalIgnoreCase)) return 1;
+        return 3;
+    }
+
+    private static Weapon? ActiveWeaponOf(ArenaMatchState match, IReadOnlyDictionary<string, Weapon> weapons, ArenaCombatant c)
+        => weapons.TryGetValue(match.ActiveWeaponIdFor(c), out var w) ? w : null;
 
     private static readonly (float Cos, float Sin)[] RayDirs = BuildRayDirs();
 
@@ -35,6 +64,7 @@ public static class ArenaNeuralObs
         ArenaMatchState match,
         Npc npc,
         ArenaCombatant bot,
+        IReadOnlyDictionary<string, Weapon> weapons,
         Weapon? activeWeapon,
         float cx,
         float cy,
@@ -75,13 +105,7 @@ public static class ArenaNeuralObs
         obs[10] = fireReady ? 1f : 0f;
         if (activeWeapon is not null)
         {
-            if (activeWeapon.IsMelee) obs[11] = 1f;
-            else if (activeWeapon.IsExplosive) obs[16] = 1f;
-            else if (activeWeapon.PelletCount > 1) obs[13] = 1f;
-            else if (string.Equals(activeWeapon.WeaponClass, "sniper", StringComparison.OrdinalIgnoreCase)) obs[15] = 1f;
-            else if (string.Equals(activeWeapon.WeaponClass, "pistol", StringComparison.OrdinalIgnoreCase)) obs[12] = 1f;
-            else obs[14] = 1f; // rifle / smg / lmg / crossbow
-
+            obs[OwnWeaponClassOffset + WeaponClassIndex(activeWeapon)] = 1f;
             obs[17] = Math.Clamp(activeWeapon.Range / 360f, 0f, 1.5f);
             obs[18] = activeWeapon.IsSuppressed ? 1f : 0f;
         }
@@ -123,6 +147,10 @@ public static class ArenaNeuralObs
             obs[49] = MathF.Cos(angDelta);
             obs[50] = primaryTarget.MaxHealth > 0 ? Math.Clamp((float)primaryTarget.Health / primaryTarget.MaxHealth, 0f, 1f) : 0f;
             obs[51] = match.IsHunter(primaryTarget) ? 1f : 0f;
+
+            // [72..77] Weapon class the primary enemy is holding
+            int cls = WeaponClassIndex(ActiveWeaponOf(match, weapons, primaryTarget));
+            if (cls >= 0) obs[PrimaryEnemyWeaponOffset + cls] = 1f;
         }
 
         // [52..56] Secondary visible enemy
@@ -136,6 +164,10 @@ public static class ArenaNeuralObs
             obs[54] = Math.Clamp(dy / 260f, -1.5f, 1.5f);
             obs[55] = Math.Clamp(dist / 320f, 0f, 1.5f);
             obs[56] = secondaryTarget.MaxHealth > 0 ? Math.Clamp((float)secondaryTarget.Health / secondaryTarget.MaxHealth, 0f, 1f) : 0f;
+
+            // [78..83] Weapon class the secondary enemy is holding
+            int cls = WeaponClassIndex(ActiveWeaponOf(match, weapons, secondaryTarget));
+            if (cls >= 0) obs[SecondaryEnemyWeaponOffset + cls] = 1f;
         }
 
         // [57..60] Last-known-position memory

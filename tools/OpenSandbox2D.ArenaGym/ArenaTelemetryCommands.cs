@@ -8,313 +8,13 @@ using OpenSandbox2D.World;
 namespace OpenSandbox2D.ArenaGym;
 
 /// <summary>
-/// Telemetry &amp; visualization capture commands for <see cref="Program"/>:
-/// structured evaluation JSON, round-robin league Elo + payoff matrix, spatial map heatmaps
-/// (occupancy + kills + deaths), and full neural-brain 2D match replays.
+/// Telemetry capture commands for <see cref="Program"/>: spatial map heatmaps (occupancy, kills, deaths)
+/// and neural-brain 2D match replays. Win rates and ratings come from <see cref="ArenaMatchRunner"/>.
 /// </summary>
 public static class ArenaTelemetryCommands
 {
-    public static int RunEvalStructured(string repoRoot, string[] args)
-    {
-        if (args.Length < 2)
-        {
-            Console.Error.WriteLine("Missing policy JSON path for --eval");
-            return 1;
-        }
-
-        string policyPath = args[1];
-        int episodes = ParseIntArg(args, "--episodes", 6);
-        int seedBase = ParseIntArg(args, "--seed", 5000);
-        float temp = ParseFloatArg(args, "--temp", 0.0f);
-        string? jsonOut = ParseStringArg(args, "--json-out", null);
-
-        var policy = ArenaNeuralPolicy.TryLoadFromFile(policyPath);
-        if (policy is null)
-        {
-            Console.Error.WriteLine($"Failed to load neural policy: {policyPath}");
-            return 2;
-        }
-
-        var sim = new ArenaHeadlessSim(repoRoot);
-        Console.WriteLine($"=== Evaluating Neural Policy (gen={policy.Generation}, temp={temp:0.00}) ===");
-        Console.WriteLine($"{"Suite",-34} | {"Win%",6} | {"Kills",6} | {"Deaths",6} | {"K/D",6} | {"DmgRatio",8}");
-        Console.WriteLine(new string('-', 80));
-
-        var suites = new (string Name, ArenaModeKind Mode, ArenaWeaponRule Rule, bool Hunter, BotDifficulty Opp, int Bots)[]
-        {
-            ("FFA vs Recruit", ArenaModeKind.FreeForAll, ArenaWeaponRule.Standard, false, BotDifficulty.Recruit, 4),
-            ("FFA vs Regular", ArenaModeKind.FreeForAll, ArenaWeaponRule.Standard, false, BotDifficulty.Regular, 4),
-            ("FFA vs Hardened", ArenaModeKind.FreeForAll, ArenaWeaponRule.Standard, false, BotDifficulty.Hardened, 4),
-            ("FFA vs Veteran", ArenaModeKind.FreeForAll, ArenaWeaponRule.Standard, false, BotDifficulty.Veteran, 4),
-            ("TDM vs Veteran", ArenaModeKind.TeamDeathmatch, ArenaWeaponRule.Standard, false, BotDifficulty.Veteran, 6),
-            ("Gun Game vs Veteran", ArenaModeKind.GunGame, ArenaWeaponRule.Standard, false, BotDifficulty.Veteran, 4),
-            ("Flashlight vs Veteran", ArenaModeKind.Flashlight, ArenaWeaponRule.Standard, false, BotDifficulty.Veteran, 4),
-            ("Manhunt (Hunter) vs Veteran", ArenaModeKind.Manhunt, ArenaWeaponRule.Standard, true, BotDifficulty.Veteran, 5),
-            ("Manhunt (Hunted) vs Veteran", ArenaModeKind.Manhunt, ArenaWeaponRule.Standard, false, BotDifficulty.Veteran, 5),
-            ("SnipersOnly vs Veteran", ArenaModeKind.FreeForAll, ArenaWeaponRule.SnipersOnly, false, BotDifficulty.Veteran, 4),
-            ("ShotgunsOnly vs Veteran", ArenaModeKind.FreeForAll, ArenaWeaponRule.ShotgunsOnly, false, BotDifficulty.Veteran, 4),
-            ("Knives+Crossbow vs Veteran", ArenaModeKind.FreeForAll, ArenaWeaponRule.KnivesAndCrossbows, false, BotDifficulty.Veteran, 4),
-            ("RpgMayhem vs Veteran", ArenaModeKind.FreeForAll, ArenaWeaponRule.RpgMayhem, false, BotDifficulty.Veteran, 4),
-        };
-
-        int totalWins = 0, totalEps = 0;
-        int totalKills = 0, totalDeaths = 0;
-        float totalDealt = 0f, totalTaken = 0f;
-        var jsonSuites = new List<object>();
-
-        for (int s = 0; s < suites.Length; s++)
-        {
-            var suite = suites[s];
-            int wins = 0, kills = 0, deaths = 0;
-            float dealt = 0f, taken = 0f;
-            var moveHist = new int[ArenaNeuralPolicy.MoveActions];
-            var aimHist = new int[ArenaNeuralPolicy.AimActions];
-            var combatHist = new int[ArenaNeuralPolicy.CombatActions];
-            var h = new float[ArenaNeuralPolicy.HiddenDim];
-            var rng = new Random(seedBase + s * 97);
-
-            for (int ep = 0; ep < episodes; ep++)
-            {
-                Array.Clear(h);
-                sim.Reset(
-                    seed: seedBase + s * 1000 + ep * 37,
-                    mode: suite.Mode,
-                    mapIdx: ep % sim.Maps.Length,
-                    weaponRule: suite.Rule,
-                    learnerIsHunter: suite.Hunter,
-                    botCount: suite.Bots,
-                    opponentDifficulty: suite.Opp,
-                    opponentPolicy: null,
-                    learnerPolicy: null,
-                    externalLearner: true,
-                    episodeSeconds: 75,
-                    forcedWeaponIdx: -1,
-                    neuralTemp: temp);
-
-                while (!sim.IsDone)
-                {
-                    var act = policy.Act(sim.CurrentObs, h, rng, temp);
-                    moveHist[act.Move]++;
-                    aimHist[act.Aim]++;
-                    combatHist[act.Combat]++;
-                    var res = sim.StepExternal(act);
-                    if (res.Respawned)
-                        Array.Clear(h);
-                }
-
-                if (sim.LearnerWon) wins++;
-                kills += sim.LearnerKills;
-                deaths += sim.LearnerDeaths;
-                dealt += sim.LearnerDmgDealt;
-                taken += sim.LearnerDmgTaken;
-            }
-
-            float winPct = 100f * wins / episodes;
-            float avgK = (float)kills / episodes;
-            float avgD = (float)deaths / episodes;
-            float kd = deaths == 0 ? kills : (float)kills / deaths;
-            float dmgRatio = taken < 1f ? dealt : dealt / taken;
-            Console.WriteLine($"{suite.Name,-34} | {winPct,5:0.0}% | {avgK,6:0.00} | {avgD,6:0.00} | {kd,6:0.00} | {dmgRatio,8:0.00}");
-
-            jsonSuites.Add(new
-            {
-                name = suite.Name,
-                mode = suite.Mode.ToString(),
-                rule = suite.Rule.ToString(),
-                hunter = suite.Hunter,
-                oppDiff = suite.Opp.ToString(),
-                winPct = MathF.Round(winPct, 2),
-                avgKills = MathF.Round(avgK, 2),
-                avgDeaths = MathF.Round(avgD, 2),
-                kd = MathF.Round(kd, 2),
-                dmgRatio = MathF.Round(dmgRatio, 2),
-                moveHist,
-                aimHist,
-                combatHist
-            });
-
-            totalWins += wins;
-            totalEps += episodes;
-            totalKills += kills;
-            totalDeaths += deaths;
-            totalDealt += dealt;
-            totalTaken += taken;
-        }
-
-        Console.WriteLine(new string('-', 80));
-        float oWin = 100f * totalWins / Math.Max(1, totalEps);
-        float oKd = totalDeaths == 0 ? totalKills : (float)totalKills / totalDeaths;
-        float oDmg = totalTaken < 1f ? totalDealt : totalDealt / totalTaken;
-        Console.WriteLine($"{"OVERALL",-34} | {oWin,5:0.0}% | {(float)totalKills / totalEps,6:0.00} | {(float)totalDeaths / totalEps,6:0.00} | {oKd,6:0.00} | {oDmg,8:0.00}");
-
-        if (!string.IsNullOrEmpty(jsonOut))
-        {
-            var dir = Path.GetDirectoryName(Path.GetFullPath(jsonOut));
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-            var payload = new
-            {
-                generation = policy.Generation,
-                notes = policy.Notes,
-                temp,
-                episodesPerSuite = episodes,
-                overall = new
-                {
-                    winPct = MathF.Round(oWin, 2),
-                    avgKills = MathF.Round((float)totalKills / totalEps, 2),
-                    avgDeaths = MathF.Round((float)totalDeaths / totalEps, 2),
-                    kd = MathF.Round(oKd, 2),
-                    dmgRatio = MathF.Round(oDmg, 2)
-                },
-                suites = jsonSuites
-            };
-            File.WriteAllText(jsonOut, JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = false }));
-        }
-
-        return 0;
-    }
-
-    /// <summary>
-    /// Round-robin tournament across scripted anchors + neural generations producing a
-    /// pairwise win-rate &amp; K/D payoff matrix and Bradley-Terry Elo ratings.
-    /// Format for --contenders: "Label=scripted:0,Label2=path/to/gen.json,..."
-    /// </summary>
-    public static int RunLeague(string repoRoot, string[] args)
-    {
-        if (args.Length < 2)
-        {
-            Console.Error.WriteLine("Missing output JSON path for --league");
-            return 1;
-        }
-        string outPath = args[1];
-        string contendersRaw = ParseStringArg(args, "--contenders", "") ?? "";
-        int episodesPerPair = ParseIntArg(args, "--episodes", 4);
-        int seedBase = ParseIntArg(args, "--seed", 9000);
-
-        var contenders = new List<(string Name, bool IsNeural, BotDifficulty Diff, ArenaNeuralPolicy? Policy)>();
-        foreach (var entry in contendersRaw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            int eq = entry.IndexOf('=');
-            if (eq <= 0) continue;
-            string label = entry[..eq].Trim();
-            string spec = entry[(eq + 1)..].Trim();
-            if (spec.StartsWith("scripted:", StringComparison.OrdinalIgnoreCase))
-            {
-                int d = int.Parse(spec["scripted:".Length..], CultureInfo.InvariantCulture);
-                contenders.Add((label, false, (BotDifficulty)Math.Clamp(d, 0, 3), null));
-            }
-            else
-            {
-                var pol = ArenaNeuralPolicy.TryLoadFromFile(spec);
-                if (pol is null)
-                {
-                    Console.Error.WriteLine($"Skipping missing league policy: {spec}");
-                    continue;
-                }
-                contenders.Add((label, true, BotDifficulty.Neural, pol));
-            }
-        }
-
-        int n = contenders.Count;
-        var winMatrix = new float[n][];
-        var kdMatrix = new float[n][];
-        for (int i = 0; i < n; i++)
-        {
-            winMatrix[i] = new float[n];
-            kdMatrix[i] = new float[n];
-        }
-
-        var sim = new ArenaHeadlessSim(repoRoot);
-        var modes = new[] { ArenaModeKind.FreeForAll, ArenaModeKind.Flashlight, ArenaModeKind.TeamDeathmatch, ArenaModeKind.GunGame };
-
-        for (int i = 0; i < n; i++)
-        {
-            for (int j = 0; j < n; j++)
-            {
-                if (i == j)
-                {
-                    winMatrix[i][j] = 50f;
-                    kdMatrix[i][j] = 1.0f;
-                    continue;
-                }
-
-                var row = contenders[i];
-                var col = contenders[j];
-                int wins = 0, kills = 0, deaths = 0;
-
-                for (int ep = 0; ep < episodesPerPair; ep++)
-                {
-                    var mode = modes[ep % modes.Length];
-                    int bots = mode == ArenaModeKind.TeamDeathmatch ? 6 : 4;
-                    sim.Reset(
-                        seed: seedBase + i * 503 + j * 97 + ep * 19,
-                        mode: mode,
-                        mapIdx: ep % sim.Maps.Length,
-                        weaponRule: ArenaWeaponRule.Standard,
-                        learnerIsHunter: false,
-                        botCount: bots,
-                        opponentDifficulty: col.IsNeural ? BotDifficulty.Veteran : col.Diff,
-                        opponentPolicy: col.Policy,
-                        learnerPolicy: row.Policy,
-                        externalLearner: false,
-                        episodeSeconds: 55,
-                        forcedWeaponIdx: -1,
-                        neuralTemp: 0.25f);
-
-                    if (!row.IsNeural)
-                        sim.Brain.PerBotDifficulty[ArenaHeadlessSim.LearnerBotId] = row.Diff;
-
-                    while (sim.StepAutonomous()) { }
-                    if (sim.LearnerWon) wins++;
-                    kills += sim.LearnerKills;
-                    deaths += sim.LearnerDeaths;
-                }
-
-                winMatrix[i][j] = MathF.Round(100f * wins / episodesPerPair, 1);
-                kdMatrix[i][j] = MathF.Round(deaths == 0 ? kills : (float)kills / deaths, 2);
-            }
-        }
-
-        // Compute Elo ratings from pairwise win rates (anchored at first contender = 1000)
-        var elo = new double[n];
-        Array.Fill(elo, 1200.0);
-        for (int iter = 0; iter < 80; iter++)
-        {
-            var next = (double[])elo.Clone();
-            for (int i = 0; i < n; i++)
-            {
-                double delta = 0.0;
-                for (int j = 0; j < n; j++)
-                {
-                    if (i == j) continue;
-                    // Symmetrize head-to-head score using win rate + K/D signal
-                    double sWin = winMatrix[i][j] / 100.0;
-                    double sOpp = winMatrix[j][i] / 100.0;
-                    double actual = (sWin + (1.0 - sOpp)) * 0.5;
-                    double expected = 1.0 / (1.0 + Math.Pow(10.0, (elo[j] - elo[i]) / 400.0));
-                    delta += 24.0 * (actual - expected);
-                }
-                next[i] = elo[i] + delta / Math.Max(1, n - 1);
-            }
-            elo = next;
-        }
-        double offset = n > 0 ? 1000.0 - elo[0] : 0.0;
-        var finalElo = elo.Select(e => Math.Round(e + offset, 1)).ToArray();
-
-        var dir = Path.GetDirectoryName(Path.GetFullPath(outPath));
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        var payload = new
-        {
-            contenders = contenders.Select((c, idx) => new { name = c.Name, isNeural = c.IsNeural, elo = finalElo[idx] }).ToArray(),
-            winMatrix,
-            kdMatrix,
-            episodesPerPair
-        };
-        File.WriteAllText(outPath, JsonSerializer.Serialize(payload));
-        Console.WriteLine($"League tournament complete ({n} contenders, {episodesPerPair} eps/pair) -> {outPath}");
-        for (int i = 0; i < n; i++)
-            Console.WriteLine($"  {contenders[i].Name,-18} Elo={finalElo[i],6:0.0}");
-        return 0;
-    }
+    /// <summary>Replays sample at the in-game temperature so they show deployed behaviour.</summary>
+    private const float ReplayTemperature = 0.40f;
 
     /// <summary>
     /// Captures spatial occupancy heatmaps + kill/death scatter coordinates across all 3 Arena maps
@@ -365,8 +65,8 @@ public static class ArenaTelemetryCommands
                     opponentPolicy: null,
                     learnerPolicy: policy,
                     externalLearner: false,
-                    episodeSeconds: 65,
-                    neuralTemp: 0.25f);
+                    matchSeconds: 60,
+                    neuralTemp: 0.40f);
 
                 while (sim.StepAutonomous())
                 {
@@ -458,8 +158,8 @@ public static class ArenaTelemetryCommands
             opponentPolicy: oppPolicy,
             learnerPolicy: null,
             externalLearner: true,
-            episodeSeconds: seconds,
-            neuralTemp: 0.20f);
+            matchSeconds: 60,
+            neuralTemp: 0.40f);
 
         var map = sim.CurrentMap;
         var h = new float[ArenaNeuralPolicy.HiddenDim];
@@ -491,10 +191,11 @@ public static class ArenaTelemetryCommands
         for (int f = 0; f < maxFrames && !sim.IsDone; f++)
         {
             var obs = sim.CurrentObs.ToArray();
+            var priv = sim.CurrentPrivileged.ToArray();
             policy.Forward(obs, h, moveLogits, aimLogits, combatLogits);
-            float[] mProbs = Softmax(moveLogits, 0.25f);
-            float[] aProbs = Softmax(aimLogits, 0.25f);
-            float[] cProbs = Softmax(combatLogits, 0.25f);
+            float[] mProbs = Softmax(moveLogits, ReplayTemperature);
+            float[] aProbs = Softmax(aimLogits, ReplayTemperature);
+            float[] cProbs = Softmax(combatLogits, ReplayTemperature);
 
             int mAct = SampleProbs(mProbs, rng);
             int aAct = SampleProbs(aProbs, rng);
@@ -571,7 +272,8 @@ public static class ArenaTelemetryCommands
                 rew = MathF.Round(res.Reward, 3),
                 score = new[] { sim.LearnerKills, sim.LearnerDeaths },
                 resp = res.Respawned ? 1 : 0,
-                obs = obs.Select(v => MathF.Round(v, 3)).ToArray()
+                obs = obs.Select(v => MathF.Round(v, 4)).ToArray(),
+                priv = priv.Select(v => MathF.Round(v, 4)).ToArray()
             });
 
             if (res.Respawned)
@@ -646,13 +348,6 @@ public static class ArenaTelemetryCommands
     {
         for (int i = 0; i < args.Length - 1; i++)
             if (args[i] == flag && int.TryParse(args[i + 1], out int v)) return v;
-        return fallback;
-    }
-
-    private static float ParseFloatArg(string[] args, string flag, float fallback)
-    {
-        for (int i = 0; i < args.Length - 1; i++)
-            if (args[i] == flag && float.TryParse(args[i + 1], CultureInfo.InvariantCulture, out float v)) return v;
         return fallback;
     }
 

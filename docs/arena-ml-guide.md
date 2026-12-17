@@ -1,332 +1,497 @@
-# Recurrent Multi-Mode Reinforcement Learning and Prioritized Fictitious Self-Play for Tactical Arena Agents in *OpenSandbox2D*
+# Imitation, Curriculum Reinforcement Learning and League Self-Play for Arena Bots in *OpenSandbox2D*
 
-**Technical Report & Architectural Guide**  
-*Target Audience: Computer Science & Mathematics readers familiar with linear algebra, probability, calculus, and systems engineering (no prior machine learning coursework assumed).*
+**Technical report: method**
+*Intended reader: someone with an undergraduate computer science degree (linear algebra, probability, basic calculus, algorithms). No machine learning coursework is assumed; each concept is introduced with a short plain-language explanation before its formal statement.*
+
+This document describes how the neural Arena bot is built, trained and evaluated. The measured results of the training runs are reported in the accompanying paper ([`docs/arena-ml-paper/paper.tex`](arena-ml-paper/paper.tex)); Section 8 explains where every number in it comes from.
 
 ---
 
 ## Abstract
 
-We present the design, mathematical formulation, systems architecture, and empirical evaluation of a learned neural combat agent (`BotDifficulty.Neural`) for the 2D 3/4 top-down tactical Arena in *OpenSandbox2D*. Unlike classical finite-state-machine (FSM) bots that execute hand-authored cover, aiming, and pathing heuristics, the neural agent maps a 72-dimensional ego-centric observation vector through a 128-unit Gated Recurrent Unit (GRU) memory cell into three factored discrete action heads (`Move`, `Aim`, and `Combat`). The single unified policy is trained to play simultaneously across **five heterogeneous game modes**—Team Deathmatch (TDM), Free-For-All (FFA), Gun Game, Flashlight (cone-of-vision blackout), and asymmetric Manhunt (both as the melee Hunter "Piggy" and as flashlight-armed Hunted survivors)—spanning **18 weapons**, **6 weapon rule variants**, and **3 tilemap arenas**.
+*OpenSandbox2D* is a 2D game with a 3/4 top-down view. Its Arena mode has hand-written scripted bots in four difficulty tiers (`Recruit`, `Regular`, `Hardened`, `Veteran`). We train a fifth kind of bot, `BotDifficulty.Neural`, whose decisions come from a small recurrent neural network: an 84-number observation of the bot's surroundings passes through a 128-unit Gated Recurrent Unit (GRU) to three discrete action heads (`Move`, `Aim`, `Combat`). One network plays all five game modes (Team Deathmatch, Free-For-All, Gun Game, Flashlight and Manhunt, the last from both sides), all weapon rules and all three maps.
 
-Training proceeds in three stages: (1) **Recurrent Behavioral Cloning (BC)** on 247,657 expert steps collected from scripted `Veteran` bots; (2) **Curriculum Proximal Policy Optimization (PPO)** progressing through `Recruit → Regular → Hardened → Veteran` opponents with Generalized Advantage Estimation (GAE) and decaying KL regularization; and (3) **Prioritized Fictitious Self-Play (PFSP)** against an expanding league of frozen policy snapshots executed natively in C#. In round-robin multi-mode league evaluation (anchored at `Recruit = 1000.0` Elo), pure Behavioral Cloning suffers severe closed-loop covariate shift (`810.0` Elo, `0.00` K/D despite `99.2%` offline combat accuracy), Curriculum PPO climbs to `1088.9` Elo, and PFSP Self-Play reaches **`1301.1` Elo**, surpassing scripted `Veteran` (`1261.2` Elo) by `+39.9` Elo with an overall `1.28` K/D and `1.25` damage ratio across 13 evaluation suites. Runtime inference runs in zero-allocation pure C# (`stackalloc` + `Span<float>`) with no external ML libraries and verified `1.49 × 10⁻⁸` maximum absolute logit error relative to PyTorch.
+Training runs the real C# game code in headless worker processes and has four stages. (1) **Imitation.** The network first learns to copy the `Veteran` bot: behavioural cloning on the bot's own games, followed by three rounds of DAgger, in which the network plays and the scripted bot labels every situation the network reaches. (2) **Critic warm-up.** A value network that sees privileged match state learns to predict returns while the policy stays frozen. (3) **Curriculum reinforcement learning.** Proximal policy optimisation (PPO) against scripted lobbies of increasing difficulty, with a decaying penalty that keeps the movement and aiming behaviour close to the imitation policy early on. (4) **League self-play.** The main agent trains against a pool of its own past versions, chosen by prioritised fictitious self-play, while a second "exploiter" agent searches for weaknesses in the latest version and adds what it finds to the pool. About ten million decisions are spent in total.
 
----
-
-## 1. Introduction & Problem Formulation
-
-Classical game AI relies on deterministic or lightly randomized decision trees, utility functions, and finite-state machines. In *OpenSandbox2D*, our scripted Arena brain ([`ArenaBotBrain.cs`](../src/OpenSandbox2D/Arena/ArenaBotBrain.cs)) already implements directional cover-seeking, A* flanking, peek-fire-duck timers, weapon-class range preferences, and flashlight cone sweeping. While effective, scripted AI has two structural ceilings:
-
-1. **Combinatorial brittleness:** Every interaction between mode rules (`Flashlight` vs. `Manhunt` vs. `Gun Game`), weapon ballistics (`rpg` splash radius vs. `bolt_sniper` long sightlines vs. `combat_knife` melee pursuit), and map geometry requires explicit hand-tuned branches and magic constants.
-2. **Predictability:** Scripted agents react along fixed thresholds and cannot discover emergent tactics—such as aggressive pre-aim sweeping, baiting reloads, or adapting tempo to counter a specific opponent's habits.
-
-Machine Learning—specifically **Deep Reinforcement Learning (DRL)** combined with **Multi-Agent Self-Play**—reframes game AI as a stochastic optimization problem. Instead of programming *how* to play, we define:
-- What the agent can **observe** ($\Omega \subset \mathbb{R}^{72}$),
-- What **actions** it can execute ($A = A_{\text{move}} \times A_{\text{aim}} \times A_{\text{combat}}$),
-- A scalar **reward signal** ($r_t \in \mathbb{R}$) encoding combat success, and
-- A **parameterized differentiable policy** $\pi_\theta(a_t \mid o_{1:t})$ whose weights $\theta \in \mathbb{R}^d$ are iteratively improved via gradient ascent against progressively stronger opponents—first scripted bots, and then snapshots of itself.
+Every checkpoint is scored during training; the best few are re-scored on fresh matches and the winner becomes the champion. The champion is then evaluated on a third, disjoint set of matches: 200 matches in each of 13 test suites with 95% confidence intervals, and a Bradley–Terry rating league against the scripted bots and earlier checkpoints. The whole procedure is repeated with three training seeds.
 
 ---
 
-## 2. Theoretical Background
+## 1. Introduction
 
-This section develops the mathematical machinery underlying *OpenSandbox2D*'s ML system from first principles.
+Game AI has traditionally been built from decision trees, utility functions and finite-state machines. The scripted Arena brain ([`ArenaBotBrain.cs`](../src/OpenSandbox2D/Arena/ArenaBotBrain.cs)) follows this pattern: directional cover-seeking, A* flanking, peek-fire-duck timers, weapon-specific range preferences and flashlight sweeping, each tuned by hand. This works, but it has two structural limits:
 
-### 2.1 Markov Decision Processes (MDPs) and Partial Observability (POMDPs)
+1. **Combinatorial growth.** Each interaction between mode rules (Flashlight, Manhunt, Gun Game), weapon behaviour (the splash radius of `rpg`, the long sightlines of `bolt_sniper`, the melee pursuit of `combat_knife`) and map geometry has to be handled by an explicit branch with hand-tuned constants.
+2. **Fixed behaviour.** Scripted agents react along fixed thresholds. They cannot find tactics their author did not write down.
 
-A sequential decision problem is formalized as a **Markov Decision Process (MDP)** defined by the 5-tuple $(S, A, P, R, \gamma)$:
-- $S$: the true environment state space (all bot positions, velocities, health, armor, reloads, projectiles, timers, and map tiles).
-- $A$: the agent's action space.
-- $P(s_{t+1} \mid s_t, a_t)$: the stochastic state-transition kernel (governed by `CombatSystem`, `ArenaMatchState`, and other agents' policies).
-- $R(s_t, a_t, s_{t+1}) \in \mathbb{R}$: the scalar reward function.
-- $\gamma \in [0, 1)$: the discount factor trading off immediate vs. future rewards (we use $\gamma = 0.99$, corresponding to an effective lookahead horizon of $\frac{1}{1-\gamma} = 100$ steps = $5.0$ seconds at $20\text{ Hz}$).
+Reinforcement learning (RL) approaches the problem differently. Instead of writing down *how* to play, we specify
 
-An agent acts according to a stochastic **policy** $\pi(a \mid s) = \mathbb{P}(A_t = a \mid S_t = s)$, generating a trajectory $\tau = (s_0, a_0, r_0, s_1, a_1, r_1, \dots, s_T)$ whose discounted return is:
+- what the agent can **observe** ($\Omega \subset \mathbb{R}^{84}$),
+- which **actions** it can take ($A = A_{\text{move}} \times A_{\text{aim}} \times A_{\text{combat}}$),
+- a scalar **reward** $r_t$ that scores how well things are going, and
+- a **parameterised policy** $\pi_\theta(a_t \mid o_{1:t})$: a function with adjustable weights $\theta$ that maps everything the agent has seen to a probability distribution over actions.
+
+Training adjusts $\theta$ so that the policy collects more reward. Starting from random weights is hopeless in this game (a random bot almost never gets a kill, so it almost never sees a positive reward), which is why the pipeline starts by imitating the scripted bot and only then switches to reinforcement learning.
+
+The design goals were:
+
+- **One policy for everything.** The same network plays every mode, weapon, rule and map, and is told which by its observation.
+- **No train–game gap.** Training runs the shipped game logic, and the observation the network sees during training is bit-for-bit the one it sees in the game (Section 3.5).
+- **Honest evaluation.** Separate match sets for model selection and for the final test, confidence intervals on every number, and several training seeds (Section 7).
+
+---
+
+## 2. Background
+
+This section introduces the concepts the rest of the report relies on. Each subsection opens with an informal summary, followed by the formal definitions.
+
+### 2.1 Markov decision processes and partial observability
+
+*In plain terms:* we model the game as a loop. The agent sees the situation, picks an action, the game advances one tick, and the agent receives a score for that tick. The goal is to make the total score over the match as high as possible. The complication is that the agent does not see everything: walls and the flashlight cone hide enemies, so it has to remember what it saw recently.
+
+A sequential decision problem is formalised as a **Markov decision process (MDP)** $(S, A, P, R, \gamma)$:
+
+- $S$: the true game states (every combatant's position, velocity, health, armour, weapon and reload state, every projectile, all timers and the map).
+- $A$: the agent's actions.
+- $P(s_{t+1} \mid s_t, a_t)$: how the game advances. Here this is the game code itself (`CombatSystem`, `ArenaMatchState`) together with the behaviour of the other bots.
+- $R(s_t, a_t, s_{t+1})$: the reward.
+- $\gamma \in [0, 1)$: the **discount factor**. A reward $k$ steps in the future is weighted by $\gamma^k$. We use $\gamma = 0.995$, so the agent effectively looks about $1/(1-\gamma) = 200$ decisions ahead, which is 10 seconds at 20 decisions per second: long enough to connect a flanking route to the kill it leads to.
+
+A **policy** $\pi(a \mid s)$ is a probability distribution over actions given the state. Running it produces a trajectory $(s_0, a_0, r_0, s_1, a_1, r_1, \dots, s_T)$; the **return** from time $t$ is the discounted sum of the rewards that follow,
 
 $$G_t = \sum_{k=0}^{T - t - 1} \gamma^k r_{t+k}.$$
 
-**Why OpenSandbox2D is a POMDP, not an MDP:** In an MDP, the agent observes the full state $s_t$, which satisfies the Markov property $P(s_{t+1} \mid s_t, a_t) = P(s_{t+1} \mid s_{0:t}, a_{0:t})$. In *OpenSandbox2D*—especially in **Flashlight** and **Manhunt** modes—walls occlude enemies and vision is restricted to a $64^\circ$ flashlight cone (`ArenaFlashlight`). The agent receives only a partial **observation** $o_t \sim O(\cdot \mid s_t)$ from an observation space $\Omega \subset \mathbb{R}^{72}$. Formally, this is a **Partially Observable MDP (POMDP)** $(S, A, P, R, \Omega, O, \gamma)$.
+**Episodes.** An episode is one complete match. When the match ends under the game's own rules (time runs out, the score limit is reached, or Manhunt is decided) the episode **terminates**: nothing follows, so the return stops. Separately, the trainer has a safety time budget; if it ever cuts an episode off, the episode is **truncated**. A truncated episode did not really end, and its return is completed with the value estimate of the state where it was cut (Section 2.4). Keeping these two cases apart matters: treating a cut-off as a real ending teaches the agent that the world ends at an arbitrary moment.
 
-In a POMDP, an optimal policy generally cannot depend solely on the instantaneous observation $o_t$; it must maintain a compressed summary (approximate sufficient statistic / **belief state**) of the entire observation history $h_t = f_\theta(h_{t-1}, o_t) \approx \text{summary}(o_{1:t})$. For example, if an enemy ducks behind a wall or exits the agent's flashlight beam at frame $t-5$, a stateless MLP immediately "forgets" which side of cover the threat occupies, whereas a **recurrent neural network (GRU)** retains that latent state inside its hidden vector $h_t \in [-1, 1]^{128}$.
+**Partial observability.** "Markov" means the current state contains everything needed to predict what happens next. That holds for the true game state, but the agent never sees it. Walls block line of sight, and in Flashlight and Manhunt vision is limited to a 56° cone. The agent receives an **observation** $o_t$ that depends on the state but omits much of it. This is a **partially observable MDP (POMDP)**. In a POMDP the current observation is generally not enough; the agent needs a running summary of its history, $h_t = f_\theta(h_{t-1}, o_t)$. If an enemy stepped behind a wall five ticks ago, only a network with memory still knows the enemy exists. Our network carries a 128-number memory vector $h_t$ from one tick to the next (Section 3.3).
 
-### 2.2 Value Functions and Advantage
+### 2.2 Value functions and advantage
 
-Given a policy $\pi$, we quantify how good a state (or belief state $h_t$) is via the **state-value function** $V^\pi$ and **action-value function** $Q^\pi$:
+*In plain terms:* to improve a policy we need to know which decisions were good. A **value function** estimates how much reward the agent can expect from a situation if it keeps following its current policy. The **advantage** of an action is how much better it turned out than what the agent would typically get from the same situation. Positive advantage means "do this more often"; negative means "less often".
 
-$$V^\pi(s) = \mathbb{E}_{\tau \sim \pi}\!\left[ G_t \;\middle|\; S_t = s \right], \qquad Q^\pi(s, a) = \mathbb{E}_{\tau \sim \pi}\!\left[ G_t \;\middle|\; S_t = s, A_t = a \right].$$
+$$V^\pi(s) = \mathbb{E}_\pi\!\left[ G_t \mid S_t = s \right], \qquad Q^\pi(s, a) = \mathbb{E}_\pi\!\left[ G_t \mid S_t = s, A_t = a \right], \qquad A^\pi(s, a) = Q^\pi(s, a) - V^\pi(s).$$
 
-They satisfy the **Bellman expectation recursion**:
+$V^\pi$ satisfies the recursive **Bellman equation**: the value of a state is the expected immediate reward plus the discounted value of the next state, $V^\pi(s) = \mathbb{E}\left[ r + \gamma V^\pi(s') \right]$. By construction the advantage averages to zero over the policy's own choices.
 
-$$V^\pi(s) = \mathbb{E}_{a \sim \pi(\cdot \mid s),\, s' \sim P(\cdot \mid s, a)}\!\left[ r + \gamma V^\pi(s') \right].$$
+### 2.3 Neural networks, backpropagation and Adam
 
-The **advantage function** measures how much better (or worse) taking action $a$ in state $s$ is compared to the policy's average behavior in that state:
+*In plain terms:* the observation is a vector of real numbers, so we cannot keep a table with one entry per situation. A neural network is a function built from matrix multiplications and simple nonlinear functions whose weights can be adjusted. Training repeatedly nudges the weights in the direction that reduces an error measure (the **loss**). **Backpropagation** computes that direction, and **Adam** decides how large each nudge is.
 
-$$A^\pi(s, a) = Q^\pi(s, a) - V^\pi(s).$$
+The network is a composition of affine maps $z = Wx + b$ and elementwise nonlinearities such as $\tanh$ and the logistic sigmoid $\sigma(x) = 1/(1+e^{-x})$. For a scalar loss $\mathcal{L}(\theta)$, backpropagation applies the chain rule backwards through the network and computes $\nabla_\theta \mathcal{L}$ at roughly the cost of one forward evaluation. Adam (Kingma & Ba, 2015) keeps running averages of each weight's gradient and squared gradient and gives every weight its own effective step size, which makes training much less sensitive to the choice of learning rate.
 
-Notice that $\mathbb{E}_{a \sim \pi}[A^\pi(s, a)] = 0$. Intuitively: if $A^\pi(s, a) > 0$, action $a$ beat expectations and should be made *more* probable; if $A^\pi(s, a) < 0$, it underperformed and should be made *less* probable.
+A classifier with $K$ classes outputs $K$ real numbers called **logits** $\ell_1, \dots, \ell_K$, turned into probabilities by the **softmax** $p_k = e^{\ell_k} / \sum_j e^{\ell_j}$. A **temperature** $\tau$ rescales the logits before the softmax ($e^{\ell_k / \tau}$): $\tau < 1$ sharpens the distribution towards the most likely action, $\tau = 1$ leaves it unchanged. The game samples neural bots at $\tau = 0.40$; every evaluation in this report uses the same value.
 
-### 2.3 Neural Function Approximation & Backpropagation
+### 2.4 Policy gradients and generalised advantage estimation
 
-Because $\Omega = \mathbb{R}^{72}$ is continuous and high-dimensional, a lookup table over states is impossible. Instead, we approximate both the policy $\pi_\theta(a \mid h_t)$ (the **Actor**) and the value function $V_\phi(h_t)$ (the **Critic**) with neural networks—compositions of affine transforms $z = Wx + b$ and nonlinear activations ($\tanh$, $\sigma$).
+*In plain terms:* we want to make good actions more likely. We cannot differentiate through the game (collisions and raycasts are not smooth), but we do not need to: it is enough to raise the log-probability of each action in proportion to its advantage. The hard part is estimating the advantage. Using the actual outcomes far into the future is right on average but very noisy; using the value network's one-step prediction is less noisy but inherits its mistakes. GAE blends the two.
 
-Given any scalar differentiable loss $\mathcal{L}(\theta)$, reverse-mode automatic differentiation (**backpropagation**) applies the multivariable chain rule in $O(\text{forward pass})$ time to compute $\nabla_\theta \mathcal{L}(\theta)$, and **Adam** updates parameters using exponentially weighted moving averages of first and second gradient moments (adaptive per-parameter learning rates).
+The RL objective is the expected return, $J(\theta) = \mathbb{E}_{\pi_\theta}\left[\sum_t \gamma^t r_t\right]$. The **policy gradient theorem** (Sutton et al., 2000) rewrites its gradient so that the game dynamics never need to be differentiated:
 
-### 2.4 Policy Gradient Theorem & Generalized Advantage Estimation (GAE)
+$$\nabla_\theta J(\theta) = \mathbb{E}_{\pi_\theta}\!\left[ \sum_t \nabla_\theta \log \pi_\theta(a_t \mid h_t)\, A^{\pi_\theta}(s_t, a_t) \right].$$
 
-Our RL objective is to maximize expected discounted return:
+This expectation is estimated from sampled games. The one-step **temporal-difference error**
 
-$$J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\!\left[ \sum_{t=0}^{T-1} \gamma^t r_t \right].$$
+$$\delta_t = r_t + \gamma\,(1 - d_t)\,V(s_{t+1}) - V(s_t)$$
 
-Because the environment transition dynamics $P(s_{t+1} \mid s_t, a_t)$ (C# physics, raycasts, bullet hitboxes) are **non-differentiable**, we cannot backpropagate through the game engine. The **Policy Gradient Theorem** (Sutton et al., 2000) solves this via the log-derivative trick ($\nabla_\theta p_\theta = p_\theta \nabla_\theta \log p_\theta$), proving that the environment dynamics cancel out completely:
+looks one step ahead and trusts the value network for the rest ($d_t = 1$ if the episode terminated at $t$). **Generalised advantage estimation** (GAE; Schulman et al., 2016) takes an exponentially weighted sum of these errors,
 
-$$\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\!\left[ \sum_{t=0}^{T-1} \nabla_\theta \log \pi_\theta(a_t \mid h_t)\, A^{\pi_\theta}(s_t, a_t) \right].$$
+$$\hat{A}_t = \sum_{l \ge 0} (\gamma \lambda)^l \delta_{t+l}, \qquad \lambda = 0.95,$$
 
-**Variance Reduction with GAE:** Estimating $A^{\pi}(s_t, a_t)$ using raw Monte Carlo returns $G_t - V_\phi(h_t)$ is unbiased but suffers extreme variance (an action at $t=10$ is credited with random gunfire outcomes 200 frames later). Conversely, 1-step Temporal Difference (TD) error:
+which slides between the one-step estimate ($\lambda = 0$) and the full Monte Carlo return ($\lambda = 1$). The sum stops at the end of an episode. At a **truncation**, it stops too, but the reward of the last step is increased by $\gamma V(s_{\text{final}})$, the value of the state where the episode was cut, so the missing future is filled in by the value network rather than treated as zero. The advantages of each batch are normalised to zero mean and unit variance.
 
-$$\delta_t = r_t + \gamma (1 - d_t) V_\phi(h_{t+1}) - V_\phi(h_t)$$
+### 2.5 Proximal policy optimisation (PPO)
 
-(where $d_t \in \{0, 1\}$ indicates episode termination) has low variance but is biased if $V_\phi$ is inaccurate. **Generalized Advantage Estimation (GAE; Schulman et al., 2016)** takes an exponentially weighted average of $k$-step TD residuals controlled by $\lambda \in [0, 1]$:
+*In plain terms:* a gradient step that is too large can change the agent's behaviour so much that it starts playing badly, collects poor data and never recovers. PPO limits how far each action's probability can move in one update, which also makes it safe to train several times on the same batch of games.
 
-$$\hat{A}_t^{\text{GAE}(\gamma, \lambda)} = \sum_{l=0}^{T - t - 1} (\gamma \lambda)^l \delta_{t+l},$$
+After a gradient step, the collected data come from a slightly older policy. PPO (Schulman et al., 2017) corrects for this with the **probability ratio** between the new policy and the one that collected the data,
 
-computed in a single backward linear scan over the rollout buffer (`tools/arena_rl/train.py`, with $\gamma = 0.99, \lambda = 0.95$). Advantage estimates are normalized to zero mean and unit variance per rollout batch.
+$$\rho_t(\theta) = \frac{\pi_\theta(a_t \mid h_t)}{\pi_{\theta_{\text{old}}}(a_t \mid h_t)},$$
 
-### 2.5 Proximal Policy Optimization (PPO)
+and maximises the **clipped surrogate objective**
 
-Standard policy gradient updates suffer from a dangerous instability: a single bad gradient step can change $\pi_\theta$ drastically, causing the agent to collect terrible trajectories on the next rollout from which it never recovers (**policy collapse**). Furthermore, naively reusing collected rollout data for multiple gradient epochs violates the on-policy assumption.
+$$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[ \min\!\Big( \rho_t(\theta)\,\hat{A}_t,\; \operatorname{clip}\!\big(\rho_t(\theta),\, 1 - \epsilon,\, 1 + \epsilon\big)\,\hat{A}_t \Big) \right], \qquad \epsilon = 0.2.$$
 
-**Proximal Policy Optimization (Schulman et al., 2017)** solves both issues using an importance-sampling probability ratio between the updated policy $\pi_\theta$ and the data-collecting policy $\pi_{\theta_{\text{old}}}$:
+If an action was better than expected ($\hat{A}_t > 0$), the objective stops growing once its probability has risen by 20%; if it was worse, once it has fallen by 20%. The minimum makes the objective a pessimistic estimate of the improvement, which is what allows several passes over the same data.
 
-$$r_t(\theta) = \frac{\pi_\theta(a_t \mid h_t)}{\pi_{\theta_{\text{old}}}(a_t \mid h_t)} = \exp\!\left( \log \pi_\theta(a_t \mid h_t) - \log \pi_{\theta_{\text{old}}}(a_t \mid h_t) \right).$$
+The loss minimised in our implementation ([`tools/arena_rl/ppo.py`](../tools/arena_rl/ppo.py)) has four terms:
 
-PPO maximizes a **clipped pessimistic surrogate objective**:
+$$\mathcal{L} = -L^{\text{CLIP}} + c_v\,\tfrac{1}{2}\,\mathbb{E}_t\!\left[\big(V(h_t, p_t) - \hat{R}_t\big)^2\right] - c_e\,\mathbb{E}_t\!\left[\mathcal{H}\big(\pi_\theta(\cdot \mid h_t)\big)\right] + c_{\text{KL}}\,\mathbb{E}_t\!\left[ D_{\text{KL}}\big(\pi_{\text{IL}} \,\|\, \pi_\theta\big)_{\text{move, aim}} \right].$$
 
-$$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[ \min\!\Big( r_t(\theta)\,\hat{A}_t,\; \operatorname{clip}\!\big(r_t(\theta),\, 1 - \epsilon,\, 1 + \epsilon\big)\,\hat{A}_t \Big) \right], \qquad \epsilon = 0.20.$$
+- **Value loss.** Squared error between the critic's estimate and the target $\hat{R}_t = \hat{A}_t + V_{\text{old}}(h_t, p_t)$, with $c_v = 0.5$. The critic's inputs, the actor's memory $h_t$ and a privileged state vector $p_t$, are explained in Section 2.8.
+- **Entropy bonus.** The entropy $\mathcal{H}(\pi) = -\sum_a \pi(a)\log \pi(a)$ measures how spread out the action distribution is (summed over the three heads). Rewarding it keeps the policy from becoming deterministic before it has tried the alternatives. $c_e$ decays linearly from 0.01 to 0.003.
+- **Imitation anchor.** The Kullback–Leibler divergence $D_{\text{KL}}(p \,\|\, q) = \sum_a p(a) \log \frac{p(a)}{q(a)}$ measures how different two distributions are. It compares the current policy with the imitation policy $\pi_{\text{IL}}$ from Stage 1, on the move and aim heads only, at every decision step. The details and the reasons for this choice are in Section 5.3.
 
-Why the `min` + `clip` works:
-- When $\hat{A}_t > 0$ (good action), the objective flattens once $r_t(\theta) > 1 + \epsilon$, removing any incentive to push probability mass too far in one update.
-- When $\hat{A}_t < 0$ (bad action), it flattens once $r_t(\theta) < 1 - \epsilon$.
-- Taking the minimum forms a conservative lower bound on policy improvement, safely permitting `4` SGD epochs per collected rollout.
+**Optimisation details.** Each update collects 256 decisions in each of 8 parallel matches (2,048 decisions), then runs 4 epochs over them in 4 minibatches. Gradients are clipped to a global norm of 0.5. If the approximate KL divergence between the new and old policy exceeds $1.5 \times 0.03$ during an epoch, the remaining epochs are skipped. Adam uses $\epsilon = 10^{-5}$.
 
-Our full minimized training loss combines four terms:
+### 2.6 Imitation learning: behavioural cloning and DAgger
 
-$$\mathcal{L}(\theta, \phi) = -L^{\text{CLIP}}(\theta) + c_v \cdot \tfrac{1}{2}\,\mathbb{E}_t\!\left[\big(V_\phi(h_t) - \hat{R}_t\big)^2\right] - c_e\,\mathbb{E}_t\!\left[\mathcal{H}\!\big(\pi_\theta(\cdot \mid h_t)\big)\right] + c_{\text{KL}}\,\mathbb{E}_t\!\left[ D_{\text{KL}}\!\big(\pi_{\text{BC}}(\cdot \mid h_t) \,\|\, \pi_\theta(\cdot \mid h_t)\big) \right],$$
+*In plain terms:* to get a sensible starting policy we first teach the network to copy the scripted `Veteran` bot, treating each (situation, expert action) pair as a classification example. This is **behavioural cloning (BC)**. Its weakness is that it only ever sees situations the expert gets into. When the copy makes a small mistake it ends up somewhere the expert never was, has no idea what to do there, and errors pile up. **DAgger** fixes this by letting the copy play and asking the expert what it would have done in every situation the copy reaches.
 
-where:
-- $\hat{R}_t = \hat{A}_t + V_{\phi_{\text{old}}}(h_t)$ is the $\lambda$-return Critic target ($c_v = 0.5$),
-- $\mathcal{H}(\pi) = -\sum_a \pi(a)\log \pi(a)$ is the Shannon entropy bonus preventing premature deterministic collapse ($c_e$ decays `0.012 → 0.007`),
-- $D_{\text{KL}}(\pi_{\text{BC}} \| \pi_\theta)$ softly anchors early PPO to the Behavioral Cloning prior ($c_{\text{KL}}$ decays `0.020 → 0.003`) so exploration refines tactics rather than destroying basic movement and aim skills.
+BC fits the policy by maximum likelihood on a dataset $\mathcal{D}$ of expert decisions:
 
-### 2.6 Behavioral Cloning (BC) & The Covariate Shift Problem
+$$\mathcal{L}_{\text{BC}}(\theta) = -\mathbb{E}_{(o_{1:t}, a^*_t) \sim \mathcal{D}}\!\left[ \log \pi_\theta(a^*_t \mid h_t) \right].$$
 
-Training an RL agent from random initialization in a 2D shooter faces a **cold-start exploration bottleneck**: random movement, aim, and trigger inputs almost never score kills, giving near-zero learning signal.
+**Covariate shift** (Ross, Gordon & Bagnell, 2011). If the cloned policy errs with probability $\varepsilon$ per step on the expert's own states, its errors move it into states outside the data, where it errs more. The expected number of mistakes over a horizon of $T$ steps can then grow as $O(\varepsilon T^2)$ instead of $O(\varepsilon T)$.
 
-**Behavioral Cloning (BC)** warm-starts the policy via supervised maximum-likelihood estimation on a dataset $\mathcal{D} = \{(o_{1:T}, a^*_{1:T})\}$ of expert (`Veteran` bot) demonstrations:
+**DAgger** (dataset aggregation; Ross et al., 2011) breaks this loop. In round $i$ the environment is driven by a mixture: at each step the expert's action is executed with probability $\beta_i$ and the current network's action otherwise, and *every* visited state is labelled with the expert's action. The new data are added to all earlier data and the network is retrained on the union. With $\beta_i \to 0$ the data increasingly come from the network's own state distribution, and the error bound returns to $O(\varepsilon T)$. DAgger needs an expert that can be queried in any state, which the scripted bot can be (Section 4).
 
-$$\mathcal{L}_{\text{BC}}(\theta) = -\mathbb{E}_{(o, a^*) \sim \mathcal{D}}\!\left[ \log \pi_\theta(a^*_t \mid h_t) \right].$$
+**Class imbalance and how we measure imitation.** Most decisions in a firefight are "do not fire right now"; in our data the `Fire` label makes up about 10% of combat decisions and the killstreak and swap labels well under 1%. A classifier that never fires would still score about 90% plain accuracy. We therefore report **balanced accuracy**, the mean of the per-class recalls,
 
-However, pure BC suffers from **Covariate Shift** (Ross, Gordon & Bagnell, 2011): supervised training minimizes error under the *expert's* state distribution $d^{\pi^*}(s)$, assuming inputs are i.i.d. During live execution, a tiny prediction error $\varepsilon$ moves the agent slightly off the expert manifold into states never seen in $\mathcal{D}$, where error compounds quadratically over episode length $T$ as $O(\varepsilon T^2)$. Worse, in combat, actions are heavily class-imbalanced (`CombatHoldFire` accounts for ~97% of ticks while `CombatFire` is ~2–3%). As Section 5 empirically demonstrates, our Stage 1 BC policy achieved **`99.0%` move / `95.2%` aim / `99.2%` combat offline accuracy**, yet scored **`810.0` Elo and `0.00` K/D** in live play—proving why online RL (Stages 2–3) is essential!
+$$\text{BA} = \frac{1}{|K'|} \sum_{k \in K'} \frac{\#\{\text{predicted } k \text{ and label } k\}}{\#\{\text{label } k\}},$$
 
-### 2.7 Multi-Agent Game Theory & Prioritized Fictitious Self-Play (PFSP)
+over the classes $K'$ that occur, together with every per-class recall. A predictor that always outputs one class scores $1/|K'|$. The combat loss also weights each class by the square root of its inverse frequency (clipped to $[1, 4]$), so rare combat actions are not drowned out.
 
-In two-player or $N$-player zero-sum tactical games, skill is generally **non-transitive** (like Rock-Paper-Scissors: aggressive rushing beats slow sniping, cover-peeking beats rushing, long-range sniping beats static cover-peeking). If an agent only trains against its *most recent* weights ($\pi_t$ vs. $\pi_t$), it can enter endless limit cycles—forgetting how to beat older strategies while overfitting to quirks of its current self.
+### 2.7 Self-play, fictitious play and exploiters
 
-In classical game theory, **Fictitious Play** converges toward a **Nash Equilibrium** in two-player zero-sum games by training each generation to best-respond to the *uniform historical average* of past opponents. **Prioritized Fictitious Self-Play (PFSP; Vinyals et al., 2019 — AlphaStar)** accelerates this by sampling historical opponents non-uniformly in proportion to how hard they are for the current learner. If the current agent's win rate against league snapshot $i$ is $w_i \in [0, 1]$, we sample opponent $i$ with probability:
+*In plain terms:* once the agent is about as good as the best scripted bot, it needs harder opponents, and the obvious source is itself. Training only against its latest version is risky: as in rock-paper-scissors, a strategy that beats the current self may lose to an older one, and the agent can cycle instead of improving. The fix is to keep a league of past versions and keep playing them, with extra weight on the ones it currently struggles against. A second agent whose only job is to beat the main agent finds weaknesses that the main agent's own past versions would never expose.
 
-$$P(\text{opponent} = i) \propto (1 - w_i)^2 + 0.10.$$
+Skill in competitive games is often **non-transitive** (A beats B, B beats C, C beats A). **Fictitious play** (Brown, 1951; Robinson, 1951) has each player best-respond to the *average* of the strategies its opponent has used; in two-player zero-sum games the averages converge to a Nash equilibrium. **Prioritised fictitious self-play** (PFSP; Vinyals et al., 2019) keeps a pool of past snapshots and samples them non-uniformly, favouring those the agent does badly against: if $\tilde w_i$ is the agent's normalised score against snapshot $i$ (0.5 = parity, Section 6.4),
 
-In *OpenSandbox2D* (`tools/arena_rl/train.py`, `PfspLeague`), each Stage 3 self-play episode samples:
-- **43%** latest self snapshot (high-tempo mirror combat),
-- **35%** PFSP-weighted historical snapshots (closing exploitable weaknesses against past styles), and
-- **22%** scripted `Veteran` anchor bots (grounding the policy against human-like scripted behavior and preventing drift).
+$$P(\text{opponent} = i) \propto (1 - \tilde w_i)^2 + 0.05.$$
+
+The constant keeps beaten opponents in the mix so they are not forgotten. AlphaStar (Vinyals et al., 2019) added **exploiters**: agents trained only against the current main agent, whose snapshots enter the pool. An exploiter that finds a counter-strategy forces the main agent to learn a defence. Our setting is not strictly two-player zero-sum (FFA has four players, TDM and Manhunt are team games), so these results motivate the design rather than guarantee convergence.
+
+### 2.8 Asymmetric actor–critic
+
+*In plain terms:* the bot in the game only sees what its observation shows. The value network is only used during training, so it can be given more: the positions, health and weapons of every combatant, the score and the clock. A better-informed value network gives better advantage estimates, and the policy itself stays honest because it never sees that information.
+
+The **actor** (the policy) and the **critic** (the value network) need not see the same inputs (Pinto et al., 2018; the multi-agent version is "centralised training, decentralised execution", Lowe et al., 2017; Yu et al., 2022). Our critic receives the actor's memory $h_t$ and a 72-number **privileged state** $p_t$ (Section 3.4) and outputs $V(h_t, p_t)$. Only the actor is exported to the game. The privileged state never enters the actor's computation, so no hidden information leaks into the deployed bot.
+
+### 2.9 Confidence intervals and ratings
+
+*In plain terms:* a win rate measured over 20 matches is a rough guess; over 200 it is much tighter. A confidence interval states how rough. Ratings turn many head-to-head results into one number per player.
+
+- **Wilson score interval** (Wilson, 1927). For $k$ wins in $n$ matches, $\hat p = k/n$ and $z = 1.96$, the 95% interval is $\left(\hat p + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^2}{4n^2}}\right) / \left(1 + \frac{z^2}{n}\right)$. Unlike the textbook $\hat p \pm z\sqrt{\hat p(1-\hat p)/n}$, it stays inside $[0, 1]$ and behaves well near 0% and 100%.
+- **Bootstrap interval** (Efron, 1979). For quantities without a simple formula (K/D ratios, ratings), we resample the matches with replacement many times, recompute the quantity each time, and take the 2.5th and 97.5th percentiles.
+- **Bradley–Terry model** (Bradley & Terry, 1952). Each player $i$ has a strength $\beta_i$ and $P(i \text{ beats } j) = 1 / \left(1 + e^{\beta_j - \beta_i}\right)$. The strengths are fitted by maximum likelihood with Hunter's (2004) minorise–maximise iteration, counting a draw as half a win to each side. One virtual draw per pair is added as a weak prior so that a perfect record does not give an infinite strength. Strengths are reported on the Elo scale, $R_i = 1000 + \frac{400}{\ln 10}(\beta_i - \beta_{\text{Recruit}})$, so `Recruit` sits at 1000 and a 400-point gap means 10-to-1 odds.
 
 ---
 
-## 3. System Architecture & Environment Design
+## 3. Environment and Agent
 
-### 3.1 Ego-Centric Observation Space ($\Omega \subset \mathbb{R}^{72}$)
+### 3.1 The Arena
 
-Every neural tick ($20\text{ Hz}$, $\Delta t = 0.05\text{ s}$), [`ArenaNeuralObs.cs`](../src/OpenSandbox2D/Arena/ArenaNeuralObs.cs) populates a zero-allocation `Span<float>` of length `72` using relative, normalized features so the policy generalizes across all three maps (`arena_pitch`, `arena_killhouse`, `arena_yard`) without memorizing absolute tile coordinates:
+The Arena has five modes, played by up to ten combatants on one of three maps (`arena_pitch`, `arena_killhouse`, `arena_yard`):
 
-| Indices | Count | Semantic Group | Features & Normalization |
+| Mode | Players in training | Objective | Win rate of an average player |
 |---|---|---|---|
-| `[0..7]` | 8 | Self Vitals & Kinematics | `hp / maxHp`, `armor / 100`, `velX / 120`, `velY / 120`, `sin(aim)`, `cos(aim)`, `spawnProtection > 0`, `tookDamageRecent` |
-| `[8..19]` | 12 | Weapon & Combat State | `magRatio`, `isReloading`, `fireReady`, 6 weapon-class one-hots (`melee`, `pistol`, `shotgun`, `rifle/smg/lmg/xbow`, `sniper`, `explosive`), `range / 360`, `isSuppressed`, `killstreakReady` |
-| `[20..26]` | 7 | Mode & Role Context | One-hot mode flags (`TDM`, `FFA`, `GunGame`, `Flashlight`, `Manhunt`), `isManhuntHunter` (Piggy), `usesConeVision` |
-| `[27..38]` | 12 | Local Geometry (Lidar) | 12 compass-spaced radial wall/cover raycasts (`0..1`, max range `160 px`) |
-| `[39..43]` | 5 | Tactical Cover | 4 cardinal solid-cover adjacency bits (`N/E/S/W`) + `inCoverFromThreat` |
-| `[44..51]` | 8 | Primary Visible Enemy | `hasTarget`, relative `dx/260`, `dy/260`, `dist/320`, `sin(Δaim)`, `cos(Δaim)`, `enemyHpFrac`, `enemyIsHunter` |
-| `[52..56]` | 5 | Secondary Visible Enemy | `hasSecond`, relative `dx/260`, `dy/260`, `dist/320`, `secondIsHunter` |
-| `[57..60]` | 4 | Last-Known-Position (LKP) | `hasLkp`, relative `dx/280`, `dy/280`, `lkpTimer / 4.0` |
-| `[61..64]` | 4 | Tactical Radar Ping | `hasRadar`, relative `dx/360`, `dy/360`, `radarDist / 360` (masked automatically in Flashlight/Manhunt!) |
-| `[65..67]` | 3 | Macro-Navigation Guide | `hasAStarPath`, next A* waypoint unit vector `(navDirX, navDirY)` |
-| `[68..71]` | 4 | Squad Context (TDM/Hunted) | `hasAlly`, relative `dx/280`, `dy/280`, `allyDist / 280` |
+| Free-For-All (FFA) | 4 | Most kills | 1/4 |
+| Team Deathmatch (TDM) | 6 (3 v 3) | Team with most kills | 1/2 |
+| Gun Game | 4 | Climb the weapon ladder with kills | 1/4 |
+| Flashlight | 4 | FFA in darkness; vision limited to a 56° cone | 1/4 |
+| Manhunt | 5 (1 v 4) | A melee "Piggy" hunter against four armed hunted survivors, best of three rounds | 1/2 by construction; see Section 7.6 |
 
-Crucially, `ArenaBotBrain.Neural.cs` enforces the **exact same sensory constraints** on Neural bots as on players and scripted bots: in Flashlight mode and for Hunted survivors in Manhunt, `FindBestTarget` gates line-of-sight through `ArenaFlashlight.CanSee` (the $64^\circ$ beam cone + wall raycast), and radar pings are suppressed when `match.Config.ShowRadar == false`.
+Six weapon rules (Standard, PistolsOnly, SnipersOnly, ShotgunsOnly, KnivesAndCrossbows, RpgMayhem) restrict the loadout, and 18 weapons exist in total. Training matches last 60 seconds (the game allows 60 to 900); a Manhunt match can last up to three rounds of 60 seconds.
 
-### 3.2 Factored Multi-Head Discrete Action Space
+### 3.2 Observation space ($\Omega \subset \mathbb{R}^{84}$)
 
-A naive joint discrete action space over movement, aiming, and combat would require $11 \times 7 \times 5 = 385$ output logits, suffering poor sample efficiency. Instead, we factor the policy into three conditionally independent categorical heads sharing the recurrent latent state $h_t$:
+At every decision (20 Hz, every 0.05 s), [`ArenaNeuralObs.cs`](../src/OpenSandbox2D/Arena/ArenaNeuralObs.cs) fills an 84-element vector. Everything is expressed relative to the bot and scaled to roughly $[-1.5, 1.5]$, so the same network works on every map.
 
-$$\pi_\theta(a_m, a_a, a_c \mid h_t) = \pi_\theta^{\text{move}}(a_m \mid h_t) \cdot \pi_\theta^{\text{aim}}(a_a \mid h_t) \cdot \pi_\theta^{\text{combat}}(a_c \mid h_t),$$
+| Indices | Group | Features (scaling) |
+|---|---|---|
+| 0–7 | Self | health fraction, armour/100, movement-speed multiplier (leg injuries), velocity x/100 and y/100, cos and sin of the aim angle, recent-damage signal (1 when hit, decays at 1.5/s) |
+| 8–19 | Own weapon | magazine fraction, reloading, ready to fire, weapon-class one-hot ×6 (melee, pistol, shotgun, rifle/SMG/LMG/crossbow, sniper, explosive), range/360, suppressed, killstreak ready |
+| 20–26 | Mode and role | mode one-hot ×5 (TDM, FFA, Gun Game, Flashlight, Manhunt), is the Manhunt hunter, uses cone vision |
+| 27–38 | Local geometry | 12 evenly spaced rays: distance to the nearest wall as a fraction of 128 px |
+| 39–43 | Cover | solid cover adjacent to the north, east, south, west; in cover from the last known threat |
+| 44–51 | Primary visible enemy | present, dx/260, dy/260, distance/320, sin and cos of the angle between aim and enemy, enemy health fraction, enemy is the hunter |
+| 52–56 | Second visible enemy | present, dx/260, dy/260, distance/320, health fraction |
+| 57–60 | Last known enemy position | present, dx/320, dy/320, time since seen/4 s |
+| 61–64 | Radar ping | present, dx/320, dy/320, freshness (zero in modes without radar) |
+| 65–67 | Navigation | unit vector to the next A* waypoint, path exists |
+| 68–71 | Nearest ally | present, dx/260, dy/260, distance/320 |
+| 72–77 | Primary enemy's weapon | weapon-class one-hot ×6 (all zero when no enemy is visible) |
+| 78–83 | Second enemy's weapon | weapon-class one-hot ×6 |
 
-reducing the output layer to $11 + 7 + 5 = 23$ logits while allowing simultaneous compositional actions (e.g., `NavCover` + `AimLockTarget` + `Fire` executes a cover-peek!):
+The enemy weapon classes tell the bot whether it is facing a shotgun at close range or a sniper down a corridor, which changes the right distance to fight at; a human player sees this at a glance.
 
-- **Move Head (11 actions):** `0..7` = 8-way compass strafing, `8` = `Stop`, `9` = `NavPursuit` (A* macro-navigation toward target/LKP/patrol waypoint), `10` = `NavCover` (BFS directional cover-seeking relative to active threat).
-- **Aim Head (7 actions):** `0` = `AimLockTarget` (track visible enemy with weapon-calibrated aim accuracy), `1` = `TurnLeftFast`, `2` = `TurnLeftSlow`, `3` = `Hold`, `4` = `TurnRightSlow`, `5` = `TurnRightFast`, `6` = `LookLkpOrMove` (orient toward LKP or movement direction).
-- **Combat Head (5 actions):** `0` = `HoldFire`, `1` = `Fire`, `2` = `Reload`, `3` = `SwapWeapon` (primary $\leftrightarrow$ secondary), `4` = `Killstreak` (activate UAV / Flak Armor / Mortar Strike).
+Neural bots obey the same sensing limits as players and scripted bots. In Flashlight, and for the hunted in Manhunt, an enemy is reported only if it passes `ArenaFlashlight.CanSee` (inside the cone and not behind a wall); radar features are zero when the mode has no radar.
 
-This hybrid design combines **micro-control** (8-way dodging, flashlight sweeping, burst firing, reloads, swaps) with **macro-primitives** (`NavPursuit`, `NavCover`) so the neural network spends its capacity on *tactical decision-making* rather than re-learning Dijkstra's algorithm from pixels.
+### 3.3 Action space and network
 
-### 3.3 Recurrent Network Architecture & Exact GRU Equations
+**Factored actions.** Each decision chooses a movement, an aim adjustment and a combat action. Treating every combination as one choice would need $11 \times 7 \times 5 = 385$ outputs, most of them rarely sampled. Instead there are three heads that share the memory $h_t$ and are sampled independently given it, $\pi(a_m, a_a, a_c \mid h_t) = \pi^{\text{move}}(a_m \mid h_t)\,\pi^{\text{aim}}(a_a \mid h_t)\,\pi^{\text{combat}}(a_c \mid h_t)$, needing only $11 + 7 + 5 = 23$ outputs.
 
-Both [`tools/arena_rl/model.py`](../tools/arena_rl/model.py) and [`src/OpenSandbox2D/Arena/ArenaNeuralPolicy.cs`](../src/OpenSandbox2D/Arena/ArenaNeuralPolicy.cs) implement the exact same recurrent Actor topology:
+- **Move (11):** eight compass directions; `Stop`; `NavPursuit` (follow the A* path towards the target, its last known position or a patrol point); `NavCover` (move to cover against the current threat, found by breadth-first search).
+- **Aim (7):** `LockTarget` (track the visible enemy, with weapon-dependent aim error), turn left fast/slow, `Hold`, turn right slow/fast, `LookLkpOrMove` (face the last known enemy position or the direction of travel).
+- **Combat (5):** `HoldFire`, `Fire`, `Reload`, `SwapWeapon`, `Killstreak` (UAV, Flak Armour or Mortar Strike, whichever is ready).
+
+The two navigation actions call existing pathfinding code, so the network decides *when* to pursue or take cover rather than learning to solve mazes from raycasts.
+
+**Network.** [`model.py`](../tools/arena_rl/model.py) (PyTorch, training) and [`ArenaNeuralPolicy.cs`](../src/OpenSandbox2D/Arena/ArenaNeuralPolicy.cs) (C#, game) implement the same actor. With $\odot$ the elementwise product:
 
 $$\begin{aligned}
-x_t &= \tanh(W_{\text{enc}} o_t + b_{\text{enc}}), && x_t \in \mathbb{R}^{128} \\
-r_t &= \sigma\!\big(W_{ir} x_t + b_{ir} + W_{hr} h_{t-1} + b_{hr}\big), && \text{(reset gate)} \\
-z_t &= \sigma\!\big(W_{iz} x_t + b_{iz} + W_{hz} h_{t-1} + b_{hz}\big), && \text{(update gate)} \\
-n_t &= \tanh\!\big(W_{in} x_t + b_{in} + r_t \odot (W_{hn} h_{t-1} + b_{hn})\big), && \text{(candidate state)} \\
-h_t &= (1 - z_t) \odot n_t + z_t \odot h_{t-1}, && h_t \in [-1, 1]^{128} \\
-\ell^{\text{move}}_t &= W_m h_t + b_m \in \mathbb{R}^{11}, \quad \ell^{\text{aim}}_t = W_a h_t + b_a \in \mathbb{R}^{7}, \quad \ell^{\text{combat}}_t = W_c h_t + b_c \in \mathbb{R}^{5}.
+x_t &= \tanh(W_{\text{enc}} o_t + b_{\text{enc}}) \in \mathbb{R}^{128} && \text{(encoder)}\\
+r_t &= \sigma(W_{ir} x_t + b_{ir} + W_{hr} h_{t-1} + b_{hr}) && \text{(reset gate)}\\
+z_t &= \sigma(W_{iz} x_t + b_{iz} + W_{hz} h_{t-1} + b_{hz}) && \text{(update gate)}\\
+n_t &= \tanh\!\big(W_{in} x_t + b_{in} + r_t \odot (W_{hn} h_{t-1} + b_{hn})\big) && \text{(candidate)}\\
+h_t &= (1 - z_t) \odot n_t + z_t \odot h_{t-1} \in [-1, 1]^{128} \\
+\ell^{\text{move}}_t &= W_m h_t + b_m,\quad \ell^{\text{aim}}_t = W_a h_t + b_a,\quad \ell^{\text{combat}}_t = W_c h_t + b_c.
 \end{aligned}$$
 
-During PPO training only, a separate Critic branch computes the scalar baseline $V_\phi(h_t) = W_{v2}\tanh(W_{v1} h_t + b_{v1}) + b_{v2} \in \mathbb{R}$ (discarded at export). The entire deployed actor has **111,000 float32 parameters** (`9,344` encoder + `99,072` GRU + `2,967` policy heads), serializing cleanly to a ~590 KB compact base64-float32 JSON file at [`content/data/arena_neural_policy.json`](../content/data/arena_neural_policy.json).
+*In plain terms:* each tick the encoder compresses the 84 inputs into 128 features; the GRU (Cho et al., 2014) merges them with its memory from the previous tick. The **update gate** decides, per memory unit, whether to keep the old value or overwrite it; the **reset gate** decides how much of the old memory to use when forming the new candidate. This is how the network holds on to "an enemy went behind that wall two seconds ago".
 
-Whenever a bot dies and respawns—or a new Manhunt round begins—$h_t$ is explicitly zeroed (`Array.Clear(deadMem.GruHidden)` in C# and `reset_mask = 0` in PyTorch truncated BPTT with chunk length $T=32$), ensuring identical temporal boundary semantics between training and live gameplay.
+The actor has 112,919 parameters (10,880 encoder, 99,072 GRU, 2,967 heads). The memory is reset to zero whenever the bot respawns or a new Manhunt round starts, identically in training and in the game.
 
-### 3.4 Reward Shaping & Respawn Fast-Forwarding
+**Critic.** $V(h_t, p_t) = w_3^\top \tanh(W_2 \tanh(W_1 [h_t; p_t] + b_1) + b_2) + b_3$ with two hidden layers of 256 units (117,505 parameters). It reads the actor's memory, so its gradient also shapes the shared encoder and GRU, but it is never exported.
 
-In [`tools/OpenSandbox2D.ArenaGym/ArenaHeadlessSim.cs`](../tools/OpenSandbox2D.ArenaGym/ArenaHeadlessSim.cs), the learner receives a composite per-step reward at $20\text{ Hz}$:
+**Initialisation.** Orthogonal weights (gain $\sqrt 2$ for the encoder and critic hidden layers, 1 for the GRU and the critic output, 0.05 for the action heads, so the initial policy is close to uniform), zero biases.
 
-| Event / Signal | Reward | Purpose |
-|---|---|---|
-| Enemy eliminated | `+1.50` | Primary combat objective |
-| Learner eliminated | `-1.20` | Survival & damage avoidance |
-| Damage dealt / taken | `+0.012 / hp`, `-0.008 / hp` | Dense trading gradient (winning duels & using cover) |
-| Match or Manhunt round win / loss | `+1.25..+1.50` / `-0.40..-1.00` | Objective-level credit assignment |
-| Gun Game weapon tier advance | `+0.35 / tier` | Encourages progressing through all 18 ladder weapons |
-| Manhunt Hunter distance closing | `+0.35 · clip(Δd/64, -0.02, 0.025)` | Dense pursuit signal for melee Piggy |
-| Manhunt Hunted survival | `+0.0045 / step` (`+0.09/s`) | Rewards evading Piggy while keeping sightlines |
-| Active enemy LOS / Anti-stall | `+0.002` / `-0.004` (after `2.5s` motionless) | Encourages Flashlight cone sweeping & prevents corner AFK |
+### 3.4 Privileged critic state ($p_t \in \mathbb{R}^{72}$)
 
-**Respawn Fast-Forwarding:** In live Arena matches, a dead bot waits `3.0s` (`60` frames) to respawn. In `ArenaHeadlessSim.StepExternal`, dead/round-end ticks are fast-forwarded internally and flagged via `respawned = true`. Thus 100% of transitions in the PPO rollout buffer represent *live, actionable decisions*, dramatically improving sample efficiency and preventing zero-observation frames from corrupting advantage variance.
+Built by `ArenaHeadlessSim.BuildPrivileged` for the training critic only:
 
-### 3.5 Systems Engineering & Bit-Exact Parity
+| Indices | Contents |
+|---|---|
+| 0 | fraction of the match (or Manhunt round) time remaining |
+| 1–3 | own score, best rival score and their difference, divided by the score limit (team score in team modes, kills or Gun Game tier otherwise) |
+| 4–11 | learner: alive, health fraction, armour/100, kills/15, deaths/15, fraction of killstreaks ready, primary weapon active, spawn protection |
+| 12–67 | the other combatants (up to 7, living ones first, nearest first) × 8: present, is an enemy, alive, dx/400, dy/400, health fraction, clear line of sight to the learner, (weapon class + 1)/6 |
+| 68–71 | learner is the hunter, team mode, Gun Game, blackout lighting |
 
-A recurring failure mode in game RL is **sim-to-real drift**, where a simplified Python physics clone diverges from the actual game engine. We eliminate this completely by wrapping the real pure-C# game simulation (`ArenaMatchState`, `CombatSystem`, `ArenaBotBrain`, `NavGrid`, `ArenaFlashlight`, `MapLoader`) inside a headless .NET 8 console executable ([`tools/OpenSandbox2D.ArenaGym`](../tools/OpenSandbox2D.ArenaGym/Program.cs)):
+The time and score features matter most: whether a 60-second free-for-all is still winnable depends on the clock and the score gap, neither of which is in the actor's observation.
 
-- **Vectorized Binary Stdio IPC (`env.py` ↔ `ArenaGym --gym`):** Python spawns $N = 8$ parallel compiled Release C# worker processes communicating over fixed-size little-endian binary structs (`stdin`/`stdout`), achieving **1,500–4,066 simulation steps/second** on CPU (~200× real-time!).
-- **Native C# Self-Play Opponent Caching (`LOAD_POLICY`):** Frozen league JSON checkpoints are loaded directly into each C# worker's in-memory `policyCache`, so all 3–5 opponent bots run neural inference natively in compiled C# without ever round-tripping through Python!
-- **Zero-Allocation Runtime Inference:** `ArenaNeuralPolicy.Act` uses `stackalloc float[...]` and `ReadOnlySpan<float>`—allocating **0 bytes on the managed heap per tick** during live gameplay.
-- **Verified Numerical Parity:** Before training begins, `train.py` exports a test policy, runs 4 recurrent GRU steps in both PyTorch and C# (`--verify-parity`), and asserts bit-level agreement. Observed discrepancy across all 23 logits over 4 recurrent steps: **`max_abs_err = 1.49 × 10⁻⁸`** (IEEE-754 single-precision machine epsilon).
+### 3.5 Training infrastructure and train–game parity
 
----
+A common failure in game RL is training in a simplified re-implementation of the game and then behaving differently in the real one. We avoid it by running the shipped C# game logic (`ArenaMatchState`, `CombatSystem`, `ArenaBotBrain`, `NavGrid`, `ArenaFlashlight`, `MapLoader`) in a headless .NET 8 console program, [`tools/OpenSandbox2D.ArenaGym`](../tools/OpenSandbox2D.ArenaGym/Program.cs).
 
-## 4. Three-Stage Training Pipeline
+- **Processes and protocol.** The Python trainer ([`env.py`](../tools/arena_rl/env.py)) starts 8 worker processes and exchanges fixed-size binary messages with them over standard input and output. A handshake checks the protocol version and the observation, privileged-state and memory sizes, so a stale build fails immediately instead of training on garbage. Every reply carries the observation, the privileged state, the expert's label for the current state (Section 4), the reward and separate *terminated* and *truncated* flags.
+- **Timing.** Decisions are made at 20 Hz; physics and combat run at 40 Hz in between. While the learner is dead (3 s) or between Manhunt rounds it cannot act, so the worker advances through that time internally and flags the next decision as a respawn. Every step in a training batch is a real decision.
+- **Opponents in C#.** Frozen opponent networks are loaded into each worker by slot and run inside the C# process.
+- **Observation parity.** In the game, a neural bot first updates its perception bookkeeping (target memory, last-seen timers, damage signal) and then builds its observation. The trainer computes the observation on a scratch copy of that memory with the same code, so it predicts exactly the observation the live bot will build. A unit test plays matches in three modes and checks that the two agree bit for bit at every decision.
+- **Forward-pass parity.** At the start of every run and again on the champion, `train.py` exports the network, runs four recurrent steps of fixed inputs through both PyTorch and the C# implementation, and stops if any of the 23 logits differs by more than $10^{-4}$. Observed differences are around $10^{-8}$ to $10^{-6}$, the size of float32 rounding.
+- **Speed.** The C# forward pass is a SIMD dot product over contiguous weight rows and allocates nothing on the heap. On an 8-core Apple-silicon laptop, training runs at roughly 1,100–1,600 decisions per second against scripted bots and 900–1,300 in self-play, 50 to 80 times real time.
 
-All training was executed via [`tools/arena_rl/train.py`](../tools/arena_rl/train.py) across $N=8$ parallel workers, rollout horizon $T=256$ (`2,048` steps/update), truncated BPTT chunk length `32`, `4` PPO epochs/update, and `18` trainable weapons across all 5 modes and 3 maps:
+### 3.6 Reward
 
-1. **Stage 1 — Recurrent Behavioral Cloning (Gen 0):** Harvested `1,360` per-life trajectories (`247,657` steps) from `80` scripted `Veteran` matches spanning every mode, weapon rule, and map. Trained for `14` cosine-annealed epochs (`AdamW`, `lr = 2.5e-3`) over `13,506` overlapping 32-step sequences with inverse-square-root class weights on the `Combat` head (`loss: 1.3496 → 0.2132`, final offline accuracies: **`Move 99.0%`**, **`Aim 95.2%`**, **`Combat 99.2%`**).
-2. **Stage 2 — Curriculum PPO vs. Scripted Bots (Gens 1–4):** `32` PPO updates (`65,536` live combat decisions, `lr = 3.0e-4`) stepping through `Cur-Recruit` → `Cur-Regular` → `Cur-Hardened` → `Cur-Veteran` (`8` updates each), with KL anchor decaying from `0.020 → 0.006`. Each completed curriculum stage was frozen and added to the league pool.
-3. **Stage 3 — PFSP Self-Play League (Gens 5–9):** `5` generations × `8` PPO updates (`81,920` additional live combat decisions, `lr = 2.0e-4`, `kl_coef = 0.003`, `ent_coef = 0.007`), sampling `43%` latest self, `35%` PFSP-weighted league snapshots, and `22%` `Veteran` anchor bots. Total RL experience: **`147,456` live combat ticks** on top of **`247,657` BC expert steps** (~5.5 minutes wall-clock on Apple Silicon CPU).
+*In plain terms:* the outcomes that matter (kills, deaths, wins) are rare, so the agent gets little feedback from them alone. Smaller, more frequent rewards that point in the same direction (damage, closing in as the hunter, surviving as the hunted) fill the gaps. This is **reward shaping**. Its risk is that the agent optimises the shaping instead of the goal, so the shaping terms are kept small.
 
----
+| Event or signal | Reward |
+|---|---|
+| Enemy eliminated | +1.50 |
+| Learner eliminated | −1.20 |
+| Damage dealt / taken | +0.012 / −0.008 per hit point (including the hit that kills) |
+| Match won / drawn / lost (all modes but Manhunt; only when the match really ends) | +1.25 / 0 / −0.40 |
+| Manhunt round won / lost | +1.50 / −1.00 |
+| Gun Game weapon tier advanced | +0.35 per tier |
+| Manhunt hunter closing distance to the nearest prey | +0.35 · clip(Δd/64 px, −0.02, 0.025) per decision |
+| Manhunt hunted, alive | +0.0045 per decision |
+| Enemy in view | +0.002 per decision (Manhunt: +0.004 hunter, +0.003 hunted) |
+| Idling (not Manhunt) | −0.004 per decision after 2.5 s below 12 px/s with no enemy in view |
 
-## 5. Empirical Evaluation & Behavioral Analysis
+A match is won by the side that ranks first when it ends: in team modes the team with the higher score, otherwise the combatant with the best (Gun Game tier, kills, fewest deaths). Ties are draws.
 
-### 5.1 Self-Play League Elo Progression
-
-After training, we conducted a 10-contender round-robin tournament (`4` multi-mode matches per ordered pair across FFA, Flashlight, TDM, and Gun Game; `360` total matches) pitting all 4 scripted tiers against 6 neural milestones, then solved iterative Bradley-Terry Elo ratings anchored at `Recruit = 1000.0`:
-
-| Contender | Type | Elo Rating | Win% vs. Recruit | Win% vs. Veteran | Win% vs. Gen0-BC |
-|---|---|---:|---:|---:|---:|
-| `Recruit` | Scripted | `1000.0` | 50% | 0% | 100% |
-| `Regular` | Scripted | `1146.1` | 100% | 25% | 100% |
-| `Hardened` | Scripted | `1222.3` | 100% | 25% | 100% |
-| `Veteran` | Scripted | `1261.2` | 100% | 50% | 100% |
-| `Gen0-BC` | Neural (Stage 1) | `810.0` | 0% | 0% | 50% |
-| `Gen1-Rec` | Neural (Cur-Recruit) | `834.6` | 25% | 0% | 50% |
-| `Gen4-Vet` | Neural (Cur-Veteran) | `1088.9` | 25% | 50% | 100% |
-| `Gen7-SP3` | Neural (PFSP Gen 3) | `1281.0` | 75% | 50% | 100% |
-| `Gen8-SP4` | Neural (PFSP Gen 4) | `1271.0` | 100% | 25% | 100% |
-| **`Gen9-SP5`** | **Neural (PFSP Gen 5)** | **`1301.1`** | **75%** | **50%** | **100%** |
-
-**Key Takeaways:**
-1. **Textbook Covariate Shift in Stage 1 (`Gen0-BC`):** Despite `99.2%` offline accuracy, pure BC collapses to `810.0` Elo (`0.00` K/D) in live play because its conservative combat prior avoids firing outside the narrow expert state distribution.
-2. **Curriculum Breakthrough (`+278.9` Elo):** Stage 2 PPO climbs steadily from `810.0` → `1088.9` Elo, breaking out of the BC firing trap and reaching parity with `Veteran` in individual matchups.
-3. **Self-Play Surpasses the Teacher (`+212.2` Elo):** Stage 3 PFSP pushes the agent past the scripted `Veteran` ceiling (`1261.2`) by `Gen7-SP3` (`1281.0`), peaking at **`1301.1` Elo** (`+491.1` Elo over Stage 1 BC, and `+39.9` Elo above `Veteran`).
-
-### 5.2 Multi-Mode & Multi-Weapon Generalization (13 Benchmark Suites)
-
-Evaluating `Gen0-BC` vs. `Gen9-SP5` across all 13 mode, difficulty, and weapon-rule suites (`6` episodes × `75s` per suite, temperature `0.15`; note that in 4-player FFA, equal-skill baseline win rate is `25%`):
-
-| Evaluation Suite | Gen 0 Win% | Gen 0 K/D | **Gen 9 Win%** | **Gen 9 Avg K / D** | **Gen 9 K/D** | **Gen 9 Dmg Ratio** |
-|---|---:|---:|---:|---:|---:|---:|
-| FFA vs. Recruit | 0.0% | 0.00 | **66.7%** | 8.00 / 1.33 | **6.00** | **6.81** |
-| FFA vs. Regular | 0.0% | 0.00 | 16.7% | 5.17 / 3.00 | **1.72** | **2.09** |
-| FFA vs. Hardened | 0.0% | 0.00 | **33.3%** | 6.67 / 3.17 | **2.11** | **2.79** |
-| FFA vs. Veteran | 0.0% | 0.00 | 0.0% | 3.67 / 5.50 | 0.67 | 0.75 |
-| **TDM vs. Veteran** | 25.0% | 0.00 | **66.7%** | 7.33 / 3.83 | **1.91** | **1.36** |
-| Gun Game vs. Veteran | 0.0% | 0.00 | 16.7% | 4.67 / 4.17 | **1.12** | **1.05** |
-| **Flashlight vs. Veteran** | 0.0% | 0.00 | 0.0% | 2.50 / 1.67 | **1.50** | **1.45** |
-| Manhunt (Hunter) vs. Veteran | 0.0% | 0.00 | 0.0% | 0.33 / 1.50 | 0.22 | 0.00 |
-| **Manhunt (Hunted) vs. Veteran** | 100.0% | 0.00 | **83.3%** | 0.83 / 1.00 | 0.83 | **1096.0** |
-| SnipersOnly vs. Veteran | 0.0% | 0.00 | 0.0% | 5.50 / 5.83 | 0.94 | 0.24 |
-| **ShotgunsOnly vs. Veteran** | 0.0% | 0.00 | **33.3%** | 4.83 / 4.00 | **1.21** | **1.10** |
-| Knives+Crossbow vs. Veteran | 0.0% | 0.00 | 0.0% | 4.67 / 5.50 | 0.85 | 0.12 |
-| RpgMayhem vs. Veteran | 0.0% | 0.00 | 0.0% | 3.50 / 4.50 | 0.78 | 0.18 |
-| **OVERALL (All 13 Suites)** | **9.6%** | **0.00** | **24.4%** | **4.44 / 3.46** | **1.28** | **1.25** |
-
-Notice how strongly the single unified policy generalizes: positive K/D and damage ratios against `Veteran` bots in **TDM** (`1.91 K/D`, `66.7%` wins), **Flashlight** (`1.50 K/D`, `1.45` damage ratio), **ShotgunsOnly** (`1.21 K/D`, `33.3%` wins), **Gun Game** (`1.12 K/D`), and **Manhunt Hunted** (`83.3%` survival + actively eliminating Piggy at `0.83` kills/match), while dominating `Recruit` (`6.00 K/D`) and `Hardened` (`2.11 K/D`).
-
-### 5.3 Emergent Tactical Drift Across Training
-
-Tracking action distributions from `metrics.jsonl` reveals how PPO + PFSP systematically reshaped the agent's combat style away from passive imitation:
-
-| Stage | 8-Way Strafe | A* Pursuit | Nav Cover | Stop | Aim Lock | Active Scan | Fire | Reload | Swap | Entropy |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `Cur-Recruit` | 46.2% | 39.4% | 12.8% | 1.6% | 46.2% | 13.8% | 3.2% | 0.1% | 0.8% | 0.47 |
-| `Cur-Hardened` | 33.0% | 41.9% | **24.1%** | 1.0% | 33.1% | 22.1% | 4.2% | 0.1% | 0.7% | 0.73 |
-| `Cur-Veteran` | 34.4% | 50.3% | 15.1% | 0.2% | 29.2% | 28.0% | 10.2% | 0.2% | 1.0% | 0.95 |
-| `PFSP-Gen2` | 34.9% | 49.4% | 15.5% | 0.2% | 35.5% | 22.2% | 17.5% | 0.3% | 1.5% | 0.87 |
-| `PFSP-Gen4` | 31.1% | 59.3% | 9.5% | 0.1% | 26.0% | 35.8% | **19.0%** | 0.3% | **3.1%** | 1.08 |
-| `PFSP-Gen5` | 23.5% | **68.4%** | 8.0% | 0.1% | 21.1% | **40.1%** | 15.2% | 0.4% | 2.6% | 1.05 |
-
-Three emergent discoveries stand out:
-1. **Trigger discipline unlocked (`3.2% → 19.0%`):** PPO rapidly learned to fire decisively once sightlines open, reversing Stage 1 BC's hesitation.
-2. **Active sector scanning (`13.8% → 40.1%`):** Left/right angular scanning nearly tripled as the agent learned to sweep dark Flashlight corners and clear rooms instead of staring statically ahead.
-3. **Adaptive cover & weapon-swapping:** Against accurate `Hardened` bots, the agent peaked at `24.1%` directional cover usage before evolving a faster pursuit-and-flank style (`68.4%` A* pursuit + `3.1%` primary/secondary swaps) to out-tempo self-play clones!
-
-### 5.4 Inspecting the Interactive Observatory (`tools/arena_rl/report.html`)
-
-Every training run automatically compiles a standalone HTML5 visualization dashboard at [`tools/arena_rl/report.html`](../tools/arena_rl/report.html) (generated by [`tools/arena_rl/visualize.py`](../tools/arena_rl/visualize.py)) with five interactive views:
-1. **Training Curves & Tactics:** Stage 1 BC convergence, Stage 2–3 Win%/K/D curves with curriculum phase shading, Episode Return vs. Entropy/KL, and Emergent Tactics drift.
-2. **Self-Play Elo & Payoff Matrix:** The 10-contender Elo ladder and hoverable head-to-head Win% / K/D matrix.
-3. **Mode & Weapon Mastery:** Toggleable Win%, K/D, and Damage Ratio bars comparing `Gen 0` vs. `Final` across all 13 suites.
-4. **Spatial Map Heatmaps:** Tilemap walls overlaid with occupancy density, kill dots (green), and death hotspots (red) across `arena_pitch`, `arena_killhouse`, and `arena_yard` at `Gen 0`, `Gen 4`, and `Final`.
-5. **Live Neural Brain Replay Viewer:** Scrubbable $20\text{ Hz}$ Arena canvas rendering actual walls, Flashlight beams, the bot's 12 radial wall-sensor rays, live softmax probability bars for all three heads, the **128-neuron GRU working-memory heatmap strip** ($h_t \in [-1, 1]^{128}$), and the **Critic Value Estimate $V(s_t)$ sparkline**.
+**Per-task reward scaling.** Different kinds of match produce returns of very different size (a Manhunt round is a few large rewards; a free-for-all is many small ones). Rewards are divided by a running standard deviation of the discounted return, kept separately for each training task (Section 6.2), and clipped to $\pm 10$, so every task contributes advantages of similar magnitude.
 
 ---
 
-## 6. Limitations, Failure Modes & Future Work
+## 4. The Expert: Querying the Scripted Bot Anywhere
 
-1. **Asymmetric Melee Credit Assignment (`Manhunt Hunter`):** While `Manhunt (Hunted)` excelled (`83.3%` win rate), `Manhunt (Hunter)` trailed (`0.22` K/D). Closing a 1-vs-4 melee gap with `combat_knife` against four coordinated flashlight shooters requires sustained multi-second flanking before a single damage event occurs—a classic long-horizon sparse-reward challenge. Dedicated Hunter-heavy curriculum scheduling, higher Hunter task weight, or a brief auxiliary Hunter-only BC/PPO fine-tuning phase would directly close this gap.
-2. **Compute Scaling:** Our shipped `Gen 9` policy trained in ~5.5 minutes (`147k` RL steps). Scaling `--ppo-updates 30 --sp-gens 12` (~1–2M steps) with `--device cpu` or GPU batching will further sharpen aim timing, sniper spacing, and RPG splash avoidance.
-3. **Multi-Agent Team Coordination (CTDE / MAPPO):** Currently each bot trains independently from local observations. Adopting Centralized Training with Decentralized Execution (CTDE)—feeding a privileged global state to the Critic $V_\phi(s_{\text{global}})$ while keeping the Actor $\pi_\theta(a \mid o_{\text{local}})$ decentralized—enables emergent TDM crossfires and pincer flanks without leaking information at runtime.
-4. **Attention over Variable Entity Sets:** Replacing fixed primary/secondary enemy slots (`obs[44..56]`) with a small permutation-invariant self-attention encoder over all visible combatants would let the policy reason smoothly about 1v3 ambushes and multi-target priorities.
+DAgger needs an expert that can say what it would do in a state it did not choose. The scripted brain was written to *act*, not to *advise*: it fires weapons, triggers killstreaks, swaps weapons and moves its body. [`ArenaBotBrain.Expert.cs`](../src/OpenSandbox2D/Arena/ArenaBotBrain.Expert.cs) turns it into an advisor.
+
+**Probe mode.** For each labelled decision, a separate scripted brain runs its normal decision procedure (`StepOne`, the same code the `Veteran` bot runs) on a **shadow body**: an invisible copy of the learner's character whose position, velocity and facing, and whose aim, magazine, reload timer, fire cooldown and previous weapon, are synchronised from the learner first. Health, armour, loadout and the rest of the match are read from the learner itself. In probe mode every side effect is recorded instead of executed: a shot becomes "wants to fire", a killstreak or weapon swap becomes an intention, and the movement command is read off as a velocity without moving anything. The expert keeps its own scripted memory (reaction timers, sweep phase, current path, cover target) from decision to decision and resets it at each new life, just as a scripted bot would. A unit test lets the expert's labels drive a learner for 30 seconds of a match and checks after every decision that the probe changed nothing: every combatant's position, health, armour, weapon, killstreaks and aim, every character's position, velocity and path, and the radar are exactly as they were before the probe ran.
+
+**Projection onto the neural action space.** The scripted bot moves in continuous directions and aims at continuous angles, while the network chooses from 23 discrete actions. Each expert decision is mapped to the closest neural action:
+
+- **Move.** If the expert is in its cover phase, `NavCover`; if it is following an A* path, `NavPursuit`; otherwise its velocity is quantised to the nearest of the eight compass directions, or `Stop` if it is standing still.
+- **Aim.** Each of the seven aim actions is simulated for one decision from the learner's current aim, and the one whose resulting angle is nearest the expert's resulting angle is chosen (ties go to the earlier of `LockTarget`, `LookLkpOrMove`, `Hold`, slow turns, fast turns).
+- **Combat.** `Killstreak` if the expert triggered one, otherwise `SwapWeapon` if it swapped, otherwise `Fire` if it wanted to shoot (ignoring whether the weapon happened to be off cooldown, since firing is an intention), otherwise `HoldFire`. Both the scripted and the neural bot reload automatically when the magazine runs dry. The scripted bot never reloads a partly full magazine, which is what the neural `Reload` action does, so `Reload` never appears as a label; reinforcement learning can still discover when it pays off.
+
+**Checking the projection.** A projection can lose information. To measure how much, the evaluation includes a "projected expert": the learner's body driven entirely by the projected labels, against the same opponents and on the same matches as every other evaluated policy. If it plays about as well as the `Veteran` bot in the same seat, the labels describe the expert's play faithfully and the imitation target is sound. (In a 780-match check during development, 60 matches per suite, the projected expert's mean relative win rate was 1.37 against the `Veteran`'s 1.34, and no per-suite difference exceeded the roughly ±12-point noise of 60 matches; the largest were Gun Game, where the projected expert did better, and RpgMayhem, where it did worse.) Its results are reported next to the `Veteran` baseline in every run.
 
 ---
 
-## 7. References
+## 5. Training Pipeline
 
-1. **Sutton, R. S., & Barto, A. G.** (2018). *Reinforcement Learning: An Introduction* (2nd ed.). MIT Press.
-2. **Sutton, R. S., McAllester, D., Singh, S., & Mansour, Y.** (2000). *Policy Gradient Methods for Reinforcement Learning with Function Approximation*. NeurIPS.
-3. **Schulman, J., Moritz, P., Levine, S., Jordan, M., & Abbeel, P.** (2016). *High-Dimensional Continuous Control Using Generalized Advantage Estimation*. ICLR.
-4. **Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O.** (2017). *Proximal Policy Optimization Algorithms*. arXiv:1707.06347.
-5. **Cho, K., van Merriënboer, B., Gulcehre, C., et al.** (2014). *Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation* (Gated Recurrent Units). EMNLP.
-6. **Hausknecht, M., & Stone, P.** (2015). *Deep Recurrent Q-Learning for Partially Observable MDPs*. AAAI Fall Symposium.
-7. **Ross, S., Gordon, G., & Bagnell, D.** (2011). *A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning* (DAgger & Covariate Shift). AISTATS.
-8. **Bengio, Y., Louradour, J., Collobert, R., & Weston, J.** (2009). *Curriculum Learning*. ICML.
-9. **Vinyals, O., Babuschkin, I., Czarnecki, W. M., et al.** (2019). *Grandmaster level in StarCraft II using multi-agent reinforcement learning* (AlphaStar & PFSP). *Nature*, 575, 350–354.
-10. **Yu, C., Velu, A., Vinitsky, E., et al.** (2022). *The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games* (MAPPO). NeurIPS.
+All stages are run by [`tools/arena_rl/train.py`](../tools/arena_rl/train.py) with 8 parallel workers. Table 1 summarises the budget.
+
+| Stage | Decisions | What learns | Opponents |
+|---|---:|---|---|
+| 1. Imitation: BC round | 300,000 | actor | scripted, random tier |
+| 1. Imitation: 3 DAgger rounds | 3 × 150,000 | actor | scripted, random tier |
+| 2. Critic warm-up | 200,000 | critic | scripted `Recruit`/`Regular` |
+| 3. Curriculum (4 tiers) | 4 × 1,000,000 | actor + critic | scripted `Recruit` → `Veteran` |
+| 4. League, main agent | 12 × 375,000 | actor + critic | pool, latest snapshot, `Veteran` |
+| 4. League, exploiter | 12 × 125,000 | separate actor + critic | latest main snapshot |
+| **Total** | **≈ 10.4 million** | | |
+
+### 5.1 Stage 1: imitation (BC + DAgger)
+
+Training data are organised by **life**: a contiguous run of decisions from a spawn to a death or the end of the match, so that the network's memory always starts from zero at the start of a sequence, as in the game.
+
+- **Round 0 (behavioural cloning).** 300,000 decisions in which the learner's body executes the expert's labels, so the data are the expert's own state distribution. Matches are drawn from the full task mix (Section 6.2) against scripted opponents of a random tier.
+- **Rounds 1–3 (DAgger).** 150,000 decisions each, with expert-execution probabilities $\beta = 0.5, 0.25, 0$. Otherwise the network acts, sampling at the in-game temperature 0.40, so the data cover the states the deployed bot actually reaches. Every state is labelled by the expert.
+- **Training.** After each round the network is trained on the union of all data so far: 10 epochs after round 0, 4 after each DAgger round. Each example is a window of 48 consecutive decisions from one life; the first 16 decisions only warm up the memory and are not scored, except for windows that start at the beginning of a life. AdamW, learning rate $2 \times 10^{-3}$ with cosine decay, weight decay $10^{-4}$, batches of 64 windows, gradient norm clipped to 1. Cross-entropy is summed over the three heads, with the combat head class-weighted (Section 2.6). Only the actor is trained.
+- **Validation.** 10% of lives are held out. After every epoch, whole held-out lives are run through the network from an empty memory, and the per-class recall, balanced accuracy and plain accuracy of each head are logged.
+
+Some disagreement with the expert is unavoidable. The scripted bot's turning while it scans depends on an internal sweep timer and a random phase that are not in the observation, so the turning classes of the aim head cannot be predicted reliably from the observation alone; their recall stays low even on the training data. This is a property of the expert, not a failure of training, and is why balanced accuracy is reported per head.
+
+### 5.2 Stage 2: critic warm-up
+
+The critic starts with random weights. If PPO began immediately, its first advantages would be noise, and the first policy updates would push the imitation policy in random directions. For 200,000 decisions the policy is therefore frozen and only the critic is trained (its input, the actor's memory, is detached so no gradient reaches the actor). The per-task reward statistics are warmed up at the same time. The resulting critic also starts every exploiter (Section 5.4).
+
+### 5.3 Stage 3: curriculum PPO with a decaying imitation anchor
+
+PPO runs for 1,000,000 decisions against each scripted tier in turn: `Recruit`, `Regular`, `Hardened`, `Veteran`. Starting with weak opponents is **curriculum learning** (Bengio et al., 2009): the agent wins often enough early on to get a useful learning signal.
+
+**Imitation anchor.** The loss includes $c_{\text{KL}} \cdot \mathbb{E}_t[D_{\text{KL}}(\pi_{\text{IL}} \| \pi_\theta)]$ on the move and aim heads:
+
+- **Per decision.** The divergence is computed at every decision step and averaged over steps.
+- **The imitation policy keeps its own memory.** $\pi_{\text{IL}}$ is a frozen copy of the Stage 1 network that runs its own GRU over the same observations, so its action distribution at each step comes from its own memory, as it would if it were playing.
+- **Move and aim only.** Movement and aiming are where imitation is strongest and where early RL updates do the most damage (a bot that forgets how to path to cover rarely gets reward to relearn it). The combat head is left free: when to shoot, swap or call a killstreak is exactly what reinforcement learning should improve on.
+- **Decaying to zero.** $c_{\text{KL}}$ falls linearly from 0.05 at the start of the curriculum to 0 at its end, and stays 0 afterwards. Early on the anchor stabilises learning; by the time the agent faces the `Veteran` tier, it is free to play differently from the bot it imitated.
+
+**Recurrent training details.** Rollouts are cut into chunks of 32 decisions; gradients flow back through at most 32 steps of memory (truncated backpropagation through time). The memory at the start of each chunk is recomputed with the current network before every epoch, so chunks never start from a memory produced by an older network ("stale" hidden states).
+
+**Schedules.** Over all main-agent PPO decisions (curriculum and league), the learning rate falls linearly from $3 \times 10^{-4}$ to $3 \times 10^{-5}$ and the entropy coefficient from 0.01 to 0.003.
+
+A snapshot is saved, scored (Section 7.2) and added to the opponent pool after each tier.
+
+### 5.4 Stage 4: league self-play
+
+The league has twelve generations. In each generation:
+
+1. **Main agent, 375,000 decisions.** Each match picks its opponents as follows: 15% scripted `Veteran` (a fixed reference that stops the policy drifting into strategies that only work against itself); 35% the latest main snapshot; 50% a pool member drawn by PFSP (Section 2.7). All other bots in the match, teammates included, use the chosen opponent policy at temperature 0.40. After each match the main agent's normalised score against that pool member is updated (exponential moving average, $\alpha = 0.05$).
+2. **Exploiter, 125,000 decisions.** The exploiter plays only against the latest main snapshot. It starts from the imitation actor with the warmed-up critic, has no imitation anchor, a constant learning rate of $2 \times 10^{-4}$ and entropy coefficient 0.005. After every generation its snapshot joins the pool. When its normalised score against the main agent reaches 0.7 (it wins 40% more often than an evenly matched player would), or after three generations, it is reset to its starting point so that it searches for a new weakness instead of polishing an old one.
+3. **Main snapshot.** The main agent's snapshot is saved, scored and added to the pool.
+
+The pool therefore holds the four curriculum snapshots, every main snapshot and every exploiter snapshot.
+
+---
+
+## 6. Training Data Distribution
+
+### 6.1 Tasks
+
+A **task** is a kind of match. Table 2 lists the eleven tasks and their base weights; each match draws a task, then a map uniformly at random.
+
+| Task | Base weight | Match |
+|---|---:|---|
+| `ffa_weapon` | 0.14 | FFA, 4 bots, every bot forced to one random weapon |
+| `tdm_weapon` | 0.12 | TDM, 6 bots, one random weapon |
+| `gungame` | 0.12 | Gun Game, 4 bots |
+| `flashlight` | 0.16 | Flashlight, 4 bots; 35% with a random weapon rule, otherwise one random weapon |
+| `manhunt_hunter` | 0.10 | Manhunt, 5 bots, learner is the hunter |
+| `manhunt_hunted` | 0.10 | Manhunt, 5 bots, learner is hunted |
+| `rule_pistols`, `rule_snipers`, `rule_shotguns`, `rule_knives_crossbow`, `rule_rpg` | 0.052 each | the weapon rule in FFA (65%) or TDM (35%) |
+
+### 6.2 Adaptive task sampling
+
+*In plain terms:* the agent should practise what it is bad at. Each task keeps a running estimate of how well the agent does in it, and tasks it is losing are sampled more often.
+
+Win rates are not comparable across tasks (an average player wins a four-player free-for-all 25% of the time but a team match 50%), so each finished match is scored relative to chance: with chance win rate $c$,
+
+$$s = \min\!\left(1, \frac{\mathbb{1}[\text{won}]}{2c}\right),$$
+
+which averages 0.5 for a player at the lobby's level and 1 for one that wins at least twice as often. Each task $k$ keeps an exponential moving average $m_k$ of $s$ ($\alpha = 0.03$, starting at 0.5) and is sampled with probability proportional to $w_k (0.5 + 1 - m_k)$, so a task the agent never wins is drawn three times as often as one it has mastered.
+
+**Manhunt is not adapted.** With bots, Manhunt rounds are decided by the role: the four hunted almost always kill the single melee hunter within about half a minute. In a 48-match check, a scripted `Veteran` won 2% of matches as the hunter and 100% as hunted, and a `Recruit` 0% and 96%. These win rates say nothing about the agent's skill, and adapting on them would triple the hunter task's share of training chasing an outcome that does not depend on play. The two Manhunt tasks keep the weight of an average task ($m_k = 0.5$), and their results are also left out of the PFSP and exploiter scores.
+
+---
+
+## 7. Evaluation
+
+### 7.1 Principles
+
+- **Three disjoint match sets.** Checkpoint scores, champion selection and the final test use different random seeds, so the champion is not selected on the matches that measure it, and the final numbers are not inflated by the selection.
+- **Common matches across runs.** The evaluation seeds do not depend on the training seed: every run, and every evaluated policy within a run, plays the same matches. Differences between policies are therefore not partly differences in luck.
+- **Deployment conditions.** The evaluated policy plays one seat (`arena_bot_1`) in a lobby of scripted bots, through the same code path the game uses, sampling at temperature 0.40.
+
+### 7.2 Test suites
+
+Thirteen suites cover every mode, both Manhunt roles, the four scripted tiers and the weapon rules:
+
+FFA vs `Recruit` / `Regular` / `Hardened` / `Veteran`; TDM, Gun Game, Flashlight, Manhunt (hunter), Manhunt (hunted), SnipersOnly, ShotgunsOnly, Knives+Crossbow and RpgMayhem, all vs `Veteran`. Matches within a suite rotate over the three maps.
+
+For each suite we report the win rate with its Wilson interval, the **relative win rate** (win rate divided by the chance win rate; 1.0 = as good as an average player in that lobby), average kills and deaths, K/D with a bootstrap interval over matches, the damage ratio, the survival rate (matches without a death, with a Wilson interval) and the action frequencies.
+
+### 7.3 Checkpoint score and champion selection
+
+The **checkpoint score** is the mean relative win rate over the eight non-Manhunt suites against `Veteran`. Manhunt is excluded for the reason in Section 6.2.
+
+- **Quick score.** Every checkpoint (imitation, four curriculum tiers, twelve league generations) is scored with 24 matches per suite, 192 matches, on the first seed set.
+- **Selection.** The four best checkpoints by quick score, plus the final one if it is not among them, are re-scored with 100 matches per suite (800 matches) on the second seed set. The best becomes the **champion**. The last checkpoint of a training run is not automatically the best one: self-play can oscillate, and selection guards against shipping a policy from the downswing.
+
+### 7.4 Final evaluation
+
+On the third seed set, four policies play 200 matches in each of the 13 suites (2,600 matches each):
+
+1. the **champion**;
+2. the **imitation policy** (end of Stage 1), which measures what reinforcement learning added;
+3. the scripted **`Veteran`** bot in the same seat, the baseline;
+4. the **projected expert** (Section 4), which measures how much the imitation target loses relative to the bot it describes.
+
+With 200 matches, a 25% win rate has a 95% interval of about ±6 percentage points and a 50% win rate about ±7.
+
+### 7.5 Rating league
+
+A round-robin league rates the four scripted tiers, the imitation policy, the end of the curriculum, a middle and the last league generation, the last exploiter and the champion. Every pair plays 200 matches. The matches rotate through four formats in which both sides are symmetric:
+
+- FFA, Flashlight and Gun Game with four bots, two controlled by each side (2v2 free-for-all; the side owning the top-ranked bot wins);
+- TDM, 3 v 3.
+
+Sides swap seats every fourth match. Ratings come from the Bradley–Terry fit of Section 2.9, anchored at `Recruit` = 1000, with 95% intervals from 300 bootstrap resamples of each pair's matches. The league also produces a win-rate and K/D matrix for every pair.
+
+### 7.6 Manhunt
+
+Because the round outcome is decided by the role (Section 6.2), Manhunt win rates are reported but not interpreted as skill. Manhunt play is judged by survival rate as the hunted and by catches (kills) per match as the hunter, compared against the `Veteran` baseline in the same seat.
+
+### 7.7 Multiple seeds
+
+Reinforcement-learning results vary noticeably from one training run to another. The full pipeline is run with three training seeds ([`run_seeds.sh`](../tools/arena_rl/run_seeds.sh)). [`aggregate.py`](../tools/arena_rl/aggregate.py) reports the mean, standard deviation and range across seeds of every headline number, and plays a second league of the three champions against the scripted tiers. The champion shipped in the game is the one with the best **selection** score, chosen without looking at the final-evaluation matches, so the reported test numbers of the shipped bot remain unbiased.
+
+---
+
+## 8. Outputs of a Run
+
+Each run writes everything to `tools/arena_rl/runs/<run>/` (`runs/LATEST` names the newest):
+
+| File | Contents |
+|---|---|
+| `config.json` | every hyperparameter, git commit, machine, library versions |
+| `metrics.jsonl` | one record per BC epoch (`bc`), DAgger round (`dagger_collect`), PPO update (`ppo`: win rate, K/D, return, entropy, imitation KL, PPO KL, clip fraction, explained variance, learning rate, action histograms, per-task statistics, reward scales), checkpoint score (`score`), exploiter generation (`exploiter`), pool state (`pool`) and task-sampler state (`tasks`) |
+| `checkpoints/` | every snapshot as game-loadable JSON (actor) and `.pt` (actor and critic) |
+| `scores.json` | quick scores of all checkpoints |
+| `eval/selection.json` | selection scores and the champion |
+| `eval/{champion,imitation,veteran,expert}.json` | final evaluation, all 13 suites |
+| `eval/league.json` | ratings, intervals, win and K/D matrices |
+| `eval/parity_*.json` | C#/PyTorch forward-pass agreement |
+| `telemetry/` | position heatmaps per map and replays with action probabilities, memory and critic values |
+| `champion.json` | the champion, ready for `content/data/arena_neural_policy.json` |
+| `summary.json` | the headline numbers of everything above, collected for the paper |
+| `report.html` | interactive report of the run |
+| `train.log`, `status.json` | console log and current stage |
+
+A run saves its state after every block (imitation, warm-up, each tier, each league generation, selection, evaluation, league), so an interrupted run resumes from its last completed block with `train.py --resume <run directory>`.
+
+---
+
+## 9. Limitations
+
+1. **Shorter matches than the game's defaults.** Training and evaluation matches last 60 seconds, while the game's lobby defaults to 300 seconds with a score limit (120-second rounds in Manhunt). Moment-to-moment play is the same, but the bot never practises managing a long match or a score race.
+2. **Manhunt balance.** With bots the hunted side wins almost every round. The agent can still learn to survive longer as the hunted and to catch more prey as the hunter, but the round outcome cannot measure it.
+3. **Expert projection.** The imitation target is the scripted bot projected onto 23 discrete actions. The projected expert measures what this loses in aggregate, but not where; some fine aiming and movement is necessarily coarsened.
+4. **Shared opponent policy.** In training against a neural opponent, every other bot in the match, teammates included, runs that opponent's policy. The agent therefore rarely practises with teammates of a different style than its opponents.
+5. **Not a two-player zero-sum game.** The game-theoretic motivation for fictitious play and exploiters assumes one; free-for-all and team modes are not.
+6. **Single machine, modest budget.** Ten million decisions on a laptop is small by the standards of game RL. Three seeds give a first estimate of run-to-run variance, not a precise one.
+
+---
+
+## 10. References
+
+1. Bengio, Y., Louradour, J., Collobert, R., & Weston, J. (2009). Curriculum learning. *ICML*.
+2. Bradley, R. A., & Terry, M. E. (1952). Rank analysis of incomplete block designs: I. The method of paired comparisons. *Biometrika*, 39(3/4), 324–345.
+3. Brown, G. W. (1951). Iterative solution of games by fictitious play. In *Activity Analysis of Production and Allocation*. Wiley.
+4. Cho, K., van Merriënboer, B., Gulcehre, C., et al. (2014). Learning phrase representations using RNN encoder-decoder for statistical machine translation. *EMNLP*.
+5. Efron, B. (1979). Bootstrap methods: another look at the jackknife. *Annals of Statistics*, 7(1), 1–26.
+6. Hunter, D. R. (2004). MM algorithms for generalized Bradley–Terry models. *Annals of Statistics*, 32(1), 384–406.
+7. Kingma, D. P., & Ba, J. (2015). Adam: A method for stochastic optimization. *ICLR*.
+8. Lowe, R., Wu, Y., Tamar, A., Harb, J., Abbeel, P., & Mordatch, I. (2017). Multi-agent actor-critic for mixed cooperative-competitive environments. *NeurIPS*.
+9. Pinto, L., Andrychowicz, M., Welinder, P., Zaremba, W., & Abbeel, P. (2018). Asymmetric actor critic for image-based robot learning. *RSS*.
+10. Robinson, J. (1951). An iterative method of solving a game. *Annals of Mathematics*, 54(2), 296–301.
+11. Ross, S., Gordon, G., & Bagnell, D. (2011). A reduction of imitation learning and structured prediction to no-regret online learning. *AISTATS*.
+12. Schulman, J., Moritz, P., Levine, S., Jordan, M., & Abbeel, P. (2016). High-dimensional continuous control using generalized advantage estimation. *ICLR*.
+13. Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O. (2017). Proximal policy optimization algorithms. arXiv:1707.06347.
+14. Sutton, R. S., McAllester, D., Singh, S., & Mansour, Y. (2000). Policy gradient methods for reinforcement learning with function approximation. *NeurIPS*.
+15. Vinyals, O., Babuschkin, I., Czarnecki, W. M., et al. (2019). Grandmaster level in StarCraft II using multi-agent reinforcement learning. *Nature*, 575, 350–354.
+16. Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209–212.
+17. Yu, C., Velu, A., Vinitsky, E., et al. (2022). The surprising effectiveness of PPO in cooperative multi-agent games. *NeurIPS*.

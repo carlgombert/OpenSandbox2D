@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
@@ -11,12 +12,12 @@ public readonly record struct ArenaNeuralAction(int Move, int Aim, int Combat);
 /// <summary>
 /// Zero-dependency pure-C# recurrent neural policy for Arena bots (<see cref="BotDifficulty.Neural"/>).
 /// Architecture matches <c>tools/arena_rl/model.py</c> bit-for-bit:
-/// <c>Obs(72) → Linear(128) + Tanh → GRUCell(128) → Move(11) + Aim(7) + Combat(5)</c>.
+/// <c>Obs(84) → Linear(128) + Tanh → GRUCell(128) → Move(11) + Aim(7) + Combat(5)</c>.
 /// Weights load from compact base64-float32 JSON (<c>content/data/arena_neural_policy.json</c>).
 /// </summary>
 public sealed class ArenaNeuralPolicy
 {
-    public const int ObsDim = 72;
+    public const int ObsDim = 84;
     public const int HiddenDim = 128;
     public const int MoveActions = 11;
     public const int AimActions = 7;
@@ -45,7 +46,7 @@ public sealed class ArenaNeuralPolicy
     public string Notes { get; }
 
     // Layer weights (row-major [outDim * inDim])
-    private readonly float[] _encW;      // [128 * 72]
+    private readonly float[] _encW;      // [128 * 84]
     private readonly float[] _encB;      // [128]
     private readonly float[] _gruIhW;    // [384 * 128]  (PyTorch order: r, z, n)
     private readonly float[] _gruIhB;    // [384]
@@ -148,11 +149,31 @@ public sealed class ArenaNeuralPolicy
         Linear(_combatW, _combatB, hidden, combatLogits);
     }
 
-    public static ArenaNeuralPolicy? TryLoadFromFile(string path)
+    /// <summary>
+    /// Loads a policy file, or returns null when it is missing, corrupt, or was trained for a different
+    /// observation size (for example a file exported before the observation vector grew). Callers fall back
+    /// to the scripted brain on null.
+    /// </summary>
+    public static ArenaNeuralPolicy? TryLoadFromFile(string path) => TryLoadFromFile(path, out _);
+
+    /// <inheritdoc cref="TryLoadFromFile(string)"/>
+    public static ArenaNeuralPolicy? TryLoadFromFile(string path, out string? error)
     {
+        error = null;
         if (!File.Exists(path))
+        {
+            error = $"Policy file not found: {path}";
             return null;
-        return LoadFromJson(File.ReadAllText(path));
+        }
+        try
+        {
+            return LoadFromJson(File.ReadAllText(path));
+        }
+        catch (Exception ex) when (ex is InvalidDataException or JsonException or FormatException or IOException)
+        {
+            error = $"Policy file {path} rejected: {ex.Message}";
+            return null;
+        }
     }
 
     public static ArenaNeuralPolicy LoadFromJson(string json)
@@ -188,30 +209,36 @@ public sealed class ArenaNeuralPolicy
 
     private static void Linear(float[] w, float[] b, ReadOnlySpan<float> x, Span<float> y)
     {
-        int outDim = b.Length;
         int inDim = x.Length;
-        for (int o = 0; o < outDim; o++)
-        {
-            int row = o * inDim;
-            float sum = b[o];
-            for (int i = 0; i < inDim; i++)
-                sum += w[row + i] * x[i];
-            y[o] = sum;
-        }
+        for (int o = 0; o < b.Length; o++)
+            y[o] = b[o] + Dot(w.AsSpan(o * inDim, inDim), x);
     }
 
     private static void LinearTanh(float[] w, float[] b, ReadOnlySpan<float> x, Span<float> y)
     {
-        int outDim = b.Length;
         int inDim = x.Length;
-        for (int o = 0; o < outDim; o++)
+        for (int o = 0; o < b.Length; o++)
+            y[o] = MathF.Tanh(b[o] + Dot(w.AsSpan(o * inDim, inDim), x));
+    }
+
+    /// <summary>SIMD dot product (every neural bot runs ~110k multiply-adds per decision).</summary>
+    private static float Dot(ReadOnlySpan<float> a, ReadOnlySpan<float> b)
+    {
+        int i = 0;
+        float sum = 0f;
+        if (Vector.IsHardwareAccelerated && a.Length >= Vector<float>.Count)
         {
-            int row = o * inDim;
-            float sum = b[o];
-            for (int i = 0; i < inDim; i++)
-                sum += w[row + i] * x[i];
-            y[o] = MathF.Tanh(sum);
+            var va = MemoryMarshal.Cast<float, Vector<float>>(a);
+            var vb = MemoryMarshal.Cast<float, Vector<float>>(b);
+            var acc = Vector<float>.Zero;
+            for (int k = 0; k < va.Length; k++)
+                acc += va[k] * vb[k];
+            sum = Vector.Sum(acc);
+            i = va.Length * Vector<float>.Count;
         }
+        for (; i < a.Length; i++)
+            sum += a[i] * b[i];
+        return sum;
     }
 
     private static float Sigmoid(float x) => 1f / (1f + MathF.Exp(-Math.Clamp(x, -20f, 20f)));

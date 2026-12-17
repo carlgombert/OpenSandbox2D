@@ -7,8 +7,8 @@ using OpenSandbox2D.World;
 namespace OpenSandbox2D.Arena;
 
 /// <summary>
-/// Neural-policy execution, per-bot self-play overrides, external RL gym hooks, and Behavioral Cloning
-/// expert demonstration recording for <see cref="ArenaBotBrain"/>. Pure C#.
+/// Neural-policy execution, per-bot self-play overrides and external RL gym hooks for <see cref="ArenaBotBrain"/>.
+/// Pure C#.
 /// </summary>
 public sealed partial class ArenaBotBrain
 {
@@ -29,13 +29,37 @@ public sealed partial class ArenaBotBrain
     /// <summary>Set of bot ids driven externally by <see cref="ExternalActionProvider"/> during RL training.</summary>
     public HashSet<string> ExternalBotIds { get; } = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>External RL trainer callback receiving (botId, obs[72]) and returning (Move, Aim, Combat).</summary>
-    public Func<string, float[], ArenaNeuralAction>? ExternalActionProvider { get; set; }
+    /// <summary>
+    /// External RL trainer callback returning the (Move, Aim, Combat) action for a bot id. The trainer reads the
+    /// observation through <see cref="BuildCurrentObs"/> before choosing the action.
+    /// </summary>
+    public Func<string, ArenaNeuralAction>? ExternalActionProvider { get; set; }
 
-    /// <summary>Optional callback invoked at 20 Hz during scripted Veteran play to record Behavioral Cloning pairs.</summary>
-    public Action<string, float[], ArenaNeuralAction>? OnExpertDemoStep { get; set; }
+    /// <summary>
+    /// Optional observer called whenever a brain-driven neural bot makes a decision, with the bot id, the exact
+    /// observation the policy saw, and the chosen action. Used by evaluation tooling and tests; null in the game.
+    /// </summary>
+    public Action<string, float[], ArenaNeuralAction>? DecisionTap { get; set; }
 
     private readonly float[] _obsScratch = new float[ArenaNeuralPolicy.ObsDim];
+    private readonly BotMemory _predictMem = new();
+    private string _predictBotId = "";
+
+    /// <summary>Everything a neural bot senses at the start of a tick, before it acts.</summary>
+    private struct NeuralSense
+    {
+        public float Cx, Cy;
+        public string WeaponId;
+        public Weapon? Weapon;
+        public bool IsHunter, UsesCone;
+        public float SightRange;
+        public ArenaCombatant? Target;
+        public float TargetDist;
+        public bool HasLos;
+        public ArenaCombatant? Second;
+        public float NavDirX, NavDirY;
+        public bool HasNav;
+    }
 
     private ArenaNeuralPolicy? ResolvePolicyForBot(string botId, BotDifficulty diff)
     {
@@ -48,11 +72,37 @@ public sealed partial class ArenaBotBrain
 
     private bool IsExternallyControlled(string botId) => ExternalBotIds.Contains(botId);
 
+    private void EnsureNav(TileMap map)
+    {
+        if (_nav is null || !string.Equals(_navMapId, map.Id, StringComparison.OrdinalIgnoreCase))
+        {
+            _nav = new NavGrid(map);
+            _navMapId = map.Id;
+            _reservations.Clear();
+        }
+    }
+
+    private BotMemory GetOrCreateMemory(string botId)
+    {
+        if (!_mem.TryGetValue(botId, out var mem))
+        {
+            mem = new BotMemory();
+            _mem[botId] = mem;
+        }
+        return mem;
+    }
+
+    private BotDifficultyProfile ProfileFor(string botId, ArenaMatchState match, ArenaBotCatalog botCatalog)
+    {
+        var diff = PerBotDifficulty.TryGetValue(botId, out var ov) ? ov : match.Config.BotDifficulty;
+        return botCatalog.Profile(diff);
+    }
+
     /// <summary>
-    /// Builds the exact 72-float observation for a bot and executes a neural (or external RL) action
-    /// using the identical movement, LOS, Flashlight, Manhunt, weapon, and combat rules as scripted bots.
+    /// Start-of-tick bookkeeping for a neural bot: per-life reset, weapon change, damage memory, timers,
+    /// target sensing, last-known-position update and the A* guide vector. Mutates <paramref name="mem"/>.
     /// </summary>
-    private void StepNeural(
+    private NeuralSense SenseNeural(
         float dt,
         TileMap map,
         ArenaMatchState match,
@@ -60,25 +110,24 @@ public sealed partial class ArenaBotBrain
         IReadOnlyDictionary<string, Weapon> weapons,
         Npc npc,
         ArenaCombatant bot,
-        BotMemory mem,
-        IReadOnlyList<Npc> botNpcs,
-        CombatSystem combat,
-        ArenaNeuralPolicy? policy,
-        bool useExternal)
+        BotMemory mem)
     {
-        float cx = npc.X + Npc.BodyWidth * 0.5f;
-        float cy = npc.Y + Npc.BodyHeight;
+        var s = new NeuralSense
+        {
+            Cx = npc.X + Npc.BodyWidth * 0.5f,
+            Cy = npc.Y + Npc.BodyHeight
+        };
+        float cx = s.Cx, cy = s.Cy;
         bot.X = cx;
         bot.Y = cy;
 
-        string weaponId = match.ActiveWeaponIdFor(bot);
-        weapons.TryGetValue(weaponId, out var activeWeapon);
-        npc.ArenaWeaponId = weaponId;
+        s.WeaponId = match.ActiveWeaponIdFor(bot);
+        weapons.TryGetValue(s.WeaponId, out s.Weapon);
+        npc.ArenaWeaponId = s.WeaponId;
 
-        bool isManhuntHunter = match.IsHunter(bot);
-        bool usesConeVision = match.Config.IsFlashlight || (match.Config.IsManhunt && !isManhuntHunter);
-        float moveJumpSq = (cx - mem.LastX) * (cx - mem.LastX) + (cy - mem.LastY) * (cy - mem.LastY);
-        if (!mem.Initialized || moveJumpSq > 48f * 48f)
+        s.IsHunter = match.IsHunter(bot);
+        s.UsesCone = match.Config.IsFlashlight || (match.Config.IsManhunt && !s.IsHunter);
+        if (NeedsLifeReset(mem, cx, cy))
         {
             mem.Initialized = true;
             mem.AimAngle = npc.AimTargetX is { } ax && npc.AimTargetY is { } ay
@@ -92,8 +141,8 @@ public sealed partial class ArenaBotBrain
             mem.BurstCount = 0;
             mem.CoverTile = null;
             mem.Phase = CombatTacticPhase.None;
-            mem.LastWeaponId = weaponId;
-            mem.MagShotsLeft = MagazineFor(activeWeapon);
+            mem.LastWeaponId = s.WeaponId;
+            mem.MagShotsLeft = MagazineFor(s.Weapon);
             mem.LastHealth = bot.Health;
             mem.LastArmor = bot.ArmorHp;
             mem.TookDamageRecent = 0f;
@@ -103,10 +152,10 @@ public sealed partial class ArenaBotBrain
         mem.LastX = cx;
         mem.LastY = cy;
 
-        if (!string.Equals(mem.LastWeaponId, weaponId, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(mem.LastWeaponId, s.WeaponId, StringComparison.OrdinalIgnoreCase))
         {
-            mem.LastWeaponId = weaponId;
-            mem.MagShotsLeft = MagazineFor(activeWeapon);
+            mem.LastWeaponId = s.WeaponId;
+            mem.MagShotsLeft = MagazineFor(s.Weapon);
             mem.ReloadTimer = 0f;
         }
 
@@ -137,30 +186,29 @@ public sealed partial class ArenaBotBrain
         {
             mem.ReloadTimer = MathF.Max(0f, mem.ReloadTimer - dt);
             if (mem.ReloadTimer <= 0f)
-                mem.MagShotsLeft = MagazineFor(activeWeapon);
+                mem.MagShotsLeft = MagazineFor(s.Weapon);
         }
 
-        // Sense primary & secondary visible enemies (respecting Flashlight cones and Manhunt rules!)
-        float sightRange = usesConeVision
+        // Sense primary & secondary visible enemies (respecting Flashlight cones and Manhunt rules)
+        s.SightRange = s.UsesCone
             ? MathF.Min(profile.SightRange, ArenaFlashlight.Range)
-            : isManhuntHunter ? MathF.Max(profile.SightRange, 480f) : profile.SightRange;
-        ArenaCombatant? target = FindBestTarget(
-            map, match, bot, cx, cy, sightRange, usesConeVision, isManhuntHunter, mem.AimAngle, tookDamage,
-            out float targetDist, out bool hasLos);
-        ArenaCombatant? secondTarget = FindSecondaryVisibleTarget(
-            match, bot, target, cx, cy, sightRange, usesConeVision, isManhuntHunter, mem.AimAngle);
+            : s.IsHunter ? MathF.Max(profile.SightRange, 480f) : profile.SightRange;
+        s.Target = FindBestTarget(
+            map, match, bot, cx, cy, s.SightRange, s.UsesCone, s.IsHunter, mem.AimAngle, tookDamage,
+            out s.TargetDist, out s.HasLos);
+        s.Second = FindSecondaryVisibleTarget(
+            match, bot, s.Target, cx, cy, s.SightRange, s.UsesCone, s.IsHunter, mem.AimAngle);
 
-        if (target is not null && hasLos)
+        if (s.Target is not null && s.HasLos)
         {
-            mem.LastSeenX = target.X;
-            mem.LastSeenY = target.Y;
+            mem.LastSeenX = s.Target.X;
+            mem.LastSeenY = s.Target.Y;
             mem.LastSeenTimer = 3.5f;
         }
 
-        // Maintain lightweight A* macro-nav guide vector for the observation
-        float navDirX = 0f, navDirY = 0f;
-        bool hasNavPath = npc.PathIndex < npc.Path.Count;
-        if (hasNavPath)
+        // Lightweight A* macro-nav guide vector for the observation
+        s.HasNav = npc.PathIndex < npc.Path.Count;
+        if (s.HasNav)
         {
             var (ntx, nty) = npc.Path[npc.PathIndex];
             float ndx = (ntx + 0.5f) * map.TileSize - cx;
@@ -168,42 +216,107 @@ public sealed partial class ArenaBotBrain
             float nlen = MathF.Sqrt(ndx * ndx + ndy * ndy);
             if (nlen > 1f)
             {
-                navDirX = ndx / nlen;
-                navDirY = ndy / nlen;
+                s.NavDirX = ndx / nlen;
+                s.NavDirY = ndy / nlen;
             }
         }
+        return s;
+    }
+
+    private void BuildNeuralObs(
+        Span<float> dest,
+        TileMap map,
+        ArenaMatchState match,
+        IReadOnlyDictionary<string, Weapon> weapons,
+        Npc npc,
+        ArenaCombatant bot,
+        BotMemory mem,
+        in NeuralSense s)
+    {
+        int magSize = Math.Max(1, MagazineFor(s.Weapon));
+        ArenaNeuralObs.Build(
+            dest,
+            map, _nav!, match, npc, bot, weapons, s.Weapon,
+            s.Cx, s.Cy, mem.AimAngle,
+            magRatio: (float)mem.MagShotsLeft / magSize,
+            isReloading: mem.ReloadTimer > 0f,
+            fireReady: mem.FireCooldown <= 0f && mem.ReloadTimer <= 0f,
+            tookDamageRecent: mem.TookDamageRecent,
+            primaryTarget: s.Target,
+            primaryHasLos: s.HasLos,
+            secondaryTarget: s.Second,
+            lastSeenX: mem.LastSeenX,
+            lastSeenY: mem.LastSeenY,
+            lastSeenTimer: mem.LastSeenTimer,
+            navDirX: s.NavDirX,
+            navDirY: s.NavDirY,
+            hasNavPath: s.HasNav);
+    }
+
+    /// <summary>
+    /// Builds the observation for a bot and executes a neural (or external RL) action using the same
+    /// movement, LOS, Flashlight, Manhunt, weapon and combat rules as scripted bots.
+    /// </summary>
+    private void StepNeural(
+        float dt,
+        TileMap map,
+        ArenaMatchState match,
+        BotDifficultyProfile profile,
+        IReadOnlyDictionary<string, Weapon> weapons,
+        Npc npc,
+        ArenaCombatant bot,
+        BotMemory mem,
+        IReadOnlyList<Npc> botNpcs,
+        CombatSystem combat,
+        ArenaNeuralPolicy? policy,
+        bool useExternal)
+    {
+        var s = SenseNeural(dt, map, match, profile, weapons, npc, bot, mem);
 
         // Decision tick at 20 Hz (or every step when externally driven at 20 Hz by Gym)
         mem.NeuralDecisionTimer -= dt;
-        if (useExternal || mem.NeuralDecisionTimer <= 0f)
+        if (useExternal && ExternalActionProvider is not null)
         {
             mem.NeuralDecisionTimer = NeuralDecisionInterval;
-            int magSize = Math.Max(1, MagazineFor(activeWeapon));
-            ArenaNeuralObs.Build(
-                _obsScratch,
-                map, _nav!, match, npc, bot, activeWeapon,
-                cx, cy, mem.AimAngle,
-                magRatio: (float)mem.MagShotsLeft / magSize,
-                isReloading: mem.ReloadTimer > 0f,
-                fireReady: mem.FireCooldown <= 0f && mem.ReloadTimer <= 0f,
-                tookDamageRecent: mem.TookDamageRecent,
-                primaryTarget: target,
-                primaryHasLos: hasLos,
-                secondaryTarget: secondTarget,
-                lastSeenX: mem.LastSeenX,
-                lastSeenY: mem.LastSeenY,
-                lastSeenTimer: mem.LastSeenTimer,
-                navDirX: navDirX,
-                navDirY: navDirY,
-                hasNavPath: hasNavPath);
-
-            if (useExternal && ExternalActionProvider is not null)
-                mem.LastNeuralAction = ExternalActionProvider(npc.Id, _obsScratch);
-            else if (policy is not null)
+            mem.LastNeuralAction = ExternalActionProvider(npc.Id);
+        }
+        else if (mem.NeuralDecisionTimer <= 0f)
+        {
+            mem.NeuralDecisionTimer = NeuralDecisionInterval;
+            if (policy is not null)
+            {
+                BuildNeuralObs(_obsScratch, map, match, weapons, npc, bot, mem, s);
                 mem.LastNeuralAction = policy.Act(_obsScratch, mem.GruHidden, _rng, NeuralTemperature);
+                DecisionTap?.Invoke(npc.Id, _obsScratch, mem.LastNeuralAction);
+            }
         }
 
-        var act = mem.LastNeuralAction;
+        ExecuteNeuralAction(dt, map, match, profile, weapons, npc, bot, mem, botNpcs, combat, ref s, mem.LastNeuralAction);
+    }
+
+    private void ExecuteNeuralAction(
+        float dt,
+        TileMap map,
+        ArenaMatchState match,
+        BotDifficultyProfile profile,
+        IReadOnlyDictionary<string, Weapon> weapons,
+        Npc npc,
+        ArenaCombatant bot,
+        BotMemory mem,
+        IReadOnlyList<Npc> botNpcs,
+        CombatSystem combat,
+        ref NeuralSense s,
+        ArenaNeuralAction act)
+    {
+        float cx = s.Cx, cy = s.Cy;
+        var target = s.Target;
+        bool hasLos = s.HasLos;
+        float targetDist = s.TargetDist;
+        string weaponId = s.WeaponId;
+        var activeWeapon = s.Weapon;
+        bool isManhuntHunter = s.IsHunter;
+        bool usesConeVision = s.UsesCone;
+
         float moveSpeed = BaseBotSpeed * profile.MoveSpeedScale * bot.Perk.MoveSpeedScale * npc.BodyDamage.MoveSpeedScale;
         if (isManhuntHunter)
             moveSpeed *= 1.15f;
@@ -223,7 +336,7 @@ public sealed partial class ArenaBotBrain
                 mem.CoverRepathCooldown = 0.65f;
                 if (!TryPlanCoverTile(npc, map, curTx, curTy, threatX, threatY, mem, maxSteps: 6))
                 {
-                    // No cover nearby: back away laterally from threat
+                    // No cover nearby: back away from threat
                     float bdx = cx - threatX;
                     float bdy = cy - threatY;
                     float blen = MathF.Sqrt(bdx * bdx + bdy * bdy);
@@ -254,44 +367,11 @@ public sealed partial class ArenaBotBrain
         }
 
         // --- Execute Aim head ---
-        float desiredAngle = mem.AimAngle;
-        switch (act.Aim)
-        {
-            case ArenaNeuralPolicy.AimLockTarget:
-                if (target is not null && hasLos)
-                    desiredAngle = MathF.Atan2(target.Y - cy, target.X - cx);
-                else if (mem.LastSeenTimer > 0f)
-                    desiredAngle = MathF.Atan2(mem.LastSeenY - cy, mem.LastSeenX - cx);
-                else if (vx * vx + vy * vy > 0.01f)
-                    desiredAngle = MathF.Atan2(vy, vx);
-                mem.AimAngle = usesConeVision
-                    ? ArenaFlashlight.TurnToward(mem.AimAngle, desiredAngle, turnSpeed * 1.35f * dt)
-                    : ArenaFlashlight.TurnToward(mem.AimAngle, desiredAngle, turnSpeed * 2.2f * dt);
-                break;
-
-            case ArenaNeuralPolicy.AimTurnLeftFast:
-                mem.AimAngle = ArenaFlashlight.WrapAngle(mem.AimAngle - turnSpeed * 1.15f * dt);
-                break;
-            case ArenaNeuralPolicy.AimTurnLeftSlow:
-                mem.AimAngle = ArenaFlashlight.WrapAngle(mem.AimAngle - turnSpeed * 0.45f * dt);
-                break;
-            case ArenaNeuralPolicy.AimTurnRightSlow:
-                mem.AimAngle = ArenaFlashlight.WrapAngle(mem.AimAngle + turnSpeed * 0.45f * dt);
-                break;
-            case ArenaNeuralPolicy.AimTurnRightFast:
-                mem.AimAngle = ArenaFlashlight.WrapAngle(mem.AimAngle + turnSpeed * 1.15f * dt);
-                break;
-            case ArenaNeuralPolicy.AimLookLkpOrMove:
-                if (mem.LastSeenTimer > 0f)
-                    desiredAngle = MathF.Atan2(mem.LastSeenY - cy, mem.LastSeenX - cx);
-                else if (vx * vx + vy * vy > 0.01f)
-                    desiredAngle = MathF.Atan2(vy, vx);
-                mem.AimAngle = ArenaFlashlight.TurnToward(mem.AimAngle, desiredAngle, turnSpeed * 1.2f * dt);
-                break;
-            case ArenaNeuralPolicy.AimHold:
-            default:
-                break;
-        }
+        mem.AimAngle = NeuralAimOutcome(
+            act.Aim, mem.AimAngle,
+            target is not null && hasLos, target?.X ?? 0f, target?.Y ?? 0f,
+            mem.LastSeenTimer, mem.LastSeenX, mem.LastSeenY,
+            vx, vy, cx, cy, usesConeVision, turnSpeed, dt);
 
         float aimCos = MathF.Cos(mem.AimAngle);
         float aimSin = MathF.Sin(mem.AimAngle);
@@ -353,7 +433,7 @@ public sealed partial class ArenaBotBrain
                 {
                     bool safeRpg = activeWeapon is null || !activeWeapon.IsExplosive ||
                                    (target is null || !hasLos || targetDist >= 62f);
-                    float maxShootDist = activeWeapon is null ? sightRange : MathF.Min(sightRange, activeWeapon.Range * 0.98f);
+                    float maxShootDist = activeWeapon is null ? s.SightRange : MathF.Min(s.SightRange, activeWeapon.Range * 0.98f);
                     bool inRange = target is not null && hasLos && targetDist <= maxShootDist;
                     // Only pull trigger when target is visible in range (prevents blind wall-shooting spam)
                     if (inRange && safeRpg)
@@ -383,6 +463,63 @@ public sealed partial class ArenaBotBrain
         }
 
         ApplyBotMovement(dt, map, npc, bot, mem, botNpcs, vx, vy, moveSpeed);
+    }
+
+    /// <summary>
+    /// Aim angle a neural bot ends up with after one tick of aim action <paramref name="aim"/>.
+    /// Shared by live execution and by expert-label projection so both use the same actuator.
+    /// </summary>
+    private static float NeuralAimOutcome(
+        int aim,
+        float aimAngle,
+        bool hasVisibleTarget,
+        float targetX,
+        float targetY,
+        float lastSeenTimer,
+        float lastSeenX,
+        float lastSeenY,
+        float vx,
+        float vy,
+        float cx,
+        float cy,
+        bool usesConeVision,
+        float turnSpeed,
+        float dt)
+    {
+        float desiredAngle = aimAngle;
+        switch (aim)
+        {
+            case ArenaNeuralPolicy.AimLockTarget:
+                if (hasVisibleTarget)
+                    desiredAngle = MathF.Atan2(targetY - cy, targetX - cx);
+                else if (lastSeenTimer > 0f)
+                    desiredAngle = MathF.Atan2(lastSeenY - cy, lastSeenX - cx);
+                else if (vx * vx + vy * vy > 0.01f)
+                    desiredAngle = MathF.Atan2(vy, vx);
+                return usesConeVision
+                    ? ArenaFlashlight.TurnToward(aimAngle, desiredAngle, turnSpeed * 1.35f * dt)
+                    : ArenaFlashlight.TurnToward(aimAngle, desiredAngle, turnSpeed * 2.2f * dt);
+
+            case ArenaNeuralPolicy.AimTurnLeftFast:
+                return ArenaFlashlight.WrapAngle(aimAngle - turnSpeed * 1.15f * dt);
+            case ArenaNeuralPolicy.AimTurnLeftSlow:
+                return ArenaFlashlight.WrapAngle(aimAngle - turnSpeed * 0.45f * dt);
+            case ArenaNeuralPolicy.AimTurnRightSlow:
+                return ArenaFlashlight.WrapAngle(aimAngle + turnSpeed * 0.45f * dt);
+            case ArenaNeuralPolicy.AimTurnRightFast:
+                return ArenaFlashlight.WrapAngle(aimAngle + turnSpeed * 1.15f * dt);
+
+            case ArenaNeuralPolicy.AimLookLkpOrMove:
+                if (lastSeenTimer > 0f)
+                    desiredAngle = MathF.Atan2(lastSeenY - cy, lastSeenX - cx);
+                else if (vx * vx + vy * vy > 0.01f)
+                    desiredAngle = MathF.Atan2(vy, vx);
+                return ArenaFlashlight.TurnToward(aimAngle, desiredAngle, turnSpeed * 1.2f * dt);
+
+            case ArenaNeuralPolicy.AimHold:
+            default:
+                return aimAngle;
+        }
     }
 
     private ArenaCombatant? FindSecondaryVisibleTarget(
@@ -425,8 +562,10 @@ public sealed partial class ArenaBotBrain
     }
 
     /// <summary>
-    /// Builds the current 72-float observation vector for <paramref name="bot"/> into <paramref name="dest"/>.
-    /// Returns false (and clears <paramref name="dest"/>) if the bot is dead or navigation isn't ready yet.
+    /// Builds the observation the bot's next <see cref="StepAll"/> tick will compute, given that tick's
+    /// <paramref name="dt"/>, without changing the bot's memory: the start-of-tick bookkeeping runs on a scratch
+    /// copy. An external trainer that acts on this vector therefore sees exactly what live inference would see.
+    /// Returns false (and clears <paramref name="dest"/>) if the bot is dead.
     /// </summary>
     public bool BuildCurrentObs(
         TileMap map,
@@ -435,182 +574,22 @@ public sealed partial class ArenaBotBrain
         IReadOnlyDictionary<string, Weapon> weapons,
         Npc npc,
         ArenaCombatant bot,
-        Span<float> dest)
+        Span<float> dest,
+        float dt = 0.025f)
     {
         dest.Clear();
+        _predictBotId = "";
         if (!bot.Alive || npc.IsDead)
             return false;
 
-        if (_nav is null || _navMapId != map.Id)
-        {
-            _nav = new NavGrid(map);
-            _navMapId = map.Id;
-        }
-
-        if (!_mem.TryGetValue(npc.Id, out var mem))
-        {
-            mem = new BotMemory();
-            _mem[npc.Id] = mem;
-        }
-
-        float cx = npc.X + Npc.BodyWidth * 0.5f;
-        float cy = npc.Y + Npc.BodyHeight;
-        bot.X = cx;
-        bot.Y = cy;
-
-        string weaponId = match.ActiveWeaponIdFor(bot);
-        weapons.TryGetValue(weaponId, out var activeWeapon);
-        bool isManhuntHunter = match.IsHunter(bot);
-        bool usesConeVision = match.Config.IsFlashlight || (match.Config.IsManhunt && !isManhuntHunter);
-        var botDiff = PerBotDifficulty.TryGetValue(npc.Id, out var ovDiff) ? ovDiff : match.Config.BotDifficulty;
-        var profile = botCatalog.Profile(botDiff);
-        float sightRange = usesConeVision
-            ? MathF.Min(profile.SightRange, ArenaFlashlight.Range)
-            : isManhuntHunter ? MathF.Max(profile.SightRange, 480f) : profile.SightRange;
-
-        float aimAngle = mem.Initialized
-            ? mem.AimAngle
-            : AngleFromFacing(npc.Facing);
-
-        var target = FindBestTarget(map, match, bot, cx, cy, sightRange, usesConeVision, isManhuntHunter, aimAngle, false, out _, out bool hasLos);
-        var second = FindSecondaryVisibleTarget(match, bot, target, cx, cy, sightRange, usesConeVision, isManhuntHunter, aimAngle);
-
-        float navDirX = 0f, navDirY = 0f;
-        bool hasNav = npc.PathIndex < npc.Path.Count;
-        if (hasNav)
-        {
-            var (ntx, nty) = npc.Path[npc.PathIndex];
-            float ndx = (ntx + 0.5f) * map.TileSize - cx;
-            float ndy = (nty + 0.5f) * map.TileSize - cy;
-            float nlen = MathF.Sqrt(ndx * ndx + ndy * ndy);
-            if (nlen > 1f) { navDirX = ndx / nlen; navDirY = ndy / nlen; }
-        }
-
-        int magSize = Math.Max(1, MagazineFor(activeWeapon));
-        float magRatio = mem.Initialized ? (float)mem.MagShotsLeft / magSize : 1f;
-        ArenaNeuralObs.Build(
-            dest, map, _nav, match, npc, bot, activeWeapon,
-            cx, cy, aimAngle,
-            magRatio,
-            mem.ReloadTimer > 0f,
-            mem.FireCooldown <= 0f && mem.ReloadTimer <= 0f,
-            mem.TookDamageRecent,
-            target, hasLos, second,
-            mem.LastSeenX, mem.LastSeenY, mem.LastSeenTimer,
-            navDirX, navDirY, hasNav);
+        EnsureNav(map);
+        var mem = GetOrCreateMemory(npc.Id);
+        var profile = ProfileFor(npc.Id, match, botCatalog);
+        _predictMem.CopyScalarsFrom(mem);
+        var s = SenseNeural(dt, map, match, profile, weapons, npc, bot, _predictMem);
+        BuildNeuralObs(dest, map, match, weapons, npc, bot, _predictMem, s);
+        _predictSense = s;
+        _predictBotId = npc.Id;
         return true;
-    }
-
-    public static int CountReadyStreaks(ArenaCombatant bot)
-        => (bot.UavReady ? 1 : 0) + (bot.FlakReady ? 1 : 0) + (bot.MortarReady ? 1 : 0);
-
-    /// <summary>
-    /// Helper for Stage 1 Behavioral Cloning: builds an observation for any bot currently running the scripted
-    /// <see cref="StepOne"/> brain and infers the equivalent <see cref="ArenaNeuralAction"/> from its state delta.
-    /// </summary>
-    public void RecordExpertStepForBot(
-        TileMap map,
-        ArenaMatchState match,
-        IReadOnlyDictionary<string, Weapon> weapons,
-        Npc npc,
-        ArenaCombatant bot,
-        float prevAimAngle,
-        int prevMagShots,
-        bool prevActivePrimary,
-        int prevReadyStreaks,
-        ArenaNeuralAction? explicitOverride = null)
-    {
-        if (OnExpertDemoStep is null || _nav is null || !_mem.TryGetValue(npc.Id, out var mem))
-            return;
-
-        float cx = npc.X + Npc.BodyWidth * 0.5f;
-        float cy = npc.Y + Npc.BodyHeight;
-        string weaponId = match.ActiveWeaponIdFor(bot);
-        weapons.TryGetValue(weaponId, out var activeWeapon);
-        bool isManhuntHunter = match.IsHunter(bot);
-        bool usesConeVision = match.Config.IsFlashlight || (match.Config.IsManhunt && !isManhuntHunter);
-        float sightRange = usesConeVision ? ArenaFlashlight.Range : isManhuntHunter ? 480f : 370f;
-        var target = FindBestTarget(map, match, bot, cx, cy, sightRange, usesConeVision, isManhuntHunter, mem.AimAngle, false, out _, out bool hasLos);
-        var second = FindSecondaryVisibleTarget(match, bot, target, cx, cy, sightRange, usesConeVision, isManhuntHunter, mem.AimAngle);
-
-        float navDirX = 0f, navDirY = 0f;
-        bool hasNav = npc.PathIndex < npc.Path.Count;
-        if (hasNav)
-        {
-            var (ntx, nty) = npc.Path[npc.PathIndex];
-            float ndx = (ntx + 0.5f) * map.TileSize - cx;
-            float ndy = (nty + 0.5f) * map.TileSize - cy;
-            float nlen = MathF.Sqrt(ndx * ndx + ndy * ndy);
-            if (nlen > 1f) { navDirX = ndx / nlen; navDirY = ndy / nlen; }
-        }
-
-        int magSize = Math.Max(1, MagazineFor(activeWeapon));
-        ArenaNeuralObs.Build(
-            _obsScratch, map, _nav, match, npc, bot, activeWeapon,
-            cx, cy, prevAimAngle,
-            (float)prevMagShots / magSize,
-            mem.ReloadTimer > 0f,
-            mem.FireCooldown <= 0f && mem.ReloadTimer <= 0f,
-            mem.SuppressionTimer > 0f ? 1f : 0f,
-            target, hasLos, second,
-            mem.LastSeenX, mem.LastSeenY, mem.LastSeenTimer,
-            navDirX, navDirY, hasNav);
-
-        if (explicitOverride is { } ov)
-        {
-            OnExpertDemoStep(npc.Id, _obsScratch, ov);
-            return;
-        }
-
-        // Infer expert move action
-        int moveAct;
-        if (mem.Phase is CombatTacticPhase.MovingToCover or CombatTacticPhase.InCover)
-            moveAct = ArenaNeuralPolicy.MoveNavCover;
-        else if (!hasLos && hasNav)
-            moveAct = ArenaNeuralPolicy.MoveNavPursuit;
-        else
-            moveAct = ArenaNeuralObs.QuantizeMoveDir(npc.VelX, npc.VelY);
-
-        // Infer expert aim action
-        int aimAct;
-        if (target is not null && hasLos)
-        {
-            aimAct = ArenaNeuralPolicy.AimLockTarget;
-        }
-        else
-        {
-            float dAng = ArenaFlashlight.WrapAngle(mem.AimAngle - prevAimAngle);
-            if (dAng < -0.18f) aimAct = ArenaNeuralPolicy.AimTurnLeftFast;
-            else if (dAng < -0.04f) aimAct = ArenaNeuralPolicy.AimTurnLeftSlow;
-            else if (dAng > 0.18f) aimAct = ArenaNeuralPolicy.AimTurnRightFast;
-            else if (dAng > 0.04f) aimAct = ArenaNeuralPolicy.AimTurnRightSlow;
-            else aimAct = ArenaNeuralPolicy.AimLookLkpOrMove;
-        }
-
-        // Infer expert combat action
-        int combatAct = ArenaNeuralPolicy.CombatHoldFire;
-        if (CountReadyStreaks(bot) < prevReadyStreaks)
-            combatAct = ArenaNeuralPolicy.CombatKillstreak;
-        else if (bot.ActivePrimary != prevActivePrimary)
-            combatAct = ArenaNeuralPolicy.CombatSwap;
-        else if (mem.ReloadTimer > 0f && prevMagShots > 0)
-            combatAct = ArenaNeuralPolicy.CombatReload;
-        else if (mem.MagShotsLeft < prevMagShots || (activeWeapon is { IsMelee: true } && target is not null && hasLos && mem.FireCooldown > 0.15f))
-            combatAct = ArenaNeuralPolicy.CombatFire;
-
-        OnExpertDemoStep(npc.Id, _obsScratch, new ArenaNeuralAction(moveAct, aimAct, combatAct));
-    }
-
-    public bool TryGetBotTelemetry(string botId, out float aimAngle, out int magShots)
-    {
-        if (_mem.TryGetValue(botId, out var mem))
-        {
-            aimAngle = mem.AimAngle;
-            magShots = mem.MagShotsLeft;
-            return true;
-        }
-        aimAngle = 0f;
-        magShots = 8;
-        return false;
     }
 }

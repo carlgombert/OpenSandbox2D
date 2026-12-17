@@ -38,6 +38,7 @@ public sealed partial class ArenaBotBrain
     {
         _mem.Clear();
         _reservations.Clear();
+        _shadowNpcs.Clear();
         _nav = null;
         _navMapId = "";
     }
@@ -117,7 +118,7 @@ public sealed partial class ArenaBotBrain
         ArenaCombatant bot,
         BotMemory mem,
         IReadOnlyList<Npc> botNpcs,
-        CombatSystem combat)
+        CombatSystem? combat)
     {
         float cx = npc.X + Npc.BodyWidth * 0.5f;
         float cy = npc.Y + Npc.BodyHeight;
@@ -131,27 +132,8 @@ public sealed partial class ArenaBotBrain
 
         bool isManhuntHunter = match.IsHunter(bot);
         bool usesConeVision = match.Config.IsFlashlight || (match.Config.IsManhunt && !isManhuntHunter);
-        float moveJumpSq = (cx - mem.LastX) * (cx - mem.LastX) + (cy - mem.LastY) * (cy - mem.LastY);
-        if (!mem.Initialized || moveJumpSq > 48f * 48f)
-        {
-            mem.Initialized = true;
-            mem.AimAngle = npc.AimTargetX is { } ax && npc.AimTargetY is { } ay
-                ? MathF.Atan2(ay - cy, ax - cx)
-                : AngleFromFacing(npc.Facing);
-            mem.SweepPhase = (float)(_rng.NextDouble() * MathF.Tau);
-            mem.LastSeenTimer = 0f;
-            mem.SearchTimer = 0f;
-            mem.SuppressionTimer = 0f;
-            mem.CoverHoldTimer = 0f;
-            mem.ReloadTimer = 0f;
-            mem.BurstCount = 0;
-            mem.CoverTile = null;
-            mem.Phase = CombatTacticPhase.None;
-            mem.LastWeaponId = weaponId;
-            mem.MagShotsLeft = MagazineFor(activeWeapon);
-            mem.LastHealth = bot.Health;
-            mem.LastArmor = bot.ArmorHp;
-        }
+        if (NeedsLifeReset(mem, cx, cy))
+            ResetScriptedMemoryForLife(mem, npc, bot, cx, cy, weaponId, activeWeapon);
         mem.LastX = cx;
         mem.LastY = cy;
 
@@ -166,6 +148,8 @@ public sealed partial class ArenaBotBrain
         bool tookDamage = bot.Health < mem.LastHealth || bot.ArmorHp < mem.LastArmor;
         mem.LastHealth = bot.Health;
         mem.LastArmor = bot.ArmorHp;
+        // Same decaying hit signal the neural brain keeps (observation slot 7), so expert and learner memories agree.
+        mem.TookDamageRecent = tookDamage ? 1f : MathF.Max(0f, mem.TookDamageRecent - dt * 1.5f);
 
         if (tookDamage)
         {
@@ -229,7 +213,10 @@ public sealed partial class ArenaBotBrain
             float sx = target?.X ?? (mem.LastSeenTimer > 0f ? mem.LastSeenX : cx);
             float sy = target?.Y ?? (mem.LastSeenTimer > 0f ? mem.LastSeenY : cy);
             if (ArenaStreakSystem.HighestReady(bot) != ArenaStreakKind.MortarStrike || target is not null || mem.LastSeenTimer > 0f)
-                match.TryActivateStreak(bot.Key, sx, sy);
+            {
+                if (_probe is null) match.TryActivateStreak(bot.Key, sx, sy);
+                else _probe.Streak = true;
+            }
         }
 
         // Standard mode: swap to secondary when enemy is inside close range and holding RPG or sniper
@@ -240,7 +227,8 @@ public sealed partial class ArenaBotBrain
                  string.Equals(activeWeapon.WeaponClass, "sniper", StringComparison.OrdinalIgnoreCase) && targetDist < 58f) &&
                 weapons.TryGetValue(secId, out var secW) && !secW.IsExplosive)
             {
-                bot.ActivePrimary = false;
+                if (_probe is null) bot.ActivePrimary = false;
+                else _probe.Swap = true;
                 weaponId = secId;
                 activeWeapon = secW;
                 npc.ArenaWeaponId = weaponId;
@@ -250,7 +238,8 @@ public sealed partial class ArenaBotBrain
             }
             else if (!bot.ActivePrimary && targetDist > 110f && weapons.TryGetValue(priId, out var priW) && !priW.IsMelee)
             {
-                bot.ActivePrimary = true;
+                if (_probe is null) bot.ActivePrimary = true;
+                else _probe.Swap = true;
                 weaponId = priId;
                 activeWeapon = priW;
                 npc.ArenaWeaponId = weaponId;
@@ -477,6 +466,7 @@ public sealed partial class ArenaBotBrain
                     }
                 }
                 FollowPath(npc, map, cx, cy, out vx, out vy);
+                if (_probe is not null) _probe.UsedPathing = true;
             }
             else
             {
@@ -514,8 +504,13 @@ public sealed partial class ArenaBotBrain
                     : MathF.Min(sightRange, activeWeapon.Range * 0.96f);
             bool safeToShoot = activeWeapon is null || !activeWeapon.IsExplosive || targetDist >= 64f;
             float effectiveReaction = isManhuntHunter ? MathF.Min(profile.ReactionSeconds, 0.14f) : profile.ReactionSeconds;
-
-            if (alignedToFire && mem.ReactionTimer >= effectiveReaction && mem.FireCooldown <= 0f && targetDist <= maxShootDist && safeToShoot)
+            bool wantsToShoot = alignedToFire && mem.ReactionTimer >= effectiveReaction && targetDist <= maxShootDist && safeToShoot;
+            if (_probe is not null)
+            {
+                // Expert labelling: the intent to shoot, independent of the cooldown (Fire during cooldown is a no-op).
+                _probe.WantsFire = wantsToShoot;
+            }
+            else if (wantsToShoot && mem.FireCooldown <= 0f)
             {
                 float errRad = Weapon.DegToRad(((float)_rng.NextDouble() * 2f - 1f) * profile.AimErrorDegrees);
                 float cos = MathF.Cos(errRad);
@@ -523,7 +518,7 @@ public sealed partial class ArenaBotBrain
                 float aimDx = dirX * cos - dirY * sin;
                 float aimDy = dirX * sin + dirY * cos;
 
-                combat.FireNpc(npc, cx + aimDx * MathF.Max(32f, targetDist), cy + aimDy * MathF.Max(32f, targetDist), map, weaponId);
+                combat?.FireNpc(npc, cx + aimDx * MathF.Max(32f, targetDist), cy + aimDy * MathF.Max(32f, targetDist), map, weaponId);
                 match.RecordShotForRadar(bot.Key, cx, cy, weaponId);
 
                 float baseInterval = activeWeapon?.FireInterval ?? 0.35f;
@@ -578,6 +573,7 @@ public sealed partial class ArenaBotBrain
             }
 
             FollowPath(npc, map, cx, cy, out vx, out vy);
+            if (_probe is not null) _probe.UsedPathing = true;
             if (!usesConeVision && vx * vx + vy * vy > 0.01f)
                 npc.Facing = FacingFromDir(vx, vy);
 
@@ -652,6 +648,14 @@ public sealed partial class ArenaBotBrain
         float vy,
         float moveSpeed)
     {
+        if (_probe is not null)
+        {
+            // Expert labelling: record the intended direction, never move the shadow body.
+            _probe.Vx = vx;
+            _probe.Vy = vy;
+            return;
+        }
+
         // Soft separation from other living bots so bots don't stack in doorways/corridors
         if (vx * vx + vy * vy > 0.0001f && botNpcs.Count > 1)
         {
@@ -973,6 +977,37 @@ public sealed partial class ArenaBotBrain
         return new TileCoord(map.Width / 2, map.Height / 2);
     }
 
+    private static bool NeedsLifeReset(BotMemory mem, float cx, float cy)
+    {
+        float jumpSq = (cx - mem.LastX) * (cx - mem.LastX) + (cy - mem.LastY) * (cy - mem.LastY);
+        return !mem.Initialized || jumpSq > 48f * 48f;
+    }
+
+    /// <summary>Fresh per-life tactical memory for the scripted brain (spawn, respawn or teleport).</summary>
+    private void ResetScriptedMemoryForLife(BotMemory mem, Npc npc, ArenaCombatant bot, float cx, float cy, string weaponId, Weapon? activeWeapon)
+    {
+        mem.Initialized = true;
+        mem.AimAngle = npc.AimTargetX is { } ax && npc.AimTargetY is { } ay
+            ? MathF.Atan2(ay - cy, ax - cx)
+            : AngleFromFacing(npc.Facing);
+        mem.SweepPhase = (float)(_rng.NextDouble() * MathF.Tau);
+        mem.LastSeenTimer = 0f;
+        mem.SearchTimer = 0f;
+        mem.SuppressionTimer = 0f;
+        mem.CoverHoldTimer = 0f;
+        mem.ReloadTimer = 0f;
+        mem.BurstCount = 0;
+        mem.CoverTile = null;
+        mem.Phase = CombatTacticPhase.None;
+        mem.LastWeaponId = weaponId;
+        mem.MagShotsLeft = MagazineFor(activeWeapon);
+        mem.LastHealth = bot.Health;
+        mem.LastArmor = bot.ArmorHp;
+        mem.TookDamageRecent = 0f;
+        mem.LastX = cx;
+        mem.LastY = cy;
+    }
+
     private static int MagazineFor(Weapon? w)
     {
         if (w is null) return 8;
@@ -1059,5 +1094,39 @@ public sealed partial class ArenaBotBrain
         public float NeuralDecisionTimer;
         public ArenaNeuralAction LastNeuralAction = new(ArenaNeuralPolicy.MoveNavPursuit, ArenaNeuralPolicy.AimLookLkpOrMove, ArenaNeuralPolicy.CombatHoldFire);
         public float[] GruHidden = new float[ArenaNeuralPolicy.HiddenDim];
+
+        /// <summary>Copies every scalar field (not the GRU hidden state) so a prediction can run on a scratch copy.</summary>
+        public void CopyScalarsFrom(BotMemory o)
+        {
+            Initialized = o.Initialized;
+            AimAngle = o.AimAngle;
+            SweepPhase = o.SweepPhase;
+            LastSeenX = o.LastSeenX;
+            LastSeenY = o.LastSeenY;
+            LastSeenTimer = o.LastSeenTimer;
+            SearchAngle = o.SearchAngle;
+            SearchTimer = o.SearchTimer;
+            SuppressionTimer = o.SuppressionTimer;
+            CoverHoldTimer = o.CoverHoldTimer;
+            CoverRepathCooldown = o.CoverRepathCooldown;
+            CoverTile = o.CoverTile;
+            Phase = o.Phase;
+            LastWeaponId = o.LastWeaponId;
+            MagShotsLeft = o.MagShotsLeft;
+            ReloadTimer = o.ReloadTimer;
+            BurstCount = o.BurstCount;
+            LastHealth = o.LastHealth;
+            LastArmor = o.LastArmor;
+            LastX = o.LastX;
+            LastY = o.LastY;
+            FireCooldown = o.FireCooldown;
+            ReactionTimer = o.ReactionTimer;
+            RepathTimer = o.RepathTimer;
+            StrafeTimer = o.StrafeTimer;
+            StrafeDir = o.StrafeDir;
+            TookDamageRecent = o.TookDamageRecent;
+            NeuralDecisionTimer = o.NeuralDecisionTimer;
+            LastNeuralAction = o.LastNeuralAction;
+        }
     }
 }

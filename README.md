@@ -74,20 +74,21 @@ Besides the four scripted difficulties, arena bots can run a learned policy (`Bo
 One policy plays all five modes (Team Deathmatch, Free-for-All, Gun Game, Flashlight, Manhunt) with
 every weapon on every arena map.
 
-- **Model.** The input is a 72-float egocentric observation: vitals, weapon state, mode and role,
-  12 wall raycasts, cover, visible enemies, last known enemy position and radar. It passes through
-  Linear(128) and a GRU(128) into three discrete heads: move (11), aim (7) and combat (5). The
-  policy decides at 20 Hz.
+- **Model.** The input is an 84-float egocentric observation: vitals, weapon state, mode and role,
+  12 wall raycasts, cover, up to two visible enemies and their weapon classes, last known
+  enemy position, radar and nearest ally. It passes through Linear(128) and a GRU(128) into three
+  discrete heads: move (11), aim (7) and combat (5). The policy decides at 20 Hz.
 - **Inference.** Plain C# with no ML runtime and no per-tick allocations. Weights load from
-  `content/data/arena_neural_policy.json`. `ArenaGym --verify-parity` checks the forward pass
-  against PyTorch.
+  `content/data/arena_neural_policy.json`; a missing or outdated file falls back to the scripted
+  brain. `ArenaGym --verify-parity` checks the forward pass against PyTorch.
 - **Training.** `ArenaGym` runs real matches headless and serves them to Python over a binary
-  stdio protocol. `tools/arena_rl/train.py` runs three stages:
-  1. Behavioural cloning from the Veteran bots.
-  2. Recurrent PPO against a curriculum of scripted difficulties.
-  3. Prioritized self-play against frozen snapshots.
-- **Result.** In round-robin Elo with Recruit pinned at 1000, the trained policy scores 1301 and
-  the scripted Veteran 1261.
+  stdio protocol. `tools/arena_rl/train.py` runs four stages:
+  1. Imitation of the Veteran bot: behavioural cloning, then DAgger.
+  2. A critic warm-up. The critic sees privileged match state; the exported policy does not.
+  3. Recurrent PPO against a curriculum of scripted difficulties.
+  4. League self-play: prioritised fictitious self-play plus an exploiter agent.
+- **Evaluation.** Checkpoints are selected and tested on separate match sets: 13 suites of
+  200 matches with confidence intervals, a Bradley–Terry rating league, and three training seeds.
 
 See `docs/arena-ml-guide.md` for the full write-up.
 

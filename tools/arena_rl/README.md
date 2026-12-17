@@ -1,35 +1,65 @@
-# OpenSandbox2D Arena Neural Bot RL Trainer
+# Arena neural bot trainer
 
-Trains the pure-C# `BotDifficulty.Neural` Arena policy (`content/data/arena_neural_policy.json`)
-across **all Arena modes** (TDM, FFA, Gun Game, Flashlight, and Manhunt as both Piggy Hunter and Hunted),
-**all weapon rules & individual Arena weapons**, and **all 3 Arena maps**.
+Trains `BotDifficulty.Neural`, the recurrent policy in `content/data/arena_neural_policy.json`, on the
+real C# game code running headless (`tools/OpenSandbox2D.ArenaGym`). The method is described in
+[docs/arena-ml-guide.md](../../docs/arena-ml-guide.md); results are in the paper
+([docs/arena-ml-paper](../../docs/arena-ml-paper)).
 
 ## Pipeline
 
-1. **Stage 1 — Recurrent Behavioral Cloning (BC):** collects per-life trajectories from scripted `Veteran`
-   bots across every mode/weapon/map using `OpenSandbox2D.ArenaGym --collect-bc` and warm-starts the
-   `Obs(72) → Linear(128)+Tanh → GRUCell(128) → Move(11)+Aim(7)+Combat(5)` policy.
-2. **Stage 2 — Curriculum Recurrent PPO:** trains against scripted bots stepping through
-   `Recruit → Regular → Hardened → Veteran` across parallel headless C# `OpenSandbox2D.ArenaGym --gym` workers.
-3. **Stage 3 — Prioritized Fictitious Self-Play (PFSP):** freezes policy snapshots, loads them natively
-   into the C# workers (`LOAD_POLICY`), and trains against a PFSP-weighted league of self snapshots +
-   `Veteran` anchor bots.
+1. **Imitation.** Behavioural cloning on the scripted Veteran's decisions, projected onto the neural
+   action space, then three DAgger rounds (β = 0.5, 0.25, 0) in which the network plays and the scripted
+   bot labels every state it reaches.
+2. **Critic warm-up.** The privileged critic learns to predict returns while the policy is frozen.
+3. **Curriculum PPO.** 1M decisions each against Recruit, Regular, Hardened and Veteran lobbies, with a
+   KL anchor to the imitation policy on the move and aim heads that decays to zero by the end.
+4. **League.** Twelve generations of self-play: the main agent plays the Veteran bot (15%), its latest
+   snapshot (35%) and a PFSP-weighted pool (50%); an exploiter trains against the latest snapshot and
+   joins the pool.
+5. **Selection and evaluation.** Quick score for every checkpoint, re-scoring of the best on fresh
+   matches, then 13 suites × 200 matches and a Bradley–Terry league on a third seed set.
 
 ## Usage
 
+From the repository root:
+
 ```bash
-# 1. Build the headless C# ArenaGym in Release mode
+# Build the headless gym (Release)
 ~/.dotnet/dotnet build tools/OpenSandbox2D.ArenaGym/OpenSandbox2D.ArenaGym.csproj -c Release
 
-# 2. Run training (default ~3-5 minutes; scale up --ppo-updates / --sp-gens for longer runs)
-python3 tools/arena_rl/train.py
+# Check that every stage runs (about 4 minutes)
+python3 tools/arena_rl/train.py --smoke
 
-# 3. Open the auto-generated interactive training & neural-brain dashboard
-open tools/arena_rl/report.html
+# One full run (about 3.5 hours on an 8-core laptop)
+python3 tools/arena_rl/train.py --seed 1 --install
 
-# 4. Evaluate head-to-head across all difficulties, modes, and weapon rules
-~/.dotnet/dotnet tools/OpenSandbox2D.ArenaGym/bin/Release/net8.0/OpenSandbox2D.ArenaGym.dll \
-  --eval content/data/arena_neural_policy.json --episodes 6
+# The full experiment: seeds 1-3, cross-seed league, installs the best champion (about 10-11 hours)
+tools/arena_rl/run_seeds.sh
+
+# Resume an interrupted run from its last completed block
+python3 tools/arena_rl/train.py --resume tools/arena_rl/runs/<run>
 ```
 
-For the full mathematical background, POMDP/PPO/PFSP derivation, and empirical results, see [docs/arena-ml-guide.md](../../docs/arena-ml-guide.md).
+Requirements: .NET 8 SDK, Python 3.10+, PyTorch 2.x, NumPy.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `train.py` | orchestrates a run; every hyperparameter is a command-line flag (`--help`) |
+| `env.py` | binary protocol to the C# gym workers, vectorised environment |
+| `model.py` | actor (exported to the game) and privileged critic; JSON export |
+| `imitation.py` | behavioural cloning and DAgger, balanced-accuracy validation |
+| `ppo.py` | recurrent PPO: truncation bootstrapping, per-task reward scaling, hidden-state refresh, imitation anchor, critic warm-up |
+| `tasks.py` | the training task mix and adaptive task sampling |
+| `evaluate.py` | match runner, test suites, Wilson and bootstrap intervals, Bradley–Terry league |
+| `aggregate.py` | cross-seed statistics, champion league, installs the best champion |
+| `visualize.py` | builds a run's `report.html` |
+| `run_seeds.sh` | trains several seeds and aggregates them |
+
+## Outputs
+
+Everything a run produces is in `tools/arena_rl/runs/<run>/` (ignored by git; `runs/LATEST` names the
+newest run): `config.json`, `metrics.jsonl`, `checkpoints/`, `scores.json`, `eval/`, `telemetry/`,
+`champion.json`, `summary.json` (headline numbers) and `report.html`. Cross-seed results go to
+`runs/aggregate_<group>/`. The table in section 8 of the guide lists every file.
