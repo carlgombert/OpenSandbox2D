@@ -26,7 +26,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from env import DIFF_HARDENED, DIFF_RECRUIT, DIFF_REGULAR, DIFF_VETERAN, VecArenaEnv
-from model import AIM_ACTIONS, COMBAT_ACTIONS, HEAD_SIZES, HIDDEN_DIM, MOVE_ACTIONS, OBS_DIM, ArenaActorCritic
+from model import AIM_ACTIONS, COMBAT_ACTIONS, HEAD_SIZES, HIDDEN_DIM, MASK_SLICES, MOVE_ACTIONS, OBS_DIM, ArenaActorCritic
 
 HEAD_NAMES = ("move", "aim", "combat")
 OPPONENT_DIFFS = (DIFF_RECRUIT, DIFF_REGULAR, DIFF_HARDENED, DIFF_VETERAN)
@@ -34,7 +34,7 @@ OPPONENT_DIFFS = (DIFF_RECRUIT, DIFF_REGULAR, DIFF_HARDENED, DIFF_VETERAN)
 
 @dataclass
 class Sequence:
-    """One life of the learner: contiguous decisions between a spawn and a death or episode end."""
+    """One match of the learner: every decision from the first to the end of the episode (memory spans lives)."""
 
     obs: np.ndarray      # [L, OBS_DIM] float32
     labels: np.ndarray   # [L, 3] int64 expert move/aim/combat
@@ -46,6 +46,10 @@ class Sequence:
 class Dataset:
     train: List[Sequence] = field(default_factory=list)
     val: List[Sequence] = field(default_factory=list)
+    # Recorded human matches (human_data.py): trained alongside the expert's, scored on held-out matches
+    human_train: List[Sequence] = field(default_factory=list)
+    human_val: List[Sequence] = field(default_factory=list)
+    human_repeat: int = 1
 
     def steps(self, which: str = "train") -> int:
         return int(sum(len(s.obs) for s in getattr(self, which)))
@@ -113,7 +117,7 @@ def collect_round(
         vs = env.step(act[:, 0], act[:, 1], act[:, 2])
         done = vs.terminated | vs.truncated
         for i in range(N):
-            if done[i] or vs.respawned[i]:
+            if done[i]:
                 close(i)
             if done[i]:
                 info = vs.infos[i]
@@ -121,7 +125,7 @@ def collect_round(
                 wins += int(info["won"] and vs.terminated[i])
                 kills += info["kills"]
                 deaths += info["deaths"]
-        reset_mask = torch.from_numpy((~(done | vs.respawned)).astype(np.float32)).to(device).unsqueeze(-1)
+        reset_mask = torch.from_numpy((~done).astype(np.float32)).to(device).unsqueeze(-1)
         h = h * reset_mask
         obs, expert, valid = vs.obs, vs.expert, vs.expert_valid
 
@@ -185,10 +189,26 @@ class _Windows:
         rel = s[:, None] + t[None, :]                        # [B, W]
         inside = rel < self.lengths[k][:, None]
         flat = self.offsets[k][:, None] + np.minimum(rel, self.lengths[k][:, None] - 1)
-        # Loss only after burn-in, except for windows that begin at the start of a life
+        # Loss only after burn-in, except for windows that begin at the start of a match
         trained = inside & ((t[None, :] >= self.burn_in) | (s[:, None] == 0))
         mask = trained & self.valid[flat]
         return self.obs[flat], self.labels[flat], mask      # [B, W, OBS], [B, W, 3], [B, W]
+
+
+def _label_legal(obs: np.ndarray, labels: np.ndarray) -> np.ndarray:
+    """[..., 3] bool: whether each head's expert label is a legal action in that state (illegal labels are not trained)."""
+    out = np.empty(labels.shape, dtype=np.bool_)
+    for k, sl in enumerate(MASK_SLICES):
+        legal = obs[..., sl] > 0.5
+        out[..., k] = np.take_along_axis(legal, labels[..., k : k + 1], axis=-1)[..., 0]
+    return out
+
+
+def _ce(logits: torch.Tensor, labels: torch.Tensor, sel: torch.Tensor, weight: Optional[torch.Tensor] = None) -> torch.Tensor:
+    """Cross-entropy over the selected steps (zero when none are selected)."""
+    if not bool(sel.any()):
+        return logits.sum() * 0.0
+    return F.cross_entropy(logits[sel], labels[sel], weight=weight)
 
 
 def _class_weights(seqs: List[Sequence]) -> torch.Tensor:
@@ -215,10 +235,13 @@ def evaluate_sequences(model: ArenaActorCritic, seqs: List[Sequence], device: to
         for j, s in enumerate(group):
             L = len(s.obs)
             obs[:L, j], lab[:L, j], msk[:L, j] = s.obs, s.labels, s.valid
-        hs = model.unroll(torch.from_numpy(obs).to(device), torch.zeros((len(group), HIDDEN_DIM), device=device))
-        preds = [x.argmax(-1).cpu().numpy() for x in model.heads(hs)]
+        obs_t = torch.from_numpy(obs).to(device)
+        hs = model.unroll(obs_t, torch.zeros((len(group), HIDDEN_DIM), device=device))
+        preds = [x.argmax(-1).cpu().numpy() for x in model.heads(hs, obs_t)]
+        legal = _label_legal(obs, lab)
         for k in range(3):
-            np.add.at(conf[k], (lab[..., k][msk], preds[k][msk]), 1)
+            m = msk & legal[..., k]
+            np.add.at(conf[k], (lab[..., k][m], preds[k][m]), 1)
 
     out = {}
     for k, name in enumerate(HEAD_NAMES):
@@ -245,12 +268,13 @@ def train_bc(
     round_idx: int,
     lr: float = 2e-3,
     batch_size: int = 64,
-    window: int = 48,
-    burn_in: int = 16,
+    window: int = 128,
+    burn_in: int = 32,
 ) -> dict:
     """Trains the actor on the pooled dataset (cross-entropy per head, combat classes re-weighted)."""
-    wins = _Windows(data.train, window, burn_in)
-    cw = _class_weights(data.train).to(device)
+    pool = data.train + data.human_train * max(1, data.human_repeat)
+    wins = _Windows(pool, window, burn_in)
+    cw = _class_weights(pool).to(device)
     params = list(model.actor_parameters())
     opt = torch.optim.AdamW(params, lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
@@ -268,11 +292,12 @@ def train_bc(
             if not bool(m_t.any()):
                 continue
             hs = model.unroll(o_t, torch.zeros((o_t.shape[1], HIDDEN_DIM), device=device))
-            ml, al, cl = model.heads(hs)
-            sel = m_t.reshape(-1)
-            loss_m = F.cross_entropy(ml.reshape(-1, MOVE_ACTIONS)[sel], lab_t[..., 0].reshape(-1)[sel])
-            loss_a = F.cross_entropy(al.reshape(-1, AIM_ACTIONS)[sel], lab_t[..., 1].reshape(-1)[sel])
-            loss_c = F.cross_entropy(cl.reshape(-1, COMBAT_ACTIONS)[sel], lab_t[..., 2].reshape(-1)[sel], weight=cw)
+            ml, al, cl = model.heads(hs, o_t)
+            legal = torch.from_numpy(_label_legal(o, lab)).to(device).transpose(0, 1)   # [W, B, 3]
+            sels = [(m_t & legal[..., k]).reshape(-1) for k in range(3)]
+            loss_m = _ce(ml.reshape(-1, MOVE_ACTIONS), lab_t[..., 0].reshape(-1), sels[0])
+            loss_a = _ce(al.reshape(-1, AIM_ACTIONS), lab_t[..., 1].reshape(-1), sels[1])
+            loss_c = _ce(cl.reshape(-1, COMBAT_ACTIONS), lab_t[..., 2].reshape(-1), sels[2], weight=cw)
             loss = loss_m + loss_a + loss_c
             opt.zero_grad(set_to_none=True)
             loss.backward()
@@ -282,6 +307,7 @@ def train_bc(
             nb += 1
         sched.step()
         val = evaluate_sequences(model, data.val, device)
+        hval = evaluate_sequences(model, data.human_val, device)
         rec = {
             "kind": "bc",
             "round": round_idx,
@@ -295,12 +321,17 @@ def train_bc(
             "move_acc": round(100 * val["move"]["balanced_accuracy"], 2) if val else None,
             "aim_acc": round(100 * val["aim"]["balanced_accuracy"], 2) if val else None,
             "combat_acc": round(100 * val["combat"]["balanced_accuracy"], 2) if val else None,
+            "human_train_steps": int(sum(len(x.obs) for x in data.human_train)),
+            "human_val": hval,
         }
         log(rec)
         progress(
             f"    BC round {round_idx} epoch {epoch}/{epochs}: loss {rec['loss']:.3f} | balanced acc "
             f"move {rec['move_acc']}% aim {rec['aim_acc']}% combat {rec['combat_acc']}% "
             f"| fire recall {val['combat']['recall'][1] if val else '-'} ({rec['seconds']}s)"
+            + (f"\n      held-out human matches: balanced acc move {100 * hval['move']['balanced_accuracy']:.1f}% "
+               f"aim {100 * hval['aim']['balanced_accuracy']:.1f}% combat {100 * hval['combat']['balanced_accuracy']:.1f}%"
+               if hval else "")
         )
         last = rec
     return last
@@ -321,9 +352,16 @@ def run_imitation(
     log: Callable[[dict], None],
     progress: Callable[[str], None],
     temperature: float = 0.40,
+    human: Optional[Tuple[List[Sequence], List[Sequence]]] = None,
+    human_repeat: int = 1,
 ) -> Tuple[Dataset, List[dict]]:
     rng = random.Random(seed)
     data = Dataset()
+    if human is not None:
+        data.human_train, data.human_val = human
+        data.human_repeat = human_repeat
+        progress(f"  Human data: {sum(len(x.obs) for x in data.human_train):,} decisions in {len(data.human_train)} matches "
+                 f"for training (x{human_repeat}), {len(data.human_val)} matches held out")
     history = []
 
     progress(f"  Round 0 (behavioural cloning): collecting {bc_steps:,} expert-executed decisions")

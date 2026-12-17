@@ -298,6 +298,7 @@ public partial class Game1
         {
             local.X = world.Player.X + Player.BodyWidth * 0.5f;
             local.Y = world.Player.Y + Player.BodyHeight;
+            local.SyncBody(world.Player.BodyDamage);
             // Bullets land on the world body; carry that damage into the match before it steps.
             // (A LAN guest's vitals come from the host snapshot instead.)
             if (local.Alive && !IsLanGuest)
@@ -424,7 +425,7 @@ public partial class Game1
                     break;
                 case ArenaMatchEventKind.RoundStarted:
                     _sfx?.Play("arena_start", 0.90f);
-                    _arenaBotBrain.Reset();
+                    _arenaBotBrain.ResetForNewRound();
                     world.RefillArenaWeapons();
                     if (IsLanHost)
                         BroadcastArenaMatchSnapshot();

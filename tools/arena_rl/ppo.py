@@ -15,6 +15,10 @@ K epochs of minibatch updates on chunks of `chunk_len` consecutive steps. Detail
   network and the chunk start states are replaced, so they are never stale.
 * Critic warm-up. With value_only=True the policy is frozen and only the critic learns (its input, the
   GRU state, is detached), so PPO does not start from advantages computed by a random value function.
+* Match-long memory. The GRU state is reset when a match ends, not when the bot respawns, so the policy
+  can carry what it learned about its opponents from one life (or Manhunt round) to the next.
+* Action masks. Illegal actions are masked inside the model (their logit is -1e9), so they get no
+  probability, no entropy bonus and no gradient.
 * BC anchor. Optionally a KL(pi_BC || pi) penalty on the move and aim heads keeps early RL close to the
   imitation policy. The combat head is free because the imitation policy is weakest there. The BC prior
   runs its own GRU over the rollout, so its action distribution is computed from its own memory.
@@ -39,11 +43,11 @@ from model import COMBAT_ACTIONS, HIDDEN_DIM, MOVE_ACTIONS, OBS_DIM, PRIV_DIM, A
 
 @dataclass
 class PPOConfig:
-    rollout_steps: int = 256
-    chunk_len: int = 32
+    rollout_steps: int = 512
+    chunk_len: int = 128
     epochs: int = 4
     minibatches: int = 4
-    gamma: float = 0.995
+    gamma: float = 0.99  # 10 decisions per second: a horizon of about 10 s
     gae_lambda: float = 0.95
     clip_eps: float = 0.2
     vf_coef: float = 0.5
@@ -224,7 +228,7 @@ def train_phase(
                 b_rew[t] = rew
                 b_done[t] = done.astype(np.float32)
 
-                keep = (~(done | vs.respawned)).astype(np.float32)
+                keep = (~done).astype(np.float32)
                 for i in np.nonzero(done)[0]:
                     info = vs.infos[i]
                     spec = info["spec"]
@@ -285,7 +289,7 @@ def train_phase(
             if hp_all is not None:
                 h_prior = hp_all[-1].clone()
                 if use_kl:
-                    p_ml, p_al, _ = agent.bc_prior.heads(hp_all)
+                    p_ml, p_al, _ = agent.bc_prior.heads(hp_all, t_obs)
                     p_logp_m = F.log_softmax(p_ml, -1)
                     p_logp_a = F.log_softmax(p_al, -1)
             del hp_all
@@ -322,15 +326,16 @@ def train_phase(
                 if value_only:
                     with torch.no_grad():
                         hs = model.unroll(c_obs[:, idx], c_h0[idx], c_keep[:, idx])
-                        ml, al, cl = model.heads(hs)
+                        ml, al, cl = model.heads(hs, c_obs[:, idx])
                 else:
                     hs = model.unroll(c_obs[:, idx], c_h0[idx], c_keep[:, idx])
-                    ml, al, cl = model.heads(hs)
+                    ml, al, cl = model.heads(hs, c_obs[:, idx])
                 values = model.value(hs, c_priv[:, idx])
 
                 dm, da, dc = Categorical(logits=ml), Categorical(logits=al), Categorical(logits=cl)
                 new_logp = dm.log_prob(c_m[:, idx]) + da.log_prob(c_a[:, idx]) + dc.log_prob(c_c[:, idx])
-                entropy = (dm.entropy() + da.entropy() + dc.entropy()).mean()
+                ent_m, ent_a, ent_c = dm.entropy().mean(), da.entropy().mean(), dc.entropy().mean()
+                entropy = ent_m + ent_a + ent_c
 
                 log_ratio = new_logp - c_logp[:, idx]
                 ratio = torch.exp(log_ratio)
@@ -360,6 +365,9 @@ def train_phase(
                 stats["pg"].append(pg_loss.item())
                 stats["vf"].append(vf_loss.item())
                 stats["ent"].append(entropy.item())
+                stats["ent_move"].append(ent_m.item())
+                stats["ent_aim"].append(ent_a.item())
+                stats["ent_combat"].append(ent_c.item())
                 stats["kl_bc"].append(kl_bc.item())
                 stats["approx_kl"].append(approx_kl)
                 stats["clipfrac"].append(clipfrac)
@@ -409,6 +417,7 @@ def train_phase(
             "pg_loss": round(float(np.mean(stats["pg"])), 5),
             "vf_loss": round(float(np.mean(stats["vf"])), 5),
             "entropy": round(float(np.mean(stats["ent"])), 4),
+            "entropy_heads": [round(float(np.mean(stats[k])), 4) for k in ("ent_move", "ent_aim", "ent_combat")],
             "kl": round(float(np.mean(stats["kl_bc"])), 5),
             "approx_kl": round(float(np.mean(stats["approx_kl"])), 5),
             "clipfrac": round(float(np.mean(stats["clipfrac"])), 4),

@@ -476,6 +476,73 @@ A run saves its state after every block (imitation, warm-up, each tier, each lea
 
 ---
 
+## Appendix: Policy layout 2
+
+Sections 3 to 7 describe layout 1, the policy whose results this report gives. Layout 2 changes the agent
+and the training setup as follows. Layout-1 policies still load and play in the game.
+
+**Observation.** [`ArenaNeuralObsV2.cs`](../src/OpenSandbox2D/Arena/ArenaNeuralObsV2.cs) builds 222 floats: a 102-float
+global block and four 30-float enemy slots.
+
+- **Global block:** vitals, the active weapon and the other carried weapon with its own magazine, own injuries
+  (one-armed, disarmed, bleeding), killstreak readiness, mode and role, the clock and score line, 12 wall rays,
+  cover, radar, nearest ally, and a 26-float legal-action mask.
+- **Enemy slots:** each holds what the bot knows about one enemy, kept by
+  [`ArenaEnemyTracker`](../src/OpenSandbox2D/Arena/ArenaEnemyTracker.cs). That is the last seen or heard
+  position, velocity, time since contact, health, armour, weapon class, whether it is reloading, its injuries
+  (leg speed scale, one arm, disarmed, bleeding), its Manhunt role, and the kills between the two
+  (head-to-head history over the match).
+- Slot 0 is the current target when it is visible. The other slots are sorted by visibility, then recency, then
+  distance. A sighting is forgotten after 12 s.
+
+**Network.** A shared Linear(30→64) + tanh encodes every present slot. The results are max-pooled, which makes
+the network independent of slot order. The global block, the raw slot 0 and the pooled vector (196 floats) pass
+through Linear(192) + tanh and a GRU(192). Three heads follow: move (14), aim (7) and combat (5).
+
+**Strategic movement.** Three new move actions:
+
+- Flank Left and Flank Right path to a point about 70° around the most recent threat, at 80 to 200 px.
+- Retreat paths 176 px away from the threat.
+
+All three use A* paths and re-plan every 0.6 s.
+
+**Action masking** (Huang & Ontañón, 2020). Logits of illegal actions are set to −10⁹ in C# and in PyTorch.
+Illegal actions are:
+
+- firing without a target in sight and range, or an RPG at under 62 px;
+- reloading a full magazine;
+- swapping while reloading;
+- a killstreak that is not ready;
+- cover, flank or retreat with no known threat.
+
+The expert's illegal labels are dropped from the imitation loss.
+
+**Memory.** Decisions run at 10 Hz. The GRU state is kept for the whole match, across deaths and Manhunt
+rounds. Truncated BPTT uses 128 steps (12.8 s), and imitation sequences cover whole matches.
+
+**Fixes.**
+
+- Swapping weapons used to refill the magazine. The champion exploited this and pressed Swap about 30% of the
+  time. Each weapon now keeps its own magazine.
+- Reward: the death penalty is −0.6, down from −1.2. Dying already costs the respawn time, and the large penalty
+  taught the bot to protect its K/D instead of winning: K/D rose from 1.3 to 1.7 while the win rate stayed flat.
+  Dense terms are now given per second, so they do not depend on the decision rate.
+- Learning rate 3·10⁻⁴ → 10⁻⁴ and entropy 0.006 → 0.002 over the curriculum, then held constant through the
+  league. Before, the learning rate decayed to 3·10⁻⁵ and PPO stopped moving the policy (clip fraction 0.001).
+
+**Manhunt 1 v 1.** Manhunt is trained, scored and rated one hunter against one hunted. With 4 hunted against
+1 hunter the role decided the round. In 60 matches each against a scripted Veteran:
+
+| Hunter | Hunter wins |
+|---|---|
+| Veteran | 42% |
+| Recruit | 40% |
+| layout-1 champion | 47% |
+
+The layout-1 champion as the hunted won 83%. The outcome now depends on play, so both Manhunt tasks are
+adaptive and both Manhunt suites count in the checkpoint score. The league plays each pair in Manhunt from both
+roles.
+
 ## 10. References
 
 1. Bengio, Y., Louradour, J., Collobert, R., & Weston, J. (2009). Curriculum learning. *ICML*.

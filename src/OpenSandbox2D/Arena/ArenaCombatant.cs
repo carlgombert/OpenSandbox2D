@@ -71,6 +71,28 @@ public sealed class ArenaCombatant
     /// <summary>Current aim direction in radians (used by Flashlight mode cone vision).</summary>
     public float AimAngle { get; set; }
 
+    // Visible body state of a human player, copied from the world body every tick (what another player can read
+    // off the sprite). Bots read other bots' bodies directly.
+    /// <summary>Movement speed multiplier from leg wounds or lost legs (1 = unhurt).</summary>
+    public float BodySpeedScale { get; set; } = 1f;
+    public bool OneArmed { get; set; }
+    public bool Disarmed { get; set; }
+    public bool Bleeding { get; set; }
+
+    /// <summary>Kills this combatant has scored on each victim this match, by victim key (the scoreboard's head-to-head).</summary>
+    public Dictionary<string, int> KillsByVictim { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public int KillsOn(string victimKey) => KillsByVictim.TryGetValue(victimKey, out int n) ? n : 0;
+
+    /// <summary>Copies the visible state of a world body (pure C#: <see cref="Combat.BodyDamageState"/>).</summary>
+    public void SyncBody(Combat.BodyDamageState body)
+    {
+        BodySpeedScale = body.MoveSpeedScale;
+        OneArmed = body.IsOneArmed;
+        Disarmed = body.IsDisarmed;
+        Bleeding = body.IsBleeding;
+    }
+
     public ArenaCombatant(string key, int simId, string? botId, string name, ArenaTeam team, LoadoutDef loadout)
     {
         Key = key;

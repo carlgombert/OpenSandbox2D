@@ -219,8 +219,6 @@ def add_critic_values(replay_path: Path, model: ArenaActorCritic, device: torch.
             if obs is not None and priv is not None:
                 _, _, _, h = model.actor_step(torch.tensor([obs], dtype=torch.float32, device=device), h)
                 fr["v"] = round(float(model.value(h, torch.tensor([priv], dtype=torch.float32, device=device)).item()), 3)
-            if fr.get("resp", 0) == 1:
-                h = torch.zeros_like(h)
     replay_path.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
 
 
@@ -305,6 +303,10 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--dagger-steps", type=int, default=150_000, help="decisions collected per DAgger round")
     g.add_argument("--dagger-epochs", type=int, default=4)
     g.add_argument("--val-fraction", type=float, default=0.1)
+    g.add_argument("--human-recordings", type=str, default="",
+                   help="folder of the game's arena recordings (recordings/arena): converted and imitated alongside the expert")
+    g.add_argument("--human-repeat", type=int, default=2, help="times each human match is repeated in the imitation pool")
+    g.add_argument("--human-val-fraction", type=float, default=0.15, help="human matches held out to score imitation of the player")
 
     g = p.add_argument_group("reinforcement learning")
     g.add_argument("--warmup-steps", type=int, default=200_000, help="critic-only steps before PPO")
@@ -312,13 +314,15 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--selfplay-steps", type=int, default=6_000_000, help="main + exploiter steps in the league stage")
     g.add_argument("--selfplay-gens", type=int, default=12)
     g.add_argument("--exploiter-share", type=float, default=0.25, help="fraction of league steps given to the exploiter")
-    g.add_argument("--rollout-steps", type=int, default=256)
-    g.add_argument("--chunk-len", type=int, default=32)
+    g.add_argument("--rollout-steps", type=int, default=512)
+    g.add_argument("--chunk-len", type=int, default=128, help="truncated-BPTT window in decisions (128 = 12.8 s)")
     g.add_argument("--lr", type=float, default=3e-4)
-    g.add_argument("--lr-final", type=float, default=3e-5)
-    g.add_argument("--ent", type=float, default=0.01)
-    g.add_argument("--ent-final", type=float, default=0.003)
+    g.add_argument("--lr-final", type=float, default=1e-4, help="reached at the end of the curriculum, then held through the league")
+    g.add_argument("--ent", type=float, default=0.006)
+    g.add_argument("--ent-final", type=float, default=0.002, help="reached at the end of the curriculum, then held")
     g.add_argument("--kl-coef", type=float, default=0.05, help="initial BC-anchor weight, decays to 0 by the end of the curriculum")
+    g.add_argument("--baseline", type=str, default="",
+                   help="a previous champion policy JSON (any layout): joins the league pool, the final evaluation and the Elo league")
     g.add_argument("--opp-temp", type=float, default=0.40, help="sampling temperature of neural opponents")
 
     g = p.add_argument_group("evaluation")
@@ -335,7 +339,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 SMOKE = dict(
     num_envs=4, bc_steps=3000, bc_epochs=1, dagger_betas="0.5", dagger_steps=1500, dagger_epochs=1,
-    warmup_steps=512, curriculum_steps=4 * 1024, selfplay_steps=2 * 1536, selfplay_gens=2, rollout_steps=64,
+    warmup_steps=512, curriculum_steps=4 * 1024, selfplay_steps=2 * 1536, selfplay_gens=2, rollout_steps=64, chunk_len=32,
     quick_matches=2, select_top=2, select_matches=2, eval_matches=2, league_matches=8, heatmap_episodes=1,
 )
 
@@ -504,12 +508,21 @@ class Trainer:
         env = self.ensure_env()
         sampler = TaskSampler(self.num_weapons, a.seed * 31 + 1, a.match_seconds, adaptive=False)
         betas = [float(x) for x in a.dagger_betas.split(",") if x.strip()]
+        human = None
+        if a.human_recordings:
+            import human_data
+            meta = human_data.convert(self.gym_cmd, self.repo, Path(a.human_recordings), self.run.dir / "human")
+            seqs, _ = human_data.load(self.run.dir / "human")
+            human = human_data.split(seqs, a.human_val_fraction, a.seed)
+            self.run.say(f"  Converted {meta['decisions']:,} human decisions from {len(meta['matches'])} recordings")
         data, history = run_imitation(model, env, sampler, self.device, a.seed, a.bc_steps, a.bc_epochs, betas,
                                       a.dagger_steps, a.dagger_epochs, a.val_fraction, self.run.log, self.run.say,
-                                      temperature=a.eval_temp)
+                                      temperature=a.eval_temp, human=human, human_repeat=a.human_repeat)
         self.imitation_summary = {
             "trainSteps": data.steps("train"), "valSteps": data.steps("val"),
             "trainLives": len(data.train), "valLives": len(data.val),
+            "humanTrainSteps": int(sum(len(x.obs) for x in data.human_train)),
+            "humanValMatches": len(data.human_val),
             "rounds": [h for h in history if h.get("kind") == "dagger_collect"],
             "final": next((h for h in reversed(history) if h.get("kind") == "bc"), {}),
         }
@@ -522,7 +535,8 @@ class Trainer:
 
     def schedule_main(self, agent: Agent) -> Schedule:
         a = self.args
-        frac = min(1.0, agent.steps / max(1, self.main_total))
+        # Decay over the curriculum only: the league keeps a learning rate that still moves the policy.
+        frac = min(1.0, agent.steps / max(1, a.curriculum_steps))
         lr = a.lr + (a.lr_final - a.lr) * frac
         ent = a.ent + (a.ent_final - a.ent) * frac
         kl = a.kl_coef * max(0.0, 1.0 - agent.steps / max(1, a.curriculum_steps))
@@ -530,8 +544,7 @@ class Trainer:
 
     def on_main_episode(self, spec, won: bool) -> None:
         self.sampler.record(spec, won)
-        # Manhunt outcomes depend on the role, not on the opponent, so they say nothing about the opponent.
-        if not spec.opp_key.startswith("scripted") and spec.mode != MODE_MANHUNT:
+        if not spec.opp_key.startswith("scripted"):
             self.pool.record(spec.opp_key, relative_score(won, spec.chance))
 
     def stage_warmup(self) -> None:
@@ -572,6 +585,9 @@ class Trainer:
         gen = len(CURRICULUM) + g
         env = self.ensure_env()
         latest = self.pool.get(self.pool.latest_main)
+        if a.baseline and not any(e.kind == "baseline" for e in self.pool.entries):
+            self.pool.add(env, "baseline", Path(a.baseline), "baseline")
+            self.run.say(f"  baseline {a.baseline} joins the opponent pool")
         self.run.say(f"=== Stage 4.{g}: league generation {g}/{a.selfplay_gens} (main {self.main_sp_steps:,} steps, "
                      f"exploiter {self.expl_sp_steps:,} steps, pool of {len(self.pool.entries)}) ===")
 
@@ -596,8 +612,7 @@ class Trainer:
 
             def expl_episode(spec, won):
                 self.expl_sampler.record(spec, won)
-                if spec.mode != MODE_MANHUNT:
-                    rel.append(relative_score(won, spec.chance))
+                rel.append(relative_score(won, spec.chance))
 
             expl_spec = lambda: self.expl_sampler.sample(opp_diff=DIFF_VETERAN, opp_policy_slot=latest.slot,
                                                          opp_key=latest.key, neural_temp=a.opp_temp)
@@ -659,6 +674,8 @@ class Trainer:
             ("veteran", f"scripted:{DIFF_VETERAN}", "Veteran (scripted)"),
             ("expert", "expert", "Projected expert"),
         ]
+        if a.baseline:
+            targets.insert(2, ("baseline", a.baseline, "Baseline"))
         for key, spec, label in targets:
             t0 = time.time()
             ev = evaluate_suites(self.runner, spec, SUITES, a.eval_matches, FINAL_SEED, a.eval_temp, label=label)
@@ -675,6 +692,8 @@ class Trainer:
         cur = [s["name"] for s in self.scores if s["kind"] == "main" and s["name"].startswith("cur")]
         contenders = [(DIFF_NAMES[d], f"scripted:{d}") for d in (DIFF_RECRUIT, DIFF_REGULAR, DIFF_HARDENED, DIFF_VETERAN)]
         contenders.append(("Imitation", str(self.run.ckpt / "imitation.json")))
+        if a.baseline:
+            contenders.append(("Baseline", a.baseline))
         picks = []
         if cur:
             picks.append(("Curriculum end", cur[-1]))
@@ -750,7 +769,7 @@ class Trainer:
 
     def build_summary(self) -> dict:
         a = self.args
-        ev = {k: read_json(self.run.eval / f"{k}.json") for k in ("champion", "imitation", "veteran", "expert")}
+        ev = {k: read_json(self.run.eval / f"{k}.json") for k in ("champion", "imitation", "baseline", "veteran", "expert")}
         league = read_json(self.run.eval / "league.json")
         metrics = [json.loads(l) for l in self.run.metrics_path.read_text(encoding="utf-8").splitlines() if l.strip()]
         ppo = [m for m in metrics if m.get("kind") == "ppo" and not m.get("value_only")]
@@ -826,6 +845,14 @@ def main() -> int:
         if run_dir.exists():
             raise SystemExit(f"{run_dir} already exists (use --resume to continue it)")
 
+    if args.human_recordings:
+        args.human_recordings = str(Path(args.human_recordings).expanduser().resolve())
+        if not Path(args.human_recordings).is_dir():
+            raise SystemExit(f"--human-recordings {args.human_recordings} is not a folder")
+    if args.baseline:
+        args.baseline = str(Path(args.baseline).expanduser().resolve())
+        if not Path(args.baseline).is_file():
+            raise SystemExit(f"--baseline {args.baseline} does not exist")
     run = Run(run_dir)
     if not args.smoke:
         (RUNS_DIR / "LATEST").write_text(run_dir.name + "\n", encoding="utf-8")

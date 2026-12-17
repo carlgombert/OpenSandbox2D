@@ -1,5 +1,5 @@
 """
-Vectorised wrapper over headless OpenSandbox2D.ArenaGym worker processes (binary stdio protocol v2).
+Vectorised wrapper over headless OpenSandbox2D.ArenaGym worker processes (binary stdio protocol v3).
 
 Each worker is one C# process running one match at a time. VecArenaEnv drives N of them in lockstep:
 it writes every worker's command first and then reads every reply, so the C# simulations run in parallel.
@@ -17,9 +17,9 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from model import HIDDEN_DIM, OBS_DIM, PRIV_DIM
+from model import HIDDEN_DIM, MOVE_ACTIONS, OBS_DIM, PRIV_DIM
 
-PROTOCOL_VERSION = 2
+PROTOCOL_VERSION = 3
 
 OP_QUIT = 0
 OP_RESET = 1
@@ -123,11 +123,12 @@ class ArenaGymWorker:
     def _hello(self) -> None:
         self._stdin.write(struct.pack("<B", OP_HELLO))
         self._stdin.flush()
-        version, obs_dim, priv_dim, hidden = struct.unpack("<iiii", _read_exact(self._stdout, 16))
-        if (version, obs_dim, priv_dim, hidden) != (PROTOCOL_VERSION, OBS_DIM, PRIV_DIM, HIDDEN_DIM):
+        version, obs_dim, priv_dim, hidden, moves = struct.unpack("<iiiii", _read_exact(self._stdout, 20))
+        if (version, obs_dim, priv_dim, hidden, moves) != (PROTOCOL_VERSION, OBS_DIM, PRIV_DIM, HIDDEN_DIM, MOVE_ACTIONS):
             raise RuntimeError(
-                f"ArenaGym protocol mismatch: gym reports v{version} obs={obs_dim} priv={priv_dim} hidden={hidden}, "
-                f"trainer expects v{PROTOCOL_VERSION} obs={OBS_DIM} priv={PRIV_DIM} hidden={HIDDEN_DIM}. Rebuild the gym (Release)."
+                f"ArenaGym protocol mismatch: gym reports v{version} obs={obs_dim} priv={priv_dim} hidden={hidden} moves={moves}, "
+                f"trainer expects v{PROTOCOL_VERSION} obs={OBS_DIM} priv={PRIV_DIM} hidden={HIDDEN_DIM} moves={MOVE_ACTIONS}. "
+                f"Rebuild the gym (Release)."
             )
 
     def load_policy(self, slot: int, path: str) -> bool:

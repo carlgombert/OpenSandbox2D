@@ -114,9 +114,9 @@ public static class ArenaTelemetryCommands
     }
 
     /// <summary>
-    /// Records a compact 20 Hz interactive match replay with full neural brain internals
+    /// Records a compact interactive match replay, one frame per decision, with full neural brain internals
     /// (12 radial wall-sensor rays, Move/Aim/Combat softmax probabilities, chosen actions,
-    /// 128-neuron GRU hidden activations, and full obs for Python Critic V(s) scoring).
+    /// GRU hidden activations, and full obs for Python Critic V(s) scoring). Layout-2 policies only.
     /// </summary>
     public static int RunReplay(string repoRoot, string[] args)
     {
@@ -136,15 +136,15 @@ public static class ArenaTelemetryCommands
         string title = ParseStringArg(args, "--title", "") ?? "";
 
         var policy = ArenaNeuralPolicy.TryLoadFromFile(policyPath);
-        if (policy is null)
+        if (policy is null || policy.Layout != ArenaBotBrain.ExternalLayout)
         {
-            Console.Error.WriteLine($"Failed to load policy: {policyPath}");
+            Console.Error.WriteLine($"Failed to load a layout-{ArenaBotBrain.ExternalLayout} policy: {policyPath}");
             return 2;
         }
         ArenaNeuralPolicy? oppPolicy = string.IsNullOrWhiteSpace(oppPolicyPath) ? null : ArenaNeuralPolicy.TryLoadFromFile(oppPolicyPath);
 
         var mode = (ArenaModeKind)Math.Clamp(modeInt, 0, 4);
-        int bots = mode == ArenaModeKind.Manhunt ? 5 : mode == ArenaModeKind.TeamDeathmatch ? 6 : 4;
+        int bots = mode == ArenaModeKind.Manhunt ? 2 : mode == ArenaModeKind.TeamDeathmatch ? 6 : 4;
 
         var sim = new ArenaHeadlessSim(repoRoot) { RecordFrameEvents = true };
         sim.Reset(
@@ -162,8 +162,8 @@ public static class ArenaTelemetryCommands
             neuralTemp: 0.40f);
 
         var map = sim.CurrentMap;
-        var h = new float[ArenaNeuralPolicy.HiddenDim];
-        var moveLogits = new float[ArenaNeuralPolicy.MoveActions];
+        var h = new float[policy.Hidden];
+        var moveLogits = new float[policy.MoveCount];
         var aimLogits = new float[ArenaNeuralPolicy.AimActions];
         var combatLogits = new float[ArenaNeuralPolicy.CombatActions];
         var rng = new Random(seed + 13);
@@ -186,7 +186,7 @@ public static class ArenaTelemetryCommands
         }
 
         var frames = new List<object>();
-        int maxFrames = seconds * 20;
+        int maxFrames = (int)(seconds / ArenaHeadlessSim.DecisionDt);
 
         for (int f = 0; f < maxFrames && !sim.IsDone; f++)
         {
@@ -242,24 +242,24 @@ public static class ArenaTelemetryCommands
             }).ToArray();
 
             var rays12 = new float[12];
-            for (int r = 0; r < 12; r++) rays12[r] = MathF.Round(obs[27 + r], 3);
+            for (int r = 0; r < 12; r++) rays12[r] = MathF.Round(obs[47 + r], 3);
 
-            var hQuant = new int[ArenaNeuralPolicy.HiddenDim];
+            var hQuant = new int[policy.Hidden];
             for (int i = 0; i < h.Length; i++)
                 hQuant[i] = Math.Clamp((int)MathF.Round(h[i] * 100f), -100, 100);
 
             frames.Add(new
             {
-                t = MathF.Round(f * 0.05f, 2),
+                t = MathF.Round(f * ArenaHeadlessSim.DecisionDt, 2),
                 bots = botsFrame,
                 shots,
                 kills,
                 rays = rays12,
                 flags = new[]
                 {
-                    obs[26] > 0.5f ? 1 : 0, // usesConeVision
-                    obs[44] > 0.5f ? 1 : 0, // hasVisibleEnemy
-                    obs[43] > 0.5f ? 1 : 0, // inCover
+                    obs[39] > 0.5f ? 1 : 0, // usesConeVision
+                    obs[ArenaNeuralObsV2.Slot0VisibleIndex] > 0.5f ? 1 : 0, // hasVisibleEnemy
+                    obs[63] > 0.5f ? 1 : 0, // inCover
                     obs[7] > 0.1f ? 1 : 0,  // tookDamage
                     obs[9] > 0.5f ? 1 : 0,  // reloading
                     (int)MathF.Round(obs[8] * 100f) // magPct
@@ -276,8 +276,7 @@ public static class ArenaTelemetryCommands
                 priv = priv.Select(v => MathF.Round(v, 4)).ToArray()
             });
 
-            if (res.Respawned)
-                Array.Clear(h);
+            // Layout-2 memory lasts the whole match (it is not cleared on respawn).
         }
 
         var dir = Path.GetDirectoryName(Path.GetFullPath(outPath));

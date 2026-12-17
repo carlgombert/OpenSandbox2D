@@ -28,6 +28,14 @@ public sealed partial class ArenaBotBrain
     private readonly Random _rng;
     private NavGrid? _nav;
     private string _navMapId = "";
+    /// <summary>The bot bodies of the current match, so a bot can read another bot's visible injuries.</summary>
+    private IReadOnlyList<Npc>? _botBodies;
+
+    /// <summary>
+    /// Gives the brain the bot bodies before its first <see cref="StepAll"/> (which also sets them), so an
+    /// observation built ahead of the first tick sees the same injuries the first live decision will.
+    /// </summary>
+    public void AttachBotBodies(IReadOnlyList<Npc> botNpcs) => _botBodies = botNpcs;
 
     public ArenaBotBrain(int seed = 313)
     {
@@ -37,6 +45,23 @@ public sealed partial class ArenaBotBrain
     public void Reset()
     {
         _mem.Clear();
+        _reservations.Clear();
+        _shadowNpcs.Clear();
+        _nav = null;
+        _navMapId = "";
+    }
+
+    /// <summary>
+    /// Start of a new round inside the same match (Manhunt). Every bot starts a fresh life, but layout-2 neural
+    /// bots keep their recurrent memory and what they learned about each enemy, so they can adapt across rounds.
+    /// </summary>
+    public void ResetForNewRound()
+    {
+        foreach (var mem in _mem.Values)
+        {
+            mem.Initialized = false;
+            mem.NeuralDecisionTimer = 0f;
+        }
         _reservations.Clear();
         _shadowNpcs.Clear();
         _nav = null;
@@ -64,6 +89,8 @@ public sealed partial class ArenaBotBrain
 
         var defaultProfile = botCatalog.Profile(match.Config.BotDifficulty);
 
+        _botBodies = botNpcs;
+
         foreach (var npc in botNpcs)
         {
             if (!npc.IsArenaBot)
@@ -74,7 +101,8 @@ public sealed partial class ArenaBotBrain
                 _reservations.ReleaseAllFor(npc.Id);
                 if (_mem.TryGetValue(npc.Id, out var deadMem))
                 {
-                    Array.Clear(deadMem.GruHidden);
+                    if (!KeepsMemoryAcrossLives(npc.Id, match))
+                        Array.Clear(deadMem.GruHidden);
                     deadMem.Initialized = false;
                 }
                 continue;
@@ -139,9 +167,7 @@ public sealed partial class ArenaBotBrain
 
         if (!string.Equals(mem.LastWeaponId, weaponId, StringComparison.OrdinalIgnoreCase))
         {
-            mem.LastWeaponId = weaponId;
-            mem.MagShotsLeft = MagazineFor(activeWeapon);
-            mem.ReloadTimer = 0f;
+            SwitchMagazine(mem, weaponId, activeWeapon);
             mem.BurstCount = 0;
         }
 
@@ -232,9 +258,7 @@ public sealed partial class ArenaBotBrain
                 weaponId = secId;
                 activeWeapon = secW;
                 npc.ArenaWeaponId = weaponId;
-                mem.LastWeaponId = weaponId;
-                mem.MagShotsLeft = MagazineFor(activeWeapon);
-                mem.ReloadTimer = 0f;
+                SwitchMagazine(mem, weaponId, activeWeapon);
             }
             else if (!bot.ActivePrimary && targetDist > 110f && weapons.TryGetValue(priId, out var priW) && !priW.IsMelee)
             {
@@ -243,9 +267,7 @@ public sealed partial class ArenaBotBrain
                 weaponId = priId;
                 activeWeapon = priW;
                 npc.ArenaWeaponId = weaponId;
-                mem.LastWeaponId = weaponId;
-                mem.MagShotsLeft = MagazineFor(activeWeapon);
-                mem.ReloadTimer = 0f;
+                SwitchMagazine(mem, weaponId, activeWeapon);
             }
         }
 
@@ -813,7 +835,6 @@ public sealed partial class ArenaBotBrain
         ArenaCombatant? best = null;
         bestDist = float.MaxValue;
         bestHasLos = false;
-        float sightY = cy - ArenaFlashlight.SightOffsetAboveFeet;
 
         foreach (var c in match.Combatants)
         {
@@ -822,27 +843,7 @@ public sealed partial class ArenaBotBrain
             if (match.Config.HasTeams && self.Team != ArenaTeam.None && c.Team == self.Team)
                 continue;
 
-            float dx = c.X - cx;
-            float dy = c.Y - cy;
-            float dist = MathF.Sqrt(dx * dx + dy * dy);
-            bool los;
-            if (usesConeVision)
-            {
-                los = _nav is not null && ArenaFlashlight.CanSee(
-                    _nav, cx, sightY, aimAngle, c.X, c.Y - ArenaFlashlight.SightOffsetAboveFeet, sightRange);
-            }
-            else if (fullDarkSight)
-            {
-                los = _nav is not null && _nav.HasClearSight(cx, cy, c.X, c.Y);
-            }
-            else
-            {
-                bool inArc = dist <= 84f ||
-                             (tookDamage && string.Equals(c.Key, self.LastDamagedByKey, StringComparison.OrdinalIgnoreCase)) ||
-                             MathF.Abs(ArenaFlashlight.WrapAngle(MathF.Atan2(dy, dx) - aimAngle)) <= 2.0f || // ~230° tactical awareness arc
-                             HasActiveRadarPing(match, c.Key);
-                los = inArc && dist <= sightRange && _nav is not null && _nav.HasClearSight(cx, cy, c.X, c.Y);
-            }
+            bool los = CanSenseEnemy(match, self, c, cx, cy, sightRange, usesConeVision, fullDarkSight, aimAngle, tookDamage, out float dist);
 
             if (los && (!bestHasLos || dist < bestDist))
             {
@@ -858,6 +859,60 @@ public sealed partial class ArenaBotBrain
         }
 
         return best;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="self"/> can see enemy <paramref name="c"/> this tick: the flashlight cone in the dark
+    /// modes, plain line of sight for the Manhunt hunter, otherwise line of sight within sight range and a wide
+    /// awareness arc (or close by, or the attacker who just hit us, or a recent gunshot ping).
+    /// </summary>
+    private bool CanSenseEnemy(
+        ArenaMatchState match,
+        ArenaCombatant self,
+        ArenaCombatant c,
+        float cx,
+        float cy,
+        float sightRange,
+        bool usesConeVision,
+        bool fullDarkSight,
+        float aimAngle,
+        bool tookDamage,
+        out float dist)
+    {
+        float dx = c.X - cx;
+        float dy = c.Y - cy;
+        dist = MathF.Sqrt(dx * dx + dy * dy);
+        if (_nav is null)
+            return false;
+        if (usesConeVision)
+        {
+            float sightY = cy - ArenaFlashlight.SightOffsetAboveFeet;
+            return ArenaFlashlight.CanSee(_nav, cx, sightY, aimAngle, c.X, c.Y - ArenaFlashlight.SightOffsetAboveFeet, sightRange);
+        }
+        if (fullDarkSight)
+            return _nav.HasClearSight(cx, cy, c.X, c.Y);
+        bool inArc = dist <= 84f ||
+                     (tookDamage && string.Equals(c.Key, self.LastDamagedByKey, StringComparison.OrdinalIgnoreCase)) ||
+                     MathF.Abs(ArenaFlashlight.WrapAngle(MathF.Atan2(dy, dx) - aimAngle)) <= 2.0f || // ~230° tactical awareness arc
+                     HasActiveRadarPing(match, c.Key);
+        return inArc && dist <= sightRange && _nav.HasClearSight(cx, cy, c.X, c.Y);
+    }
+
+    /// <summary>
+    /// Changes the weapon in hand, keeping each weapon's magazine: swapping back returns the rounds it had,
+    /// so swapping is never a free reload.
+    /// </summary>
+    private static void SwitchMagazine(BotMemory mem, string newWeaponId, Weapon? newWeapon)
+    {
+        string oldId = mem.LastWeaponId;
+        int oldMag = mem.MagShotsLeft;
+        mem.MagShotsLeft = string.Equals(newWeaponId, mem.StashWeaponId, StringComparison.OrdinalIgnoreCase) && mem.StashMag >= 0
+            ? mem.StashMag
+            : MagazineFor(newWeapon);
+        mem.StashWeaponId = oldId;
+        mem.StashMag = oldMag;
+        mem.LastWeaponId = newWeaponId;
+        mem.ReloadTimer = 0f;
     }
 
     private static bool HasActiveRadarPing(ArenaMatchState match, string shooterKey)
@@ -1001,6 +1056,8 @@ public sealed partial class ArenaBotBrain
         mem.Phase = CombatTacticPhase.None;
         mem.LastWeaponId = weaponId;
         mem.MagShotsLeft = MagazineFor(activeWeapon);
+        mem.StashWeaponId = "";
+        mem.StashMag = -1;
         mem.LastHealth = bot.Health;
         mem.LastArmor = bot.ArmorHp;
         mem.TookDamageRecent = 0f;
@@ -1079,6 +1136,15 @@ public sealed partial class ArenaBotBrain
         public CombatTacticPhase Phase = CombatTacticPhase.None;
         public string LastWeaponId = "";
         public int MagShotsLeft = 8;
+        /// <summary>The holstered weapon and the rounds left in its magazine (-1 = full, never drawn).</summary>
+        public string StashWeaponId = "";
+        public int StashMag = -1;
+        /// <summary>Seconds since this life started (neural bots).</summary>
+        public float SinceSpawn;
+        /// <summary>Navigation move action executed last tick (layout 2 forces a re-plan when it changes).</summary>
+        public int NavKind = -1;
+        /// <summary>What a layout-2 neural bot remembers about each enemy.</summary>
+        public readonly ArenaEnemyTracker Tracker = new();
         public float ReloadTimer;
         public int BurstCount;
         public int LastHealth;
@@ -1095,7 +1161,7 @@ public sealed partial class ArenaBotBrain
         public ArenaNeuralAction LastNeuralAction = new(ArenaNeuralPolicy.MoveNavPursuit, ArenaNeuralPolicy.AimLookLkpOrMove, ArenaNeuralPolicy.CombatHoldFire);
         public float[] GruHidden = new float[ArenaNeuralPolicy.HiddenDim];
 
-        /// <summary>Copies every scalar field (not the GRU hidden state) so a prediction can run on a scratch copy.</summary>
+        /// <summary>Copies every field except the GRU hidden state, so a prediction can run on a scratch copy.</summary>
         public void CopyScalarsFrom(BotMemory o)
         {
             Initialized = o.Initialized;
@@ -1113,6 +1179,11 @@ public sealed partial class ArenaBotBrain
             Phase = o.Phase;
             LastWeaponId = o.LastWeaponId;
             MagShotsLeft = o.MagShotsLeft;
+            StashWeaponId = o.StashWeaponId;
+            StashMag = o.StashMag;
+            SinceSpawn = o.SinceSpawn;
+            NavKind = o.NavKind;
+            Tracker.CopyFrom(o.Tracker);
             ReloadTimer = o.ReloadTimer;
             BurstCount = o.BurstCount;
             LastHealth = o.LastHealth;

@@ -30,7 +30,11 @@ public sealed class PropAtlas : IDisposable
         return false;
     }
 
-    public static PropAtlas LoadFromDirectory(GraphicsDevice device, string propsDir)
+    public static PropAtlas LoadFromDirectory(GraphicsDevice device, string propsDir) =>
+        new(device, LoadDefs(propsDir));
+
+    /// <summary>Every prop definition under <paramref name="propsDir"/>, in a stable order. No GPU needed.</summary>
+    public static IReadOnlyList<PropDef> LoadDefs(string propsDir)
     {
         var defs = new List<PropDef>();
         if (Directory.Exists(propsDir))
@@ -39,8 +43,20 @@ public sealed class PropAtlas : IDisposable
                          .OrderBy(p => p, StringComparer.Ordinal))
                 defs.Add(PropDef.LoadFromFile(path));
         }
+        return defs;
+    }
 
-        return new PropAtlas(device, defs);
+    /// <summary>
+    /// Prop definitions by id, as the game's atlas holds them. Pass this to <see cref="World.MapLoader"/> wherever
+    /// a map is loaded without graphics (training, tools, tests): without it every solid prop gets a 16-px stub
+    /// hitbox instead of its real size.
+    /// </summary>
+    public static IReadOnlyDictionary<string, PropDef> LoadDefMap(string propsDir)
+    {
+        var map = new Dictionary<string, PropDef>(StringComparer.OrdinalIgnoreCase);
+        foreach (var def in LoadDefs(propsDir))
+            map[def.Id] = def;
+        return map;
     }
 
     public void Dispose()

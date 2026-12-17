@@ -19,9 +19,22 @@ namespace OpenSandbox2D.ArenaGym;
 public sealed class ArenaHeadlessSim
 {
     public const string LearnerBotId = "arena_bot_1";
-    public const float DecisionDt = 0.05f;     // 20 Hz policy step
+    public const float DecisionDt = 0.10f;     // 10 Hz policy step (layout-2 policies)
     public const float PhysicsSubDt = 0.025f;  // 40 Hz physics/combat substeps
-    public const int PhysicsSubSteps = 2;
+    public const int PhysicsSubSteps = 4;
+
+    // Reward (per event, or per second for the dense terms so they do not depend on the decision rate)
+    public const float KillReward = 1.50f;
+    /// <summary>Dying already costs the respawn time; a large extra penalty taught the bot to play safe instead of to win.</summary>
+    public const float DeathPenalty = 0.60f;
+    public const float DamageDealtReward = 0.012f;
+    public const float DamageTakenPenalty = 0.008f;
+    public const float RoundWonReward = 1.50f;
+    public const float RoundLostPenalty = 1.00f;
+    public const float EnemyInViewPerSecond = 0.04f;
+    public const float IdlePenaltyPerSecond = 0.08f;
+    public const float HuntedAlivePerSecond = 0.09f;
+    public const float ManhuntViewPerSecond = 0.06f;
 
     /// <summary>Size of the critic-only privileged state vector (see <see cref="BuildPrivileged"/>).</summary>
     public const int PrivDim = 72;
@@ -114,9 +127,12 @@ public sealed class ArenaHeadlessSim
         Weapons = WeaponCatalog.LoadFromFile(Path.Combine(dataDir, "weapons.json"));
         CombatCfg = CombatConfig.LoadFromFile(Path.Combine(dataDir, "combat.json"));
 
+        // Real prop hitboxes, as the game loads them: without the definitions every prop is a 16-px stub and
+        // cover, sight and bullets would differ from the game.
+        var propDefs = PropAtlas.LoadDefMap(Path.Combine(repoRoot, "content", "props"));
         Maps = new TileMap[Catalog.Maps.Count];
         for (int i = 0; i < Catalog.Maps.Count; i++)
-            Maps[i] = MapLoader.LoadFromFile(Path.Combine(mapsDir, Catalog.Maps[i].Id + ".json"));
+            Maps[i] = MapLoader.LoadFromFile(Path.Combine(mapsDir, Catalog.Maps[i].Id + ".json"), propDefs);
 
         // Every weapon playable in Arena (Gun Game ladder + bot catalog weapons)
         var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -186,8 +202,7 @@ public sealed class ArenaHeadlessSim
         botCount = Math.Clamp(botCount, 2, 8);
         if (mode == ArenaModeKind.TeamDeathmatch && botCount % 2 != 0)
             botCount = Math.Min(8, botCount + 1);
-        if (mode == ArenaModeKind.Manhunt && botCount < 4)
-            botCount = 4;
+        // Manhunt is trained one hunter against one hunted: the round is then decided by play, not by numbers.
 
         string hunterKey = mode == ArenaModeKind.Manhunt
             ? (learnerIsHunter ? ArenaCombatant.BotKey(LearnerBotId) : ArenaCombatant.BotKey("arena_bot_2"))
@@ -287,6 +302,7 @@ public sealed class ArenaHeadlessSim
             NeuralTemperature = neuralTemp
         };
 
+        _brain.AttachBotBodies(_botNpcs);
         _expertBrain = expertLabels ? new ArenaBotBrain(seed: seed * 29 + 11) : null;
         ExpertValid = false;
 
@@ -343,7 +359,7 @@ public sealed class ArenaHeadlessSim
     public ReadOnlySpan<float> CurrentPrivileged => _privBuf;
 
     /// <summary>
-    /// Advances the match by one 20 Hz decision tick (<see cref="DecisionDt"/>) for the externally
+    /// Advances the match by one 10 Hz decision tick (<see cref="DecisionDt"/>) for the externally
     /// controlled learner bot. Automatically fast-forwards respawn/round-end downtime so RL never
     /// wastes rollout steps while dead.
     /// </summary>
@@ -372,7 +388,7 @@ public sealed class ArenaHeadlessSim
         int roundsWonBefore = _manhuntRoundsWon;
         int roundsLostBefore = _manhuntRoundsLost;
 
-        // Run the 20 Hz decision step (2 x 0.025s physics substeps)
+        // Run one decision step (4 x 0.025 s physics substeps)
         if (RecordFrameEvents)
         {
             FrameShots.Clear();
@@ -389,12 +405,12 @@ public sealed class ArenaHeadlessSim
         int roundsWonDelta = _manhuntRoundsWon - roundsWonBefore;
         int roundsLostDelta = _manhuntRoundsLost - roundsLostBefore;
 
-        reward += killsDelta * 1.50f;
-        reward -= deathsDelta * 1.20f;
-        reward += dealtDelta * 0.012f;
-        reward -= takenDelta * 0.008f;
-        reward += roundsWonDelta * 1.50f;
-        reward -= roundsLostDelta * 1.00f;
+        reward += killsDelta * KillReward;
+        reward -= deathsDelta * DeathPenalty;
+        reward += dealtDelta * DamageDealtReward;
+        reward -= takenDelta * DamageTakenPenalty;
+        reward += roundsWonDelta * RoundWonReward;
+        reward -= roundsLostDelta * RoundLostPenalty;
 
         if (_match.Config.Mode == ArenaModeKind.GunGame && learner.GunGameTier > _learnerPrevTier)
         {
@@ -410,7 +426,7 @@ public sealed class ArenaHeadlessSim
         if (learner.Alive)
         {
             BuildLearnerObs(withExpertLabel: false);
-            bool hasVisibleEnemy = _obsBuf[44] > 0.5f;
+            bool hasVisibleEnemy = _obsBuf[ArenaNeuralObsV2.Slot0VisibleIndex] > 0.5f;
 
             if (_match.Config.IsManhunt)
             {
@@ -418,15 +434,15 @@ public sealed class ArenaHeadlessSim
                 if (learner.IsManhuntHunter)
                 {
                     // Encourage Piggy to close distance on prey
-                    float closed = Math.Clamp((_prevNearestPreyDist - preyDist) / 64f, -0.02f, 0.025f);
+                    float closed = Math.Clamp((_prevNearestPreyDist - preyDist) / 64f, -0.04f, 0.05f);
                     reward += closed * 0.35f;
-                    if (hasVisibleEnemy) reward += 0.004f;
+                    if (hasVisibleEnemy) reward += ManhuntViewPerSecond * DecisionDt;
                 }
                 else
                 {
                     // Encourage Hunted survivors to stay alive and keep sightlines/distance on Piggy
-                    reward += 0.0045f;
-                    if (hasVisibleEnemy) reward += 0.003f;
+                    reward += HuntedAlivePerSecond * DecisionDt;
+                    if (hasVisibleEnemy) reward += ManhuntViewPerSecond * DecisionDt;
                 }
                 _prevNearestPreyDist = preyDist;
             }
@@ -434,7 +450,7 @@ public sealed class ArenaHeadlessSim
             {
                 if (hasVisibleEnemy)
                 {
-                    reward += 0.002f;
+                    reward += EnemyInViewPerSecond * DecisionDt;
                     _stallTimer = 0f;
                 }
                 else
@@ -444,7 +460,7 @@ public sealed class ArenaHeadlessSim
                     {
                         _stallTimer += DecisionDt;
                         if (_stallTimer > 2.5f)
-                            reward -= 0.004f;
+                            reward -= IdlePenaltyPerSecond * DecisionDt;
                     }
                     else
                     {
@@ -464,8 +480,8 @@ public sealed class ArenaHeadlessSim
             int rw0 = _manhuntRoundsWon;
             int rl0 = _manhuntRoundsLost;
             StepPhysicsSubtick(PhysicsSubDt);
-            if (_manhuntRoundsWon > rw0) reward += (_manhuntRoundsWon - rw0) * 1.50f;
-            if (_manhuntRoundsLost > rl0) reward -= (_manhuntRoundsLost - rl0) * 1.00f;
+            if (_manhuntRoundsWon > rw0) reward += (_manhuntRoundsWon - rw0) * RoundWonReward;
+            if (_manhuntRoundsLost > rl0) reward -= (_manhuntRoundsLost - rl0) * RoundLostPenalty;
             if (learner.Alive && _match.Phase == ArenaMatchPhase.Playing)
             {
                 respawned = true;
@@ -488,7 +504,7 @@ public sealed class ArenaHeadlessSim
     }
 
     /// <summary>
-    /// Advances a non-external match (evaluation or BC expert demonstration collection) by one 20 Hz step.
+    /// Advances a non-external match (evaluation or BC expert demonstration collection) by one <see cref="DecisionDt"/>.
     /// </summary>
     public bool StepAutonomous()
     {
@@ -643,7 +659,7 @@ public sealed class ArenaHeadlessSim
                     break;
                 }
                 case ArenaMatchEventKind.RoundStarted:
-                    _brain.Reset();
+                    _brain.ResetForNewRound();
                     _expertBrain?.Reset();
                     _combat.Reset();
                     break;

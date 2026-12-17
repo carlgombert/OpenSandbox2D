@@ -18,10 +18,9 @@ probability proportional to
 
 so a task the learner never wins gets (floor + 1) / floor times the weight of a mastered one.
 
-Manhunt tasks are not adapted: with bots, the round outcome is decided by the role rather than by one
-bot's play (the four hunted almost always kill the single melee hunter: a scripted Veteran wins about 2%
-of matches as the hunter and 100% as one of the hunted). Their win rate would read as "never solved" and
-"always solved" and pull the sampling weights to the extremes, so they keep the weight of an average task.
+Manhunt is played one hunter against one hunted. In that lobby the round is decided by play rather than by
+numbers (a scripted Veteran hunter beats a Veteran hunted about 42% of the time, and the hunted role about
+58%), so both Manhunt roles are adapted like every other task.
 """
 
 from __future__ import annotations
@@ -79,8 +78,8 @@ TASKS: List[Task] = [
     Task("tdm_weapon", 0.12, lambda rng, nw: (MODE_TDM, 6, RULE_STANDARD, rng.randrange(nw), False)),
     Task("gungame", 0.12, lambda rng, nw: (MODE_GUNGAME, 4, RULE_STANDARD, -1, False)),
     Task("flashlight", 0.16, _flashlight),
-    Task("manhunt_hunter", 0.10, lambda rng, nw: (MODE_MANHUNT, 5, RULE_STANDARD, -1, True), adaptive=False),
-    Task("manhunt_hunted", 0.10, lambda rng, nw: (MODE_MANHUNT, 5, RULE_STANDARD, -1, False), adaptive=False),
+    Task("manhunt_hunter", 0.10, lambda rng, nw: (MODE_MANHUNT, 2, RULE_STANDARD, -1, True)),
+    Task("manhunt_hunted", 0.10, lambda rng, nw: (MODE_MANHUNT, 2, RULE_STANDARD, -1, False)),
     Task("rule_pistols", 0.052, _rule_task(RULE_PISTOLS)),
     Task("rule_snipers", 0.052, _rule_task(RULE_SNIPERS)),
     Task("rule_shotguns", 0.052, _rule_task(RULE_SHOTGUNS)),
