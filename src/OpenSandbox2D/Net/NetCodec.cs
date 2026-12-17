@@ -32,7 +32,8 @@ public static class NetCodec
         ArenaKillNotice = 23,
         ArenaRespawnNotice = 24,
         ArenaStreakCall = 25,
-        ArenaMatchReturn = 26
+        ArenaMatchReturn = 26,
+        ArenaMortarImpact = 27
     }
 
     private const int MaxListCount = 4096;
@@ -140,6 +141,7 @@ public static class NetCodec
                 w.Write(m.DirX);
                 w.Write(m.DirY);
                 w.Write(m.WeaponId);
+                w.Write(m.Headshot);
                 break;
             case NpcShotMessage m:
                 w.Write((byte)Tag.NpcShot);
@@ -327,6 +329,8 @@ public static class NetCodec
                     w.Write(row.Alive);
                     w.Write(row.Health);
                     w.Write(row.ArmorHp);
+                    w.Write(row.CurrentStreak);
+                    w.Write(row.StreakFlags);
                 }
                 w.Write(m.RoundNumber);
                 w.Write(m.RoundHeadline);
@@ -363,9 +367,16 @@ public static class NetCodec
                 w.Write(m.StreakKind);
                 w.Write(m.TargetX);
                 w.Write(m.TargetY);
+                w.Write(m.CombatantKey);
                 break;
             case ArenaMatchReturnMessage:
                 w.Write((byte)Tag.ArenaMatchReturn);
+                break;
+            case ArenaMortarImpactMessage m:
+                w.Write((byte)Tag.ArenaMortarImpact);
+                w.Write(m.X);
+                w.Write(m.Y);
+                w.Write(m.Radius);
                 break;
             default:
                 throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
@@ -416,7 +427,7 @@ public static class NetCodec
             case Tag.NpcHit:
                 return new NpcHitMessage(
                     r.ReadInt32(), r.ReadString(), r.ReadInt32(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
-                    r.ReadString());
+                    r.ReadString(), r.ReadBoolean());
             case Tag.NpcShot:
                 return new NpcShotMessage(r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadString());
             case Tag.NpcSnapshot:
@@ -539,7 +550,8 @@ public static class NetCodec
                 {
                     rows.Add(new ArenaScoreRowNet(
                         r.ReadString(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32(),
-                        r.ReadInt32(), r.ReadInt32(), r.ReadBoolean(), r.ReadInt32(), r.ReadInt32()));
+                        r.ReadInt32(), r.ReadInt32(), r.ReadBoolean(), r.ReadInt32(), r.ReadInt32(),
+                        r.ReadInt32(), r.ReadByte()));
                 }
                 int roundNum = r.ReadInt32();
                 string roundHeadline = r.ReadString();
@@ -552,9 +564,11 @@ public static class NetCodec
             case Tag.ArenaRespawnNotice:
                 return new ArenaRespawnNoticeMessage(r.ReadInt32(), r.ReadSingle(), r.ReadSingle(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32());
             case Tag.ArenaStreakCall:
-                return new ArenaStreakCallMessage(r.ReadInt32(), r.ReadByte(), r.ReadSingle(), r.ReadSingle());
+                return new ArenaStreakCallMessage(r.ReadInt32(), r.ReadByte(), r.ReadSingle(), r.ReadSingle(), r.ReadString());
             case Tag.ArenaMatchReturn:
                 return new ArenaMatchReturnMessage();
+            case Tag.ArenaMortarImpact:
+                return new ArenaMortarImpactMessage(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
             default:
                 throw new InvalidDataException($"Unknown message tag {(byte)tag}");
         }

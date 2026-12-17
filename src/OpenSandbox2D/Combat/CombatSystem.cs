@@ -1,4 +1,5 @@
 using OpenSandbox2D.Entities;
+using OpenSandbox2D.Rendering;
 using OpenSandbox2D.World;
 
 namespace OpenSandbox2D.Combat;
@@ -271,7 +272,8 @@ public sealed class CombatSystem
     }
 
     /// <summary>LAN host: a guest's bullet struck <paramref name="npc"/>. Same damage rule as a local hit.</summary>
-    public void ApplyNpcHit(Npc npc, int damage, float knockback, float dirX, float dirY, string weaponId, int ownerSimId)
+    public void ApplyNpcHit(Npc npc, int damage, float knockback, float dirX, float dirY, string weaponId, int ownerSimId,
+        HitZone zone = HitZone.Torso)
     {
         if (npc.IsDead)
             return;
@@ -305,12 +307,29 @@ public sealed class CombatSystem
             Damage = damage,
             OwnerPlayerId = ownerSimId,
             Remote = true,
-            HitZone = HitZone.Torso,
+            HitZone = zone,
+            Critical = zone == HitZone.Head,
             SpriteHitX = 8,
             SpriteHitY = 13,
             WoundSeverity = (byte)(damage >= 42 ? 3 : damage >= 20 ? 2 : 1)
         });
     }
+
+    /// <summary>
+    /// LAN: a blast another machine already resolved (a guest's view of a Mortar Strike shell). Flash, sound and
+    /// scorch only: nobody here takes damage from it.
+    /// </summary>
+    public void ShowExplosion(float x, float y, float radius, string weaponId) =>
+        _events.Add(new CombatEvent
+        {
+            Kind = CombatEventKind.Explosion,
+            X = x,
+            Y = y,
+            Height = _config.BulletHeight * 0.65f,
+            Radius = radius,
+            WeaponId = weaponId,
+            Remote = true
+        });
 
     /// <summary>A cutscene's frame after a scripted shot: bodies fly and bleed, nothing else moves.</summary>
     public void StepBodies(float dt, TileMap map, IReadOnlyList<Npc> npcs, Player player)
@@ -714,22 +733,7 @@ public sealed class CombatSystem
                     HitPlayer(player, p, hx, hy, dirX, dirY);
                     break;
                 case 4:
-                    _events.Add(new CombatEvent
-                    {
-                        Kind = CombatEventKind.RemotePlayerHit,
-                        X = hx,
-                        Y = hy,
-                        Height = p.Height,
-                        DirX = dirX,
-                        DirY = dirY,
-                        WeaponId = p.WeaponId,
-                        FromPlayer = p.FromLocalPlayer,
-                        Damage = p.Damage,
-                        OwnerPlayerId = p.OwnerPlayerId,
-                        OwnerNpcId = p.OwnerNpcId,
-                        Remote = p.IsRemote,
-                        TileId = hitBody.SimId
-                    });
+                    HitRemoteBody(hitBody, p, hx, hy, dirX, dirY);
                     break;
                 case 5:
                     _events.Add(new CombatEvent
@@ -885,6 +889,49 @@ public sealed class CombatSystem
     }
 
     /// <summary>
+    /// A bullet struck another player's avatar (LAN). Nothing is dealt here: the event carries the damage the
+    /// owner of the match applies, worked out by the same zone, falloff and Arena rules as a hit on the local player.
+    /// </summary>
+    private void HitRemoteBody(RemoteBody body, Projectile p, float x, float y, float dirX, float dirY)
+    {
+        var weapon = _weapons.TryGetValue(p.WeaponId, out var w) ? w : null;
+        var box = Hurtbox.ForPlayerFoot(body.FootX, body.FootY, p.Height);
+        var loc = HitLocation.Resolve(
+            p.PrevX, p.PrevY, dirX, dirY, p.Height,
+            p.HasAimPoint, p.AimX, p.AimY,
+            body.FootX, body.FootY, box, body.Facing, DismemberedParts.None);
+        var damage = DamageModel.ComputeDamage(p.Damage, loc.Zone, p.Traveled, weapon, targetArmor: 0f, isPlayerTarget: true);
+        if (ArenaRules is not null)
+        {
+            if (ArenaRules.HeadshotsOnly && loc.Zone != HitZone.Head && p.Kind == ProjectileKind.Bullet)
+                damage = 0;
+            else if (damage > 0)
+                damage = Math.Max(1, (int)MathF.Round(damage * ArenaRules.DamageScale));
+        }
+
+        _events.Add(new CombatEvent
+        {
+            Kind = CombatEventKind.RemotePlayerHit,
+            X = x,
+            Y = y,
+            Height = p.Height,
+            DirX = dirX,
+            DirY = dirY,
+            WeaponId = p.WeaponId,
+            FromPlayer = p.FromLocalPlayer,
+            Damage = damage,
+            OwnerPlayerId = p.OwnerPlayerId,
+            OwnerNpcId = p.OwnerNpcId,
+            Remote = p.IsRemote,
+            HitZone = loc.Zone,
+            Critical = loc.Zone == HitZone.Head,
+            SpriteHitX = loc.SpriteX,
+            SpriteHitY = loc.SpriteY,
+            TileId = body.SimId
+        });
+    }
+
+    /// <summary>
     /// A blast that kills (or hits an already dead body) tears it apart by how close it was: obliterated at the core,
     /// two or three limbs mid-range, one at the edge. Same for NPCs and the player.
     /// </summary>
@@ -948,6 +995,7 @@ public sealed class CombatSystem
             postMortem: false, rng: _rng);
 
         var appliedDamage = result.Damage;
+        var deferred = ArenaRules?.DefersLocalDamage(p.IsRemote) == true;
         if (ArenaRules is not null)
         {
             if (ArenaRules.HeadshotsOnly && loc.Zone != HitZone.Head && p.Kind == ProjectileKind.Bullet)
@@ -955,15 +1003,16 @@ public sealed class CombatSystem
             else if (appliedDamage > 0)
             {
                 appliedDamage = Math.Max(1, (int)MathF.Round(appliedDamage * ArenaRules.DamageScale));
-                if (loc.Zone != HitZone.Head && ArenaRules.LocalPlayerArmorAbsorb is not null)
+                // A deferred hit's armor is spent by whoever applies it.
+                if (!deferred && loc.Zone != HitZone.Head && ArenaRules.LocalPlayerArmorAbsorb is not null)
                     appliedDamage = ArenaRules.LocalPlayerArmorAbsorb(appliedDamage);
             }
         }
 
-        if (appliedDamage > 0)
+        if (appliedDamage > 0 && !deferred)
             player.Health.Damage(appliedDamage);
         var playerSevered = DismemberedParts.None;
-        if (player.Health.Max >= 20 && appliedDamage > 0)
+        if (player.Health.Max >= 20 && appliedDamage > 0 && !deferred)
         {
             player.BodyDamage.RecordHit(
                 result.Zone, appliedDamage, loc.SpriteX, loc.SpriteY, result.WoundSeverity,
@@ -977,9 +1026,13 @@ public sealed class CombatSystem
                 player.Health.Damage(player.Health.Current);   // losing a leg on top of bad wounds is shock
         }
 
-        _playerInvulnerable = ArenaRules is not null ? 0.08f : _config.PlayerInvulnerable;
-        // a point-blank shotgun hits the player with every pellet, the way it hits anyone else
-        _volleyShotId = p.Pellet ? p.ShotId : 0;
+        // A deferred hit grants no i-frames: they would shield the player from hits this machine does deal.
+        if (!deferred)
+        {
+            _playerInvulnerable = ArenaRules is not null ? 0.08f : _config.PlayerInvulnerable;
+            // a point-blank shotgun hits the player with every pellet, the way it hits anyone else
+            _volleyShotId = p.Pellet ? p.ShotId : 0;
+        }
         AddKnock(null, dirX * _config.PlayerHitKnockback, dirY * _config.PlayerHitKnockback);
         var hitHeight = Math.Clamp(footY - loc.DrawHitY, 2f, 22f);
         _events.Add(new CombatEvent
@@ -998,6 +1051,7 @@ public sealed class CombatSystem
             Remote = p.IsRemote,
             HitZone = result.Zone,
             Critical = loc.Zone == HitZone.Head,
+            Deferred = deferred,
             Player = player,
             Severed = playerSevered,
             HeadPopped = playerSevered != DismemberedParts.None && result.HeadPopped,
@@ -1410,12 +1464,13 @@ public sealed class CombatSystem
                 {
                     var t = directPlayer ? 1f : Math.Clamp(1f - dist / radius, 0f, 1f);
                     var dmg = Math.Max(1, (int)MathF.Round(blastDamage * (0.3f + 0.7f * t) * scale * dmgScale));
-                    if (ArenaRules?.LocalPlayerArmorAbsorb is not null)
+                    var deferred = ArenaRules?.DefersLocalDamage(isRemote) == true;
+                    if (!deferred && ArenaRules?.LocalPlayerArmorAbsorb is not null)
                         dmg = ArenaRules.LocalPlayerArmorAbsorb(dmg);
                     var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (0f, 1f);
-                    if (dmg > 0)
+                    if (dmg > 0 && !deferred)
                         player.Health.Damage(dmg);
-                    if (player.Health.Max >= 20 && dmg > 0)
+                    if (player.Health.Max >= 20 && dmg > 0 && !deferred)
                     {
                         // same wounds an NPC takes from this blast: a bleeding torso, shrapnel in the limbs up close
                         var sev = (byte)(dmg >= 55 ? 3 : dmg >= 25 ? 2 : 1);
@@ -1431,7 +1486,8 @@ public sealed class CombatSystem
                     var blastHeadPopped = false;
                     if (player.Health.IsDead && player.Health.Max >= 20)
                         blastSevered = SeverInBlastKill(player.BodyDamage, directPlayer, t, wasAlreadyDead: false, out blastHeadPopped);
-                    _playerInvulnerable = ArenaRules is not null ? 0.1f : _config.PlayerInvulnerable;
+                    if (!deferred)
+                        _playerInvulnerable = ArenaRules is not null ? 0.1f : _config.PlayerInvulnerable;
                     AddKnock(null, nx * _config.PlayerHitKnockback * (0.5f + 0.8f * t), ny * _config.PlayerHitKnockback * (0.5f + 0.8f * t));
                     _events.Add(new CombatEvent
                     {
@@ -1449,6 +1505,7 @@ public sealed class CombatSystem
                         Remote = isRemote,
                         HitZone = HitZone.Torso,
                         Critical = directPlayer,
+                        Deferred = deferred,
                         Radius = MathF.Max(0.15f, t),
                         Player = player,
                         Severed = blastSevered,
@@ -1655,14 +1712,20 @@ public sealed class CombatSystem
             {
                 var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (m.DirX, m.DirY);
                 var meleeDmg = Math.Max(1, (int)MathF.Round(w.Damage * (ArenaRules?.DamageScale ?? 1f)));
-                player.Health.Damage(meleeDmg);
-                if (player.Health.Max >= 20)
-                    player.BodyDamage.RecordHit(HitZone.Torso, meleeDmg, 8, 12, 3, (byte)_rng.Next(256), w.BleedRate, 6f);
-                _playerInvulnerable = ArenaRules is not null ? 0.12f : _config.PlayerInvulnerable;
+                var deferred = ArenaRules?.DefersLocalDamage(m.IsRemote) == true;
+                if (!deferred)
+                {
+                    player.Health.Damage(meleeDmg);
+                    if (player.Health.Max >= 20)
+                        player.BodyDamage.RecordHit(HitZone.Torso, meleeDmg, 8, 12, 3, (byte)_rng.Next(256), w.BleedRate, 6f);
+                }
+                if (!deferred)
+                    _playerInvulnerable = ArenaRules is not null ? 0.12f : _config.PlayerInvulnerable;
                 AddKnock(null, nx * _config.PlayerHitKnockback, ny * _config.PlayerHitKnockback);
                 _events.Add(new CombatEvent
                 {
                     Kind = player.Health.IsDead ? CombatEventKind.PlayerKilled : CombatEventKind.PlayerHit,
+                    Deferred = deferred,
                     Player = player,
                     X = px,
                     Y = py,
@@ -1764,10 +1827,21 @@ public sealed class ArenaCombatRules
     public Func<int, int>? RemotePlayerTeam { get; set; }
     public Func<string, bool>? IsBotInvulnerable { get; set; }
     public Func<int, int>? LocalPlayerArmorAbsorb { get; set; }
+
+    /// <summary>
+    /// LAN: a replayed remote shot (or blast, or slash) that strikes the local player is shown but not dealt.
+    /// Its shooter's machine already reported the hit to the host, which applies it once.
+    /// </summary>
+    public bool DeferRemoteHitsOnLocalPlayer { get; set; }
+
+    /// <summary>LAN guest: the host owns this player's health. Every hit is shown and none is dealt here.</summary>
+    public bool DeferAllHitsOnLocalPlayer { get; set; }
+
+    public bool DefersLocalDamage(bool isRemote) => DeferAllHitsOnLocalPlayer || (DeferRemoteHitsOnLocalPlayer && isRemote);
 }
 
-/// <summary>Another player's avatar as a bullet target: their simulation id and foot point (LAN).</summary>
-public readonly record struct RemoteBody(int SimId, float FootX, float FootY);
+/// <summary>Another player's avatar as a bullet target: their simulation id, foot point and facing (LAN).</summary>
+public readonly record struct RemoteBody(int SimId, float FootX, float FootY, Facing Facing = Facing.South);
 
 /// <summary>A small hittable box on the ground (pixels, ground coordinates): a chicken. <see cref="Id"/> is the scene's.</summary>
 public readonly record struct SoftTarget(int Id, float X, float Y, float W, float H);

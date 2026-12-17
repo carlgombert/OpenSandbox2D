@@ -88,7 +88,8 @@ public sealed class FlashlightRenderer : IDisposable
 
     /// <summary>
     /// Traces the viewer's flashlight cone against map walls &amp; solid cover and uploads the
-    /// lightmap and visibility mask textures for this frame.
+    /// lightmap and visibility mask textures for this frame. <paramref name="otherBeams"/> are everyone
+    /// else's flashlights: they light the ground (so a rival's beam gives them away) but reveal no one.
     /// </summary>
     public void PrepareFrame(
         TileMap map,
@@ -98,7 +99,8 @@ public sealed class FlashlightRenderer : IDisposable
         float originX,
         float originY,
         float aimAngle,
-        bool beamActive)
+        bool beamActive,
+        IReadOnlyList<(float X, float Y, float AimAngle)>? otherBeams = null)
     {
         if (beamActive)
         {
@@ -126,6 +128,18 @@ public sealed class FlashlightRenderer : IDisposable
             _spillHits,
             _beamLevels,
             _visLevels);
+
+        if (otherBeams is not null)
+        {
+            for (int b = 0; b < otherBeams.Count; b++)
+            {
+                var (bx, by, bAim) = otherBeams[b];
+                ArenaFlashlight.TraceConeOnly(
+                    map, nav.IsBulletBlockedTile, bx, by, bAim, _huntedConeHits, _nearbyBoxes);
+                ArenaFlashlight.AddConeLightMax(
+                    _width, _height, camX, camY, bx, by, bAim, _huntedConeHits, _beamLevels, intensityScale: 0.72f);
+            }
+        }
 
         // Dark ambient from Palette: genuinely dark outside the beam while props & map details remain faintly discernible.
         Color darkAmbient = Color.Lerp(Palette.Named("coal"), Palette.Named("night"), 0.62f);

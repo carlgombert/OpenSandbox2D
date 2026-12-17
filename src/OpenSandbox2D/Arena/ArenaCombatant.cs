@@ -33,6 +33,8 @@ public sealed class ArenaCombatant
 
     // Combatant live vitality / timers
     public bool Alive { get; set; } = true;
+    /// <summary>A LAN player who left the battleground mid-match: out for good (no respawn, no Manhunt head count).</summary>
+    public bool Departed { get; set; }
     public int Health { get; set; } = 100;
     public int MaxHealth { get; set; } = 100;
     public int ArmorHp { get; set; }
@@ -85,6 +87,18 @@ public sealed class ArenaCombatant
     public static string BotKey(string botId) => $"b:{botId}";
 
     public float KdRatio => Deaths == 0 ? Kills : (float)Kills / Deaths;
+
+    /// <summary>Ready killstreaks packed for the LAN snapshot: 1 UAV, 2 Flak, 4 Mortar.</summary>
+    public byte StreakFlags
+    {
+        get => (byte)((UavReady ? 1 : 0) | (FlakReady ? 2 : 0) | (MortarReady ? 4 : 0));
+        set
+        {
+            UavReady = (value & 1) != 0;
+            FlakReady = (value & 2) != 0;
+            MortarReady = (value & 4) != 0;
+        }
+    }
 
     public ArenaPerkDef Perk => ArenaPerks.Get(Loadout.PerkId);
 
