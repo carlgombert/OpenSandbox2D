@@ -59,6 +59,11 @@ public readonly record struct CombatEvent
     public string? OwnerNpcId { get; init; }
     /// <summary>Fired by another machine's player and replayed here (LAN): show it, never act on it.</summary>
     public bool Remote { get; init; }
+    /// <summary>
+    /// A hit on the local player that was shown but not dealt (Arena LAN): another machine applies it.
+    /// <see cref="Damage"/> still says what it would have dealt.
+    /// </summary>
+    public bool Deferred { get; init; }
     /// <summary>Anatomical zone struck on a body hit.</summary>
     public HitZone HitZone { get; init; }
     /// <summary>Part(s) newly severed or shredded by this hit.</summary>

@@ -44,6 +44,16 @@ public partial class Game1
     private float _arenaNetSnapTimer;
     private int _arenaMatchSeed = 101;
 
+    /// <summary>Guest: steers the Arena bots toward the host's snapshots (they are not town NPCs).</summary>
+    private readonly NpcSync _arenaBotSync = new();
+    /// <summary>Host: guests seen on the battleground this match (one who then walks off has left it).</summary>
+    private readonly HashSet<int> _arenaFieldSeen = new();
+    private float _arenaMatchAge;
+    private int _guestCountdownShown;
+
+    /// <summary>A guest that never reaches the battleground in this long is counted out of the match.</summary>
+    private const float ArenaArrivalGraceSeconds = 15f;
+
     private bool IsArenaModalOpen => _loadoutScreen is { IsOpen: true } || _arenaLobbyScreen is { IsOpen: true };
     private bool IsArenaMatchRunning => _arenaMatch is not null;
 
@@ -257,6 +267,16 @@ public partial class Game1
             BroadcastArenaLobbySnapshot();
         }
 
+        if (_arenaMatch is not null && _arenaSavedLook is not null)
+        {
+            var uniform = LoadoutCatalog.ApplyLookOverride(_arenaSavedLook, active, _lookCatalog);
+            if (uniform != _wardrobe.Look)
+            {
+                _wardrobe.SetLook(uniform);
+                BroadcastLocalLook();
+            }
+        }
+
         if (_arenaMatch is not null && _arenaMatch.FindPlayer(LocalArenaSimId) is { } local)
         {
             local.Loadout = active;
@@ -276,6 +296,7 @@ public partial class Game1
 
         if (_arenaMatch.Phase == ArenaMatchPhase.PostMatch)
         {
+            TickArenaRecording(dt, intent, world);
             if (!_arenaMatch.LocalPayoutClaimed && _arenaMatch.LocalPayout.Total > 0)
             {
                 _arenaMatch.LocalPayoutClaimed = true;
@@ -305,15 +326,8 @@ public partial class Game1
                 ArenaVitalsSync.PullDamage(local, world.Player.Health.Current, worldArmor: null);
         }
 
-        // Sync remote LAN players' positions
-        foreach (var rp in _remotes.Values)
-        {
-            if (_arenaMatch.FindPlayer(rp.SimId) is { } rc)
-            {
-                rc.X = rp.X + Player.BodyWidth * 0.5f;
-                rc.Y = rp.Y + Player.BodyHeight;
-            }
-        }
+        _arenaMatchAge += dt;
+        SyncRemoteArenaPlayers(world.Map.Id);
 
         // Host / Solo runs bot AI and authoritative match stepping
         if (!IsLanGuest)
@@ -326,6 +340,7 @@ public partial class Game1
             }
 
             _arenaMatch.Step(dt, world.Map);
+            RecordArenaEvents();
             PushArenaRegen(world, local);
             ProcessArenaMatchEvents(world);
 
@@ -335,7 +350,7 @@ public partial class Game1
         else
         {
             // Guest ticks local medal popups, radar fade, and kill feed decay cleanly
-            _arenaMatch.Medals.Step(dt);
+            _arenaMatch.StepPresentation(dt);
             _arenaMatch.Radar.Step(
                 dt,
                 local is not null && _arenaMatch.Streaks.HasUavFor(local.Key, local.Team, _arenaMatch.Config.IsTeamMode),
@@ -343,8 +358,62 @@ public partial class Game1
                 local?.Team ?? ArenaTeam.None,
                 _arenaMatch.Config.IsTeamMode,
                 _arenaMatch.Combatants);
-            _arenaMatch.Streaks.Step(dt);
+            // Warning rings and UAV timers run here; the host sends where each mortar shell really lands.
+            _ = _arenaMatch.Streaks.Step(dt);
+            RecordArenaEvents();
+            _arenaMatch.ClearEvents();
         }
+
+        TickArenaRecording(dt, intent, world);
+    }
+
+    /// <summary>
+    /// Other players' combatants follow their avatars (radar, bot targeting, killer cam). Arena ids are LAN net
+    /// ids. Host: a guest who disconnects, walks off the battleground or never arrives is counted out.
+    /// </summary>
+    private void SyncRemoteArenaPlayers(string battlegroundMapId)
+    {
+        if (_arenaMatch is null)
+            return;
+
+        // Guest: bot fighters move by the host's snapshots; keep their combatants (radar, UAV, killer cam) on them.
+        if (IsLanGuest)
+        {
+            foreach (var npc in _arenaBotNpcs)
+            {
+                if (_arenaMatch.FindBot(npc.Id) is { } bc)
+                {
+                    bc.X = npc.X + Npc.BodyWidth * 0.5f;
+                    bc.Y = npc.Y + Npc.BodyHeight;
+                }
+            }
+        }
+
+        bool departed = false;
+        foreach (var c in _arenaMatch.Combatants)
+        {
+            if (c.IsBot || c.Departed || c.SimId == LocalArenaSimId)
+                continue;
+            _remotes.TryGetValue(c.SimId, out var rp);
+            bool onField = rp is { HasState: true } &&
+                           string.Equals(rp.MapId, battlegroundMapId, StringComparison.OrdinalIgnoreCase);
+            if (onField)
+            {
+                _arenaFieldSeen.Add(c.SimId);
+                c.X = rp!.X + Player.BodyWidth * 0.5f;
+                c.Y = rp.Y + Player.BodyHeight;
+                continue;
+            }
+
+            if (IsLanHost && (rp is null || _arenaFieldSeen.Contains(c.SimId) || _arenaMatchAge > ArenaArrivalGraceSeconds))
+            {
+                _log.Info($"Arena: {c.Name} left the match");
+                departed |= _arenaMatch.MarkDeparted(c.Key);
+            }
+        }
+
+        if (departed)
+            BroadcastArenaMatchSnapshot();
     }
 
     /// <summary>After the match steps: regen and streak armor flow back onto the world bodies.</summary>
@@ -405,17 +474,27 @@ public partial class Game1
                     break;
                 case ArenaMatchEventKind.StreakActivated:
                     PlayStreakSfx((ArenaStreakKind)ev.Value);
+                    if (IsLanHost)
+                    {
+                        var caller = _arenaMatch.Find(ev.ActorKey);
+                        _netHost!.Broadcast(new ArenaStreakCallMessage(
+                            caller is { IsBot: false } ? caller.SimId : -1, (byte)ev.Value, ev.X, ev.Y, ev.ActorKey));
+                    }
                     break;
                 case ArenaMatchEventKind.MortarImpact:
                 {
                     var owner = _arenaMatch.Find(ev.ActorKey);
+                    // The blast runs in world ids: a guest's shell is owned by their avatar (100 + net id).
+                    int ownerWorldId = owner is { IsBot: false } ? ArenaNetIds.ToWorld(owner.SimId, LocalArenaSimId) : -1;
                     world.TriggerArenaMortarExplosion(
                         ev.X, ev.Y,
                         ArenaStreakSystem.MortarShellBlastRadius,
                         ArenaStreakSystem.MortarShellDamage,
-                        owner?.SimId ?? -1,
+                        ownerWorldId,
                         owner?.BotId,
                         (int)(owner?.Team ?? ArenaTeam.None));
+                    if (IsLanHost)
+                        _netHost!.Broadcast(new ArenaMortarImpactMessage(ev.X, ev.Y, ArenaStreakSystem.MortarShellBlastRadius));
                     break;
                 }
                 case ArenaMatchEventKind.RoundEnded:
@@ -506,6 +585,7 @@ public partial class Game1
         };
         _arenaMatch.InitializeFromLobby(_arenaLobby, tileMap);
         _arenaBotBrain.Reset();
+        ResetArenaNetBookkeeping();
 
         // Broadcast ArenaMatchStartMessage to LAN guests
         if (IsLanHost)
@@ -520,6 +600,7 @@ public partial class Game1
                 _arenaMatchSeed, nets, cfg.ManhuntHunterKey));
         }
 
+        RequestArenaRecording();
         EnterArenaBattleground();
     }
 
@@ -531,7 +612,10 @@ public partial class Game1
         _arenaSavedLook ??= _wardrobe.Look;
         var overrideLook = LoadoutCatalog.ApplyLookOverride(_arenaSavedLook, _arenaLoadouts.Active, _lookCatalog);
         if (overrideLook != _wardrobe.Look)
+        {
             _wardrobe.SetLook(overrideLook);
+            BroadcastLocalLook();   // SetLook raises no LookChanged: tell the other players about the uniform
+        }
 
         var local = _arenaMatch.FindPlayer(LocalArenaSimId);
         int spawnTileX = local is not null ? Math.Max(2, (int)(local.X / 16f)) : 6;
@@ -589,16 +673,23 @@ public partial class Game1
         world.SetArenaNpcs(_arenaBotNpcs);
 
         // Configure Arena combat rules
-        var local = _arenaMatch.FindPlayer(LocalArenaSimId);
+        var match = _arenaMatch;
+        var local = match.FindPlayer(LocalArenaSimId);
+        int localArenaId = LocalArenaSimId;
         world.ArenaCombat.ArenaRules = new ArenaCombatRules
         {
             LocalTeam = (int)(local?.Team ?? ArenaTeam.None),
-            FriendlyFire = _arenaMatch.Config.FriendlyFire,
-            HeadshotsOnly = _arenaMatch.Config.HeadshotsOnly,
-            DamageScale = _arenaMatch.Config.DamageScale,
-            RemotePlayerTeam = simId => (int)(_arenaMatch.FindPlayer(simId)?.Team ?? ArenaTeam.None),
-            IsBotInvulnerable = botId => _arenaMatch.FindBot(botId)?.SpawnProtection > 0f,
-            LocalPlayerArmorAbsorb = dmg => local is null ? dmg : local.AbsorbArmorDamage(dmg)
+            FriendlyFire = match.Config.FriendlyFire,
+            HeadshotsOnly = match.Config.HeadshotsOnly,
+            DamageScale = match.Config.DamageScale,
+            // Bodies and bullets carry world ids (100 + net id); combatants carry net ids.
+            RemotePlayerTeam = worldSimId =>
+                (int)(match.FindPlayer(ArenaNetIds.FromWorld(worldSimId, localArenaId))?.Team ?? ArenaTeam.None),
+            IsBotInvulnerable = botId => match.FindBot(botId)?.SpawnProtection > 0f,
+            LocalPlayerArmorAbsorb = dmg => local is null ? dmg : local.AbsorbArmorDamage(dmg),
+            // One machine deals each hit: the shooter's machine reports PvP hits, the host owns guests' health.
+            DeferRemoteHitsOnLocalPlayer = LanActive,
+            DeferAllHitsOnLocalPlayer = IsLanGuest
         };
 
         if (local is not null)
@@ -640,40 +731,54 @@ public partial class Game1
             return;
         }
 
-        var activated = _arenaMatch.TryActivateStreak(local.Key, aimX, aimY);
-        if (activated != ArenaStreakKind.None && IsLanHost)
-            _netHost!.Broadcast(new ArenaStreakCallMessage(LocalNetId, (byte)activated, aimX, aimY));
+        // The StreakActivated event tells the guests (ProcessArenaMatchEvents).
+        _arenaMatch.TryActivateStreak(local.Key, aimX, aimY);
     }
 
     private void OnArenaCombatEvent(CombatEvent e)
     {
         if (_arenaMatch is null) return;
+        int localArenaId = LocalArenaSimId;
 
-        // Tactical radar gunfire pings
-        if (e.Kind == CombatEventKind.Shot)
+        // Gunfire: radar pings, and the host shows its bots' shots to the guests. (On a shot, e.Npc is the shooter.)
+        if (e.Kind is CombatEventKind.Shot or CombatEventKind.MeleeSlash)
         {
-            string shooterKey = e.OwnerNpcId is not null
-                ? ArenaCombatant.BotKey(e.OwnerNpcId)
-                : ArenaCombatant.PlayerKey(e.OwnerPlayerId);
-            _arenaMatch.RecordShotForRadar(shooterKey, e.X, e.Y, e.WeaponId);
+            string shooterKey = e.Npc is { IsArenaBot: true } shooter
+                ? ArenaCombatant.BotKey(shooter.Id)
+                : ArenaNetIds.KeyFromWorld(e.OwnerPlayerId, localArenaId);
+            if (e.Kind == CombatEventKind.Shot && shooterKey.Length > 0)
+            {
+                _arenaMatch.RecordShotForRadar(shooterKey, e.X, e.Y, e.WeaponId);
+                RecordArenaShot(shooterKey, e.X, e.Y, e.WeaponId);
+            }
+            if (IsLanHost && e.Npc is { IsArenaBot: true } bot && !e.Remote)
+                _netHost!.Broadcast(new NpcShotMessage(bot.Id, e.X + e.DirX * 96f, e.Y + e.DirY * 96f, e.WeaponId));
             return;
         }
 
         string attackerKey = e.OwnerNpcId is not null
             ? ArenaCombatant.BotKey(e.OwnerNpcId)
-            : (e.OwnerPlayerId >= 0 ? ArenaCombatant.PlayerKey(e.OwnerPlayerId) : "");
-
-        // LAN Guest reports PvP hits to Host
-        if (IsLanGuest && e.Kind == CombatEventKind.RemotePlayerHit && e.FromPlayer && e.Damage > 0)
-        {
-            _netClient!.Send(new ArenaPvpHitMessage(
-                LocalNetId, e.TileId, e.Damage, e.WeaponId,
-                e.HitZone == HitZone.Head, e.Critical));
-            return;
-        }
+            : ArenaNetIds.KeyFromWorld(e.OwnerPlayerId, localArenaId);
+        bool explosive = _weapons.TryGetValue(e.WeaponId, out var weapon) && weapon.IsExplosive;
 
         if (IsLanGuest)
-            return; // Host arbitrates all kills and scores
+        {
+            // The host arbitrates damage, kills and scores. A guest only reports what its own gun did:
+            // hits on other players, and its own blast catching itself.
+            if (e.Kind == CombatEventKind.RemotePlayerHit && e.FromPlayer && e.Damage > 0)
+            {
+                _netClient!.Send(new ArenaPvpHitMessage(
+                    LocalNetId, ArenaNetIds.FromWorld(e.TileId, localArenaId), e.Damage, e.WeaponId,
+                    e.HitZone == HitZone.Head, explosive && e.Critical));
+            }
+            else if (e.Kind is CombatEventKind.PlayerHit or CombatEventKind.PlayerKilled &&
+                     e.Deferred && e.Damage > 0 && e.OwnerNpcId is null && e.OwnerPlayerId == ArenaNetIds.LocalWorldId)
+            {
+                _netClient!.Send(new ArenaPvpHitMessage(
+                    LocalNetId, LocalNetId, e.Damage, e.WeaponId, e.HitZone == HitZone.Head, explosive && e.Critical));
+            }
+            return;
+        }
 
         switch (e.Kind)
         {
@@ -690,11 +795,12 @@ public partial class Game1
                     directImpact: e.Critical && _weapons.TryGetValue(e.WeaponId, out var w1) && w1.IsExplosive);
                 break;
 
-            case CombatEventKind.PlayerHit when e.Damage > 0:
+            // A deferred hit (a guest's replayed bullet) is applied when that guest's report arrives.
+            case CombatEventKind.PlayerHit when e.Damage > 0 && !e.Deferred:
                 _arenaMatch.RecordDamage(attackerKey, ArenaCombatant.PlayerKey(LocalArenaSimId), e.Damage);
                 break;
 
-            case CombatEventKind.PlayerKilled:
+            case CombatEventKind.PlayerKilled when !e.Deferred:
                 _arenaMatch.RecordKill(
                     attackerKey,
                     ArenaCombatant.PlayerKey(LocalArenaSimId),
@@ -703,24 +809,64 @@ public partial class Game1
                     directImpact: e.Critical && _weapons.TryGetValue(e.WeaponId, out var w2) && w2.IsExplosive);
                 break;
 
-            case CombatEventKind.RemotePlayerHit when e.Damage > 0:
-                ApplyHostArenaPvpDamage(attackerKey, e.TileId, e.Damage, e.WeaponId, e.HitZone == HitZone.Head, e.Critical);
+            // The host's own bullets, blasts and bots on a guest's avatar. A replayed guest bullet (Remote) was
+            // already reported by the guest who fired it.
+            case CombatEventKind.RemotePlayerHit when e.Damage > 0 && !e.Remote:
+                ApplyHostArenaPvpDamage(attackerKey, ArenaNetIds.FromWorld(e.TileId, localArenaId), e.Damage, e.WeaponId,
+                    e.HitZone == HitZone.Head, explosive && e.Critical);
                 break;
         }
     }
 
-    private void ApplyHostArenaPvpDamage(string attackerKey, int targetSimId, int damage, string weaponId, bool headshot, bool directImpact)
+    /// <summary>Host: a player (arena id = net id) took a confirmed hit from another player, a bot or a blast.</summary>
+    private void ApplyHostArenaPvpDamage(string attackerKey, int targetArenaId, int damage, string weaponId, bool headshot, bool directImpact)
     {
-        if (_arenaMatch is null) return;
-        var target = _arenaMatch.FindPlayer(targetSimId);
-        if (target is null || !target.Alive || target.SpawnProtection > 0f)
+        if (_arenaMatch is null || damage <= 0) return;
+        var target = _arenaMatch.FindPlayer(targetArenaId);
+        if (target is null || !target.Alive || target.Departed || target.SpawnProtection > 0f)
+            return;
+        if (_arenaMatch.Find(attackerKey) is { } attacker && !_arenaMatch.CanDamage(attacker, target))
             return;
 
         int dmg = headshot ? damage : target.AbsorbArmorDamage(damage);
         _arenaMatch.RecordDamage(attackerKey, target.Key, dmg);
+
+        // The host's own body is the truth for its health: hurt it, and ArenaVitalsSync carries the loss over.
+        if (target.SimId == LocalArenaSimId && _scenes.Current is WorldScene world)
+        {
+            if (dmg > 0 && !world.Player.Health.IsDead)
+                world.Player.Health.Damage(dmg);
+            if (world.Player.Health.IsDead)
+                _arenaMatch.RecordKill(attackerKey, target.Key, weaponId, headshot, directImpact);
+            return;
+        }
+
         target.Health = Math.Max(0, target.Health - dmg);
         if (target.Health <= 0)
             _arenaMatch.RecordKill(attackerKey, target.Key, weaponId, headshot, directImpact);
+    }
+
+    /// <summary>Host: a guest's bullet struck one of the Arena bots (guests can't deal NPC damage themselves).</summary>
+    private void ApplyGuestArenaBotHit(NpcHitMessage hit, WorldScene? world)
+    {
+        if (_arenaMatch is null || world is null)
+            return;
+        var npc = _arenaBotNpcs.FirstOrDefault(n => string.Equals(n.Id, hit.NpcId, StringComparison.OrdinalIgnoreCase));
+        if (npc is null || npc.IsDead || _arenaMatch.FindBot(npc.Id) is not { Alive: true } bot || bot.SpawnProtection > 0f)
+            return;
+        if (_arenaMatch.FindPlayer(hit.NetId) is { } shooter && !_arenaMatch.CanDamage(shooter, bot))
+            return;
+
+        int dmg = Math.Min(hit.Damage, 300);   // a sanity cap above a critical sniper headshot
+        if (!hit.Headshot && npc.ArenaArmorHp > 0)
+        {
+            int absorbed = Math.Min(npc.ArenaArmorHp, dmg);
+            npc.ArenaArmorHp -= absorbed;
+            dmg -= absorbed;
+        }
+
+        // Raises NpcHit / NpcKilled with the guest as owner: OnArenaCombatEvent scores it like a local hit.
+        world.ApplyRemoteNpcHit(npc, hit with { Damage = dmg });
     }
 
     /// <summary>
@@ -729,16 +875,19 @@ public partial class Game1
     /// </summary>
     private void AbandonArena()
     {
+        StopArenaRecording("abandoned");
         _arenaMatch = null;
         _arenaBotNpcs.Clear();
         _arenaBotBrain.Reset();
         _arenaLobby.ClearMembers();
         _inArenaLobbyMap = false;
         _reopenLobbyAfterLoadout = false;
+        ResetArenaNetBookkeeping();
         if (_arenaSavedLook is not null)
         {
             _wardrobe.SetLook(_arenaSavedLook);
             _arenaSavedLook = null;
+            BroadcastLocalLook();
         }
 
         if (_loadoutScreen is { IsOpen: true }) _loadoutScreen.Close();
@@ -770,15 +919,18 @@ public partial class Game1
     private void ReturnFromArenaMatch()
     {
         bool wasHost = IsLanHost;
+        StopArenaRecording("left");
         _arenaMatch = null;
         _arenaBotNpcs.Clear();
         _arenaBotBrain.Reset();
         _arenaLobby.ResetReady();
+        ResetArenaNetBookkeeping();
 
         if (_arenaSavedLook is not null)
         {
             _wardrobe.SetLook(_arenaSavedLook);
             _arenaSavedLook = null;
+            BroadcastLocalLook();   // back in town clothes for everyone
         }
 
         if (_scenes.Current is WorldScene world)
@@ -892,7 +1044,7 @@ public partial class Game1
         if (!IsLanHost || _arenaMatch is null) return;
         var rows = _arenaMatch.Combatants.Select(c => new ArenaScoreRowNet(
             c.Key, c.Kills, c.Deaths, c.Assists, c.Headshots, c.BestStreak,
-            c.GunGameTier, c.Alive, c.Health, c.ArmorHp)).ToList();
+            c.GunGameTier, c.Alive, c.Health, c.ArmorHp, c.CurrentStreak, c.StreakFlags)).ToList();
         _netHost!.Broadcast(new ArenaMatchSnapshotMessage(
             (byte)_arenaMatch.Phase, _arenaMatch.PhaseTimer, _arenaMatch.TimeRemaining,
             _arenaMatch.AlphaScore, _arenaMatch.BravoScore, _arenaMatch.WinnerHeadline, rows,
@@ -937,12 +1089,8 @@ public partial class Game1
                 ApplyHostArenaPvpDamage(ArenaCombatant.PlayerKey(netId), hit.TargetNetId, Math.Min(hit.Damage, 250), hit.WeaponId, hit.Headshot, hit.DirectImpact);
                 return true;
             case ArenaStreakCallMessage streak:
-                if (_arenaMatch is not null)
-                {
-                    var activated = _arenaMatch.TryActivateStreak(ArenaCombatant.PlayerKey(netId), streak.TargetX, streak.TargetY);
-                    if (activated != ArenaStreakKind.None)
-                        _netHost!.Broadcast(new ArenaStreakCallMessage(netId, (byte)activated, streak.TargetX, streak.TargetY));
-                }
+                // The StreakActivated event broadcasts it (ProcessArenaMatchEvents).
+                _arenaMatch?.TryActivateStreak(ArenaCombatant.PlayerKey(netId), streak.TargetX, streak.TargetY);
                 return true;
         }
         return false;
@@ -970,14 +1118,20 @@ public partial class Game1
 
             case ArenaMatchStartMessage start:
             {
+                // Only the players seated at the desk fight. Anyone else (in town, or who walked in later) stays
+                // where they are instead of being dropped onto the battleground with no fighter of their own.
+                if (!start.Combatants.Any(x => string.IsNullOrEmpty(x.BotId) && x.NetId == LocalNetId))
+                    return true;
                 _arenaLobbyScreen.Close();
                 _loadoutScreen.Close();
+                ResetArenaNetBookkeeping();
                 var cfg = UnpackConfig(start.Mode, start.MapId, start.ScoreLimit, start.TimeLimitSeconds,
                     start.BotCount, start.BotDifficulty, start.Lighting, start.WeaponRule, start.Flags, start.ManhuntHunterKey);
                 _arenaMatch = new ArenaMatchState(cfg, _arenaCatalog, _weapons, _lookCatalog, start.Seed)
                 {
                     LocalViewerSimId = LocalNetId
                 };
+                RequestArenaRecording();
                 int huntedCount = Math.Max(1, start.Combatants.Count(x => (ArenaTeam)x.Team != ArenaTeam.Bravo));
                 int hunterMaxHp = ArenaMatchState.ManhuntHunterMaxHealth(huntedCount);
                 foreach (var c in start.Combatants)
@@ -1004,6 +1158,8 @@ public partial class Game1
             }
 
             case ArenaMatchSnapshotMessage snap when _arenaMatch is not null:
+            {
+                var prevPhase = _arenaMatch.Phase;
                 _arenaMatch.AlphaScore = snap.AlphaScore;
                 _arenaMatch.BravoScore = snap.BravoScore;
                 var snapPhase = (ArenaMatchPhase)snap.Phase;
@@ -1011,29 +1167,43 @@ public partial class Game1
                     _arenaMatch.ApplyGuestRoundState(snapPhase, snap.PhaseTimer, snap.TimeRemaining, snap.RoundNumber, snap.RoundHeadline);
                 foreach (var row in snap.Rows)
                 {
-                    if (_arenaMatch.Find(row.Key) is { } c)
+                    if (_arenaMatch.Find(row.Key) is not { } c)
+                        continue;
+                    byte oldFlags = c.StreakFlags;
+                    c.Kills = row.Kills;
+                    c.Deaths = row.Deaths;
+                    c.Assists = row.Assists;
+                    c.Headshots = row.Headshots;
+                    c.BestStreak = row.BestStreak;
+                    c.CurrentStreak = row.CurrentStreak;
+                    c.StreakFlags = row.StreakFlags;
+                    c.GunGameTier = row.GunGameTier;
+                    c.Alive = row.Alive;
+                    c.Health = row.Health;
+                    c.ArmorHp = row.ArmorHp;
+                    if (!c.IsBot && c.SimId == LocalArenaSimId)
                     {
-                        c.Kills = row.Kills;
-                        c.Deaths = row.Deaths;
-                        c.Assists = row.Assists;
-                        c.Headshots = row.Headshots;
-                        c.BestStreak = row.BestStreak;
-                        c.GunGameTier = row.GunGameTier;
-                        c.Alive = row.Alive;
-                        c.Health = row.Health;
-                        c.ArmorHp = row.ArmorHp;
-                        // The host owns a guest's vitals: mirror them onto the local body.
-                        if (!c.IsBot && c.SimId == LocalArenaSimId && row.Alive &&
-                            _scenes.Current is WorldScene gw && !gw.Player.Health.IsDead)
-                            gw.Player.Health.Set(row.Health);
+                        AnnounceGuestStreaks(oldFlags, row.StreakFlags);
+                        MirrorGuestVitals(c);
                     }
                 }
                 if (snapPhase == ArenaMatchPhase.PostMatch && _arenaMatch.Phase != ArenaMatchPhase.PostMatch)
                     _arenaMatch.EndMatch();
+                PlayGuestPhaseCues(prevPhase, _arenaMatch.Phase, snap.PhaseTimer);
                 return true;
+            }
 
             case ArenaKillNoticeMessage kill when _arenaMatch is not null:
-                _arenaMatch.RecordKill(kill.KillerKey, kill.VictimKey, kill.WeaponId, kill.Headshot, kill.DirectImpact);
+                // Scores come in the host's snapshot; this is the kill feed, medals, killer cam and the fall.
+                _arenaMatch.ApplyRemoteKill(kill.KillerKey, kill.VictimKey, kill.WeaponId, kill.Headshot, kill.DirectImpact);
+                if (_arenaMatch.FindPlayer(LocalArenaSimId) is { } victim &&
+                    string.Equals(victim.Key, kill.VictimKey, StringComparison.OrdinalIgnoreCase))
+                    MirrorGuestVitals(victim);
+                return true;
+
+            case ArenaMortarImpactMessage impact when _arenaMatch is not null:
+                if (_scenes.Current is WorldScene mw)
+                    mw.ShowArenaExplosion(impact.X, impact.Y, impact.Radius);
                 return true;
 
             case ArenaRespawnNoticeMessage resp when _arenaMatch is not null && resp.TargetNetId == LocalNetId:
@@ -1046,9 +1216,15 @@ public partial class Game1
                 return true;
 
             case ArenaStreakCallMessage streak when _arenaMatch is not null:
-                _arenaMatch.TryActivateStreak(ArenaCombatant.PlayerKey(streak.NetId), streak.TargetX, streak.TargetY);
-                PlayStreakSfx((ArenaStreakKind)streak.StreakKind);
+            {
+                var kind = (ArenaStreakKind)streak.StreakKind;
+                if (!Enum.IsDefined(typeof(ArenaStreakKind), kind))
+                    return true;
+                string key = string.IsNullOrEmpty(streak.CombatantKey) ? ArenaCombatant.PlayerKey(streak.NetId) : streak.CombatantKey;
+                _arenaMatch.ApplyRemoteStreak(key, kind, streak.TargetX, streak.TargetY);
+                PlayStreakSfx(kind);
                 return true;
+            }
 
             case ArenaMatchReturnMessage:
                 if (_arenaMatch is not null)
@@ -1056,6 +1232,70 @@ public partial class Game1
                 return true;
         }
         return false;
+    }
+
+    /// <summary>Per-match LAN state: who reached the battleground, the guest's bot smoothing, cue counters.</summary>
+    private void ResetArenaNetBookkeeping()
+    {
+        _arenaFieldSeen.Clear();
+        _arenaMatchAge = 0f;
+        _arenaBotSync.Clear();
+        _guestCountdownShown = 0;
+    }
+
+    /// <summary>
+    /// Guest: the host owns this player's health. Copy it onto the local body, and when the host says this
+    /// player is dead, the body falls here too (it used to keep standing, unhittable, until the respawn).
+    /// </summary>
+    private void MirrorGuestVitals(ArenaCombatant local)
+    {
+        if (_scenes.Current is not WorldScene world || world.Player.Health.IsDead)
+            return;
+        if (local.Alive)
+            world.Player.Health.Set(local.Health);
+        else
+            world.Player.Health.Damage(world.Player.Health.Current);
+    }
+
+    /// <summary>Guest: a killstreak the host just made ready gets the same medal and sound as on the host.</summary>
+    private void AnnounceGuestStreaks(byte oldFlags, byte newFlags)
+    {
+        if (_arenaMatch is null)
+            return;
+        int fresh = newFlags & ~oldFlags;
+        foreach (var kind in new[] { ArenaStreakKind.UavRecon, ArenaStreakKind.HeavyFlakVest, ArenaStreakKind.MortarStrike })
+        {
+            int bit = kind switch { ArenaStreakKind.UavRecon => 1, ArenaStreakKind.HeavyFlakVest => 2, _ => 4 };
+            if ((fresh & bit) == 0)
+                continue;
+            var name = ArenaStreakSystem.StreakName(kind);
+            _arenaMatch.Medals.Enqueue($"streak_{(int)kind}", $"{name.ToUpperInvariant()} READY", "Activate killstreak", "gold");
+            _sfx?.Play("arena_medal", 0.90f);
+        }
+    }
+
+    /// <summary>Guest: countdown, go, and end sounds, read off the host's phase (a guest's match doesn't step).</summary>
+    private void PlayGuestPhaseCues(ArenaMatchPhase before, ArenaMatchPhase after, float phaseTimer)
+    {
+        if (after == ArenaMatchPhase.Warmup)
+        {
+            if (before != ArenaMatchPhase.Warmup)
+                _guestCountdownShown = 0;
+            int ceil = (int)MathF.Ceiling(MathF.Max(0f, phaseTimer));
+            if (ceil >= 1 && ceil <= 3 && ceil != _guestCountdownShown)
+            {
+                _guestCountdownShown = ceil;
+                _sfx?.Play("arena_countdown", 0.85f);
+            }
+        }
+        else if (before == ArenaMatchPhase.Warmup && after == ArenaMatchPhase.Playing)
+        {
+            _sfx?.Play("arena_start", 0.95f);
+        }
+        else if (before != after && after is ArenaMatchPhase.RoundEnd or ArenaMatchPhase.PostMatch)
+        {
+            _sfx?.Play("arena_match_end", 0.9f);
+        }
     }
 
     // ------------------------------------------------------------------ Debug Console

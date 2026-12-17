@@ -15,3 +15,6 @@ saves/session/
 saves/harness/
 tools/arena_rl/work/
 tools/arena_rl/runs/
+
+# arena match recordings (training data)
+recordings/
