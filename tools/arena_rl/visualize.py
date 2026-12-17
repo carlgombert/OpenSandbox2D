@@ -408,7 +408,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <script>
 const DATA = __DATA_BUNDLE__;
 
-const MOVE_NAMES = ["Move E","Move SE","Move S","Move SW","Move W","Move NW","Move N","Move NE","Stop","A* Pursuit","Nav Cover"];
+const MOVE_NAMES = ["Move E","Move SE","Move S","Move SW","Move W","Move NW","Move N","Move NE","Stop","A* Pursuit","Nav Cover","Flank Left","Flank Right","Retreat"];
 const AIM_NAMES  = ["Lock Target","Turn L Fast","Turn L Slow","Hold Aim","Turn R Slow","Turn R Fast","Look LKP/Dir"];
 const CMB_NAMES  = ["Hold Fire","Fire","Reload","Swap Weapon","Killstreak"];
 

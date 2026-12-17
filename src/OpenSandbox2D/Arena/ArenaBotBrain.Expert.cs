@@ -106,6 +106,8 @@ public sealed partial class ArenaBotBrain
         mem.ReloadTimer = learnerMem.ReloadTimer;
         mem.FireCooldown = learnerMem.FireCooldown;
         mem.LastWeaponId = learnerMem.LastWeaponId;
+        mem.StashWeaponId = learnerMem.StashWeaponId;
+        mem.StashMag = learnerMem.StashMag;
 
         // If the learner left the expert's planned route, the expert re-plans from where the body is now.
         if (shadow.PathIndex < shadow.Path.Count)

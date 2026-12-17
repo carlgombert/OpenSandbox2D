@@ -29,11 +29,32 @@ public sealed class ArenaNeuralTests
             ArenaCatalog.LoadFromDataDir(data),
             WeaponCatalog.LoadFromFile(Path.Combine(data, "weapons.json")),
             CombatConfig.LoadFromFile(Path.Combine(data, "combat.json")),
-            MapLoader.LoadFromFile(Path.Combine(root, "content", "maps", mapId + ".json")));
+            MapLoader.LoadFromFile(Path.Combine(root, "content", "maps", mapId + ".json"),
+                PropAtlas.LoadDefMap(Path.Combine(root, "content", "props"))));
+    }
+
+    [Theory]
+    [InlineData("arena_killhouse")]
+    [InlineData("arena_yard")]
+    [InlineData("arena_pitch")]
+    public void ArenaMaps_EverySolidPropHasItsRealHitbox(string mapId)
+    {
+        // Training once loaded the maps without prop definitions: every crate and container became a 16-px stub,
+        // and the bots learned cover on a map that does not exist in the game.
+        var root = RepoRoot();
+        var defs = PropAtlas.LoadDefMap(Path.Combine(root, "content", "props"));
+        var path = Path.Combine(root, "content", "maps", mapId + ".json");
+        var map = MapLoader.LoadFromFile(path, defs);
+        var missing = map.Objects.Where(o => o.Solid && !defs.ContainsKey(o.PropId)).Select(o => o.PropId).Distinct().ToList();
+        Assert.True(missing.Count == 0, $"solid props without a definition: {string.Join(", ", missing)}");
+
+        var stub = MapLoader.LoadFromFile(path);
+        double real = map.SolidBoxes.Sum(b => (double)b.W * b.H), stubbed = stub.SolidBoxes.Sum(b => (double)b.W * b.H);
+        Assert.True(real > 5 * stubbed, $"{mapId}: prop area {real} vs stub {stubbed}");
     }
 
     /// <summary>Deterministic small random weights: exercises the full forward pass without the shipped file.</summary>
-    private static ArenaNeuralPolicy RandomPolicy(int seed)
+    private static ArenaNeuralPolicy RandomPolicy(int seed, int layout = 2)
     {
         var rng = new Random(seed);
         float[] R(int n, float scale)
@@ -42,14 +63,21 @@ public sealed class ArenaNeuralTests
             for (int i = 0; i < n; i++) a[i] = ((float)rng.NextDouble() * 2f - 1f) * scale;
             return a;
         }
-        const int H = ArenaNeuralPolicy.HiddenDim;
+        int h = layout == 1 ? ArenaNeuralPolicy.HiddenDimV1 : ArenaNeuralPolicy.HiddenDim;
+        int moves = layout == 1 ? ArenaNeuralPolicy.MoveActionsV1 : ArenaNeuralPolicy.MoveActions;
+        int trunkIn = layout == 1
+            ? ArenaNeuralPolicy.ObsDimV1
+            : ArenaNeuralObsV2.GlobalDim + ArenaNeuralObsV2.SlotDim + ArenaNeuralPolicy.EntityHidden;
         return new ArenaNeuralPolicy(1, 1, "test",
-            R(H * ArenaNeuralPolicy.ObsDim, 0.2f), R(H, 0.1f),
-            R(3 * H * H, 0.1f), R(3 * H, 0.1f),
-            R(3 * H * H, 0.1f), R(3 * H, 0.1f),
-            R(ArenaNeuralPolicy.MoveActions * H, 0.3f), R(ArenaNeuralPolicy.MoveActions, 0.1f),
-            R(ArenaNeuralPolicy.AimActions * H, 0.3f), R(ArenaNeuralPolicy.AimActions, 0.1f),
-            R(ArenaNeuralPolicy.CombatActions * H, 0.3f), R(ArenaNeuralPolicy.CombatActions, 0.1f));
+            R(h * trunkIn, 0.2f), R(h, 0.1f),
+            R(3 * h * h, 0.1f), R(3 * h, 0.1f),
+            R(3 * h * h, 0.1f), R(3 * h, 0.1f),
+            R(moves * h, 0.3f), R(moves, 0.1f),
+            R(ArenaNeuralPolicy.AimActions * h, 0.3f), R(ArenaNeuralPolicy.AimActions, 0.1f),
+            R(ArenaNeuralPolicy.CombatActions * h, 0.3f), R(ArenaNeuralPolicy.CombatActions, 0.1f),
+            layout,
+            layout == 2 ? R(ArenaNeuralPolicy.EntityHidden * ArenaNeuralObsV2.SlotDim, 0.3f) : null,
+            layout == 2 ? R(ArenaNeuralPolicy.EntityHidden, 0.1f) : null);
     }
 
     private static (ArenaMatchState Match, List<Npc> Npcs) StartMatch(
@@ -107,12 +135,14 @@ public sealed class ArenaNeuralTests
         Assert.NotNull(policy);
         Assert.True(policy!.Generation >= 1, $"Expected trained generation >= 1, got {policy.Generation}");
 
-        var obs = new float[ArenaNeuralPolicy.ObsDim];
+        var obs = new float[policy!.ObsSize];
         for (int i = 0; i < obs.Length; i++)
             obs[i] = MathF.Sin(i * 0.27f) * 0.5f;
+        if (policy.Layout == 2)
+            obs.AsSpan(ArenaNeuralObsV2.MaskMoveOffset, ArenaNeuralObsV2.LegalCount).Fill(1f);
 
-        var h = new float[ArenaNeuralPolicy.HiddenDim];
-        var moveLogits = new float[ArenaNeuralPolicy.MoveActions];
+        var h = new float[policy.Hidden];
+        var moveLogits = new float[policy.MoveCount];
         var aimLogits = new float[ArenaNeuralPolicy.AimActions];
         var combatLogits = new float[ArenaNeuralPolicy.CombatActions];
 
@@ -131,12 +161,12 @@ public sealed class ArenaNeuralTests
         for (int step = 0; step < 20; step++)
         {
             var det = policy.Act(obs, h, rng: null, temperature: 0f);
-            Assert.InRange(det.Move, 0, ArenaNeuralPolicy.MoveActions - 1);
+            Assert.InRange(det.Move, 0, policy.MoveCount - 1);
             Assert.InRange(det.Aim, 0, ArenaNeuralPolicy.AimActions - 1);
             Assert.InRange(det.Combat, 0, ArenaNeuralPolicy.CombatActions - 1);
 
             var samp = policy.Act(obs, h, rng: rng, temperature: 0.40f);
-            Assert.InRange(samp.Move, 0, ArenaNeuralPolicy.MoveActions - 1);
+            Assert.InRange(samp.Move, 0, policy.MoveCount - 1);
             Assert.InRange(samp.Aim, 0, ArenaNeuralPolicy.AimActions - 1);
             Assert.InRange(samp.Combat, 0, ArenaNeuralPolicy.CombatActions - 1);
         }
@@ -200,11 +230,14 @@ public sealed class ArenaNeuralTests
         foreach (float v in obs) Assert.True(float.IsFinite(v));
 
         // Verify mode flags in observation match exact mode/role semantics
-        Assert.Equal(mode == ArenaModeKind.Flashlight ? 1f : 0f, obs[23]);
-        Assert.Equal(mode == ArenaModeKind.Manhunt ? 1f : 0f, obs[24]);
-        Assert.Equal(mode == ArenaModeKind.Manhunt && firstBotIsHunter ? 1f : 0f, obs[25]);
+        Assert.Equal(mode == ArenaModeKind.Flashlight ? 1f : 0f, obs[36]);
+        Assert.Equal(mode == ArenaModeKind.Manhunt ? 1f : 0f, obs[37]);
+        Assert.Equal(mode == ArenaModeKind.Manhunt && firstBotIsHunter ? 1f : 0f, obs[38]);
         bool expectCone = mode == ArenaModeKind.Flashlight || (mode == ArenaModeKind.Manhunt && !firstBotIsHunter);
-        Assert.Equal(expectCone ? 1f : 0f, obs[26]);
+        Assert.Equal(expectCone ? 1f : 0f, obs[39]);
+        // Hold fire is always legal; a killstreak is never ready at the start of a match
+        Assert.Equal(1f, obs[ArenaNeuralObsV2.MaskCombatOffset + ArenaNeuralPolicy.CombatHoldFire]);
+        Assert.Equal(0f, obs[ArenaNeuralObsV2.MaskCombatOffset + ArenaNeuralPolicy.CombatKillstreak]);
 
         // Step 2 seconds of live Neural vs Neural combat
         var dummyPlayer = new Player(-99, -9999f, -9999f);
@@ -299,31 +332,43 @@ public sealed class ArenaNeuralTests
         var brain = new ArenaBotBrain(seed: 1);
         var obs = new float[ArenaNeuralPolicy.ObsDim];
         Assert.True(brain.BuildCurrentObs(map, match, catalog.Bots, weapons, npcs[0], me, obs));
-        Assert.Equal(1f, obs[44]);
+        const int slot0 = ArenaNeuralObsV2.GlobalDim;
+        Assert.Equal(1f, obs[slot0]);       // present
+        Assert.Equal(1f, obs[slot0 + 1]);   // in sight
+        Assert.Equal(1f, obs[slot0 + 20]);  // current target
 
         weapons.TryGetValue(match.ActiveWeaponIdFor(foe), out var foeWeapon);
         int cls = ArenaNeuralObs.WeaponClassIndex(foeWeapon);
         for (int i = 0; i < ArenaNeuralObs.WeaponClassCount; i++)
-            Assert.Equal(i == cls ? 1f : 0f, obs[ArenaNeuralObs.PrimaryEnemyWeaponOffset + i]);
-        for (int i = 0; i < ArenaNeuralObs.WeaponClassCount; i++)
-            Assert.Equal(0f, obs[ArenaNeuralObs.SecondaryEnemyWeaponOffset + i]);
+            Assert.Equal(i == cls ? 1f : 0f, obs[slot0 + 12 + i]);
+        Assert.Equal(0f, obs[slot0 + ArenaNeuralObsV2.SlotDim]); // no second enemy in a 1v1
+
+        // Injuries the enemy shows are part of what the bot sees (here a human player, synced onto the combatant)
+        foe.OneArmed = true;
+        foe.BodySpeedScale = 0.42f;
+        Assert.True(brain.BuildCurrentObs(map, match, catalog.Bots, weapons, npcs[0], me, obs));
+        Assert.Equal(1f, obs[slot0 + 22]);
+        Assert.Equal(0.42f, obs[slot0 + 21], 1e-3f);
     }
 
     [Theory]
-    [InlineData(ArenaModeKind.FreeForAll, "arena_killhouse")]
-    [InlineData(ArenaModeKind.Flashlight, "arena_yard")]
-    [InlineData(ArenaModeKind.TeamDeathmatch, "arena_pitch")]
-    public void BuildCurrentObs_PredictsExactlyWhatLiveInferenceSees(ArenaModeKind mode, string mapId)
+    [InlineData(ArenaModeKind.FreeForAll, "arena_killhouse", 2)]
+    [InlineData(ArenaModeKind.Flashlight, "arena_yard", 2)]
+    [InlineData(ArenaModeKind.TeamDeathmatch, "arena_pitch", 2)]
+    [InlineData(ArenaModeKind.FreeForAll, "arena_killhouse", 1)]
+    public void BuildCurrentObs_PredictsExactlyWhatLiveInferenceSees(ArenaModeKind mode, string mapId, int layout)
     {
         var (catalog, weapons, combatCfg, map) = LoadFixture(mapId);
         var (match, npcs) = StartMatch(catalog, weapons, map, mode, mode == ArenaModeKind.TeamDeathmatch ? 4 : 4, seed: 21);
-        var brain = new ArenaBotBrain(seed: 4) { NeuralPolicy = RandomPolicy(11), NeuralTemperature = 0.4f };
+        var policy = RandomPolicy(11, layout);
+        var brain = new ArenaBotBrain(seed: 4) { NeuralPolicy = policy, NeuralTemperature = 0.4f };
+        brain.AttachBotBodies(npcs);
         foreach (var npc in npcs)
             brain.PerBotDifficulty[npc.Id] = BotDifficulty.Neural;
 
         var combat = new CombatSystem(combatCfg, weapons, (tx, ty) => map.IsBlocked(tx, ty), seed: 9);
         var dummy = new Player(-99, -9999f, -9999f);
-        const float dt = 0.05f; // one decision per tick
+        float dt = policy.DecisionInterval; // one decision per tick
         var predicted = new float[ArenaNeuralPolicy.ObsDim];
         float[]? live = null;
         brain.DecisionTap = (id, o, _) =>
@@ -380,7 +425,7 @@ public sealed class ArenaNeuralTests
                 Assert.InRange(act.Combat, 0, ArenaNeuralPolicy.CombatActions - 1);
                 combatCounts[act.Combat]++;
                 labelled++;
-                if (obs[44] > 0.5f) seen++;
+                if (obs[ArenaNeuralObsV2.Slot0VisibleIndex] > 0.5f) seen++;
                 label = act;
 
                 Assert.Equal(before, match.Combatants.Select(c => (c.X, c.Y, c.Health, c.ArmorHp, c.ActivePrimary, c.UavReady, c.FlakReady, c.MortarReady, c.AimAngle)).ToList());
@@ -394,5 +439,125 @@ public sealed class ArenaNeuralTests
         Assert.True(seen > 0, "the expert-driven learner never saw an enemy in 30 s");
         Assert.True(combatCounts[ArenaNeuralPolicy.CombatFire] > 0,
             $"expert never wanted to fire (enemy visible {seen} ticks, combat labels {string.Join(",", combatCounts)})");
+    }
+
+    [Fact]
+    public void SwappingWeaponsTwice_DoesNotRefillTheMagazine()
+    {
+        var (catalog, weapons, combatCfg, map) = LoadFixture("arena_pitch");
+        var (match, npcs) = StartMatch(catalog, weapons, map, ArenaModeKind.FreeForAll, 2, seed: 3);
+        var me = match.FindBot("arena_bot_1")!;
+        var foe = match.FindBot("arena_bot_2")!;
+        // Stand the enemy within knife-free pistol range on open ground, in clear sight.
+        var nav = new OpenSandbox2D.NpcAi.NavGrid(map);
+        float mx = me.X, my = me.Y;
+        var spot = new[] { (60f, 0f), (-60f, 0f), (0f, 60f), (0f, -60f), (44f, 44f), (-44f, 44f), (44f, -44f), (-44f, -44f) }
+            .First(o =>
+            {
+                float fx = mx + o.Item1, fy = my + o.Item2;
+                int tx = (int)(fx / map.TileSize), ty = (int)(fy / map.TileSize);
+                return !nav.IsBlocked(tx, ty) && nav.HasClearWalkSegment(mx, my - 8f, fx, fy - 8f) && nav.HasClearSight(mx, my, fx, fy);
+            });
+        npcs[1].X = npcs[0].X + spot.Item1;
+        npcs[1].Y = npcs[0].Y + spot.Item2;
+        foe.X = npcs[1].X + Npc.BodyWidth * 0.5f;
+        foe.Y = npcs[1].Y + Npc.BodyHeight;
+        npcs[0].Facing = spot.Item1 > 0 ? Facing.East : spot.Item1 < 0 ? Facing.West : spot.Item2 > 0 ? Facing.South : Facing.North;
+
+        var brain = new ArenaBotBrain(seed: 2);
+        brain.PerBotDifficulty["arena_bot_1"] = BotDifficulty.Neural;
+        brain.PerBotDifficulty["arena_bot_2"] = BotDifficulty.Recruit;
+        brain.ExternalBotIds.Add("arena_bot_1");
+        var action = new ArenaNeuralAction(ArenaNeuralPolicy.MoveStop, ArenaNeuralPolicy.AimLockTarget, ArenaNeuralPolicy.CombatFire);
+        brain.ExternalActionProvider = _ => action;
+        var combat = new CombatSystem(combatCfg, weapons, (tx, ty) => map.IsBlocked(tx, ty), seed: 4);
+        var dummy = new Player(-99, -9999f, -9999f);
+        var obs = new float[ArenaNeuralPolicy.ObsDim];
+
+        float mag = 1f;
+        for (int t = 0; t < 40 && mag >= 1f; t++)
+        {
+            StepWorld(brain, catalog, weapons, map, match, npcs, combat, dummy, 0.025f);
+            Assert.True(brain.BuildCurrentObs(map, match, catalog.Bots, weapons, npcs[0], me, obs));
+            mag = obs[8];
+        }
+        Assert.True(mag is > 0f and < 1f,
+            $"expected a partly used magazine, got {mag}; weapon {match.ActiveWeaponIdFor(me)} visible {obs[ArenaNeuralObsV2.Slot0VisibleIndex]} " +
+            $"fireLegal {obs[ArenaNeuralObsV2.MaskCombatOffset + 1]} ready {obs[10]} dist {obs[ArenaNeuralObsV2.GlobalDim + 4] * 320f} spawnProt {me.SpawnProtection} me ({me.X},{me.Y}) foe ({foe.X},{foe.Y}) alive {foe.Alive} phase {match.Phase} npc0 ({npcs[0].X},{npcs[0].Y}) id0 {npcs[0].Id}");
+        Assert.Equal(0f, obs[9]); // not reloading
+
+        action = action with { Combat = ArenaNeuralPolicy.CombatSwap };
+        StepWorld(brain, catalog, weapons, map, match, npcs, combat, dummy, 0.025f);
+        action = action with { Combat = ArenaNeuralPolicy.CombatHoldFire };
+        StepWorld(brain, catalog, weapons, map, match, npcs, combat, dummy, 0.025f);
+        Assert.True(brain.BuildCurrentObs(map, match, catalog.Bots, weapons, npcs[0], me, obs));
+        Assert.Equal(mag, obs[29], 1e-4f); // the holstered weapon kept its rounds
+
+        action = action with { Combat = ArenaNeuralPolicy.CombatSwap };
+        StepWorld(brain, catalog, weapons, map, match, npcs, combat, dummy, 0.025f);
+        action = action with { Combat = ArenaNeuralPolicy.CombatHoldFire };
+        StepWorld(brain, catalog, weapons, map, match, npcs, combat, dummy, 0.025f);
+        Assert.True(brain.BuildCurrentObs(map, match, catalog.Bots, weapons, npcs[0], me, obs));
+        Assert.Equal(mag, obs[8], 1e-4f);
+        Assert.Equal(0f, obs[10]); // drawing the weapon takes time
+    }
+
+    [Fact]
+    public void MaskedActions_GetTheMaskedLogitAndAreNeverChosen()
+    {
+        var policy = RandomPolicy(5);
+        var obs = new float[policy.ObsSize];
+        for (int i = 0; i < obs.Length; i++)
+            obs[i] = MathF.Sin(i * 0.31f) * 0.5f;
+        obs.AsSpan(ArenaNeuralObsV2.MaskMoveOffset, ArenaNeuralObsV2.LegalCount).Fill(1f);
+        obs[ArenaNeuralObsV2.MaskCombatOffset + ArenaNeuralPolicy.CombatFire] = 0f;
+        obs[ArenaNeuralObsV2.MaskCombatOffset + ArenaNeuralPolicy.CombatSwap] = 0f;
+        obs[ArenaNeuralObsV2.MaskMoveOffset + ArenaNeuralPolicy.MoveRetreat] = 0f;
+
+        var h = new float[policy.Hidden];
+        var move = new float[policy.MoveCount];
+        var aim = new float[ArenaNeuralPolicy.AimActions];
+        var combat = new float[ArenaNeuralPolicy.CombatActions];
+        policy.Forward(obs, h, move, aim, combat);
+        Assert.Equal(ArenaNeuralPolicy.MaskedLogit, combat[ArenaNeuralPolicy.CombatFire]);
+        Assert.Equal(ArenaNeuralPolicy.MaskedLogit, move[ArenaNeuralPolicy.MoveRetreat]);
+
+        var rng = new Random(9);
+        for (int i = 0; i < 500; i++)
+        {
+            var act = policy.Act(obs, h, rng, temperature: 1.5f);
+            Assert.NotEqual(ArenaNeuralPolicy.CombatFire, act.Combat);
+            Assert.NotEqual(ArenaNeuralPolicy.CombatSwap, act.Combat);
+            Assert.NotEqual(ArenaNeuralPolicy.MoveRetreat, act.Move);
+        }
+    }
+
+    [Fact]
+    public void EnemyTracker_RemembersSightingsFadesThemAndPrefersFreshNews()
+    {
+        var tracker = new ArenaEnemyTracker();
+        var t = tracker.Get("b:foe");
+        tracker.BeginTick(0.1f);
+        ArenaEnemyTracker.See(t, 100f, 50f);
+        tracker.BeginTick(0.1f);
+        ArenaEnemyTracker.See(t, 110f, 50f);
+        Assert.True(t.Visible && t.Known);
+        Assert.InRange(t.VelX, 1f, 100f); // moving east
+
+        tracker.BeginTick(2f);
+        Assert.False(t.Visible);
+        Assert.True(t.Known);
+        Assert.Equal(2f, t.SinceSeen, 1e-3f);
+
+        // An older sound does not overwrite a newer sighting; a newer one does.
+        ArenaEnemyTracker.Hear(t, 0f, 0f, age: 3f);
+        Assert.Equal(110f, t.X);
+        ArenaEnemyTracker.Hear(t, 0f, 0f, age: 0.5f);
+        Assert.Equal(0f, t.X);
+        Assert.True(t.Heard);
+
+        tracker.BeginTick(ArenaEnemyTracker.ForgetAfterSeconds);
+        Assert.False(t.Known);
+        Assert.Same(t, tracker.Find("B:FOE"));
     }
 }

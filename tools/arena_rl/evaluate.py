@@ -8,10 +8,11 @@ Evaluation: matches run in parallel C# processes, statistics in Python.
   top-ranked bot wins) and 3-versus-3 Team Deathmatch. Sides swap bot slots every other match.
   Ratings are a Bradley-Terry maximum-likelihood fit (draws count half a win to each side), shown
   on the Elo scale with the Recruit bot fixed at 1000, with 95% bootstrap intervals.
-* Checkpoint score. The mean, over the eight non-Manhunt suites against the Veteran bot, of the win rate
-  divided by the chance win rate of that suite (1.0 = an average player in that lobby). Manhunt is left
-  out because its outcome is decided by the role (the hunted side wins almost every round whoever plays);
-  Manhunt suites are reported by survival rate (matches without a death) and catches per match instead.
+* Checkpoint score. The mean, over the ten suites against the Veteran bot, of the win rate divided by the
+  chance win rate of that suite (1.0 = an average player in that lobby). Manhunt is played one hunter against
+  one hunted, where the round is decided by play, so both Manhunt roles count (chance 0.5 each).
+  Manhunt suites also report survival rate (matches without a death) and catches per match.
+* The league adds a Manhunt 1-versus-1 match type: each contender plays both roles against every other.
 
 All neural contenders sample at the in-game temperature (0.40 unless set otherwise).
 """
@@ -74,16 +75,18 @@ SUITES: List[Suite] = [
     Suite("TDM vs Veteran", MODE_TDM, RULE_STANDARD, False, DIFF_VETERAN, 6),
     Suite("Gun Game vs Veteran", MODE_GUNGAME, RULE_STANDARD, False, DIFF_VETERAN, 4),
     Suite("Flashlight vs Veteran", MODE_FLASHLIGHT, RULE_STANDARD, False, DIFF_VETERAN, 4),
-    Suite("Manhunt (Hunter) vs Veteran", MODE_MANHUNT, RULE_STANDARD, True, DIFF_VETERAN, 5),
-    Suite("Manhunt (Hunted) vs Veteran", MODE_MANHUNT, RULE_STANDARD, False, DIFF_VETERAN, 5),
+    Suite("Manhunt (Hunter) vs Veteran", MODE_MANHUNT, RULE_STANDARD, True, DIFF_VETERAN, 2),
+    Suite("Manhunt (Hunted) vs Veteran", MODE_MANHUNT, RULE_STANDARD, False, DIFF_VETERAN, 2),
     Suite("SnipersOnly vs Veteran", MODE_FFA, RULE_SNIPERS, False, DIFF_VETERAN, 4),
     Suite("ShotgunsOnly vs Veteran", MODE_FFA, RULE_SHOTGUNS, False, DIFF_VETERAN, 4),
     Suite("Knives+Crossbow vs Veteran", MODE_FFA, RULE_KNIVES_CROSSBOW, False, DIFF_VETERAN, 4),
     Suite("RpgMayhem vs Veteran", MODE_FFA, RULE_RPG, False, DIFF_VETERAN, 4),
 ]
-SCORE_SUITES = [s for s in SUITES if s.opp == DIFF_VETERAN and s.mode != MODE_MANHUNT]
+SCORE_SUITES = [s for s in SUITES if s.opp == DIFF_VETERAN]
+_LEAGUE_FORMAT = {"half": "2v2 free-for-all", "team": "3v3 teams", "learner": "1v1 (both roles)"}
 
-LEAGUE_MODES = [(MODE_FFA, 4, "half"), (MODE_FLASHLIGHT, 4, "half"), (MODE_GUNGAME, 4, "half"), (MODE_TDM, 6, "team")]
+LEAGUE_MODES = [(MODE_FFA, 4, "half"), (MODE_FLASHLIGHT, 4, "half"), (MODE_GUNGAME, 4, "half"), (MODE_TDM, 6, "team"),
+                (MODE_MANHUNT, 2, "learner")]
 
 
 # --------------------------------------------------------------------------------------------------
@@ -280,8 +283,11 @@ def run_league(runner: MatchRunner, contenders: List[Tuple[str, str]], matches_p
             for m in range(matches_per_pair):
                 mode, bots, assign = LEAGUE_MODES[m % len(LEAGUE_MODES)]
                 i_is_a = (m // len(LEAGUE_MODES)) % 2 == 0
+                # Manhunt: side A (arena_bot_1) hunts in every other pair of Manhunt matches, so each
+                # contender plays both roles from both slots
+                a_hunts = mode == MODE_MANHUNT and (m // (2 * len(LEAGUE_MODES))) % 2 == 1
                 a, b = (contenders[i][1], contenders[j][1]) if i_is_a else (contenders[j][1], contenders[i][1])
-                jobs.append(_job(f"{i}:{j}:{m}", a, b, assign, mode, bots, RULE_STANDARD, False,
+                jobs.append(_job(f"{i}:{j}:{m}", a, b, assign, mode, bots, RULE_STANDARD, a_hunts,
                                  (m // 2) % 3, seed_base + i * 7_000_003 + j * 70_001 + m * 101, runner.match_seconds, temp))
                 meta.append((i, j, i_is_a, mode))
     progress(f"  league: {n} contenders, {len(jobs):,} matches")
@@ -338,7 +344,7 @@ def run_league(runner: MatchRunner, contenders: List[Tuple[str, str]], matches_p
         "kdMatrix": np.round(kd, 2).tolist(),
         "gamesMatrix": G.astype(int).tolist(),
         "episodesPerPair": matches_per_pair,
-        "modes": [f"{MODE_NAMES[m]} {'2v2 free-for-all' if a == 'half' else '3v3 teams'}" for m, _, a in LEAGUE_MODES],
+        "modes": [f"{MODE_NAMES[m]} {_LEAGUE_FORMAT[a]}" for m, _, a in LEAGUE_MODES],
         "temp": temp,
         "matchSeconds": runner.match_seconds,
         "anchor": contenders[anchor][0],

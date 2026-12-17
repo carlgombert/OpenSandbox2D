@@ -11,7 +11,7 @@ namespace OpenSandbox2D.ArenaGym;
 public static class Program
 {
     /// <summary>Bumped whenever the stdio protocol or a vector layout changes; checked by the Python trainer.</summary>
-    public const int GymProtocolVersion = 2;
+    public const int GymProtocolVersion = 3;
 
     public static int Main(string[] args)
     {
@@ -32,6 +32,7 @@ public static class Program
             "--replay" => ArenaTelemetryCommands.RunReplay(repoRoot, args),
             "--verify-parity" => RunVerifyParity(args),
             "--list-weapons" => RunListWeapons(repoRoot),
+            "--convert-recordings" => ArenaRecordingConverter.Run(repoRoot, args),
             _ => InvalidCommand(cmd)
         };
     }
@@ -50,6 +51,7 @@ public static class Program
         Console.Error.WriteLine("  --matches <jobs.jsonl> <results.jsonl>      Play a list of matches, one result line each");
         Console.Error.WriteLine("  --heatmap <policy.json> <out.json> [--episodes N]");
         Console.Error.WriteLine("  --replay <policy.json> <out.json> [--mode M] [--map I] [--hunter 0|1]");
+        Console.Error.WriteLine("  --convert-recordings <recordingsDir> <outDir>   (human recordings -> layout-2 imitation data)");
         Console.Error.WriteLine("  --verify-parity <policy.json>               Print deterministic forward logits");
         Console.Error.WriteLine("  --list-weapons                              List trainable Arena weapon ids");
     }
@@ -72,7 +74,7 @@ public static class Program
     ///   2 = STEP(i32 move, aim, combat) -> OBSERVATION, f32 reward, u8 terminated, u8 truncated, u8 respawned,
     ///             i32 kills, i32 deaths, f32 dmgDealt, f32 dmgTaken, u8 won
     ///   3 = LOAD_POLICY(i32 slot, i32 pathLen, utf8 path) -> u8 ok
-    ///   4 = HELLO -> i32 protocolVersion, i32 obsDim, i32 privDim, i32 hiddenDim
+    ///   4 = HELLO -> i32 protocolVersion, i32 obsDim, i32 privDim, i32 hiddenDim, i32 moveActions
     /// OBSERVATION = f32[obsDim] obs, f32[privDim] privileged, u8 expertMove, u8 expertAim, u8 expertCombat, u8 expertValid
     /// </summary>
     private static int RunGymServer(string repoRoot)
@@ -191,6 +193,7 @@ public static class Program
                 output.Write(ArenaNeuralPolicy.ObsDim);
                 output.Write(ArenaHeadlessSim.PrivDim);
                 output.Write(ArenaNeuralPolicy.HiddenDim);
+                output.Write(ArenaNeuralPolicy.MoveActions);
                 output.Flush();
             }
             else
@@ -218,9 +221,9 @@ public static class Program
             return 2;
         }
 
-        var h = new float[ArenaNeuralPolicy.HiddenDim];
-        var obs = new float[ArenaNeuralPolicy.ObsDim];
-        var move = new float[ArenaNeuralPolicy.MoveActions];
+        var h = new float[policy.Hidden];
+        var obs = new float[policy.ObsSize];
+        var move = new float[policy.MoveCount];
         var aim = new float[ArenaNeuralPolicy.AimActions];
         var combat = new float[ArenaNeuralPolicy.CombatActions];
 

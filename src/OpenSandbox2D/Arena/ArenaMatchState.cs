@@ -82,6 +82,8 @@ public sealed class ArenaMatchState
     public ArenaMatchPhase Phase { get; private set; } = ArenaMatchPhase.Warmup;
     public float PhaseTimer { get; private set; } = WarmupSeconds;
     public float TimeRemaining { get; private set; }
+    /// <summary>Number of tiers on the Gun Game ladder (the Gun Game score limit).</summary>
+    public int GunGameTierCount => _catalog.GunGameLadder.Count;
     public int AlphaScore { get; set; }
     public int BravoScore { get; set; }
     public int RoundNumber { get; set; } = 1;
@@ -155,6 +157,19 @@ public sealed class ArenaMatchState
 
     public ArenaCombatant? Find(string? key) =>
         !string.IsNullOrWhiteSpace(key) && _byKey.TryGetValue(key, out var c) ? c : null;
+
+    /// <summary>
+    /// Replaying a recording: sets the clock and score as recorded instead of simulating them, so the
+    /// observation's time-left and score-line features match what the fighter faced.
+    /// </summary>
+    public void ApplyReplayClock(ArenaMatchPhase phase, float timeRemaining, int round, int alphaScore, int bravoScore)
+    {
+        Phase = phase;
+        TimeRemaining = timeRemaining;
+        RoundNumber = round;
+        AlphaScore = alphaScore;
+        BravoScore = bravoScore;
+    }
 
     public ArenaCombatant? FindPlayer(int simId) => Find(ArenaCombatant.PlayerKey(simId));
     public ArenaCombatant? FindBot(string botId) => Find(ArenaCombatant.BotKey(botId));
@@ -430,6 +445,7 @@ public sealed class ArenaMatchState
             if (!teamKill)
             {
                 killer.Kills++;
+                killer.KillsByVictim[victim.Key] = killer.KillsOn(victim.Key) + 1;
                 killer.CurrentStreak++;
                 if (killer.CurrentStreak > killer.BestStreak)
                     killer.BestStreak = killer.CurrentStreak;

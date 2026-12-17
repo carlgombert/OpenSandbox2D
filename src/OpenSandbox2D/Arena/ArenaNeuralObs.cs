@@ -41,7 +41,7 @@ public static class ArenaNeuralObs
         return 3;
     }
 
-    private static Weapon? ActiveWeaponOf(ArenaMatchState match, IReadOnlyDictionary<string, Weapon> weapons, ArenaCombatant c)
+    internal static Weapon? ActiveWeaponOf(ArenaMatchState match, IReadOnlyDictionary<string, Weapon> weapons, ArenaCombatant c)
         => weapons.TryGetValue(match.ActiveWeaponIdFor(c), out var w) ? w : null;
 
     private static readonly (float Cos, float Sin)[] RayDirs = BuildRayDirs();
@@ -262,6 +262,12 @@ public static class ArenaNeuralObs
         float angle = moveAction * (MathF.Tau / 8f);
         return (MathF.Cos(angle), MathF.Sin(angle));
     }
+
+    /// <summary>Wall distance along evenly spaced ray <paramref name="i"/> of 12, as a fraction of <see cref="MaxRaycastDist"/>.</summary>
+    internal static float RadialRay(TileMap map, NavGrid nav, float cx, float cy, int i)
+        => CastRadialRay(map, nav, cx, cy, RayDirs[i].Cos, RayDirs[i].Sin);
+
+    internal const int RadialRays = RadialRayCount;
 
     private static float CastRadialRay(TileMap map, NavGrid nav, float ox, float oy, float dx, float dy)
     {
