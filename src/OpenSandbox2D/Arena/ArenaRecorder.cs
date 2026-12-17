@@ -28,14 +28,16 @@ public readonly record struct ArenaBodySample(
 /// Writes one arena match as JSON Lines: a header, then a frame every <see cref="SampleInterval"/> seconds of the
 /// whole match state and the local player's controls, plus match events and gunshots as they happen. The
 /// recording holds raw state rather than a network observation, so any later observation layout can be rebuilt
-/// from it. Lines are kept in memory and handed to the writer as whole lines every <see cref="FlushInterval"/>
+/// from it. A "map" line holds the battleground's walls and exact prop hitboxes as the game plays them (see
+/// <see cref="ArenaMapGeometry"/>), and a "solids" line follows if the hitboxes ever change. Lines are kept in memory and handed to the writer as whole lines every <see cref="FlushInterval"/>
 /// seconds, so a crash or force quit loses at most that much and leaves complete lines behind (a reader should
 /// still skip a final line cut off mid-write). An "end" line marks a match that closed normally.
 /// Pure C#: the caller supplies the writer and the samples.
 /// </summary>
 public sealed class ArenaRecorder : IDisposable
 {
-    public const int FormatVersion = 1;
+    /// <summary>2: adds the "map" line (walls and prop hitboxes) and "solids" lines.</summary>
+    public const int FormatVersion = 2;
     public const float SampleInterval = 0.05f;
     public const float FlushInterval = 1f;
 
@@ -138,6 +140,32 @@ public sealed class ArenaRecorder : IDisposable
                 y = R1(e.Y)
             });
         }
+    }
+
+    /// <summary>The battleground's collision geometry. Written once, as soon as the match's map is loaded.</summary>
+    public void RecordMap(ArenaMapGeometry geometry)
+    {
+        if (_ended) return;
+        Write(new
+        {
+            type = "map",
+            t = R3(_time),
+            id = geometry.Id,
+            width = geometry.Width,
+            height = geometry.Height,
+            tileSize = geometry.TileSize,
+            legend = "# wall, ~ solid tile bullets pass through, . floor; props are in solids as [x, y, w, h]",
+            walls = geometry.Walls,
+            solids = geometry.Solids,
+            props = geometry.Props
+        });
+    }
+
+    /// <summary>The prop hitboxes changed during the match (moving solids): the full new list.</summary>
+    public void RecordSolids(IReadOnlyList<float[]> solids)
+    {
+        if (_ended) return;
+        Write(new { type = "solids", t = R3(_time), solids });
     }
 
     public void RecordShot(string shooterKey, float x, float y, string weaponId)

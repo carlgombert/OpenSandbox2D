@@ -15,6 +15,8 @@ public partial class Game1
     private ArenaRecorder? _arenaRecorder;
     private ArenaMatchState? _arenaRecordedMatch;
     private bool _arenaRecordNextMatch;
+    private bool _arenaRecordedMap;
+    private IReadOnlyList<OpenSandbox2D.World.WorldSolidBox>? _arenaRecordedSolids;
 
     /// <summary>Marks the match about to start as one to record (called by the host and guest start paths).</summary>
     private void RequestArenaRecording() => _arenaRecordNextMatch = true;
@@ -37,6 +39,8 @@ public partial class Game1
             return;
         }
 
+        RecordArenaGeometry(world);
+
         var gun = world.Combat.System.Gun;
         bool melee = gun?.Weapon.IsMelee ?? true;
         var local = new ArenaLocalSample(
@@ -54,6 +58,24 @@ public partial class Game1
         ReportArenaRecorderFault();
     }
 
+    /// <summary>Walls and prop hitboxes once the battleground is loaded; the hitboxes again if they ever change.</summary>
+    private void RecordArenaGeometry(WorldScene world)
+    {
+        if (_arenaRecorder is null || _arenaMatch is null || world.Map.Id != _arenaMatch.Config.MapId)
+            return;
+        if (!_arenaRecordedMap)
+        {
+            _arenaRecorder.RecordMap(ArenaMapGeometry.Capture(world.Map));
+            _arenaRecordedMap = true;
+            _arenaRecordedSolids = world.Map.SolidBoxes;
+        }
+        else if (!ReferenceEquals(_arenaRecordedSolids, world.Map.SolidBoxes))
+        {
+            _arenaRecorder.RecordSolids(ArenaMapGeometry.SolidsOf(world.Map.SolidBoxes));
+            _arenaRecordedSolids = world.Map.SolidBoxes;
+        }
+    }
+
     private ArenaBodySample? BotBodySample(string botId)
     {
         foreach (var npc in _arenaBotNpcs)
@@ -69,6 +91,8 @@ public partial class Game1
         StopArenaRecording("replaced");
         _arenaRecordNextMatch = false;
         _arenaRecordedMatch = match;
+        _arenaRecordedMap = false;
+        _arenaRecordedSolids = null;
 
         var writer = _arenaRecordings!.TryCreate(match.Config, DateTime.Now, out string pathOrReason);
         if (writer is null)
