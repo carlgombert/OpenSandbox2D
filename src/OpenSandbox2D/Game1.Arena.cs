@@ -296,6 +296,7 @@ public partial class Game1
 
         if (_arenaMatch.Phase == ArenaMatchPhase.PostMatch)
         {
+            TickArenaRecording(dt, intent, world);
             if (!_arenaMatch.LocalPayoutClaimed && _arenaMatch.LocalPayout.Total > 0)
             {
                 _arenaMatch.LocalPayoutClaimed = true;
@@ -338,6 +339,7 @@ public partial class Game1
             }
 
             _arenaMatch.Step(dt, world.Map);
+            RecordArenaEvents();
             PushArenaRegen(world, local);
             ProcessArenaMatchEvents(world);
 
@@ -357,8 +359,11 @@ public partial class Game1
                 _arenaMatch.Combatants);
             // Warning rings and UAV timers run here; the host sends where each mortar shell really lands.
             _ = _arenaMatch.Streaks.Step(dt);
+            RecordArenaEvents();
             _arenaMatch.ClearEvents();
         }
+
+        TickArenaRecording(dt, intent, world);
     }
 
     /// <summary>
@@ -594,6 +599,7 @@ public partial class Game1
                 _arenaMatchSeed, nets, cfg.ManhuntHunterKey));
         }
 
+        RequestArenaRecording();
         EnterArenaBattleground();
     }
 
@@ -740,7 +746,10 @@ public partial class Game1
                 ? ArenaCombatant.BotKey(shooter.Id)
                 : ArenaNetIds.KeyFromWorld(e.OwnerPlayerId, localArenaId);
             if (e.Kind == CombatEventKind.Shot && shooterKey.Length > 0)
+            {
                 _arenaMatch.RecordShotForRadar(shooterKey, e.X, e.Y, e.WeaponId);
+                RecordArenaShot(shooterKey, e.X, e.Y, e.WeaponId);
+            }
             if (IsLanHost && e.Npc is { IsArenaBot: true } bot && !e.Remote)
                 _netHost!.Broadcast(new NpcShotMessage(bot.Id, e.X + e.DirX * 96f, e.Y + e.DirY * 96f, e.WeaponId));
             return;
@@ -865,6 +874,7 @@ public partial class Game1
     /// </summary>
     private void AbandonArena()
     {
+        StopArenaRecording("abandoned");
         _arenaMatch = null;
         _arenaBotNpcs.Clear();
         _arenaBotBrain.Reset();
@@ -908,6 +918,7 @@ public partial class Game1
     private void ReturnFromArenaMatch()
     {
         bool wasHost = IsLanHost;
+        StopArenaRecording("left");
         _arenaMatch = null;
         _arenaBotNpcs.Clear();
         _arenaBotBrain.Reset();
@@ -1119,6 +1130,7 @@ public partial class Game1
                 {
                     LocalViewerSimId = LocalNetId
                 };
+                RequestArenaRecording();
                 int huntedCount = Math.Max(1, start.Combatants.Count(x => (ArenaTeam)x.Team != ArenaTeam.Bravo));
                 int hunterMaxHp = ArenaMatchState.ManhuntHunterMaxHealth(huntedCount);
                 foreach (var c in start.Combatants)
