@@ -1,0 +1,34 @@
+\emph{OpenSandbox2D} is a 2D game with a 3/4 top-down view. Its Arena
+mode has hand-written scripted bots in four difficulty tiers
+(\texttt{Recruit}, \texttt{Regular}, \texttt{Hardened},
+\texttt{Veteran}). We train a fifth kind of bot,
+\texttt{BotDifficulty.Neural}, whose decisions come from a small
+recurrent neural network: an 84-number observation of the bot's
+surroundings passes through a 128-unit Gated Recurrent Unit (GRU) to
+three discrete action heads (\texttt{Move}, \texttt{Aim},
+\texttt{Combat}). One network plays all five game modes (Team
+Deathmatch, Free-For-All, Gun Game, Flashlight and Manhunt, the last
+from both sides), all weapon rules and all three maps.
+
+Training runs the real C\# game code in headless worker processes and
+has four stages. (1) \textbf{Imitation.} The network first learns to
+copy the \texttt{Veteran} bot: behavioural cloning on the bot's own
+games, followed by three rounds of DAgger, in which the network plays
+and the scripted bot labels every situation the network reaches. (2)
+\textbf{Critic warm-up.} A value network that sees privileged match
+state learns to predict returns while the policy stays frozen. (3)
+\textbf{Curriculum reinforcement learning.} Proximal policy optimisation
+(PPO) against scripted lobbies of increasing difficulty, with a decaying
+penalty that keeps the movement and aiming behaviour close to the
+imitation policy early on. (4) \textbf{League self-play.} The main agent
+trains against a pool of its own past versions, chosen by prioritised
+fictitious self-play, while a second ``exploiter'' agent searches for
+weaknesses in the latest version and adds what it finds to the pool.
+About ten million decisions are spent in total.
+
+Every checkpoint is scored during training; the best few are re-scored
+on fresh matches and the winner becomes the champion. The champion is
+then evaluated on a third, disjoint set of matches: 200 matches in each
+of 13 test suites with 95\% confidence intervals, and a Bradley--Terry
+rating league against the scripted bots and earlier checkpoints. The
+whole procedure is repeated with three training seeds.

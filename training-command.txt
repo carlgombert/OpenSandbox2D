@@ -1,0 +1,2 @@
+SEEDS=1 GROUP=short caffeinate -i tools/arena_rl/run_seeds.sh \
+  --curriculum-steps 3000000 --selfplay-steps 4000000 --selfplay-gens 8
