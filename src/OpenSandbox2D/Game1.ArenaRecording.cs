@@ -31,6 +31,8 @@ public partial class Game1
 
         if (_arenaMatch.Phase == ArenaMatchPhase.PostMatch)
         {
+            // The winning kill ends the match at once: keep its events (kill, match ended) before closing.
+            RecordArenaEvents();
             StopArenaRecording("matchEnded");
             return;
         }
