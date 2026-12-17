@@ -2,6 +2,8 @@ using System.Text.Json;
 using OpenSandbox2D.Arena;
 using OpenSandbox2D.Combat;
 using OpenSandbox2D.Looks;
+using OpenSandbox2D.Rendering;
+using OpenSandbox2D.World;
 using Xunit;
 
 namespace OpenSandbox2D.Tests;
@@ -148,6 +150,45 @@ public sealed class ArenaRecorderTests : IDisposable
         rec.Tick(0.1f, match, Input(), Local, _ => null);
         rec.End("quit", match);
         Assert.NotNull(rec.Fault);
+    }
+
+    [Fact]
+    public void MapLine_HoldsWallsAndTheRealPropHitboxes()
+    {
+        var root = RepoRoot();
+        var defs = Directory.EnumerateFiles(Path.Combine(root, "content", "props"), "*.prop.json", SearchOption.AllDirectories)
+            .Select(PropDef.LoadFromFile).ToDictionary(d => d.Id, StringComparer.OrdinalIgnoreCase);
+        var map = MapLoader.LoadFromFile(Path.Combine(root, "content", "maps", "arena_yard.json"), defs);
+        var geometry = ArenaMapGeometry.Capture(map);
+
+        var match = NewMatch();
+        var sw = new StringWriter();
+        var rec = new ArenaRecorder(sw);
+        rec.Begin(match, "solo", "p:0", DateTime.UtcNow);
+        rec.RecordMap(geometry);
+        rec.End("left", match);
+
+        var line = Lines(sw.ToString()).Single(l => l.GetProperty("type").GetString() == "map");
+        Assert.Equal("arena_yard", line.GetProperty("id").GetString());
+        var walls = line.GetProperty("walls").EnumerateArray().Select(r => r.GetString()!).ToList();
+        Assert.Equal(map.Height, walls.Count);
+        Assert.All(walls, r => Assert.Equal(map.Width, r.Length));
+        for (int ty = 0; ty < map.Height; ty++)
+            for (int tx = 0; tx < map.Width; tx++)
+                Assert.Equal(map.IsBlocked(tx, ty), walls[ty][tx] != '.');
+        Assert.Contains(walls, r => r.Contains('#'));
+
+        var solids = line.GetProperty("solids").EnumerateArray().ToList();
+        Assert.Equal(map.SolidBoxes.Count, solids.Count);
+        for (int i = 0; i < solids.Count; i++)
+        {
+            Assert.Equal(map.SolidBoxes[i].X, solids[i][0].GetSingle());
+            Assert.Equal(map.SolidBoxes[i].W, solids[i][2].GetSingle());
+            Assert.Equal(map.SolidBoxes[i].H, solids[i][3].GetSingle());
+        }
+        // Real hitboxes, not the 16-px stubs a map gets when loaded without prop definitions
+        Assert.True(solids.Sum(b => b[2].GetSingle() * b[3].GetSingle()) > 10 * solids.Count * 16f);
+        Assert.Equal(map.Objects.Count, line.GetProperty("props").GetArrayLength());
     }
 
     private sealed class BrokenWriter : StringWriter
