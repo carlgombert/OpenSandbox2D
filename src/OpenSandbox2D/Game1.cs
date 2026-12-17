@@ -188,6 +188,7 @@ public partial class Game1 : Game
         Directory.CreateDirectory(_savesDir);
         var logPath = Path.Combine(paths.UserRoot, "logs", "game.log");
         var shotDir = Path.Combine(paths.UserRoot, "screenshots");
+        _arenaRecordings = new ArenaRecordingStore(Path.Combine(paths.UserRoot, "recordings", "arena"));
         _log = new GameLog(logPath);
         _log.Info(paths.Packaged ? $"Game starting (content {paths.ContentRoot}, user data {paths.UserRoot})" : "Game starting");
 
@@ -1436,6 +1437,7 @@ public partial class Game1 : Game
 
     protected override void UnloadContent()
     {
+        StopArenaRecording("quit");
         LeaveLan();
         StopLanBrowse();
         _events.Unsubscribe<MapChangeRequest>(OnMapChangeRequest);
