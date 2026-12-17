@@ -70,7 +70,8 @@ public sealed record NpcHitMessage(
     float Knockback,
     float DirX,
     float DirY,
-    string WeaponId) : NetMessage;
+    string WeaponId,
+    bool Headshot = false) : NetMessage;
 
 /// <summary>Host → guests: an NPC fired at a ground point.</summary>
 public sealed record NpcShotMessage(string NpcId, float TargetX, float TargetY, string WeaponId) : NetMessage;
@@ -212,7 +213,9 @@ public sealed record ArenaScoreRowNet(
     int GunGameTier,
     bool Alive,
     int Health,
-    int ArmorHp);
+    int ArmorHp,
+    int CurrentStreak = 0,
+    byte StreakFlags = 0);
 
 /// <summary>Guest → host: walk-in lobby action (join, leave, switch team, ready, loadout).</summary>
 public sealed record ArenaLobbyActionMessage(
@@ -294,12 +297,19 @@ public sealed record ArenaRespawnNoticeMessage(
     int ArmorHp,
     int GunGameTier) : NetMessage;
 
-/// <summary>Bidirectional: activate a ready killstreak (UAV Recon, Heavy Flak Vest, Mortar Strike).</summary>
+/// <summary>
+/// Guest → host: activate my highest ready killstreak. Host → Arena players: <see cref="CombatantKey"/>
+/// (a player or a bot) just started <see cref="StreakKind"/> (UAV Recon, Heavy Flak Vest, Mortar Strike).
+/// </summary>
 public sealed record ArenaStreakCallMessage(
     int NetId,
     byte StreakKind,
     float TargetX,
-    float TargetY) : NetMessage;
+    float TargetY,
+    string CombatantKey = "") : NetMessage;
 
 /// <summary>Host → Arena players: return everyone back to the Arena lobby after post-match.</summary>
 public sealed record ArenaMatchReturnMessage() : NetMessage;
+
+/// <summary>Host → Arena players: a Mortar Strike shell landed here (the host already dealt its damage).</summary>
+public sealed record ArenaMortarImpactMessage(float X, float Y, float Radius) : NetMessage;

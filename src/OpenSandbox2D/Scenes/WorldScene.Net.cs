@@ -93,7 +93,7 @@ public sealed partial class WorldScene
     /// <summary>Host: a guest's bullet struck <paramref name="npc"/>, which stands on this map.</summary>
     public void ApplyRemoteNpcHit(Npc npc, NpcHitMessage hit) =>
         _combat.System.ApplyNpcHit(npc, hit.Damage, hit.Knockback, hit.DirX, hit.DirY, hit.WeaponId,
-            NetProtocol.SimIdFor(hit.NetId));
+            NetProtocol.SimIdFor(hit.NetId), hit.Headshot ? HitZone.Head : HitZone.Torso);
 
     /// <summary>Remote avatars on this map become bullet targets for this frame.</summary>
     private void SyncRemoteBodies()
@@ -104,7 +104,8 @@ public sealed partial class WorldScene
         {
             if (!OnThisMap(rp) || rp.State!.Health <= 0)
                 continue;
-            bodies.Add(new RemoteBody(rp.SimId, rp.X + Player.BodyWidth / 2f, rp.Y + Player.BodyHeight));
+            var facing = Enum.IsDefined(typeof(Facing), (int)rp.State!.Facing) ? (Facing)rp.State.Facing : Facing.South;
+            bodies.Add(new RemoteBody(rp.SimId, rp.X + Player.BodyWidth / 2f, rp.Y + Player.BodyHeight, facing));
         }
     }
 
@@ -124,7 +125,8 @@ public sealed partial class WorldScene
                 break;
             case CombatEventKind.NpcHit when _netGuest && !e.PostMortem && e.Npc is { } npc:
                 var knock = _weapons.TryGetValue(e.WeaponId, out var w) ? w.Knockback : 0f;
-                NetOutbox.Add(new NpcHitMessage(NetId, npc.Id, e.Damage, knock, e.DirX, e.DirY, e.WeaponId));
+                NetOutbox.Add(new NpcHitMessage(NetId, npc.Id, e.Damage, knock, e.DirX, e.DirY, e.WeaponId,
+                    e.HitZone == HitZone.Head));
                 break;
         }
     }
@@ -187,7 +189,7 @@ public sealed partial class WorldScene
 
     private string RemoteSpriteId(RemotePlayer rp)
     {
-        if (ArenaMatch is { } m && m.IsHunter(m.FindPlayer(rp.SimId)))
+        if (ArenaMatch is { } m && m.IsHunter(m.FindPlayer(rp.NetId)))   // arena ids are net ids
             return ArenaMatchState.ManhuntHunterSpriteId;
         var spriteId = PlayerLookComposer.SpriteIdFor(rp.SimId);
         return _sprites.TryGetCharacter(spriteId, out _, out _) ? spriteId : "player";

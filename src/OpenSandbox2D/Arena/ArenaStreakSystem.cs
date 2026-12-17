@@ -154,7 +154,16 @@ public sealed class ArenaStreakSystem
         var kind = HighestReady(owner);
         if (kind == ArenaStreakKind.None)
             return ArenaStreakKind.None;
+        Activate(kind, owner, targetX, targetY);
+        return kind;
+    }
 
+    /// <summary>
+    /// Starts <paramref name="kind"/> for <paramref name="owner"/> whether or not this copy thinks it is ready
+    /// (a LAN guest mirroring the host's call: the host already checked).
+    /// </summary>
+    public void Activate(ArenaStreakKind kind, ArenaCombatant owner, float targetX, float targetY)
+    {
         switch (kind)
         {
             case ArenaStreakKind.UavRecon:
@@ -175,8 +184,6 @@ public sealed class ArenaStreakSystem
                     targetX, targetY, MortarZoneRadius, MortarWarningSeconds, shells: 4));
                 break;
         }
-
-        return kind;
     }
 
     public bool HasUavFor(string viewerKey, ArenaTeam viewerTeam, bool isTeamMode)

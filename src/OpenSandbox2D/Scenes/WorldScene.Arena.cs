@@ -61,7 +61,25 @@ public partial class WorldScene
     public void CollectManhuntHuntedBeams(List<(float X, float Y, float AimAngle)> into)
     {
         into.Clear();
-        if (ArenaMatch is not { Config.IsManhunt: true } m)
+        if (ArenaMatch is { Config.IsManhunt: true })
+            CollectFlashlightBeams(into);
+    }
+
+    /// <summary>
+    /// The other flashlights in a dark match, as the local viewer sees them sweep the arena: every living
+    /// fighter but the viewer (and Piggy, who carries none). Their beams light the ground; whoever holds one
+    /// still only shows up inside the viewer's own cone.
+    /// </summary>
+    public void CollectOtherFlashlightBeams(List<(float X, float Y, float AimAngle)> into)
+    {
+        into.Clear();
+        if (IsArenaFlashlightActive)
+            CollectFlashlightBeams(into);
+    }
+
+    private void CollectFlashlightBeams(List<(float X, float Y, float AimAngle)> into)
+    {
+        if (ArenaMatch is not { } m)
             return;
 
         foreach (var c in m.Combatants)
@@ -89,7 +107,8 @@ public partial class WorldScene
             {
                 foreach (var rp in RemotePlayers)
                 {
-                    if (rp.SimId != c.SimId || !OnThisMap(rp) || rp.State is not { Health: > 0 } s)
+                    // Arena ids are LAN net ids; rp.SimId is the world id (100 + net id).
+                    if (rp.NetId != c.SimId || !OnThisMap(rp) || rp.State is not { Health: > 0 } s)
                         continue;
                     float hx = rp.X + Player.BodyWidth * 0.5f;
                     float hy = rp.Y + Player.BodyHeight - ArenaFlashlight.SightOffsetAboveFeet;
@@ -204,6 +223,10 @@ public partial class WorldScene
     }
 
     public void RefillArenaWeapons() => _combat.System.Reset();
+
+    /// <summary>LAN guest: a Mortar Strike shell the host already resolved lands here. Flash and sound only.</summary>
+    public void ShowArenaExplosion(float x, float y, float radius) =>
+        _combat.System.ShowExplosion(x, y, radius, "mortar");
 
     public void TriggerArenaMortarExplosion(
         float x,
@@ -421,7 +444,7 @@ public partial class WorldScene
             {
                 if (!OnThisMap(rp) || rp.State is not { Health: > 0 })
                     continue;
-                var c = ArenaMatch.FindPlayer(rp.SimId);
+                var c = ArenaMatch.FindPlayer(rp.NetId);
                 if (c is null || !c.Alive || c.IsManhuntHunter)
                     continue;
                 int bx = PixelSnap.ToScreen(rp.X + Player.BodyWidth * 0.5f, _camera.X);

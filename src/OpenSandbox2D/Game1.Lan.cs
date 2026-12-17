@@ -1,3 +1,4 @@
+using OpenSandbox2D.Arena;
 using System.Net.Sockets;
 using OpenSandbox2D.Combat;
 using OpenSandbox2D.Core;
@@ -292,6 +293,13 @@ public partial class Game1
 
     private void ApplyGuestNpcHit(NpcHitMessage hit, WorldScene? world)
     {
+        // Arena bots are not town NPCs: they belong to the match.
+        if (ArenaMatchState.IsArenaBotId(hit.NpcId))
+        {
+            ApplyGuestArenaBotHit(hit with { Damage = Math.Max(0, hit.Damage) }, world);
+            return;
+        }
+
         if (_npcWorld.Find(hit.NpcId) is not { IsDead: false } npc || hit.Damage <= 0)
             return;
         var damage = Math.Min(hit.Damage, 300);   // a sanity cap above a critical sniper headshot
@@ -351,6 +359,8 @@ public partial class Game1
         if (!_lanJoined)
             return;
         _npcSync.Update(_npcWorld.All, dt);
+        if (_arenaBotNpcs.Count > 0)
+            _arenaBotSync.Update(_arenaBotNpcs, dt);   // glide between the host's 10 Hz snapshots
         TickGuestPoliceTimers(dt);
         if (Tick(ref _lanStateTimer, dt, NetProtocol.PlayerStateInterval) && LocalState() is { } state)
             client.Send(state);
@@ -384,28 +394,18 @@ public partial class Game1
                 world?.ReplayRemoteShot(shot);
                 break;
             case NpcSnapshotMessage snap when _lanJoined:
-                _npcSync.Apply(snap, new NpcWorldRoster(_npcWorld));
-                if (_arenaBotNpcs.Count > 0)
-                {
-                    foreach (var s in snap.Npcs)
-                    {
-                        var bot = _arenaBotNpcs.FirstOrDefault(n => string.Equals(n.Id, s.Id, StringComparison.OrdinalIgnoreCase));
-                        if (bot is null) continue;
-                        bot.X = s.X;
-                        bot.Y = s.Y;
-                        bot.Facing = Enum.IsDefined(typeof(Facing), (int)s.Facing) ? (Facing)s.Facing : bot.Facing;
-                        bot.AnimFrame = s.AnimFrame;
-                        bot.Anim.SetRemote(s.AnimFrame, bot.Facing);
-                        bot.IsMoving = s.Moving;
-                        if (s.Spawn is not null && !string.IsNullOrEmpty(s.Spawn.WeaponId))
-                            bot.ArenaWeaponId = s.Spawn.WeaponId;
-                        if (s.Health <= 0 && !bot.IsDead)
-                            bot.Health.Damage(bot.Health.Current);
-                        else if (s.Health > 0 && bot.IsDead)
-                            bot.Health.SetMaxAndRevive(Math.Max(bot.Health.Max, s.Health));
-                    }
-                }
+            {
+                // The host's Arena bots ride along in its NPC snapshot. They must never become town NPCs here
+                // (that spawned a second, ghost copy of every bot); the match's own bot list follows them instead.
+                var town = new List<NpcState>(snap.Npcs.Count);
+                var bots = new List<NpcState>();
+                foreach (var s in snap.Npcs)
+                    (ArenaMatchState.IsArenaBotId(s.Id) ? bots : town).Add(s);
+                _npcSync.Apply(bots.Count == 0 ? snap : new NpcSnapshotMessage(town), new NpcWorldRoster(_npcWorld));
+                if (_arenaBotNpcs.Count > 0 && bots.Count > 0)
+                    ApplyArenaBotSnapshot(bots);
                 break;
+            }
             case NpcShotMessage ns when _lanJoined:
                 _lanNpcShots.Add(new ShotRequest(ns.NpcId, ns.TargetX, ns.TargetY,
                     string.IsNullOrEmpty(ns.WeaponId) ? null : ns.WeaponId));
@@ -438,6 +438,28 @@ public partial class Game1
                     HandleGuestArenaNetMessage(message);
                 break;
         }
+    }
+
+    /// <summary>Guest: the host's Arena bots, steered like any replicated NPC (position, pose, health, limbs).</summary>
+    private void ApplyArenaBotSnapshot(List<NpcState> bots)
+    {
+        foreach (var s in bots)
+        {
+            var bot = _arenaBotNpcs.FirstOrDefault(n => string.Equals(n.Id, s.Id, StringComparison.OrdinalIgnoreCase));
+            if (bot is null)
+                continue;
+            if (s.Spawn is not null && !string.IsNullOrEmpty(s.Spawn.WeaponId))
+                bot.ArenaWeaponId = s.Spawn.WeaponId;
+            if (s.Health > 0 && bot.IsDead)
+            {
+                bot.Health.SetMaxAndRevive(Math.Max(bot.Health.Max, s.Health));
+                bot.BodyDamage.Reset();
+                bot.X = s.X;   // a respawn is a jump, not a glide across the map
+                bot.Y = s.Y;
+            }
+        }
+
+        _arenaBotSync.Apply(new NpcSnapshotMessage(bots), new FixedNpcRoster(_arenaBotNpcs));
     }
 
     /// <summary>The host let us in: start a fresh free-play session (nothing is saved) where the host's guests spawn.</summary>
