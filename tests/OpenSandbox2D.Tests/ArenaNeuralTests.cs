@@ -1,6 +1,7 @@
 using OpenSandbox2D.Arena;
 using OpenSandbox2D.Combat;
 using OpenSandbox2D.Entities;
+using OpenSandbox2D.Rendering;
 using OpenSandbox2D.World;
 using Xunit;
 
@@ -29,6 +30,71 @@ public sealed class ArenaNeuralTests
             WeaponCatalog.LoadFromFile(Path.Combine(data, "weapons.json")),
             CombatConfig.LoadFromFile(Path.Combine(data, "combat.json")),
             MapLoader.LoadFromFile(Path.Combine(root, "content", "maps", mapId + ".json")));
+    }
+
+    /// <summary>Deterministic small random weights: exercises the full forward pass without the shipped file.</summary>
+    private static ArenaNeuralPolicy RandomPolicy(int seed)
+    {
+        var rng = new Random(seed);
+        float[] R(int n, float scale)
+        {
+            var a = new float[n];
+            for (int i = 0; i < n; i++) a[i] = ((float)rng.NextDouble() * 2f - 1f) * scale;
+            return a;
+        }
+        const int H = ArenaNeuralPolicy.HiddenDim;
+        return new ArenaNeuralPolicy(1, 1, "test",
+            R(H * ArenaNeuralPolicy.ObsDim, 0.2f), R(H, 0.1f),
+            R(3 * H * H, 0.1f), R(3 * H, 0.1f),
+            R(3 * H * H, 0.1f), R(3 * H, 0.1f),
+            R(ArenaNeuralPolicy.MoveActions * H, 0.3f), R(ArenaNeuralPolicy.MoveActions, 0.1f),
+            R(ArenaNeuralPolicy.AimActions * H, 0.3f), R(ArenaNeuralPolicy.AimActions, 0.1f),
+            R(ArenaNeuralPolicy.CombatActions * H, 0.3f), R(ArenaNeuralPolicy.CombatActions, 0.1f));
+    }
+
+    private static (ArenaMatchState Match, List<Npc> Npcs) StartMatch(
+        ArenaCatalog catalog, IReadOnlyDictionary<string, Weapon> weapons, TileMap map, ArenaModeKind mode, int bots, int seed)
+    {
+        var cfg = new ArenaMatchConfig(
+            Mode: mode,
+            MapId: map.Id,
+            BotCount: bots,
+            BotDifficulty: BotDifficulty.Veteran,
+            Lighting: mode is ArenaModeKind.Flashlight or ArenaModeKind.Manhunt ? ArenaLightingPreset.Flashlight : ArenaLightingPreset.Night,
+            ManhuntHunterKey: mode == ArenaModeKind.Manhunt ? ArenaCombatant.BotKey("arena_bot_2") : "");
+        var match = new ArenaMatchState(cfg, catalog, weapons, seed: seed);
+        match.InitializeFromLobby(new ArenaLobbyState { Config = cfg }, map);
+        for (int i = 0; i < 35 && match.Phase == ArenaMatchPhase.Warmup; i++)
+            match.Step(0.1f, map);
+
+        var npcs = new List<Npc>();
+        foreach (var c in match.Combatants)
+        {
+            int tx = Math.Clamp((int)(c.X / map.TileSize), 1, map.Width - 2);
+            int ty = Math.Clamp((int)(c.Y / map.TileSize), 1, map.Height - 2);
+            npcs.Add(new Npc(c.BotId!, c.Name, c.Name, map.Id, tx, ty, map.TileSize, "", "sky", PanicKind.Fight, false, c.MaxHealth, c.BotId!)
+            {
+                IsDynamic = true,
+                ArenaTeam = (int)c.Team,
+                ArenaWeaponId = match.ActiveWeaponIdFor(c),
+                X = c.X - Npc.BodyWidth * 0.5f,
+                Y = c.Y - Npc.BodyHeight
+            });
+        }
+        return (match, npcs);
+    }
+
+    private static void StepWorld(ArenaBotBrain brain, ArenaCatalog catalog, IReadOnlyDictionary<string, Weapon> weapons,
+        TileMap map, ArenaMatchState match, List<Npc> npcs, CombatSystem combat, Player dummy, float dt)
+    {
+        brain.StepAll(dt, map, match, catalog.Bots, weapons, npcs, combat);
+        combat.Step(dt, map, npcs, dummy);
+        combat.ClearEvents();
+        foreach (var npc in npcs)
+            if (match.FindBot(npc.Id) is { Alive: true } bc)
+                ArenaVitalsSync.PullDamage(bc, npc.Health.Current, npc.ArenaArmorHp);
+        match.Step(dt, map);
+        match.ClearEvents();
     }
 
     [Fact]
@@ -84,8 +150,7 @@ public sealed class ArenaNeuralTests
     public void NeuralObsAndBotBrain_RunCleanlyAcrossModes(ArenaModeKind mode, bool firstBotIsHunter)
     {
         var (catalog, weapons, combatCfg, map) = LoadFixture("arena_killhouse");
-        var policy = ArenaNeuralPolicy.TryLoadFromFile(Path.Combine(RepoRoot(), "content", "data", "arena_neural_policy.json"));
-        Assert.NotNull(policy);
+        var policy = RandomPolicy(7);
 
         string hunterKey = mode == ArenaModeKind.Manhunt
             ? (firstBotIsHunter ? ArenaCombatant.BotKey("arena_bot_1") : ArenaCombatant.BotKey("arena_bot_2"))
@@ -194,5 +259,140 @@ public sealed class ArenaNeuralTests
         var combat = new CombatSystem(combatCfg, weapons, (tx, ty) => map.IsBlocked(tx, ty), seed: 5);
         var brain = new ArenaBotBrain(seed: 5) { NeuralPolicy = null };
         brain.StepAll(0.05f, map, match, catalog.Bots, weapons, npcs, combat);
+    }
+
+    [Fact]
+    public void PolicyFileForOldObservationSize_IsRejectedWithoutThrowing()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"arena_policy_old_{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(path, """{"version":1,"generation":9,"obsDim":72,"hiddenDim":128,"encW":"","encB":""}""");
+            var policy = ArenaNeuralPolicy.TryLoadFromFile(path, out string? error);
+            Assert.Null(policy);
+            Assert.Contains("72", error);
+
+            File.WriteAllText(path, "{ not json");
+            Assert.Null(ArenaNeuralPolicy.TryLoadFromFile(path));
+            Assert.Null(ArenaNeuralPolicy.TryLoadFromFile(path + ".missing"));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void EnemyWeaponClass_AppearsInObservationWhenEnemyIsVisible()
+    {
+        var (catalog, weapons, combatCfg, map) = LoadFixture("arena_pitch");
+        var (match, npcs) = StartMatch(catalog, weapons, map, ArenaModeKind.FreeForAll, 2, seed: 3);
+        var me = match.FindBot("arena_bot_1")!;
+        var foe = match.FindBot("arena_bot_2")!;
+        // Stand the enemy a short distance away in open ground, in front of us.
+        npcs[1].X = npcs[0].X + 40f;
+        npcs[1].Y = npcs[0].Y;
+        foe.X = npcs[1].X + Npc.BodyWidth * 0.5f;
+        foe.Y = npcs[1].Y + Npc.BodyHeight;
+        npcs[0].Facing = Facing.East;
+
+        var brain = new ArenaBotBrain(seed: 1);
+        var obs = new float[ArenaNeuralPolicy.ObsDim];
+        Assert.True(brain.BuildCurrentObs(map, match, catalog.Bots, weapons, npcs[0], me, obs));
+        Assert.Equal(1f, obs[44]);
+
+        weapons.TryGetValue(match.ActiveWeaponIdFor(foe), out var foeWeapon);
+        int cls = ArenaNeuralObs.WeaponClassIndex(foeWeapon);
+        for (int i = 0; i < ArenaNeuralObs.WeaponClassCount; i++)
+            Assert.Equal(i == cls ? 1f : 0f, obs[ArenaNeuralObs.PrimaryEnemyWeaponOffset + i]);
+        for (int i = 0; i < ArenaNeuralObs.WeaponClassCount; i++)
+            Assert.Equal(0f, obs[ArenaNeuralObs.SecondaryEnemyWeaponOffset + i]);
+    }
+
+    [Theory]
+    [InlineData(ArenaModeKind.FreeForAll, "arena_killhouse")]
+    [InlineData(ArenaModeKind.Flashlight, "arena_yard")]
+    [InlineData(ArenaModeKind.TeamDeathmatch, "arena_pitch")]
+    public void BuildCurrentObs_PredictsExactlyWhatLiveInferenceSees(ArenaModeKind mode, string mapId)
+    {
+        var (catalog, weapons, combatCfg, map) = LoadFixture(mapId);
+        var (match, npcs) = StartMatch(catalog, weapons, map, mode, mode == ArenaModeKind.TeamDeathmatch ? 4 : 4, seed: 21);
+        var brain = new ArenaBotBrain(seed: 4) { NeuralPolicy = RandomPolicy(11), NeuralTemperature = 0.4f };
+        foreach (var npc in npcs)
+            brain.PerBotDifficulty[npc.Id] = BotDifficulty.Neural;
+
+        var combat = new CombatSystem(combatCfg, weapons, (tx, ty) => map.IsBlocked(tx, ty), seed: 9);
+        var dummy = new Player(-99, -9999f, -9999f);
+        const float dt = 0.05f; // one decision per tick
+        var predicted = new float[ArenaNeuralPolicy.ObsDim];
+        float[]? live = null;
+        brain.DecisionTap = (id, o, _) =>
+        {
+            if (id == "arena_bot_1") live = (float[])o.Clone();
+        };
+
+        int compared = 0;
+        for (int t = 0; t < 160; t++)
+        {
+            var me = match.FindBot("arena_bot_1")!;
+            bool alive = brain.BuildCurrentObs(map, match, catalog.Bots, weapons, npcs[0], me, predicted, dt);
+            live = null;
+            StepWorld(brain, catalog, weapons, map, match, npcs, combat, dummy, dt);
+            if (!alive || live is null) continue;
+            for (int i = 0; i < predicted.Length; i++)
+                Assert.True(predicted[i] == live[i], $"tick {t}, obs[{i}]: predicted {predicted[i]} vs live {live[i]}");
+            compared++;
+        }
+        Assert.True(compared > 100, $"only {compared} ticks compared");
+    }
+
+    [Fact]
+    public void ExpertProbe_LabelsWithoutTouchingTheMatch()
+    {
+        var (catalog, weapons, combatCfg, map) = LoadFixture("arena_pitch");
+        var (match, npcs) = StartMatch(catalog, weapons, map, ArenaModeKind.FreeForAll, 3, seed: 5);
+        var learnerBrain = new ArenaBotBrain(seed: 2);
+        learnerBrain.PerBotDifficulty["arena_bot_1"] = BotDifficulty.Neural;
+        learnerBrain.ExternalBotIds.Add("arena_bot_1");
+        // Closed loop: the learner body executes the expert's own projected labels.
+        var label = new ArenaNeuralAction(ArenaNeuralPolicy.MoveNavPursuit, ArenaNeuralPolicy.AimLookLkpOrMove, ArenaNeuralPolicy.CombatHoldFire);
+        learnerBrain.ExternalActionProvider = _ => label;
+        var expert = new ArenaBotBrain(seed: 8);
+        var combat = new CombatSystem(combatCfg, weapons, (tx, ty) => map.IsBlocked(tx, ty), seed: 4);
+        var dummy = new Player(-99, -9999f, -9999f);
+        var obs = new float[ArenaNeuralPolicy.ObsDim];
+        var combatCounts = new int[ArenaNeuralPolicy.CombatActions];
+        int labelled = 0, seen = 0;
+
+        for (int t = 0; t < 600; t++)
+        {
+            var me = match.FindBot("arena_bot_1")!;
+            if (learnerBrain.BuildCurrentObs(map, match, catalog.Bots, weapons, npcs[0], me, obs, 0.05f))
+            {
+                var before = match.Combatants.Select(c => (c.X, c.Y, c.Health, c.ArmorHp, c.ActivePrimary, c.UavReady, c.FlakReady, c.MortarReady, c.AimAngle)).ToList();
+                var npcBefore = npcs.Select(n => (n.X, n.Y, n.VelX, n.VelY, n.Path.Count, n.PathIndex)).ToList();
+                int pings = match.Radar.Pings.Count;
+
+                bool ok = expert.TryLabelExpertAction(0.05f, map, match, catalog.Bots, weapons, npcs[0], me, npcs, learnerBrain, BotDifficulty.Veteran, out var act);
+                Assert.True(ok, $"tick {t}: phase {match.Phase}");
+                Assert.InRange(act.Move, 0, ArenaNeuralPolicy.MoveActions - 1);
+                Assert.InRange(act.Aim, 0, ArenaNeuralPolicy.AimActions - 1);
+                Assert.InRange(act.Combat, 0, ArenaNeuralPolicy.CombatActions - 1);
+                combatCounts[act.Combat]++;
+                labelled++;
+                if (obs[44] > 0.5f) seen++;
+                label = act;
+
+                Assert.Equal(before, match.Combatants.Select(c => (c.X, c.Y, c.Health, c.ArmorHp, c.ActivePrimary, c.UavReady, c.FlakReady, c.MortarReady, c.AimAngle)).ToList());
+                Assert.Equal(npcBefore, npcs.Select(n => (n.X, n.Y, n.VelX, n.VelY, n.Path.Count, n.PathIndex)).ToList());
+                Assert.Equal(pings, match.Radar.Pings.Count);
+            }
+            StepWorld(learnerBrain, catalog, weapons, map, match, npcs, combat, dummy, 0.05f);
+        }
+
+        Assert.True(labelled > 300, $"only {labelled} labelled ticks");
+        Assert.True(seen > 0, "the expert-driven learner never saw an enemy in 30 s");
+        Assert.True(combatCounts[ArenaNeuralPolicy.CombatFire] > 0,
+            $"expert never wanted to fire (enemy visible {seen} ticks, combat labels {string.Join(",", combatCounts)})");
     }
 }

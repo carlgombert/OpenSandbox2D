@@ -1,15 +1,16 @@
 """
-Compiles all collected OpenSandbox2D Arena RL telemetry (metrics.jsonl, eval_gen0/final.json,
-league.json, spatial map heatmaps, and 20 Hz neural-brain replays) into a single
-self-contained interactive HTML5 visualization dashboard: tools/arena_rl/report.html.
+Builds the self-contained HTML report of one training run from its run directory:
+metrics.jsonl, scores.json, eval/{imitation,champion,veteran,expert,league,selection}.json and the
+heatmaps and replays in telemetry/.
 
-Can also be run standalone after training:
-    python3 tools/arena_rl/visualize.py
+train.py calls this at the end of a run. To rebuild a report by hand:
+    python3 tools/arena_rl/visualize.py [tools/arena_rl/runs/<run_id>]
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -31,11 +32,16 @@ def _load_jsonl(path: Path) -> List[dict]:
     return out
 
 
-def build_report(tel_dir: Path, out_html: Path) -> Path:
-    metrics = _load_jsonl(tel_dir / "metrics.jsonl")
-    eval_gen0 = _load_json_opt(tel_dir / "eval_gen0.json")
-    eval_final = _load_json_opt(tel_dir / "eval_final.json")
-    league = _load_json_opt(tel_dir / "league.json")
+def build_report(run_dir: Path, out_html: Path) -> Path:
+    run_dir = Path(run_dir)
+    ev_dir = run_dir / "eval"
+    tel_dir = run_dir / "telemetry"
+    metrics = _load_jsonl(run_dir / "metrics.jsonl")
+    eval_imitation = _load_json_opt(ev_dir / "imitation.json")
+    eval_final = _load_json_opt(ev_dir / "champion.json")
+    eval_veteran = _load_json_opt(ev_dir / "veteran.json")
+    league = _load_json_opt(ev_dir / "league.json")
+    selection = _load_json_opt(ev_dir / "selection.json")
 
     heatmaps = []
     hm_manifest = _load_json_opt(tel_dir / "heatmaps_manifest.json") or []
@@ -55,9 +61,12 @@ def build_report(tel_dir: Path, out_html: Path) -> Path:
 
     bundle: Dict[str, Any] = {
         "bc": [m for m in metrics if m.get("kind") == "bc"],
-        "ppo": [m for m in metrics if m.get("kind") == "ppo"],
-        "evalGen0": eval_gen0,
+        "ppo": [m for m in metrics if m.get("kind") == "ppo" and m.get("agent", "main") == "main"],
+        "scores": [m for m in metrics if m.get("kind") == "score"],
+        "champion": selection["champion"] if selection else None,
+        "evalGen0": eval_imitation,
         "evalFinal": eval_final,
+        "evalVeteran": eval_veteran,
         "league": league,
         "heatmaps": heatmaps,
         "replays": replays,
@@ -68,6 +77,17 @@ def build_report(tel_dir: Path, out_html: Path) -> Path:
     out_html.parent.mkdir(parents=True, exist_ok=True)
     out_html.write_text(html, encoding="utf-8")
     return out_html
+
+
+def _main() -> int:
+    runs = Path(__file__).resolve().parent / "runs"
+    if len(sys.argv) > 1:
+        run_dir = Path(sys.argv[1])
+    else:
+        run_dir = runs / (runs / "LATEST").read_text(encoding="utf-8").strip()
+    out = build_report(run_dir, run_dir / "report.html")
+    print(out)
+    return 0
 
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
@@ -226,7 +246,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <header>
   <div>
     <h1>OpenSandbox2D Arena — Neural AI Training &amp; Intelligence Observatory</h1>
-    <div class="sub">Obs(72) → Linear(128)+Tanh → GRUCell(128) → Move(11) + Aim(7) + Combat(5) &nbsp;|&nbsp; BC → Curriculum PPO → PFSP Self-Play</div>
+    <div class="sub">Obs(84) → Linear(128)+Tanh → GRUCell(128) → Move(11) + Aim(7) + Combat(5) &nbsp;|&nbsp; BC + DAgger → critic warm-up → curriculum PPO → league self-play</div>
   </div>
   <div class="kpi-row" id="kpiRow"></div>
 </header>
@@ -244,24 +264,29 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <section class="tab-pane active" id="tab-curves">
     <div class="grid-2">
       <div class="card">
-        <h2>Stage 1 — Recurrent Behavioral Cloning</h2>
-        <p class="desc">Cross-entropy loss &amp; per-head accuracy warm-starting the 128-unit GRU on Veteran multi-mode trajectories.</p>
+        <h2>Imitation — Behavioural Cloning and DAgger</h2>
+        <p class="desc">Training loss and balanced accuracy (mean per-class recall) of each head on held-out lives, one point per epoch across all rounds.</p>
         <canvas id="cBc" width="640" height="260"></canvas>
       </div>
       <div class="card">
-        <h2>Stages 2 &amp; 3 — Win Rate &amp; K/D Across Curriculum + PFSP</h2>
-        <p class="desc">Shaded bands mark opponent progression: Recruit → Regular → Hardened → Veteran → PFSP Self-Play league.</p>
+        <h2>Reinforcement Learning — Win Rate &amp; K/D</h2>
+        <p class="desc">Running win rate and K/D within each phase. Bands: critic warm-up, Recruit → Regular → Hardened → Veteran curriculum, league generations SP1, SP2, …</p>
         <canvas id="cWinKd" width="640" height="260"></canvas>
       </div>
       <div class="card">
         <h2>Episode Return &amp; Policy Entropy / KL Anchor</h2>
-        <p class="desc">Mean shaped episode return (left axis) vs. joint action entropy and KL divergence from the BC prior (right axis).</p>
+        <p class="desc">Mean shaped episode return (left axis) vs. joint action entropy and KL divergence from the imitation policy on the move and aim heads (right axis).</p>
         <canvas id="cRetEnt" width="640" height="260"></canvas>
       </div>
       <div class="card">
         <h2>Emergent Tactics — Action Distribution Drift Over Training</h2>
         <p class="desc">How the policy's movement &amp; combat mix evolves from imitation to self-play (Strafing, A* Pursuit, Directional Cover, Firing, Reloads, Swaps).</p>
         <canvas id="cTactics" width="640" height="260"></canvas>
+      </div>
+      <div class="card">
+        <h2>Checkpoint Scores</h2>
+        <p class="desc">Mean chance-normalised win rate against the Veteran bot over six suites (1.0 = an average player in that lobby), one point per checkpoint.</p>
+        <canvas id="cScores" width="640" height="260"></canvas>
       </div>
     </div>
   </section>
@@ -275,7 +300,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </div>
     <div class="card">
       <h2>Head-to-Head Payoff Matrix (Row Win% vs. Column Opponent)</h2>
-      <p class="desc">AlphaStar-style league matrix showing both win rate and K/D ratio for every scripted anchor and neural generation.</p>
+      <p class="desc">Points per match (win 1, draw ½) and K/D of the row contender against the column contender in symmetric 2v2 free-for-all and 3v3 team matches.</p>
       <div id="leagueMatrixHost"></div>
     </div>
   </section>
@@ -289,12 +314,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button class="btn" data-evalmetric="kd">K/D Ratio</button>
         <button class="btn" data-evalmetric="dmgRatio">Damage Ratio</button>
       </div>
-      <h2>Gen 0 (BC Baseline) vs. Final Champion Across All 13 Mode &amp; Weapon Suites</h2>
+      <h2>Imitation Policy, Veteran Bot and Champion Across All 13 Suites</h2>
       <p class="desc">Head-to-head evaluation spanning Recruit..Veteran, TDM, Gun Game, Flashlight, Manhunt (Hunter &amp; Hunted), and all weapon rules.</p>
       <canvas id="cModes" width="1280" height="470"></canvas>
       <div class="legend">
-        <span><i class="dot" style="background:#64748b"></i>Gen 0 (Behavioral Cloning)</span>
-        <span><i class="dot" style="background:#38bdf8"></i>Final Champion (Curriculum PPO + PFSP Self-Play)</span>
+        <span><i class="dot" style="background:#64748b"></i>Imitation policy (BC + DAgger)</span>
+        <span><i class="dot" style="background:#b45309"></i>Veteran (scripted) in the same seat</span>
+        <span><i class="dot" style="background:#38bdf8"></i>Champion</span>
       </div>
     </div>
   </section>
@@ -397,7 +423,7 @@ const CMB_NAMES  = ["Hold Fire","Fire","Reload","Swap Weapon","Killstreak"];
   const vetElo = lg ? (lg.contenders.find(c => c.name === "Veteran")?.elo ?? null) : null;
 
   const items = [
-    ["Generation", ef ? `Gen ${ef.generation}` : "—", "var(--accent)"],
+    ["Champion", DATA.champion || "—", "var(--accent)"],
     ["RL Steps", totalSteps ? `${(totalSteps/1000).toFixed(0)}k` : "—", "var(--accent2)"],
     ["Overall Win%", ef ? `${ef.overall.winPct.toFixed(1)}%` : "—", "var(--green)"],
     ["Overall K/D", ef ? ef.overall.kd.toFixed(2) : "—", "var(--amber)"],
@@ -512,11 +538,11 @@ function drawLineChart(canvasId, series, opts = {}) {
   const bc = DATA.bc || [];
   if (bc.length) {
     drawLineChart("cBc", [
-      { label: "Move Acc %", values: bc.map(d => d.move_acc), color: "#38bdf8" },
-      { label: "Aim Acc %", values: bc.map(d => d.aim_acc), color: "#34d399" },
-      { label: "Combat Acc %", values: bc.map(d => d.combat_acc), color: "#fbbf24" },
+      { label: "Move bal. acc %", values: bc.map(d => d.move_acc), color: "#38bdf8" },
+      { label: "Aim bal. acc %", values: bc.map(d => d.aim_acc), color: "#34d399" },
+      { label: "Combat bal. acc %", values: bc.map(d => d.combat_acc), color: "#fbbf24" },
       { label: "Loss (right)", values: bc.map(d => d.loss), color: "#f87171", right: true },
-    ], { rightAxis: true, yMin: 50, yMax: 100, lDec: 0, rDec: 2 });
+    ], { rightAxis: true, phases: bc.map(d => `R${d.round}`), yMin: 0, yMax: 100, lDec: 0, rDec: 2 });
   }
   const ppo = DATA.ppo || [];
   if (ppo.length) {
@@ -544,6 +570,13 @@ function drawLineChart(canvasId, series, opts = {}) {
       { label: "Fire Action %", values: ppo.map(d => pct(d.combat_hist, [1])), color: "#f87171" },
       { label: "Reload+Swap %", values: ppo.map(d => pct(d.combat_hist, [2,3])), color: "#fbbf24" },
     ], { phases, yMin: 0, yMax: 100, lDec: 0 });
+  }
+  const sc = DATA.scores || [];
+  if (sc.length) {
+    drawLineChart("cScores", [
+      { label: "Checkpoint score", values: sc.map(d => d.score), color: "#38bdf8" },
+      { label: "Parity (1.0)", values: sc.map(() => 1.0), color: "#475569" },
+    ], { phases: sc.map(d => d.name.split("_")[0]), yMin: 0, lDec: 2 });
   }
 })();
 
@@ -622,6 +655,7 @@ let currentEvalMetric = "winPct";
 function drawModeChart() {
   const ef = DATA.evalFinal;
   const e0 = DATA.evalGen0;
+  const ev = DATA.evalVeteran;
   if (!ef) return;
   const c = document.getElementById("cModes");
   const ctx = c.getContext("2d");
@@ -634,7 +668,8 @@ function drawModeChart() {
   const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
   const rowH = ph / suites.length;
 
-  const vals = suites.map(s => s[currentEvalMetric]).concat(e0 ? e0.suites.map(s => s[currentEvalMetric]) : []);
+  const vals = suites.map(s => s[currentEvalMetric]).concat(e0 ? e0.suites.map(s => s[currentEvalMetric]) : [],
+                                                             ev ? ev.suites.map(s => s[currentEvalMetric]) : []);
   const maxV = currentEvalMetric === "winPct" ? 100 : Math.max(1.5, ...vals) * 1.12;
 
   ctx.strokeStyle = "#1e2738";
@@ -649,31 +684,25 @@ function drawModeChart() {
 
   suites.forEach((s, idx) => {
     const y0 = pad.t + idx * rowH;
-    const bh = Math.max(7, rowH * 0.34);
+    const bh = Math.max(5, rowH * 0.24);
+    const bar = (v, slot, fill, text, bold) => {
+      const w = (v / maxV) * pw;
+      const y = y0 + rowH * 0.1 + slot * (bh + 2);
+      ctx.fillStyle = fill;
+      ctx.fillRect(pad.l, y, w, bh);
+      ctx.fillStyle = text;
+      ctx.textAlign = "left";
+      ctx.font = (bold ? "bold " : "") + "10px sans-serif";
+      ctx.fillText(currentEvalMetric === "winPct" ? `${v.toFixed(0)}%` : v.toFixed(2), pad.l + w + 5, y + bh - 1);
+    };
     ctx.fillStyle = "#e2e8f0";
     ctx.textAlign = "right";
     ctx.font = "12px sans-serif";
     ctx.fillText(s.name, pad.l - 10, y0 + rowH * 0.56);
 
-    if (e0 && e0.suites[idx]) {
-      const v0 = e0.suites[idx][currentEvalMetric];
-      const w0 = (v0 / maxV) * pw;
-      ctx.fillStyle = "#64748b";
-      ctx.fillRect(pad.l, y0 + rowH * 0.14, w0, bh);
-      ctx.fillStyle = "#94a3b8";
-      ctx.textAlign = "left";
-      ctx.font = "10px sans-serif";
-      ctx.fillText(currentEvalMetric === "winPct" ? `${v0.toFixed(0)}%` : v0.toFixed(2), pad.l + w0 + 5, y0 + rowH * 0.14 + bh - 1);
-    }
-
-    const vf = s[currentEvalMetric];
-    const wf = (vf / maxV) * pw;
-    ctx.fillStyle = "#38bdf8";
-    ctx.fillRect(pad.l, y0 + rowH * 0.14 + bh + 2, wf, bh);
-    ctx.fillStyle = "#e0f2fe";
-    ctx.textAlign = "left";
-    ctx.font = "bold 10px sans-serif";
-    ctx.fillText(currentEvalMetric === "winPct" ? `${vf.toFixed(0)}%` : vf.toFixed(2), pad.l + wf + 5, y0 + rowH * 0.14 + 2 * bh + 1);
+    if (e0 && e0.suites[idx]) bar(e0.suites[idx][currentEvalMetric], 0, "#64748b", "#94a3b8", false);
+    if (ev && ev.suites[idx]) bar(ev.suites[idx][currentEvalMetric], 1, "#b45309", "#fcd34d", false);
+    bar(s[currentEvalMetric], 2, "#38bdf8", "#e0f2fe", true);
   });
 }
 document.querySelectorAll("[data-evalmetric]").forEach(btn => {
@@ -1059,8 +1088,4 @@ drawModeChart();
 
 
 if __name__ == "__main__":
-    root = Path(__file__).resolve().parents[2]
-    tel = root / "tools" / "arena_rl" / "work" / "telemetry"
-    out = root / "tools" / "arena_rl" / "report.html"
-    build_report(tel, out)
-    print(f"Built visualization report -> {out}")
+    sys.exit(_main())
