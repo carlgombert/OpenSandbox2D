@@ -306,9 +306,9 @@ public partial class WorldScene
             if (ArenaMatch.Phase == ArenaMatchPhase.Playing &&
                 ArenaMatch.Config.Mode is not (ArenaModeKind.GunGame or ArenaModeKind.Manhunt))
             {
-                if (intent.WeaponSlot == 1 && !local.ActivePrimary) local.ActivePrimary = true;
+                // 1 swaps between primary and secondary; 2 still picks the secondary directly.
+                if (intent.WeaponSlot == 1 || intent.HotbarScroll != 0) local.ActivePrimary = !local.ActivePrimary;
                 else if (intent.WeaponSlot == 2 && local.ActivePrimary) local.ActivePrimary = false;
-                else if (intent.HotbarScroll != 0) local.ActivePrimary = !local.ActivePrimary;
             }
 
             string wantedWeaponId = ArenaMatch.ActiveWeaponIdFor(local);

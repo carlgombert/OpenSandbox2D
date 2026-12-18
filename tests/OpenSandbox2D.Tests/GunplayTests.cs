@@ -191,6 +191,43 @@ public class GunplayTests
         Assert.InRange(impact.X, 6 * 16 - 1f, 6 * 16 + 0.5f);
     }
 
+    [Theory]
+    [InlineData(1f, 0f)]   // along the wall
+    [InlineData(0f, -1f)]  // straight away from it
+    public void CombatSystem_PressedAgainstWallBelow_ShotsAreNotStoppedByIt(float dirX, float dirY)
+    {
+        // Row 4 is a wall; the player stands on row 3 with their feet exactly on the wall's top edge,
+        // where movement leaves a body that walks into it.
+        var map = WallRowMap(20, 8, wallRow: 4);
+        var player = new Player(0, 4 * 16 + 2, 4 * 16 - Player.BodyHeight);
+        float footX = player.X + Player.BodyWidth / 2f, footY = player.Y + Player.BodyHeight;
+        Assert.Equal(4 * 16f, footY);
+        var sys = System(map);
+        sys.Equip(new Weapon { Id = "p", MagazineSize = 5, ProjectileSpeed = 2000, Range = 600 });
+        sys.UpdatePlayerGun(player, map, footX + dirX * 120f, footY - sys.BulletHeight + dirY * 120f, true, false, 1 / 60f);
+        for (var i = 0; i < 10; i++)
+            sys.Step(1 / 60f, map, Array.Empty<Npc>(), player);
+
+        foreach (var e in sys.Events.Where(e => e.Kind == CombatEventKind.WallImpact))
+        {
+            float d = MathF.Sqrt((e.X - footX) * (e.X - footX) + (e.Y - footY) * (e.Y - footY));
+            Assert.True(d > 40f, $"shot stopped {d:0.0} px from the shooter at ({e.X:0.0}, {e.Y:0.0})");
+        }
+
+        // Bots see along the same foot line: the wall below does not blind them either.
+        Assert.True(new OpenSandbox2D.NpcAi.NavGrid(map).HasClearSight(footX, footY, footX + dirX * 120f, footY + dirY * 40f));
+    }
+
+    private static TileMap WallRowMap(int w, int h, int wallRow)
+    {
+        var tiles = new int[w * h];
+        var collision = new bool[w * h];
+        Array.Fill(tiles, 1);
+        for (var x = 0; x < w; x++)
+            collision[wallRow * w + x] = true;
+        return new TileMap("m", w, h, 16, tiles, collision, 1, 1);
+    }
+
     [Fact]
     public void CombatSystem_Bullets_FlyOverWater()
     {

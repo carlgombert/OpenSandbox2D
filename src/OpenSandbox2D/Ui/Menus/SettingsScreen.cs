@@ -238,7 +238,7 @@ public sealed class ControlsScreen : IMenuScreen
         ("Shift", "Sprint"),
         ("E / Space / Enter", "Talk, use, open doors"),
         ("Left mouse", "Shoot, attack, click UI"),
-        ("1 - 9 / Wheel", "Hotbar / Arena weapons"),
+        ("1 - 9 / Wheel", "Hotbar (Arena: 1 swaps weapon)"),
         ("R", "Reload weapon"),
         ("I / J / M", "Bag · Journal · Map"),
         ("Q", "Drop held item"),
