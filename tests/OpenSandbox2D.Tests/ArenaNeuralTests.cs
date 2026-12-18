@@ -53,6 +53,21 @@ public sealed class ArenaNeuralTests
         Assert.True(real > 5 * stubbed, $"{mapId}: prop area {real} vs stub {stubbed}");
     }
 
+    [Fact]
+    public void Bots_NeverWalkFasterThanThePlayer()
+    {
+        var (catalog, weapons, _, map) = LoadFixture("arena_pitch");
+        var (match, npcs) = StartMatch(catalog, weapons, map, ArenaModeKind.FreeForAll, 2, seed: 3);
+        var bot = match.FindBot("arena_bot_1")!;
+        foreach (var diff in Enum.GetValues<BotDifficulty>())
+        {
+            float speed = ArenaBotBrain.BotWalkSpeed(match, catalog.Bots.Profile(diff), bot, npcs[0], isManhuntHunter: false);
+            Assert.True(speed <= Player.Speed * bot.Perk.MoveSpeedScale + 1e-3f, $"{diff} walks at {speed}");
+        }
+        Assert.Equal(Player.Speed * bot.Perk.MoveSpeedScale,
+            ArenaBotBrain.BotWalkSpeed(match, catalog.Bots.Profile(BotDifficulty.Veteran), bot, npcs[0], false), 1e-3f);
+    }
+
     /// <summary>Deterministic small random weights: exercises the full forward pass without the shipped file.</summary>
     private static ArenaNeuralPolicy RandomPolicy(int seed, int layout = 2)
     {

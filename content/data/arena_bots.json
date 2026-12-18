@@ -44,7 +44,7 @@
       "reactionSeconds": 0.24,
       "aimErrorDegrees": 5.2,
       "fireCadenceScale": 1.00,
-      "moveSpeedScale": 1.04,
+      "moveSpeedScale": 1.0,
       "sightRange": 330.0,
       "strafeChance": 0.72,
       "usesKillstreaks": true
@@ -54,7 +54,7 @@
       "reactionSeconds": 0.14,
       "aimErrorDegrees": 2.6,
       "fireCadenceScale": 0.90,
-      "moveSpeedScale": 1.10,
+      "moveSpeedScale": 1.0,
       "sightRange": 370.0,
       "strafeChance": 0.88,
       "usesKillstreaks": true
@@ -64,7 +64,7 @@
       "reactionSeconds": 0.12,
       "aimErrorDegrees": 2.2,
       "fireCadenceScale": 0.88,
-      "moveSpeedScale": 1.10,
+      "moveSpeedScale": 1.0,
       "sightRange": 370.0,
       "strafeChance": 0.90,
       "usesKillstreaks": true
