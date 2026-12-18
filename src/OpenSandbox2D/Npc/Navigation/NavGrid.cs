@@ -310,6 +310,10 @@ public sealed class NavGrid : IWalkGrid
     /// </summary>
     public bool HasClearSight(float x0, float y0, float x1, float y1)
     {
+        // A body's feet can rest exactly on the top edge of a wall south of it; edge-inclusive sweeps would call
+        // every sight line from there blocked. Lift the line a fraction of a pixel north, as shots are.
+        y0 -= 0.25f;
+        y1 -= 0.25f;
         if (BulletSweep.SegmentTiles(_map, IsBulletBlockedTile, x0, y0, x1, y1, out _, out _, out _, out _, out _))
             return false;
 

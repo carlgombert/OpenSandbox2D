@@ -1207,8 +1207,18 @@ public sealed class CombatSystem
 
     private static bool IsLocalOwner(int ownerPlayerId) => ownerPlayerId >= 0 && !Net.NetProtocol.IsRemoteSimId(ownerPlayerId);
 
+    /// <summary>
+    /// Shots travel along the shooter's foot line. A body pressed against a wall or prop south of it has its feet
+    /// exactly on that wall's top edge, and edge-inclusive tests would call every shot from there a hit at the
+    /// muzzle. Lifting the swept line a fraction of a pixel north keeps that edge out of the way; it changes
+    /// nothing else, since no body can stand with its feet on a wall's bottom edge.
+    /// </summary>
+    private const float FootLineLift = 0.25f;
+
     private bool FirstWall(TileMap map, float x0, float y0, float x1, float y1, out float t, out int nx, out int ny, out int tileId)
     {
+        y0 -= FootLineLift;
+        y1 -= FootLineLift;
         var hit = false;
         t = float.MaxValue;
         nx = ny = 0;
