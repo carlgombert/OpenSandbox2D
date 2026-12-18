@@ -15,7 +15,8 @@ namespace OpenSandbox2D.Arena;
 /// </summary>
 public sealed partial class ArenaBotBrain
 {
-    private const float BaseBotSpeed = 82f;
+    /// <summary>Speed bonus of the Manhunt hunter, the same for bots and players.</summary>
+    public const float ManhuntHunterSpeedScale = 1.18f;
     private const float WaypointReachDist = 14f;
     private const float BotSeparationRadius = 15f;
     private const float BotSeparationWeight = 0.42f;
@@ -271,9 +272,7 @@ public sealed partial class ArenaBotBrain
             }
         }
 
-        float moveSpeed = BaseBotSpeed * profile.MoveSpeedScale * bot.Perk.MoveSpeedScale * npc.BodyDamage.MoveSpeedScale;
-        if (isManhuntHunter)
-            moveSpeed *= 1.15f;
+        float moveSpeed = BotWalkSpeed(match, profile, bot, npc, isManhuntHunter);
         float vx = 0f, vy = 0f;
         float turnSpeed = TurnSpeedFor(profile.Difficulty);
         bool isMelee = activeWeapon is { IsMelee: true };
@@ -1093,6 +1092,17 @@ public sealed partial class ArenaBotBrain
             _ => 0.90f
         };
         return lowHp ? baseHold + 0.45f : baseHold;
+    }
+
+    /// <summary>
+    /// A bot's top walking speed, by the player's own rule: <see cref="Player.Speed"/> times the Manhunt hunter
+    /// bonus (Manhunt) or the perk (other modes), times what its legs allow. An easier difficulty may walk slower
+    /// (<see cref="BotDifficultyProfile.MoveSpeedScale"/> below 1); no bot walks faster than a player would.
+    /// </summary>
+    public static float BotWalkSpeed(ArenaMatchState match, BotDifficultyProfile profile, ArenaCombatant bot, Npc npc, bool isManhuntHunter)
+    {
+        float mode = match.Config.IsManhunt ? (isManhuntHunter ? ManhuntHunterSpeedScale : 1f) : bot.Perk.MoveSpeedScale;
+        return Player.Speed * MathF.Min(1f, profile.MoveSpeedScale) * mode * npc.BodyDamage.MoveSpeedScale;
     }
 
     private static float TurnSpeedFor(BotDifficulty diff) => diff switch

@@ -377,9 +377,7 @@ public sealed partial class ArenaBotBrain
         bool isManhuntHunter = s.IsHunter;
         bool usesConeVision = s.UsesCone;
 
-        float moveSpeed = BaseBotSpeed * profile.MoveSpeedScale * bot.Perk.MoveSpeedScale * npc.BodyDamage.MoveSpeedScale;
-        if (isManhuntHunter)
-            moveSpeed *= 1.15f;
+        float moveSpeed = BotWalkSpeed(match, profile, bot, npc, isManhuntHunter);
         float turnSpeed = TurnSpeedFor(profile.Difficulty);
         bool isMelee = activeWeapon is { IsMelee: true };
         int curTx = Math.Clamp((int)(cx / map.TileSize), 0, map.Width - 1);

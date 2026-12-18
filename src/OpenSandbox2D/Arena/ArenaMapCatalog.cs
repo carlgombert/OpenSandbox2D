@@ -68,7 +68,7 @@ public sealed class ArenaBotCatalog
                     Math.Clamp(d.ReactionSeconds, 0.05f, 1.5f),
                     Math.Clamp(d.AimErrorDegrees, 0.5f, 30f),
                     Math.Clamp(d.FireCadenceScale, 0.5f, 2.5f),
-                    Math.Clamp(d.MoveSpeedScale, 0.6f, 1.3f),
+                    Math.Clamp(d.MoveSpeedScale, 0.6f, 1f),   // never faster than the player
                     Math.Clamp(d.SightRange, 120f, 450f),
                     Math.Clamp(d.StrafeChance, 0f, 1f),
                     d.UsesKillstreaks);
