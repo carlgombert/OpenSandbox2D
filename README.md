@@ -2,9 +2,7 @@
 
 # OpenSandbox2D
 
-A 2D pixel-art sandbox in C# on MonoGame, and the engine behind *Kafkaesque Adventures in
-Transnistria and the Greater Eastern Europe*. The game is set in Rîbniţa, a town in Transnistria,
-and drawn in a 3/4 top-down view.
+A 2D pixel-art sandbox game in C# on MonoGame. The game is drawn in a 3/4 top-down view.
 
 | | |
 |---|---|
@@ -88,9 +86,15 @@ every weapon on every arena map.
   3. Recurrent PPO against a curriculum of scripted difficulties.
   4. League self-play: prioritised fictitious self-play plus an exploiter agent.
 - **Evaluation.** Checkpoints are selected and tested on separate match sets: 13 suites of
-  200 matches with confidence intervals, a Bradley–Terry rating league, and three training seeds.
+  200 matches with confidence intervals, a Bradley–Terry rating league, and support for
+  multiple training seeds.
+- **Result.** The shipped policy came from a 1.4-hour, 8M-decision run on an M2 laptop. Playing
+  the same seat on the same unseen matches, it wins 51.3% [49.4, 53.2] across all 13 suites, against
+  39.8% for the Veteran bot, and it rates 162 Elo above Veteran head-to-head. It is weaker than
+  Veteran as the Manhunt hunter and no better in the sniper and RPG rules.
 
-See `docs/arena-ml-guide.md` for the full write-up.
+The full write-up with results is `docs/arena-ml-report/report.pdf`. The method alone is in
+`docs/arena-ml-guide.md`.
 
 ## Packaging
 
