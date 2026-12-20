@@ -18,7 +18,17 @@ public sealed class ItemCatalog
             _items[item.Id] = item;
     }
 
-    public bool TryGet(string id, out ItemDef def) => _items.TryGetValue(id, out def!);
+    /// <summary>
+    /// Looks an item up. A tiered Battle Royale gun (<c>rifle@3</c>) resolves to its base gun's entry.
+    /// </summary>
+    public bool TryGet(string id, out ItemDef def) =>
+        _items.TryGetValue(id, out def!) || (BaseId(id) is { } b && _items.TryGetValue(b, out def!));
+
+    private static string? BaseId(string id)
+    {
+        int at = id.IndexOf('@');
+        return at > 0 ? id[..at] : null;
+    }
 
     /// <summary>
     /// Every furniture piece is also a bag item (icon <c>icon_&lt;id&gt;</c>). furniture.json is the
@@ -38,7 +48,7 @@ public sealed class ItemCatalog
 
     public ItemDef GetOrFallback(string id)
     {
-        if (_items.TryGetValue(id, out var def))
+        if (TryGet(id, out var def))
             return def;
         return new ItemDef(id, id, id, ItemCategory.Misc, icon: "icon_unknown");
     }

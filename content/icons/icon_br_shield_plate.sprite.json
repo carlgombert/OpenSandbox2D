@@ -1,0 +1,31 @@
+{
+  "id": "icon_br_shield_plate",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "navy",
+    "b": "neonblue",
+    "c": "periwinkle",
+    "d": "neoncyan",
+    "e": "ice"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "...aaaaaaaaaa...",
+    "..abddddddddba..",
+    "..abdbbbbbbbba..",
+    "..abdbecccbbba..",
+    "..abdbccccbbba..",
+    "..abdbccccbbba..",
+    "..abdbccccbbba..",
+    "..abdbbbbbbbba..",
+    "...aabbbbbbaa...",
+    ".....abbbba.....",
+    "......abba......",
+    ".......aa.......",
+    "................",
+    "................"
+  ]
+}

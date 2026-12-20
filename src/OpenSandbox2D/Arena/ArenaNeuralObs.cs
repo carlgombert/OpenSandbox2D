@@ -113,7 +113,7 @@ public static class ArenaNeuralObs
 
         // [20..26] Mode & role context
         obs[20] = match.Config.Mode == ArenaModeKind.TeamDeathmatch ? 1f : 0f;
-        obs[21] = match.Config.Mode == ArenaModeKind.FreeForAll ? 1f : 0f;
+        obs[21] = match.Config.Mode is ArenaModeKind.FreeForAll or ArenaModeKind.BattleRoyale ? 1f : 0f;
         obs[22] = match.Config.Mode == ArenaModeKind.GunGame ? 1f : 0f;
         obs[23] = match.Config.IsFlashlight ? 1f : 0f;
         obs[24] = match.Config.IsManhunt ? 1f : 0f;

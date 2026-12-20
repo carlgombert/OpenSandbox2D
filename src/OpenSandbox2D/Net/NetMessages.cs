@@ -286,7 +286,11 @@ public sealed record ArenaKillNoticeMessage(
     string VictimKey,
     string WeaponId,
     bool Headshot,
-    bool DirectImpact) : NetMessage;
+    bool DirectImpact,
+    int KillerHealth = -1,
+    int KillerArmor = -1,
+    int KillerMaxHealth = -1,
+    int Placement = 0) : NetMessage;
 
 /// <summary>Host → Arena players: respawn coordinates &amp; reset vitality/tier for a player.</summary>
 public sealed record ArenaRespawnNoticeMessage(

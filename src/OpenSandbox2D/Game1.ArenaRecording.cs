@@ -7,11 +7,13 @@ namespace OpenSandbox2D;
 /// <summary>
 /// Records every real arena match the local player fights (solo, LAN host or LAN guest) to
 /// <c>recordings/arena/</c> in the user data folder, as training data for the neural bots.
+/// Battle Royale matches are written to <c>recordings/arena_royale/</c> instead, apart from the training data.
 /// Harness-staged matches are not recorded.
 /// </summary>
 public partial class Game1
 {
     private ArenaRecordingStore? _arenaRecordings;
+    private ArenaRecordingStore? _royaleRecordings;
     private ArenaRecorder? _arenaRecorder;
     private ArenaMatchState? _arenaRecordedMatch;
     private bool _arenaRecordNextMatch;
@@ -94,7 +96,8 @@ public partial class Game1
         _arenaRecordedMap = false;
         _arenaRecordedSolids = null;
 
-        var writer = _arenaRecordings!.TryCreate(match.Config, DateTime.Now, out string pathOrReason);
+        var store = match.Config.IsBattleRoyale ? _royaleRecordings! : _arenaRecordings!;
+        var writer = store.TryCreate(match.Config, DateTime.Now, out string pathOrReason);
         if (writer is null)
         {
             _log.Info($"Arena recording off for this match: {pathOrReason}");

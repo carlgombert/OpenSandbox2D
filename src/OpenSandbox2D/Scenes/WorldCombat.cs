@@ -234,8 +234,13 @@ public sealed class WorldCombat : IDisposable
         IEnumerable<Npc> npcs,
         bool playerOnly = false,
         Func<float, float, bool>? entityVisibleAt = null,
-        Func<float, float, bool>? pointVisibleAt = null)
+        Func<float, float, bool>? pointVisibleAt = null,
+        Func<Npc, bool>? npcVisible = null)
     {
+        // A bot's own rule (a teammate stays visible in the dark) wins over the plain position test.
+        bool NpcShown(Npc n, float fx, float fy) =>
+            npcVisible is not null ? npcVisible(n) : entityVisibleAt is null || entityVisibleAt(fx, fy);
+
         if (playerOnly)
         {
             if (!player.Health.IsDead && PlayerGunPose(player) is { } ownPose && System.Gun is { } ownGun)
@@ -265,7 +270,7 @@ public sealed class WorldCombat : IDisposable
             var footY = npc.Y + Npc.BodyHeight;
             if (npc.IsDead)
             {
-                if (entityVisibleAt is not null && !entityVisibleAt(footX, footY))
+                if (!NpcShown(npc, footX, footY))
                     continue;
                 var corpse = Fx.TryGetCorpse(npc, out var c) ? c : null;
                 into.Add((footY - 4f, () => _painter.DrawCorpse(sb, npc, corpse)));
@@ -273,7 +278,7 @@ public sealed class WorldCombat : IDisposable
             }
 
             Fx.ClearCorpse(npc.Id);
-            if (entityVisibleAt is not null && !entityVisibleAt(footX, footY))
+            if (!NpcShown(npc, footX, footY))
                 continue;
 
             var npcWeaponId = npc.ArenaWeaponId ?? npc.CombatConfig?.WeaponId ?? _config.NpcWeapon;

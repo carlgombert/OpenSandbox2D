@@ -22,7 +22,8 @@ public static class ItemDrop
         int slot,
         int amount,
         out ItemStack dropped,
-        out ItemDef? def)
+        out ItemDef? def,
+        bool anyItem = false)
     {
         dropped = default;
         def = null;
@@ -30,7 +31,7 @@ public static class ItemDrop
             return ItemDropResult.None;
 
         def = items.GetOrFallback(stack.Id);
-        if (!def.Droppable)
+        if (!def.Droppable && !anyItem)
             return ItemDropResult.NotDroppable;
 
         if (inventory.TakeFromSlot(slot, amount) is not { } taken)
@@ -44,7 +45,8 @@ public static class ItemDrop
         InventoryCursor cursor,
         ItemCatalog items,
         out ItemStack dropped,
-        out ItemDef? def)
+        out ItemDef? def,
+        bool anyItem = false)
     {
         dropped = default;
         def = null;
@@ -52,7 +54,7 @@ public static class ItemDrop
             return ItemDropResult.None;
 
         def = items.GetOrFallback(held.Id);
-        if (!def.Droppable)
+        if (!def.Droppable && !anyItem)
             return ItemDropResult.NotDroppable;
 
         dropped = cursor.Release()!.Value;

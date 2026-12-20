@@ -122,6 +122,7 @@ public static class PlayerInput
             quickMelee: input.WasPressed(Keys.V),
             activateStreak: input.WasPressed(Keys.X),
             scoreboard: input.IsDown(Keys.Tab),
-            loadoutSwap: input.WasPressed(Keys.L));
+            loadoutSwap: input.WasPressed(Keys.L),
+            interactHeld: input.IsDown(Keys.E));
     }
 }

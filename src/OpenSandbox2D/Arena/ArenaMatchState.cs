@@ -53,7 +53,7 @@ public sealed record ArenaMatchEvent(
 /// Runs TDM, Free-For-All, and Gun Game with COD health regen, respawns, kill feed,
 /// tactical radar, 3 killstreaks, arcade medals, post-match awards, and prize purse payouts.
 /// </summary>
-public sealed class ArenaMatchState
+public sealed partial class ArenaMatchState
 {
     public const float WarmupSeconds = 3.0f;
     public const float RespawnSeconds = 3.0f;
@@ -81,6 +81,7 @@ public sealed class ArenaMatchState
     private readonly List<ArenaMatchEvent> _events = new();
     private readonly Random _rng;
     private int _lastCountdownNumber = 4;
+    private readonly int _seed;
 
     public ArenaMatchConfig Config { get; }
     public ArenaMapDef MapDef { get; }
@@ -155,6 +156,7 @@ public sealed class ArenaMatchState
         MapDef = catalog.GetMap(Config.MapId);
         TimeRemaining = Config.TimeLimitSeconds;
         _rng = new Random(seed);
+        _seed = seed;
         Streaks = new ArenaStreakSystem(seed + 7);
     }
 
@@ -197,6 +199,7 @@ public sealed class ArenaMatchState
         PhaseTimer = WarmupSeconds;
         TimeRemaining = Config.TimeLimitSeconds;
         _lastCountdownNumber = 4;
+        _royaleEndTimer = -1f;
 
         // Add human players
         foreach (var member in lobby.Members)
@@ -256,6 +259,12 @@ public sealed class ArenaMatchState
             }
             bot.PrepareForSpawn(Config.BaseMaxHealth);
             AddCombatant(bot);
+        }
+
+        if (Config.IsBattleRoyale)
+        {
+            PrepareRoyaleDeploy(tileMap);
+            return;
         }
 
         if (Config.IsManhunt && _combatants.Count > 0)
@@ -345,6 +354,8 @@ public sealed class ArenaMatchState
             string w = _catalog.GunGameWeaponForTier(c.GunGameTier);
             return (w, "combat_knife");
         }
+        if (Config.IsBattleRoyale)
+            return RoyaleWeaponsFor(c);
         return Config.ResolveWeapons(c.Loadout);
     }
 
@@ -405,16 +416,17 @@ public sealed class ArenaMatchState
         _weapons.TryGetValue(weaponId, out var weapon);
         bool isMelee = weapon?.IsMelee == true || string.Equals(weaponId, "combat_knife", StringComparison.OrdinalIgnoreCase);
         bool isExplosive = weapon?.IsExplosive == true || string.Equals(weaponId, "mortar", StringComparison.OrdinalIgnoreCase);
-        string weaponName = string.Equals(weaponId, "mortar", StringComparison.OrdinalIgnoreCase)
-            ? "Mortar Strike"
-            : weapon?.Name ?? weaponId;
+        string weaponName = KillWeaponName(weaponId, weapon);
 
+        victim.SnapshotKiller(isSelfKill ? null : killer);
         int victimPrevStreak = victim.CurrentStreak;
         victim.Alive = false;
         victim.Health = 0;
         victim.Deaths++;
         victim.CurrentStreak = 0;
-        victim.RespawnTimer = Config.IsManhunt ? 0f : RespawnSeconds;
+        victim.RespawnTimer = Config.IsManhunt || Config.IsBattleRoyale ? 0f : RespawnSeconds;
+        if (Config.IsBattleRoyale)
+            AssignRoyalePlacement(victim);
 
         // Assist credit
         if (!string.IsNullOrWhiteSpace(victim.LastDamagedByKey) &&
@@ -431,7 +443,7 @@ public sealed class ArenaMatchState
         {
             victim.KillerCamX = victim.X;
             victim.KillerCamY = victim.Y;
-            victim.KillerCamName = victim.Name;
+            victim.KillerCamName = IsStormWeapon(weaponId) ? "The Storm" : victim.Name;
             victim.KillerCamWeapon = weaponName;
             if (Config.Mode == ArenaModeKind.GunGame && victim.GunGameTier > 0)
             {
@@ -512,7 +524,7 @@ public sealed class ArenaMatchState
         }
 
         _killFeed.Insert(0, new KillFeedEntry(
-            isSelfKill ? victim.Name : killer!.Name,
+            isSelfKill ? (IsStormWeapon(weaponId) ? "Storm" : victim.Name) : killer!.Name,
             isSelfKill ? victim.Team : killer!.Team,
             victim.Name,
             victim.Team,
@@ -546,11 +558,14 @@ public sealed class ArenaMatchState
         var c = Find(key);
         if (c is null || c.IsBot || c.Departed)
             return false;
+        bool wasAlive = c.Alive;
         c.Departed = true;
         c.Alive = false;
         c.Health = 0;
         c.ArmorHp = 0;
         c.RespawnTimer = 0f;
+        if (Config.IsBattleRoyale && wasAlive)
+            AssignRoyalePlacement(c);
         CheckWinConditions();
         return true;
     }
@@ -559,7 +574,8 @@ public sealed class ArenaMatchState
     /// LAN guest: the host confirmed a kill. Mirrors what the player sees (kill feed, killer cam, medals, the
     /// victim falling) without touching scores, which arrive in the host's snapshot. Never ends the match.
     /// </summary>
-    public void ApplyRemoteKill(string? killerKey, string victimKey, string weaponId, bool headshot, bool directImpact)
+    public void ApplyRemoteKill(string? killerKey, string victimKey, string weaponId, bool headshot, bool directImpact,
+        int killerHealth = -1, int killerArmor = -1, int killerMaxHealth = -1, int placement = 0)
     {
         var victim = Find(victimKey);
         if (victim is null)
@@ -569,9 +585,7 @@ public sealed class ArenaMatchState
         _weapons.TryGetValue(weaponId, out var weapon);
         bool isMelee = weapon?.IsMelee == true || string.Equals(weaponId, "combat_knife", StringComparison.OrdinalIgnoreCase);
         bool isExplosive = weapon?.IsExplosive == true || string.Equals(weaponId, "mortar", StringComparison.OrdinalIgnoreCase);
-        string weaponName = string.Equals(weaponId, "mortar", StringComparison.OrdinalIgnoreCase)
-            ? "Mortar Strike"
-            : weapon?.Name ?? weaponId;
+        string weaponName = KillWeaponName(weaponId, weapon);
 
         int victimPrevStreak = victim.CurrentStreak;
         victim.Alive = false;
@@ -580,8 +594,13 @@ public sealed class ArenaMatchState
         var cam = isSelfKill ? victim : killer!;
         victim.KillerCamX = cam.X;
         victim.KillerCamY = cam.Y;
-        victim.KillerCamName = cam.Name;
+        victim.KillerCamName = isSelfKill && IsStormWeapon(weaponId) ? "The Storm" : cam.Name;
         victim.KillerCamWeapon = weaponName;
+        victim.KillerHealthAtKill = isSelfKill ? -1 : killerHealth;
+        victim.KillerArmorAtKill = isSelfKill ? -1 : killerArmor;
+        victim.KillerMaxHealthAtKill = isSelfKill ? -1 : killerMaxHealth;
+        if (victim.Royale is { } kit && placement > 0)
+            kit.Placement = placement;
         if (!isSelfKill)
             victim.LastKillerKey = killer!.Key;
 
@@ -596,7 +615,7 @@ public sealed class ArenaMatchState
         }
 
         _killFeed.Insert(0, new KillFeedEntry(
-            cam.Name, cam.Team, victim.Name, victim.Team, weaponName, headshot, isMelee, isExplosive, false, KillFeedDuration));
+            isSelfKill && IsStormWeapon(weaponId) ? "Storm" : cam.Name, cam.Team, victim.Name, victim.Team, weaponName, headshot, isMelee, isExplosive, false, KillFeedDuration));
         if (_killFeed.Count > 5)
             _killFeed.RemoveAt(_killFeed.Count - 1);
     }
@@ -680,6 +699,8 @@ public sealed class ArenaMatchState
             {
                 Phase = ArenaMatchPhase.Playing;
                 PhaseTimer = 0f;
+                if (Config.IsBattleRoyale)
+                    DeployRoyale();
                 _events.Add(new ArenaMatchEvent(ArenaMatchEventKind.MatchStarted));
             }
             return;
@@ -701,6 +722,8 @@ public sealed class ArenaMatchState
 
         // Playing phase
         TimeRemaining = MathF.Max(0f, TimeRemaining - dt);
+        if (Config.IsBattleRoyale)
+            StepRoyaleRules(dt);
 
         var viewer = FindPlayer(LocalViewerSimId);
         bool viewerUav = viewer is not null && Streaks.HasUavFor(viewer.Key, viewer.Team, Config.IsTeamMode);
@@ -735,7 +758,7 @@ public sealed class ArenaMatchState
 
             if (!c.Alive)
             {
-                if (Config.IsManhunt || c.Departed)
+                if (Config.IsManhunt || Config.IsBattleRoyale || c.Departed)
                     continue; // No mid-round respawns in Manhunt; a player who left is gone
                 c.RespawnTimer -= dt;
                 if (c.RespawnTimer <= 0f)
@@ -753,7 +776,7 @@ public sealed class ArenaMatchState
             c.TimeSinceDamaged += dt;
 
             // COD-style automatic health regen (disabled in Hardcore and for Manhunt's Piggy boss HP)
-            if (!Config.Hardcore && !(Config.IsManhunt && c.IsManhuntHunter) && c.Health > 0 && c.Health < c.MaxHealth)
+            if (!Config.Hardcore && !Config.IsBattleRoyale && !(Config.IsManhunt && c.IsManhuntHunter) && c.Health > 0 && c.Health < c.MaxHealth)
             {
                 float delay = BaseRegenDelay * c.Perk.RegenDelayScale;
                 if (c.TimeSinceDamaged >= delay)
@@ -769,7 +792,7 @@ public sealed class ArenaMatchState
             }
         }
 
-        if (TimeRemaining <= 0f)
+        if (TimeRemaining <= 0f && !Config.IsBattleRoyale)
         {
             if (Config.IsManhunt)
                 CompleteManhuntRound(hunterWon: false, "TIME UP — HUNTED SURVIVE!");
@@ -782,6 +805,13 @@ public sealed class ArenaMatchState
     {
         if (Phase != ArenaMatchPhase.Playing)
             return;
+
+        if (Config.IsBattleRoyale)
+        {
+            if (RoyaleAliveCount <= 1)
+                EndMatch();
+            return;
+        }
 
         if (Config.IsManhunt)
         {
@@ -848,6 +878,8 @@ public sealed class ArenaMatchState
 
     public IReadOnlyList<ArenaCombatant> RankedStandings()
     {
+        if (Config.IsBattleRoyale)
+            return RoyaleStandings();
         return Config.Mode == ArenaModeKind.GunGame
             ? _combatants.OrderByDescending(c => c.GunGameTier).ThenByDescending(c => c.Kills).ThenBy(c => c.Deaths).ToList()
             : _combatants.OrderByDescending(c => c.Kills).ThenBy(c => c.Deaths).ThenByDescending(c => c.Assists).ToList();
@@ -898,6 +930,10 @@ public sealed class ArenaMatchState
                 WinningTeam = ArenaTeam.None;
                 WinnerHeadline = $"DRAW  {AlphaScore} - {BravoScore}";
             }
+        }
+        else if (Config.IsBattleRoyale)
+        {
+            FinishRoyale(ranked);
         }
         else if (ranked.Count > 0)
         {

@@ -88,8 +88,9 @@ public sealed class FlashlightRenderer : IDisposable
 
     /// <summary>
     /// Traces the viewer's flashlight cone against map walls &amp; solid cover and uploads the
-    /// lightmap and visibility mask textures for this frame. <paramref name="otherBeams"/> are everyone
-    /// else's flashlights: they light the ground (so a rival's beam gives them away) but reveal no one.
+    /// lightmap and visibility mask textures for this frame. <paramref name="otherBeams"/> are the
+    /// viewer's teammates' flashlights (enemies' are never passed): each lights the ground ahead of it and a small
+    /// glow around its holder, so teammates stay visible in the dark.
     /// </summary>
     public void PrepareFrame(
         TileMap map,
@@ -138,6 +139,11 @@ public sealed class FlashlightRenderer : IDisposable
                     map, nav.IsBulletBlockedTile, bx, by, bAim, _huntedConeHits, _nearbyBoxes);
                 ArenaFlashlight.AddConeLightMax(
                     _width, _height, camX, camY, bx, by, bAim, _huntedConeHits, _beamLevels, intensityScale: 0.72f);
+                // The teammate holding it stays visible: a soft glow around them, lit and unmasked.
+                ArenaFlashlight.AddSoftHaloMax(
+                    _width, _height, camX, camY, bx, by - 5f, radius: 24f, peakIntensity: 0.85f, _beamLevels);
+                ArenaFlashlight.AddSoftHaloMax(
+                    _width, _height, camX, camY, bx, by - 5f, radius: 22f, peakIntensity: 1.0f, _visLevels);
             }
         }
 

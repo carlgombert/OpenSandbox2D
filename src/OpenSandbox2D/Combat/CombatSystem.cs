@@ -32,6 +32,13 @@ public sealed class CombatSystem
 
     /// <summary>Reload duration multiplier (e.g. 1.35 with Sleight of Hand perk).</summary>
     public float ReloadSpeedScale { get; set; } = 1f;
+
+    /// <summary>
+    /// Rounds the local player carries for a gun outside its magazine (null = unlimited). Battle Royale reads the
+    /// bag's ammo; <see cref="PlayerReserveDrawn"/> takes what a finished reload loaded.
+    /// </summary>
+    public Func<Weapon, int>? PlayerReserve { get; set; }
+    public Action<Weapon, int>? PlayerReserveDrawn { get; set; }
     /// <summary>Optional Arena match combat rules (null outside Arena matches).</summary>
     public ArenaCombatRules? ArenaRules { get; set; }
 
@@ -134,7 +141,10 @@ public sealed class CombatSystem
         if (gun is null)
             return GunTick.None;
         var spread = gun.SpreadDegrees * player.BodyDamage.HandlingSpreadScale(gun.Weapon.TwoHanded);
-        var tick = gun.Update(dt, trigger, reload, ReloadSpeedScale);
+        var reserve = gun.Weapon.IsMelee ? -1 : PlayerReserve?.Invoke(gun.Weapon) ?? -1;
+        var tick = gun.Update(dt, trigger, reload, ReloadSpeedScale, reserve);
+        if ((tick & GunTick.ReloadFinished) != 0 && gun.LastLoaded > 0 && reserve >= 0)
+            PlayerReserveDrawn?.Invoke(gun.Weapon, gun.LastLoaded);
         var footX = player.X + Player.BodyWidth / 2f;
         var footY = player.Y + Player.BodyHeight;
 
@@ -441,6 +451,9 @@ public sealed class CombatSystem
         var fromPlayer = IsLocalOwner(ownerPlayerId);
         var isRemote = Net.NetProtocol.IsRemoteSimId(ownerPlayerId);
         var shotId = ++_nextShotId;
+        var tierScale = ArenaRules?.ShotDamageScale?.Invoke(ownerPlayerId, shooter?.Id, weapon.Id) ?? 1f;
+        var shotDamage = ScaleDamage(weapon.Damage, tierScale);
+        var blastDamage = ScaleDamage(weapon.BlastDamage, tierScale);
 
         if (weapon.IsMelee)
         {
@@ -497,7 +510,7 @@ public sealed class CombatSystem
             if (weapon.IsExplosive && !harmless)
             {
                 _pendingExplosions.Add(new PendingExplosion(
-                    wx + wnx * 2f, wy + wny * 2f, weapon.BlastRadius, weapon.BlastDamage, weapon.SelfDamageScale,
+                    wx + wnx * 2f, wy + wny * 2f, weapon.BlastRadius, blastDamage, weapon.SelfDamageScale,
                     weapon.Id, ownerPlayerId, shooter?.Id, ResolveShooterTeam(ownerPlayerId, shooter), isRemote, shooter is { IsMissionAlly: true }));
             }
 
@@ -526,7 +539,7 @@ public sealed class CombatSystem
                 muzzleY,
                 MathF.Cos(angle) * speed,
                 MathF.Sin(angle) * speed,
-                weapon.Damage,
+                shotDamage,
                 ownerPlayerId)
             {
                 OwnerNpcId = shooter?.Id,
@@ -534,7 +547,7 @@ public sealed class CombatSystem
                 WeaponId = weapon.Id,
                 Kind = weapon.ProjectileKind,
                 BlastRadius = weapon.BlastRadius,
-                BlastDamage = weapon.BlastDamage,
+                BlastDamage = blastDamage,
                 SelfDamageScale = weapon.SelfDamageScale,
                 Height = _config.BulletHeight,
                 Range = weapon.Range,
@@ -551,6 +564,9 @@ public sealed class CombatSystem
             });
         }
     }
+
+    private static int ScaleDamage(int damage, float scale) =>
+        damage <= 0 || MathF.Abs(scale - 1f) < 0.001f ? damage : Math.Max(1, (int)MathF.Round(damage * scale));
 
     private void Resolve(Projectile p, TileMap map, IReadOnlyList<Npc> npcs, Player player)
     {
@@ -1837,6 +1853,11 @@ public sealed class ArenaCombatRules
     public Func<int, int>? RemotePlayerTeam { get; set; }
     public Func<string, bool>? IsBotInvulnerable { get; set; }
     public Func<int, int>? LocalPlayerArmorAbsorb { get; set; }
+    /// <summary>
+    /// Battle Royale rarity: scale of a shot's damage by shooter (player id, NPC id or null) and weapon id.
+    /// Null = every gun at its listed damage.
+    /// </summary>
+    public Func<int, string?, string, float>? ShotDamageScale { get; set; }
 
     /// <summary>
     /// LAN: a replayed remote shot (or blast, or slash) that strikes the local player is shown but not dealt.

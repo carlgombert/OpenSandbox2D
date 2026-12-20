@@ -305,6 +305,7 @@ public partial class Game1
             }
 
             _arenaMatch.Step(dt, world.Map);
+            UpdateRoyale(dt, world, intent);
             bool clickedReturn = _arenaHudView.HandlePostMatchInput(UiInput.From(intent), _arenaMatch);
             if (!IsLanGuest && (clickedReturn || _arenaMatch.PhaseTimer <= 0f))
                 ReturnFromArenaMatch();
@@ -364,6 +365,7 @@ public partial class Game1
             _arenaMatch.ClearEvents();
         }
 
+        UpdateRoyale(dt, world, intent);
         TickArenaRecording(dt, intent, world);
     }
 
@@ -452,10 +454,14 @@ public partial class Game1
                 case ArenaMatchEventKind.CombatantKilled:
                     if (IsLanHost)
                     {
+                        var kv = _arenaMatch.Find(ev.TargetKey);
                         _netHost!.Broadcast(new ArenaKillNoticeMessage(
-                            ev.ActorKey, ev.TargetKey, ev.Detail, ev.Value != 0, false));
+                            ev.ActorKey, ev.TargetKey, ev.Detail, ev.Value != 0, false,
+                            kv?.KillerHealthAtKill ?? -1, kv?.KillerArmorAtKill ?? -1, kv?.KillerMaxHealthAtKill ?? -1,
+                            kv?.Royale?.Placement ?? 0));
                         BroadcastArenaMatchSnapshot();
                     }
+                    OnRoyaleKill(ev.ActorKey, ev.TargetKey);
                     break;
                 case ArenaMatchEventKind.CombatantRespawned:
                     HandleCombatantRespawn(world, ev.ActorKey, ev.X, ev.Y);
@@ -712,6 +718,7 @@ public partial class Game1
             }
         };
 
+        AttachRoyaleToScene(world);
         SyncLightingFromClock();
         _log.Info($"Arena match started: {_arenaMatch.Config.Mode} on {_arenaMatch.Config.MapId} ({_arenaMatch.Combatants.Count} fighters)");
     }
@@ -876,6 +883,10 @@ public partial class Game1
     private void AbandonArena()
     {
         StopArenaRecording("abandoned");
+        if (_scenes.Current is WorldScene royaleWorld)
+            DetachRoyaleFromScene(royaleWorld);
+        else
+            ResetRoyaleSession();
         _arenaMatch = null;
         _arenaBotNpcs.Clear();
         _arenaBotBrain.Reset();
@@ -920,6 +931,10 @@ public partial class Game1
     {
         bool wasHost = IsLanHost;
         StopArenaRecording("left");
+        if (_scenes.Current is WorldScene royaleWorld)
+            DetachRoyaleFromScene(royaleWorld);
+        else
+            ResetRoyaleSession();
         _arenaMatch = null;
         _arenaBotNpcs.Clear();
         _arenaBotBrain.Reset();
@@ -959,8 +974,12 @@ public partial class Game1
     {
         if (_arenaMatch is not null && _scenes.Current is WorldScene world && !_cutscene.Active && !_frontEnd.IsOpen)
         {
-            _arenaRadarView.DrawPixels(_spriteBatch, _arenaMatch, world.Map, LocalArenaSimId);
-            _arenaMedalView.DrawPixels(_spriteBatch, _arenaMatch, LocalArenaSimId);
+            if (_arenaMatch.Config.IsBattleRoyale)
+                DrawRoyalePixels(world);
+            else
+                _arenaRadarView.DrawPixels(_spriteBatch, _arenaMatch, world.Map, LocalArenaSimId);
+            if (!((_royaleMapOpen || _royaleBag is { IsOpen: true }) && IsRoyaleRunning))
+                _arenaMedalView.DrawPixels(_spriteBatch, _arenaMatch, LocalArenaSimId);
             _arenaHudView.DrawPixels(_spriteBatch, _arenaMatch, LocalArenaSimId, world.ArenaCombat.Gun, world.ArenaScoreboardHeld);
         }
 
@@ -974,8 +993,12 @@ public partial class Game1
     {
         if (_arenaMatch is not null && _scenes.Current is WorldScene world && !_cutscene.Active && !_frontEnd.IsOpen)
         {
-            _arenaRadarView.DrawText(text, _arenaMatch, LocalArenaSimId);
-            _arenaMedalView.DrawText(text, _arenaMatch, LocalArenaSimId);
+            if (_arenaMatch.Config.IsBattleRoyale)
+                DrawRoyaleText(text, world);
+            else
+                _arenaRadarView.DrawText(text, _arenaMatch, LocalArenaSimId);
+            if (!((_royaleMapOpen || _royaleBag is { IsOpen: true }) && IsRoyaleRunning))
+                _arenaMedalView.DrawText(text, _arenaMatch, LocalArenaSimId);
             _arenaHudView.DrawText(text, _arenaMatch, LocalArenaSimId, world.ArenaCombat.Gun, world.ArenaScoreboardHeld);
         }
 
@@ -994,6 +1017,8 @@ public partial class Game1
         if (c.HeadshotsOnly) f |= 2;
         if (c.KillstreaksEnabled) f |= 4;
         if (c.FriendlyFire) f |= 8;
+        if (c.RoyaleRichLoot) f |= 16;
+        f |= (byte)((Math.Clamp(c.RoyaleStormPace, 0, 2) & 3) << 5);
         return f;
     }
 
@@ -1001,7 +1026,7 @@ public partial class Game1
         byte mode, string mapId, int score, int time, int bots, byte diff, byte light, byte rule, byte flags,
         string manhuntHunterKey = "") =>
         new(
-            Mode: (ArenaModeKind)Math.Clamp((int)mode, 0, 4),
+            Mode: (ArenaModeKind)Math.Clamp((int)mode, 0, ArenaMatchConfig.ModeCount - 1),
             MapId: mapId,
             ScoreLimit: score,
             TimeLimitSeconds: time,
@@ -1013,6 +1038,8 @@ public partial class Game1
             HeadshotsOnly: (flags & 2) != 0,
             KillstreaksEnabled: (flags & 4) != 0,
             FriendlyFire: (flags & 8) != 0,
+            RoyaleRichLoot: (flags & 16) != 0,
+            RoyaleStormPace: Math.Min(2, (flags >> 5) & 3),
             ManhuntHunterKey: manhuntHunterKey ?? "");
 
     private void SendArenaLobbyAction(ArenaLobbyActionKind kind, byte value)
@@ -1053,6 +1080,8 @@ public partial class Game1
 
     private bool HandleHostArenaNetMessage(int netId, NetMessage message)
     {
+        if (HandleHostRoyaleMessage(netId, message))
+            return true;
         switch (message)
         {
             case ArenaLobbyActionMessage act:
@@ -1098,6 +1127,8 @@ public partial class Game1
 
     private bool HandleGuestArenaNetMessage(NetMessage message)
     {
+        if (HandleGuestRoyaleMessage(message))
+            return true;
         switch (message)
         {
             case ArenaLobbySnapshotMessage snap:
@@ -1195,7 +1226,9 @@ public partial class Game1
 
             case ArenaKillNoticeMessage kill when _arenaMatch is not null:
                 // Scores come in the host's snapshot; this is the kill feed, medals, killer cam and the fall.
-                _arenaMatch.ApplyRemoteKill(kill.KillerKey, kill.VictimKey, kill.WeaponId, kill.Headshot, kill.DirectImpact);
+                _arenaMatch.ApplyRemoteKill(kill.KillerKey, kill.VictimKey, kill.WeaponId, kill.Headshot, kill.DirectImpact,
+                    kill.KillerHealth, kill.KillerArmor, kill.KillerMaxHealth, kill.Placement);
+                OnRoyaleKill(kill.KillerKey, kill.VictimKey);
                 if (_arenaMatch.FindPlayer(LocalArenaSimId) is { } victim &&
                     string.Equals(victim.Key, kill.VictimKey, StringComparison.OrdinalIgnoreCase))
                     MirrorGuestVitals(victim);
@@ -1210,7 +1243,10 @@ public partial class Game1
                 if (_scenes.Current is WorldScene w && _arenaMatch.FindPlayer(LocalNetId) is { } lc)
                 {
                     lc.GunGameTier = resp.GunGameTier;
-                    lc.PrepareForSpawn(resp.Health > 0 ? resp.Health : _arenaMatch.Config.BaseMaxHealth, armorOverride: resp.ArmorHp);
+                    if (_arenaMatch.Config.IsBattleRoyale)
+                        lc.PrepareForSpawn(resp.Health > 0 ? resp.Health : _arenaMatch.Config.BaseMaxHealth, resp.ArmorHp, RoyaleConsumables.MaxShield);
+                    else
+                        lc.PrepareForSpawn(resp.Health > 0 ? resp.Health : _arenaMatch.Config.BaseMaxHealth, armorOverride: resp.ArmorHp);
                     HandleCombatantRespawn(w, lc.Key, resp.X, resp.Y);
                 }
                 return true;
@@ -1303,7 +1339,7 @@ public partial class Game1
     private string OnConsoleArena(string[] args)
     {
         if (args.Length == 0)
-            return "arena goto | arena start <tdm|ffa|gungame|flashlight|manhunt> [pitch|killhouse|yard] [random|me|bot] | arena bots <0-10> [diff]";
+            return "arena goto | arena start <tdm|ffa|gungame|flashlight|manhunt|royale> [pitch|killhouse|yard|ribnita] [random|me|bot | royale bots] | arena bots <0-10> [diff]";
 
         var sub = args[0].ToLowerInvariant();
         if (sub == "goto")
@@ -1332,6 +1368,7 @@ public partial class Game1
                     "gg" or "gungame" => ArenaModeKind.GunGame,
                     "flashlight" or "flash" or "fl" => ArenaModeKind.Flashlight,
                     "manhunt" or "mh" or "piggy" => ArenaModeKind.Manhunt,
+                    "royale" or "br" or "battleroyale" => ArenaModeKind.BattleRoyale,
                     _ => ArenaModeKind.TeamDeathmatch
                 };
             }
@@ -1343,6 +1380,7 @@ public partial class Game1
                     "killhouse" => "arena_killhouse",
                     "yard" => "arena_yard",
                     "pitch" => "arena_pitch",
+                    "ribnita" or "outskirts" => "royale_ribnita",
                     _ => args[2]
                 };
             }
@@ -1358,6 +1396,15 @@ public partial class Game1
                 };
             }
             int bots = Math.Max(1, _arenaLobby.Config.BotCount);
+            if (mode == ArenaModeKind.BattleRoyale)
+            {
+                if (args.Length < 3 && !string.Equals(mapId, "royale_ribnita", StringComparison.OrdinalIgnoreCase))
+                    mapId = "royale_ribnita";
+                bots = args.Length >= 4 && int.TryParse(args[3], out int nb)
+                    ? Math.Clamp(nb, 1, ArenaMatchConfig.MaxRoyaleBots)
+                    : Math.Max(bots, ArenaMatchConfig.DefaultRoyaleBots);
+                _arenaLobby.Config = _arenaLobby.Config with { Lighting = ArenaLightingPreset.Day };
+            }
             int timeLimit = mode == ArenaModeKind.Manhunt ? 120 : _arenaLobby.Config.TimeLimitSeconds;
             _arenaLobby.Config = _arenaLobby.Config with
             {
@@ -1387,11 +1434,11 @@ public partial class Game1
         _arenaLobbyScreen.Open();
     }
 
-    private void StageHarnessArenaFlashlight(WorldScene world)
+    private void StageHarnessArenaFlashlight(WorldScene world, bool teams = false)
     {
         JoinLocalArenaLobby();
         var cfg = new ArenaMatchConfig(
-            Mode: ArenaModeKind.Flashlight,
+            Mode: teams ? ArenaModeKind.TeamDeathmatch : ArenaModeKind.Flashlight,
             MapId: world.Map.Id,
             ScoreLimit: 20,
             BotCount: 3,

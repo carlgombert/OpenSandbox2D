@@ -1,0 +1,34 @@
+{
+  "id": "icon_br_bandage",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "crimson",
+    "c": "toast",
+    "d": "fog",
+    "e": "putty",
+    "f": "linen",
+    "g": "bone",
+    "h": "ivory"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".......c........",
+    "....ccdfccaa....",
+    "...cffhfffbbaa..",
+    "..cfhhhhbbbbbba.",
+    ".cfhhhhhbbbbbba.",
+    ".cfhhhggghbbfc..",
+    ".cfhhggeggbbfc..",
+    ".cffhhgggffffcc.",
+    ".cffffhffffffffc",
+    "..cffffffffffffc",
+    "...cfffffffcfffc",
+    "....cccfccc.ccc.",
+    ".......c........",
+    "................"
+  ]
+}

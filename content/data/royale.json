@@ -1,0 +1,62 @@
+{
+  "deploySeconds": 15,
+  "maxWeapons": 3,
+  "ammo": [
+    { "type": "light",   "id": "br_ammo_light",   "nameEn": "Light Rounds",  "pickup": 30, "stack": 120 },
+    { "type": "medium",  "id": "br_ammo_medium",  "nameEn": "Rifle Rounds",  "pickup": 30, "stack": 120 },
+    { "type": "shells",  "id": "br_ammo_shells",  "nameEn": "Shells",        "pickup": 8,  "stack": 30 },
+    { "type": "heavy",   "id": "br_ammo_heavy",   "nameEn": "Heavy Rounds",  "pickup": 6,  "stack": 24 },
+    { "type": "special", "id": "br_ammo_special", "nameEn": "Rockets & Bolts", "pickup": 3, "stack": 12 }
+  ],
+  "weapons": [
+    { "id": "pistol",       "ammo": "light",   "weight": 10, "minRarity": 0, "maxRarity": 2 },
+    { "id": "pb_pistol",    "ammo": "light",   "weight": 6,  "minRarity": 0, "maxRarity": 3 },
+    { "id": "stechkin",     "ammo": "light",   "weight": 6,  "minRarity": 1, "maxRarity": 4 },
+    { "id": "revolver",     "ammo": "heavy",   "weight": 5,  "minRarity": 1, "maxRarity": 4 },
+    { "id": "smg",          "ammo": "light",   "weight": 9,  "minRarity": 0, "maxRarity": 4 },
+    { "id": "shotgun",      "ammo": "shells",  "weight": 9,  "minRarity": 0, "maxRarity": 3 },
+    { "id": "sawed_off",    "ammo": "shells",  "weight": 5,  "minRarity": 0, "maxRarity": 2 },
+    { "id": "auto_shotgun", "ammo": "shells",  "weight": 4,  "minRarity": 2, "maxRarity": 4 },
+    { "id": "rifle",        "ammo": "medium",  "weight": 10, "minRarity": 0, "maxRarity": 4 },
+    { "id": "as_val",       "ammo": "medium",  "weight": 4,  "minRarity": 2, "maxRarity": 4 },
+    { "id": "burst_rifle",  "ammo": "medium",  "weight": 6,  "minRarity": 1, "maxRarity": 4 },
+    { "id": "battle_rifle", "ammo": "medium",  "weight": 4,  "minRarity": 2, "maxRarity": 4 },
+    { "id": "lmg",          "ammo": "medium",  "weight": 2,  "minRarity": 3, "maxRarity": 4 },
+    { "id": "sniper",       "ammo": "heavy",   "weight": 4,  "minRarity": 2, "maxRarity": 4 },
+    { "id": "bolt_sniper",  "ammo": "heavy",   "weight": 2,  "minRarity": 3, "maxRarity": 4 },
+    { "id": "crossbow",     "ammo": "special", "weight": 3,  "minRarity": 1, "maxRarity": 3 },
+    { "id": "rpg",          "ammo": "special", "weight": 2,  "minRarity": 3, "maxRarity": 4 }
+  ],
+  "consumables": [
+    { "id": "br_bandage",      "heal": 15,  "healCap": 75,  "useSeconds": 2.5, "stopsBleeding": true, "stack": 10 },
+    { "id": "br_medkit",       "heal": 100, "healCap": 100, "useSeconds": 6.0, "stopsBleeding": true, "restoresLimbs": true, "stack": 3 },
+    { "id": "br_shield_plate", "shield": 25, "shieldCap": 50, "useSeconds": 2.5, "stack": 6 },
+    { "id": "br_shield_vest",  "shield": 100, "shieldCap": 100, "useSeconds": 5.0, "stack": 2 }
+  ],
+  "extras": [
+    { "id": "ammo",            "count": 1, "weight": 10 },
+    { "id": "br_bandage",      "count": 3, "weight": 6 },
+    { "id": "br_medkit",       "count": 1, "weight": 2 },
+    { "id": "br_shield_plate", "count": 2, "weight": 6 },
+    { "id": "br_shield_vest",  "count": 1, "weight": 2 }
+  ],
+  "chests": [
+    { "id": "ammo_box",     "nameEn": "Ammo Box",     "openSeconds": 0.4, "ammoOnly": true, "extras": 2 },
+    { "id": "footlocker",   "nameEn": "Footlocker",   "openSeconds": 0.6, "rarityWeights": [30, 32, 24, 10, 4], "weapons": 1, "ammoPerWeapon": 1, "extras": 1 },
+    { "id": "supply_crate", "nameEn": "Supply Crate", "openSeconds": 1.2, "rarityWeights": [0, 0, 50, 35, 15], "weapons": 1, "ammoPerWeapon": 2, "extras": 2 },
+    { "id": "supply_drop",  "nameEn": "Supply Drop",  "openSeconds": 1.5, "rarityWeights": [0, 0, 0, 60, 40], "weapons": 1, "ammoPerWeapon": 2, "extras": 0,
+      "guaranteed": ["br_shield_vest", "br_medkit", "ammo"] }
+  ],
+  "floorRarityWeights": [45, 30, 17, 6, 2],
+  "storm": {
+    "outerDps": 1,
+    "phases": [
+      { "wait": 60, "shrink": 60, "radius": 0.42,  "dps": 1 },
+      { "wait": 50, "shrink": 45, "radius": 0.25,  "dps": 2 },
+      { "wait": 40, "shrink": 35, "radius": 0.14,  "dps": 4 },
+      { "wait": 30, "shrink": 30, "radius": 0.075, "dps": 6 },
+      { "wait": 25, "shrink": 25, "radius": 0.033, "dps": 8 },
+      { "wait": 20, "shrink": 25, "radius": 0,     "dps": 10 }
+    ]
+  }
+}

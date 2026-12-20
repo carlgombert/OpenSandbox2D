@@ -1,0 +1,37 @@
+{
+  "id": "icon_br_ammo_heavy",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "soildark",
+    "c": "gunmetal",
+    "d": "irondark",
+    "e": "soil",
+    "f": "copper",
+    "g": "steel",
+    "h": "golddark",
+    "i": "copperlight",
+    "j": "brass",
+    "k": "gold"
+  },
+  "pixels": [
+    "...bfifbbfifb...",
+    "...bfffbbfffb...",
+    "...hkjjehkjje...",
+    "...hkjjehkjje...",
+    "...hkjjehkjje...",
+    "...hkjjehkjje...",
+    "...hkjjehkjje...",
+    "...hkjjehkjje...",
+    "...hkjjehkjje...",
+    "..ddkjjddkjjdd..",
+    ".dggggggggggggd.",
+    ".acccccccccccca.",
+    ".acccccccccccca.",
+    ".aaaaaaaaaaaaaa.",
+    "..aaaaaaaaaaaa..",
+    "................"
+  ]
+}

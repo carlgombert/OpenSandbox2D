@@ -1,0 +1,35 @@
+{
+  "id": "icon_br_ammo_shells",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "wine",
+    "c": "maroon",
+    "d": "soil",
+    "e": "crimson",
+    "f": "golddark",
+    "g": "coral",
+    "h": "brass",
+    "i": "gold"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "................",
+    "...aaa.....aaa..",
+    "..abbbaaaaabbba.",
+    "..cgeeabbbageea.",
+    "..cgeeageeageea.",
+    "..cgeeageeageea.",
+    "..cgeeageeageea.",
+    "..cgeeageeageea.",
+    "..cgeeageeageea.",
+    "..fihhdgeeaihhd.",
+    "..fihhdihhdihhd.",
+    "..fihhdihhdihhd.",
+    "...fddfihhdfdd..",
+    ".......fdd......"
+  ]
+}

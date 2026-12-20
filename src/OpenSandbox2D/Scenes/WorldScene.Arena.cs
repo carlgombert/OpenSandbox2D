@@ -62,29 +62,62 @@ public partial class WorldScene
     {
         into.Clear();
         if (ArenaMatch is { Config.IsManhunt: true })
-            CollectFlashlightBeams(into);
+            CollectFlashlightBeams(into, _ => true);
     }
 
     /// <summary>
-    /// The other flashlights in a dark match, as the local viewer sees them sweep the arena: every living
-    /// fighter but the viewer (and Piggy, who carries none). Their beams light the ground; whoever holds one
-    /// still only shows up inside the viewer's own cone.
+    /// The other flashlights in a dark match that the local viewer sees: only teammates' (Flashlight TDM, and
+    /// the other Hunted in Manhunt). An enemy's beam would give away where they are, so it stays dark; in
+    /// free-for-all no other beam shows at all.
     /// </summary>
     public void CollectOtherFlashlightBeams(List<(float X, float Y, float AimAngle)> into)
     {
         into.Clear();
         if (IsArenaFlashlightActive)
-            CollectFlashlightBeams(into);
+            CollectFlashlightBeams(into, IsViewerTeammate);
     }
 
-    private void CollectFlashlightBeams(List<(float X, float Y, float AimAngle)> into)
+    /// <summary>A fighter on the local viewer's team (never in free-for-all modes).</summary>
+    private bool IsViewerTeammate(ArenaCombatant? c)
+    {
+        if (ArenaMatch is not { } m || c is null || !m.Config.HasTeams)
+            return false;
+        var me = m.FindPlayer(m.LocalViewerSimId);
+        return me is not null && c.Team != ArenaTeam.None && c.Team == me.Team &&
+               !string.Equals(c.Key, me.Key, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Whether an Arena bot is drawn this frame: always outside the dark modes; in them, teammates always and
+    /// anyone else only inside the viewer's own cone.
+    /// </summary>
+    internal bool IsArenaNpcShown(Npc npc)
+    {
+        if (!IsArenaFlashlightActive)
+            return true;
+        if (npc.IsArenaBot && ArenaMatch?.FindBot(npc.Id) is { } bot && IsViewerTeammate(bot))
+            return true;
+        return IsFlashlightEntityVisible(npc.X + Npc.BodyWidth * 0.5f, npc.Y + Npc.BodyHeight);
+    }
+
+    /// <summary>The same rule for a LAN player.</summary>
+    internal bool IsArenaRemoteShown(OpenSandbox2D.Net.RemotePlayer rp)
+    {
+        if (!IsArenaFlashlightActive)
+            return true;
+        if (ArenaMatch?.FindPlayer(rp.NetId) is { } c && IsViewerTeammate(c))   // arena ids are net ids
+            return true;
+        return IsFlashlightEntityVisible(rp.X + Player.BodyWidth * 0.5f, rp.Y + Player.BodyHeight);
+    }
+
+    private void CollectFlashlightBeams(List<(float X, float Y, float AimAngle)> into, Func<ArenaCombatant, bool> include)
     {
         if (ArenaMatch is not { } m)
             return;
 
         foreach (var c in m.Combatants)
         {
-            if (c.IsManhuntHunter || !c.Alive)
+            if (c.IsManhuntHunter || !c.Alive || !include(c))
                 continue;
 
             if (c.IsBot)
@@ -303,7 +336,8 @@ public partial class WorldScene
         // Always keep the local player's active Arena weapon equipped & visible (including during warmup!)
         if (local is not null && local.Alive)
         {
-            if (ArenaMatch.Phase == ArenaMatchPhase.Playing &&
+            // Battle Royale: the hotbar picks the weapon (Game1.Royale); 1-9 and the wheel are hotbar keys there.
+            if (ArenaMatch.Phase == ArenaMatchPhase.Playing && !ArenaMatch.Config.IsBattleRoyale &&
                 ArenaMatch.Config.Mode is not (ArenaModeKind.GunGame or ArenaModeKind.Manhunt))
             {
                 // 1 swaps between primary and secondary; 2 still picks the secondary directly.
@@ -312,7 +346,9 @@ public partial class WorldScene
             }
 
             string wantedWeaponId = ArenaMatch.ActiveWeaponIdFor(local);
-            if (_combat.System.Gun is null || !string.Equals(_combat.System.Gun.Weapon.Id, wantedWeaponId, StringComparison.OrdinalIgnoreCase))
+            if (wantedWeaponId.Length == 0)
+                _combat.Equip(null);   // a heal in hand
+            else if (_combat.System.Gun is null || !string.Equals(_combat.System.Gun.Weapon.Id, wantedWeaponId, StringComparison.OrdinalIgnoreCase))
                 EquipArenaWeapon(wantedWeaponId);
 
             _combat.System.ReloadSpeedScale = local.Perk.ReloadSpeedScale;
@@ -325,7 +361,7 @@ public partial class WorldScene
 
         if (ArenaMatch.Phase == ArenaMatchPhase.Playing)
         {
-            if (intent.QuickMelee && !_player.Health.IsDead && !ArenaMatch.Config.IsManhunt)
+            if (intent.QuickMelee && !_player.Health.IsDead && !ArenaMatch.Config.IsManhunt && _combat.System.Gun is not null)
                 _combat.System.QuickMelee(_player, _map, intent.AimX, intent.AimY);
             if (intent.ActivateStreak && !_player.Health.IsDead && ArenaMatch.Config.AllowsKillstreaks)
                 OnArenaStreakRequested?.Invoke(intent.AimX, intent.AimY);
@@ -424,8 +460,7 @@ public partial class WorldScene
             var bot = ArenaMatch.FindBot(npc.Id);
             if (bot is null || !bot.Alive)
                 continue;
-            if (IsArenaFlashlightActive &&
-                !IsFlashlightEntityVisible(npc.X + Npc.BodyWidth * 0.5f, npc.Y + Npc.BodyHeight))
+            if (!IsArenaNpcShown(npc))
                 continue;
 
             bool isAlly = ArenaMatch.Config.HasTeams && local is not null && bot.Team == local.Team;

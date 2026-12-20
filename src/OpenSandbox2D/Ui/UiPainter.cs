@@ -68,10 +68,13 @@ public sealed class UiPainter
 
     public SpriteFactory Sprites => _sprites;
 
+    /// <summary>Opacity multiplier for everything this painter draws (1 = as given; the arena HUD lowers it).</summary>
+    public float Alpha { get; set; } = 1f;
+
     public void Rect(SpriteBatch sb, int x, int y, int w, int h, Color c)
     {
         if (w > 0 && h > 0)
-            sb.Draw(_pixel, new Rectangle(x, y, w, h), c);
+            sb.Draw(_pixel, new Rectangle(x, y, w, h), Alpha >= 1f ? c : c * Alpha);
     }
 
     public void Rect(SpriteBatch sb, Rectangle r, Color c) => Rect(sb, r.X, r.Y, r.Width, r.Height, c);
@@ -228,7 +231,7 @@ public sealed class UiPainter
     {
         if (!_sprites.TryGet(id, out var tex))
             return;
-        sb.Draw(tex, new Rectangle(x, y, tex.Width * scale, tex.Height * scale), Color.White * alpha);
+        sb.Draw(tex, new Rectangle(x, y, tex.Width * scale, tex.Height * scale), Color.White * (alpha * Alpha));
     }
 
     /// <summary>Part of a sprite (e.g. a face cropped out of a portrait), drawn 1:1 at (x, y).</summary>
@@ -237,7 +240,7 @@ public sealed class UiPainter
         if (!_sprites.TryGet(id, out var tex))
             return;
         var src = Rectangle.Intersect(source, tex.Bounds);
-        sb.Draw(tex, new Rectangle(x + src.X - source.X, y + src.Y - source.Y, src.Width, src.Height), src, tint);
+        sb.Draw(tex, new Rectangle(x + src.X - source.X, y + src.Y - source.Y, src.Width, src.Height), src, Alpha >= 1f ? tint : tint * Alpha);
     }
 
     /// <summary>Item icon centred in a box; unknown ids fall back to <c>icon_unknown</c>.</summary>
@@ -249,8 +252,8 @@ public sealed class UiPainter
         var h = tex.Height * scale;
         var x = box.X + (box.Width - w) / 2;
         var y = box.Y + (box.Height - h) / 2;
-        sb.Draw(tex, new Rectangle(x + scale, y + scale, w, h), Palette.Black * (0.35f * alpha));
-        sb.Draw(tex, new Rectangle(x, y, w, h), Color.White * alpha);
+        sb.Draw(tex, new Rectangle(x + scale, y + scale, w, h), Palette.Black * (0.35f * alpha * Alpha));
+        sb.Draw(tex, new Rectangle(x, y, w, h), Color.White * (alpha * Alpha));
     }
 
     public void Hearts(SpriteBatch sb, int x, int y, int current, int max, int spacing = 10)

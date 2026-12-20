@@ -20,6 +20,7 @@ public sealed class ArenaMedalView
 
     public void DrawPixels(SpriteBatch sb, ArenaMatchState match, int localSimId)
     {
+        using var seeThrough = ArenaHudStyle.Translucent(_paint);
         if (match.Medals.Active is not { } medal)
             return;
 

@@ -22,6 +22,10 @@ public sealed partial class ArenaBotBrain
     private const float BotSeparationWeight = 0.42f;
     // Enough to cross the largest battleground (88x60) around its cover; a failed search leaves the bot standing.
     private const int MaxPathExpanded = 6000;
+    // Battle Royale maps are about three times the size of the largest battleground.
+    private const int MaxPathExpandedRoyale = 20000;
+    private int PathBudget => _navLarge ? MaxPathExpandedRoyale : MaxPathExpanded;
+    private bool _navLarge;
 
     private readonly Dictionary<string, BotMemory> _mem = new(StringComparer.OrdinalIgnoreCase);
     private readonly NavScratch _scratch = new();
@@ -85,6 +89,7 @@ public sealed partial class ArenaBotBrain
         {
             _nav = new NavGrid(map);
             _navMapId = map.Id;
+            _navLarge = map.Width * map.Height > 12000;
             _reservations.Clear();
         }
 
@@ -168,7 +173,7 @@ public sealed partial class ArenaBotBrain
 
         if (!string.Equals(mem.LastWeaponId, weaponId, StringComparison.OrdinalIgnoreCase))
         {
-            SwitchMagazine(mem, weaponId, activeWeapon);
+            SwitchMagazine(mem, bot, weaponId, activeWeapon);
             mem.BurstCount = 0;
         }
 
@@ -259,7 +264,7 @@ public sealed partial class ArenaBotBrain
                 weaponId = secId;
                 activeWeapon = secW;
                 npc.ArenaWeaponId = weaponId;
-                SwitchMagazine(mem, weaponId, activeWeapon);
+                SwitchMagazine(mem, bot, weaponId, activeWeapon);
             }
             else if (!bot.ActivePrimary && targetDist > 110f && weapons.TryGetValue(priId, out var priW) && !priW.IsMelee)
             {
@@ -268,7 +273,7 @@ public sealed partial class ArenaBotBrain
                 weaponId = priId;
                 activeWeapon = priW;
                 npc.ArenaWeaponId = weaponId;
-                SwitchMagazine(mem, weaponId, activeWeapon);
+                SwitchMagazine(mem, bot, weaponId, activeWeapon);
             }
         }
 
@@ -285,7 +290,7 @@ public sealed partial class ArenaBotBrain
             mem.ReloadTimer = MathF.Max(0f, mem.ReloadTimer - dt);
             if (mem.ReloadTimer <= 0f)
             {
-                mem.MagShotsLeft = MagazineFor(activeWeapon);
+                mem.MagShotsLeft = ReloadFill(match, bot, mem, weaponId, activeWeapon);
                 mem.BurstCount = 0;
             }
 
@@ -480,7 +485,7 @@ public sealed partial class ArenaBotBrain
                     int tx = Math.Clamp((int)(target.X / map.TileSize), 1, map.Width - 2);
                     int ty = Math.Clamp((int)(target.Y / map.TileSize), 1, map.Height - 2);
                     var (gx, gy) = _nav.ResolveWalkable(tx, ty);
-                    if (AStarPathfinder.FindPath(_nav, _scratch, curTx, curTy, gx, gy, npc.Path, useTerrainCosts: false, maxExpanded: MaxPathExpanded))
+                    if (AStarPathfinder.FindPath(_nav, _scratch, curTx, curTy, gx, gy, npc.Path, useTerrainCosts: false, maxExpanded: PathBudget))
                     {
                         AStarPathfinder.SmoothTilePath(_nav, curTx, curTy, npc.Path);
                         npc.PathIndex = 0;
@@ -549,7 +554,8 @@ public sealed partial class ArenaBotBrain
                 {
                     mem.MagShotsLeft--;
                     mem.BurstCount++;
-                    if (mem.MagShotsLeft <= 0)
+                    NoteMagazine(bot, weaponId, mem.MagShotsLeft);
+                    if (mem.MagShotsLeft <= 0 && CanReload(match, bot, weaponId))
                     {
                         float reload = activeWeapon?.ReloadTime > 0.1f ? activeWeapon.ReloadTime * 0.85f : 1.35f;
                         mem.ReloadTimer = MathF.Max(0.8f, reload);
@@ -579,14 +585,14 @@ public sealed partial class ArenaBotBrain
             }
 
             // Navigate toward LKP / radar gunshot ping / flank vantage / patrol waypoint (using smoothed A*!)
-            if (mem.RepathTimer <= 0f || npc.PathIndex >= npc.Path.Count)
+            if (RoyaleRepath(bot, npc) || mem.RepathTimer <= 0f || npc.PathIndex >= npc.Path.Count)
             {
                 mem.RepathTimer = isManhuntHunter
                     ? 0.45f + (float)_rng.NextDouble() * 0.35f
                     : 1.05f + (float)_rng.NextDouble() * 0.85f;
                 TileCoord goal = PickGoalTile(map, match, bot, cx, cy, target, usesConeVision, mem);
                 var (gx, gy) = _nav!.ResolveWalkable(goal.X, goal.Y);
-                if (AStarPathfinder.FindPath(_nav, _scratch, curTx, curTy, gx, gy, npc.Path, useTerrainCosts: false, maxExpanded: MaxPathExpanded))
+                if (AStarPathfinder.FindPath(_nav, _scratch, curTx, curTy, gx, gy, npc.Path, useTerrainCosts: false, maxExpanded: PathBudget))
                 {
                     AStarPathfinder.SmoothTilePath(_nav, curTx, curTy, npc.Path);
                     npc.PathIndex = 0;
@@ -901,13 +907,22 @@ public sealed partial class ArenaBotBrain
     /// Changes the weapon in hand, keeping each weapon's magazine: swapping back returns the rounds it had,
     /// so swapping is never a free reload.
     /// </summary>
-    private static void SwitchMagazine(BotMemory mem, string newWeaponId, Weapon? newWeapon)
+    private static void SwitchMagazine(BotMemory mem, ArenaCombatant bot, string newWeaponId, Weapon? newWeapon)
     {
         string oldId = mem.LastWeaponId;
         int oldMag = mem.MagShotsLeft;
-        mem.MagShotsLeft = string.Equals(newWeaponId, mem.StashWeaponId, StringComparison.OrdinalIgnoreCase) && mem.StashMag >= 0
-            ? mem.StashMag
-            : MagazineFor(newWeapon);
+        if (bot.Royale is { } kit)
+        {
+            // Battle Royale: every carried gun keeps its own magazine in the kit.
+            NoteMagazine(bot, oldId, oldMag);
+            mem.MagShotsLeft = kit.LoadedFor(newWeapon);
+        }
+        else
+        {
+            mem.MagShotsLeft = string.Equals(newWeaponId, mem.StashWeaponId, StringComparison.OrdinalIgnoreCase) && mem.StashMag >= 0
+                ? mem.StashMag
+                : MagazineFor(newWeapon);
+        }
         mem.StashWeaponId = oldId;
         mem.StashMag = oldMag;
         mem.LastWeaponId = newWeaponId;
@@ -935,6 +950,10 @@ public sealed partial class ArenaBotBrain
         bool usesConeVision,
         BotMemory mem)
     {
+        // Battle Royale: the strategy layer's goal (storm, loot, the safe zone) unless chasing a fight.
+        if (RoyaleGoalTile(map, self, mem) is { } royaleGoal)
+            return royaleGoal;
+
         // 0. Manhunt Piggy can see every living Hunted in the dark: always stalk the nearest prey.
         if (match.IsHunter(self) && nearestEnemy is not null)
         {
@@ -1054,7 +1073,7 @@ public sealed partial class ArenaBotBrain
         mem.CoverTile = null;
         mem.Phase = CombatTacticPhase.None;
         mem.LastWeaponId = weaponId;
-        mem.MagShotsLeft = MagazineFor(activeWeapon);
+        mem.MagShotsLeft = bot.Royale?.LoadedFor(activeWeapon) ?? MagazineFor(activeWeapon);
         mem.StashWeaponId = "";
         mem.StashMag = -1;
         mem.LastHealth = bot.Health;

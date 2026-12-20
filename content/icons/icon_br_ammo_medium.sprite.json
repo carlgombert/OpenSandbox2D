@@ -1,0 +1,40 @@
+{
+  "id": "icon_br_ammo_medium",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "thicket",
+    "b": "soildark",
+    "c": "mossdark",
+    "d": "soil",
+    "e": "slategreen",
+    "f": "weed",
+    "g": "olive",
+    "h": "brassdark",
+    "i": "copper",
+    "j": "sage",
+    "k": "golddark",
+    "l": "brass",
+    "m": "gold",
+    "n": "signalyellow"
+  },
+  "pixels": [
+    "....bb.bb.bb....",
+    "...biibiibiib...",
+    "...biibiibiib...",
+    "...kmldmldmld...",
+    "...kmldmldmld...",
+    "...kmldmldmld...",
+    "...kmldmldmld...",
+    "...kmldmldmld...",
+    "..eemlemlemlee..",
+    ".ejjjjjjjjjjjje.",
+    ".fggggggggggggf.",
+    ".hnnnnnnnnnnnnh.",
+    ".fggggggggggggf.",
+    ".acccccccccccca.",
+    "..aaaaaaaaaaaa..",
+    "................"
+  ]
+}

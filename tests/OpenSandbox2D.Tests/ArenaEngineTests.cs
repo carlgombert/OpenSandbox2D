@@ -34,7 +34,7 @@ public sealed class ArenaEngineTests
     public void ShippedArenaData_AllMapsLadderAndBotsAreValid()
     {
         var (catalog, weapons, looks) = LoadCatalogs();
-        Assert.Equal(3, catalog.Maps.Count);
+        Assert.Equal(4, catalog.Maps.Count);   // three arenas and the Battle Royale map
         Assert.Equal(18, catalog.GunGameLadder.Count);
         Assert.Equal("combat_knife", catalog.GunGameLadder[^1]);
         Assert.Equal("ballistic_knife", catalog.GunGameLadder[^2]);

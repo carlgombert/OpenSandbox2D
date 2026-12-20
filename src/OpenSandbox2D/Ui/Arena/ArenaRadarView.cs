@@ -36,10 +36,11 @@ public sealed class ArenaRadarView
             _mapCache[map.Id] = thumb;
         }
 
+        using var seeThrough = ArenaHudStyle.Translucent(_paint);
         _paint.Panel(sb, Box, PanelStyle.Plaque);
 
         var inner = UiPainter.Inset(Box, 3);
-        sb.Draw(thumb, inner, Color.White * 0.88f);
+        sb.Draw(thumb, inner, Color.White * (0.88f * _paint.Alpha));
 
         float sx = inner.Width / (float)Math.Max(1, map.PixelWidth);
         float sy = inner.Height / (float)Math.Max(1, map.PixelHeight);

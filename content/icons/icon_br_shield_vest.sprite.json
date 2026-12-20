@@ -1,0 +1,33 @@
+{
+  "id": "icon_br_shield_vest",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "navy",
+    "b": "storm",
+    "c": "slateblue",
+    "d": "neonblue",
+    "e": "periwinkle",
+    "f": "neoncyan",
+    "g": "ice"
+  },
+  "pixels": [
+    "................",
+    ".....aa..aa.....",
+    "....accaacca....",
+    "...aaccaaccaa...",
+    "..acccccccccca..",
+    "..acccccccccca..",
+    "..acffffffffca..",
+    "..acddddddddca..",
+    "..acddgeeeddca..",
+    "..acddeeeeddca..",
+    "..acddeeeeddca..",
+    "..acddddddddca..",
+    "..acccccccccca..",
+    "..abbbbbbbbbba..",
+    "...aaaaaaaaaa...",
+    "................"
+  ]
+}

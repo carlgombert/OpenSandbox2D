@@ -167,7 +167,7 @@ public sealed partial class ArenaBotBrain
             mem.CoverTile = null;
             mem.Phase = CombatTacticPhase.None;
             mem.LastWeaponId = s.WeaponId;
-            mem.MagShotsLeft = MagazineFor(s.Weapon);
+            mem.MagShotsLeft = bot.Royale?.LoadedFor(s.Weapon) ?? MagazineFor(s.Weapon);
             mem.StashWeaponId = "";
             mem.StashMag = -1;
             mem.LastHealth = bot.Health;
@@ -185,7 +185,7 @@ public sealed partial class ArenaBotBrain
         mem.LastY = cy;
 
         if (!string.Equals(mem.LastWeaponId, s.WeaponId, StringComparison.OrdinalIgnoreCase))
-            SwitchMagazine(mem, s.WeaponId, s.Weapon);
+            SwitchMagazine(mem, bot, s.WeaponId, s.Weapon);
 
         bool tookDamage = bot.Health < mem.LastHealth || bot.ArmorHp < mem.LastArmor;
         mem.LastHealth = bot.Health;
@@ -214,7 +214,7 @@ public sealed partial class ArenaBotBrain
         {
             mem.ReloadTimer = MathF.Max(0f, mem.ReloadTimer - dt);
             if (mem.ReloadTimer <= 0f)
-                mem.MagShotsLeft = MagazineFor(s.Weapon);
+                mem.MagShotsLeft = ReloadFill(match, bot, mem, s.WeaponId, s.Weapon);
         }
 
         // Sense primary & secondary visible enemies (respecting Flashlight cones and Manhunt rules)
@@ -401,6 +401,19 @@ public sealed partial class ArenaBotBrain
         bool hasThreat = layout == 2
             ? TryGetThreat(mem, s, out threatX, out threatY)
             : target is not null || mem.LastSeenTimer > 0f;
+        if (RoyaleOverridesMove(match, bot, hasThreat, target is not null && hasLos) && act.Move != ArenaNeuralPolicy.MoveNavPursuit)
+        {
+            // Battle Royale: the policy has no loot or storm action; with nothing to fight, the strategy layer walks.
+            act = act with { Move = ArenaNeuralPolicy.MoveNavPursuit };
+            isNavMove = true;
+            if (mem.NavKind != ArenaNeuralPolicy.MoveNavPursuit)
+            {
+                mem.RepathTimer = 0f;
+                npc.Path.Clear();
+                npc.PathIndex = 0;
+            }
+            mem.NavKind = ArenaNeuralPolicy.MoveNavPursuit;
+        }
         if (layout == 1 && hasThreat)
         {
             threatX = target?.X ?? mem.LastSeenX;
@@ -426,12 +439,12 @@ public sealed partial class ArenaBotBrain
         }
         else if (act.Move == ArenaNeuralPolicy.MoveNavPursuit)
         {
-            if (mem.RepathTimer <= 0f || npc.PathIndex >= npc.Path.Count)
+            if (RoyaleRepath(bot, npc) || mem.RepathTimer <= 0f || npc.PathIndex >= npc.Path.Count)
             {
                 mem.RepathTimer = isManhuntHunter ? 0.50f : 0.85f;
                 TileCoord goal = PickGoalTile(map, match, bot, cx, cy, target, usesConeVision, mem);
                 var (gx, gy) = _nav!.ResolveWalkable(goal.X, goal.Y);
-                if (AStarPathfinder.FindPath(_nav, _scratch, curTx, curTy, gx, gy, npc.Path, useTerrainCosts: false, maxExpanded: MaxPathExpanded))
+                if (AStarPathfinder.FindPath(_nav, _scratch, curTx, curTy, gx, gy, npc.Path, useTerrainCosts: false, maxExpanded: PathBudget))
                 {
                     AStarPathfinder.SmoothTilePath(_nav, curTx, curTy, npc.Path);
                     npc.PathIndex = 0;
@@ -512,13 +525,13 @@ public sealed partial class ArenaBotBrain
                     weaponId = match.ActiveWeaponIdFor(bot);
                     weapons.TryGetValue(weaponId, out activeWeapon);
                     npc.ArenaWeaponId = weaponId;
-                    SwitchMagazine(mem, weaponId, activeWeapon);
+                    SwitchMagazine(mem, bot, weaponId, activeWeapon);
                     mem.FireCooldown = MathF.Max(mem.FireCooldown, SwapDrawSeconds);
                 }
                 break;
 
             case ArenaNeuralPolicy.CombatReload:
-                if (!isMelee && mem.ReloadTimer <= 0f && mem.MagShotsLeft < MagazineFor(activeWeapon))
+                if (!isMelee && mem.ReloadTimer <= 0f && mem.MagShotsLeft < MagazineFor(activeWeapon) && CanReload(match, bot, weaponId))
                 {
                     float reload = activeWeapon?.ReloadTime > 0.1f ? activeWeapon.ReloadTime * 0.85f : 1.35f;
                     mem.ReloadTimer = MathF.Max(0.8f, reload);
@@ -548,7 +561,8 @@ public sealed partial class ArenaBotBrain
                         if (!isMelee)
                         {
                             mem.MagShotsLeft--;
-                            if (mem.MagShotsLeft <= 0)
+                            NoteMagazine(bot, weaponId, mem.MagShotsLeft);
+                            if (mem.MagShotsLeft <= 0 && CanReload(match, bot, weaponId))
                             {
                                 float reload = activeWeapon?.ReloadTime > 0.1f ? activeWeapon.ReloadTime * 0.85f : 1.35f;
                                 mem.ReloadTimer = MathF.Max(0.8f, reload);
@@ -761,7 +775,8 @@ public sealed partial class ArenaBotBrain
         float maxShootDist = s.Weapon is null ? s.SightRange : MathF.Min(s.SightRange, s.Weapon.Range * 0.98f);
         bool safeRpg = s.Weapon is null || !s.Weapon.IsExplosive || s.TargetDist >= 62f;
         legal[c + ArenaNeuralPolicy.CombatFire] = targetInSight && s.TargetDist <= maxShootDist && safeRpg ? 1f : 0f;
-        legal[c + ArenaNeuralPolicy.CombatReload] = !isMelee && mem.ReloadTimer <= 0f && mem.MagShotsLeft < MagazineFor(s.Weapon) ? 1f : 0f;
+        legal[c + ArenaNeuralPolicy.CombatReload] = !isMelee && mem.ReloadTimer <= 0f && mem.MagShotsLeft < MagazineFor(s.Weapon) &&
+                                                     CanReload(match, bot, s.WeaponId) ? 1f : 0f;
         legal[c + ArenaNeuralPolicy.CombatSwap] = other is not null && mem.ReloadTimer <= 0f ? 1f : 0f;
         var streak = match.Config.AllowsKillstreaks ? ArenaStreakSystem.HighestReady(bot) : ArenaStreakKind.None;
         legal[c + ArenaNeuralPolicy.CombatKillstreak] =
@@ -793,7 +808,7 @@ public sealed partial class ArenaBotBrain
         var (rx, ry) = _nav!.ResolveWalkable(tx, ty);
         if (rx == curTx && ry == curTy)
             return false;
-        if (!AStarPathfinder.FindPath(_nav, _scratch, curTx, curTy, rx, ry, npc.Path, useTerrainCosts: false, maxExpanded: MaxPathExpanded))
+        if (!AStarPathfinder.FindPath(_nav, _scratch, curTx, curTy, rx, ry, npc.Path, useTerrainCosts: false, maxExpanded: PathBudget))
             return false;
         AStarPathfinder.SmoothTilePath(_nav, curTx, curTy, npc.Path);
         npc.PathIndex = 0;

@@ -3,7 +3,7 @@ using System.Text;
 namespace OpenSandbox2D.Net;
 
 /// <summary>Binary encoding of <see cref="NetMessage"/>s: one tag byte, then the fields in order. Pure.</summary>
-public static class NetCodec
+public static partial class NetCodec
 {
     private enum Tag : byte
     {
@@ -33,7 +33,13 @@ public static class NetCodec
         ArenaRespawnNotice = 24,
         ArenaStreakCall = 25,
         ArenaMatchReturn = 26,
-        ArenaMortarImpact = 27
+        ArenaMortarImpact = 27,
+        RoyaleLanding = 28,
+        RoyaleRequest = 29,
+        RoyaleGrant = 30,
+        RoyaleDrop = 31,
+        RoyaleWorldOp = 32,
+        RoyaleStorm = 33
     }
 
     private const int MaxListCount = 4096;
@@ -351,6 +357,10 @@ public static class NetCodec
                 w.Write(m.WeaponId);
                 w.Write(m.Headshot);
                 w.Write(m.DirectImpact);
+                w.Write(m.KillerHealth);
+                w.Write(m.KillerArmor);
+                w.Write(m.KillerMaxHealth);
+                w.Write(m.Placement);
                 break;
             case ArenaRespawnNoticeMessage m:
                 w.Write((byte)Tag.ArenaRespawnNotice);
@@ -379,7 +389,9 @@ public static class NetCodec
                 w.Write(m.Radius);
                 break;
             default:
-                throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
+                if (!TryWriteRoyale(w, message))
+                    throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
+                break;
         }
     }
 
@@ -560,7 +572,8 @@ public static class NetCodec
             case Tag.ArenaPvpHit:
                 return new ArenaPvpHitMessage(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadBoolean(), r.ReadBoolean());
             case Tag.ArenaKillNotice:
-                return new ArenaKillNoticeMessage(r.ReadString(), r.ReadString(), r.ReadString(), r.ReadBoolean(), r.ReadBoolean());
+                return new ArenaKillNoticeMessage(r.ReadString(), r.ReadString(), r.ReadString(), r.ReadBoolean(), r.ReadBoolean(),
+                    r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32());
             case Tag.ArenaRespawnNotice:
                 return new ArenaRespawnNoticeMessage(r.ReadInt32(), r.ReadSingle(), r.ReadSingle(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32());
             case Tag.ArenaStreakCall:
@@ -570,7 +583,7 @@ public static class NetCodec
             case Tag.ArenaMortarImpact:
                 return new ArenaMortarImpactMessage(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
             default:
-                throw new InvalidDataException($"Unknown message tag {(byte)tag}");
+                return TryReadRoyale(tag, r) ?? throw new InvalidDataException($"Unknown message tag {(byte)tag}");
         }
     }
 

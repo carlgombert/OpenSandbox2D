@@ -1,0 +1,40 @@
+{
+  "id": "br_chest_ammo_box_open",
+  "width": 18,
+  "height": 15,
+  "chars": {
+    ".": "",
+    "a": "soot",
+    "b": "pinedark",
+    "c": "thicket",
+    "d": "mossdark",
+    "e": "soil",
+    "f": "weed",
+    "g": "olive",
+    "h": "moss",
+    "i": "brassdark",
+    "j": "steel",
+    "k": "golddark",
+    "l": "brass",
+    "m": "mustard",
+    "n": "gold",
+    "o": "signalyellow"
+  },
+  "pixels": [
+    ".chhhhhhhhhhhhhhc.",
+    ".cddddddddddddddc.",
+    ".cddddddddddddddc.",
+    ".cdddddddddddddde.",
+    ".aanlanlanlanlanle",
+    ".aallallallallalle",
+    ".aaaaaaaaaaaaaaaa.",
+    ".fgggggggggggggbb.",
+    ".cddddddddddddjbb.",
+    ".ioooooooooooojbb.",
+    ".kmmmmmmmmmmmmmbb.",
+    ".cdddddddddddddbb.",
+    ".cdddddddddddddbb.",
+    ".bbbbbbbbbbbbbbbb.",
+    "..bbbbbbbbbbbbbb.."
+  ]
+}

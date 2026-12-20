@@ -46,6 +46,29 @@ public sealed class ArenaHudView
 
     public void DrawPixels(SpriteBatch sb, ArenaMatchState match, int localSimId, GunState? activeGun, bool showScoreboard)
     {
+        using var seeThrough = ArenaHudStyle.Translucent(_paint);
+        DrawHudPixels(sb, match, localSimId, activeGun, showScoreboard);
+    }
+
+    private void DrawHudPixels(SpriteBatch sb, ArenaMatchState match, int localSimId, GunState? activeGun, bool showScoreboard)
+    {
+        if (match.Config.IsBattleRoyale)
+        {
+            // Battle Royale draws its own HUD; this view keeps the death banner, Tab scoreboard and results.
+            if (match.Phase == ArenaMatchPhase.PostMatch)
+            {
+                using (ArenaHudStyle.Solid(_paint))
+                    DrawPostMatchPixels(sb, match);
+                return;
+            }
+            if (match.Phase == ArenaMatchPhase.Playing && match.FindPlayer(localSimId) is { Alive: false })
+                DrawDeathBarPixels(sb, match, match.FindPlayer(localSimId)!);
+            if (showScoreboard)
+                using (ArenaHudStyle.Solid(_paint))
+                    DrawScoreboardPixels(sb, match, localSimId);
+            return;
+        }
+
         DrawTopBarPixels(sb, match);
         DrawKillFeedPixels(sb, match);
 
@@ -68,7 +91,8 @@ public sealed class ArenaHudView
         }
         else if (match.Phase == ArenaMatchPhase.PostMatch)
         {
-            DrawPostMatchPixels(sb, match);
+            using (ArenaHudStyle.Solid(_paint))
+                DrawPostMatchPixels(sb, match);
             return;
         }
 
@@ -80,22 +104,30 @@ public sealed class ArenaHudView
         }
         else if (match.Phase == ArenaMatchPhase.Playing && local is not null)
         {
-            var bar = new Rectangle(HudLayout.W / 2 - 118, HudLayout.H - 46, 236, 34);
-            _paint.Panel(sb, bar, PanelStyle.Plaque);
-            _paint.Rect(sb, bar.X + 2, bar.Y + 1, bar.Width - 4, 2, Palette.Named("coral"));
-            if (!match.Config.IsManhunt)
-            {
-                float pct = 1f - Math.Clamp(local.RespawnTimer / ArenaMatchState.RespawnSeconds, 0f, 1f);
-                _paint.Rect(sb, bar.X + 10, bar.Bottom - 7, (int)((bar.Width - 20) * pct), 3, Palette.Gold);
-            }
+            DrawDeathBarPixels(sb, match, local);
         }
 
         if (showScoreboard)
-            DrawScoreboardPixels(sb, match, localSimId);
+            using (ArenaHudStyle.Solid(_paint))
+                DrawScoreboardPixels(sb, match, localSimId);
     }
 
     public void DrawText(in UiText t, ArenaMatchState match, int localSimId, GunState? activeGun, bool showScoreboard)
     {
+        if (match.Config.IsBattleRoyale)
+        {
+            if (match.Phase == ArenaMatchPhase.PostMatch)
+            {
+                DrawPostMatchText(t, match, localSimId);
+                return;
+            }
+            if (match.Phase == ArenaMatchPhase.Playing && match.FindPlayer(localSimId) is { Alive: false } dead)
+                DrawDeathBarText(t, match, dead);
+            if (showScoreboard)
+                DrawScoreboardText(t, match, localSimId);
+            return;
+        }
+
         DrawTopBarText(t, match, localSimId);
         DrawKillFeedText(t, match);
 
@@ -145,18 +177,65 @@ public sealed class ArenaHudView
         }
         else if (match.Phase == ArenaMatchPhase.Playing && local is not null)
         {
-            int cy = HudLayout.H - 41;
-            string by = string.IsNullOrWhiteSpace(local.KillerCamName) ? "ELIMINATED"
-                : $"ELIMINATED BY {local.KillerCamName.ToUpperInvariant()}  ·  {local.KillerCamWeapon}";
-            t.Draw(by, HudLayout.W / 2, cy, HudLayout.Small, Palette.Named("coral"), TextAlign.Center);
-            string sub = match.Config.IsManhunt
-                ? $"Waiting for round end  ·  {match.AliveHuntedCount}/{match.TotalHuntedCount} Hunted alive"
-                : $"Respawning in {MathF.Ceiling(MathF.Max(0.1f, local.RespawnTimer)):0}s";
-            t.Draw(sub, HudLayout.W / 2, cy + 12, HudLayout.Tiny, Palette.Paper, TextAlign.Center);
+            DrawDeathBarText(t, match, local);
         }
 
         if (showScoreboard)
             DrawScoreboardText(t, match, localSimId);
+    }
+
+    // ------------------------------------------------------------------ Death banner (every mode)
+
+    private static readonly Rectangle DeathBar = new(HudLayout.W / 2 - 130, HudLayout.H - 58, 260, 46);
+
+    private void DrawDeathBarPixels(SpriteBatch sb, ArenaMatchState match, ArenaCombatant local)
+    {
+        _paint.Panel(sb, DeathBar, PanelStyle.Plaque);
+        _paint.Rect(sb, DeathBar.X + 2, DeathBar.Y + 1, DeathBar.Width - 4, 2, Palette.Named("coral"));
+        if (local.KillerHealthAtKill >= 0)
+        {
+            // The killer's health at the moment of the kill, as a small bar under the name.
+            int max = Math.Max(1, local.KillerMaxHealthAtKill);
+            var hb = new Rectangle(DeathBar.X + 60, DeathBar.Y + 19, DeathBar.Width - 120, 4);
+            _paint.Rect(sb, hb, Palette.Named("night"));
+            _paint.Rect(sb, hb.X, hb.Y, (int)(hb.Width * Math.Clamp(local.KillerHealthAtKill / (float)max, 0f, 1f)), hb.Height,
+                Palette.Named("signalgreen"));
+            if (local.KillerArmorAtKill > 0)
+            {
+                float a = Math.Clamp(local.KillerArmorAtKill / 100f, 0f, 1f);
+                _paint.Rect(sb, hb.X, hb.Y - 2, (int)(hb.Width * a), 2,
+                    match.Config.IsBattleRoyale ? Palette.Named("neonblue") : Palette.Named("silver"));
+            }
+        }
+        if (!match.Config.IsManhunt && !match.Config.IsBattleRoyale)
+        {
+            float pct = 1f - Math.Clamp(local.RespawnTimer / ArenaMatchState.RespawnSeconds, 0f, 1f);
+            _paint.Rect(sb, DeathBar.X + 10, DeathBar.Bottom - 6, (int)((DeathBar.Width - 20) * pct), 3, Palette.Gold);
+        }
+    }
+
+    private void DrawDeathBarText(in UiText t, ArenaMatchState match, ArenaCombatant local)
+    {
+        int cx = DeathBar.Center.X;
+        float cy = DeathBar.Y + 5;
+        string by = string.IsNullOrWhiteSpace(local.KillerCamName) ? "ELIMINATED"
+            : $"ELIMINATED BY {local.KillerCamName.ToUpperInvariant()}  ·  {local.KillerCamWeapon}";
+        t.Draw(by, cx, cy, HudLayout.Small, Palette.Named("coral"), TextAlign.Center);
+        if (local.KillerHealthAtKill >= 0)
+        {
+            string armorWord = match.Config.IsBattleRoyale ? "SHIELD" : "ARMOR";
+            string left = $"{local.KillerHealthAtKill} HP";
+            if (local.KillerArmorAtKill > 0)
+                left += $"  ·  {local.KillerArmorAtKill} {armorWord}";
+            t.Draw("THEY HAD", DeathBar.X + 56, cy + 12, HudLayout.Tiny, Palette.Named("tan"), TextAlign.Right);
+            t.Draw(left, DeathBar.Right - 56, cy + 12, HudLayout.Tiny, Palette.Paper);
+        }
+        string sub = match.Config.IsBattleRoyale
+            ? $"You placed #{Math.Max(1, local.Royale?.Placement ?? 0)} of {match.RoyaleFieldSize}  ·  Tab for standings"
+            : match.Config.IsManhunt
+                ? $"Waiting for round end  ·  {match.AliveHuntedCount}/{match.TotalHuntedCount} Hunted alive"
+                : $"Respawning in {MathF.Ceiling(MathF.Max(0.1f, local.RespawnTimer)):0}s";
+        t.Draw(sub, cx, cy + 25, HudLayout.Tiny, Palette.Paper, TextAlign.Center);
     }
 
     // ------------------------------------------------------------------ Bottom-Left Tactical Vitals
@@ -271,7 +350,7 @@ public sealed class ArenaHudView
             int dh = tex.Height * scale;
             int dx = WeaponBox.X + 8;
             int dy = WeaponBox.Y + 15 + (18 - dh) / 2;
-            sb.Draw(tex, new Rectangle(dx, dy, dw, dh), Color.White);
+            sb.Draw(tex, new Rectangle(dx, dy, dw, dh), Color.White * _paint.Alpha);
         }
 
         if (activeGun is { IsReloading: true })
@@ -482,6 +561,11 @@ public sealed class ArenaHudView
 
         var tan = Palette.Named("tan");
         int hy = box.Y + 22;
+        if (match.Config.IsBattleRoyale)
+        {
+            DrawRoyaleScoreboardText(t, match, localSimId, box, hy);
+            return;
+        }
         t.Draw("FIGHTER", box.X + 16, hy, HudLayout.Tiny, tan);
         t.Draw(match.Config.Mode == ArenaModeKind.GunGame ? "TIER" : "KILLS", box.X + 196, hy, HudLayout.Tiny, tan, TextAlign.Right);
         t.Draw("DEATHS", box.X + 242, hy, HudLayout.Tiny, tan, TextAlign.Right);
@@ -506,6 +590,30 @@ public sealed class ArenaHudView
             t.Draw(c.Headshots.ToString(), box.X + 278, ry, HudLayout.Small, col, TextAlign.Right);
             t.Draw(c.BestStreak.ToString(), box.X + 320, ry, HudLayout.Small, col, TextAlign.Right);
             t.Draw($"{c.KdRatio:0.00}", box.Right - 12, ry, HudLayout.Small, col, TextAlign.Right);
+            ry += 14;
+        }
+    }
+
+    private static void DrawRoyaleScoreboardText(in UiText t, ArenaMatchState match, int localSimId, Rectangle box, int hy)
+    {
+        var tan = Palette.Named("tan");
+        t.Draw($"{match.RoyaleAliveCount} OF {match.RoyaleFieldSize} STANDING", box.Right - 12, box.Y + 5.5f, 7.5f, Palette.Paper, TextAlign.Right);
+        t.Draw("PLACE  FIGHTER", box.X + 16, hy, HudLayout.Tiny, tan);
+        t.Draw("KILLS", box.X + 236, hy, HudLayout.Tiny, tan, TextAlign.Right);
+        t.Draw("DAMAGE", box.X + 290, hy, HudLayout.Tiny, tan, TextAlign.Right);
+        t.Draw("STATUS", box.Right - 12, hy, HudLayout.Tiny, tan, TextAlign.Right);
+        var rows = match.RankedStandings();
+        int ry = box.Y + 34;
+        for (int i = 0; i < Math.Min(10, rows.Count); i++)
+        {
+            var c = rows[i];
+            bool isLocal = !c.IsBot && c.SimId == localSimId;
+            Color col = isLocal ? Palette.Gold : c.Alive ? Palette.Paper : Palette.Named("fog");
+            string place = c.Alive ? "--" : $"#{c.Royale?.Placement ?? i + 1}";
+            t.Draw($"{place,-4} {c.Name}", box.X + 16, ry, HudLayout.Small, col);
+            t.Draw(c.Kills.ToString(), box.X + 236, ry, HudLayout.Small, col, TextAlign.Right);
+            t.Draw((c.Royale?.DamageDealt ?? 0).ToString(), box.X + 290, ry, HudLayout.Small, col, TextAlign.Right);
+            t.Draw(c.Alive ? "ALIVE" : "OUT", box.Right - 12, ry, HudLayout.Small, c.Alive ? Palette.Named("signalgreen") : col, TextAlign.Right);
             ry += 14;
         }
     }
@@ -563,6 +671,29 @@ public sealed class ArenaHudView
 
         var rows = match.RankedStandings();
         var tan = Palette.Named("tan");
+        if (match.Config.IsBattleRoyale)
+        {
+            t.Draw("PLACE  FIGHTER", 48, 98, HudLayout.Tiny, tan);
+            t.Draw("KILLS", 280, 98, HudLayout.Tiny, tan, TextAlign.Right);
+            t.Draw("DAMAGE", 340, 98, HudLayout.Tiny, tan, TextAlign.Right);
+            t.Draw("SURVIVED", 430, 98, HudLayout.Tiny, tan, TextAlign.Right);
+            int by = 110;
+            for (int i = 0; i < Math.Min(6, rows.Count); i++)
+            {
+                var c = rows[i];
+                bool isLocal = !c.IsBot && c.SimId == localSimId;
+                Color col = isLocal ? Palette.Gold : Palette.Paper;
+                int place = c.Royale is { Placement: > 0 } k ? k.Placement : i + 1;
+                float alive = c.Royale?.TimeAlive ?? 0f;
+                t.Draw($"#{place}  {c.Name}", 48, by, HudLayout.Small, col);
+                t.Draw(c.Kills.ToString(), 280, by, HudLayout.Small, col, TextAlign.Right);
+                t.Draw((c.Royale?.DamageDealt ?? 0).ToString(), 340, by, HudLayout.Small, col, TextAlign.Right);
+                t.Draw($"{(int)alive / 60}:{(int)alive % 60:00}", 430, by, HudLayout.Small, col, TextAlign.Right);
+                by += 13;
+            }
+            DrawPurseAndReturnText(t, match);
+            return;
+        }
         t.Draw("RANK  FIGHTER", 48, 98, HudLayout.Tiny, tan);
         t.Draw("K / D / A", 320, 98, HudLayout.Tiny, tan, TextAlign.Right);
         t.Draw("STREAK", 376, 98, HudLayout.Tiny, tan, TextAlign.Right);
@@ -581,6 +712,11 @@ public sealed class ArenaHudView
             ry += 13;
         }
 
+        DrawPurseAndReturnText(t, match);
+    }
+
+    private void DrawPurseAndReturnText(in UiText t, ArenaMatchState match)
+    {
         var p = match.LocalPayout;
         t.Draw("SANDBOX PRIZE PURSE", 52, 203, HudLayout.Tiny, Palette.Gold);
         t.Draw($"Placement ${p.PlacementBonus}  +  Kills ${p.KillBonus}  +  Streaks ${p.StreakBonus}",

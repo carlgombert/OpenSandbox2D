@@ -12,7 +12,8 @@ public sealed record ArenaMapDef(
     IReadOnlyList<TileCoord> AlphaSpawns,
     IReadOnlyList<TileCoord> BravoSpawns,
     IReadOnlyList<TileCoord> FfaSpawns,
-    IReadOnlyList<TileCoord> Waypoints);
+    IReadOnlyList<TileCoord> Waypoints,
+    RoyaleMapDef? Royale = null);
 
 public sealed record BotDifficultyProfile(
     BotDifficulty Difficulty,
@@ -111,14 +112,18 @@ public sealed class ArenaCatalog
     public IReadOnlyList<ArenaMapDef> Maps { get; }
     public IReadOnlyList<string> GunGameLadder { get; }
     public ArenaBotCatalog Bots { get; }
+    /// <summary>Battle Royale loot, heals and storm (null when <c>royale.json</c> is missing).</summary>
+    public RoyaleCatalog? Royale { get; }
 
     private readonly Dictionary<string, ArenaMapDef> _mapsById;
 
-    public ArenaCatalog(IReadOnlyList<ArenaMapDef> maps, IReadOnlyList<string> gunGameLadder, ArenaBotCatalog bots)
+    public ArenaCatalog(IReadOnlyList<ArenaMapDef> maps, IReadOnlyList<string> gunGameLadder, ArenaBotCatalog bots,
+        RoyaleCatalog? royale = null)
     {
         Maps = maps;
         GunGameLadder = gunGameLadder;
         Bots = bots;
+        Royale = royale;
         _mapsById = maps.ToDictionary(m => m.Id, StringComparer.OrdinalIgnoreCase);
     }
 
@@ -138,7 +143,9 @@ public sealed class ArenaCatalog
         var maps = LoadMaps(Path.Combine(dataDir, "arena_maps.json"));
         var ladder = LoadGunGameLadder(Path.Combine(dataDir, "arena_modes.json"));
         var bots = ArenaBotCatalog.LoadFromFile(Path.Combine(dataDir, "arena_bots.json"));
-        return new ArenaCatalog(maps, ladder, bots);
+        var royalePath = Path.Combine(dataDir, "royale.json");
+        var royale = File.Exists(royalePath) ? RoyaleCatalog.LoadFromFile(royalePath) : null;
+        return new ArenaCatalog(maps, ladder, bots, royale);
     }
 
     public static IReadOnlyList<ArenaMapDef> LoadMaps(string path)
@@ -153,7 +160,8 @@ public sealed class ArenaCatalog
             ToCoords(d.AlphaSpawns),
             ToCoords(d.BravoSpawns),
             ToCoords(d.FfaSpawns),
-            ToCoords(d.Waypoints))).ToList();
+            ToCoords(d.Waypoints),
+            ToRoyale(d.Royale))).ToList();
     }
 
     public static IReadOnlyList<string> LoadGunGameLadder(string path)
@@ -161,6 +169,14 @@ public sealed class ArenaCatalog
         var dto = JsonSerializer.Deserialize<ModesDto>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("arena_modes.json is empty.");
         return dto.GunGameLadder ?? Array.Empty<string>();
+    }
+
+    private static RoyaleMapDef? ToRoyale(RoyaleDto? r)
+    {
+        if (r is null) return null;
+        var pois = (r.Pois ?? new()).Select(p => new RoyalePoi(p.NameEn ?? "", p.X, p.Y, Math.Max(2, p.Radius), Math.Max(1, p.LootWeight))).ToList();
+        var chests = (r.ChestSpots ?? new()).Select(c => new RoyaleChestSpot(c.Kind ?? "footlocker", c.X, c.Y, Math.Clamp(c.Chance <= 0 ? 0.7f : c.Chance, 0f, 1f))).ToList();
+        return new RoyaleMapDef(pois, chests, ToCoords(r.FloorSpots), ToCoords(r.LandingSpots));
     }
 
     private static IReadOnlyList<TileCoord> ToCoords(List<int[]>? raw)
@@ -183,6 +199,32 @@ public sealed class ArenaCatalog
         public List<int[]>? BravoSpawns { get; set; }
         public List<int[]>? FfaSpawns { get; set; }
         public List<int[]>? Waypoints { get; set; }
+        public RoyaleDto? Royale { get; set; }
+    }
+
+    private sealed class RoyaleDto
+    {
+        public List<PoiDto>? Pois { get; set; }
+        public List<ChestSpotDto>? ChestSpots { get; set; }
+        public List<int[]>? FloorSpots { get; set; }
+        public List<int[]>? LandingSpots { get; set; }
+    }
+
+    private sealed class PoiDto
+    {
+        public string? NameEn { get; set; }
+        public int X { get; set; }
+        public int Y { get; set; }
+        public int Radius { get; set; } = 8;
+        public int LootWeight { get; set; } = 1;
+    }
+
+    private sealed class ChestSpotDto
+    {
+        public string? Kind { get; set; }
+        public int X { get; set; }
+        public int Y { get; set; }
+        public float Chance { get; set; }
     }
 
     private sealed class ModesDto

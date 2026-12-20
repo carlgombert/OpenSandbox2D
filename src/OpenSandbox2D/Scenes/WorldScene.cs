@@ -1386,7 +1386,7 @@ public sealed partial class WorldScene : IScene
         {
             if (npc.IsDead || OverviewPass || environmentOnly || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
                 continue;
-            if (flEntity is not null && !flEntity(npc.X + Npc.BodyWidth * 0.5f, npc.Y + Npc.BodyHeight))
+            if (flEntity is not null && !IsArenaNpcShown(npc))
                 continue;
             var captured = npc;
             if (npc.InBed)
@@ -1442,6 +1442,7 @@ public sealed partial class WorldScene : IScene
             AddCutsceneDrawables(drawables, spriteBatch);
             AddCutsceneActorDrawables(drawables, spriteBatch);
             AddCritterDrawables(drawables, spriteBatch);
+            AddRoyaleDrawables(drawables, spriteBatch);
 
             foreach (var pickup in _pickups)
             {
@@ -1469,7 +1470,8 @@ public sealed partial class WorldScene : IScene
             }
         }
 
-        _combat.AddDrawables(drawables, spriteBatch, _player, _npcs, playerOnly: environmentOnly, entityVisibleAt: flEntity, pointVisibleAt: flPoint);
+        _combat.AddDrawables(drawables, spriteBatch, _player, _npcs, playerOnly: environmentOnly, entityVisibleAt: flEntity, pointVisibleAt: flPoint,
+            npcVisible: flEntity is null ? null : IsArenaNpcShown);
 
         DrawSorted(drawables);
 
@@ -1478,6 +1480,7 @@ public sealed partial class WorldScene : IScene
 
         _fishing.DrawWorld(spriteBatch, _player, _camera.X, _camera.Y);
         DrawArenaWorldOverlays(spriteBatch);
+        DrawRoyaleStorm(spriteBatch);
 
         if (_decorateMode)
             DrawDecorOverlay(spriteBatch);
@@ -1957,8 +1960,7 @@ public sealed partial class WorldScene : IScene
         {
             if (npc.IsDead || npc.InBed || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
                 continue;
-            if (IsArenaFlashlightActive &&
-                !IsFlashlightEntityVisible(npc.X + Npc.BodyWidth * 0.5f, npc.Y + Npc.BodyHeight))
+            if (!IsArenaNpcShown(npc))
                 continue;
             DrawActorBlob(spriteBatch, npc.X, npc.Y, Npc.BodyWidth, Npc.BodyHeight, tint);
         }

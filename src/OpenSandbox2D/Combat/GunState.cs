@@ -45,9 +45,18 @@ public sealed class GunState
         _reloadDuration = weapon.ReloadTime;
     }
 
-    public GunTick Update(float dt, bool triggerHeld, bool reloadPressed, float reloadSpeedScale = 1f)
+    /// <summary>Rounds the last finished reload took from the reserve.</summary>
+    public int LastLoaded { get; private set; }
+
+    /// <summary>
+    /// <paramref name="reserve"/> is how many rounds the shooter carries for this gun outside the magazine
+    /// (-1 = unlimited, the default). With none left a reload never starts and an empty trigger only clicks.
+    /// </summary>
+    public GunTick Update(float dt, bool triggerHeld, bool reloadPressed, float reloadSpeedScale = 1f, int reserve = -1)
     {
         var result = GunTick.None;
+        LastLoaded = 0;
+        var canReload = reserve != 0;
         Cooldown = MathF.Max(-dt, Cooldown - dt);
         Bloom = MathF.Max(0f, Bloom - Weapon.SpreadRecovery * dt);
 
@@ -75,7 +84,9 @@ public sealed class GunState
             if (ReloadRemaining <= 0f)
             {
                 ReloadRemaining = 0f;
-                Ammo = Weapon.MagazineSize;
+                var need = Math.Max(0, Weapon.MagazineSize - Ammo);
+                LastLoaded = reserve < 0 ? need : Math.Min(need, reserve);
+                Ammo += LastLoaded;
                 result |= GunTick.ReloadFinished;
                 // A tap during the reload should not fire the instant it ends.
                 _buffer = 0f;
@@ -84,7 +95,7 @@ public sealed class GunState
             return result;
         }
 
-        if (reloadPressed && Ammo < Weapon.MagazineSize)
+        if (reloadPressed && Ammo < Weapon.MagazineSize && canReload)
         {
             _burstRemaining = 0;
             _burstTimer = 0f;
@@ -103,6 +114,8 @@ public sealed class GunState
             {
                 _burstRemaining = 0;
                 _burstTimer = 0f;
+                if (!canReload)
+                    return result;
                 StartReload(reloadSpeedScale);
                 return result | GunTick.ReloadStarted;
             }
@@ -117,8 +130,11 @@ public sealed class GunState
                 _burstRemaining = 0;
                 _burstTimer = 0f;
                 Cooldown = Weapon.FireInterval;
-                StartReload(reloadSpeedScale);
-                result |= GunTick.ReloadStarted;
+                if (canReload)
+                {
+                    StartReload(reloadSpeedScale);
+                    result |= GunTick.ReloadStarted;
+                }
             }
             else if (_burstRemaining > 0)
             {
@@ -141,6 +157,11 @@ public sealed class GunState
         if (Ammo <= 0)
         {
             _buffer = 0f;
+            if (!canReload)
+            {
+                Cooldown = MathF.Max(Cooldown, 0.25f);
+                return result | GunTick.DryFire;
+            }
             StartReload(reloadSpeedScale);
             return result | GunTick.DryFire | GunTick.ReloadStarted;
         }
@@ -153,8 +174,11 @@ public sealed class GunState
         if (Ammo == 0)
         {
             Cooldown = Weapon.FireInterval;
-            StartReload(reloadSpeedScale);
-            result |= GunTick.ReloadStarted;
+            if (canReload)
+            {
+                StartReload(reloadSpeedScale);
+                result |= GunTick.ReloadStarted;
+            }
         }
         else if (Weapon.BurstCount > 1)
         {
@@ -177,6 +201,13 @@ public sealed class GunState
         _buffer = 0f;
         _burstRemaining = 0;
         _burstTimer = 0f;
+    }
+
+    /// <summary>Sets the magazine (picking up a dropped gun keeps the rounds it had); ends any reload.</summary>
+    public void SetAmmo(int rounds)
+    {
+        CancelReload();
+        Ammo = Math.Clamp(rounds, 0, Weapon.MagazineSize);
     }
 
     public void Refill()

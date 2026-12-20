@@ -168,7 +168,7 @@ public sealed partial class WorldScene
             var y = rp.Y;
             var footX = x + Player.BodyWidth / 2f;
             var footY = y + Player.BodyHeight;
-            if (IsArenaFlashlightActive && !IsFlashlightEntityVisible(footX, footY))
+            if (!IsArenaRemoteShown(rp))
                 continue;
             if (s.Health <= 0)
             {
@@ -207,7 +207,7 @@ public sealed partial class WorldScene
         foreach (var rp in RemotePlayers)
         {
             if (OnThisMap(rp) && rp.State!.Health > 0 &&
-                (!IsArenaFlashlightActive || IsFlashlightEntityVisible(rp.X + Player.BodyWidth / 2f, rp.Y + Player.BodyHeight)))
+                IsArenaRemoteShown(rp))
                 DrawActorBlob(spriteBatch, rp.X, rp.Y, Player.BodyWidth, Player.BodyHeight, tint);
         }
     }

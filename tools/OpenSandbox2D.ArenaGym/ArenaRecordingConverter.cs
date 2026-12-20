@@ -49,6 +49,12 @@ public static class ArenaRecordingConverter
 
         foreach (var file in Directory.EnumerateFiles(inDir, "*.jsonl").Order(StringComparer.Ordinal))
         {
+            // Battle Royale recordings live in their own folder and are not training data; skip any that strayed here.
+            if (Path.GetFileName(file).Contains($"_{OpenSandbox2D.Arena.ArenaModeKind.BattleRoyale}_", StringComparison.Ordinal))
+            {
+                Console.WriteLine($"{Path.GetFileName(file)}: skipped (Battle Royale)");
+                continue;
+            }
             var result = ConvertOne(file, catalog, weapons, MapFor, obsOut, actOut, lifeOut, ref lifeIndex);
             matches.Add(result.Meta);
             total += result.Decisions;

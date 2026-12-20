@@ -1,0 +1,39 @@
+{
+  "id": "br_chest_ammo_box_closed",
+  "width": 18,
+  "height": 15,
+  "chars": {
+    ".": "",
+    "a": "graphite",
+    "b": "pinedark",
+    "c": "thicket",
+    "d": "mossdark",
+    "e": "steeldark",
+    "f": "slategreen",
+    "g": "weed",
+    "h": "olive",
+    "i": "brassdark",
+    "j": "sage",
+    "k": "steel",
+    "l": "golddark",
+    "m": "mustard",
+    "n": "signalyellow"
+  },
+  "pixels": [
+    "..................",
+    "......aaaaaa......",
+    "..fffaeeeeeeafff..",
+    ".fjjjejjjjjjejjjf.",
+    ".ghhhhhhhhhhhhhhg.",
+    ".ghhhhhhhhhhhhhhg.",
+    ".ghhhhhhhhhhhhhhg.",
+    ".ghhhhhhhhhhhhhbb.",
+    ".cddddddddddddkbb.",
+    ".innnnnnnnnnnnkbb.",
+    ".lmmmmmmmmmmmmmbb.",
+    ".cdddddddddddddbb.",
+    ".cdddddddddddddbb.",
+    ".bbbbbbbbbbbbbbbb.",
+    "..bbbbbbbbbbbbbb.."
+  ]
+}

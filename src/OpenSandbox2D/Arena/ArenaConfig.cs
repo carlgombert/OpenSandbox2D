@@ -6,7 +6,8 @@ public enum ArenaModeKind
     FreeForAll = 1,
     GunGame = 2,
     Flashlight = 3,
-    Manhunt = 4
+    Manhunt = 4,
+    BattleRoyale = 5
 }
 
 public enum ArenaLightingPreset
@@ -59,28 +60,51 @@ public sealed record ArenaMatchConfig(
     bool HeadshotsOnly = false,
     bool KillstreaksEnabled = true,
     bool FriendlyFire = false,
-    string ManhuntHunterKey = "")
+    string ManhuntHunterKey = "",
+    bool RoyaleRichLoot = false,
+    int RoyaleStormPace = 1)
 {
     public const int MinBots = 0;
     public const int MaxBots = 10;
+    /// <summary>Battle Royale: up to 24 fighters, players and bots together.</summary>
+    public const int MaxRoyaleBots = 23;
+    public const int DefaultRoyaleBots = 15;
+    public const int ModeCount = 6;
     public const int ManhuntRoundsToWin = 2;
     public const int ManhuntMaxRounds = 3;
 
     public bool IsTeamMode => Mode == ArenaModeKind.TeamDeathmatch;
     public bool IsManhunt => Mode == ArenaModeKind.Manhunt;
+    public bool IsBattleRoyale => Mode == ArenaModeKind.BattleRoyale;
     public bool HasTeams => Mode is ArenaModeKind.TeamDeathmatch or ArenaModeKind.Manhunt;
-    public bool IsFlashlight => !IsManhunt && (Mode == ArenaModeKind.Flashlight || Lighting == ArenaLightingPreset.Flashlight);
+    public bool IsFlashlight => !IsManhunt && !IsBattleRoyale && (Mode == ArenaModeKind.Flashlight || Lighting == ArenaLightingPreset.Flashlight);
     public bool UsesBlackoutDarkness => IsFlashlight || IsManhunt;
-    public bool AllowsKillstreaks => KillstreaksEnabled && Mode is not (ArenaModeKind.GunGame or ArenaModeKind.Manhunt);
+    public bool AllowsKillstreaks => KillstreaksEnabled && Mode is not (ArenaModeKind.GunGame or ArenaModeKind.Manhunt or ArenaModeKind.BattleRoyale);
     public int BaseMaxHealth => Hardcore ? 45 : 100;
     public float DamageScale => Hardcore ? 1.55f : 1f;
-    public bool ShowRadar => !Hardcore && !UsesBlackoutDarkness;
+    /// <summary>The corner radar of the small arenas (Battle Royale draws its own minimap).</summary>
+    public bool ShowRadar => !Hardcore && !UsesBlackoutDarkness && !IsBattleRoyale;
+    public int MaxBotsForMode => IsBattleRoyale ? MaxRoyaleBots : MaxBots;
+
+    public static string StormPaceName(int pace) => pace switch
+    {
+        0 => "Short",
+        2 => "Long",
+        _ => "Standard"
+    };
+
+    /// <summary>Battle Royale is played only on its own maps, and the other modes only on the arenas.</summary>
+    public static bool MapFitsMode(ArenaMapDef map, ArenaModeKind mode) =>
+        mode == ArenaModeKind.BattleRoyale ? map.Royale is not null : map.Royale is null;
 
     public ArenaMatchConfig Sanitize(IReadOnlyList<ArenaMapDef> maps)
     {
-        string mapId = maps.Any(m => string.Equals(m.Id, MapId, StringComparison.OrdinalIgnoreCase))
+        var fitting = maps.Where(m => MapFitsMode(m, Mode)).ToList();
+        if (fitting.Count == 0)
+            fitting = maps.ToList();
+        string mapId = fitting.Any(m => string.Equals(m.Id, MapId, StringComparison.OrdinalIgnoreCase))
             ? MapId
-            : maps.Count > 0 ? maps[0].Id : "arena_pitch";
+            : fitting.Count > 0 ? fitting[0].Id : "arena_pitch";
         int score = Mode switch
         {
             ArenaModeKind.GunGame => 18,
@@ -89,14 +113,15 @@ public sealed record ArenaMatchConfig(
             _ => Math.Clamp(ScoreLimit, 10, 100)
         };
         int time = Math.Clamp(TimeLimitSeconds, 60, 900);
-        int bots = Math.Clamp(BotCount, MinBots, MaxBots);
+        int bots = Math.Clamp(BotCount, MinBots, MaxBotsForMode);
         return this with
         {
             MapId = mapId,
             ScoreLimit = score,
             TimeLimitSeconds = time,
             BotCount = bots,
-            ManhuntHunterKey = ManhuntHunterKey ?? ""
+            ManhuntHunterKey = ManhuntHunterKey ?? "",
+            RoyaleStormPace = Math.Clamp(RoyaleStormPace, 0, 2)
         };
     }
 
@@ -121,6 +146,7 @@ public sealed record ArenaMatchConfig(
         ArenaModeKind.GunGame => "Gun Game",
         ArenaModeKind.Flashlight => "Flashlight",
         ArenaModeKind.Manhunt => "Manhunt",
+        ArenaModeKind.BattleRoyale => "Battle Royale",
         _ => mode.ToString()
     };
 
@@ -131,6 +157,7 @@ public sealed record ArenaMatchConfig(
         ArenaModeKind.GunGame => "GUN GAME",
         ArenaModeKind.Flashlight => "FLASHLIGHT",
         ArenaModeKind.Manhunt => "MANHUNT",
+        ArenaModeKind.BattleRoyale => "ROYALE",
         _ => mode.ToString()
     };
 

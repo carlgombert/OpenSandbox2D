@@ -6,6 +6,7 @@ Generates:
   - content/maps/arena_pitch.json          (Center Court 72x48: 3-lane stadium bowl)
   - content/maps/arena_killhouse.json      (Killhouse 14 56x40: nine-room CQB block)
   - content/maps/arena_yard.json           (Depot Courtyard 88x60: cargo yard)
+  - content/maps/royale_ribnita.json       (Rîbniţa Outskirts 150x150: Battle Royale, see maps_royale.py)
   - content/data/arena_maps.json           (spawn points, waypoints & map metadata)
 
 Battlegrounds are point-symmetric (see Battleground) and validated on generation: no prop overlaps,
@@ -624,9 +625,14 @@ def generate() -> None:
         mb.write()
         maps_meta.append(meta)
 
+    from maps_royale import royale_ribnita
+    mb, meta = royale_ribnita()
+    mb.write()
+    maps_meta.append(meta)
+
     out_path = CONTENT / "data" / "arena_maps.json"
     out_path.write_text(json.dumps(maps_meta, indent=2) + "\n")
-    print(f"wrote 5 arena maps + {out_path}")
+    print(f"wrote 6 arena maps + {out_path}")
 
 
 if __name__ == "__main__":

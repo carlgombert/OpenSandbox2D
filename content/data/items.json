@@ -732,5 +732,122 @@
     "description": {
       "en": "Rice, black beans, farm chicken, salsa, guac. Still warm in the foil. Restores 50 health."
     }
+  },
+  {
+    "id": "br_ammo_light",
+    "name": {
+      "en": "Light Rounds"
+    },
+    "category": "misc",
+    "icon": "icon_br_ammo_light",
+    "maxStack": 120,
+    "droppable": false,
+    "description": {
+      "en": "Pistol and submachine gun rounds. Feeds the Pistol, PB, Stechkin and SMG."
+    }
+  },
+  {
+    "id": "br_ammo_medium",
+    "name": {
+      "en": "Rifle Rounds"
+    },
+    "category": "misc",
+    "icon": "icon_br_ammo_medium",
+    "maxStack": 120,
+    "droppable": false,
+    "description": {
+      "en": "Intermediate rifle rounds. Feeds the Rifle, Burst Rifle, AS Val, Battle Rifle and LMG."
+    }
+  },
+  {
+    "id": "br_ammo_shells",
+    "name": {
+      "en": "Shells"
+    },
+    "category": "misc",
+    "icon": "icon_br_ammo_shells",
+    "maxStack": 30,
+    "droppable": false,
+    "description": {
+      "en": "12-gauge buckshot for every shotgun."
+    }
+  },
+  {
+    "id": "br_ammo_heavy",
+    "name": {
+      "en": "Heavy Rounds"
+    },
+    "category": "misc",
+    "icon": "icon_br_ammo_heavy",
+    "maxStack": 24,
+    "droppable": false,
+    "description": {
+      "en": "Full-power rounds for the sniper rifles and the revolver."
+    }
+  },
+  {
+    "id": "br_ammo_special",
+    "name": {
+      "en": "Rockets & Bolts"
+    },
+    "category": "misc",
+    "icon": "icon_br_ammo_special",
+    "maxStack": 12,
+    "droppable": false,
+    "description": {
+      "en": "Rockets for the RPG and bolts for the crossbow."
+    }
+  },
+  {
+    "id": "br_bandage",
+    "name": {
+      "en": "Field Bandage"
+    },
+    "category": "misc",
+    "icon": "icon_br_bandage",
+    "maxStack": 10,
+    "droppable": false,
+    "description": {
+      "en": "Restores 15 health, up to 75. Stops bleeding. Takes 2.5 seconds."
+    }
+  },
+  {
+    "id": "br_medkit",
+    "name": {
+      "en": "Medkit"
+    },
+    "category": "misc",
+    "icon": "icon_br_medkit",
+    "maxStack": 3,
+    "droppable": false,
+    "description": {
+      "en": "Restores all health and treats wounded limbs. Takes 6 seconds."
+    }
+  },
+  {
+    "id": "br_shield_plate",
+    "name": {
+      "en": "Shield Plate"
+    },
+    "category": "misc",
+    "icon": "icon_br_shield_plate",
+    "maxStack": 6,
+    "droppable": false,
+    "description": {
+      "en": "Adds 25 shield, up to 50. Takes 2.5 seconds."
+    }
+  },
+  {
+    "id": "br_shield_vest",
+    "name": {
+      "en": "Shield Vest"
+    },
+    "category": "misc",
+    "icon": "icon_br_shield_vest",
+    "maxStack": 2,
+    "droppable": false,
+    "description": {
+      "en": "Adds 100 shield. Takes 5 seconds."
+    }
   }
 ]

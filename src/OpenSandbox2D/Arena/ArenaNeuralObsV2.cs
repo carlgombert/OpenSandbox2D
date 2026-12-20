@@ -127,7 +127,7 @@ public static class ArenaNeuralObsV2
 
         // [33..40] mode and role
         obs[ModeOffset + 0] = cfg.Mode == ArenaModeKind.TeamDeathmatch ? 1f : 0f;
-        obs[ModeOffset + 1] = cfg.Mode == ArenaModeKind.FreeForAll ? 1f : 0f;
+        obs[ModeOffset + 1] = cfg.Mode is ArenaModeKind.FreeForAll or ArenaModeKind.BattleRoyale ? 1f : 0f;
         obs[ModeOffset + 2] = cfg.Mode == ArenaModeKind.GunGame ? 1f : 0f;
         obs[ModeOffset + 3] = cfg.IsFlashlight ? 1f : 0f;
         obs[ModeOffset + 4] = cfg.IsManhunt ? 1f : 0f;

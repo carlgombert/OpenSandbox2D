@@ -57,6 +57,13 @@ public sealed class ArenaCombatant
     public float KillerCamY { get; set; }
     public string KillerCamName { get; set; } = "";
     public string KillerCamWeapon { get; set; } = "";
+    /// <summary>The killer's health, armour or shield and max health when they got the kill (-1 = no killer).</summary>
+    public int KillerHealthAtKill { get; set; } = -1;
+    public int KillerArmorAtKill { get; set; } = -1;
+    public int KillerMaxHealthAtKill { get; set; } = -1;
+
+    /// <summary>Battle Royale kit (inventory, loot state, placement); null in other modes.</summary>
+    public RoyaleKit? Royale { get; set; }
 
     // Killstreak flags (reset on death? In COD, earned streaks persist until used, while streak counter resets on death!)
     public bool UavReady { get; set; }
@@ -133,13 +140,26 @@ public sealed class ArenaCombatant
         return incoming - absorbed;
     }
 
-    public void PrepareForSpawn(int baseMaxHealth, int? armorOverride = null)
+    /// <summary>Stores the killer's vitals for the death screen (null or self = none).</summary>
+    public void SnapshotKiller(ArenaCombatant? killer)
+    {
+        if (killer is null || ReferenceEquals(killer, this))
+        {
+            KillerHealthAtKill = KillerArmorAtKill = KillerMaxHealthAtKill = -1;
+            return;
+        }
+        KillerHealthAtKill = Math.Max(0, killer.Health);
+        KillerArmorAtKill = Math.Max(0, killer.ArmorHp);
+        KillerMaxHealthAtKill = Math.Max(1, killer.MaxHealth);
+    }
+
+    public void PrepareForSpawn(int baseMaxHealth, int? armorOverride = null, int? maxArmorOverride = null)
     {
         Alive = true;
         MaxHealth = baseMaxHealth;
         Health = baseMaxHealth;
         ArmorHp = armorOverride ?? Perk.StartingArmor;
-        MaxArmorHp = Math.Max(60, ArmorHp);
+        MaxArmorHp = maxArmorOverride ?? Math.Max(60, ArmorHp);
         TimeSinceDamaged = 99f;
         RegenCarry = 0f;
         SyncedHealth = Health;

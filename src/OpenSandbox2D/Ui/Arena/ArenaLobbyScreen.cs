@@ -123,15 +123,21 @@ public sealed class ArenaLobbyScreen
         {
             case 0: // Map
             {
+                var maps = _catalog.Maps.Where(m => ArenaMatchConfig.MapFitsMode(m, cfg.Mode)).ToList();
+                if (maps.Count == 0) return cfg;
                 int idx = 0;
-                for (int i = 0; i < _catalog.Maps.Count; i++)
-                    if (string.Equals(_catalog.Maps[i].Id, cfg.MapId, StringComparison.OrdinalIgnoreCase)) { idx = i; break; }
-                return cfg with { MapId = _catalog.Maps[(idx + dir + _catalog.Maps.Count) % _catalog.Maps.Count].Id };
+                for (int i = 0; i < maps.Count; i++)
+                    if (string.Equals(maps[i].Id, cfg.MapId, StringComparison.OrdinalIgnoreCase)) { idx = i; break; }
+                return cfg with { MapId = maps[(idx + dir + maps.Count) % maps.Count].Id };
             }
             case 1: // Mode
             {
-                var nextMode = (ArenaModeKind)(((int)cfg.Mode + dir + 5) % 5);
+                var nextMode = (ArenaModeKind)(((int)cfg.Mode + dir + ArenaMatchConfig.ModeCount) % ArenaMatchConfig.ModeCount);
                 int nextTime = cfg.TimeLimitSeconds;
+                if (nextMode == ArenaModeKind.BattleRoyale && cfg.Mode != ArenaModeKind.BattleRoyale)
+                    return cfg with { Mode = nextMode, BotCount = Math.Max(cfg.BotCount, ArenaMatchConfig.DefaultRoyaleBots), Lighting = ArenaLightingPreset.Day };
+                if (cfg.Mode == ArenaModeKind.BattleRoyale && nextMode != ArenaModeKind.BattleRoyale)
+                    return cfg with { Mode = nextMode, BotCount = Math.Min(cfg.BotCount, ArenaMatchConfig.MaxBots) };
                 if (nextMode == ArenaModeKind.Manhunt && cfg.Mode != ArenaModeKind.Manhunt)
                     nextTime = 120;
                 else if (cfg.Mode == ArenaModeKind.Manhunt && nextMode != ArenaModeKind.Manhunt && cfg.TimeLimitSeconds == 120)
@@ -141,25 +147,30 @@ public sealed class ArenaLobbyScreen
             case 2: // Lighting
                 if (cfg.Mode is ArenaModeKind.Flashlight or ArenaModeKind.Manhunt) return cfg;
                 return cfg with { Lighting = (ArenaLightingPreset)(((int)cfg.Lighting + dir + 4) % 4) };
-            case 3: // Score Limit
+            case 3: // Score Limit (Battle Royale: storm pace)
             {
+                if (cfg.IsBattleRoyale)
+                    return cfg with { RoyaleStormPace = (cfg.RoyaleStormPace + dir + 3) % 3 };
                 if (cfg.Mode is ArenaModeKind.GunGame or ArenaModeKind.Manhunt) return cfg;
                 int idx = Array.IndexOf(ScoreChoices, cfg.ScoreLimit);
                 if (idx < 0) idx = 3;
                 return cfg with { ScoreLimit = ScoreChoices[(idx + dir + ScoreChoices.Length) % ScoreChoices.Length] };
             }
-            case 4: // Time Limit
+            case 4: // Time Limit (Battle Royale: loot)
             {
+                if (cfg.IsBattleRoyale)
+                    return cfg with { RoyaleRichLoot = !cfg.RoyaleRichLoot };
                 int idx = Array.IndexOf(TimeChoices, cfg.TimeLimitSeconds);
                 if (idx < 0) idx = 1;
                 return cfg with { TimeLimitSeconds = TimeChoices[(idx + dir + TimeChoices.Length) % TimeChoices.Length] };
             }
             case 5: // Bot Count
-                return cfg with { BotCount = Math.Clamp(cfg.BotCount + dir, ArenaMatchConfig.MinBots, ArenaMatchConfig.MaxBots) };
+                return cfg with { BotCount = Math.Clamp(cfg.BotCount + dir, ArenaMatchConfig.MinBots, cfg.MaxBotsForMode) };
             case 6: // Bot Difficulty
                 return cfg with { BotDifficulty = (BotDifficulty)(((int)cfg.BotDifficulty + dir + 5) % 5) };
-            case 7: // Weapon Rules (or Manhunt Hunter selector)
+            case 7: // Weapon Rules (or Manhunt Hunter selector; Battle Royale has loot only)
             {
+                if (cfg.IsBattleRoyale) return cfg;
                 if (cfg.Mode == ArenaModeKind.Manhunt)
                 {
                     var choices = BuildHunterChoices(cfg, lobby);
@@ -370,7 +381,10 @@ public sealed class ArenaLobbyScreen
         // 2x3 Settings Grid + Weapon Rules (or Hunter Selector in Manhunt)
         string[] labels =
         {
-            "", "GAME MODE", "LIGHTING", "SCORE LIMIT", "TIME LIMIT", "BOT FIGHTERS", "BOT SKILL",
+            "", "GAME MODE", "LIGHTING",
+            cfg.IsBattleRoyale ? "STORM PACE" : "SCORE LIMIT",
+            cfg.IsBattleRoyale ? "LOOT" : "TIME LIMIT",
+            "BOT FIGHTERS", "BOT SKILL",
             cfg.IsManhunt ? "HUNTER (PIGGY)" : "WEAPON RULES"
         };
         string[] values =
@@ -381,13 +395,16 @@ public sealed class ArenaLobbyScreen
                 : cfg.IsFlashlight ? "Flashlight"
                 : cfg.Lighting == ArenaLightingPreset.Night ? "Night Lights"
                 : ArenaMatchConfig.LightingName(cfg.Lighting),
-            cfg.IsManhunt ? "Best of 3"
+            cfg.IsBattleRoyale ? ArenaMatchConfig.StormPaceName(cfg.RoyaleStormPace)
+                : cfg.IsManhunt ? "Best of 3"
                 : cfg.Mode == ArenaModeKind.GunGame ? $"{_catalog.GunGameLadder.Count} Tiers"
                 : $"{cfg.ScoreLimit} Kills",
-            cfg.IsManhunt ? $"{cfg.TimeLimitSeconds / 60}m / rnd" : $"{cfg.TimeLimitSeconds / 60} min",
+            cfg.IsBattleRoyale ? (cfg.RoyaleRichLoot ? "Rich" : "Standard")
+                : cfg.IsManhunt ? $"{cfg.TimeLimitSeconds / 60}m / rnd" : $"{cfg.TimeLimitSeconds / 60} min",
             cfg.BotCount == 0 ? "None" : $"{cfg.BotCount} Bots",
             cfg.BotDifficulty.ToString(),
-            cfg.IsManhunt ? FormatHunterChoice(cfg, lobby, localSimId)
+            cfg.IsBattleRoyale ? "Loot from chests"
+                : cfg.IsManhunt ? FormatHunterChoice(cfg, lobby, localSimId)
                 : cfg.Mode == ArenaModeKind.GunGame ? "Gun Game 18-Tier Ladder"
                 : ArenaMatchConfig.WeaponRuleName(cfg.WeaponRule)
         };
@@ -414,7 +431,7 @@ public sealed class ArenaLobbyScreen
         // Roster Panel text
         int totalFighters = lobby.Members.Count + cfg.BotCount;
         t.Draw($"ROSTER ({totalFighters})", RosterBox.X + 6, RosterBox.Y + 4, HudLayout.Tiny, Palette.Gold);
-        string rosterHeader = cfg.IsManhunt ? "1 PIGGY vs HUNTED" : cfg.IsTeamMode ? "ALPHA / BRAVO" : "FREE-FOR-ALL";
+        string rosterHeader = cfg.IsBattleRoyale ? "LAST ONE STANDING" : cfg.IsManhunt ? "1 PIGGY vs HUNTED" : cfg.IsTeamMode ? "ALPHA / BRAVO" : "FREE-FOR-ALL";
         t.Draw(rosterHeader, RosterBox.Right - 6, RosterBox.Y + 4, HudLayout.Tiny, cfg.IsManhunt ? Palette.Named("coral") : tan, TextAlign.Right);
 
         int ry = RosterBox.Y + 19;

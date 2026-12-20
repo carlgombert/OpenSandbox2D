@@ -66,6 +66,8 @@ public readonly struct PlayerIntent
     public bool Scoreboard { get; }
     /// <summary>L pressed in Arena: open loadout selector while dead or in lobby.</summary>
     public bool LoadoutSwap { get; }
+    /// <summary>E held: Battle Royale chest opening (pressed is <see cref="Surrender"/>, which picks loot up).</summary>
+    public bool InteractHeld { get; }
 
     public PlayerIntent(
         int playerId,
@@ -106,7 +108,8 @@ public readonly struct PlayerIntent
         bool quickMelee = false,
         bool activateStreak = false,
         bool scoreboard = false,
-        bool loadoutSwap = false)
+        bool loadoutSwap = false,
+        bool interactHeld = false)
     {
         PlayerId = playerId;
         MoveX = moveX;
@@ -147,6 +150,7 @@ public readonly struct PlayerIntent
         ActivateStreak = activateStreak;
         Scoreboard = scoreboard;
         LoadoutSwap = loadoutSwap;
+        InteractHeld = interactHeld;
     }
 
     public static PlayerIntent None(int playerId) => new(playerId, 0, 0, false);
@@ -156,5 +160,6 @@ public readonly struct PlayerIntent
         PlayerId, MoveX, MoveY, false, AimX, AimY, false, WeaponSlot, DecorToggle, DecorRotate, DecorRemove,
         Hit, InventoryToggle, InventoryScroll, RouletteToggle, SlotsToggle, NavX, NavY, PointerX, PointerY,
         PointerActive, false, false, Double, Cancel, HotbarScroll, QuickMove, Drop, Reload, Hold,
-        JournalToggle, MapToggle, MenuTab, Sprint, Surrender, QuickMelee, ActivateStreak, Scoreboard, LoadoutSwap);
+        JournalToggle, MapToggle, MenuTab, Sprint, Surrender, QuickMelee, ActivateStreak, Scoreboard, LoadoutSwap,
+        InteractHeld);
 }

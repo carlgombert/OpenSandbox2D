@@ -189,6 +189,8 @@ public partial class Game1 : Game
         var logPath = Path.Combine(paths.UserRoot, "logs", "game.log");
         var shotDir = Path.Combine(paths.UserRoot, "screenshots");
         _arenaRecordings = new ArenaRecordingStore(Path.Combine(paths.UserRoot, "recordings", "arena"));
+        // Battle Royale matches go to their own folder, so the neural bots' training data never takes them in.
+        _royaleRecordings = new ArenaRecordingStore(Path.Combine(paths.UserRoot, "recordings", "arena_royale"));
         _log = new GameLog(logPath);
         _log.Info(paths.Packaged ? $"Game starting (content {paths.ContentRoot}, user data {paths.UserRoot})" : "Game starting");
 
@@ -327,6 +329,7 @@ public partial class Game1 : Game
         InitFrontEnd();
         InitLan(lookComposer);
         InitArena(looks, lookComposer);
+        InitRoyale();
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
         {
             ShowTitle();
@@ -553,9 +556,17 @@ public partial class Game1 : Game
         {
             StageHarnessArenaFlashlight(world);
         }
+        else if (ui == "arena_flashlight_tdm")
+        {
+            StageHarnessArenaFlashlight(world, teams: true);
+        }
         else if (ui == "arena_manhunt_hunted")
         {
             StageHarnessArenaManhunt(world, viewerIsPiggy: false);
+        }
+        else if (ui.StartsWith("arena_royale", StringComparison.Ordinal))
+        {
+            StageHarnessRoyale(world, ui == "arena_royale" ? "play" : ui["arena_royale_".Length..]);
         }
         else if (ui == "arena_manhunt_piggy")
         {
@@ -787,6 +798,8 @@ public partial class Game1 : Game
                 intent = PlayerIntent.None(intent.PlayerId);
             }
 
+            bool royaleScreen = FilterRoyaleIntent(ref intent);
+
             if (!_console.IsOpen && !_gameHud.IsBagOpen && !_wardrobe.IsOpen && !IsArenaMatchRunning && _hudState is { } menuState &&
                 _scenes.Current is WorldScene menuWorld)
             {
@@ -804,7 +817,7 @@ public partial class Game1 : Game
             }
 
             if (_scenes.Current is WorldScene aimWorld)
-                aimWorld.CrosshairSuppressed = _console.IsOpen || _gameHud.IsBagOpen || _wardrobe.IsOpen || IsArenaModalOpen || _frontEnd.IsOpen || (_arenaMatch?.Phase == ArenaMatchPhase.PostMatch);
+                aimWorld.CrosshairSuppressed = royaleScreen || _console.IsOpen || _gameHud.IsBagOpen || _wardrobe.IsOpen || IsArenaModalOpen || _frontEnd.IsOpen || (_arenaMatch?.Phase == ArenaMatchPhase.PostMatch);
 
             var frame = new FrameInput(intent);
 

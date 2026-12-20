@@ -1,0 +1,37 @@
+{
+  "id": "icon_br_ammo_light",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "soildark",
+    "b": "soil",
+    "c": "sepia",
+    "d": "sienna",
+    "e": "copper",
+    "f": "golddark",
+    "g": "brass",
+    "h": "khaki",
+    "i": "tan",
+    "j": "biscuit",
+    "k": "gold"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "...aa.aa.aa.aa..",
+    "..aeeaeeaeeaeea.",
+    "..aeeaeeaeeaeea.",
+    "..fkgbkgbkgbkgb.",
+    "..fkgbkgbkgbkgb.",
+    "..hkghkghkghkgb.",
+    ".hjjjjjjjjjjjjh.",
+    ".biiiiiiiiiiiib.",
+    ".biiddddddddiib.",
+    ".biiddddddddiib.",
+    ".biiiiiiiiiiiib.",
+    ".acccccccccccca.",
+    "..aaaaaaaaaaaa..",
+    "................"
+  ]
+}

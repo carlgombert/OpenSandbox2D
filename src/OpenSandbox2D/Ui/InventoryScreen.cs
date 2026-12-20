@@ -57,6 +57,9 @@ public sealed class InventoryScreen
 
     public bool IsOpen { get; private set; }
 
+    /// <summary>Every item can be dropped (Battle Royale, where the bag holds only match loot).</summary>
+    public bool DropsAnything { get; init; }
+
     public void Open()
     {
         var wasOpen = IsOpen;
@@ -155,7 +158,7 @@ public sealed class InventoryScreen
             }
             else if (!Window.Contains((int)_px, (int)_py) && _cursor.IsHolding)
             {
-                switch (ItemDrop.TryReleaseCursor(_cursor, _items, out var released, out var def))
+                switch (ItemDrop.TryReleaseCursor(_cursor, _items, out var released, out var def, DropsAnything))
                 {
                     case ItemDropResult.Dropped:
                         return released;
@@ -190,7 +193,7 @@ public sealed class InventoryScreen
 
         if (intent.Drop && Focus >= 0)
         {
-            switch (ItemDrop.TryDropFromSlot(_inv, _items, Focus, 1, out var one, out var def))
+            switch (ItemDrop.TryDropFromSlot(_inv, _items, Focus, 1, out var one, out var def, DropsAnything))
             {
                 case ItemDropResult.Dropped:
                     return one;

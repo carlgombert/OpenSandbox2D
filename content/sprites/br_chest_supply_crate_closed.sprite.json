@@ -1,0 +1,42 @@
+{
+  "id": "br_chest_supply_crate_closed",
+  "width": 28,
+  "height": 24,
+  "chars": {
+    ".": "",
+    "a": "trunkshadow",
+    "b": "bark",
+    "c": "irondark",
+    "d": "barkmid",
+    "e": "wood",
+    "f": "woodmid",
+    "g": "woodlight",
+    "h": "steel"
+  },
+  "pixels": [
+    "............................",
+    "............................",
+    "............................",
+    "............................",
+    "............................",
+    "............................",
+    "...dddddddddddddddddddddd...",
+    "..dggggggggggggggggggggggd..",
+    "..adeeefdffffdffffdffffdfb..",
+    "..adfffeeeeefdffffdffffdfb..",
+    "..adffffdfffeeeeffdffffdfb..",
+    "..adffffdffffdffeeeeeffdfb..",
+    "..adffffdffffdffffdffeeefb..",
+    "..adffffdffffdffffdffffdfb..",
+    "..addggggggggggggggggggdda..",
+    "..chddeeeeeeeeeeeeeeeeehda..",
+    "..addedddeeeeeeeeeeeeeedda..",
+    "..adddddddddddddddddddddda..",
+    "..addeeeeeaaaaaaaaeeeeedda..",
+    "..addeeeeeaaaaaaaaeeeeedda..",
+    "..adddddddddddddddddddddda..",
+    "..addeeeeeeeeeeeeeedddedda..",
+    "..chdeeeeeeeeeeeeeeeeedhda..",
+    "..addbbbbbbbbbbbbbbbbbbdda.."
+  ]
+}
