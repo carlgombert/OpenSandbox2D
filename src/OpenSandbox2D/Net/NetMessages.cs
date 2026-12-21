@@ -22,7 +22,8 @@ public sealed record WelcomeMessage(
     int SpawnTileY,
     IReadOnlyList<string> DeadNpcs,
     IReadOnlyList<RosterEntry> Roster,
-    bool PoliceEnabled = true) : NetMessage;
+    bool PoliceEnabled = true,
+    int CalendarOffset = 0) : NetMessage;
 
 public sealed record RosterEntry(int NetId, NetLook Look);
 
@@ -101,8 +102,8 @@ public readonly record struct NpcState(
 /// <summary>Host → guests: every NPC, several times a second.</summary>
 public sealed record NpcSnapshotMessage(IReadOnlyList<NpcState> Npcs) : NetMessage;
 
-/// <summary>Host → guests: world time.</summary>
-public sealed record ClockMessage(int Day, float Hour) : NetMessage;
+/// <summary>Host → guests: world time and calendar offset.</summary>
+public sealed record ClockMessage(int Day, float Hour, int CalendarOffset = 0) : NetMessage;
 
 /// <summary>
 /// Host → one guest: their wanted state, as the host's police system keeps it (Police/WantedState).

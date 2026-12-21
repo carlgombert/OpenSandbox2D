@@ -230,7 +230,7 @@ public partial class Game1
             host.Broadcast(NpcSync.Capture(allNpcs, SirenOn));
         }
         if (Tick(ref _lanClockTimer, dt, NetProtocol.ClockInterval))
-            host.Broadcast(new ClockMessage(_clock.Day, _clock.Hour));
+            host.Broadcast(new ClockMessage(_clock.Day, _clock.Hour, _calendar.Offset));
     }
 
     private void OnGuestJoined(GuestJoined j)
@@ -240,7 +240,7 @@ public partial class Game1
         roster.AddRange(_remotes.Values.Select(r => new RosterEntry(r.NetId, r.Look)));
         host.Send(j.NetId, new WelcomeMessage(
             j.NetId, _clock.Day, _clock.Hour, FreeStartMap, FreeStartX, FreeStartY,
-            _npcWorld.All.Where(n => n.IsDead).Select(n => n.Id).ToList(), roster, PoliceEnabled));
+            _npcWorld.All.Where(n => n.IsDead).Select(n => n.Id).ToList(), roster, PoliceEnabled, _calendar.Offset));
         host.Send(j.NetId, NpcSync.Capture(_npcWorld.All, SirenOn));
         host.Broadcast(new PlayerJoinedMessage(j.NetId, j.Look), exceptNetId: j.NetId);
         _remotes[j.NetId] = new RemotePlayer(j.NetId, j.Look);
@@ -427,9 +427,11 @@ public partial class Game1
                 }
                 break;
             case ClockMessage c when _lanJoined:
-                if (c.Day != _clock.Day || MathF.Abs(c.Hour - _clock.Hour) > 0.05f)
+                if (c.Day != _clock.Day || MathF.Abs(c.Hour - _clock.Hour) > 0.05f || c.CalendarOffset != _calendar.Offset)
                 {
                     _clock.Restore(c.Day, c.Hour);
+                    _calendar.SetOffset(c.CalendarOffset);
+                    SyncSeasonStage();
                     SyncLightingFromClock();
                 }
                 break;
@@ -472,6 +474,8 @@ public partial class Game1
         _npcWorld.CastRespawnSeconds = NpcWorld.DefaultCastRespawnSeconds;
         _saveStore.ClearSession();
         _clock.Restore(w.Day, w.Hour);
+        _calendar.SetOffset(w.CalendarOffset);
+        SyncSeasonStage();
         foreach (var id in w.DeadNpcs)
         {
             if (_npcWorld.Find(id) is { } npc)

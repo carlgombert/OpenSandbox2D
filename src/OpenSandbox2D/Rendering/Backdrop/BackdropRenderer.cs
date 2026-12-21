@@ -1,3 +1,4 @@
+using OpenSandbox2D.Seasons;
 using OpenSandbox2D.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -29,8 +30,23 @@ public sealed class BackdropRenderer : IDisposable
     private readonly int _viewH;
     private readonly Dictionary<(string Id, int Horizon), Baked> _baked = new();
     private RenderTarget2D? _target;
+    private Season _season = Season.Summer;
 
     public BackdropCatalog Catalog { get; private set; }
+
+    public Season CurrentSeason
+    {
+        get => _season;
+        set
+        {
+            if (_season == value)
+                return;
+            _season = value;
+            foreach (var b in _baked.Values)
+                b.Dispose();
+            _baked.Clear();
+        }
+    }
 
     public BackdropRenderer(GraphicsDevice device, BackdropCatalog catalog, Texture2D whitePixel, int viewW, int viewH)
     {
@@ -204,7 +220,11 @@ public sealed class BackdropRenderer : IDisposable
             Stars = def.Stars is { } s ? SkyPainter.Stars(s, def.Period, horizonPx, seed + 202) : new List<SkyPainter.Star>()
         };
         foreach (var layer in def.Layers)
-            b.Layers.Add(Upload(RidgePainter.Paint(layer, def.Period)));
+        {
+            var strip = RidgePainter.Paint(layer, def.Period);
+            SeasonArt.ApplyBackdropStrip(strip.Pixels, strip.Width, strip.Height, layer.Style, _season, layer.Seed);
+            b.Layers.Add(Upload(strip));
+        }
         _baked[key] = b;
         return b;
     }

@@ -1,0 +1,36 @@
+{
+  "id": "icon_berry_compote",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "oxblood",
+    "b": "burgundy",
+    "c": "crimson",
+    "d": "signalred",
+    "e": "coral",
+    "f": "frost",
+    "g": "ice",
+    "h": "mist",
+    "i": "steel",
+    "j": "white"
+  },
+  "pixels": [
+    "................",
+    ".....hhhhhh.....",
+    "...hhffffffhh...",
+    "..hffjjjjjjffh..",
+    "..hfggggggggfh..",
+    "..hgeeddddcgfh..",
+    "..hgcedddccgfh..",
+    "..hgcccccbbgfh..",
+    "..hgcddccbbgfh..",
+    "..hgccbbbaagfh..",
+    "..hgbbaaabagfh..",
+    "..hgbaaaaaagfh..",
+    "...hggggggggh...",
+    "...iihhhhhhii...",
+    "....iiiiiiii....",
+    "................"
+  ]
+}

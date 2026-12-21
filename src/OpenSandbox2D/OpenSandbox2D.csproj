@@ -31,5 +31,22 @@
     <!-- Content pipeline: MonoGame.Content.Builder.Task 3.8.6.1 + local dotnet-mgcb work,
          but MGFXC requires Wine on macOS (MGFXC0001). Re-enable after Wine is set up. -->
   </ItemGroup>
+  <!-- Soundtrack: MonoGame DesktopGL cannot decode MP3 at runtime, so each content/audio/soundtrack/*.mp3 is
+       converted to a 16-bit WAV in content/audio/soundtrack/.cache/ (git-ignored) with macOS afconvert, only when
+       the MP3 is newer. Elsewhere, run scripts/convert-music.sh (uses ffmpeg). See docs/soundtrack.md. -->
+  <PropertyGroup>
+    <SoundtrackDir>$(MSBuildThisFileDirectory)../../content/audio/soundtrack/</SoundtrackDir>
+    <SoundtrackCacheDir>$(SoundtrackDir).cache/</SoundtrackCacheDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <SoundtrackMp3 Include="$(SoundtrackDir)*.mp3" />
+  </ItemGroup>
+  <Target Name="ConvertSoundtrack" BeforeTargets="Build"
+          Condition="$([MSBuild]::IsOSPlatform('OSX')) And '@(SoundtrackMp3)' != ''"
+          Inputs="@(SoundtrackMp3)" Outputs="@(SoundtrackMp3->'$(SoundtrackCacheDir)%(Filename).wav')">
+    <MakeDir Directories="$(SoundtrackCacheDir)" />
+    <Exec Command="/usr/bin/afconvert -f WAVE -d LEI16 &quot;%(SoundtrackMp3.FullPath)&quot; &quot;$(SoundtrackCacheDir)%(SoundtrackMp3.Filename).wav.part&quot; &amp;&amp; mv -f &quot;$(SoundtrackCacheDir)%(SoundtrackMp3.Filename).wav.part&quot; &quot;$(SoundtrackCacheDir)%(SoundtrackMp3.Filename).wav&quot;"
+          ContinueOnError="WarnAndContinue" />
+  </Target>
 </Project>
 

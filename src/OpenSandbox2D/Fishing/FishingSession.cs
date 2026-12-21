@@ -1,3 +1,5 @@
+using OpenSandbox2D.Seasons;
+
 namespace OpenSandbox2D.Fishing;
 
 public enum FishingPhase
@@ -53,6 +55,7 @@ public sealed class FishingSession
     private readonly FishingTuning _t;
     private readonly IReadOnlyList<FishDef> _fish;
     private readonly Func<float> _hour;
+    private readonly Func<Season>? _season;
     private readonly Random _rng;
     private readonly List<FishingCue> _cues = new();
     private bool _prevHeld;
@@ -86,11 +89,17 @@ public sealed class FishingSession
     /// <summary>Line is in the water (bobber drawn at <see cref="CastDistance"/>).</summary>
     public bool LineOut => Phase is FishingPhase.Waiting or FishingPhase.Bite or FishingPhase.Reeling;
 
-    public FishingSession(FishingTuning tuning, IReadOnlyList<FishDef> fish, Func<float> hour, Random rng)
+    public FishingSession(
+        FishingTuning tuning,
+        IReadOnlyList<FishDef> fish,
+        Func<float> hour,
+        Random rng,
+        Func<Season>? season = null)
     {
         _t = tuning;
         _fish = fish;
         _hour = hour;
+        _season = season;
         _rng = rng;
         // the press that opened the session must be released before it can cast
         _prevHeld = true;
@@ -181,7 +190,7 @@ public sealed class FishingSession
 
         if (PhaseTime < _wait)
             return;
-        Fish = FishPicker.Pick(_fish, _hour(), Power, _t.DepthBias, _rng);
+        Fish = FishPicker.Pick(_fish, _hour(), Power, _t.DepthBias, _rng, _season?.Invoke());
         if (Fish is null)
         {
             // nothing bites at this hour: keep floating

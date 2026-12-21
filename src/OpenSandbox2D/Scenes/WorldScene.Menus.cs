@@ -107,7 +107,7 @@ public sealed partial class WorldScene
             _sfx?.Play(WorldSfx.UiError);
             _events.Publish(new HudToast($"Need ${def.Price}", "ui_coin"));
         }
-        else if (ShopPurchase.TryBuy(_shop, _furniture, _wallet, _inventory, id))
+        else if (ShopPurchase.TryBuy(_shop, _furniture, _wallet, _inventory, id, _calendar?.CurrentSeason))
         {
             _sfx?.Play(WorldSfx.CoinPickup);
         }

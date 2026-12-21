@@ -198,6 +198,7 @@ public partial class Game1 : Game
         TileColors.Load(Path.Combine(_dataDir, "tile_kinds.json"));
         _todLighting = TimeOfDayLighting.LoadFromFile(Path.Combine(_dataDir, "lighting.json"));
         _clock.Configure(hoursPerRealSecond: 0.02f);
+        LoadSeasons();
         _renderFx = RenderFxConfig.LoadFromFile(Path.Combine(_dataDir, "render_fx.json"));
         foreach (var (name, enabled) in _harness.FxOverrides)
             _renderFx.ApplyOverride(name, enabled);
@@ -228,9 +229,9 @@ public partial class Game1 : Game
         if (File.Exists(groundPath))
             _ground = new GroundRenderer(GraphicsDevice, GroundConfig.LoadFromFile(groundPath), tileCatalog, _sprites);
         _shadows = new ShadowResources(GraphicsDevice);
-        _shadows.BakePropSilhouettes(_props.Defs.Values, _renderFx.SunDirX, _renderFx.SunDirY, _renderFx.Flatten);
         _lightTextures = new LightTextureCache(GraphicsDevice);
         LoadBackdrops();
+        SyncSeasonStage(force: true);
         _log.Info($"Tiles: {tileCatalog.Defs.Count} defs, {tileCatalog.Autotiles.Count} autotile sets");
         _log.Info($"Overlays: {_overlays.Rules.Rules.Count} rules; props: {_props.Defs.Count}; decals: {_decals.Defs.Count}");
         _log.Info("Sprites and portraits loaded");
@@ -258,6 +259,7 @@ public partial class Game1 : Game
             if (_ambient is not null)
                 _log.Info($"Ambient: {_ambient.Count} synthesized loops");
             _music = new MusicPlayer(MusicCatalog.LoadFromFile(Path.Combine(_dataDir, "music.json")), Path.Combine(_repoRoot, "content"), _log.Info);
+            LoadSoundtrack();
         }
         _furniture = FurnitureCatalog.LoadFromFile(Path.Combine(_dataDir, "furniture.json"));
         _items.AddFurniture(_furniture);
@@ -314,7 +316,9 @@ public partial class Game1 : Game
             OnConsoleWanted)
         {
             OnGive = OnConsoleGive,
-            OnArena = OnConsoleArena
+            OnArena = OnConsoleArena,
+            OnSeason = OnConsoleSeason,
+            OnMusic = OnConsoleMusic
         };
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
@@ -372,6 +376,7 @@ public partial class Game1 : Game
 
                 world.ShowHud = _harness.Ui is not null;
                 world.CenterCamera(_harness.CenterX, _harness.CenterY);
+                world.SeedSeasonAmbient();
                 if (_harness.Flags.Count > 0)
                     world.DebugSyncStory();
                 if (_harness.Combat is { } combatArg)
@@ -677,6 +682,7 @@ public partial class Game1 : Game
         var dt = _timeScale.ScaleDelta((float)gameTime.ElapsedGameTime.TotalSeconds);
         _clock.Update(dt);
         _lightAnimTime += dt;
+        SyncSeasonStage();
         SyncLightingFromClock();
 
         if (!_dialogue.IsActive)
@@ -841,6 +847,7 @@ public partial class Game1 : Game
     private void UpdateAmbient(float dt, bool paused)
     {
         _music?.Update(_scenes.Current is WorldScene musicWorld ? musicWorld.Map.Id : null, _storyState, paused, dt);
+        UpdateSoundtrack(dt, paused);
         if (_ambient is null)
             return;
 
@@ -1307,7 +1314,8 @@ public partial class Game1 : Game
 
     private void SyncLightingFromClock()
     {
-        var effectiveHour = ArenaLightingHourOverride ?? _clock.Hour;
+        var rawHour = ArenaLightingHourOverride ?? _clock.Hour;
+        var effectiveHour = ArenaLightingHourOverride is not null ? rawHour : SeasonalLightingHour(rawHour);
         _lightingSample = _todLighting.Evaluate(effectiveHour);
         if (ArenaLightingHourOverride is null && _clock.DaylightOverride is { } d)
             _renderFx.SetDaylight(d);
@@ -1463,6 +1471,7 @@ public partial class Game1 : Game
         _sfx?.Dispose();
         _ambient?.Dispose();
         _music?.Dispose();
+        _soundtrack?.Dispose();
         _tiles.Dispose();
         _overlays.Dispose();
         _props.Dispose();
@@ -1694,7 +1703,10 @@ public partial class Game1 : Game
         }
 
         if (!_cutscene.Active)
+        {
             _music?.Planner.ReleaseDuck(1f);
+            _soundtrack?.Planner.ReleaseScriptDuck(1f);
+        }
 
         // Straight on to the next story beat, if one is waiting, without dropping the letterbox.
         if (!_cutscene.Active)
@@ -1742,6 +1754,7 @@ public partial class Game1 : Game
                     break;
                 case CutsceneMusicEvent music:
                     _music?.Planner.Duck(music.Volume, music.FadeSeconds);
+                    _soundtrack?.Planner.ScriptDuck(music.Volume, music.FadeSeconds);
                     break;
             }
         }
@@ -1850,6 +1863,7 @@ public partial class Game1 : Game
         ResetLocalWarrant(request.PlayerId);
         _clock.AdvanceTo(request.WakeHour);
         _npcWorld.SnapToSchedules(_clock.Hour, _storyState);
+        SyncSeasonStage();
         SyncLightingFromClock();
         _log.Info($"Player {request.PlayerId} slept until {SleepPlan.Clock((int)request.WakeHour)}");
         AutosaveAfterSleep();
@@ -1887,7 +1901,8 @@ public partial class Game1 : Game
             _vendors,
             _fishing,
             _factory,
-            _aquarium)
+            _aquarium,
+            _calendar)
         {
             AllowKillCast = _mode == GameMode.FreePlay,
             TrainsRunning = () => TrainsRun,
@@ -1998,12 +2013,13 @@ public partial class Game1 : Game
             _renderFx = RenderFxConfig.LoadFromFile(Path.Combine(_dataDir, "render_fx.json"));
             _todLighting = TimeOfDayLighting.LoadFromFile(Path.Combine(_dataDir, "lighting.json"));
             ReloadBackdrops();
+            ReloadSeasons();
             foreach (var (name, enabled) in _harness.FxOverrides)
                 _renderFx.ApplyOverride(name, enabled);
             if (_harness.Daylight is { } daylight)
                 _clock.SetDaylightOverride(daylight);
             SyncLightingFromClock();
-            _shadows.BakePropSilhouettes(_props.Defs.Values, _renderFx.SunDirX, _renderFx.SunDirY, _renderFx.Flatten);
+            _shadows.BakePropSilhouettes(_props.Defs.Values, _renderFx.SunDirX, _renderFx.SunDirY, _renderFx.Flatten, _props.CurrentPixels);
             _console.BindRenderFx(_renderFx);
             if (_scenes.Current is WorldScene world)
                 world.RebakeGroundFx(_renderFx);

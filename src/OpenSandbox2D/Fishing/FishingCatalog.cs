@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using OpenSandbox2D.Seasons;
 
 namespace OpenSandbox2D.Fishing;
 
@@ -71,6 +72,10 @@ public sealed class FishingCatalog
         ToHour = Math.Clamp(f.ToHour, 0f, 24f),
         MinCm = Math.Max(1, f.MinCm),
         MaxCm = Math.Max(Math.Max(1, f.MinCm), f.MaxCm),
-        Junk = f.Junk
+        Junk = f.Junk,
+        Seasons = f.Seasons is { Count: > 0 } ? f.Seasons.Distinct().ToArray() : null,
+        SeasonWeights = f.SeasonWeights is { Count: > 0 }
+            ? f.SeasonWeights.ToDictionary(kv => kv.Key, kv => Math.Max(0f, kv.Value))
+            : null
     };
 }

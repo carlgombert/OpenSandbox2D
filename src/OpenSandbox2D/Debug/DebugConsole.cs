@@ -24,8 +24,12 @@ public sealed class DebugConsole
     /// <summary><c>lan host | lan join &lt;address&gt; | lan leave | lan status</c>; set by the game.</summary>
     public Func<string[], string>? OnLan { get; set; }
     public Func<string[], string>? OnArena { get; set; }
+    /// <summary><c>music [status|skip|now|season &lt;name|auto&gt;]</c>; set by the game.</summary>
+    public Func<string[], string>? OnMusic { get; set; }
     /// <summary><c>give &lt;itemId|guns&gt; [count]</c>; set by the game.</summary>
     public Func<string[], string>? OnGive { get; set; }
+    /// <summary><c>season [spring|summer|fall|winter] [day]</c> or <c>date ...</c>; set by the game.</summary>
+    public Func<string[], string>? OnSeason { get; set; }
     private string _buffer = string.Empty;
     private RenderFxConfig _fx;
 
@@ -148,7 +152,11 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx give npc wanted npc_goto cutscene story lan");
+                _history.Add("help echo set_time fx season date give npc wanted npc_goto cutscene story lan music");
+                break;
+            case "season":
+            case "date":
+                _history.Add(OnSeason is null ? "season: unavailable" : OnSeason(parts[1..]));
                 break;
             case "give":
                 _history.Add(OnGive is null ? "give: unavailable" : OnGive(parts[1..]));
@@ -164,6 +172,9 @@ public sealed class DebugConsole
                 break;
             case "arena":
                 _history.Add(OnArena is null ? "arena: unavailable" : OnArena(parts[1..]));
+                break;
+            case "music":
+                _history.Add(OnMusic is null ? "music: unavailable" : OnMusic(parts[1..]));
                 break;
             case "story":
                 _history.Add(_onStory is null ? "story: unavailable" : _onStory(parts[1..]));

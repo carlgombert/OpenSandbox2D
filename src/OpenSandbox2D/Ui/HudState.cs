@@ -1,5 +1,6 @@
 using OpenSandbox2D.Casino;
 using OpenSandbox2D.Police;
+using OpenSandbox2D.Seasons;
 
 namespace OpenSandbox2D.Ui;
 
@@ -87,6 +88,11 @@ public sealed record HudState
     public int Wallet { get; init; }
     public string MapId { get; init; } = "";
     public float Hour { get; init; }
+    /// <summary>Short calendar date for the clock plaque ("Spring 4"), or null.</summary>
+    public string? DateText { get; init; }
+    public Season CurrentSeason { get; init; } = Season.Summer;
+    /// <summary>Seasonal daylight flag for the sun/moon icon; null falls back to HudFormat.IsNight.</summary>
+    public bool? IsDaylight { get; init; }
 
     public HudPrompt Prompt { get; init; }
     /// <summary>Who or what the prompt is about ("Nina", "Station Square").</summary>

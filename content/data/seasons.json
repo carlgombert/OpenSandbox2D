@@ -1,0 +1,22 @@
+{
+  "calendar": {
+    "daysPerSeason": 10,
+    "startSeason": "summer",
+    "startDay": 1
+  },
+  "sun": {
+    "sunriseEarliest": 5.2,
+    "sunriseLatest": 7.8,
+    "sunsetLatest": 21.0,
+    "sunsetEarliest": 16.6,
+    "longestDay": 0.31,
+    "baseSunrise": 6.0,
+    "baseSunset": 19.5
+  },
+  "climate": {
+    "spring": { "clear": 0.50, "rain": 0.35, "storm": 0.05, "snow": 0.02, "fog": 0.08, "tempLowC": 5, "tempHighC": 17 },
+    "summer": { "clear": 0.70, "rain": 0.15, "storm": 0.12, "snow": 0.00, "fog": 0.03, "tempLowC": 16, "tempHighC": 29 },
+    "fall":   { "clear": 0.45, "rain": 0.35, "storm": 0.04, "snow": 0.03, "fog": 0.15, "tempLowC": 4, "tempHighC": 16 },
+    "winter": { "clear": 0.35, "rain": 0.05, "storm": 0.02, "snow": 0.45, "fog": 0.13, "tempLowC": -8, "tempHighC": 2 }
+  }
+}

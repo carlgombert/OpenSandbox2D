@@ -1,4 +1,5 @@
 using OpenSandbox2D.Decor;
+using OpenSandbox2D.Seasons;
 
 namespace OpenSandbox2D.Economy;
 
@@ -10,9 +11,10 @@ public static class ShopPurchase
         FurnitureCatalog catalog,
         Wallet wallet,
         Inventory inventory,
-        string furnitureId)
+        string furnitureId,
+        Season? season = null)
     {
-        if (!shop.Sells(furnitureId))
+        if (!shop.Sells(furnitureId, season))
             return false;
         if (!catalog.TryGet(furnitureId, out var item))
             return false;

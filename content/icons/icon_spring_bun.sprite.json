@@ -1,0 +1,35 @@
+{
+  "id": "icon_spring_bun",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "umber",
+    "b": "sienna",
+    "c": "caramel",
+    "d": "toast",
+    "e": "biscuit",
+    "f": "cream",
+    "g": "white",
+    "h": "ink",
+    "i": "pinklight"
+  },
+  "pixels": [
+    "................",
+    "................",
+    "....gggggggg....",
+    "..ggghfggfgggg..",
+    ".ggfihggggihfgg.",
+    ".gfeeefffffeefg.",
+    "ddeeeeeeeeeeeedd",
+    "cdddeeeeeeeedddc",
+    "ccddddddddddddcc",
+    "bccccccccccccccb",
+    "abbbbbbbbbbbbbba",
+    ".abbbbbbbbbbbba.",
+    "..aaaaaaaaaaaa..",
+    "................",
+    "................",
+    "................"
+  ]
+}

@@ -53,6 +53,7 @@ public class ItemCatalogTests
         var expectedDroppable = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "bread", "kvass",
+            "spring_bun", "berry_compote", "apple_pie", "hot_tea",
             "sprat", "herring", "flounder", "mullet", "mackerel", "sea_bass", "eel", "sturgeon",
             "old_boot", "seaweed",
             "burrito_bowl"                      // Zoya sells them at Chipotle

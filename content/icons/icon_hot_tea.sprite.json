@@ -1,0 +1,36 @@
+{
+  "id": "icon_hot_tea",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "frost",
+    "b": "white",
+    "c": "ivory",
+    "d": "paper",
+    "e": "fog",
+    "f": "concrete",
+    "g": "sienna",
+    "h": "amber",
+    "i": "gold",
+    "j": "crimson"
+  },
+  "pixels": [
+    ".....a...b......",
+    "....a...a.......",
+    ".....b...a......",
+    "................",
+    "..eeeeeeeeeee...",
+    ".ecbbbbbbbbbc...",
+    ".ecgggghhiigce..",
+    ".eccgggggggcee..",
+    ".eccbbbbbbbccee.",
+    ".eccbjjjjbbce.e.",
+    ".eccbbbbbbbccee.",
+    ".eddcccccccdee..",
+    "..eddddddddde...",
+    "...efffffffe....",
+    "..fffffffffff...",
+    "................"
+  ]
+}

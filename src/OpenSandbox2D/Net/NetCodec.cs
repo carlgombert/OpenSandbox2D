@@ -97,6 +97,7 @@ public static partial class NetCodec
                     WriteLook(w, e.Look);
                 }
                 w.Write(m.PoliceEnabled);
+                w.Write(m.CalendarOffset);
                 break;
             case RejectMessage m:
                 w.Write((byte)Tag.Reject);
@@ -189,6 +190,7 @@ public static partial class NetCodec
                 w.Write((byte)Tag.Clock);
                 w.Write(m.Day);
                 w.Write(m.Hour);
+                w.Write(m.CalendarOffset);
                 break;
             case WantedMessage m:
                 w.Write((byte)Tag.Wanted);
@@ -419,7 +421,8 @@ public static partial class NetCodec
                 for (var i = 0; i < rosterCount; i++)
                     roster.Add(new RosterEntry(r.ReadInt32(), ReadLook(r)));
                 var policeEnabled = r.ReadBoolean();
-                return new WelcomeMessage(netId, day, hour, map, sx, sy, dead, roster, policeEnabled);
+                var calendarOffset = r.ReadInt32();
+                return new WelcomeMessage(netId, day, hour, map, sx, sy, dead, roster, policeEnabled, calendarOffset);
             }
             case Tag.Reject:
                 return new RejectMessage(r.ReadString());
@@ -466,7 +469,7 @@ public static partial class NetCodec
                 return new NpcSnapshotMessage(npcs);
             }
             case Tag.Clock:
-                return new ClockMessage(r.ReadInt32(), r.ReadSingle());
+                return new ClockMessage(r.ReadInt32(), r.ReadSingle(), r.ReadInt32());
             case Tag.Wanted:
                 return new WantedMessage(
                     r.ReadInt32(), r.ReadByte(), r.ReadString(), r.ReadBoolean(), r.ReadSingle(), r.ReadSingle(),

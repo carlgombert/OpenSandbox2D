@@ -9,7 +9,7 @@ namespace OpenSandbox2D.Ui.Menus;
 public sealed class SettingsScreen : IMenuScreen
 {
     private const int W = 260, RowH = 20;
-    private static readonly string[] Rows = { "fullscreen", "scale", "volume", "autosave", "police", "controls", "back" };
+    private static readonly string[] Rows = { "fullscreen", "scale", "volume", "music", "autosave", "police", "controls", "back" };
     private readonly FrontEnd _fe;
     private readonly ButtonSet _rows = new();
     private readonly Rectangle _win = MenuArt.Centered(W, 24 + Rows.Length * RowH + 14);
@@ -51,7 +51,7 @@ public sealed class SettingsScreen : IMenuScreen
         // arrows (mouse) and left/right (keys) adjust stepped values
         for (var i = 0; i < Rows.Length; i++)
         {
-            if (Rows[i] is not ("scale" or "volume") || !_rows.Buttons[i].Enabled)
+            if (Rows[i] is not ("scale" or "volume" or "music") || !_rows.Buttons[i].Enabled)
                 continue;
             if (ui.Clicked(LeftArrow(i))) { Adjust(Rows[i], -1); return; }
             if (ui.Clicked(RightArrow(i))) { Adjust(Rows[i], +1); return; }
@@ -59,7 +59,7 @@ public sealed class SettingsScreen : IMenuScreen
 
         if (ui.NavX != 0 && _rows.Focused is { Enabled: true } f)
         {
-            if (f.Id is "scale" or "volume")
+            if (f.Id is "scale" or "volume" or "music")
                 Adjust(f.Id, ui.NavX);
             else if (f.Id is "fullscreen" or "autosave" or "police")
                 Toggle(f.Id);
@@ -114,6 +114,8 @@ public sealed class SettingsScreen : IMenuScreen
     {
         if (id == "scale")
             S.WindowScale = Math.Clamp(S.WindowScale + d, GameSettings.MinScale, GameSettings.MaxScale);
+        else if (id == "music")
+            S.MusicVolume = Math.Clamp(S.MusicVolume + d, 0, 10);
         else
             S.Volume = Math.Clamp(S.Volume + d, 0, 10);
         Changed();
@@ -162,13 +164,14 @@ public sealed class SettingsScreen : IMenuScreen
                     break;
                 case "scale":
                 case "volume":
+                case "music":
                     p.ArrowButton(sb, LeftArrow(i), true, enabled, false);
                     p.ArrowButton(sb, RightArrow(i), false, enabled, false);
-                    if (id == "volume")
+                    if (id is "volume" or "music")
                     {
                         var bar = new Rectangle(c.X + 17, c.Y + c.Height / 2 - 2, c.Width - 34, 5);
                         p.Rect(sb, bar, Palette.Named("void"));
-                        var fill = (bar.Width - 2) * S.Volume / 10;
+                        var fill = (bar.Width - 2) * (id == "music" ? S.MusicVolume : S.Volume) / 10;
                         p.Rect(sb, bar.X + 1, bar.Y + 1, fill, 3, Palette.Named("gold"));
                         p.Rect(sb, bar.X + 1, bar.Y + 1, fill, 1, Palette.Named("lamplight"));
                     }
@@ -211,6 +214,7 @@ public sealed class SettingsScreen : IMenuScreen
                 "fullscreen" => "Fullscreen",
                 "scale" => "Window size",
                 "volume" => "Sound volume",
+                "music" => "Music volume",
                 "autosave" => "Autosave when sleeping",
                 _ => "Free play police"
             };

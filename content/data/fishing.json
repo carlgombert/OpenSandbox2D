@@ -23,16 +23,17 @@
     "resultTime": 1.6
   },
   // Each fish id is also its item id in items.json. Hours wrap midnight when "toHour" < "fromHour".
+  // Optional "seasons" restricts biting to those seasons; "seasonWeights" scales pick weight per season.
   "fish": [
-    { "id": "sprat",     "difficulty": 12, "behavior": "smooth",  "weight": 10, "minCm": 6,  "maxCm": 14 },
-    { "id": "herring",   "difficulty": 28, "behavior": "mixed",   "weight": 8,  "minCm": 18, "maxCm": 34, "fromHour": 5, "toHour": 21 },
-    { "id": "flounder",  "difficulty": 38, "behavior": "sinker",  "weight": 5,  "minCm": 20, "maxCm": 45 },
-    { "id": "mullet",    "difficulty": 42, "behavior": "floater", "weight": 5,  "minCm": 22, "maxCm": 48, "fromHour": 8, "toHour": 19 },
-    { "id": "mackerel",  "difficulty": 58, "behavior": "dart",    "weight": 4,  "minCm": 25, "maxCm": 42, "fromHour": 5, "toHour": 12 },
-    { "id": "sea_bass",  "difficulty": 64, "behavior": "mixed",   "weight": 3,  "minCm": 30, "maxCm": 70, "fromHour": 16, "toHour": 23 },
-    { "id": "eel",       "difficulty": 74, "behavior": "sinker",  "weight": 3,  "minCm": 45, "maxCm": 95, "fromHour": 20, "toHour": 5 },
-    { "id": "sturgeon",  "difficulty": 86, "behavior": "dart",    "weight": 0.6, "minCm": 80, "maxCm": 160 },
+    { "id": "sprat",     "difficulty": 12, "behavior": "smooth",  "weight": 10, "minCm": 6,  "maxCm": 14, "seasonWeights": { "spring": 1.3, "winter": 1.4 } },
+    { "id": "herring",   "difficulty": 28, "behavior": "mixed",   "weight": 8,  "minCm": 18, "maxCm": 34, "fromHour": 5, "toHour": 21, "seasons": ["spring", "fall", "winter"], "seasonWeights": { "winter": 1.5, "spring": 1.2 } },
+    { "id": "flounder",  "difficulty": 38, "behavior": "sinker",  "weight": 5,  "minCm": 20, "maxCm": 45, "seasonWeights": { "fall": 1.4, "winter": 1.3 } },
+    { "id": "mullet",    "difficulty": 42, "behavior": "floater", "weight": 5,  "minCm": 22, "maxCm": 48, "fromHour": 8, "toHour": 19, "seasons": ["spring", "summer", "fall"], "seasonWeights": { "summer": 1.5 } },
+    { "id": "mackerel",  "difficulty": 58, "behavior": "dart",    "weight": 4,  "minCm": 25, "maxCm": 42, "fromHour": 5, "toHour": 12, "seasons": ["summer", "fall"], "seasonWeights": { "summer": 1.6 } },
+    { "id": "sea_bass",  "difficulty": 64, "behavior": "mixed",   "weight": 3,  "minCm": 30, "maxCm": 70, "fromHour": 16, "toHour": 23, "seasons": ["spring", "summer", "fall"], "seasonWeights": { "fall": 1.5 } },
+    { "id": "eel",       "difficulty": 74, "behavior": "sinker",  "weight": 3,  "minCm": 45, "maxCm": 95, "fromHour": 20, "toHour": 5, "seasons": ["spring", "summer", "fall"], "seasonWeights": { "spring": 1.4, "fall": 1.3 } },
+    { "id": "sturgeon",  "difficulty": 86, "behavior": "dart",    "weight": 0.6, "minCm": 80, "maxCm": 160, "seasonWeights": { "winter": 1.8, "spring": 1.3 } },
     { "id": "old_boot",  "junk": true, "weight": 2.5, "minCm": 26, "maxCm": 30 },
-    { "id": "seaweed",   "junk": true, "weight": 2.5, "minCm": 20, "maxCm": 60 }
+    { "id": "seaweed",   "junk": true, "weight": 2.5, "minCm": 20, "maxCm": 60, "seasons": ["spring", "summer", "fall"] }
   ]
 }

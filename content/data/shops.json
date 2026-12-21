@@ -40,6 +40,12 @@
       "poster_sport",
       "poster_train",
       "poster_work"
-    ]
+    ],
+    "seasonalStock": {
+      "spring": ["planter", "plant_pot"],
+      "summer": ["aquarium", "planter"],
+      "fall": ["coat_rack", "rug", "wall_carpet"],
+      "winter": ["coat_rack", "wall_carpet", "lamp_floor"]
+    }
   }
 ]

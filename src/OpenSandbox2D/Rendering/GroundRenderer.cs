@@ -1,4 +1,5 @@
 using OpenSandbox2D.Rendering.Backdrop;
+using OpenSandbox2D.Seasons;
 using OpenSandbox2D.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -32,19 +33,31 @@ public sealed class GroundRenderer
     /// <summary>Backdrops: a map with one has its ground cut off at the horizon so the sky shows.</summary>
     public BackdropCatalog Backdrops { get; set; } = BackdropCatalog.Empty;
 
+    /// <summary>Current seasonal art stage applied when baking outdoor maps.</summary>
+    public SeasonStage? SeasonStage { get; set; }
+
     public Texture2D Bake(TileMap map) => Bake(map, out _);
 
     /// <summary>Bakes the ground and, if the map has water, the layer that animates its surface.</summary>
     public Texture2D Bake(TileMap map, out WaterLayer? water)
     {
         var seed = (int)StableHash.Of(map.Id);
+        var outdoorStage = SeasonArt.IsOutdoorMap(map.Id) ? SeasonStage : null;
         var px = _painter.Paint(map.Width, map.Height, map.TileSize, map.TileAt, TileColors.ForId, seed & 0xFFFF,
-            out var field);
+            out var field, outdoorStage);
         if (map.Backdrop is { } backdrop && Backdrops.TryGet(backdrop.Id, out var def))
-            HorizonCut.Apply(px, map.PixelWidth, map.PixelHeight, backdrop.HorizonPixel(map.TileSize), def.Crest, seed & 0xFFFF);
+            HorizonCut.Apply(px, map.PixelWidth, map.PixelHeight, backdrop.HorizonPixel(map.TileSize), CrestForSeason(def.Crest, outdoorStage?.Season), seed & 0xFFFF);
         var tex = new Texture2D(_device, map.PixelWidth, map.PixelHeight);
         tex.SetData(px);
         water = field is null ? null : new WaterLayer(_device, new WaterSurface(field, _painter.WaterLook, seed & 0xFFFF));
         return tex;
     }
+
+    private static CrestDef CrestForSeason(CrestDef baseCrest, Season? season) => season switch
+    {
+        Season.Spring => new CrestDef { Tip = "springleaf", Rim = "applegreen", Under = "mossmid", Tuft = "leafbright" },
+        Season.Fall => new CrestDef { Tip = "hay", Rim = "ochre", Under = "olive", Tuft = "drygrass" },
+        Season.Winter => new CrestDef { Tip = "white", Rim = "frost", Under = "ice", Tuft = "frost" },
+        _ => baseCrest
+    };
 }

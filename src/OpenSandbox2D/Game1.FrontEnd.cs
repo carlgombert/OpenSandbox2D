@@ -97,6 +97,8 @@ public partial class Game1 : IFrontEndHost
         _saveStore.ClearSession();
         var story = mode == GameMode.Story;
         _clock.Restore(1, story ? StoryStartHour : FreeStartHour);
+        _calendar.SetOffset(0);
+        SyncSeasonStage();
         _npcWorld.TickAll(_clock.Hour, 0f, null, null, null);
         if (!EnterWorld(story ? StoryStartMap : FreeStartMap, story ? StoryStartX : FreeStartX, story ? StoryStartY : FreeStartY))
             return;
@@ -133,6 +135,8 @@ public partial class Game1 : IFrontEndHost
         _inventory.SelectHotbar(data.SelectedHotbar);
         _dialogueContext.Restore(data.Flags, data.Stats);
         _clock.Restore(data.Day, data.Hour);
+        _calendar.SetOffset(data.CalendarOffset);
+        SyncSeasonStage();
         foreach (var id in data.DeadNpcs)
         {
             if (_npcWorld.Find(id) is { } npc)
@@ -282,6 +286,7 @@ public partial class Game1 : IFrontEndHost
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_dataDir, "npcs.json"));
         _npcWorld = new NpcWorld(_npcs, LookupMap, _stations, _social);
         _police.ResetAll(_npcWorld);
+        ResetSoundtrackSession();
         _mapCache.Clear();
         _story.ResetFocus();
         _freePlayStory.ResetFocus();
@@ -324,6 +329,7 @@ public partial class Game1 : IFrontEndHost
             PlaySeconds = _playSeconds,
             Day = _clock.Day,
             Hour = _clock.Hour,
+            CalendarOffset = _calendar.Offset,
             MapId = mapId,
             TileX = tile.X,
             TileY = tile.Y,
@@ -384,6 +390,8 @@ public partial class Game1 : IFrontEndHost
             _ambient.MasterVolume = 0.875f * s.VolumeLevel;
         if (_music is not null)
             _music.MasterVolume = 0.875f * s.VolumeLevel;
+        if (_soundtrack is not null)
+            _soundtrack.MasterVolume = 0.875f * s.VolumeLevel * s.MusicVolumeLevel;
         if (s.Fullscreen)
         {
             var mode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;

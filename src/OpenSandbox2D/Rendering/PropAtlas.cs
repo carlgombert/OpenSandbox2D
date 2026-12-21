@@ -1,4 +1,6 @@
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using OpenSandbox2D.Seasons;
 
 namespace OpenSandbox2D.Rendering;
 
@@ -6,9 +8,40 @@ public sealed class PropAtlas : IDisposable
 {
     private readonly Dictionary<string, PropDef> _defs = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Texture2D> _textures = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Color[]> _seasonPixels = new(StringComparer.OrdinalIgnoreCase);
+    private SeasonStage? _appliedStage;
     private bool _disposed;
 
     public IReadOnlyDictionary<string, PropDef> Defs => _defs;
+    public SeasonStage? AppliedStage => _appliedStage;
+
+    public Color[] CurrentPixels(string id) =>
+        _seasonPixels.TryGetValue(id, out var px) ? px : _defs[id].Pixels;
+
+    /// <summary>Re-uploads outdoor prop textures with palette-only seasonal pixel transforms.</summary>
+    public void ApplySeason(SeasonStage stage)
+    {
+        if (_disposed || _appliedStage == stage)
+            return;
+        _appliedStage = stage;
+        _seasonPixels.Clear();
+
+        foreach (var (id, def) in _defs)
+        {
+            if (!_textures.TryGetValue(id, out var tex))
+                continue;
+            var transformed = SeasonArt.TransformProp(def, stage);
+            if (transformed is not null)
+            {
+                _seasonPixels[id] = transformed;
+                tex.SetData(transformed);
+            }
+            else
+            {
+                tex.SetData(def.Pixels);
+            }
+        }
+    }
 
     public PropAtlas(GraphicsDevice device, IEnumerable<PropDef> defs)
     {

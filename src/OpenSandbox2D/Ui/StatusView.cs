@@ -1,4 +1,5 @@
 using OpenSandbox2D.Rendering;
+using OpenSandbox2D.Seasons;
 using OpenSandbox2D.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -30,7 +31,12 @@ public sealed class StatusView
     private Rectangle ClockRect(HudState s)
     {
         var place = _locations.For(s.MapId);
-        var w = (int)MathF.Ceiling(Math.Max(_measure.Measure(place, HudLayout.Tiny + 0.5f), 34f)) + 24;
+        var placeW = _measure.Measure(place, HudLayout.Tiny + 0.5f) + 16f;
+        var timeW = _measure.Measure(HudFormat.Clock(s.Hour), HudLayout.Title);
+        var topW = 20f + timeW + 6f;
+        if (!string.IsNullOrWhiteSpace(s.DateText))
+            topW += _measure.Measure(s.DateText, HudLayout.Small) + 7f;
+        var w = (int)MathF.Ceiling(Math.Max(Math.Max(placeW, topW), 58f));
         return new Rectangle(HudLayout.W - 4 - w, 4, w, 30);
     }
 
@@ -56,7 +62,8 @@ public sealed class StatusView
 
         var c = ClockRect(s);
         _paint.Panel(sb, c, PanelStyle.Plaque);
-        _paint.Sprite(sb, HudFormat.IsNight(s.Hour) ? "ui_moon" : "ui_sun", c.X + 4, c.Y + 4);
+        var night = s.IsDaylight is { } day ? !day : HudFormat.IsNight(s.Hour);
+        _paint.Sprite(sb, night ? "ui_moon" : "ui_sun", c.X + 4, c.Y + 4);
         _paint.Divider(sb, c.X + 4, c.Y + 18, c.Width - 8);
     }
 
@@ -75,6 +82,18 @@ public sealed class StatusView
         }
 
         var c = ClockRect(s);
+        if (!string.IsNullOrWhiteSpace(s.DateText))
+        {
+            var dateColor = s.CurrentSeason switch
+            {
+                Season.Spring => Palette.Named("springleaf"),
+                Season.Summer => Palette.Gold,
+                Season.Fall => Palette.Named("amber"),
+                Season.Winter => Palette.Named("ice"),
+                _ => Palette.Paper
+            };
+            t.Draw(s.DateText, c.X + 18, c.Y + 6f, HudLayout.Small, dateColor);
+        }
         t.Draw(HudFormat.Clock(s.Hour), c.Right - 5, c.Y + 4.5f, HudLayout.Title, Palette.Paper, TextAlign.Right);
         t.Draw(_locations.For(s.MapId), c.X + c.Width / 2f, c.Y + 20.5f, HudLayout.Tiny + 0.5f,
             Palette.Named("tan"), TextAlign.Center);

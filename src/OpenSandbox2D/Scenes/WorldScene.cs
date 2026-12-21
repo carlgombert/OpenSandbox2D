@@ -10,6 +10,7 @@ using OpenSandbox2D.Fishing;
 using OpenSandbox2D.NpcAi;
 using OpenSandbox2D.Rendering;
 using OpenSandbox2D.Rendering.Fx;
+using OpenSandbox2D.Seasons;
 using OpenSandbox2D.Travel;
 using OpenSandbox2D.Ui;
 using OpenSandbox2D.Ui.Casino;
@@ -35,6 +36,8 @@ public sealed partial class WorldScene : IScene
     private readonly Wallet _wallet;
     private readonly NpcWorld _npcWorld;
     private readonly Func<float> _getHour;
+    private readonly GameCalendar? _calendar;
+    private readonly SeasonAmbientParticles _seasonParticles = new();
     private readonly List<Npc> _npcs = new();
     private readonly Player _player;
     private readonly Camera _camera = new();
@@ -184,7 +187,8 @@ public sealed partial class WorldScene : IScene
         VendorCatalog? vendors = null,
         FishingCatalog? fishing = null,
         FactoryJob? factory = null,
-        OpenSandbox2D.Aquarium.AquariumCatalog? aquarium = null)
+        OpenSandbox2D.Aquarium.AquariumCatalog? aquarium = null,
+        GameCalendar? calendar = null)
     {
         _groundRenderer = ground;
         _sprites = sprites;
@@ -197,11 +201,13 @@ public sealed partial class WorldScene : IScene
         _events = events;
         _npcWorld = npcWorld;
         _getHour = getHour;
+        _calendar = calendar;
         _inventory = inventory;
         _wallet = wallet;
         _sfx = sfx;
         _combat = new WorldCombat(combatConfig, weapons, map, sprites, sfx);
-        _fishing = new WorldFishing(fishing, map.Id, inventory, items, events, getHour, sprites, sfx);
+        _fishing = new WorldFishing(fishing, map.Id, inventory, items, events, getHour, sprites, sfx,
+            calendar is null ? null : () => calendar.CurrentSeason);
         _fx = fx;
         _furniture = furniture;
         _casino = casino;
@@ -288,6 +294,7 @@ public sealed partial class WorldScene : IScene
         IndexBuildings();
         if (_groundRenderer is not null)
             _ground = _groundRenderer.Bake(map, out _water);
+        _seasonParticles.BindMap(map, CurrentSeason);
         BakeMapShadow();
         BakeLights();
 
@@ -301,12 +308,40 @@ public sealed partial class WorldScene : IScene
         _player = new Player(0, _spawnX, _spawnY);
     }
 
+    private Season CurrentSeason => _calendar?.CurrentSeason ?? Season.Summer;
+
+    private float SeasonalEmissiveHour()
+    {
+        var hour = _getHour();
+        if (_calendar is null)
+            return hour;
+        return DaylightCurve.ToBaseHour(hour, _calendar.Sun, _calendar.Config.BaseSunrise, _calendar.Config.BaseSunset);
+    }
+
     public void RebakeGroundFx(RenderFxConfig fx)
     {
         _fx = fx;
         _groundFx = GroundFxBake.Build(_map, fx, TileColors.KeyForId);
         BakeMapShadow();
     }
+
+    /// <summary>Re-bakes outdoor ground &amp; water textures and refreshes seasonal ambient petals/leaves.</summary>
+    public void RefreshSeasonVisuals()
+    {
+        if (_groundRenderer is not null && SeasonArt.IsOutdoorMap(_map.Id))
+        {
+            _ground?.Dispose();
+            _water?.Dispose();
+            _ground = _groundRenderer.Bake(_map, out _water);
+        }
+
+        _seasonParticles.BindMap(_map, CurrentSeason);
+        SeedSeasonAmbient();
+    }
+
+    /// <summary>Seeds ambient petals/leaves across the current camera view (harness &amp; season transitions).</summary>
+    public void SeedSeasonAmbient() =>
+        _seasonParticles.SeedView(_camera.X, _camera.Y, Game1.VirtualWidth, Game1.VirtualHeight, CurrentSeason, !_isInterior);
 
     public void Enter() { }
 
@@ -377,6 +412,7 @@ public sealed partial class WorldScene : IScene
         _sirenAnimTime += dt;
         _shopClosedTimer = Math.Max(0f, _shopClosedTimer - dt);
         _vendorClosedTimer = Math.Max(0f, _vendorClosedTimer - dt);
+        _seasonParticles.Update(dt, _camera.X, _camera.Y, Game1.VirtualWidth, Game1.VirtualHeight, CurrentSeason, !_isInterior);
         RefreshVisibleNpcs();
         CloseShopIfNeeded();
         UpdateStoryProps(dt);
@@ -760,6 +796,9 @@ public sealed partial class WorldScene : IScene
 
     /// <summary>The wake hour the sleep picker opens on: the last one chosen (Game1 keeps it across maps).</summary>
     public int LastWakeHour { get; set; } = SleepPlan.DefaultWakeHour;
+
+    /// <summary>Counts gunshots, blasts, swings and hits on this map; the soundtrack backs off while it climbs.</summary>
+    public int ViolenceCount { get; private set; }
 
     /// <summary>The player picked a wake hour in bed.</summary>
     public Action<int>? WakeHourChosen { get; set; }
@@ -1343,7 +1382,7 @@ public sealed partial class WorldScene : IScene
         // Y-sort: buildings + props + actors.
         var drawables = new List<(float sortY, Action draw)>();
         _emissiveDraws.Clear();
-        var hour = _getHour();
+        var hour = SeasonalEmissiveHour();
 
         for (var ty = Math.Max(0, startTy - 1); ty <= Math.Min(_map.Height - 1, endTy + 1); ty++)
         {
@@ -1485,8 +1524,9 @@ public sealed partial class WorldScene : IScene
         if (_decorateMode)
             DrawDecorOverlay(spriteBatch);
 
-        // Droplets, chips, smoke and brass in the air.
+        // Droplets, chips, smoke and brass in the air, plus drifting spring petals / falling autumn leaves.
         _combat.DrawAir(spriteBatch, flPoint);
+        _seasonParticles.Draw(spriteBatch, pixel, _camera.X, _camera.Y);
         DrawCutsceneSmoke(spriteBatch);
     }
 
@@ -1550,6 +1590,9 @@ public sealed partial class WorldScene : IScene
             Wallet = _wallet.Balance,
             MapId = _map.Id,
             Hour = _getHour(),
+            DateText = _calendar?.Today.Short,
+            CurrentSeason = CurrentSeason,
+            IsDaylight = _calendar?.Sun.IsDaylight(_getHour()),
             Mode = mode
         };
 
@@ -1633,11 +1676,12 @@ public sealed partial class WorldScene : IScene
     private HudState CaptureVendor(HudState state)
     {
         var vendor = _activeVendor!;
-        var lines = new List<HudShopLine>(vendor.Stock.Count);
-        var selected = Math.Clamp(_vendorIndex, 0, Math.Max(0, vendor.Stock.Count - 1));
-        for (var i = 0; i < vendor.Stock.Count; i++)
+        var stock = vendor.StockFor(_calendar?.CurrentSeason);
+        var lines = new List<HudShopLine>(stock.Count);
+        var selected = Math.Clamp(_vendorIndex, 0, Math.Max(0, stock.Count - 1));
+        for (var i = 0; i < stock.Count; i++)
         {
-            var offer = vendor.Stock[i];
+            var offer = stock[i];
             var def = _items.GetOrFallback(offer.ItemId);
             lines.Add(new HudShopLine
             {
@@ -2318,9 +2362,10 @@ public sealed partial class WorldScene : IScene
     /// <summary>Buy from the open stall (clicked in the HUD).</summary>
     private void BuyFromVendor(string itemId)
     {
-        if (_activeVendor is null || !_activeVendor.TryGetOffer(itemId, out var offer))
+        var season = _calendar?.CurrentSeason;
+        if (_activeVendor is null || !_activeVendor.TryGetOffer(itemId, season, out var offer))
             return;
-        var result = VendorPurchase.TryBuy(_activeVendor, IsVendorOpenNow(_activeVendor), _wallet, _inventory, offer.ItemId);
+        var result = VendorPurchase.TryBuy(_activeVendor, IsVendorOpenNow(_activeVendor), _wallet, _inventory, offer.ItemId, season);
         switch (result)
         {
             case VendorBuyResult.Bought:
@@ -2505,7 +2550,11 @@ public sealed partial class WorldScene : IScene
         else
             (sheet, tex) = (null!, null!);
 
-        if (hasDamaged || _sprites.TryGetCharacter(spriteId, out sheet, out tex))
+        var useWinterCoat = !hasDamaged && !_isInterior && flashNpc is not null && CurrentSeason == Season.Winter;
+        if (hasDamaged ||
+            (useWinterCoat
+                ? _sprites.TryGetWinterCharacter(spriteId, out sheet, out tex)
+                : _sprites.TryGetCharacter(spriteId, out sheet, out tex)))
         {
             var src = sheet.SourceRect(facing, animFrame);
             var drawX = PixelSnap.ToScreen(worldX + (bodyW - sheet.FrameWidth) / 2f, _camera.X);
@@ -2565,7 +2614,9 @@ public sealed partial class WorldScene : IScene
                 }
                 else
                 {
-                    var isDrink = string.Equals(def.Id, "kvass", StringComparison.OrdinalIgnoreCase);
+                    var isDrink = string.Equals(def.Id, "kvass", StringComparison.OrdinalIgnoreCase) ||
+                                  string.Equals(def.Id, "hot_tea", StringComparison.OrdinalIgnoreCase) ||
+                                  string.Equals(def.Id, "berry_compote", StringComparison.OrdinalIgnoreCase);
                     _sfx?.Play(isDrink ? WorldSfx.Drink : WorldSfx.Eat);
                     var verb = isDrink ? "Drank" : "Ate";
                     _events.Publish(new HudToast($"{verb} the {def.NameEn.ToLowerInvariant()}  +{def.Heal} HP", def.Icon));
@@ -2740,6 +2791,9 @@ public sealed partial class WorldScene : IScene
         var py = _player.Y + Player.BodyHeight * 0.5f;
         foreach (var e in _combat.Events)
         {
+            if (e.Kind is CombatEventKind.Shot or CombatEventKind.Explosion or CombatEventKind.MeleeSlash
+                or CombatEventKind.NpcHit or CombatEventKind.PlayerHit or CombatEventKind.RemotePlayerHit)
+                ViolenceCount++;
             OnArenaCombatEvent?.Invoke(e);
             QueueNetEvent(e);
             FlinchFrom(in e);

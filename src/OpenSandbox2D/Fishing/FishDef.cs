@@ -1,3 +1,5 @@
+using OpenSandbox2D.Seasons;
+
 namespace OpenSandbox2D.Fishing;
 
 /// <summary>How a hooked fish moves inside the catch track.</summary>
@@ -32,6 +34,10 @@ public sealed class FishDef
     public int MaxCm { get; init; } = 30;
     /// <summary>Junk lands without the reel minigame.</summary>
     public bool Junk { get; init; }
+    /// <summary>Seasons when this fish bites; null or empty means year-round.</summary>
+    public IReadOnlyList<Season>? Seasons { get; init; }
+    /// <summary>Optional per-season weight multiplier (1.0 when omitted).</summary>
+    public IReadOnlyDictionary<Season, float>? SeasonWeights { get; init; }
 
     public bool BitesAt(float hour)
     {
@@ -40,4 +46,10 @@ public sealed class FishDef
             return hour >= FromHour && hour < ToHour;
         return hour >= FromHour || hour < ToHour;
     }
+
+    public bool BitesIn(Season season) =>
+        Seasons is null || Seasons.Count == 0 || Seasons.Contains(season);
+
+    public float SeasonMultiplier(Season season) =>
+        SeasonWeights is not null && SeasonWeights.TryGetValue(season, out var mult) ? Math.Max(0f, mult) : 1f;
 }

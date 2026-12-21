@@ -1,0 +1,34 @@
+{
+  "id": "icon_apple_pie",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "umber",
+    "b": "sienna",
+    "c": "cinnamon",
+    "d": "ochre",
+    "e": "honey",
+    "f": "gold",
+    "g": "biscuit",
+    "h": "brick"
+  },
+  "pixels": [
+    "................",
+    "................",
+    ".....cccccc.....",
+    "...cceefffecc...",
+    "..cegffeeffeee..",
+    ".ceggfhhefhheec.",
+    ".ceeehhdehhdeec.",
+    "bdeeeeddddddeedb",
+    "bcddddddddddddcb",
+    "bbccccccccccccbb",
+    ".abbbbbbbbbbbba.",
+    "..abbbbbbbbbba..",
+    "...aaaaaaaaaa...",
+    "................",
+    "................",
+    "................"
+  ]
+}

@@ -1,5 +1,6 @@
 using OpenSandbox2D.Entities;
 using OpenSandbox2D.NpcAi;
+using OpenSandbox2D.Seasons;
 
 namespace OpenSandbox2D.Economy;
 
@@ -36,11 +37,12 @@ public static class VendorPurchase
         bool open,
         Wallet wallet,
         Inventory inventory,
-        string itemId)
+        string itemId,
+        Season? season = null)
     {
         if (!open)
             return VendorBuyResult.Closed;
-        if (!vendor.TryGetOffer(itemId, out var offer))
+        if (!vendor.TryGetOffer(itemId, season, out var offer))
             return VendorBuyResult.NotSold;
         if (!inventory.CanFit(offer.ItemId))
             return VendorBuyResult.BagFull;

@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
+using OpenSandbox2D.Seasons;
 
 namespace OpenSandbox2D.Rendering;
 
@@ -6,9 +7,25 @@ public sealed class DecalAtlas : IDisposable
 {
     private readonly Dictionary<string, SpriteDef> _defs = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Texture2D> _textures = new(StringComparer.OrdinalIgnoreCase);
+    private SeasonStage? _appliedStage;
     private bool _disposed;
 
     public IReadOnlyDictionary<string, SpriteDef> Defs => _defs;
+
+    /// <summary>Re-uploads outdoor decal textures for the current season.</summary>
+    public void ApplySeason(SeasonStage stage)
+    {
+        if (_disposed || _appliedStage == stage)
+            return;
+        _appliedStage = stage;
+        foreach (var (id, def) in _defs)
+        {
+            if (!_textures.TryGetValue(id, out var tex))
+                continue;
+            var transformed = SeasonArt.TransformDecal(def, stage);
+            tex.SetData(transformed ?? def.Pixels);
+        }
+    }
 
     public DecalAtlas(GraphicsDevice device, IEnumerable<SpriteDef> defs)
     {

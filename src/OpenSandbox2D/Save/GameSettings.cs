@@ -12,16 +12,20 @@ public sealed class GameSettings
     public int WindowScale { get; set; } = 3;
     /// <summary>Sound volume in tenths, 0..10.</summary>
     public int Volume { get; set; } = 8;
+    /// <summary>Soundtrack volume in tenths, 0..10, on top of <see cref="Volume"/>.</summary>
+    public int MusicVolume { get; set; } = 7;
     public bool AutosaveOnSleep { get; set; } = true;
     /// <summary>Whether the militia/wanted system runs in free play (story mode always keeps police off).</summary>
     public bool FreePlayPolice { get; set; } = true;
 
     public float VolumeLevel => Volume / 10f;
+    public float MusicVolumeLevel => MusicVolume / 10f;
 
     public GameSettings Clamped()
     {
         WindowScale = Math.Clamp(WindowScale, MinScale, MaxScale);
         Volume = Math.Clamp(Volume, 0, 10);
+        MusicVolume = Math.Clamp(MusicVolume, 0, 10);
         return this;
     }
 

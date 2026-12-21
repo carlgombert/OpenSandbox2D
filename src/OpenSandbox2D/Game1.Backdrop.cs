@@ -47,7 +47,7 @@ public partial class Game1
             world.Map,
             world.Camera.X,
             world.Camera.Y,
-            _clock.Hour,
+            SeasonalLightingHour(_clock.Hour),
             _lightAnimTime);
     }
 

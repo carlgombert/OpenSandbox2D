@@ -7,7 +7,10 @@
     "owner": "baker_dusya",
     "hours": { "open": 6, "close": 19 },
     "stock": [
-      { "item": "bread", "price": 4 }
+      { "item": "bread", "price": 4 },
+      { "item": "spring_bun", "price": 5, "seasons": ["spring"] },
+      { "item": "apple_pie", "price": 6, "seasons": ["fall"] },
+      { "item": "hot_tea", "price": 4, "seasons": ["winter"] }
     ]
   },
   {
@@ -17,7 +20,9 @@
     "note": { "en": "Leave the coins in the tin. Click with a mug in hand to drink." },
     "hours": { "open": 9, "close": 21 },
     "stock": [
-      { "item": "kvass", "price": 2 }
+      { "item": "kvass", "price": 2, "seasons": ["spring", "summer", "fall"] },
+      { "item": "berry_compote", "price": 3, "seasons": ["summer"] },
+      { "item": "hot_tea", "price": 3, "seasons": ["winter"] }
     ]
   },
   {

@@ -9,9 +9,11 @@ public sealed class SaveData
     public DateTime SavedAtUtc { get; set; }
     public double PlaySeconds { get; set; }
 
-    // clock
+    // clock & calendar
     public int Day { get; set; } = 1;
     public float Hour { get; set; } = 7f;
+    /// <summary>Day offset added to WorldClock.Day by GameCalendar (0 on legacy saves).</summary>
+    public int CalendarOffset { get; set; }
 
     // where the player stands
     public string MapId { get; set; } = "town_center";

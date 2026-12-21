@@ -232,6 +232,50 @@
     }
   },
   {
+    "id": "spring_bun",
+    "name": {
+      "en": "Poppy Roll"
+    },
+    "category": "consumable",
+    "heal": 25,
+    "description": {
+      "en": "A warm spring pastry dusted with poppy seeds and icing. Eat to restore 25 health."
+    }
+  },
+  {
+    "id": "berry_compote",
+    "name": {
+      "en": "Berry Kompot"
+    },
+    "category": "consumable",
+    "heal": 22,
+    "description": {
+      "en": "Chilled summer cherry and currant kompot. Drink to restore 22 health."
+    }
+  },
+  {
+    "id": "apple_pie",
+    "name": {
+      "en": "Apple Pirozhok"
+    },
+    "category": "consumable",
+    "heal": 35,
+    "description": {
+      "en": "A golden autumn hand pie stuffed with spiced orchard apples. Eat to restore 35 health."
+    }
+  },
+  {
+    "id": "hot_tea",
+    "name": {
+      "en": "Hot Spiced Tea"
+    },
+    "category": "consumable",
+    "heal": 30,
+    "description": {
+      "en": "Steaming black tea with honey and lemon for freezing streets. Drink to restore 30 health."
+    }
+  },
+  {
     "id": "coin",
     "name": {
       "ru": "Монета",

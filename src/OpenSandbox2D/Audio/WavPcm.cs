@@ -46,7 +46,13 @@ public readonly record struct WavPcm(int SampleRate, int Channels, int DataOffse
         }
     }
 
-    public static WavPcm Parse(ReadOnlySpan<byte> file, string source)
+    public static WavPcm Parse(ReadOnlySpan<byte> file, string source) => ParseHeader(file, file.Length, source);
+
+    /// <summary>
+    /// Parse from the first bytes of a file that is <paramref name="totalLength"/> long (for streaming): the
+    /// fmt and data chunk headers must lie inside <paramref name="file"/>, the samples may run past it.
+    /// </summary>
+    public static WavPcm ParseHeader(ReadOnlySpan<byte> file, long totalLength, string source)
     {
         if (file.Length < 12 || !Tag(file, 0, "RIFF") || !Tag(file, 8, "WAVE"))
             throw new InvalidDataException($"{source}: not a RIFF/WAVE file.");
@@ -81,7 +87,7 @@ public readonly record struct WavPcm(int SampleRate, int Channels, int DataOffse
             {
                 if (rate is null || channels is null)
                     throw new InvalidDataException($"{source}: data before fmt.");
-                var len = Math.Min(size, file.Length - body);
+                var len = (int)Math.Min(size, Math.Max(0L, totalLength - body));
                 len -= len % (channels.Value * 2);
                 if (len <= 0)
                     throw new InvalidDataException($"{source}: no samples.");

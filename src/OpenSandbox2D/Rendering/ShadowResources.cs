@@ -32,7 +32,12 @@ public sealed class ShadowResources : IDisposable
         }
     }
 
-    public void BakePropSilhouettes(IEnumerable<PropDef> props, float sunDirX, float sunDirY, float flatten)
+    public void BakePropSilhouettes(
+        IEnumerable<PropDef> props,
+        float sunDirX,
+        float sunDirY,
+        float flatten,
+        Func<string, Color[]>? pixelsOverride = null)
     {
         foreach (var tex in _silhouettes.Values)
             tex.Texture.Dispose();
@@ -43,10 +48,11 @@ public sealed class ShadowResources : IDisposable
             if (prop.Shadow.Mode != PropShadowMode.Silhouette)
                 continue;
 
+            var px = pixelsOverride is not null ? pixelsOverride(prop.Id) : prop.Pixels;
             var opaque = SilhouetteShadow.OpaqueFromRgba(
                 prop.Width,
                 prop.Height,
-                (x, y) => prop.Pixels[y * prop.Width + x].A > 0);
+                (x, y) => px[y * prop.Width + x].A > 0);
 
             var baked = SilhouetteShadow.Bake(
                 prop.Width,

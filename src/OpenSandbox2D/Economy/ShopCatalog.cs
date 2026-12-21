@@ -1,4 +1,5 @@
 using System.Text.Json;
+using OpenSandbox2D.Seasons;
 
 namespace OpenSandbox2D.Economy;
 
@@ -52,7 +53,8 @@ public sealed class ShopCatalog
                 d.Stock ?? new List<string>(),
                 d.Owner,
                 open,
-                close));
+                close,
+                ParseSeasonalStock(d.SeasonalStock)));
         }
 
         return new ShopCatalog(list);
@@ -64,6 +66,7 @@ public sealed class ShopCatalog
         public string? Map { get; set; }
         public NameDto? Name { get; set; }
         public List<string>? Stock { get; set; }
+        public Dictionary<string, List<string>?>? SeasonalStock { get; set; }
         public string? Owner { get; set; }
         public HoursDto? Hours { get; set; }
     }
@@ -78,5 +81,19 @@ public sealed class ShopCatalog
     {
         public string? Ru { get; set; }
         public string? En { get; set; }
+    }
+
+    private static IReadOnlyDictionary<Season, IReadOnlyList<string>> ParseSeasonalStock(
+        Dictionary<string, List<string>?>? raw)
+    {
+        var map = new Dictionary<Season, IReadOnlyList<string>>();
+        if (raw is null)
+            return map;
+        foreach (var (key, items) in raw)
+        {
+            if (SeasonNames.TryParse(key, out var season) && items is { Count: > 0 })
+                map[season] = items;
+        }
+        return map;
     }
 }

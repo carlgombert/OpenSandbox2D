@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using OpenSandbox2D.Seasons;
 
 namespace OpenSandbox2D.Rendering;
 
@@ -94,7 +95,8 @@ public sealed class GroundPainter
         Func<int, int, int> tileAt,
         Func<int, Color> fallback,
         int seed,
-        out WaterField? water)
+        out WaterField? water,
+        SeasonStage? season = null)
     {
         var pw = mapW * ts;
         var ph = mapH * ts;
@@ -150,6 +152,8 @@ public sealed class GroundPainter
         water = _water.Paint(mats, pw, ph, seed, outPx);
         PaintWalls(outPx, mats, pw, ph, mapW, mapH, ts, tileAt);
         PaintRails(outPx, pw, mapW, mapH, ts, tileAt);
+        if (season is { } stage)
+            SeasonArt.ApplyGround(outPx, mats, _mats, pw, ph, stage, seed);
         return outPx;
     }
 

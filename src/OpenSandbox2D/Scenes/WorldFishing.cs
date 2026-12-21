@@ -5,6 +5,7 @@ using OpenSandbox2D.Entities;
 using OpenSandbox2D.Fishing;
 using OpenSandbox2D.Rendering;
 using OpenSandbox2D.Rendering.Fx;
+using OpenSandbox2D.Seasons;
 using OpenSandbox2D.Ui;
 using OpenSandbox2D.World;
 using Microsoft.Xna.Framework.Graphics;
@@ -23,6 +24,7 @@ public sealed class WorldFishing
     private readonly ItemCatalog _items;
     private readonly EventBus _events;
     private readonly Func<float> _hour;
+    private readonly Func<Season>? _season;
     private readonly ISfxSink? _sfx;
     private readonly FishingPainter _painter;
     private readonly FishingFx _fx = new();
@@ -40,7 +42,8 @@ public sealed class WorldFishing
         EventBus events,
         Func<float> hour,
         SpriteFactory sprites,
-        ISfxSink? sfx)
+        ISfxSink? sfx,
+        Func<Season>? season = null)
     {
         _catalog = catalog;
         _mapId = mapId;
@@ -48,6 +51,7 @@ public sealed class WorldFishing
         _items = items;
         _events = events;
         _hour = hour;
+        _season = season;
         _sfx = sfx;
         _painter = new FishingPainter(sprites);
     }
@@ -62,7 +66,7 @@ public sealed class WorldFishing
         if (_catalog is null)
             return;
         _spot = spot;
-        _session = new FishingSession(_catalog.Tuning, _catalog.Fish, _hour, _rng);
+        _session = new FishingSession(_catalog.Tuning, _catalog.Fish, _hour, _rng, _season);
         _fx.Reset();
         _pendingSfx.Clear();
     }
@@ -274,7 +278,7 @@ public sealed class WorldFishing
         for (var seed = 1; seed < 50; seed++)
         {
             _rng = new Random(seed);
-            var probe = new FishingSession(_catalog!.Tuning, _catalog.Fish, _hour, new Random(seed));
+            var probe = new FishingSession(_catalog!.Tuning, _catalog.Fish, _hour, new Random(seed), _season);
             probe.Update(dt, false);
             for (var i = 0; i < 26; i++)
                 probe.Update(dt, true);

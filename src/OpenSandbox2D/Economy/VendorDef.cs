@@ -1,7 +1,13 @@
+using OpenSandbox2D.Seasons;
+
 namespace OpenSandbox2D.Economy;
 
-/// <summary>One thing a stall sells, at its own price.</summary>
-public readonly record struct VendorOffer(string ItemId, int Price);
+/// <summary>One thing a stall sells, at its own price. Optional <see cref="Seasons"/> restricts availability.</summary>
+public readonly record struct VendorOffer(string ItemId, int Price, IReadOnlyList<Season>? Seasons = null)
+{
+    public bool AvailableIn(Season season) =>
+        Seasons is null || Seasons.Count == 0 || Seasons.Contains(season);
+}
 
 /// <summary>
 /// A street stall bound to a map prop (bread kiosk, kvass barrel). Every instance of
@@ -55,11 +61,28 @@ public sealed class VendorDef
         CloseHour = closeHour ?? 24f;
     }
 
-    public bool TryGetOffer(string itemId, out VendorOffer offer)
+    public IReadOnlyList<VendorOffer> StockFor(Season? season)
+    {
+        if (season is not { } s)
+            return Stock;
+        var filtered = new List<VendorOffer>(Stock.Count);
+        foreach (var o in Stock)
+        {
+            if (o.AvailableIn(s))
+                filtered.Add(o);
+        }
+        return filtered;
+    }
+
+    public bool TryGetOffer(string itemId, out VendorOffer offer) =>
+        TryGetOffer(itemId, season: null, out offer);
+
+    public bool TryGetOffer(string itemId, Season? season, out VendorOffer offer)
     {
         foreach (var o in Stock)
         {
-            if (string.Equals(o.ItemId, itemId, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(o.ItemId, itemId, StringComparison.OrdinalIgnoreCase) &&
+                (season is null || o.AvailableIn(season.Value)))
             {
                 offer = o;
                 return true;

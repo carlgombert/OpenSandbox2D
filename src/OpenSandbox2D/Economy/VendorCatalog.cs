@@ -1,4 +1,5 @@
 using System.Text.Json;
+using OpenSandbox2D.Seasons;
 
 namespace OpenSandbox2D.Economy;
 
@@ -48,7 +49,7 @@ public sealed class VendorCatalog
         foreach (var d in dtos)
         {
             var stock = (d.Stock ?? new List<OfferDto>())
-                .Select(o => new VendorOffer(o.Item ?? "", o.Price))
+                .Select(o => new VendorOffer(o.Item ?? "", o.Price, ParseSeasons(o.Seasons)))
                 .ToList();
             list.Add(new VendorDef(
                 d.Id,
@@ -90,5 +91,19 @@ public sealed class VendorCatalog
     {
         public string? Item { get; set; }
         public int Price { get; set; }
+        public List<string>? Seasons { get; set; }
+    }
+
+    private static IReadOnlyList<Season>? ParseSeasons(List<string>? raw)
+    {
+        if (raw is null || raw.Count == 0)
+            return null;
+        var list = new List<Season>(raw.Count);
+        foreach (var name in raw)
+        {
+            if (SeasonNames.TryParse(name, out var s) && !list.Contains(s))
+                list.Add(s);
+        }
+        return list.Count == 0 ? null : list;
     }
 }

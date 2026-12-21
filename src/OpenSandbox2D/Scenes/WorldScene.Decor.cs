@@ -456,7 +456,7 @@ public sealed partial class WorldScene
     private HudState CaptureShop(HudState state)
     {
         var lines = new List<HudShopLine>();
-        foreach (var id in _shop!.Stock)
+        foreach (var id in _shop!.StockFor(_calendar?.CurrentSeason))
         {
             if (!_furniture!.TryGet(id, out var def))
                 continue;

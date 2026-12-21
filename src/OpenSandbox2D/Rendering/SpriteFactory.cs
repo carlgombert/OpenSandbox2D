@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using OpenSandbox2D.Seasons;
 
 namespace OpenSandbox2D.Rendering;
 
@@ -10,6 +11,8 @@ public sealed class SpriteFactory
     private readonly Dictionary<string, SpriteDef> _defs = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, CharacterDef> _characters = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Texture2D> _characterTextures = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, CharacterDef> _winterCharacters = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Texture2D> _winterTextures = new(StringComparer.OrdinalIgnoreCase);
     private Texture2D? _white;
 
     public SpriteFactory(GraphicsDevice device)
@@ -69,6 +72,9 @@ public sealed class SpriteFactory
         _characters[def.Id] = def;
         if (_characterTextures.Remove(def.Id, out var old))
             old.Dispose();
+        _winterCharacters.Remove(def.Id);
+        if (_winterTextures.Remove(def.Id, out var oldWinter))
+            oldWinter.Dispose();
         // the sheet and its hit-flash silhouette are also cached by name; drop both so they rebake
         _cache.Remove(def.Id);
         if (_cache.Remove(def.Id + "#silhouette", out var silhouette))
@@ -145,6 +151,31 @@ public sealed class SpriteFactory
         def = null!;
         texture = null!;
         return false;
+    }
+
+    /// <summary>
+    /// Returns a winter-coat variant of a civilian/NPC walk sheet when supported, falling back to the base sheet.
+    /// </summary>
+    public bool TryGetWinterCharacter(string name, out CharacterDef def, out Texture2D texture)
+    {
+        if (!SeasonNpcWardrobe.SupportsWinterCoat(name))
+            return TryGetCharacter(name, out def, out texture);
+
+        if (_winterCharacters.TryGetValue(name, out def!) && _winterTextures.TryGetValue(name, out texture!))
+            return true;
+
+        if (!_characters.TryGetValue(name, out var baseDef))
+        {
+            def = null!;
+            texture = null!;
+            return false;
+        }
+
+        def = SeasonNpcWardrobe.BuildWinterCoat(baseDef);
+        texture = BakeCharacter(def);
+        _winterCharacters[name] = def;
+        _winterTextures[name] = texture;
+        return true;
     }
 
     /// <summary>
