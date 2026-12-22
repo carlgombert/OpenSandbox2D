@@ -326,6 +326,7 @@ public partial class Game1 : Game
         _events.Subscribe<LookShopRequest>(OnLookShop);
         _events.Subscribe<HudToast>(_gameHud.Toast);
 
+        InitStats();
         InitFrontEnd();
         InitLan(lookComposer);
         InitArena(looks, lookComposer);
@@ -834,6 +835,7 @@ public partial class Game1 : Game
         if (_scenes.Current is WorldScene bodyWorld)
             bodyWorld.TickBodies(dt, _npcWorld.All);
         _gameHud.Update(dt);
+        TickStats((float)gameTime.ElapsedGameTime.TotalSeconds);
         UpdateAmbient((float)gameTime.ElapsedGameTime.TotalSeconds, paused: false);
         base.Update(gameTime);
     }

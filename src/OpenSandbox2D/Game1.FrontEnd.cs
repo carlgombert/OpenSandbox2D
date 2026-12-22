@@ -132,6 +132,7 @@ public partial class Game1 : IFrontEndHost
 
         _inventory.SelectHotbar(data.SelectedHotbar);
         _dialogueContext.Restore(data.Flags, data.Stats);
+        RestoreStats(data);
         _clock.Restore(data.Day, data.Hour);
         foreach (var id in data.DeadNpcs)
         {
@@ -287,6 +288,7 @@ public partial class Game1 : IFrontEndHost
         _freePlayStory.ResetFocus();
         _playSecondsAtSave = -1;
         _pendingThumb = null;
+        ResetStats();
     }
 
     private bool EnterWorld(string mapId, int tileX, int tileY)
@@ -336,6 +338,7 @@ public partial class Game1 : IFrontEndHost
             SelectedHotbar = _inventory.SelectedHotbar,
             Flags = _dialogueContext.Flags.OrderBy(f => f, StringComparer.Ordinal).ToList(),
             Stats = new Dictionary<string, int>(_dialogueContext.Stats),
+            GameStats = CaptureStats(),
             DeadNpcs = _npcs
                 .Where(n => n.IsDead && !n.IsDynamic && !(_mode == GameMode.FreePlay && n.IsCastCharacter))
                 .Select(n => n.Id)
@@ -439,7 +442,7 @@ public partial class Game1 : IFrontEndHost
         return true;
     }
 
-    /// <summary><c>--menu pause[:save|load|settings|controls]</c>: open the pause menu over the staged map.</summary>
+    /// <summary><c>--menu pause[:save|load|settings|controls|stats]</c>: open the pause menu over the staged map.</summary>
     private void StageHarnessPause()
     {
         if (_harness.Menu is not { } m || !m.StartsWith("pause", StringComparison.Ordinal))
@@ -461,6 +464,10 @@ public partial class Game1 : IFrontEndHost
             case "save": _frontEnd.Push(new SlotsScreen(SlotsMode.Save, _frontEnd)); break;
             case "new": _frontEnd.Push(new SlotsScreen(SlotsMode.NewGame, _frontEnd)); break;
             case "settings": _frontEnd.Push(new SettingsScreen(_frontEnd)); break;
+            case "stats":
+                SeedHarnessStats();
+                _frontEnd.Push(new StatsScreen(_frontEnd));
+                break;
             case "controls":
                 _frontEnd.Push(new SettingsScreen(_frontEnd));
                 _frontEnd.Push(new ControlsScreen());

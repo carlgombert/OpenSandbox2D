@@ -2325,6 +2325,7 @@ public sealed partial class WorldScene : IScene
         {
             case VendorBuyResult.Bought:
                 _sfx?.Play(WorldSfx.CoinPickup);
+                PublishBought(offer.ItemId);
                 break;
             case VendorBuyResult.NoMoney:
                 _sfx?.Play(WorldSfx.UiError);
@@ -2728,6 +2729,7 @@ public sealed partial class WorldScene : IScene
         UpdatePickups(dt);
         CollectPickups(dt);
 
+        NoteDeathForStats();
         if (_player.Health.IsDead && !IsArenaMatchActive)
             RespawnPlayer();
         return true;
@@ -2741,6 +2743,7 @@ public sealed partial class WorldScene : IScene
         foreach (var e in _combat.Events)
         {
             OnArenaCombatEvent?.Invoke(e);
+            _events.Publish(e);   // game stats count shots, hits and kills (Stats/StatsRecorder)
             QueueNetEvent(e);
             FlinchFrom(in e);
             if (_netGuest)

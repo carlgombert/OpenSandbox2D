@@ -1,0 +1,61 @@
+{
+  "categories": [
+    { "id": "general", "en": "General" },
+    { "id": "money", "en": "Money" },
+    { "id": "casino", "en": "Casino" },
+    { "id": "combat", "en": "Combat" },
+    { "id": "police", "en": "Militia" },
+    { "id": "work", "en": "Work" },
+    { "id": "arena", "en": "Arena" }
+  ],
+  "stats": [
+    { "id": "time_played", "en": "Time played", "category": "general", "kind": "total", "format": "duration" },
+    { "id": "days_reached", "en": "Furthest day", "category": "general", "kind": "max", "format": "day" },
+    { "id": "distance_walked", "en": "Distance on foot", "category": "general", "kind": "total", "format": "distance" },
+    { "id": "train_rides", "en": "Train rides", "category": "general", "kind": "total", "format": "count" },
+    { "id": "nights_slept", "en": "Nights slept", "category": "general", "kind": "total", "format": "count" },
+
+    { "id": "money_earned", "en": "Money earned", "category": "money", "kind": "total", "format": "money" },
+    { "id": "money_spent", "en": "Money spent", "category": "money", "kind": "total", "format": "money" },
+    { "id": "cash_peak", "en": "Most cash held", "category": "money", "kind": "max", "format": "money" },
+    { "id": "items_bought", "en": "Items bought", "category": "money", "kind": "total", "format": "count" },
+
+    { "id": "casino_bets", "en": "Bets placed", "category": "casino", "kind": "total", "format": "count" },
+    { "id": "casino_wagered", "en": "Money wagered", "category": "casino", "kind": "total", "format": "money" },
+    { "id": "casino_paid_out", "en": "Money paid out", "category": "casino", "kind": "total", "format": "money" },
+    { "id": "casino_net", "en": "Net result", "category": "casino", "kind": "derived", "format": "signedMoney", "op": "difference", "a": "casino_paid_out", "b": "casino_wagered" },
+    { "id": "casino_biggest_payout", "en": "Biggest payout", "category": "casino", "kind": "max", "format": "money" },
+
+    { "id": "shots_fired", "en": "Shots fired", "category": "combat", "kind": "total", "format": "count" },
+    { "id": "hits_landed", "en": "Hits on people", "category": "combat", "kind": "total", "format": "count" },
+    { "id": "melee_swings", "en": "Melee swings", "category": "combat", "kind": "total", "format": "count" },
+    { "id": "people_killed", "en": "People killed", "category": "combat", "kind": "total", "format": "count" },
+    { "id": "headshot_kills", "en": "Headshot kills", "category": "combat", "kind": "total", "format": "count" },
+    { "id": "officers_killed", "en": "Militia officers killed", "category": "combat", "kind": "total", "format": "count" },
+    { "id": "animals_hit", "en": "Animals shot", "category": "combat", "kind": "total", "format": "count" },
+    { "id": "damage_taken", "en": "Damage taken", "category": "combat", "kind": "total", "format": "count" },
+    { "id": "deaths", "en": "Deaths", "category": "combat", "kind": "total", "format": "count" },
+
+    { "id": "times_wanted", "en": "Times wanted", "category": "police", "kind": "total", "format": "count" },
+    { "id": "peak_wanted", "en": "Highest wanted level", "category": "police", "kind": "max", "format": "stars" },
+    { "id": "escapes", "en": "Escapes", "category": "police", "kind": "total", "format": "count" },
+    { "id": "arrests", "en": "Arrests", "category": "police", "kind": "total", "format": "count" },
+    { "id": "surrenders", "en": "Surrenders", "category": "police", "kind": "total", "format": "count" },
+    { "id": "fines_paid", "en": "Fines charged", "category": "police", "kind": "total", "format": "money" },
+
+    { "id": "fish_caught", "en": "Fish caught", "category": "work", "kind": "total", "format": "count" },
+    { "id": "junk_caught", "en": "Junk reeled in", "category": "work", "kind": "total", "format": "count" },
+    { "id": "fish_sold", "en": "Fish sold", "category": "work", "kind": "total", "format": "count" },
+    { "id": "fish_income", "en": "Fish sales", "category": "work", "kind": "total", "format": "money" },
+    { "id": "shifts_worked", "en": "Factory shifts", "category": "work", "kind": "total", "format": "count" },
+    { "id": "factory_wages", "en": "Factory wages", "category": "work", "kind": "total", "format": "money" },
+
+    { "id": "arena_matches", "en": "Matches played", "category": "arena", "kind": "total", "format": "count" },
+    { "id": "arena_wins", "en": "Matches won", "category": "arena", "kind": "total", "format": "count" },
+    { "id": "arena_win_rate", "en": "Win rate", "category": "arena", "kind": "derived", "format": "percent", "op": "ratio", "a": "arena_wins", "b": "arena_matches" },
+    { "id": "arena_kills", "en": "Kills", "category": "arena", "kind": "total", "format": "count" },
+    { "id": "arena_deaths", "en": "Deaths", "category": "arena", "kind": "total", "format": "count" },
+    { "id": "arena_best_kills", "en": "Most kills in a match", "category": "arena", "kind": "max", "format": "count" },
+    { "id": "arena_prize", "en": "Prize money", "category": "arena", "kind": "total", "format": "money" }
+  ]
+}

@@ -108,6 +108,7 @@ public partial class Game1
     /// <summary>Sound, toast and detention for one police event about the player at this keyboard.</summary>
     private void HandlePoliceEvent(PoliceEvent ev, WorldScene world, WantedState st)
     {
+        _events.Publish(ev);   // game stats: wanted levels, escapes
         switch (ev.Kind)
         {
             case PoliceEventKind.WitnessStarted:
