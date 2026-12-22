@@ -1,0 +1,252 @@
+{
+  "tuning": {
+    "gravity": 520,
+    "reach": 22,
+    "holdHeight": 22,
+    "maxRange": 152,
+    "minRange": 32,
+    "rangeFalloff": 14,
+    "throwSpeed": 245,
+    "speedFalloff": 30,
+    "minSpeed": 72,
+    "minFlight": 0.20,
+    "targetHeight": 26,
+    "damageRefSpeed": 200,
+    "groundImpactScale": 0.70,
+    "bounceMinSpeed": 55,
+    "friction": 7.0,
+    "settleSpeed": 6.0,
+    "hitDamping": 0.25
+  },
+  "kinds": [
+    {
+      "id": "bottle",
+      "items": ["kvass", "dna_vial_empty", "dna_vial_morrie", "brita_pitcher"],
+      "weight": 0.8,
+      "damage": 14,
+      "knockback": 75,
+      "knockdown": 0,
+      "breaks": true,
+      "breakSpeed": 95,
+      "bounce": 0.22,
+      "debris": ["seagreen", "emerald", "ice", "frost"],
+      "debrisCount": 14,
+      "pieces": 5,
+      "sprite": "icon_kvass",
+      "sfx": {
+        "lift": "throw_lift",
+        "throw": "throw_whoosh",
+        "hit": "throw_hit_glass",
+        "land": "throw_hit_glass",
+        "break": "throw_break_glass"
+      }
+    },
+    {
+      "id": "chair",
+      "props": ["chair", "chair_side", "chair_back", "como_chair_green", "como_chair_green_n", "barber_chair"],
+      "weight": 5.5,
+      "damage": 22,
+      "knockback": 125,
+      "knockdown": 2.2,
+      "breaks": true,
+      "breakSpeed": 130,
+      "bounce": 0.25,
+      "debris": ["wood", "woodlight", "plank", "sawdust", "crimson"],
+      "debrisCount": 16,
+      "pieces": 6,
+      "sfx": {
+        "lift": "throw_lift",
+        "throw": "throw_whoosh",
+        "hit": "throw_hit_blunt",
+        "land": "throw_land_wood",
+        "break": "throw_break_wood"
+      }
+    },
+    {
+      "id": "stool",
+      "props": ["stool", "como_bar_stool"],
+      "weight": 3.8,
+      "damage": 18,
+      "knockback": 105,
+      "knockdown": 1.6,
+      "breaks": true,
+      "breakSpeed": 135,
+      "bounce": 0.28,
+      "debris": ["wood", "woodmid", "plank", "sawdust"],
+      "debrisCount": 12,
+      "pieces": 4,
+      "sfx": {
+        "lift": "throw_lift",
+        "throw": "throw_whoosh",
+        "hit": "throw_hit_blunt",
+        "land": "throw_land_wood",
+        "break": "throw_break_wood"
+      }
+    },
+    {
+      "id": "armchair",
+      "props": ["armchair", "armchair_side", "armchair_back"],
+      "weight": 18.0,
+      "damage": 30,
+      "knockback": 160,
+      "knockdown": 3.0,
+      "breaks": false,
+      "bounce": 0.16,
+      "sfx": {
+        "lift": "throw_lift_heavy",
+        "throw": "throw_whoosh_heavy",
+        "hit": "throw_hit_blunt",
+        "land": "throw_land_heavy"
+      }
+    },
+    {
+      "id": "crate",
+      "props": ["crate", "battery_crate", "ammo_crates"],
+      "items": ["battery_crate", "sealed_parcel"],
+      "weight": 9.5,
+      "damage": 24,
+      "knockback": 140,
+      "knockdown": 2.4,
+      "breaks": true,
+      "breakSpeed": 120,
+      "bounce": 0.22,
+      "debris": ["wood", "woodmid", "woodlight", "plank", "sawdust"],
+      "debrisCount": 18,
+      "pieces": 7,
+      "drops": [
+        { "item": "kvass", "chance": 0.45, "count": 1 },
+        { "item": "bread", "chance": 0.35, "count": 1 }
+      ],
+      "sfx": {
+        "lift": "throw_lift_heavy",
+        "throw": "throw_whoosh_heavy",
+        "hit": "throw_hit_blunt",
+        "land": "throw_land_wood",
+        "break": "throw_break_wood"
+      }
+    },
+    {
+      "id": "pot",
+      "props": ["plant_pot", "palm_pot"],
+      "weight": 6.5,
+      "damage": 20,
+      "knockback": 110,
+      "knockdown": 1.8,
+      "breaks": true,
+      "breakSpeed": 100,
+      "bounce": 0.14,
+      "debris": ["terracotta", "clay", "brickmid", "soil", "leaf"],
+      "debrisCount": 16,
+      "pieces": 6,
+      "sfx": {
+        "lift": "throw_lift",
+        "throw": "throw_whoosh",
+        "hit": "throw_hit_blunt",
+        "land": "throw_land_heavy",
+        "break": "throw_break_ceramic"
+      }
+    },
+    {
+      "id": "barrel",
+      "props": ["barrels", "water_barrel", "kvass_barrel", "trash_urn", "tire_planter"],
+      "weight": 15.0,
+      "damage": 28,
+      "knockback": 155,
+      "knockdown": 2.8,
+      "breaks": false,
+      "bounce": 0.22,
+      "sfx": {
+        "lift": "throw_lift_heavy",
+        "throw": "throw_whoosh_heavy",
+        "hit": "throw_hit_blunt",
+        "land": "throw_land_heavy"
+      }
+    },
+    {
+      "id": "small_furniture",
+      "props": ["table_round", "table_side", "lamp_floor", "como_red_lamp", "tv", "radiogram", "suitcase_stack", "como_table_cream", "como_table_wood"],
+      "weight": 11.0,
+      "damage": 24,
+      "knockback": 135,
+      "knockdown": 2.2,
+      "breaks": true,
+      "breakSpeed": 140,
+      "bounce": 0.20,
+      "debris": ["wood", "slate", "ash", "brass"],
+      "debrisCount": 14,
+      "pieces": 5,
+      "sfx": {
+        "lift": "throw_lift_heavy",
+        "throw": "throw_whoosh_heavy",
+        "hit": "throw_hit_blunt",
+        "land": "throw_land_wood",
+        "break": "throw_break_wood"
+      }
+    },
+    {
+      "id": "heavy_item",
+      "items": ["wrench", "bolt_cutters", "heist_drill_kit", "coal_sack", "porter_suitcases", "cash_brick", "signal_lantern", "signal_lantern_full", "governor_valve"],
+      "weight": 4.2,
+      "damage": 18,
+      "knockback": 95,
+      "knockdown": 1.2,
+      "breaks": false,
+      "bounce": 0.25,
+      "sfx": {
+        "lift": "throw_lift",
+        "throw": "throw_whoosh",
+        "hit": "throw_hit_blunt",
+        "land": "throw_land_heavy"
+      }
+    },
+    {
+      "id": "chicken",
+      "critter": true,
+      "items": ["chicken"],
+      "weight": 2.0,
+      "damage": 8,
+      "knockback": 55,
+      "knockdown": 0,
+      "breaks": false,
+      "bounce": 0.15,
+      "sfx": {
+        "lift": "chicken_squawk",
+        "throw": "chicken_squawk",
+        "hit": "chicken_squawk",
+        "land": "chicken_squawk"
+      }
+    },
+    {
+      "id": "body",
+      "body": true,
+      "weight": 55.0,
+      "damage": 26,
+      "knockback": 150,
+      "knockdown": 2.8,
+      "breaks": false,
+      "bounce": 0.10,
+      "sfx": {
+        "lift": "throw_lift_heavy",
+        "throw": "throw_whoosh_heavy",
+        "hit": "throw_land_body",
+        "land": "throw_land_body"
+      }
+    },
+    {
+      "id": "loose_item",
+      "itemFallback": true,
+      "weight": 0.6,
+      "damage": 8,
+      "knockback": 45,
+      "knockdown": 0,
+      "breaks": false,
+      "bounce": 0.32,
+      "sfx": {
+        "lift": "throw_lift",
+        "throw": "throw_whoosh",
+        "hit": "throw_hit_blunt",
+        "land": "throw_land_wood"
+      }
+    }
+  ]
+}

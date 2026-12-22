@@ -31,6 +31,8 @@ public sealed class HarnessArgs
     public string? Menu { get; init; }
     /// <summary>Fire a weapon before the shot: "pistol|shotgun|rifle[:seconds]".</summary>
     public string? Combat { get; init; }
+    /// <summary>Stage a grab/throw scene before the shot: "carry|midflight|hit|chicken|body".</summary>
+    public string? Throw { get; init; }
     /// <summary>Fish on the map's spot before the shot: ready|charge|cast|wait|bite|reel|catch.</summary>
     public string? Fishing { get; init; }
     /// <summary>Body pose lineup: comma-separated sprite ids, each optionally <c>@limbs</c> (larm+rarm+lleg+rleg).</summary>
@@ -83,6 +85,7 @@ public sealed class HarnessArgs
             string? ui = null;
             string? menu = null;
             string? combat = null;
+            string? throwMode = null;
             string? fishing = null;
             string? poses = null;
             string? death = null;
@@ -182,6 +185,16 @@ public sealed class HarnessArgs
                     }
 
                     combat = args[++i];
+                }
+                else if (flag == "--throw")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--throw requires carry|midflight|hit|chicken|body.";
+                        return false;
+                    }
+
+                    throwMode = args[++i];
                 }
                 else if (flag == "--poses")
                 {
@@ -289,6 +302,7 @@ public sealed class HarnessArgs
                 Ui = ui,
                 Menu = menu,
                 Combat = combat,
+                Throw = throwMode,
                 Fishing = fishing,
                 Poses = poses,
                 Death = death,

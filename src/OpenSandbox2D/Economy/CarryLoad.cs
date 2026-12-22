@@ -23,5 +23,13 @@ public static class CarryLoad
         return Math.Clamp(scale, Floor, 1f);
     }
 
+    /// <summary>Walking speed multiplier for carrying a loose object or body of <paramref name="weightKg"/> kg in hand.</summary>
+    public static float HeldScale(float weightKg)
+    {
+        if (weightKg <= 0f)
+            return 1f;
+        return Math.Clamp(1f / (1f + weightKg / 36f), Floor, 1f);
+    }
+
     public static bool IsLoaded(float scale) => scale < 0.99f;
 }

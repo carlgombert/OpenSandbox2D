@@ -36,6 +36,8 @@ public sealed class DebugConsole
     public Func<string[], string>? OnAchievement { get; set; }
     /// <summary><c>spar [brawler|passive|police|clear]</c>; set by the game.</summary>
     public Func<string[], string>? OnSpar { get; set; }
+    /// <summary><c>throw spawn &lt;kind|all&gt; | ko [npc] | npcthrow | list | clear</c>; set by the game.</summary>
+    public Func<string[], string>? OnThrow { get; set; }
     private string _buffer = string.Empty;
     private RenderFxConfig _fx;
 
@@ -158,7 +160,7 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx season date weather give npc wanted npc_goto cutscene story lan music ach spar");
+                _history.Add("help echo set_time fx season date weather give npc wanted npc_goto cutscene story lan music ach spar throw");
                 break;
             case "weather":
                 _history.Add(OnWeather is null ? "weather: unavailable" : OnWeather(parts[1..]));
@@ -172,6 +174,9 @@ public sealed class DebugConsole
                 break;
             case "give":
                 _history.Add(OnGive is null ? "give: unavailable" : OnGive(parts[1..]));
+                break;
+            case "throw":
+                _history.Add(OnThrow is null ? "throw: unavailable" : OnThrow(parts[1..]));
                 break;
             case "wanted":
                 _history.Add(_onWanted is null ? "wanted: unavailable" : _onWanted(parts[1..]));

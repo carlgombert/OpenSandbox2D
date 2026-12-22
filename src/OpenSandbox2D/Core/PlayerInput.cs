@@ -126,6 +126,8 @@ public static class PlayerInput
             interactHeld: input.IsDown(Keys.E),
             meleeAttack: allowFire && input.WasMousePressed(MouseButton.Left),
             meleeGrab: allowFire && input.WasMousePressed(MouseButton.Right),
-            meleeGuard: input.IsDown(Keys.C) || input.IsDown(Keys.LeftControl) || input.IsDown(Keys.RightControl));
+            meleeGuard: input.IsDown(Keys.C) || input.IsDown(Keys.LeftControl) || input.IsDown(Keys.RightControl),
+            // E, or right mouse (melee's grab ignores bodies on the ground, so it lifts them and loose things here)
+            grab: input.WasPressed(Keys.E) || (pointerActive && input.WasMousePressed(MouseButton.Right)));
     }
 }

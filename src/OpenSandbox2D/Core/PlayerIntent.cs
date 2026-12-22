@@ -74,6 +74,8 @@ public readonly struct PlayerIntent
     public bool MeleeGrab { get; }
     /// <summary>C or Ctrl held: melee guard; tapped while moving: dodge step; in clinch: release.</summary>
     public bool MeleeGuard { get; }
+    /// <summary>E or right mouse pressed: pick up a nearby loose object/animal/body, or set down what is held.</summary>
+    public bool Grab { get; }
 
     public PlayerIntent(
         int playerId,
@@ -118,7 +120,8 @@ public readonly struct PlayerIntent
         bool interactHeld = false,
         bool meleeAttack = false,
         bool meleeGrab = false,
-        bool meleeGuard = false)
+        bool meleeGuard = false,
+        bool grab = false)
     {
         PlayerId = playerId;
         MoveX = moveX;
@@ -163,6 +166,7 @@ public readonly struct PlayerIntent
         MeleeAttack = meleeAttack;
         MeleeGrab = meleeGrab;
         MeleeGuard = meleeGuard;
+        Grab = grab;
     }
 
     public static PlayerIntent None(int playerId) => new(playerId, 0, 0, false);
@@ -173,5 +177,5 @@ public readonly struct PlayerIntent
         Hit, InventoryToggle, InventoryScroll, RouletteToggle, SlotsToggle, NavX, NavY, PointerX, PointerY,
         PointerActive, false, false, Double, Cancel, HotbarScroll, QuickMove, Drop, Reload, Hold,
         JournalToggle, MapToggle, MenuTab, Sprint, Surrender, QuickMelee, ActivateStreak, Scoreboard, LoadoutSwap,
-        InteractHeld, meleeAttack: false, meleeGrab: false, meleeGuard: MeleeGuard);
+        InteractHeld, meleeAttack: false, meleeGrab: false, meleeGuard: MeleeGuard, grab: Grab);
 }

@@ -33,6 +33,8 @@ public sealed partial class WorldScene
     private readonly Random _meleeRng = new(1991);
     private int _sparSeq;
     private bool _meleeConsumedClick;
+    /// <summary>Right mouse went to a melee grab this frame, so lifting (WorldScene.Throwing) leaves it alone.</summary>
+    private bool _meleeConsumedGrab;
 
     private string PlayerMeleeId => $"p:{NetId}";
 
@@ -72,6 +74,7 @@ public sealed partial class WorldScene
     private void StepMelee(in PlayerIntent intent, float dt)
     {
         _meleeConsumedClick = false;
+        _meleeConsumedGrab = false;
         if (_meleeWorld is null)
             return;
 
@@ -86,11 +89,16 @@ public sealed partial class WorldScene
         var inMeleeContext = playerActorBefore is { Fighter.State: not FighterState.Idle } ||
                              HasNearbyMeleeOpponent(42f);
 
-        var wantsAttack = unarmed && intent.MeleeAttack && (!HasSelectedConsumable() || inMeleeContext);
-        var wantsGrab = unarmed && intent.MeleeGrab;
+        // While carrying, left click throws and right click sets down (WorldScene.Throwing).
+        var carrying = IsPlayerCarrying;
+        var wantsAttack = unarmed && !carrying && intent.MeleeAttack && (!HasSelectedConsumable() || inMeleeContext);
+        // Right mouse is shared with lifting: melee takes it only when an awake person is in grab reach.
+        var wantsGrab = unarmed && !carrying && intent.MeleeGrab && HasGrabbablePerson(_meleeSim.Config.TargetRange);
         var wantsGuard = unarmed && intent.MeleeGuard;
         if (wantsAttack)
             _meleeConsumedClick = true;
+        if (wantsGrab)
+            _meleeConsumedGrab = true;
 
         var pFootX = _player.X + Player.BodyWidth * 0.5f;
         var pFootY = _player.Y + Player.BodyHeight;
@@ -450,6 +458,36 @@ public sealed partial class WorldScene
         var cx = victim.X + Npc.BodyWidth * 0.5f;
         var cy = victim.Y + Npc.BodyHeight * 0.5f;
         _police.ReportCrime(_player.PlayerId, kind, _map.Id, cx, cy, _npcWorld, _mapLookup, victimNpcId: victim.Id);
+    }
+
+    /// <summary>An awake, standing NPC within <paramref name="radius"/> of the player's feet: something melee can grab.</summary>
+    private bool HasGrabbablePerson(float radius)
+    {
+        var px = _player.X + Player.BodyWidth * 0.5f;
+        var py = _player.Y + Player.BodyHeight;
+        var r2 = radius * radius;
+        for (var i = 0; i < _npcs.Count; i++)
+        {
+            var n = _npcs[i];
+            if (n.IsDead || n.OffStage || n.InBed || n.IsProneAlive || n.BeingCarried)
+                continue;
+            var dx = (n.X + Npc.BodyWidth * 0.5f) - px;
+            var dy = (n.Y + Npc.BodyHeight) - py;
+            if (dx * dx + dy * dy <= r2)
+                return true;
+        }
+
+        foreach (var rp in RemotePlayers)
+        {
+            if (!OnThisMap(rp) || rp.State is not { Health: > 0 } rs)
+                continue;
+            var dx = rs.X + Player.BodyWidth * 0.5f - px;
+            var dy = rs.Y + Player.BodyHeight - py;
+            if (dx * dx + dy * dy <= r2)
+                return true;
+        }
+
+        return false;
     }
 
     private bool HasNearbyMeleeOpponent(float radius)

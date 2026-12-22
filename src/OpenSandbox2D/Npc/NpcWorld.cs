@@ -352,16 +352,30 @@ public sealed class NpcWorld
             return;
         }
 
-        if (npc.IsUnconscious)
+        // Carried, knocked flat, or unconscious: pause AI until set down and recovered.
+        if (npc.BeingCarried || npc.IsUnconscious || npc.KnockdownTimer > 0f)
         {
             npc.IsMoving = false;
             npc.ResetVelocity();
             NpcMover.ClearPath(npc);
             npc.AimTargetX = null;
             npc.AimTargetY = null;
-            brain.ActiveGoal = NpcGoalKind.Unconscious;
-            brain.DebugReason = "unconscious";
-            brain.StatusIcon = NpcStatusIcon.None;
+            if (npc.IsUnconscious)
+            {
+                brain.ActiveGoal = NpcGoalKind.Unconscious;
+                brain.DebugReason = "unconscious";
+                brain.StatusIcon = NpcStatusIcon.None;
+            }
+
+            if (!npc.BeingCarried && !npc.IsUnconscious && npc.KnockdownTimer > 0f && dt > 0f)
+            {
+                npc.KnockdownTimer = MathF.Max(0f, npc.KnockdownTimer - dt);
+                if (npc.KnockdownTimer <= 0f)
+                    npc.Anim.GetUp();
+            }
+
+            if (agent.Brain.ActiveBark is { } downedBark && (downedBark.Remaining -= dt) <= 0f)
+                agent.Brain.ActiveBark = null;
             return;
         }
 

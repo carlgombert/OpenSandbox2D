@@ -24,6 +24,7 @@ public sealed partial class WorldScene
     private const int CritterFrame = 16;
 
     private Flock? _flock;
+    private bool _adhocFlock;
     private float _flockCheck;
     private float _cluckTimer = 1.5f;
     private readonly List<Feather> _feathers = new();
@@ -45,10 +46,13 @@ public sealed partial class WorldScene
         {
             _flockCheck = 0.5f;
             var want = FlockFor?.Invoke();
-            if (_flock is not null && (want is null || !ReferenceEquals(want, _flock.Def)))
+            if (!_adhocFlock && _flock is not null && (want is null || !ReferenceEquals(want, _flock.Def)))
                 _flock = null;
             if (_flock is null && want is not null)
+            {
                 _flock = new Flock(want, Environment.TickCount, CritterWalkable);
+                _adhocFlock = false;
+            }
         }
 
         UpdateFeathers(dt);

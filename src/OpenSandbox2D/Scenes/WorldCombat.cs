@@ -218,7 +218,7 @@ public sealed class WorldCombat : IDisposable
         Func<float, float, bool>? visibleAt = null)
     {
         _painter.SetCamera(camX, camY);
-        var dead = npcs.Where(n => n.IsDead).Select(BodyRef.Of);
+        var dead = npcs.Where(n => n.IsDead && !n.BeingCarried).Select(BodyRef.Of);
         if (player is { Health.IsDead: true })
             dead = dead.Append(BodyRef.Of(player, Fx.PlayerSpriteId));
         if (deadRemotes is not null)
@@ -270,7 +270,7 @@ public sealed class WorldCombat : IDisposable
             var footY = npc.Y + Npc.BodyHeight;
             if (npc.IsDead)
             {
-                if (!NpcShown(npc, footX, footY))
+                if (npc.BeingCarried || !NpcShown(npc, footX, footY))
                     continue;
                 var corpse = Fx.TryGetCorpse(npc, out var c) ? c : null;
                 into.Add((footY - 4f, () => _painter.DrawCorpse(sb, npc, corpse)));
@@ -278,7 +278,7 @@ public sealed class WorldCombat : IDisposable
             }
 
             Fx.ClearCorpse(npc.Id);
-            if (!NpcShown(npc, footX, footY))
+            if (npc.BeingCarried || npc.IsProneAlive || !NpcShown(npc, footX, footY))
                 continue;
 
             var npcWeaponId = npc.ArenaWeaponId ?? npc.CombatConfig?.WeaponId ?? _config.NpcWeapon;

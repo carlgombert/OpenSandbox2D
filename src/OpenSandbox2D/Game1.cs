@@ -16,6 +16,7 @@ using OpenSandbox2D.NpcAi;
 using OpenSandbox2D.Rendering;
 using OpenSandbox2D.Scenes;
 using OpenSandbox2D.Story;
+using OpenSandbox2D.Throwing;
 using OpenSandbox2D.Travel;
 using OpenSandbox2D.Ui;
 using OpenSandbox2D.World;
@@ -113,6 +114,7 @@ public partial class Game1 : Game
     private ItemCatalog _items = null!;
     private FishingCatalog _fishing = null!;
     private StationCatalog _stations = null!;
+    private ThrowableCatalog _throwables = ThrowableCatalog.Empty;
     private string _repoRoot = "";
     private string _mapsDir = "";
     private string _dialogueDir = "";
@@ -254,6 +256,8 @@ public partial class Game1 : Game
         _combatConfig = CombatConfig.LoadFromFile(Path.Combine(_dataDir, "combat.json"));
         _meleeConfig = OpenSandbox2D.Combat.Melee.MeleeConfig.LoadFromFile(Path.Combine(_dataDir, "melee.json"));
         _fishing = FishingCatalog.LoadFromFile(Path.Combine(_dataDir, "fishing.json"));
+        _throwables = ThrowableCatalog.LoadFromFile(Path.Combine(_dataDir, "throwables.json"));
+        _log.Info($"Throwables: {_throwables.All.Count} kinds");
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
         {
             _sfx = SfxBank.TryCreate(SfxRecipe.LoadFromFile(Path.Combine(_dataDir, "sfx.json")), _log.Error);
@@ -326,7 +330,8 @@ public partial class Game1 : Game
             OnSeason = OnConsoleSeason,
             OnMusic = OnConsoleMusic,
             OnWeather = OnConsoleWeather,
-            OnSpar = OnConsoleSpar
+            OnSpar = OnConsoleSpar,
+            OnThrow = OnConsoleThrow
         };
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
@@ -397,6 +402,8 @@ public partial class Game1 : Game
                     if (!world.DebugStageCombat(parts[0], seconds, _harness.CenterX, _harness.CenterY, _weapons))
                         _log.Error($"Harness: unknown weapon '{parts[0]}'");
                 }
+                if (_harness.Throw is { } throwMode && !world.DebugStageThrow(throwMode, _harness.CenterX, _harness.CenterY))
+                    _log.Error($"Harness: unknown throw mode '{throwMode}'");
 
                 if (_harness.Poses is { } poses)
                     world.DebugStagePoses(poses, _harness.CenterX, _harness.CenterY);
@@ -938,6 +945,13 @@ public partial class Game1 : Game
         var leftover = _inventory.Give(def.Id, count);
         var given = count - leftover;
         return given > 0 ? $"gave {given}x {def.NameEn}" : "bag is full";
+    }
+
+    private string OnConsoleThrow(string[] args)
+    {
+        if (_scenes.Current is not WorldScene world)
+            return "throw: enter the world first";
+        return world.ConsoleThrow(args);
     }
 
     protected override void Draw(GameTime gameTime)
@@ -1945,7 +1959,8 @@ public partial class Game1 : Game
             _weatherSprites,
             () => CurrentWeather,
             () => _lightingSample.Daylight,
-            _meleeConfig)
+            _meleeConfig,
+            _throwables)
         {
             AllowKillCast = _mode == GameMode.FreePlay,
             TrainsRunning = () => TrainsRun,

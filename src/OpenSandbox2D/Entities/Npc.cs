@@ -53,6 +53,14 @@ public sealed class Npc
     public bool FightingUnarmed { get; set; }
     /// <summary>A story stand-in (an encounter friend) has this person's place for now: they are not drawn and their AI waits.</summary>
     public bool OffStage { get; set; }
+    /// <summary>Seconds left lying flat from a heavy blunt impact (0 = standing).</summary>
+    public float KnockdownTimer { get; set; }
+    /// <summary>Currently lifted or mid-flight in the throwing system (hidden from normal body/corpse drawing and AI).</summary>
+    public bool BeingCarried { get; set; }
+    /// <summary>Whether this NPC's body can currently be picked up and thrown (dead, unconscious, or knocked flat).</summary>
+    public bool IsCarryableBody => !OffStage && !BeingCarried && !IsArenaBot && (IsDead || IsUnconscious || KnockdownTimer > 0f);
+    /// <summary>True while lying flat on the ground alive (unconscious or knocked down).</summary>
+    public bool IsProneAlive => !IsDead && !BeingCarried && (IsUnconscious || KnockdownTimer > 0f);
     /// <summary>Torso body-armor damage mitigation (0..0.75), bypassed by headshots and high-penetration rounds.</summary>
     public float Armor { get; init; }
     public Health Health { get; }
@@ -111,7 +119,7 @@ public sealed class Npc
     public CombatProfile? CombatConfig { get; }
 
     public bool IsDead => Health.IsDead;
-    public bool CanTalk => !IsDead && !IsUnconscious && !IsBackground && !IsDynamic && !string.IsNullOrWhiteSpace(DialogueId);
+    public bool CanTalk => !IsDead && !IsUnconscious && KnockdownTimer <= 0f && !BeingCarried && !IsBackground && !IsDynamic && !string.IsNullOrWhiteSpace(DialogueId);
     /// <summary>Only random non-talkable NPCs, dynamic officers, and mission combatants/VIPs can be killed in Story mode.</summary>
     public bool CanBeKilled => IsDynamic || IsBackground || IsMissionEnemy || IsMissionAlly || IsArenaBot || string.IsNullOrWhiteSpace(DialogueId);
     /// <summary>Named talkable cast character (protected in Story mode; killable with respawn in Free Play).</summary>
