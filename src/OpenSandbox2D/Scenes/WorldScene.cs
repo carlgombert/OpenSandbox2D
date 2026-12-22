@@ -376,10 +376,19 @@ public sealed partial class WorldScene : IScene
     private WeatherFrame CurrentWeather => _getWeather?.Invoke() ?? WeatherFrame.Calm;
     private float RawDaylight => _getRawDaylight?.Invoke() ?? _fx.Daylight;
 
-    public void Enter() { }
+    /// <summary>
+    /// Set while a full-screen overlay scene (the computer desktop) stands in for this world and will hand back to
+    /// this same instance. <see cref="Exit"/> then keeps everything (GPU resources, carried things, walks, encounters)
+    /// instead of tearing the scene down, and <see cref="Enter"/> clears it.
+    /// </summary>
+    public bool HeldForOverlay { get; set; }
+
+    public void Enter() => HeldForOverlay = false;
 
     public void Exit()
     {
+        if (HeldForOverlay)
+            return;
         for (var i = 0; i < _npcs.Count; i++)
             _npcs[i].MeleeMovementLocked = false;
         foreach (var o in _thrown)

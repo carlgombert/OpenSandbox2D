@@ -74,7 +74,7 @@ public partial class Game1
     {
         if (_scenes.Current is not DesktopScene)
         {
-            _suspendedWorld = null;
+            ReleaseSuspendedWorld();
             return;
         }
 
@@ -85,6 +85,18 @@ public partial class Game1
             _scenes.ChangeScene(back);
             _scenes.ApplyPending();
         }
+    }
+
+    /// <summary>Forget a world held for the desktop without returning to it, tearing it down properly.</summary>
+    private void ReleaseSuspendedWorld()
+    {
+        if (_suspendedWorld is not { } held)
+            return;
+        _suspendedWorld = null;
+        if (!held.HeldForOverlay || ReferenceEquals(_scenes.Current, held))
+            return;
+        held.HeldForOverlay = false;
+        held.Exit();
     }
 
     private void TickMarket(float dt)
@@ -142,6 +154,7 @@ public partial class Game1
             return;
 
         _suspendedWorld = world;
+        world.HeldForOverlay = true;   // the desktop hands back to this same world: don't dispose it on the way out
         var label = _locationNames is not null ? _locationNames.For(req.MapId) : req.TerminalNameEn;
         var desktop = CreateDesktopScene(req.PlayerId, label, openStocksOnStart: true);
         _scenes.ChangeScene(desktop);
@@ -329,6 +342,16 @@ public partial class Game1
 
     private bool StageHarnessComputer(string ui)
     {
+        // Log on from the world and straight back off, like a player: the world must still draw afterwards.
+        if (string.Equals(ui, "desktop:return", StringComparison.OrdinalIgnoreCase))
+        {
+            if (_scenes.Current is not WorldScene world)
+                return false;
+            OnOpenComputer(new OpenComputerRequest(0, world.Map.Id, "Harness"));
+            OnCloseComputer(new CloseComputerRequest(0));
+            return true;
+        }
+
         if (!string.Equals(ui, "desktop", StringComparison.OrdinalIgnoreCase) &&
             !ui.StartsWith("stocks", StringComparison.OrdinalIgnoreCase))
         {
