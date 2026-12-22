@@ -20,6 +20,8 @@ public sealed class HarnessArgs
     public float? Daylight { get; init; }
     /// <summary>Optional season override for headless shots: "spring|summer|fall|winter[:day]".</summary>
     public string? Season { get; init; }
+    /// <summary>Optional weather override for headless shots: "clear|overcast|rain|heavy|storm|fog|snow[:flash|dry]".</summary>
+    public string? Weather { get; init; }
     public int Scale { get; init; } = 1;
     /// <summary>Open a casino table or the factory line before the shot: "blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]" (factory steps: intro|run|amend|ledger).</summary>
     public string? Casino { get; init; }
@@ -73,6 +75,7 @@ public sealed class HarnessArgs
             float? hour = null;
             float? daylight = null;
             string? season = null;
+            string? weather = null;
             var scale = 1;
             string? casino = null;
             string? ui = null;
@@ -118,6 +121,16 @@ public sealed class HarnessArgs
                     }
 
                     season = args[++i];
+                }
+                else if (flag == "--weather")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--weather requires clear|overcast|rain|heavy|storm|fog|snow[:flash|dry].";
+                        return false;
+                    }
+
+                    weather = args[++i];
                 }
                 else if (flag == "--scale")
                 {
@@ -257,6 +270,7 @@ public sealed class HarnessArgs
                 Hour = hour,
                 Daylight = daylight,
                 Season = season,
+                Weather = weather,
                 Scale = scale,
                 Casino = casino,
                 Ui = ui,
@@ -319,7 +333,7 @@ public sealed class HarnessArgs
     public const string HelpText =
         """
         OpenSandbox2D harness:
-          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--season spring|summer|fall|winter[:day]] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|sleep|dialogue[:npc]] [--combat weapon[:seconds]] [--settle seconds] [--flags a,b,...] [--poses sprite[@limbs],...] [--death weapon[:head|body|leg|blast[:seconds]]]
+          --shot <mapId> <centerX>,<centerY> <outPath.png> [--hour H] [--season spring|summer|fall|winter[:day]] [--weather clear|overcast|rain|heavy|storm|fog|snow[:flash|dry]] [--daylight 0..1] [--scale N] [--fx name=on|off,...] [--casino blackjack|roulette|slots|factory[:step]|aquarium:exhibit[:step]] [--ui hud|bag|shop|ticket|read|slots|decorate|sleep|dialogue[:npc]] [--combat weapon[:seconds]] [--settle seconds] [--flags a,b,...] [--poses sprite[@limbs],...] [--death weapon[:head|body|leg|blast[:seconds]]]
           --contact-sheet <outPath.png>
           --check-pixel-snap [outPath.png]
         """;

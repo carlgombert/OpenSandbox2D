@@ -242,6 +242,7 @@ public partial class Game1
             j.NetId, _clock.Day, _clock.Hour, FreeStartMap, FreeStartX, FreeStartY,
             _npcWorld.All.Where(n => n.IsDead).Select(n => n.Id).ToList(), roster, PoliceEnabled, _calendar.Offset));
         host.Send(j.NetId, NpcSync.Capture(_npcWorld.All, SirenOn));
+        SendWeatherToGuest(j.NetId);
         host.Broadcast(new PlayerJoinedMessage(j.NetId, j.Look), exceptNetId: j.NetId);
         _remotes[j.NetId] = new RemotePlayer(j.NetId, j.Look);
         _gameHud.Toast(new HudToast($"{NetProtocol.PlayerLabel(j.NetId)} joined"));
@@ -434,6 +435,9 @@ public partial class Game1
                     SyncSeasonStage();
                     SyncLightingFromClock();
                 }
+                break;
+            case WeatherSnapshotMessage wx when _lanJoined:
+                ApplyRemoteWeather(wx);
                 break;
             default:
                 if (_lanJoined)

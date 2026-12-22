@@ -26,7 +26,7 @@ public sealed class MusicPlayer : IDisposable
     private readonly Action<string>? _log;
 
     public MusicPlanner Planner { get; } = new();
-    public float MasterVolume { get; set; } = 0.7f;
+    public float MasterVolume { get; set; } = 0.49f;
 
     public MusicPlayer(MusicCatalog catalog, string contentDir, Action<string>? log)
     {

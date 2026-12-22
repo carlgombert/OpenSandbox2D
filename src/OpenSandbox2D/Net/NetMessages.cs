@@ -318,3 +318,23 @@ public sealed record ArenaMatchReturnMessage() : NetMessage;
 
 /// <summary>Host → Arena players: a Mortar Strike shell landed here (the host already dealt its damage).</summary>
 public sealed record ArenaMortarImpactMessage(float X, float Y, float Radius) : NetMessage;
+
+/// <summary>Host → guests: authoritative weather snapshot so every machine sees the same rain, wind, ground and lightning.</summary>
+public sealed record WeatherSnapshotMessage(
+    byte Kind,
+    byte Target,
+    float Blend,
+    float Cloud,
+    float Rain,
+    float Snow,
+    float Fog,
+    float WindX,
+    float WindY,
+    float Gust,
+    float Wetness,
+    float Puddles,
+    float SnowCover,
+    float TemperatureC,
+    int StrikeSerial,
+    float StrikeDistance,
+    int StrikeSeed) : NetMessage;

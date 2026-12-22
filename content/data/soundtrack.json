@@ -1,5 +1,5 @@
 {
-  "//": "Soundtrack rules. See docs/soundtrack.md. One piece plays, then a random silence (gapSeconds) before the next, drawn shuffle-bag style from the tracks whose seasons, times and situations fit. Season and time are checked when a piece starts; a playing piece finishes. An empty or missing list means any. Seasons: spring, summer, autumn (or fall), winter.",
+  "//": "Soundtrack rules. See docs/soundtrack.md. One piece plays, then a random silence (gapSeconds) before the next, drawn shuffle-bag style from the tracks whose seasons, times and situations fit. Season and time are checked when a piece starts; a playing piece finishes. Daytime seasonal music stops queueing at evening/dusk (18:00) so night ambient nature sounds take over. An empty or missing list means any. Seasons: spring, summer, autumn (or fall), winter.",
   "fallbackDaysPerSeason": 28,
   "dayparts": [
     {"id": "morning", "from": 6, "to": 12},
@@ -47,17 +47,17 @@
     "train_*": "ride"
   },
   "tracks": [
-    {"id": "spring_1", "file": "audio/soundtrack/Spring1.mp3", "seasons": ["spring"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
-    {"id": "spring_2", "file": "audio/soundtrack/Spring2.mp3", "seasons": ["spring"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
-    {"id": "spring_3", "file": "audio/soundtrack/Spring3.mp3", "seasons": ["spring"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
-    {"id": "summer_1", "file": "audio/soundtrack/Summer1.mp3", "seasons": ["summer"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
-    {"id": "summer_2", "file": "audio/soundtrack/Summer2.mp3", "seasons": ["summer"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
-    {"id": "summer_3", "file": "audio/soundtrack/Summer3.mp3", "seasons": ["summer"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
-    {"id": "autumn_1", "file": "audio/soundtrack/Fall1.mp3", "seasons": ["autumn"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
-    {"id": "autumn_2", "file": "audio/soundtrack/Fall2.mp3", "seasons": ["autumn"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
-    {"id": "autumn_3", "file": "audio/soundtrack/Fall3.mp3", "seasons": ["autumn"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
-    {"id": "winter_1", "file": "audio/soundtrack/Winter1.mp3", "seasons": ["winter"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
-    {"id": "winter_2", "file": "audio/soundtrack/Winter2.mp3", "seasons": ["winter"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
-    {"id": "winter_3", "file": "audio/soundtrack/Winter3.mp3", "seasons": ["winter"], "times": ["morning", "afternoon", "evening"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7}
+    {"id": "spring_1", "file": "audio/soundtrack/Spring1.mp3", "seasons": ["spring"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
+    {"id": "spring_2", "file": "audio/soundtrack/Spring2.mp3", "seasons": ["spring"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
+    {"id": "spring_3", "file": "audio/soundtrack/Spring3.mp3", "seasons": ["spring"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
+    {"id": "summer_1", "file": "audio/soundtrack/Summer1.mp3", "seasons": ["summer"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
+    {"id": "summer_2", "file": "audio/soundtrack/Summer2.mp3", "seasons": ["summer"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
+    {"id": "summer_3", "file": "audio/soundtrack/Summer3.mp3", "seasons": ["summer"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
+    {"id": "autumn_1", "file": "audio/soundtrack/Fall1.mp3", "seasons": ["autumn"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
+    {"id": "autumn_2", "file": "audio/soundtrack/Fall2.mp3", "seasons": ["autumn"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
+    {"id": "autumn_3", "file": "audio/soundtrack/Fall3.mp3", "seasons": ["autumn"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
+    {"id": "winter_1", "file": "audio/soundtrack/Winter1.mp3", "seasons": ["winter"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
+    {"id": "winter_2", "file": "audio/soundtrack/Winter2.mp3", "seasons": ["winter"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7},
+    {"id": "winter_3", "file": "audio/soundtrack/Winter3.mp3", "seasons": ["winter"], "times": ["morning", "afternoon"], "situations": ["outdoors", "interior", "ride"], "volume": 0.7}
   ]
 }

@@ -16,6 +16,7 @@ using OpenSandbox2D.Ui;
 using OpenSandbox2D.Ui.Casino;
 using OpenSandbox2D.Ui.Factory;
 using OpenSandbox2D.Ui.Minigames;
+using OpenSandbox2D.Weather;
 using OpenSandbox2D.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -38,6 +39,10 @@ public sealed partial class WorldScene : IScene
     private readonly Func<float> _getHour;
     private readonly GameCalendar? _calendar;
     private readonly SeasonAmbientParticles _seasonParticles = new();
+    private readonly WeatherRenderer? _weatherRenderer;
+    private readonly Func<WeatherFrame>? _getWeather;
+    private readonly Func<float>? _getRawDaylight;
+    private float _weatherAnimTime;
     private readonly List<Npc> _npcs = new();
     private readonly Player _player;
     private readonly Camera _camera = new();
@@ -125,6 +130,7 @@ public sealed partial class WorldScene : IScene
     private Npc? _overlayNpc;
 
     public string Name => $"World:{_map.Id}";
+    public bool IsInterior => _isInterior;
     public Player Player => _player;
     public Camera Camera => _camera;
     public TileMap Map => _map;
@@ -188,7 +194,10 @@ public sealed partial class WorldScene : IScene
         FishingCatalog? fishing = null,
         FactoryJob? factory = null,
         OpenSandbox2D.Aquarium.AquariumCatalog? aquarium = null,
-        GameCalendar? calendar = null)
+        GameCalendar? calendar = null,
+        WeatherSprites? weatherSprites = null,
+        Func<WeatherFrame>? getWeather = null,
+        Func<float>? getRawDaylight = null)
     {
         _groundRenderer = ground;
         _sprites = sprites;
@@ -202,6 +211,8 @@ public sealed partial class WorldScene : IScene
         _npcWorld = npcWorld;
         _getHour = getHour;
         _calendar = calendar;
+        _getWeather = getWeather;
+        _getRawDaylight = getRawDaylight;
         _inventory = inventory;
         _wallet = wallet;
         _sfx = sfx;
@@ -292,6 +303,8 @@ public sealed partial class WorldScene : IScene
 
         _groundFx = GroundFxBake.Build(map, fx, TileColors.KeyForId);
         IndexBuildings();
+        if (weatherSprites is not null)
+            _weatherRenderer = new WeatherRenderer(sprites.WhitePixel.GraphicsDevice, weatherSprites, map, _isInterior, CoveredByBuilding);
         if (_groundRenderer is not null)
             _ground = _groundRenderer.Bake(map, out _water);
         _seasonParticles.BindMap(map, CurrentSeason);
@@ -343,6 +356,17 @@ public sealed partial class WorldScene : IScene
     public void SeedSeasonAmbient() =>
         _seasonParticles.SeedView(_camera.X, _camera.Y, Game1.VirtualWidth, Game1.VirtualHeight, CurrentSeason, !_isInterior);
 
+    /// <summary>Seeds weather precipitation/splashes across the current camera view (harness &amp; console force).</summary>
+    public void SeedWeatherView() =>
+        _weatherRenderer?.SeedView(_camera.X, _camera.Y, Game1.VirtualWidth, Game1.VirtualHeight, CurrentWeather);
+
+    /// <summary>Visual cue for a fresh lightning strike (distant bolt silhouette).</summary>
+    public void NotifyLightning(float strength, int seed) =>
+        _weatherRenderer?.NotifyLightning(strength, seed);
+
+    private WeatherFrame CurrentWeather => _getWeather?.Invoke() ?? WeatherFrame.Calm;
+    private float RawDaylight => _getRawDaylight?.Invoke() ?? _fx.Daylight;
+
     public void Enter() { }
 
     public void Exit()
@@ -350,6 +374,7 @@ public sealed partial class WorldScene : IScene
         if (_defense.Active)
             _defense.Cleanup(_npcWorld);
         StopWalk();
+        _weatherRenderer?.Dispose();
         _mapShadow?.Dispose();
         _mapShadow = null;
         _ground?.Dispose();
@@ -410,9 +435,12 @@ public sealed partial class WorldScene : IScene
     {
         var dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         _sirenAnimTime += dt;
+        _weatherAnimTime += dt;
         _shopClosedTimer = Math.Max(0f, _shopClosedTimer - dt);
         _vendorClosedTimer = Math.Max(0f, _vendorClosedTimer - dt);
-        _seasonParticles.Update(dt, _camera.X, _camera.Y, Game1.VirtualWidth, Game1.VirtualHeight, CurrentSeason, !_isInterior);
+        var wx = CurrentWeather;
+        _weatherRenderer?.Update(dt, _camera.X, _camera.Y, Game1.VirtualWidth, Game1.VirtualHeight, in wx);
+        _seasonParticles.Update(dt, _camera.X, _camera.Y, Game1.VirtualWidth, Game1.VirtualHeight, CurrentSeason, !_isInterior, wx.WindX, wx.WindY);
         RefreshVisibleNpcs();
         CloseShopIfNeeded();
         UpdateStoryProps(dt);
@@ -1369,6 +1397,11 @@ public sealed partial class WorldScene : IScene
         // Rugs lie on the floor under every shadow and actor.
         DrawRugs(spriteBatch);
 
+        // Ground-level outdoor weather: wet darkening & sheen, puddles, snow cover drifts, splashes/ripples.
+        var wx = CurrentWeather;
+        if (!OverviewPass)
+            _weatherRenderer?.DrawGround(spriteBatch, pixel, _camera.X, _camera.Y, Game1.VirtualWidth, Game1.VirtualHeight, in wx, _fx.Daylight);
+
         // Shadow pass — under Y-sorted actors/props.
         if (_fx.Shadows)
             DrawShadows(spriteBatch, environmentOnly);
@@ -1523,6 +1556,13 @@ public sealed partial class WorldScene : IScene
 
         if (_decorateMode)
             DrawDecorOverlay(spriteBatch);
+
+        // Drifting cloud shadows and layered precipitation/fog (lit by night street lamps).
+        if (!OverviewPass)
+        {
+            _weatherRenderer?.DrawCloudShadows(spriteBatch, _camera.X, _camera.Y, Game1.VirtualWidth, Game1.VirtualHeight, in wx, RawDaylight);
+            _weatherRenderer?.DrawAir(spriteBatch, pixel, _camera.X, _camera.Y, Game1.VirtualWidth, Game1.VirtualHeight, in wx, _fx.Daylight);
+        }
 
         // Droplets, chips, smoke and brass in the air, plus drifting spring petals / falling autumn leaves.
         _combat.DrawAir(spriteBatch, flPoint);
@@ -2192,6 +2232,21 @@ public sealed partial class WorldScene : IScene
         }
 
         var rotation = prop.Rotation * MathHelper.PiOver2;
+        if (!_isInterior && !OverviewPass && prop.Rotation == 0 && tint is null)
+        {
+            var swayKind = FoliageSway.Classify(def.Id);
+            if (swayKind != FoliageSway.Kind.None)
+            {
+                var wx = CurrentWeather;
+                var sway = FoliageSway.SwayPixels(swayKind, prop.X, prop.Y, wx.WindX, wx.Gust, _weatherAnimTime);
+                if (sway != 0)
+                {
+                    DrawSwayingFoliage(spriteBatch, tex, def, screenX, screenY, color, sway, swayKind);
+                    return;
+                }
+            }
+        }
+
         var origin = new Vector2(def.AnchorX, def.AnchorY);
         spriteBatch.Draw(
             tex,
@@ -2203,6 +2258,39 @@ public sealed partial class WorldScene : IScene
             1f,
             SpriteEffects.None,
             0f);
+    }
+
+    /// <summary>
+    /// Crisp pixel-art wind sway: trunk/base stays anchored while upper foliage slices shift by 1..2 whole pixels.
+    /// </summary>
+    private static void DrawSwayingFoliage(
+        SpriteBatch spriteBatch,
+        Texture2D tex,
+        PropDef def,
+        int screenX,
+        int screenY,
+        Color color,
+        int sway,
+        FoliageSway.Kind kind)
+    {
+        var left = screenX - def.AnchorX;
+        var top = screenY - def.AnchorY;
+        var h = def.Height;
+        var w = def.Width;
+
+        // Trees keep bottom ~32% trunk planted; shrubs keep bottom ~35% stem planted.
+        var baseTop = Math.Clamp((int)(h * (kind == FoliageSway.Kind.Tree ? 0.68f : 0.65f)), 1, h);
+        var midTop = Math.Clamp((int)(h * 0.34f), 1, baseTop);
+        var midSway = sway > 0 ? Math.Max(0, sway - 1) : sway < 0 ? Math.Min(0, sway + 1) : 0;
+
+        // Top crown slice (full sway).
+        spriteBatch.Draw(tex, new Rectangle(left + sway, top, w, midTop), new Rectangle(0, 0, w, midTop), color);
+        // Middle foliage slice (half sway for smooth bend).
+        if (baseTop > midTop)
+            spriteBatch.Draw(tex, new Rectangle(left + midSway, top + midTop, w, baseTop - midTop), new Rectangle(0, midTop, w, baseTop - midTop), color);
+        // Root / trunk slice (planted).
+        if (h > baseTop)
+            spriteBatch.Draw(tex, new Rectangle(left, top + baseTop, w, h - baseTop), new Rectangle(0, baseTop, w, h - baseTop), color);
     }
 
     /// <summary>Player stands behind (north of the feet line) and inside the sprite's rect.</summary>
@@ -2563,6 +2651,12 @@ public sealed partial class WorldScene : IScene
             spriteBatch.Draw(tex, dest, src, Color.White);
             if (flashNpc is not null || flashPlayer)
                 _combat.DrawBodyFlash(spriteBatch, spriteId, dest, src, flashNpc, damagedSil);
+            if (!_isInterior && flashNpc is { IsDead: false, InBed: false, Alerted: false } umbrellaNpc && !IsArenaMatchActive)
+            {
+                var wx = CurrentWeather;
+                if (wx.Rain >= 0.22f)
+                    _weatherRenderer?.DrawNpcUmbrella(spriteBatch, umbrellaNpc.Id, worldX, worldY, bodyW, bodyH, _camera.X, _camera.Y, in wx, lift);
+            }
             return;
         }
 
@@ -3114,6 +3208,11 @@ public sealed partial class WorldScene : IScene
         _fishing.DrawOverlay(spriteBatch, _player, _camera.X, _camera.Y);
         DrawCutsceneGlow(spriteBatch);
         DrawPoliceGlow(spriteBatch);
+        if (!OverviewPass)
+        {
+            var wx = CurrentWeather;
+            _weatherRenderer?.DrawPostLight(spriteBatch, _sprites.WhitePixel, Game1.VirtualWidth, Game1.VirtualHeight, _camera.Y, in wx, _fx.Daylight);
+        }
         if (IsAquariumDefenseActive && _defense.IsPlayerRespawning)
         {
             spriteBatch.Draw(

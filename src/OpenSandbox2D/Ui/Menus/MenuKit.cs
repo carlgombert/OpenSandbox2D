@@ -23,7 +23,8 @@ public static class MenuInput
             NavX: navX,
             NavY: navY,
             Confirm: input.WasPressed(Keys.Enter) || input.WasPressed(Keys.Space),
-            Cancel: input.WasPressed(Keys.Escape) || input.WasPressed(Keys.Back));
+            Cancel: input.WasPressed(Keys.Escape) || input.WasPressed(Keys.Back),
+            MouseDown: pointerActive && input.IsMouseDown(MouseButton.Left));
     }
 }
 

@@ -1,4 +1,5 @@
 using OpenSandbox2D.Seasons;
+using OpenSandbox2D.Weather;
 using OpenSandbox2D.World;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -79,7 +80,8 @@ public sealed class BackdropRenderer : IDisposable
         float cameraX,
         float cameraY,
         float hour,
-        float seconds)
+        float seconds,
+        WeatherFrame? weather = null)
     {
         if (map.Backdrop is not { } backdrop || !Catalog.TryGet(backdrop.Id, out var def))
             return;
@@ -95,7 +97,7 @@ public sealed class BackdropRenderer : IDisposable
         _device.SetRenderTarget(_target);
         _device.Clear(Color.Transparent);
         sb.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
-        Paint(sb, def, baked, camX, camY, horizon, hour, seconds);
+        Paint(sb, def, baked, camX, camY, horizon, hour, seconds, weather ?? WeatherFrame.Calm);
         sb.End();
 
         _device.SetRenderTarget(sceneTarget);
@@ -104,13 +106,16 @@ public sealed class BackdropRenderer : IDisposable
         sb.End();
     }
 
-    private void Paint(SpriteBatch sb, BackdropDef def, Baked baked, int camX, int camY, int horizon, float hour, float seconds)
+    private void Paint(SpriteBatch sb, BackdropDef def, Baked baked, int camX, int camY, int horizon, float hour, float seconds, in WeatherFrame w)
     {
         var weights = SkyPhase.At(hour);
         var (duskAlpha, nightAlpha) = SkyPhase.LayerAlphas(weights);
         var skyTop = -camY;
         // Everything is painted a few rows past the horizon; the ground's lip covers the overlap.
         var floor = horizon + RidgePainter.Below;
+        var cloud = Math.Clamp(w.Cloud, 0f, 1f);
+        var fog = Math.Clamp(w.Fog, 0f, 1f);
+        var flash = Math.Clamp(w.Flash, 0f, 1f);
 
         // Sky: day, then dusk and night washed over it.
         DrawSky(sb, baked.Day, skyTop, floor, 1f);
@@ -119,25 +124,44 @@ public sealed class BackdropRenderer : IDisposable
         if (baked.Night is { } night && nightAlpha > 0.003f)
             DrawSky(sb, night, skyTop, floor, nightAlpha);
 
-        // Stars and moon fade in with the night (a few show at deep dusk).
-        var starAlpha = Math.Clamp(weights.Night + weights.Dusk * 0.25f, 0f, 1f);
+        // Overcast / storm cloud deck washes over the clear sky gradient.
+        if (cloud > 0.15f)
+        {
+            var deckCol = w.Rain > 0.5f ? Palette.Named("storm") : Palette.Named("slate");
+            var deckAlpha = Math.Clamp((cloud - 0.15f) * 0.72f, 0f, 0.68f) * (1f - weights.Night * 0.35f);
+            if (floor > 0 && deckAlpha > 0.01f)
+                sb.Draw(_pixel, new Rectangle(0, 0, _viewW, Math.Min(_viewH, floor)), WeatherSprites.Premul(deckCol, deckAlpha));
+        }
+
+        // Stars and moon fade out behind clouds and fog.
+        var skyClear = Math.Clamp(1f - cloud * 0.9f - fog * 0.8f, 0f, 1f);
+        var starAlpha = Math.Clamp(weights.Night + weights.Dusk * 0.25f, 0f, 1f) * skyClear;
         if (starAlpha > 0.01f && def.Stars is not null)
             DrawStars(sb, baked, def.Period, camX, skyTop, horizon, starAlpha, seconds);
-        if (baked.Moon is { } moon && def.Moon is { } moonDef && weights.Night > 0.01f)
+        if (baked.Moon is { } moon && def.Moon is { } moonDef && weights.Night * skyClear > 0.01f)
         {
             var mx = (int)(moonDef.X * _viewW) - moon.Width / 2 - (int)(camX * 0.02f);
             var my = skyTop + moonDef.Y;
             if (my + moon.Height < horizon)
-                sb.Draw(moon, new Rectangle(mx, my, moon.Width, moon.Height), Color.White * weights.Night);
+                sb.Draw(moon, new Rectangle(mx, my, moon.Width, moon.Height), Color.White * (weights.Night * skyClear));
         }
 
+        // Lightning lights up the sky deck behind the ridges.
+        if (flash > 0.03f && floor > 0)
+            sb.Draw(_pixel, new Rectangle(0, 0, _viewW, Math.Min(_viewH, floor)), WeatherSprites.Premul(Palette.Named("frost"), flash * 0.65f));
+
         var (tr, tg, tb) = SkyPhase.Tint(def.Tint, hour);
-        var tint = new Color(tr, tg, tb);
+        var weatherDim = 1f - cloud * 0.24f * (1f - weights.Night * 0.5f);
+        var tint = new Color(
+            Math.Clamp(tr * weatherDim + flash * 0.35f, 0f, 1f),
+            Math.Clamp(tg * weatherDim + flash * 0.38f, 0f, 1f),
+            Math.Clamp(tb * (weatherDim + cloud * 0.05f) + flash * 0.45f, 0f, 1f));
 
         if (baked.Clouds is { } clouds && def.Clouds is { } cd)
         {
-            var cloudAlpha = 1f - weights.Night * 0.55f;
-            var off = (int)MathF.Floor(seconds * cd.Speed - camX * cd.Parallax);
+            var cloudAlpha = Math.Clamp((1f - weights.Night * 0.55f) * (0.65f + cloud * 0.55f), 0f, 1f);
+            var speedScale = 1f + MathF.Abs(w.WindX) * 2.2f;
+            var off = (int)MathF.Floor(seconds * cd.Speed * speedScale - camX * cd.Parallax);
             DrawLooped(sb, clouds, off, skyTop, horizon, tint * cloudAlpha);
         }
 
@@ -147,8 +171,18 @@ public sealed class BackdropRenderer : IDisposable
             var parallax = def.Layers[i].Parallax;
             var off = -(int)MathF.Floor(camX * parallax);
             var dim = 1f - Math.Clamp(def.Layers[i].NightDim, 0f, 1f) * weights.Night;
-            var layerTint = new Color(tr * dim, tg * dim, tb * dim);
+            var layerTint = new Color(
+                Math.Clamp(tr * dim * weatherDim, 0f, 1f),
+                Math.Clamp(tg * dim * weatherDim, 0f, 1f),
+                Math.Clamp(tb * dim * weatherDim, 0f, 1f));
             DrawLooped(sb, layer, off, floor - layer.Height, floor, layerTint);
+        }
+
+        // Fog haze softens the distant horizon & mountains.
+        if (fog > 0.05f && floor > 0)
+        {
+            var fogCol = weights.Night > 0.5f ? Palette.Named("slate") : Palette.Named("mist");
+            sb.Draw(_pixel, new Rectangle(0, 0, _viewW, Math.Min(_viewH, floor)), WeatherSprites.Premul(fogCol, fog * 0.55f));
         }
     }
 

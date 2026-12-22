@@ -199,6 +199,7 @@ public partial class Game1 : Game
         _todLighting = TimeOfDayLighting.LoadFromFile(Path.Combine(_dataDir, "lighting.json"));
         _clock.Configure(hoursPerRealSecond: 0.02f);
         LoadSeasons();
+        LoadWeather();
         _renderFx = RenderFxConfig.LoadFromFile(Path.Combine(_dataDir, "render_fx.json"));
         foreach (var (name, enabled) in _harness.FxOverrides)
             _renderFx.ApplyOverride(name, enabled);
@@ -255,9 +256,12 @@ public partial class Game1 : Game
         {
             _sfx = SfxBank.TryCreate(SfxRecipe.LoadFromFile(Path.Combine(_dataDir, "sfx.json")), _log.Error);
             _log.Info(_sfx is null ? "Audio: off" : $"Audio: {_sfx.Count} synthesized sounds");
-            _ambient = AmbientMixer.TryCreate(AmbientRecipe.LoadFromFile(Path.Combine(_dataDir, "ambient.json")), _log.Error);
+            _ambient = AmbientMixer.TryCreate(
+                AmbientRecipe.LoadFromFile(Path.Combine(_dataDir, "ambient.json")),
+                _log.Error,
+                Path.Combine(_repoRoot, "content"));
             if (_ambient is not null)
-                _log.Info($"Ambient: {_ambient.Count} synthesized loops");
+                _log.Info($"Ambient: {_ambient.Count} beds");
             _music = new MusicPlayer(MusicCatalog.LoadFromFile(Path.Combine(_dataDir, "music.json")), Path.Combine(_repoRoot, "content"), _log.Info);
             LoadSoundtrack();
         }
@@ -300,7 +304,7 @@ public partial class Game1 : Game
 
         _npcWorld.TickAll(_clock.Hour, 0f, null, null, null);
 
-        _overlay = new DebugOverlay(_pixelFont, _scenes, id => _npcWorld.GetAgent(id), () => _npcDebug.InspectedNpcId, FormatWantedDebugLine);
+        _overlay = new DebugOverlay(_pixelFont, _scenes, id => _npcWorld.GetAgent(id), () => _npcDebug.InspectedNpcId, FormatWantedDebugLine, FormatWeatherDebugLine);
         _console = new DebugConsole(
             _pixelFont,
             _sprites.WhitePixel,
@@ -318,7 +322,8 @@ public partial class Game1 : Game
             OnGive = OnConsoleGive,
             OnArena = OnConsoleArena,
             OnSeason = OnConsoleSeason,
-            OnMusic = OnConsoleMusic
+            OnMusic = OnConsoleMusic,
+            OnWeather = OnConsoleWeather
         };
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
@@ -377,6 +382,7 @@ public partial class Game1 : Game
                 world.ShowHud = _harness.Ui is not null;
                 world.CenterCamera(_harness.CenterX, _harness.CenterY);
                 world.SeedSeasonAmbient();
+                StageHarnessWeather(world);
                 if (_harness.Flags.Count > 0)
                     world.DebugSyncStory();
                 if (_harness.Combat is { } combatArg)
@@ -683,6 +689,7 @@ public partial class Game1 : Game
         _clock.Update(dt);
         _lightAnimTime += dt;
         SyncSeasonStage();
+        UpdateWeather(dt);
         SyncLightingFromClock();
 
         if (!_dialogue.IsActive)
@@ -853,20 +860,25 @@ public partial class Game1 : Game
 
         if (_scenes.Current is WorldScene world)
         {
+            var wx = CurrentWeather;
             var ctx = new AmbientContext(
                 world.Map.Id,
-                _clock.Hour,
+                SeasonalLightingHour(_clock.Hour),
                 world.ComputeWaterProximity(),
                 InTitle: false,
                 Paused: paused,
-                FactoryBeltRunning: world.IsFactoryBeltRunning);
+                FactoryBeltRunning: world.IsFactoryBeltRunning,
+                WeatherRain: wx.Rain,
+                WeatherWind: wx.WindSpeed,
+                WeatherGust: wx.Gust,
+                IsWinter: _calendar is { CurrentSeason: OpenSandbox2D.Seasons.Season.Winter });
             _ambient.Update(in ctx, dt);
         }
         else
         {
             var ctx = new AmbientContext(
                 null,
-                _clock.Hour,
+                SeasonalLightingHour(_clock.Hour),
                 0f,
                 InTitle: _scenes.Current is TitleScene,
                 Paused: false,
@@ -1287,13 +1299,14 @@ public partial class Game1 : Game
         if (settings.Mode == MapLightingMode.Indoor)
         {
             var indoor = _todLighting.Indoor;
-            return new LightingSample(
+            var baseIndoor = new LightingSample(
                 settings.AmbientR ?? indoor.AmbientR,
                 settings.AmbientG ?? indoor.AmbientG,
                 settings.AmbientB ?? indoor.AmbientB,
                 settings.Intensity ?? indoor.Intensity,
                 indoor.Daylight,
                 indoor.Grade);
+            return ApplyWeatherLighting(in baseIndoor, indoor: true);
         }
 
         var sample = _lightingSample;
@@ -1309,7 +1322,7 @@ public partial class Game1 : Game
 
         if (settings.Intensity is { } intensity)
             sample = sample with { Intensity = intensity };
-        return sample;
+        return ApplyWeatherLighting(in sample, indoor: false);
     }
 
     private void SyncLightingFromClock()
@@ -1317,15 +1330,18 @@ public partial class Game1 : Game
         var rawHour = ArenaLightingHourOverride ?? _clock.Hour;
         var effectiveHour = ArenaLightingHourOverride is not null ? rawHour : SeasonalLightingHour(rawHour);
         _lightingSample = _todLighting.Evaluate(effectiveHour);
-        if (ArenaLightingHourOverride is null && _clock.DaylightOverride is { } d)
-            _renderFx.SetDaylight(d);
-        else
-            _renderFx.SetDaylight(_lightingSample.Daylight);
-
-        if (_scenes.Current is WorldScene world &&
-            world.Map.Lighting.Mode == MapLightingMode.Indoor)
+        var isIndoor = _scenes.Current is WorldScene wIndoor && wIndoor.Map.Lighting.Mode == MapLightingMode.Indoor;
+        if (isIndoor)
         {
             _renderFx.SetDaylight(_todLighting.Indoor.Daylight);
+        }
+        else if (ArenaLightingHourOverride is null && _clock.DaylightOverride is { } d)
+        {
+            _renderFx.SetDaylight(ApplyWeatherDaylight(d, indoor: false));
+        }
+        else
+        {
+            _renderFx.SetDaylight(ApplyWeatherDaylight(_lightingSample.Daylight, indoor: false));
         }
     }
 
@@ -1479,6 +1495,7 @@ public partial class Game1 : Game
         _shadows.Dispose();
         _lightTextures.Dispose();
         _backdrops?.Dispose();
+        UnloadWeather();
         _sceneTarget.Dispose();
         _lightTarget.Dispose();
         _emissiveTarget.Dispose();
@@ -1861,9 +1878,12 @@ public partial class Game1 : Game
         }
 
         ResetLocalWarrant(request.PlayerId);
+        var prevDay = _clock.Day;
+        var prevHour = _clock.Hour;
         _clock.AdvanceTo(request.WakeHour);
         _npcWorld.SnapToSchedules(_clock.Hour, _storyState);
         SyncSeasonStage();
+        AdvanceWeatherOnSleep(prevDay, prevHour);
         SyncLightingFromClock();
         _log.Info($"Player {request.PlayerId} slept until {SleepPlan.Clock((int)request.WakeHour)}");
         AutosaveAfterSleep();
@@ -1902,7 +1922,10 @@ public partial class Game1 : Game
             _fishing,
             _factory,
             _aquarium,
-            _calendar)
+            _calendar,
+            _weatherSprites,
+            () => CurrentWeather,
+            () => _lightingSample.Daylight)
         {
             AllowKillCast = _mode == GameMode.FreePlay,
             TrainsRunning = () => TrainsRun,
@@ -2014,6 +2037,7 @@ public partial class Game1 : Game
             _todLighting = TimeOfDayLighting.LoadFromFile(Path.Combine(_dataDir, "lighting.json"));
             ReloadBackdrops();
             ReloadSeasons();
+            ReloadWeather();
             foreach (var (name, enabled) in _harness.FxOverrides)
                 _renderFx.ApplyOverride(name, enabled);
             if (_harness.Daylight is { } daylight)

@@ -448,4 +448,29 @@ public class SoundtrackTests
 
         Assert.Equal(soundtrack.Tracks.Count, seenTracks.Count);
     }
+
+    [Fact]
+    public void ContentSoundtrack_StopsQueueingAtEveningDusk_AndBaselineGainIs70Percent()
+    {
+        var contentDir = Path.Combine(CutsceneRunnerTests.FindRepoRoot(), "content");
+        var soundtrack = SoundtrackCatalog.LoadFromFile(Path.Combine(contentDir, "data", "soundtrack.json"));
+        var planner = new SoundtrackPlanner(soundtrack, new Random(7));
+
+        // Morning & afternoon have seasonal music; evening/dusk (18:00+) and night do not queue new pieces.
+        foreach (var season in SoundtrackSeason.All)
+        {
+            Assert.NotEmpty(planner.Eligible(new SoundtrackContext(season, 9f, "outdoors")));
+            Assert.NotEmpty(planner.Eligible(new SoundtrackContext(season, 15f, "outdoors")));
+            Assert.Empty(planner.Eligible(new SoundtrackContext(season, 18.5f, "outdoors")));
+            Assert.Empty(planner.Eligible(new SoundtrackContext(season, 20f, "outdoors")));
+            Assert.Empty(planner.Eligible(new SoundtrackContext(season, 23f, "outdoors")));
+        }
+
+        // Baseline music gain is toned down to 70% of full raw gain and respects the Music volume slider.
+        Assert.Equal(0.70f, Game1.MusicBaselineGain, 0.001f);
+        var settings = new OpenSandbox2D.Save.GameSettings { Volume = 8, MusicVolume = 7 };
+        Assert.Equal(0.875f * 0.70f * 0.8f * 0.7f, Game1.ComputeMusicMasterVolume(settings), 0.0001f);
+        settings.MusicVolume = 0;
+        Assert.Equal(0f, Game1.ComputeMusicMasterVolume(settings), 0.0001f);
+    }
 }

@@ -39,7 +39,8 @@ public static partial class NetCodec
         RoyaleGrant = 30,
         RoyaleDrop = 31,
         RoyaleWorldOp = 32,
-        RoyaleStorm = 33
+        RoyaleStorm = 33,
+        WeatherSnapshot = 34
     }
 
     private const int MaxListCount = 4096;
@@ -390,6 +391,26 @@ public static partial class NetCodec
                 w.Write(m.Y);
                 w.Write(m.Radius);
                 break;
+            case WeatherSnapshotMessage m:
+                w.Write((byte)Tag.WeatherSnapshot);
+                w.Write(m.Kind);
+                w.Write(m.Target);
+                w.Write(m.Blend);
+                w.Write(m.Cloud);
+                w.Write(m.Rain);
+                w.Write(m.Snow);
+                w.Write(m.Fog);
+                w.Write(m.WindX);
+                w.Write(m.WindY);
+                w.Write(m.Gust);
+                w.Write(m.Wetness);
+                w.Write(m.Puddles);
+                w.Write(m.SnowCover);
+                w.Write(m.TemperatureC);
+                w.Write(m.StrikeSerial);
+                w.Write(m.StrikeDistance);
+                w.Write(m.StrikeSeed);
+                break;
             default:
                 if (!TryWriteRoyale(w, message))
                     throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
@@ -585,6 +606,11 @@ public static partial class NetCodec
                 return new ArenaMatchReturnMessage();
             case Tag.ArenaMortarImpact:
                 return new ArenaMortarImpactMessage(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            case Tag.WeatherSnapshot:
+                return new WeatherSnapshotMessage(
+                    r.ReadByte(), r.ReadByte(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
+                    r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
+                    r.ReadSingle(), r.ReadSingle(), r.ReadInt32(), r.ReadSingle(), r.ReadInt32());
             default:
                 return TryReadRoyale(tag, r) ?? throw new InvalidDataException($"Unknown message tag {(byte)tag}");
         }

@@ -379,6 +379,16 @@ public partial class Game1 : IFrontEndHost
         }
     }
 
+    /// <summary>Baseline music balance scale (70% of raw soundtrack/venue mix so ambient and SFX breathe).</summary>
+    public const float MusicBaselineGain = 0.70f;
+
+    /// <summary>Computes effective music player gain from master Sound volume and Music volume settings.</summary>
+    public static float ComputeMusicMasterVolume(GameSettings settings)
+    {
+        var s = settings.Clamped();
+        return 0.875f * MusicBaselineGain * s.VolumeLevel * s.MusicVolumeLevel;
+    }
+
     private void ApplySettings()
     {
         var s = _settings.Clamped();
@@ -388,10 +398,11 @@ public partial class Game1 : IFrontEndHost
             _sfx.MasterVolume = 0.875f * s.VolumeLevel;
         if (_ambient is not null)
             _ambient.MasterVolume = 0.875f * s.VolumeLevel;
+        var musicMaster = ComputeMusicMasterVolume(s);
         if (_music is not null)
-            _music.MasterVolume = 0.875f * s.VolumeLevel;
+            _music.MasterVolume = musicMaster;
         if (_soundtrack is not null)
-            _soundtrack.MasterVolume = 0.875f * s.VolumeLevel * s.MusicVolumeLevel;
+            _soundtrack.MasterVolume = musicMaster;
         if (s.Fullscreen)
         {
             var mode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;

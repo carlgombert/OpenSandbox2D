@@ -50,6 +50,12 @@ public static class FoleySynth
             case "police_siren":
                 RenderPoliceSiren(mix, sr, ref rng);
                 return true;
+            case "thunder_near":
+                RenderThunder(mix, sr, close: true, ref rng);
+                return true;
+            case "thunder_far":
+                RenderThunder(mix, sr, close: false, ref rng);
+                return true;
             default:
                 return false;
         }
@@ -417,6 +423,52 @@ public static class FoleySynth
     // ---------------- DSP Primitives ----------------
 
     /// <summary>Excites a resonant physical mode with a short damped impulse.</summary>
+    // ---------------- Weather: Thunder ----------------
+
+    private static void RenderThunder(float[] mix, int sr, bool close, ref uint rng)
+    {
+        var dur = mix.Length / (float)sr;
+        var dt = 1f / sr;
+
+        // Sharp initial electrostatic crack for close strikes.
+        if (close)
+        {
+            AddPinkBandBurst(mix, sr, 0.005f, 0.16f, 1.05f, 1450f, 0.7f, ref rng);
+            AddPinkBandBurst(mix, sr, 0.015f, 0.28f, 0.82f, 520f, 0.8f, ref rng);
+            AddPinkBandBurst(mix, sr, 0.08f, 0.22f, 0.55f, 920f, 0.9f, ref rng);
+        }
+
+        // Rolling multi-echo sky reflections: staggered low-passed pink bursts across the channel length.
+        var bursts = close ? 7 : 9;
+        for (var b = 0; b < bursts; b++)
+        {
+            var t0 = (close ? 0.05f : 0.02f) + (b / (float)bursts) * (dur * 0.58f) + NextUnit(ref rng) * 0.12f;
+            var len = (close ? 0.42f : 0.65f) + NextUnit(ref rng) * 0.55f;
+            var falloff = MathF.Exp(-b * (close ? 0.24f : 0.18f));
+            var freq = (close ? 140f : 95f) * (0.75f + NextUnit(ref rng) * 0.7f);
+            AddPinkBandBurst(mix, sr, t0, len, 0.85f * falloff, freq, 0.65f, ref rng);
+        }
+
+        // Deep continuous sub-rumble bed that swells and rolls out cleanly to zero.
+        var lp1 = Biquad.Lowpass(close ? 120f : 82f, 0.75f, sr);
+        var lp2 = Biquad.Lowpass(close ? 78f : 56f, 0.7f, sr);
+        var pink = new PinkNoise();
+        var modFreq = 1.6f + NextUnit(ref rng) * 1.4f;
+        var modPhase = NextUnit(ref rng) * MathF.Tau;
+        var subPhase = 0f;
+        for (var i = 0; i < mix.Length; i++)
+        {
+            var t = i * dt;
+            var u = i / (float)Math.Max(1, mix.Length - 1);
+            var env = SmoothWindow(u, close ? 0.02f : 0.12f, 0.35f) * MathF.Exp(-t * (close ? 0.75f : 0.55f));
+            var swell = 0.68f + 0.32f * MathF.Sin(MathF.Tau * modFreq * t + modPhase);
+            var n = lp2.Process(lp1.Process(pink.Next(ref rng)));
+            subPhase += MathF.Tau * (close ? 44f : 36f) * dt;
+            var sub = MathF.Sin(subPhase) * (close ? 0.16f : 0.12f);
+            mix[i] += (n * 1.9f + sub) * env * swell;
+        }
+    }
+
     private static void AddModalBurst(
         float[] mix, int sr, float startSec, float impulseSec, float amp,
         float freq, float q, float decaySec, ref uint rng)

@@ -48,7 +48,8 @@ public partial class Game1
             world.Camera.X,
             world.Camera.Y,
             SeasonalLightingHour(_clock.Hour),
-            _lightAnimTime);
+            _lightAnimTime,
+            CurrentWeather);
     }
 
     /// <summary>Map tab bake: the sky at noon behind one chunk of the overview.</summary>

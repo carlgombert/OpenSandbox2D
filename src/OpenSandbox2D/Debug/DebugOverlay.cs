@@ -15,6 +15,7 @@ public sealed class DebugOverlay
     private readonly Func<string, NpcAgent?>? _agentLookup;
     private readonly Func<string?>? _inspectedNpcId;
     private readonly Func<string?>? _wantedStatus;
+    private readonly Func<string?>? _weatherStatus;
     private float _fps;
     private float _fpsTimer;
     private int _frames;
@@ -26,13 +27,15 @@ public sealed class DebugOverlay
         SceneManager scenes,
         Func<string, NpcAgent?>? agentLookup = null,
         Func<string?>? inspectedNpcId = null,
-        Func<string?>? wantedStatus = null)
+        Func<string?>? wantedStatus = null,
+        Func<string?>? weatherStatus = null)
     {
         _font = font;
         _scenes = scenes;
         _agentLookup = agentLookup;
         _inspectedNpcId = inspectedNpcId;
         _wantedStatus = wantedStatus;
+        _weatherStatus = weatherStatus;
     }
 
     public void Update(GameTime gameTime)
@@ -87,6 +90,8 @@ public sealed class DebugOverlay
 
         if (_wantedStatus?.Invoke() is { } wantedLine)
             lines.Add(wantedLine);
+        if (_weatherStatus?.Invoke() is { } weatherLine)
+            lines.Add(weatherLine);
 
         var y = 4;
         foreach (var line in lines)

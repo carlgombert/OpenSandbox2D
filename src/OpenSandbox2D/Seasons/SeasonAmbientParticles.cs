@@ -76,7 +76,7 @@ public sealed class SeasonAmbientParticles
             SpawnOne(camX, camY, viewW, viewH, randomProgress: true);
     }
 
-    public void Update(float dt, float camX, float camY, int viewW, int viewH, Season season, bool isOutdoor)
+    public void Update(float dt, float camX, float camY, int viewW, int viewH, Season season, bool isOutdoor, float windX = 0f, float windY = 0f)
     {
         if (season != _season)
         {
@@ -112,8 +112,8 @@ public sealed class SeasonAmbientParticles
 
             p.Phase += dt * (season == Season.Fall ? 3.2f : 2.6f);
             var sway = MathF.Sin(p.Phase) * (season == Season.Fall ? 14f : 10f);
-            p.X += (p.Vx + sway) * dt;
-            p.Y += p.Vy * dt;
+            p.X += (p.Vx + sway + windX * 26f) * dt;
+            p.Y += (p.Vy + windY * 10f) * dt;
             p.Z += p.Vz * dt;
             if (p.Z <= 0f)
             {

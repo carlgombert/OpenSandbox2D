@@ -85,7 +85,7 @@ public partial class Game1
         var mappedCutscene = SoundtrackSituation.Lookup(catalog.Cutscenes, cutsceneId) is not null;
         _soundtrackCtx = new SoundtrackContext(
             SoundtrackSeasonNow(),
-            _clock.Hour,
+            SeasonalLightingHour(_clock.Hour),
             situation,
             Dialogue: _dialogue.IsActive,
             Cutscene: _cutscene.Active && !mappedCutscene,

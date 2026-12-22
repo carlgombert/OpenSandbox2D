@@ -8,12 +8,12 @@ All rules live in [`content/data/soundtrack.json`](../content/data/soundtrack.js
 
 - **Shuffle bag**: every eligible track for the current season, daypart, and situation plays once before any repeats, and no track plays twice in a row (unless it is the only eligible track).
 - **Deliberate silences**: after a short opening gap (`firstGapSeconds`, 5–12 s), each completed track is followed by a randomised quiet spell (`gapSeconds`, 60–150 s).
-- **Season & time of day**: checked when a track *starts*; an already-playing piece finishes naturally rather than cutting off at the stroke of 22:00. Night currently has no tracks assigned, so night falls quiet to let the night ambience lead.
+- **Season & time of day**: checked when a track *starts*; an already-playing piece finishes naturally rather than cutting off mid-phrase. Daytime seasonal tracks stop queueing at **evening/dusk (`18:00` seasonal lighting hour)**, letting the evening and night nature soundscape (sourced crickets, pond/river frogs, night breeze, and sparse distant Tawny Owl calls) carry dusk through dawn, Stardew Valley style. In Winter, crickets and frogs fall silent and winter night air leads.
 - **Context-aware situations**:
   - `outdoors` (1.0), `ride` (0.85, train cutscenes), `interior` (0.6 — softens without stopping when stepping indoors).
   - `venue` (`interior_bar`, `interior_como_tap`), `casino` (`interior_moscow_casino` or any open casino table), `arena` (`interior_arena_lobby`, `arena_*`, `royale_*`, active matches), `danger` (wanted stars ≥ 1 or within 25 s of gunfire/melee/explosions), and `title` all fade the score out to `0` and impose a `resumeGapSeconds` cool-down after leaving.
 - **Ducking**: dialogue (`0.5`), non-mapped story cutscenes (`0.3`), pause menu (`0.35`), and scripted `CutsceneMusicEvent` cues smoothly duck active music. New tracks never start while paused or during a non-mapped cutscene.
-- **Volume**: Settings includes a dedicated **Music volume** slider (`0..10`, default `7`) stored in `saves/settings.json` (`GameSettings.MusicVolume`), applied on top of master **Sound volume**.
+- **Volume**: Music is balanced at a `70%` baseline (`Game1.MusicBaselineGain`) so ambience and SFX breathe cleanly. Settings includes an interactive clickable/draggable **Music volume** slider (`0..10`, default `7` / `70%`) stored in `saves/settings.json` (`GameSettings.MusicVolume`), applied to both seasonal soundtrack and venue music on top of master **Sound volume**.
 
 ## MP3 handling (zero new NuGet packages)
 

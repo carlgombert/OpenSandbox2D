@@ -46,6 +46,9 @@ public static class WorldSfx
     public const string WantedUp = "wanted_up";
     public const string WantedClear = "wanted_clear";
 
+    public const string ThunderNear = "thunder_near";
+    public const string ThunderFar = "thunder_far";
+
     /// <summary>All world-feel recipe ids expected to exist in content/data/sfx.json.</summary>
     public static readonly IReadOnlyList<string> AllIds =
     [
@@ -56,7 +59,8 @@ public static class WorldSfx
         DialogueOpen, DialogueVoice,
         SleepStart, SleepWake,
         DecorLift, DecorRotate, DecorPlace, DecorStore,
-        PoliceWhistle, PoliceSiren, PoliceRadio, PoliceCuffs, WantedUp, WantedClear
+        PoliceWhistle, PoliceSiren, PoliceRadio, PoliceCuffs, WantedUp, WantedClear,
+        ThunderNear, ThunderFar
     ];
 
     /// <summary>Deterministic vocal pitch offset in [-0.22, +0.22] octaves per speaker.</summary>

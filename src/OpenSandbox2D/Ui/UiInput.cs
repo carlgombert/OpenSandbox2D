@@ -14,7 +14,8 @@ public readonly record struct UiInput(
     int NavX,
     int NavY,
     bool Confirm,
-    bool Cancel)
+    bool Cancel,
+    bool MouseDown = false)
 {
     public static UiInput From(in PlayerIntent i) =>
         new(i.PointerX, i.PointerY, i.PointerActive, i.Click, i.Undo, i.HotbarScroll, i.NavX, i.NavY, i.Confirm, i.Cancel);

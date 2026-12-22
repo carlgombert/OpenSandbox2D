@@ -30,6 +30,8 @@ public sealed class DebugConsole
     public Func<string[], string>? OnGive { get; set; }
     /// <summary><c>season [spring|summer|fall|winter] [day]</c> or <c>date ...</c>; set by the game.</summary>
     public Func<string[], string>? OnSeason { get; set; }
+    /// <summary><c>weather [clear|overcast|rain|heavy|storm|fog|snow|auto|strike|ground]</c>; set by the game.</summary>
+    public Func<string[], string>? OnWeather { get; set; }
     private string _buffer = string.Empty;
     private RenderFxConfig _fx;
 
@@ -152,7 +154,10 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx season date give npc wanted npc_goto cutscene story lan music");
+                _history.Add("help echo set_time fx season date weather give npc wanted npc_goto cutscene story lan music");
+                break;
+            case "weather":
+                _history.Add(OnWeather is null ? "weather: unavailable" : OnWeather(parts[1..]));
                 break;
             case "season":
             case "date":

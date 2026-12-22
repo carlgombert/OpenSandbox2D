@@ -1,0 +1,93 @@
+[
+  {
+    "kind": "clear",
+    "cloud": 0.08,
+    "rain": 0.0,
+    "snow": 0.0,
+    "fog": 0.0,
+    "wind": 0.14,
+    "gustiness": 0.18,
+    "strikesPerMinute": 0.0,
+    "minHours": 3.0,
+    "maxHours": 8.0,
+    "transitionHours": 0.6
+  },
+  {
+    "kind": "overcast",
+    "cloud": 0.72,
+    "rain": 0.0,
+    "snow": 0.0,
+    "fog": 0.08,
+    "wind": 0.28,
+    "gustiness": 0.32,
+    "strikesPerMinute": 0.0,
+    "minHours": 1.5,
+    "maxHours": 4.5,
+    "transitionHours": 0.5
+  },
+  {
+    "kind": "rain",
+    "cloud": 0.82,
+    "rain": 0.42,
+    "snow": 0.0,
+    "fog": 0.10,
+    "wind": 0.30,
+    "gustiness": 0.32,
+    "strikesPerMinute": 0.0,
+    "minHours": 1.0,
+    "maxHours": 3.0,
+    "transitionHours": 0.45
+  },
+  {
+    "kind": "heavy",
+    "cloud": 0.94,
+    "rain": 0.86,
+    "snow": 0.0,
+    "fog": 0.20,
+    "wind": 0.54,
+    "gustiness": 0.55,
+    "strikesPerMinute": 0.0,
+    "minHours": 0.6,
+    "maxHours": 2.0,
+    "transitionHours": 0.4
+  },
+  {
+    "kind": "storm",
+    "cloud": 1.0,
+    "rain": 1.0,
+    "snow": 0.0,
+    "fog": 0.24,
+    "wind": 0.78,
+    "gustiness": 0.88,
+    "strikesPerMinute": 5.5,
+    "minHours": 0.5,
+    "maxHours": 1.5,
+    "transitionHours": 0.4
+  },
+  {
+    "kind": "fog",
+    "cloud": 0.52,
+    "rain": 0.0,
+    "snow": 0.0,
+    "fog": 1.0,
+    "wind": 0.05,
+    "gustiness": 0.06,
+    "strikesPerMinute": 0.0,
+    "minHours": 1.0,
+    "maxHours": 3.0,
+    "transitionHours": 0.6
+  },
+  {
+    "kind": "snow",
+    "cloud": 0.86,
+    "rain": 0.0,
+    "snow": 0.80,
+    "fog": 0.14,
+    "wind": 0.32,
+    "gustiness": 0.38,
+    "strikesPerMinute": 0.0,
+    "minHours": 2.0,
+    "maxHours": 5.0,
+    "transitionHours": 0.6
+  }
+]

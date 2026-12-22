@@ -8,6 +8,10 @@ namespace OpenSandbox2D.Audio;
 public sealed class AmbientRecipe
 {
     public string Id { get; init; } = "";
+    /// <summary>Optional sourced 16-bit PCM WAV file (relative to content/) used instead of synthesis when present.</summary>
+    public string? File { get; init; }
+    /// <summary>Playback balance multiplier (0..1) applied when <see cref="File"/> is loaded.</summary>
+    public float FileGain { get; init; } = 1.0f;
     public float Duration { get; init; } = 4.0f;
     /// <summary>Peak level after normalization, 0..1.</summary>
     public float Volume { get; init; } = 0.16f;
@@ -38,9 +42,9 @@ public sealed class AmbientRecipe
 
     public static IReadOnlyDictionary<string, AmbientRecipe> LoadFromFile(string path)
     {
-        if (!File.Exists(path))
+        if (!System.IO.File.Exists(path))
             return new Dictionary<string, AmbientRecipe>();
-        return Parse(File.ReadAllText(path));
+        return Parse(System.IO.File.ReadAllText(path));
     }
 
     public static IReadOnlyDictionary<string, AmbientRecipe> Parse(string json)

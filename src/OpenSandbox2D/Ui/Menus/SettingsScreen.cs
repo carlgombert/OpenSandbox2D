@@ -8,11 +8,13 @@ namespace OpenSandbox2D.Ui.Menus;
 /// <summary>Options that apply at once and are kept in settings.json: display, sound, autosave; plus a controls page.</summary>
 public sealed class SettingsScreen : IMenuScreen
 {
-    private const int W = 260, RowH = 20;
+    private const int W = 286, RowH = 20;
     private static readonly string[] Rows = { "fullscreen", "scale", "volume", "music", "autosave", "police", "controls", "back" };
     private readonly FrontEnd _fe;
     private readonly ButtonSet _rows = new();
     private readonly Rectangle _win = MenuArt.Centered(W, 24 + Rows.Length * RowH + 14);
+    private string? _draggingSlider;
+    private string? _hoveredSlider;
 
     public SettingsScreen(FrontEnd fe)
     {
@@ -27,9 +29,13 @@ public sealed class SettingsScreen : IMenuScreen
     private bool PoliceValue => _fe.Host.CanTogglePolice || _fe.Host.IsLanGuest ? _fe.Host.PoliceEnabled : S.FreePlayPolice;
 
     private Rectangle RowRect(int i) => new(_win.X + 10, _win.Y + 22 + i * RowH, W - 20, RowH - 3);
-    private Rectangle Control(int i) { var r = RowRect(i); return new Rectangle(r.Right - 96, r.Y + 1, 92, r.Height - 2); }
-    private Rectangle LeftArrow(int i) { var c = Control(i); return new Rectangle(c.X, c.Y, 13, c.Height); }
-    private Rectangle RightArrow(int i) { var c = Control(i); return new Rectangle(c.Right - 13, c.Y, 13, c.Height); }
+    private Rectangle Control(int i) { var r = RowRect(i); return new Rectangle(r.Right - 122, r.Y + 1, 118, r.Height - 2); }
+    private Rectangle SliderControl(int i) { var c = Control(i); return new Rectangle(c.X, c.Y, c.Width - 26, c.Height); }
+    private Rectangle LeftArrow(int i) { var c = IsSliderRow(Rows[i]) ? SliderControl(i) : Control(i); return new Rectangle(c.X, c.Y, 13, c.Height); }
+    private Rectangle RightArrow(int i) { var c = IsSliderRow(Rows[i]) ? SliderControl(i) : Control(i); return new Rectangle(c.Right - 13, c.Y, 13, c.Height); }
+    private Rectangle SliderTrack(int i) { var c = SliderControl(i); return new Rectangle(c.X + 17, c.Y + c.Height / 2 - 2, c.Width - 34, 5); }
+    private Rectangle SliderHitRect(int i) { var t = SliderTrack(i); return new Rectangle(t.X - 2, t.Y - 5, t.Width + 4, t.Height + 10); }
+    private static bool IsSliderRow(string id) => id is "volume" or "music";
 
     private void Layout()
     {
@@ -44,8 +50,36 @@ public sealed class SettingsScreen : IMenuScreen
     {
         if (ui.Cancel || ui.Clicked(MenuArt.CloseRect(_win)))
         {
+            _draggingSlider = null;
             Close(fe);
             return;
+        }
+
+        _hoveredSlider = null;
+        if (!ui.MouseDown)
+            _draggingSlider = null;
+
+        // Click or drag directly on the volume/music slider track for live tactile scrubbing.
+        for (var i = 0; i < Rows.Length; i++)
+        {
+            var id = Rows[i];
+            if (!IsSliderRow(id) || !_rows.Buttons[i].Enabled)
+                continue;
+            if (ui.Over(SliderHitRect(i)))
+                _hoveredSlider = id;
+            if (ui.Clicked(SliderHitRect(i)))
+            {
+                _rows.Focus = i;
+                _draggingSlider = id;
+                SetSliderFromX(id, SliderTrack(i), ui.X, playClick: true);
+                return;
+            }
+            if (_draggingSlider == id && ui.MouseDown)
+            {
+                _rows.Focus = i;
+                SetSliderFromX(id, SliderTrack(i), ui.X, playClick: true);
+                return;
+            }
         }
 
         // arrows (mouse) and left/right (keys) adjust stepped values
@@ -53,8 +87,8 @@ public sealed class SettingsScreen : IMenuScreen
         {
             if (Rows[i] is not ("scale" or "volume" or "music") || !_rows.Buttons[i].Enabled)
                 continue;
-            if (ui.Clicked(LeftArrow(i))) { Adjust(Rows[i], -1); return; }
-            if (ui.Clicked(RightArrow(i))) { Adjust(Rows[i], +1); return; }
+            if (ui.Clicked(LeftArrow(i))) { _rows.Focus = i; Adjust(Rows[i], -1); return; }
+            if (ui.Clicked(RightArrow(i))) { _rows.Focus = i; Adjust(Rows[i], +1); return; }
         }
 
         if (ui.NavX != 0 && _rows.Focused is { Enabled: true } f)
@@ -110,6 +144,23 @@ public sealed class SettingsScreen : IMenuScreen
         }
     }
 
+    private void SetSliderFromX(string id, Rectangle track, float pointerX, bool playClick)
+    {
+        var usable = Math.Max(1f, track.Width - 2f);
+        var frac = Math.Clamp((pointerX - (track.X + 1f)) / usable, 0f, 1f);
+        var value = Math.Clamp((int)MathF.Round(frac * 10f), 0, 10);
+        var prev = id == "music" ? S.MusicVolume : S.Volume;
+        if (value == prev)
+            return;
+        if (id == "music")
+            S.MusicVolume = value;
+        else
+            S.Volume = value;
+        if (playClick)
+            _fe.Sfx?.Play(Audio.WorldSfx.UiClick, 0.65f);
+        Changed();
+    }
+
     private void Adjust(string id, int d)
     {
         if (id == "scale")
@@ -118,6 +169,7 @@ public sealed class SettingsScreen : IMenuScreen
             S.MusicVolume = Math.Clamp(S.MusicVolume + d, 0, 10);
         else
             S.Volume = Math.Clamp(S.Volume + d, 0, 10);
+        _fe.Sfx?.Play(Audio.WorldSfx.UiClick, 0.65f);
         Changed();
     }
 
@@ -167,13 +219,27 @@ public sealed class SettingsScreen : IMenuScreen
                 case "music":
                     p.ArrowButton(sb, LeftArrow(i), true, enabled, false);
                     p.ArrowButton(sb, RightArrow(i), false, enabled, false);
-                    if (id is "volume" or "music")
+                    if (IsSliderRow(id))
                     {
-                        var bar = new Rectangle(c.X + 17, c.Y + c.Height / 2 - 2, c.Width - 34, 5);
+                        var bar = SliderTrack(i);
+                        var val = id == "music" ? S.MusicVolume : S.Volume;
+                        var active = _draggingSlider == id || _hoveredSlider == id || focused;
                         p.Rect(sb, bar, Palette.Named("void"));
-                        var fill = (bar.Width - 2) * (id == "music" ? S.MusicVolume : S.Volume) / 10;
-                        p.Rect(sb, bar.X + 1, bar.Y + 1, fill, 3, Palette.Named("gold"));
-                        p.Rect(sb, bar.X + 1, bar.Y + 1, fill, 1, Palette.Named("lamplight"));
+                        p.Rect(sb, bar.X + 1, bar.Y + 1, bar.Width - 2, bar.Height - 2, Palette.Named("graphite"));
+                        var fill = (bar.Width - 2) * val / 10;
+                        if (fill > 0)
+                        {
+                            p.Rect(sb, bar.X + 1, bar.Y + 1, fill, 3, Palette.Named("gold"));
+                            p.Rect(sb, bar.X + 1, bar.Y + 1, fill, 1, Palette.Named("lamplight"));
+                        }
+
+                        // Pixel-art slider thumb knob centered on the current notch.
+                        var knobX = bar.X + 1 + fill - 2;
+                        var knob = new Rectangle(Math.Clamp(knobX, bar.X, bar.Right - 5), bar.Y - 2, 5, 9);
+                        p.Rect(sb, knob, Palette.Named("void"));
+                        p.Rect(sb, knob.X + 1, knob.Y + 1, knob.Width - 2, knob.Height - 2,
+                            active ? Palette.Named("ivory") : Palette.Named("cream"));
+                        p.Rect(sb, knob.X + 1, knob.Bottom - 2, knob.Width - 2, 1, Palette.Named("tan"));
                     }
 
                     break;
@@ -223,6 +289,12 @@ public sealed class SettingsScreen : IMenuScreen
             if (id == "scale")
                 t.Draw(S.Fullscreen ? "Fullscreen" : $"{S.WindowScale}x", c.Center.X, ty, HudLayout.Body,
                     enabled ? Palette.Named("gold") : Palette.Named("pebble"), TextAlign.Center);
+            else if (IsSliderRow(id))
+            {
+                var pct = (id == "music" ? S.MusicVolume : S.Volume) * 10;
+                t.Draw($"{pct}%", c.Right, ty, HudLayout.Small,
+                    pct == 0 ? Palette.Named("pebble") : Palette.Named("gold"), TextAlign.Right);
+            }
             else if (id is "fullscreen" or "autosave" or "police")
             {
                 var on = id == "fullscreen" ? S.Fullscreen : id == "autosave" ? S.AutosaveOnSleep : PoliceValue;

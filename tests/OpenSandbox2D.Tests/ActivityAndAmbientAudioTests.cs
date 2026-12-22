@@ -129,4 +129,84 @@ public class ActivityAndAmbientAudioTests
         Assert.InRange(mid, 0.15f, 0.6f);
         Assert.Equal(0f, far, 0.001f);
     }
+
+    [Fact]
+    public void NightAmbientWavFiles_ExistParseCleanly_AndAreBalanced()
+    {
+        var contentDir = Path.Combine(RepoRoot(), "content");
+        var loops = new[] { "audio/ambient/night_crickets.wav", "audio/ambient/night_frogs.wav" };
+        var oneshots = new[] { "audio/ambient/night_owl_1.wav", "audio/ambient/night_owl_2.wav" };
+
+        foreach (var rel in loops.Concat(oneshots))
+        {
+            var path = Path.Combine(contentDir, rel);
+            Assert.True(File.Exists(path), $"Missing night ambient file: {rel}");
+            var bytes = File.ReadAllBytes(path);
+            var pcm = WavPcm.Parse(bytes, rel);
+            Assert.Equal(2, pcm.BlockAlign);
+            Assert.True(pcm.DurationSeconds >= 2.5f, $"{rel} too short");
+
+            var sampleCount = pcm.DataLength / 2;
+            double sumSq = 0;
+            var peak = 0;
+            short first = 0, last = 0;
+            for (var i = 0; i < sampleCount; i++)
+            {
+                var s = BitConverter.ToInt16(bytes, pcm.DataOffset + i * 2);
+                if (i == 0) first = s;
+                if (i == sampleCount - 1) last = s;
+                var a = Math.Abs((int)s);
+                if (a > peak) peak = a;
+                sumSq += (s / 32768.0) * (s / 32768.0);
+            }
+
+            var rms = Math.Sqrt(sumSq / sampleCount);
+            Assert.InRange(rms, 0.01, 0.12); // balanced cozy level: audible, never loud or clipping
+            Assert.True(peak < 16000, $"{rel} peak too loud: {peak}");
+            if (loops.Contains(rel))
+                Assert.True(Math.Abs(first - last) < 700, $"{rel} loop seam jump too large: {Math.Abs(first - last)}");
+        }
+    }
+
+    [Fact]
+    public void NightAmbience_SwingsInAtDusk_RespectsWinterAndRain_AndSchedulesOwls()
+    {
+        var targets = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+
+        // Evening/dusk outdoors (non-winter): crickets & night air swell in.
+        Assert.True(AmbientPlanner.NightFactor(19f) > 0.1f);
+        AmbientPlanner.ComputeTargets(new AmbientContext("town_center", 21f, 0.7f, false, false, false, IsWinter: false), targets);
+        Assert.True(targets[AmbientPlanner.NightCrickets] > 0.7f);
+        Assert.True(targets[AmbientPlanner.NightFrogs] > 0.4f);
+
+        // Heavy rain ducks crickets & frogs strongly.
+        AmbientPlanner.ComputeTargets(new AmbientContext("town_center", 21f, 0.7f, false, false, false, WeatherRain: 0.9f, IsWinter: false), targets);
+        Assert.True(targets[AmbientPlanner.NightCrickets] < 0.2f);
+        Assert.True(targets[AmbientPlanner.NightFrogs] < 0.2f);
+
+        // Winter nights keep quiet night breeze, zero crickets or frogs.
+        AmbientPlanner.ComputeTargets(new AmbientContext("town_center", 22f, 0.7f, false, false, false, IsWinter: true), targets);
+        Assert.Equal(0f, targets[AmbientPlanner.NightCrickets]);
+        Assert.Equal(0f, targets[AmbientPlanner.NightFrogs]);
+        Assert.True(targets[AmbientPlanner.TownNight] > 0.8f);
+
+        // Indoors: very soft muffled crickets through windows, no frogs.
+        AmbientPlanner.ComputeTargets(new AmbientContext("interior_home", 22f, 0f, false, false, false, IsWinter: false), targets);
+        Assert.InRange(targets[AmbientPlanner.NightCrickets], 0.05f, 0.25f);
+        Assert.Equal(0f, targets[AmbientPlanner.NightFrogs]);
+
+        // Distant owl planner: silent by day, calls organically at night, silent in rain.
+        var owls = new NightWildlifePlanner(variants: 2, rng: new Random(42));
+        var dayCtx = new AmbientContext("town_center", 12f, 0f, false, false, false);
+        for (var i = 0; i < 60; i++)
+            Assert.Null(owls.Update(in dayCtx, 1f));
+
+        var nightCtx = new AmbientContext("town_center", 22f, 0f, false, false, false);
+        NightCall? fired = null;
+        for (var i = 0; i < 45 && fired is null; i++)
+            fired = owls.Update(in nightCtx, 1f);
+        Assert.NotNull(fired);
+        Assert.InRange(fired!.Value.VariantIndex, 0, 1);
+        Assert.InRange(fired.Value.Volume, 0.2f, 0.7f);
+    }
 }

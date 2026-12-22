@@ -7,7 +7,11 @@ public readonly record struct AmbientContext(
     float WaterProximity,
     bool InTitle,
     bool Paused,
-    bool FactoryBeltRunning);
+    bool FactoryBeltRunning,
+    float WeatherRain = 0f,
+    float WeatherWind = 0f,
+    float WeatherGust = 0f,
+    bool IsWinter = false);
 
 /// <summary>
 /// Computes target and smoothly crossfaded gains for each ambient soundscape bed. Pure C#, no MonoGame types.
@@ -16,14 +20,21 @@ public sealed class AmbientPlanner
 {
     public const string TownDay = "amb_town_day";
     public const string TownNight = "amb_town_night";
+    public const string NightCrickets = "amb_night_crickets";
+    public const string NightFrogs = "amb_night_frogs";
     public const string Water = "amb_water";
     public const string Interior = "amb_interior";
     public const string Bar = "amb_bar";
     public const string Factory = "amb_factory";
+    public const string RainLight = "amb_rain_light";
+    public const string RainHeavy = "amb_rain_heavy";
+    public const string RainIndoor = "amb_rain_indoor";
+    public const string Wind = "amb_wind";
 
     public static readonly IReadOnlyList<string> AllIds =
     [
-        TownDay, TownNight, Water, Interior, Bar, Factory
+        TownDay, TownNight, NightCrickets, NightFrogs, Water, Interior, Bar, Factory,
+        RainLight, RainHeavy, RainIndoor, Wind
     ];
 
     private const float FadeRate = 0.85f;
@@ -48,11 +59,16 @@ public sealed class AmbientPlanner
         if (ctx.InTitle)
         {
             targets[TownNight] = 0.5f;
+            targets[NightCrickets] = 0.38f;
             targets[Water] = 0.16f;
         }
         else if (!string.IsNullOrWhiteSpace(ctx.MapId))
         {
             var id = ctx.MapId;
+            var night = NightFactor(ctx.Hour);
+            var rain = Math.Clamp(ctx.WeatherRain, 0f, 1f);
+            var critterRainDuck = 1f - Math.Clamp(rain * 1.4f, 0f, 0.9f);
+
             if (id.Equals("interior_bar", StringComparison.OrdinalIgnoreCase)
                 || id.Equals("interior_como_tap", StringComparison.OrdinalIgnoreCase))
             {
@@ -65,17 +81,58 @@ public sealed class AmbientPlanner
             else if (id.StartsWith("interior_", StringComparison.OrdinalIgnoreCase))
             {
                 targets[Interior] = 1f;
+                // Faint dusk/night crickets heard softly through closed windows (silent in winter or rain).
+                if (!ctx.IsWinter && night > 0.02f)
+                    targets[NightCrickets] = night * 0.14f * critterRainDuck;
             }
             else
             {
-                var night = NightFactor(ctx.Hour);
-                targets[TownDay] = (1f - night) * 0.9f;
-                targets[TownNight] = night * 0.95f;
+                var rainDuck = 1f - rain * 0.45f;
+                targets[TownDay] = (1f - night) * 0.9f * rainDuck;
+                targets[TownNight] = night * 0.95f * rainDuck;
 
                 var water = Math.Clamp(ctx.WaterProximity, 0f, 1f);
                 if (id.Equals("beach", StringComparison.OrdinalIgnoreCase))
                     water = MathF.Max(0.55f, water);
                 targets[Water] = water;
+
+                // Stardew-style dusk/night wildlife ambience (silent in winter, ducked when raining).
+                if (!ctx.IsWinter && night > 0.01f)
+                {
+                    targets[NightCrickets] = night * 0.92f * critterRainDuck;
+                    var frogPresence = water > 0.05f ? MathF.Max(0.30f, water) : 0f;
+                    if (id.Equals("north_meadow", StringComparison.OrdinalIgnoreCase) ||
+                        id.Equals("farm", StringComparison.OrdinalIgnoreCase))
+                        frogPresence = MathF.Max(frogPresence, 0.35f);
+                    targets[NightFrogs] = night * frogPresence * 0.80f * critterRainDuck;
+                }
+            }
+
+            // Weather beds: crisp rain & wind outdoors; warm muffled rain-on-windows and faint wind indoors.
+            var wind = Math.Clamp(ctx.WeatherWind, 0f, 1.5f);
+            var gust = Math.Clamp(ctx.WeatherGust, 0f, 1f);
+            var isIndoor = id.StartsWith("interior", StringComparison.OrdinalIgnoreCase);
+            if (isIndoor)
+            {
+                if (rain > 0.02f)
+                    targets[RainIndoor] = Math.Clamp(0.28f + rain * 0.72f, 0f, 1f);
+                var windDrive = Math.Clamp((wind - 0.35f) * 0.6f + gust * 0.25f, 0f, 1f);
+                if (windDrive > 0.04f)
+                    targets[Wind] = windDrive * 0.24f;
+            }
+            else
+            {
+                if (rain > 0.02f)
+                {
+                    var light = Math.Clamp(rain * 1.9f, 0f, 1f) * (1f - Math.Clamp((rain - 0.55f) * 1.2f, 0f, 0.55f));
+                    var heavy = Math.Clamp((rain - 0.32f) / 0.68f, 0f, 1f);
+                    targets[RainLight] = light;
+                    targets[RainHeavy] = heavy;
+                }
+
+                var windDrive = Math.Clamp((wind - 0.22f) * 0.85f + gust * 0.45f, 0f, 1f);
+                if (windDrive > 0.02f)
+                    targets[Wind] = windDrive;
             }
         }
 
@@ -102,16 +159,16 @@ public sealed class AmbientPlanner
         }
     }
 
-    /// <summary>Smooth 0 (day) .. 1 (night) factor from 24-hour clock.</summary>
+    /// <summary>Smooth 0 (day) .. 1 (night) factor from 24-hour clock. Dusk swells in starting at 18:00.</summary>
     public static float NightFactor(float hour)
     {
         var h = ((hour % 24f) + 24f) % 24f;
-        if (h >= 6f && h < 19f)
+        if (h >= 6f && h < 18f)
             return 0f;
         if (h >= 21.5f || h < 4.5f)
             return 1f;
-        if (h >= 19f)
-            return SmoothStep((h - 19f) / 2.5f);
+        if (h >= 18f)
+            return SmoothStep((h - 18f) / 3.5f);
         return 1f - SmoothStep((h - 4.5f) / 1.5f);
     }
 

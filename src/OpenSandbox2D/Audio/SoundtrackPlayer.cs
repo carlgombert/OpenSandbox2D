@@ -28,7 +28,7 @@ public sealed class SoundtrackPlayer : IDisposable
 
     public SoundtrackPlanner Planner { get; }
     public SoundtrackCatalog Catalog { get; }
-    public float MasterVolume { get; set; } = 0.6f;
+    public float MasterVolume { get; set; } = 0.42f;
     public int PlayableTracks { get; }
 
     public SoundtrackPlayer(SoundtrackCatalog catalog, string contentDir, Action<string>? log, Random? rng = null)

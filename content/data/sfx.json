@@ -465,5 +465,7 @@
   {"id": "br_storm_tick", "duration": 0.3, "volume": 0.36, "seed": 1259, "drive": 1.4, "attack": 0.01, "noiseAmp": 0.8, "noiseDecay": 10, "noiseCutoffStart": 1800, "noiseCutoffEnd": 500, "noiseSweep": 8, "noiseHighpass": 150, "toneAmp": 0.35, "toneStart": 90, "toneEnd": 60, "toneDecay": 10},
   {"id": "br_supply_drop", "duration": 1.6, "volume": 0.45, "seed": 1277, "drive": 1.1, "attack": 0.2, "toneAmp": 0.45, "toneStart": 880, "toneEnd": 440, "toneSweep": 1.4, "toneDecay": 1.4, "noiseAmp": 0.35, "noiseDecay": 1.6, "noiseCutoffStart": 3000, "noiseCutoffEnd": 1200, "noiseHighpass": 600},
   {"id": "br_dry_fire", "duration": 0.08, "volume": 0.35, "seed": 1279, "drive": 1.1, "attack": 0.002, "clickAmp": 0.9, "clickTime": 0.002, "noiseAmp": 0.3, "noiseDecay": 60, "noiseCutoffStart": 5000, "noiseCutoffEnd": 2500, "noiseHighpass": 1500},
-  {"id": "br_victory", "duration": 0.5, "volume": 0.5, "seed": 1283, "drive": 1.05, "attack": 0.005, "repeats": 3, "repeatDelay": 0.14, "repeatGain": 0.95, "repeatPitchStep": 1.26, "ringAmp": 0.85, "ringFreq": 523, "ringFreq2": 1046, "ringDecay": 5, "toneAmp": 0.45, "toneStart": 523, "toneEnd": 523, "toneDecay": 6}
+  {"id": "br_victory", "duration": 0.5, "volume": 0.5, "seed": 1283, "drive": 1.05, "attack": 0.005, "repeats": 3, "repeatDelay": 0.14, "repeatGain": 0.95, "repeatPitchStep": 1.26, "ringAmp": 0.85, "ringFreq": 523, "ringFreq2": 1046, "ringDecay": 5, "toneAmp": 0.45, "toneStart": 523, "toneEnd": 523, "toneDecay": 6},
+  { "id": "thunder_near", "foley": "thunder_near", "variants": 3, "duration": 2.6, "volume": 0.88, "seed": 1301, "drive": 2.1 },
+  { "id": "thunder_far", "foley": "thunder_far", "variants": 3, "duration": 3.2, "volume": 0.70, "seed": 1307, "drive": 1.5 }
 ]
