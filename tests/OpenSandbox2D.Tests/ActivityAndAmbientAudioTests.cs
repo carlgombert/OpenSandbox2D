@@ -176,8 +176,8 @@ public class ActivityAndAmbientAudioTests
         // Evening/dusk outdoors (non-winter): crickets & night air swell in.
         Assert.True(AmbientPlanner.NightFactor(19f) > 0.1f);
         AmbientPlanner.ComputeTargets(new AmbientContext("town_center", 21f, 0.7f, false, false, false, IsWinter: false), targets);
-        Assert.True(targets[AmbientPlanner.NightCrickets] > 0.7f);
-        Assert.True(targets[AmbientPlanner.NightFrogs] > 0.4f);
+        Assert.InRange(targets[AmbientPlanner.NightCrickets], 0.35f, 0.55f);
+        Assert.InRange(targets[AmbientPlanner.NightFrogs], 0.15f, 0.45f);
 
         // Heavy rain ducks crickets & frogs strongly.
         AmbientPlanner.ComputeTargets(new AmbientContext("town_center", 21f, 0.7f, false, false, false, WeatherRain: 0.9f, IsWinter: false), targets);
@@ -188,12 +188,18 @@ public class ActivityAndAmbientAudioTests
         AmbientPlanner.ComputeTargets(new AmbientContext("town_center", 22f, 0.7f, false, false, false, IsWinter: true), targets);
         Assert.Equal(0f, targets[AmbientPlanner.NightCrickets]);
         Assert.Equal(0f, targets[AmbientPlanner.NightFrogs]);
-        Assert.True(targets[AmbientPlanner.TownNight] > 0.8f);
+        Assert.InRange(targets[AmbientPlanner.TownNight], 0.45f, 0.65f);
 
-        // Indoors: very soft muffled crickets through windows, no frogs.
+        // Indoors: no night wildlife at all.
         AmbientPlanner.ComputeTargets(new AmbientContext("interior_home", 22f, 0f, false, false, false, IsWinter: false), targets);
-        Assert.InRange(targets[AmbientPlanner.NightCrickets], 0.05f, 0.25f);
+        Assert.Equal(0f, targets[AmbientPlanner.NightCrickets]);
         Assert.Equal(0f, targets[AmbientPlanner.NightFrogs]);
+        Assert.Equal(1f, targets[AmbientPlanner.Interior]);
+
+        // Arena: every bed silent, even at night in a storm.
+        AmbientPlanner.ComputeTargets(new AmbientContext("arena_yard", 22f, 0.7f, false, false, false,
+            WeatherRain: 0.8f, WeatherWind: 1.2f, InArena: true), targets);
+        Assert.All(targets.Values, v => Assert.Equal(0f, v));
 
         // Distant owl planner: silent by day, calls organically at night, silent in rain.
         var owls = new NightWildlifePlanner(variants: 2, rng: new Random(42));
@@ -207,6 +213,16 @@ public class ActivityAndAmbientAudioTests
             fired = owls.Update(in nightCtx, 1f);
         Assert.NotNull(fired);
         Assert.InRange(fired!.Value.VariantIndex, 0, 1);
-        Assert.InRange(fired.Value.Volume, 0.2f, 0.7f);
+        Assert.InRange(fired.Value.Volume, 0.1f, 0.35f);
+
+        // No owls indoors or in the Arena.
+        var quiet = new NightWildlifePlanner(variants: 2, rng: new Random(7));
+        var inside = new AmbientContext("interior_home", 22f, 0f, false, false, false);
+        var arena = new AmbientContext("arena_yard", 22f, 0f, false, false, false, InArena: true);
+        for (var i = 0; i < 200; i++)
+        {
+            Assert.Null(quiet.Update(in inside, 1f));
+            Assert.Null(quiet.Update(in arena, 1f));
+        }
     }
 }

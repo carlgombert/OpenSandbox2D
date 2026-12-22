@@ -5,12 +5,12 @@ public readonly record struct NightCall(int VariantIndex, float Volume, float Pi
 
 /// <summary>
 /// Schedules sparse, organic distant night wildlife calls (such as Tawny Owl hoots) during dusk and night,
-/// Stardew Valley style. Silent by day, in heavy rain, or while paused; gently muffled indoors. Pure C#.
+/// Stardew Valley style. Silent by day, in heavy rain, while paused, indoors and in the Arena. Pure C#.
 /// </summary>
 public sealed class NightWildlifePlanner
 {
-    private const float MinGapSeconds = 16f;
-    private const float MaxGapSeconds = 36f;
+    private const float MinGapSeconds = 28f;
+    private const float MaxGapSeconds = 60f;
 
     private readonly Random _rng;
     private readonly int _variants;
@@ -28,7 +28,7 @@ public sealed class NightWildlifePlanner
 
     public NightCall? Update(in AmbientContext ctx, float dt)
     {
-        if (dt <= 0f || ctx.Paused || ctx.InTitle || string.IsNullOrWhiteSpace(ctx.MapId))
+        if (dt <= 0f || ctx.Paused || ctx.InTitle || ctx.InArena || string.IsNullOrWhiteSpace(ctx.MapId))
             return null;
 
         var night = AmbientPlanner.NightFactor(ctx.Hour);
@@ -45,11 +45,9 @@ public sealed class NightWildlifePlanner
             _cooldown = Math.Min(_cooldown, NextGap(initial: true));
         }
 
-        // Loud bars and factories mask distant night owls completely.
+        // Owls are an outdoor sound only.
         var id = ctx.MapId;
-        if (id.Equals("interior_bar", StringComparison.OrdinalIgnoreCase)
-            || id.Equals("interior_como_tap", StringComparison.OrdinalIgnoreCase)
-            || id.Equals("interior_pressworks_factory", StringComparison.OrdinalIgnoreCase))
+        if (id.StartsWith("interior", StringComparison.OrdinalIgnoreCase))
             return null;
 
         _cooldown -= dt;
@@ -57,10 +55,9 @@ public sealed class NightWildlifePlanner
             return null;
 
         _cooldown = NextGap(initial: false);
-        var indoor = id.StartsWith("interior", StringComparison.OrdinalIgnoreCase);
         var rainAtten = 1f - Math.Clamp(ctx.WeatherRain / 0.35f, 0f, 1f) * 0.5f;
-        var baseVol = indoor ? 0.16f : 0.44f;
-        var vol = Math.Clamp(baseVol * night * rainAtten * (0.85f + (float)_rng.NextDouble() * 0.3f), 0.05f, 0.7f);
+        const float BaseVol = 0.26f;
+        var vol = Math.Clamp(BaseVol * night * rainAtten * (0.85f + (float)_rng.NextDouble() * 0.3f), 0.05f, 0.45f);
         var pitch = -0.06f + (float)_rng.NextDouble() * 0.12f;
         var pan = -0.72f + (float)_rng.NextDouble() * 1.44f;
         var variant = _rng.Next(_variants);

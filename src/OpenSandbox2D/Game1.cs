@@ -903,7 +903,8 @@ public partial class Game1 : Game
                 WeatherRain: wx.Rain,
                 WeatherWind: wx.WindSpeed,
                 WeatherGust: wx.Gust,
-                IsWinter: _calendar is { CurrentSeason: OpenSandbox2D.Seasons.Season.Winter });
+                IsWinter: _calendar is { CurrentSeason: OpenSandbox2D.Seasons.Season.Winter },
+                InArena: InArenaForAudio(world.Map.Id));
             _ambient.Update(in ctx, dt);
         }
         else
@@ -918,6 +919,12 @@ public partial class Game1 : Game
             _ambient.Update(in ctx, dt);
         }
     }
+
+    /// <summary>Arena maps, the Arena lobby, Battle Royale, or any running match: no music and no ambience.</summary>
+    private bool InArenaForAudio(string mapId) =>
+        IsArenaMatchRunning ||
+        WorldScene.IsArenaMap(mapId) ||
+        mapId.StartsWith("royale_", StringComparison.OrdinalIgnoreCase);
 
     private void DropFromBag(ItemStack? stack)
     {

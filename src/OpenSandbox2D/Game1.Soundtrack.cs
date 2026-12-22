@@ -76,7 +76,7 @@ public partial class Game1
             InTitle: _scenes.Current is TitleScene,
             MapId: world?.Map.Id,
             CutsceneId: cutsceneId,
-            ArenaRunning: IsArenaMatchRunning,
+            ArenaRunning: world is not null ? InArenaForAudio(world.Map.Id) : IsArenaMatchRunning,
             CasinoTableOpen: world?.IsCasinoOpen ?? false,
             WantedStars: world is not null && _police.Enabled ? _police.GetState(world.Player.PlayerId).Stars : 0,
             SecondsSinceViolence: _secondsSinceViolence);

@@ -11,7 +11,8 @@ public readonly record struct AmbientContext(
     float WeatherRain = 0f,
     float WeatherWind = 0f,
     float WeatherGust = 0f,
-    bool IsWinter = false);
+    bool IsWinter = false,
+    bool InArena = false);
 
 /// <summary>
 /// Computes target and smoothly crossfaded gains for each ambient soundscape bed. Pure C#, no MonoGame types.
@@ -62,6 +63,10 @@ public sealed class AmbientPlanner
             targets[NightCrickets] = 0.38f;
             targets[Water] = 0.16f;
         }
+        else if (ctx.InArena)
+        {
+            // Arena maps, the lobby and Battle Royale: no town, wildlife or weather beds (gunfire and callouts only).
+        }
         else if (!string.IsNullOrWhiteSpace(ctx.MapId))
         {
             var id = ctx.MapId;
@@ -81,15 +86,13 @@ public sealed class AmbientPlanner
             else if (id.StartsWith("interior_", StringComparison.OrdinalIgnoreCase))
             {
                 targets[Interior] = 1f;
-                // Faint dusk/night crickets heard softly through closed windows (silent in winter or rain).
-                if (!ctx.IsWinter && night > 0.02f)
-                    targets[NightCrickets] = night * 0.14f * critterRainDuck;
+                // No night wildlife indoors: the room tone alone.
             }
             else
             {
                 var rainDuck = 1f - rain * 0.45f;
                 targets[TownDay] = (1f - night) * 0.9f * rainDuck;
-                targets[TownNight] = night * 0.95f * rainDuck;
+                targets[TownNight] = night * 0.6f * rainDuck;
 
                 var water = Math.Clamp(ctx.WaterProximity, 0f, 1f);
                 if (id.Equals("beach", StringComparison.OrdinalIgnoreCase))
@@ -99,12 +102,12 @@ public sealed class AmbientPlanner
                 // Stardew-style dusk/night wildlife ambience (silent in winter, ducked when raining).
                 if (!ctx.IsWinter && night > 0.01f)
                 {
-                    targets[NightCrickets] = night * 0.92f * critterRainDuck;
+                    targets[NightCrickets] = night * 0.5f * critterRainDuck;
                     var frogPresence = water > 0.05f ? MathF.Max(0.30f, water) : 0f;
                     if (id.Equals("north_meadow", StringComparison.OrdinalIgnoreCase) ||
                         id.Equals("farm", StringComparison.OrdinalIgnoreCase))
                         frogPresence = MathF.Max(frogPresence, 0.35f);
-                    targets[NightFrogs] = night * frogPresence * 0.80f * critterRainDuck;
+                    targets[NightFrogs] = night * frogPresence * 0.42f * critterRainDuck;
                 }
             }
 
