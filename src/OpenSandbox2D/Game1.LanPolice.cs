@@ -59,6 +59,16 @@ public partial class Game1
             npc.X + Npc.BodyWidth * 0.5f, npc.Y + Npc.BodyHeight * 0.5f, _npcWorld, LookupMap, victimNpcId: npc.Id);
     }
 
+    /// <summary>A guest's unarmed melee hit/grab on <paramref name="npc"/>: non-lethal brawl response.</summary>
+    private void ReportGuestMeleeHit(int netId, Npc npc)
+    {
+        if (!_police.Enabled || npc.IsSparring)
+            return;
+        var kind = _police.IsLawEnforcement(npc) ? CrimeKind.BrawlOfficer : CrimeKind.Brawl;
+        _police.ReportCrime(NetProtocol.SimIdFor(netId), kind, npc.MapId,
+            npc.X + Npc.BodyWidth * 0.5f, npc.Y + Npc.BodyHeight * 0.5f, _npcWorld, LookupMap, victimNpcId: npc.Id);
+    }
+
     private void OnGuestPoliceRequest(int netId, PoliceRequestMessage req)
     {
         if (!_police.Enabled)

@@ -179,9 +179,12 @@ public sealed partial class WorldScene
             _combat.Fx.ClearCorpse(rp.BodyId);
             var facing = Enum.IsDefined(typeof(Facing), (int)s.Facing) ? (Facing)s.Facing : Facing.South;
             var (column, lift) = BodyFrames.Unpack(s.AnimFrame);
-            drawables.Add((footY, () => DrawBody(
-                spriteBatch, spriteId, x, y, Player.BodyWidth, Player.BodyHeight, facing, column, lift: lift, remote: rp)));
-            if (s.GunDrawn && !string.IsNullOrEmpty(s.WeaponId))
+            var rpPose = MeleePose.FromNet(rp.Melee, facing, _meleeFx.Clock);
+            var rpSortY = footY + (rpPose.Active ? MeleeSortBias(rpPose) : 0f);
+            drawables.Add((rpSortY, () => DrawBody(
+                spriteBatch, spriteId, x, y, Player.BodyWidth, Player.BodyHeight, facing, column, lift: lift, remote: rp,
+                meleePose: rpPose.Active ? rpPose : null, meleeActorId: rp.MeleeKey)));
+            if (s.GunDrawn && !string.IsNullOrEmpty(s.WeaponId) && !rpPose.Lying)
                 _combat.AddRemoteGun(drawables, spriteBatch, s.WeaponId,
                     footX, footY, s.AimX, s.AimY);
         }

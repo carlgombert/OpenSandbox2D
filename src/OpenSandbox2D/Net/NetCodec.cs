@@ -40,7 +40,9 @@ public static partial class NetCodec
         RoyaleDrop = 31,
         RoyaleWorldOp = 32,
         RoyaleStorm = 33,
-        WeatherSnapshot = 34
+        WeatherSnapshot = 34,
+        MeleePoseSnapshot = 35,
+        MeleeAction = 36
     }
 
     private const int MaxListCount = 4096;
@@ -412,7 +414,7 @@ public static partial class NetCodec
                 w.Write(m.StrikeSeed);
                 break;
             default:
-                if (!TryWriteRoyale(w, message))
+                if (!TryWriteRoyale(w, message) && !TryWriteMelee(w, message))
                     throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
                 break;
         }
@@ -612,7 +614,7 @@ public static partial class NetCodec
                     r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
                     r.ReadSingle(), r.ReadSingle(), r.ReadInt32(), r.ReadSingle(), r.ReadInt32());
             default:
-                return TryReadRoyale(tag, r) ?? throw new InvalidDataException($"Unknown message tag {(byte)tag}");
+                return TryReadRoyale(tag, r) ?? TryReadMelee(tag, r) ?? throw new InvalidDataException($"Unknown message tag {(byte)tag}");
         }
     }
 

@@ -1,4 +1,5 @@
 using OpenSandbox2D.Combat;
+using OpenSandbox2D.Combat.Melee;
 
 namespace OpenSandbox2D.Net;
 
@@ -29,7 +30,15 @@ public sealed class RemotePlayer
     public bool HasState => State is not null;
     /// <summary>The limbs their owner reports missing, for the damaged sheet and corpse.</summary>
     public BodyDamageState Damage { get; } = new();
+    /// <summary>Mirrored health for melee targeting (updated from <see cref="PlayerStateMessage"/>).</summary>
+    public Health Health { get; } = new(Entities.Player.DefaultMaxHealth);
+    /// <summary>Mirrored consciousness for melee targeting and police arrest checks.</summary>
+    public Consciousness Consciousness { get; } = new();
+    /// <summary>Latest replicated melee pose state sent by this player's owner.</summary>
+    public NetMeleeState Melee { get; set; } = NetMeleeState.Empty;
+    public bool IsUnconscious => Melee.IsUnconscious || Consciousness.IsUnconscious;
     public string BodyId => $"__remote{NetId}";
+    public string MeleeKey => $"p:{NetId}";
 
     public void Apply(PlayerStateMessage state)
     {
@@ -38,7 +47,13 @@ public sealed class RemotePlayer
                    MathF.Abs(state.X - X) > SnapDistance ||
                    MathF.Abs(state.Y - Y) > SnapDistance;
         State = state;
+        Health.Set(state.Health);
         Damage.SetSeveredLimbs((DismemberedParts)state.Severed);
+        if (state.Health <= 0)
+        {
+            Melee = NetMeleeState.Empty;
+            Consciousness.Reset();
+        }
         if (jump)
         {
             X = state.X;

@@ -124,7 +124,7 @@ public sealed class PoliceSystem
         var map = mapLookup(mapId);
         var nav = map is not null ? npcWorld.NavCache.GetOrBuild(map) : null;
 
-        var officerCrime = kind is CrimeKind.AssaultOfficer or CrimeKind.MurderOfficer or CrimeKind.ResistingArrest;
+        var officerCrime = kind is CrimeKind.AssaultOfficer or CrimeKind.MurderOfficer or CrimeKind.ResistingArrest or CrimeKind.BrawlOfficer;
         var officerWitnessed = forceDirect || officerCrime ||
                                (state.IsWanted && state.Phase == WantedPhase.Active) ||
                                HasNearbyOfficer(mapId, x, y, _config.Crimes.OfficerHearingRange, npcWorld, nav);
@@ -483,7 +483,7 @@ public sealed class PoliceSystem
         {
             var agent = npcWorld.Agents[i];
             var npc = agent.Entity;
-            if (npc.IsDead || !IsLawEnforcement(npc))
+            if (npc.IsDead || npc.IsUnconscious || !IsLawEnforcement(npc))
                 continue;
 
             var unit = GetUnit(npc.Id);
@@ -592,15 +592,16 @@ public sealed class PoliceSystem
             closestOfficer is not null &&
             closestOfficerDist <= _config.SurrenderRadius;
 
+        // Automatic detention only happens once officers knock the suspect out (voluntary E surrender still works while conscious).
         var canAutoArrest =
-            allowNonLethalDetain &&
+            p.IsUnconscious &&
             closestOfficer is not null &&
             closestOfficerDist <= _config.ArrestRadius;
 
         if (canAutoArrest && closestOfficer is not null)
         {
             var prevProgress = state.ArrestProgress;
-            state.ArrestProgress = MathF.Min(1f, state.ArrestProgress + dt / MathF.Max(0.2f, _config.ArrestHoldSeconds));
+            state.ArrestProgress = MathF.Min(1f, state.ArrestProgress + dt * 1.6f / MathF.Max(0.2f, _config.ArrestHoldSeconds));
             state.ArrestingOfficerId = closestOfficer.Entity.Id;
 
             if (prevProgress < 0.05f && state.ArrestProgress >= 0.05f)
@@ -692,7 +693,7 @@ public sealed class PoliceSystem
             if (brain.WitnessedCrimePlayerId != p.PlayerId || brain.WitnessReportTimer <= 0f)
                 continue;
 
-            if (agent.Entity.IsDead)
+            if (agent.Entity.IsDead || agent.Entity.IsUnconscious)
             {
                 brain.WitnessReportTimer = 0f;
                 brain.WitnessedCrimePlayerId = null;
@@ -817,6 +818,9 @@ public sealed class PoliceSystem
         var wantsStandoff = isArmed && state.Stars == 1 && !state.LethalAuthorized;
         brain.PoliceArrestOnly = wantsDetain || wantsStandoff;
         brain.PoliceTargetArmed = wantsStandoff;
+        npc.FightingUnarmed = wantsDetain;
+        if (wantsDetain)
+            npc.MeleeRole = OpenSandbox2D.Combat.Melee.MeleeAiRole.PoliceSubdue;
 
         var rec = brain.GetOrCreateThreat(p.PlayerId);
         rec.LastSeenMapId = state.LastKnownMapId;
@@ -992,7 +996,12 @@ public sealed class PoliceSystem
         if (kind == CrimeKind.PublicGunshot)
             state.GunshotHeatCooldown = _config.Crimes.GunshotHeatCooldown;
 
-        if (kind is CrimeKind.AssaultOfficer or CrimeKind.MurderOfficer or CrimeKind.ResistingArrest)
+        if (kind == CrimeKind.BrawlOfficer)
+        {
+            // Unarmed brawl with an officer: officers subdue non-lethally instead of drawing guns
+            state.Heat = MathF.Max(state.Heat, _config.ThresholdForStar(1));
+        }
+        else if (kind is CrimeKind.AssaultOfficer or CrimeKind.MurderOfficer or CrimeKind.ResistingArrest)
         {
             state.LethalAuthorized = true;
             state.RecentResistanceTimer = kind switch
@@ -1018,7 +1027,7 @@ public sealed class PoliceSystem
         state.TimeSinceSpotted = 0f;
 
         _events.Add(new PoliceEvent(PoliceEventKind.CrimeReported, state.PlayerId, _config.StarsForHeat(state.Heat), mapId, x, y));
-        UpdateStarsFromHeat(state, prevStars, mapId, x, y, npcWorld);
+        UpdateStarsFromHeat(state, prevStars, mapId, x, y, npcWorld, kind);
     }
 
     private void UpdateStarsFromHeat(
@@ -1027,7 +1036,8 @@ public sealed class PoliceSystem
         string mapId,
         float x,
         float y,
-        NpcWorld npcWorld)
+        NpcWorld npcWorld,
+        CrimeKind kind = CrimeKind.None)
     {
         var nextStars = _config.StarsForHeat(state.Heat);
         if (nextStars <= 0)
@@ -1038,7 +1048,9 @@ public sealed class PoliceSystem
         state.AnyOfficerHasLos = true;
         SyncTierDerived(state);
         var tier = _config.TierFor(nextStars)!;
-        if (tier.LethalByDefault)
+        if (tier.LethalByDefault && nextStars >= 3)
+            state.LethalAuthorized = true;
+        else if (tier.LethalByDefault && kind != CrimeKind.Brawl && kind != CrimeKind.BrawlOfficer)
             state.LethalAuthorized = true;
 
         state.EvadeDuration = tier.SearchDurationSeconds;

@@ -218,12 +218,19 @@ public partial class Game1
         }
 
         host.TickBeacon(dt, _clock.Day, _clock.Hour, PoliceEnabled);
+        TickOffMapNpcConsciousness(dt);
         if (!host.GuestIds.Any())
             return;
 
         SendGuestWarrants(dt);
-        if (Tick(ref _lanStateTimer, dt, NetProtocol.PlayerStateInterval) && LocalState() is { } state)
-            host.Broadcast(state);
+        if (Tick(ref _lanStateTimer, dt, NetProtocol.PlayerStateInterval))
+        {
+            if (LocalState() is { } state)
+                host.Broadcast(state);
+            if (_scenes.Current is WorldScene mw && mw.CaptureMeleePoseSnapshot() is { } meleeSnap)
+                host.Broadcast(meleeSnap);
+            BroadcastOffMapNpcMelee(host);
+        }
         if (Tick(ref _lanNpcTimer, dt, NetProtocol.NpcSnapshotInterval))
         {
             var allNpcs = _arenaBotNpcs.Count > 0 ? _npcWorld.All.Concat(_arenaBotNpcs) : _npcWorld.All;
@@ -285,6 +292,12 @@ public partial class Game1
                     rpl.LookDirty = true;
                 }
                 host.Broadcast(normalized, exceptNetId: netId);
+                break;
+            case MeleePoseSnapshotMessage mp:
+                HandleGuestMeleePose(netId, mp, host);
+                break;
+            case MeleeActionMessage ma:
+                HandleGuestMeleeAction(netId, ma, world, host);
                 break;
             default:
                 HandleHostArenaNetMessage(netId, message);
@@ -363,8 +376,13 @@ public partial class Game1
         if (_arenaBotNpcs.Count > 0)
             _arenaBotSync.Update(_arenaBotNpcs, dt);   // glide between the host's 10 Hz snapshots
         TickGuestPoliceTimers(dt);
-        if (Tick(ref _lanStateTimer, dt, NetProtocol.PlayerStateInterval) && LocalState() is { } state)
-            client.Send(state);
+        if (Tick(ref _lanStateTimer, dt, NetProtocol.PlayerStateInterval))
+        {
+            if (LocalState() is { } state)
+                client.Send(state);
+            if (_scenes.Current is WorldScene mw && mw.CaptureMeleePoseSnapshot() is { } meleeSnap)
+                client.Send(meleeSnap);
+        }
     }
 
     private void OnHostMessage(NetMessage message)
@@ -438,6 +456,13 @@ public partial class Game1
                 break;
             case WeatherSnapshotMessage wx when _lanJoined:
                 ApplyRemoteWeather(wx);
+                break;
+            case MeleePoseSnapshotMessage mp when _lanJoined && mp.SenderNetId != LocalNetId:
+                ApplyRemotePlayerMeleePoses(mp);
+                world?.ApplyNetMeleePoseSnapshot(mp);
+                break;
+            case MeleeActionMessage ma when _lanJoined && ma.SenderNetId != LocalNetId:
+                world?.ApplyNetMeleeAction(ma, out _);
                 break;
             default:
                 if (_lanJoined)
@@ -552,7 +577,9 @@ public partial class Game1
                 GunDrawn: s.GunDrawn,
                 AimX: s.AimX,
                 AimY: s.AimY,
-                TalkingToNpcId: string.IsNullOrEmpty(s.TalkingToNpcId) ? null : s.TalkingToNpcId));
+                TalkingToNpcId: string.IsNullOrEmpty(s.TalkingToNpcId) ? null : s.TalkingToNpcId,
+                WeaponEquipped: !string.IsNullOrEmpty(s.WeaponId),
+                IsUnconscious: rp.IsUnconscious));
         }
 
         return _lanObs;
@@ -596,6 +623,124 @@ public partial class Game1
 
     private static PlayerAppearance FromNetLook(NetLook l) => new(l.Haircut, l.HairColor, l.Outfit, l.Skin,
         string.IsNullOrWhiteSpace(l.Headgear) ? "none" : l.Headgear);
+
+    private void HandleGuestMeleePose(int netId, MeleePoseSnapshotMessage mp, NetHost host)
+    {
+        var expectedKey = $"p:{netId}";
+        var ownEntries = new List<MeleePoseNet>(1);
+        for (var i = 0; i < mp.Entries.Count; i++)
+        {
+            if (string.Equals(mp.Entries[i].ActorKey, expectedKey, StringComparison.OrdinalIgnoreCase))
+                ownEntries.Add(mp.Entries[i]);
+        }
+
+        if (ownEntries.Count == 0)
+            return;
+
+        var normalized = new MeleePoseSnapshotMessage(netId, mp.MapId, ownEntries);
+        ApplyRemotePlayerMeleePoses(normalized);
+        host.Broadcast(normalized, exceptNetId: netId);
+    }
+
+    private void ApplyRemotePlayerMeleePoses(MeleePoseSnapshotMessage mp)
+    {
+        for (var i = 0; i < mp.Entries.Count; i++)
+        {
+            var e = mp.Entries[i];
+            if (!e.ActorKey.StartsWith("p:", StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (!int.TryParse(e.ActorKey[2..], out var id) || !_remotes.TryGetValue(id, out var rp))
+                continue;
+            rp.Melee = e.State;
+            rp.Consciousness.Set(
+                e.State.DazeFraction * _meleeConfig.Daze.Max,
+                e.State.IsUnconscious ? 5f : 0f,
+                e.State.IsGroggy ? 3f : 0f);
+        }
+    }
+
+    private void HandleGuestMeleeAction(int netId, MeleeActionMessage ma, WorldScene? world, NetHost host)
+    {
+        // A guest can only initiate melee as themselves
+        var normalized = ma with { SenderNetId = netId, AttackerKey = $"p:{netId}" };
+
+        if (world is not null && string.Equals(world.Map.Id, normalized.MapId, StringComparison.OrdinalIgnoreCase))
+        {
+            if (world.ApplyNetMeleeAction(normalized, out var hitNpc) && hitNpc is not null &&
+                normalized.Kind is MeleeActionKind.Hit or MeleeActionKind.Grabbed or MeleeActionKind.Thrown)
+            {
+                ReportGuestMeleeHit(netId, hitNpc);
+            }
+        }
+        else if (normalized.TargetKey.StartsWith("n:", StringComparison.OrdinalIgnoreCase))
+        {
+            // Guest hit an NPC on a map the host is not currently viewing: apply authoritatively here
+            var npcId = normalized.TargetKey[2..];
+            if (_npcWorld.Find(npcId) is { IsDead: false } npc)
+            {
+                if (normalized.Kind is MeleeActionKind.Hit or MeleeActionKind.Thrown)
+                {
+                    var dmg = Math.Clamp(normalized.Damage, 0, 25);
+                    if (dmg > 0)
+                        npc.Health.Damage(dmg, minHealth: _meleeConfig.Lethal ? 0 : 1);
+                    var daze = Math.Clamp(normalized.Daze, 0f, 120f);
+                    if (daze > 0f)
+                        npc.Consciousness.AddDaze(daze, _meleeConfig.Daze);
+                }
+
+                if (normalized.Kind is MeleeActionKind.Hit or MeleeActionKind.Grabbed or MeleeActionKind.Thrown)
+                {
+                    if (_remotes.TryGetValue(netId, out var attacker))
+                        _npcWorld.NotifyMeleeHit(npc.Id, attacker.SimId, attacker.X, attacker.Y, npc.MapId, attackerArmed: false);
+                    ReportGuestMeleeHit(netId, npc);
+                }
+            }
+        }
+
+        host.Broadcast(normalized, exceptNetId: netId);
+    }
+
+    private void TickOffMapNpcConsciousness(float dt)
+    {
+        var hostMap = (_scenes.Current as WorldScene)?.Map.Id;
+        foreach (var npc in _npcWorld.All)
+        {
+            if (npc.IsDead || string.Equals(npc.MapId, hostMap, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (npc.IsUnconscious || npc.Consciousness.IsGroggy || npc.Consciousness.Daze > 0f)
+                npc.Consciousness.Tick(dt, _meleeConfig.Daze);
+        }
+    }
+
+    private void BroadcastOffMapNpcMelee(NetHost host)
+    {
+        var hostMap = (_scenes.Current as WorldScene)?.Map.Id;
+        Dictionary<string, List<MeleePoseNet>>? byMap = null;
+        foreach (var npc in _npcWorld.All)
+        {
+            if (npc.IsDead || string.Equals(npc.MapId, hostMap, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (!npc.IsUnconscious && !npc.Consciousness.IsGroggy && npc.Consciousness.Daze <= 0.5f)
+                continue;
+            byMap ??= new Dictionary<string, List<MeleePoseNet>>(StringComparer.OrdinalIgnoreCase);
+            if (!byMap.TryGetValue(npc.MapId, out var list))
+            {
+                list = new List<MeleePoseNet>();
+                byMap[npc.MapId] = list;
+            }
+
+            var st = NetMeleeState.Capture(
+                new Combat.Melee.MeleeFighter { State = npc.IsUnconscious ? Combat.Melee.FighterState.Unconscious : Combat.Melee.FighterState.Idle },
+                npc.Consciousness,
+                _meleeConfig.Daze);
+            list.Add(new MeleePoseNet("n:" + npc.Id, st));
+        }
+
+        if (byMap is null)
+            return;
+        foreach (var kv in byMap)
+            host.Broadcast(new MeleePoseSnapshotMessage(LocalNetId, kv.Key, kv.Value));
+    }
 
     private void BroadcastLocalLook()
     {

@@ -37,6 +37,8 @@ public sealed class HarnessArgs
     public string? Poses { get; init; }
     /// <summary>Kill the player for a screenshot: weapon[:head|body|leg|blast[:seconds]].</summary>
     public string? Death { get; init; }
+    /// <summary>Melee showcase or move screenshot: showcase|strike|kick|guard|clinch|suplex|throw|ko.</summary>
+    public string? Melee { get; init; }
     /// <summary>Run a cutscene to a timestamp before the shot: "train:from:to[:seconds]" or "id[:seconds]".</summary>
     public string? Cutscene { get; init; }
     /// <summary>Run the NPC AI for this many game seconds at <see cref="Hour"/> before the shot (to see schedules play out).</summary>
@@ -84,6 +86,7 @@ public sealed class HarnessArgs
             string? fishing = null;
             string? poses = null;
             string? death = null;
+            string? melee = null;
             string? cutscene = null;
             float? settle = null;
             var flags = new List<string>();
@@ -200,6 +203,16 @@ public sealed class HarnessArgs
 
                     death = args[++i];
                 }
+                else if (flag == "--melee")
+                {
+                    if (i + 1 >= args.Length)
+                    {
+                        error = "--melee requires showcase|strike|kick|guard|clinch|suplex|throw|ko.";
+                        return false;
+                    }
+
+                    melee = args[++i];
+                }
                 else if (flag == "--fishing")
                 {
                     if (i + 1 >= args.Length)
@@ -279,6 +292,7 @@ public sealed class HarnessArgs
                 Fishing = fishing,
                 Poses = poses,
                 Death = death,
+                Melee = melee,
                 Cutscene = cutscene,
                 Settle = settle,
                 Flags = flags,

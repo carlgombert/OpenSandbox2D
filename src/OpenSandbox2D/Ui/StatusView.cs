@@ -28,6 +28,8 @@ public sealed class StatusView
 
     private static Rectangle BleedBadgeRect() => new(4, 36, 46, 11);
 
+    private static Rectangle DazeBarRect(bool bleeding) => new(4, bleeding ? 49 : 36, StatusWidth, 10);
+
     private Rectangle ClockRect(HudState s)
     {
         var place = _locations.For(s.MapId);
@@ -60,6 +62,22 @@ public sealed class StatusView
             _paint.Rect(sb, badge.X + 5, badge.Y + 7, 1, 1, Palette.Blood);
         }
 
+        if (s.PlayerDazeFraction > 0.02f || s.MeleeStatusEn is not null)
+        {
+            var dr = DazeBarRect(s.PlayerBleeding);
+            _paint.Panel(sb, dr, PanelStyle.Plaque);
+            var bar = new Rectangle(dr.X + 4, dr.Y + 6, dr.Width - 8, 2);
+            _paint.Rect(sb, bar, Palette.Named("soot"));
+            var fillW = (int)MathF.Round(bar.Width * Math.Clamp(s.PlayerDazeFraction, 0f, 1f));
+            if (fillW > 0)
+            {
+                var fillColor = s.PlayerUnconscious ? Palette.Named("coral")
+                    : s.PlayerDazeFraction >= 0.7f ? Palette.Gold
+                    : Palette.Named("amber");
+                _paint.Rect(sb, bar.X, bar.Y, fillW, bar.Height, fillColor);
+            }
+        }
+
         var c = ClockRect(s);
         _paint.Panel(sb, c, PanelStyle.Plaque);
         var night = s.IsDaylight is { } day ? !day : HudFormat.IsNight(s.Hour);
@@ -79,6 +97,16 @@ public sealed class StatusView
         {
             var badge = BleedBadgeRect();
             t.Draw("BLEED", badge.X + 11, badge.Y + 2.5f, HudLayout.Tiny + 0.5f, Palette.Named("coral"));
+        }
+
+        if (s.PlayerDazeFraction > 0.02f || s.MeleeStatusEn is not null)
+        {
+            var dr = DazeBarRect(s.PlayerBleeding);
+            var label = s.MeleeStatusEn ?? "DAZE";
+            var col = s.MeleeStatusEn is "GUARD" or "CLINCH" ? Palette.Sky
+                : s.PlayerGroggy || s.PlayerUnconscious ? Palette.Gold
+                : Palette.Paper;
+            t.Draw(label, dr.X + 4, dr.Y + 0.5f, HudLayout.Tiny, col);
         }
 
         var c = ClockRect(s);

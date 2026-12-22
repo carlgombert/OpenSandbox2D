@@ -27,6 +27,8 @@ public sealed class CrimeHeatConfig
     public float AssaultOfficer { get; init; } = 45f;
     public float MurderOfficer { get; init; } = 85f;
     public float ResistingArrest { get; init; } = 28f;
+    public float Brawl { get; init; } = 16f;
+    public float BrawlOfficer { get; init; } = 32f;
     /// <summary>Minimum seconds between repeated gunshot heat ticks from rapid-fire weapons.</summary>
     public float GunshotHeatCooldown { get; init; } = 1.6f;
     /// <summary>Seconds a civilian takes to call the militia after witnessing a crime.</summary>
@@ -45,6 +47,8 @@ public sealed class CrimeHeatConfig
         CrimeKind.AssaultOfficer => AssaultOfficer,
         CrimeKind.MurderOfficer => MurderOfficer,
         CrimeKind.ResistingArrest => ResistingArrest,
+        CrimeKind.Brawl => Brawl,
+        CrimeKind.BrawlOfficer => BrawlOfficer,
         _ => 0f
     };
 }

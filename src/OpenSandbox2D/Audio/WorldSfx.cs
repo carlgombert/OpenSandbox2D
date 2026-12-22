@@ -48,6 +48,13 @@ public static class WorldSfx
 
     public const string ThunderNear = "thunder_near";
     public const string ThunderFar = "thunder_far";
+    public const string MeleeWhoosh = "melee_whoosh";
+    public const string MeleeHit = "melee_hit";
+    public const string MeleeHeavy = "melee_heavy";
+    public const string MeleeBlock = "melee_block";
+    public const string MeleeGrab = "melee_grab";
+    public const string MeleeSlam = "melee_slam";
+    public const string MeleeKo = "melee_ko";
 
     /// <summary>All world-feel recipe ids expected to exist in content/data/sfx.json.</summary>
     public static readonly IReadOnlyList<string> AllIds =
@@ -60,7 +67,8 @@ public static class WorldSfx
         SleepStart, SleepWake,
         DecorLift, DecorRotate, DecorPlace, DecorStore,
         PoliceWhistle, PoliceSiren, PoliceRadio, PoliceCuffs, WantedUp, WantedClear,
-        ThunderNear, ThunderFar
+        ThunderNear, ThunderFar,
+        MeleeWhoosh, MeleeHit, MeleeHeavy, MeleeBlock, MeleeGrab, MeleeSlam, MeleeKo
     ];
 
     /// <summary>Deterministic vocal pitch offset in [-0.22, +0.22] octaves per speaker.</summary>

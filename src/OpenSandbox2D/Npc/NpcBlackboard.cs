@@ -27,6 +27,7 @@ public enum ThreatReason
 public enum NpcGoalKind
 {
     Dead,
+    Unconscious,
     DialogueLock,
     Flee,
     WitnessFlee,

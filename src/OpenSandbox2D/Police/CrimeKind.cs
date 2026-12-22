@@ -10,7 +10,11 @@ public enum CrimeKind
     MurderCivilian = 4,
     AssaultOfficer = 5,
     MurderOfficer = 6,
-    ResistingArrest = 7
+    ResistingArrest = 7,
+    /// <summary>Unarmed fist fight / melee assault on a civilian (non-lethal response).</summary>
+    Brawl = 8,
+    /// <summary>Unarmed melee assault on a militia officer (subdue non-lethally while suspect is unarmed).</summary>
+    BrawlOfficer = 9
 }
 
 /// <summary>Current pursuit state for one player.</summary>
