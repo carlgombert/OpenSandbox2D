@@ -25,6 +25,119 @@ public class MarketEngineTests
     private static MarketConfig LoadConfig() =>
         MarketDataLoader.LoadFromDirectory(Path.Combine(RepoRoot(), "content", "data", "market"));
 
+    // ---------------------------------------------------------------- rebounds after in-game events
+
+    private const string ReboundTicker = "RECW";
+
+    /// <summary>The shipped market with one test rule: a hit on RecWell with the given lasting share.</summary>
+    private static MarketConfig WithTestRule(double permanentShare, double followUpChance = 0.0)
+    {
+        var cfg = LoadConfig();
+        var rule = new GameEventRule("test_hit", "test_hit", null, null, 0, 24,
+            new[] { new ShockTarget(ReboundTicker, null, null, -0.1) }, new[] { "Test incident at RecWell" },
+            PermanentShare: permanentShare, RecoveryHalfLifeHours: 24, FollowUpChance: followUpChance);
+        return new MarketConfig
+        {
+            Exchange = cfg.Exchange,
+            Factors = cfg.Factors,
+            Sectors = cfg.Sectors,
+            Links = cfg.Links,
+            Stocks = cfg.Stocks,
+            Ambient = cfg.Ambient,
+            Rumours = cfg.Rumours,
+            GameEvents = new[] { rule },
+            Text = cfg.Text
+        };
+    }
+
+    [Fact]
+    public void TemporaryEventDropRecovers_PermanentOneStays()
+    {
+        // Same seed, same random draws: the two runs differ only in how much of the hit is lasting.
+        var temporary = new MarketEngine(WithTestRule(0.0), 11UL, seedHistory: false, startDay: 3, startHour: 10f);
+        var lasting = new MarketEngine(WithTestRule(1.0), 11UL, seedHistory: false, startDay: 3, startHour: 10f);
+        var before = temporary.GetPrice(ReboundTicker);
+        Assert.Equal("test_hit", temporary.TriggerGameEvent("test_hit"));
+        Assert.Equal("test_hit", lasting.TriggerGameEvent("test_hit"));
+        Assert.Equal(lasting.GetPrice(ReboundTicker), temporary.GetPrice(ReboundTicker), 6);
+        Assert.True(temporary.GetPrice(ReboundTicker) < before, "the hit lands at once in both");
+
+        // ~11 recovery half-lives later the temporary hit has come back; the lasting one has not.
+        temporary.AdvanceTo(14, 12f);
+        lasting.AdvanceTo(14, 12f);
+        var hit = 0.1 * temporary.Config.Exchange.GameEventImpactScale;
+        var gap = Math.Log(temporary.GetPrice(ReboundTicker) / lasting.GetPrice(ReboundTicker));
+        // The spread of the permanent share (±0.12) can keep up to 12% of the hit in either run.
+        Assert.InRange(gap, hit * 0.8, hit * 1.1);
+    }
+
+    [Fact]
+    public void RepeatedIncidentsAtOneCompanyDoMoreLastingDamage()
+    {
+        var ex = LoadConfig().Exchange;
+        Assert.Equal(0.2, MarketEngine.RepeatedPermanentShare(0.2, 0, ex), 6);
+        Assert.Equal(0.2 + ex.RepeatPermanentStep, MarketEngine.RepeatedPermanentShare(0.2, 1, ex), 6);
+        Assert.Equal(ex.MaxPermanentShare, MarketEngine.RepeatedPermanentShare(0.2, 20, ex), 6);
+        // News that is already all lasting (a harvest) is never capped down.
+        Assert.Equal(1.0, MarketEngine.RepeatedPermanentShare(1.0, 3, ex), 6);
+    }
+
+    [Fact]
+    public void FollowUpBadNewsArrivesADayOrTwoLater()
+    {
+        var engine = new MarketEngine(WithTestRule(0.2, followUpChance: 1.0), 5UL, seedHistory: false, startDay: 3, startHour: 10f);
+        engine.TriggerGameEvent("test_hit");
+        var name = engine.Config.Stocks.First(s => s.Ticker == ReboundTicker).NameEn;
+        var expected = engine.Config.Text.FollowUp.Select(f => f.Replace("{name}", name)).ToHashSet();
+        bool HasFollowUp() => engine.News.Any(n => expected.Contains(n.HeadlineEn));
+        engine.AdvanceTo(3, 10f + (float)engine.Config.Exchange.FollowUpMinHours - 1f);
+        Assert.False(HasFollowUp());
+        engine.AdvanceTo(6, 12f);
+        Assert.True(HasFollowUp());
+    }
+
+    [Fact]
+    public void RepeatedArenaMatchesMoveTheStockLessEachTime()
+    {
+        Assert.Equal(1.0, MarketEngine.RepeatFadeScale(0.55, 0), 6);
+        Assert.Equal(0.55, MarketEngine.RepeatFadeScale(0.55, 1), 6);
+        Assert.Equal(0.55 * 0.55, MarketEngine.RepeatFadeScale(0.55, 2), 6);
+        Assert.Equal(1.0, MarketEngine.RepeatFadeScale(1.0, 5), 6);
+
+        var cfg = LoadConfig();
+        var arena = cfg.GameEvents.Single(r => r.EventType == "arena_match");
+        Assert.InRange(cfg.Exchange.PersistenceFor(arena).RepeatFade, 0.3, 0.8);
+
+        // In the engine: fire the shipped rule every 7 game hours (past its cooldown) and watch the bumps shrink.
+        var engine = new MarketEngine(cfg, 3UL, seedHistory: false, startDay: 3, startHour: 9.5f);
+        var fair = new List<double>();
+        for (var i = 0; i < 3; i++)
+        {
+            var before = engine.SaveState().Stocks.Single(s => s.Ticker == "ARNA").FairValue;
+            Assert.Equal("arena_match_done", engine.TriggerGameEvent("arena_match", "arena_yard"));
+            var after = engine.SaveState().Stocks.Single(s => s.Ticker == "ARNA").FairValue;
+            fair.Add(Math.Log(after / before));
+            engine.AdvanceTo(3 + (i + 1) * 7 / 24, 9.5f + ((i + 1) * 7) % 24);
+        }
+
+        Assert.True(fair[0] > 0.05, $"first match lifts ARNA ({fair[0]:0.000})");
+        Assert.Equal(fair[0] * 0.55, fair[1], 3);
+        Assert.Equal(fair[0] * 0.55 * 0.55, fair[2], 3);
+    }
+
+    [Fact]
+    public void RecoveryInProgressSurvivesSaveAndLoad()
+    {
+        var a = new MarketEngine(WithTestRule(0.0), 21UL, seedHistory: false, startDay: 3, startHour: 10f);
+        a.TriggerGameEvent("test_hit");
+        a.AdvanceTo(3, 15f);
+        var b = new MarketEngine(WithTestRule(0.0), 99UL, seedHistory: false, startDay: 3, startHour: 10f);
+        b.LoadState(a.SaveState());
+        a.AdvanceTo(9, 12f);
+        b.AdvanceTo(9, 12f);
+        Assert.Equal(a.GetPrice(ReboundTicker), b.GetPrice(ReboundTicker), 6);
+    }
+
     [Fact]
     public void MarketSeasonFollowsAttachedCalendar()
     {

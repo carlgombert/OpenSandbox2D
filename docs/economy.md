@@ -65,3 +65,28 @@ All game-event shock magnitudes are multiplied by a single tuning knob, `gameEve
 - The engine uses a deterministic 64-bit PRNG (`SplitMix64`) seeded on new games, so unit tests are repeatable while gameplay sessions vary.
 - Full market state (prices, fair values, volatility, candle history, macro factors, active shocks, active rumours, news ticker, and per-player portfolios) persists in `SaveData`.
 - In LAN co-op, the host runs the sole authoritative `MarketEngine`, keeps one `Portfolio` per player id (`0..3`), broadcasts compact snapshots to guests, and validates/executes guest trade requests over `NetProtocol`.
+
+## Rebounds after in-game events
+
+An in-game event's move is split into lasting damage and a temporary part, as real markets split news about a company's value from fear, forced selling and disruption.
+
+- **The whole hit lands at once.** The price reacts to the full move (with the usual random over- or underreaction).
+- **Only `permanentShare` stays.** The rest drifts back, in both fair value and price, with half-life `recoveryHalfLifeHours`. Recovery that happens while the exchange is shut lands as a gap at the next open.
+- **The share is uncertain.** It is drawn within ± `permanentShareSpread` of its mean, so some crashes stick and some bounce back fully.
+- **Repeated trouble sticks.** Each earlier bad-news incident at the same company within `repeatWindowHours` adds `repeatPermanentStep` to the share (up to `maxPermanentShare`).
+- **Routine events stop being news.** A rule with `repeatFade` moves the market less each time it repeats within `repeatWindowHours` (the move is scaled by `repeatFade` to the power of earlier firings). Arena matches use 0.55: the second match in four game days moves ARNA about half as much, the third under a third, so the Arena can't be farmed for share price.
+- **Sometimes it gets worse.** With odds `followUpChance`, a smaller second hit (`followUpScale` of the first) arrives 18–48 game hours later with a follow-up headline. This gives the occasional bounce that then falls lower, so buying after a crash is a risk, not a sure thing.
+- **Macro factors are left alone.** Events that move energy prices or the currency already recover as the factor drifts back to normal. Background news, earnings, rumours and harvests stay fully lasting.
+
+Defaults per event type are in `exchange.json` (`eventPersistence`); any rule in `events.json` can override `permanentShare`, `recoveryHalfLifeHours` or `followUpChance`.
+
+| Event | Lasting share | Recovery half-life |
+|---|---|---|
+| Casino swings | 5% | 1 day |
+| Police wanted / detained | 10–15% | 1.5 days |
+| Shootout at a business | 20% | 2.5 days |
+| Staff killed (unnamed) | 30% | 4 days |
+| Named key person killed | 55% | 7 days |
+| Business cleared out | 65% | 6 days |
+| Story outcomes | 80% (temporary setbacks 25–40%) | 7 days |
+| Weather | storm 15%, rain 25%, drought 80%, frost 70% | 1.5–7 days |

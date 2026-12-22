@@ -59,7 +59,18 @@ public static class MarketDataLoader
             ImpactCoefficient = Math.Max(0, exchange.ImpactCoefficient ?? 0.8),
             ImpactHalfLife = Math.Max(0.5, exchange.ImpactHalfLife ?? 10.0),
             GameEventImpactScale = Math.Max(0.1, exchange.GameEventImpactScale ?? 2.2),
-            CompetitorShift = Math.Clamp(exchange.CompetitorShift ?? 0.55, 0.0, 1.5)
+            CompetitorShift = Math.Clamp(exchange.CompetitorShift ?? 0.55, 0.0, 1.5),
+            EventPersistence = (exchange.EventPersistence ?? new Dictionary<string, PersistenceDto>())
+                .ToDictionary(kv => kv.Key.Trim().ToLowerInvariant(), kv => ToPersistence(kv.Value, DefaultPersistence),
+                    StringComparer.OrdinalIgnoreCase),
+            DefaultEventPersistence = ToPersistence(exchange.DefaultEventPersistence, DefaultPersistence),
+            PermanentShareSpread = Math.Clamp(exchange.PermanentShareSpread ?? 0.12, 0.0, 0.5),
+            RepeatWindowHours = Math.Max(0, exchange.RepeatWindowHours ?? 96),
+            RepeatPermanentStep = Math.Clamp(exchange.RepeatPermanentStep ?? 0.15, 0.0, 1.0),
+            MaxPermanentShare = Math.Clamp(exchange.MaxPermanentShare ?? 0.92, 0.0, 1.0),
+            FollowUpMinHours = Math.Max(1, exchange.FollowUpMinHours ?? 18),
+            FollowUpMaxHours = Math.Max(Math.Max(1, exchange.FollowUpMinHours ?? 18), exchange.FollowUpMaxHours ?? 48),
+            FollowUpScale = Math.Clamp(exchange.FollowUpScale ?? 0.45, 0.0, 2.0)
         };
 
         var text = exchange.Text is null
@@ -76,7 +87,8 @@ public static class MarketDataLoader
                 HarvestGood = string.IsNullOrWhiteSpace(exchange.Text.HarvestGood) ? "Harvest comes in well above last year" : exchange.Text.HarvestGood,
                 HarvestPoor = string.IsNullOrWhiteSpace(exchange.Text.HarvestPoor) ? "Harvest comes in poor; grain and grape buyers pay more" : exchange.Text.HarvestPoor,
                 HarvestAverage = string.IsNullOrWhiteSpace(exchange.Text.HarvestAverage) ? "Harvest comes in about average" : exchange.Text.HarvestAverage,
-                SeasonStart = exchange.Text.SeasonStart ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                SeasonStart = exchange.Text.SeasonStart ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
+                FollowUp = exchange.Text.FollowUp is { Count: > 0 } fu ? fu : new EconomyText().FollowUp
             };
 
         var factorDefs = factors.Select(f => new FactorDef(
@@ -177,7 +189,11 @@ public static class MarketDataLoader
             Math.Max(0, e.CooldownHours ?? 4.0),
             Math.Max(1.0, e.HalfLifeHours ?? 36.0),
             (e.Targets ?? new()).Select(ToTarget).ToList(),
-            e.HeadlinesEn ?? new List<string>())).ToList();
+            e.HeadlinesEn ?? new List<string>(),
+            e.PermanentShare is { } ps ? Math.Clamp(ps, 0, 1) : null,
+            e.RecoveryHalfLifeHours is { } rh ? Math.Max(1, rh) : null,
+            e.FollowUpChance is { } fc ? Math.Clamp(fc, 0, 1) : null,
+            e.RepeatFade is { } rf ? Math.Clamp(rf, 0, 1) : null)).ToList();
 
         return new MarketConfig
         {
@@ -192,6 +208,17 @@ public static class MarketDataLoader
             Text = text
         };
     }
+
+    private static readonly EventPersistence DefaultPersistence = new(0.35, 72, 0.08);
+
+    private static EventPersistence ToPersistence(PersistenceDto? p, EventPersistence fallback) =>
+        p is null
+            ? fallback
+            : new EventPersistence(
+                Math.Clamp(p.PermanentShare ?? fallback.PermanentShare, 0, 1),
+                Math.Max(1, p.RecoveryHalfLifeHours ?? fallback.RecoveryHalfLifeHours),
+                Math.Clamp(p.FollowUpChance ?? fallback.FollowUpChance, 0, 1),
+                Math.Clamp(p.RepeatFade ?? fallback.RepeatFade, 0, 1));
 
     private static ShockTarget ToTarget(TargetDto t) =>
         new(
@@ -252,7 +279,24 @@ public static class MarketDataLoader
         public double? ImpactHalfLife { get; set; }
         public double? GameEventImpactScale { get; set; }
         public double? CompetitorShift { get; set; }
+        public Dictionary<string, PersistenceDto>? EventPersistence { get; set; }
+        public PersistenceDto? DefaultEventPersistence { get; set; }
+        public double? PermanentShareSpread { get; set; }
+        public double? RepeatWindowHours { get; set; }
+        public double? RepeatPermanentStep { get; set; }
+        public double? MaxPermanentShare { get; set; }
+        public double? FollowUpMinHours { get; set; }
+        public double? FollowUpMaxHours { get; set; }
+        public double? FollowUpScale { get; set; }
         public EconomyTextDto? Text { get; set; }
+    }
+
+    private sealed class PersistenceDto
+    {
+        public double? PermanentShare { get; set; }
+        public double? RecoveryHalfLifeHours { get; set; }
+        public double? FollowUpChance { get; set; }
+        public double? RepeatFade { get; set; }
     }
 
     private sealed class EconomyTextDto
@@ -268,6 +312,7 @@ public static class MarketDataLoader
         public string? HarvestPoor { get; set; }
         public string? HarvestAverage { get; set; }
         public Dictionary<string, string>? SeasonStart { get; set; }
+        public List<string>? FollowUp { get; set; }
     }
 
     private sealed class FactorDto
@@ -363,5 +408,9 @@ public static class MarketDataLoader
         public double? HalfLifeHours { get; set; }
         public List<TargetDto>? Targets { get; set; }
         public List<string>? HeadlinesEn { get; set; }
+        public double? PermanentShare { get; set; }
+        public double? RecoveryHalfLifeHours { get; set; }
+        public double? FollowUpChance { get; set; }
+        public double? RepeatFade { get; set; }
     }
 }

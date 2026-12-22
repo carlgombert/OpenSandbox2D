@@ -16,6 +16,29 @@ public sealed class SavedMarketState
     public List<SavedPortfolio> Portfolios { get; set; } = new();
     public Dictionary<string, double> RuleCooldowns { get; set; } = new();
     public List<string> FiredStoryFlags { get; set; } = new();
+    public List<SavedRecovery> Recoveries { get; set; } = new();
+    public List<SavedFollowUp> FollowUps { get; set; } = new();
+    public Dictionary<string, List<double>> Incidents { get; set; } = new();
+    public Dictionary<string, List<double>> RuleFires { get; set; } = new();
+}
+
+/// <summary>The temporary part of an in-game event's move, still to come back.</summary>
+public sealed class SavedRecovery
+{
+    public string Ticker { get; set; } = "";
+    public double Remaining { get; set; }
+    public double HalfLifeHours { get; set; }
+}
+
+/// <summary>Follow-up bad news scheduled after an in-game event.</summary>
+public sealed class SavedFollowUp
+{
+    public string Ticker { get; set; } = "";
+    public double Move { get; set; }
+    public double DueHours { get; set; }
+    public double HalfLifeHours { get; set; }
+    public double PermanentShare { get; set; }
+    public double RecoveryHalfLifeHours { get; set; }
 }
 
 public sealed class SavedStockState
@@ -31,6 +54,8 @@ public sealed class SavedStockState
     public double DayVolume { get; set; }
     public double PlayerImpact { get; set; }
     public bool HasTradedToday { get; set; }
+    /// <summary>Recovery that happened while the exchange was shut; lands as a gap at the next open.</summary>
+    public double PendingRecovery { get; set; }
     public List<SavedCandle> DailyCandles { get; set; } = new();
     public List<SavedCandle> IntradayCandles { get; set; } = new();
 }

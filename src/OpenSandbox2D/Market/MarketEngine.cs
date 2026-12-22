@@ -25,6 +25,8 @@ public sealed class MarketEngine
         public double DayVolume { get; set; }
         public double PlayerImpact { get; set; }
         public bool HasTradedToday { get; set; }
+        /// <summary>Event recovery accrued while the exchange was shut; added to the price at the next open.</summary>
+        public double PendingRecovery { get; set; }
         public List<PriceCandle> DailyCandles { get; } = new();
         public List<PriceCandle> IntradayCandles { get; } = new();
 
@@ -48,6 +50,24 @@ public sealed class MarketEngine
         public double HalfLifeHours { get; init; } = 24.0;
     }
 
+    /// <summary>The temporary part of an in-game event's move: fair value and price drift back by it.</summary>
+    private sealed class ActiveRecovery
+    {
+        public string Ticker { get; init; } = "";
+        public double Remaining { get; set; }
+        public double HalfLifeHours { get; init; } = 72.0;
+    }
+
+    private sealed class PendingFollowUp
+    {
+        public string Ticker { get; init; } = "";
+        public double Move { get; init; }
+        public double DueHours { get; init; }
+        public double HalfLifeHours { get; init; }
+        public double PermanentShare { get; init; }
+        public double RecoveryHalfLifeHours { get; init; }
+    }
+
     private sealed class ActiveRumour
     {
         public string TemplateId { get; init; } = "";
@@ -66,6 +86,12 @@ public sealed class MarketEngine
     private readonly Dictionary<string, SectorDef> _sectors = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<SectorLink>> _linksFrom = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<ActiveShock> _shocks = new();
+    private readonly List<ActiveRecovery> _recoveries = new();
+    private readonly List<PendingFollowUp> _followUps = new();
+    /// <summary>Hours at which in-game events hit each ticker (pruned to the repeat window).</summary>
+    private readonly Dictionary<string, List<double>> _incidents = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Hours at which each rule fired (pruned to the repeat window), for <see cref="EventPersistence.RepeatFade"/>.</summary>
+    private readonly Dictionary<string, List<double>> _ruleFires = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<ActiveRumour> _rumours = new();
     private readonly List<MarketNewsItem> _news = new();
     private readonly Dictionary<int, Portfolio> _portfolios = new();
@@ -325,8 +351,9 @@ public sealed class MarketEngine
             _lastCalendarDay = day;
         }
 
-        // 1) Resolve matured rumours
+        // 1) Resolve matured rumours and due follow-up news
         ResolveRumours(day, hour);
+        ResolveFollowUps(day, hour);
 
         // 2) Step macro factors (runs 24/7)
         var factorDeltas = StepFactors(dtHours, seasonKey);
@@ -364,6 +391,26 @@ public sealed class MarketEngine
 
             if (Math.Abs(sh.RemainingDrift) < 1e-5 && Math.Abs(sh.Overshoot) < 1e-5)
                 _shocks.RemoveAt(i);
+        }
+
+        // 4b) Event recoveries: fair value always drifts back; the price follows while open, else at the next open
+        var recoveryPush = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        for (var i = _recoveries.Count - 1; i >= 0; i--)
+        {
+            var rc = _recoveries[i];
+            var step = rc.Remaining * (1.0 - Math.Pow(0.5, dtHours / Math.Max(1.0, rc.HalfLifeHours)));
+            rc.Remaining -= step;
+            if (_stocks.TryGetValue(rc.Ticker, out var rst))
+            {
+                rst.FairValue = ClampPrice(rst.FairValue * Math.Exp(step));
+                if (isOpen)
+                    recoveryPush[rc.Ticker] = recoveryPush.GetValueOrDefault(rc.Ticker) + step;
+                else
+                    rst.PendingRecovery += step;
+            }
+
+            if (Math.Abs(rc.Remaining) < 1e-5)
+                _recoveries.RemoveAt(i);
         }
 
         // 5) Step each stock
@@ -437,7 +484,10 @@ public sealed class MarketEngine
                 reversionStep +
                 momentumStep +
                 shockPush +
+                recoveryPush.GetValueOrDefault(def.Ticker) +
+                st.PendingRecovery +
                 impactFadeDelta;
+            st.PendingRecovery = 0.0;
 
             // Clamp single-tick move so prices stay believable
             totalLogReturn = Math.Clamp(totalLogReturn, -0.22, 0.22);
@@ -815,8 +865,45 @@ public sealed class MarketEngine
             return null;
 
         _ruleCooldowns[rule.Id] = _totalHours + rule.CooldownHours;
-        var scale = _config.Exchange.GameEventImpactScale * Math.Clamp(strength, 0.25, 3.0);
-        ApplyShockTargets(rule.Targets, rule.HalfLifeHours, scale, applySupplyChain: true);
+        var ex = _config.Exchange;
+        var persistence = _config.Exchange.PersistenceFor(rule);
+        // Routine events fade with repetition: each earlier firing of this rule in the window shrinks the move.
+        var fade = RepeatFadeScale(persistence.RepeatFade, CountRecent(_ruleFires, rule.Id));
+        Note(_ruleFires, rule.Id);
+        var scale = _config.Exchange.GameEventImpactScale * Math.Clamp(strength, 0.25, 3.0) * fade;
+
+        // How much of the move is lasting damage (drawn around the rule's mean); the rest recovers.
+        var permanent = Math.Clamp(persistence.PermanentShare + ex.PermanentShareSpread * (2.0 * _rng.NextDouble() - 1.0), 0.0, 1.0);
+        var tickerPermanent = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        foreach (var t in rule.Targets)
+        {
+            // Repeated trouble at the same company is a pattern, not noise: each recent bad-news incident makes the
+            // next one stick more. Good news does not build up this way (a busy stadium is not a growing scandal).
+            if (t.Ticker is null || t.Move >= 0 || !_stocks.ContainsKey(t.Ticker) || tickerPermanent.ContainsKey(t.Ticker))
+                continue;
+            var repeats = CountRecent(_incidents, t.Ticker);
+            tickerPermanent[t.Ticker] = RepeatedPermanentShare(permanent, repeats, ex);
+            Note(_incidents, t.Ticker);
+        }
+
+        ApplyShockTargets(rule.Targets, rule.HalfLifeHours, scale, applySupplyChain: true,
+            permanentShare: permanent, recoveryHalfLifeHours: persistence.RecoveryHalfLifeHours, tickerPermanent: tickerPermanent);
+
+        // Sometimes the damage turns out worse than first thought: a smaller second hit a day or two later.
+        var worst = rule.Targets.Where(t => t.Ticker is not null && t.Move < 0 && _stocks.ContainsKey(t.Ticker))
+            .OrderBy(t => t.Move).FirstOrDefault();
+        if (worst is not null && persistence.FollowUpChance > 0 && _rng.NextDouble() < persistence.FollowUpChance)
+        {
+            _followUps.Add(new PendingFollowUp
+            {
+                Ticker = worst.Ticker!,
+                Move = worst.Move * scale * ex.FollowUpScale * _rng.NextRange(0.7, 1.3),
+                DueHours = _totalHours + _rng.NextRange(ex.FollowUpMinHours, ex.FollowUpMaxHours),
+                HalfLifeHours = rule.HalfLifeHours,
+                PermanentShare = Math.Min(1.0, tickerPermanent.GetValueOrDefault(worst.Ticker!, permanent) + 0.3),
+                RecoveryHalfLifeHours = persistence.RecoveryHalfLifeHours
+            });
+        }
 
         if (rule.HeadlinesEn.Count > 0)
         {
@@ -826,6 +913,48 @@ public sealed class MarketEngine
         }
 
         return rule.Id;
+    }
+
+    /// <summary>Permanent share after <paramref name="repeats"/> earlier incidents at the same company in the repeat window.</summary>
+    public static double RepeatedPermanentShare(double basePermanent, int repeats, ExchangeRules ex) =>
+        Math.Min(Math.Max(basePermanent, ex.MaxPermanentShare), basePermanent + Math.Max(0, repeats) * ex.RepeatPermanentStep);
+
+    /// <summary>Move scale for a rule fired after <paramref name="priorFires"/> others inside the repeat window.</summary>
+    public static double RepeatFadeScale(double repeatFade, int priorFires) =>
+        Math.Pow(Math.Clamp(repeatFade, 0.0, 1.0), Math.Max(0, priorFires));
+
+    private int CountRecent(Dictionary<string, List<double>> log, string key)
+    {
+        if (!log.TryGetValue(key, out var times))
+            return 0;
+        var since = _totalHours - _config.Exchange.RepeatWindowHours;
+        times.RemoveAll(h => h < since);
+        return times.Count;
+    }
+
+    private void Note(Dictionary<string, List<double>> log, string key)
+    {
+        if (!log.TryGetValue(key, out var times))
+            log[key] = times = new List<double>();
+        times.Add(_totalHours);
+    }
+
+    private void ResolveFollowUps(int day, float hour)
+    {
+        for (var i = _followUps.Count - 1; i >= 0; i--)
+        {
+            var fu = _followUps[i];
+            if (_totalHours < fu.DueHours)
+                continue;
+            _followUps.RemoveAt(i);
+            if (!_stocks.TryGetValue(fu.Ticker, out var st))
+                continue;
+            InjectStockShock(st, fu.Move, fu.HalfLifeHours, fu.PermanentShare, fu.RecoveryHalfLifeHours);
+            var lines = _config.Text.FollowUp;
+            if (lines.Count > 0)
+                AddNews(day, hour, lines[_rng.NextInt(lines.Count)].Replace("{name}", st.Def.NameEn), "event",
+                    st.Def.Ticker, st.Def.SectorId, isGameEvent: true);
+        }
     }
 
     private GameEventRule? FindBestRule(string eventType, string? mapId, string? subjectId)
@@ -851,7 +980,16 @@ public sealed class MarketEngine
         return best;
     }
 
-    private void ApplyShockTargets(IReadOnlyList<ShockTarget> targets, double halfLifeHours, double scale, bool applySupplyChain)
+    /// <param name="permanentShare">Share of each stock move that is lasting (1 = news about real value). Macro factor
+    /// targets always pass 1: the factor itself drifts back to normal and carries the stocks with it.</param>
+    private void ApplyShockTargets(
+        IReadOnlyList<ShockTarget> targets,
+        double halfLifeHours,
+        double scale,
+        bool applySupplyChain,
+        double permanentShare = 1.0,
+        double recoveryHalfLifeHours = 0.0,
+        IReadOnlyDictionary<string, double>? tickerPermanent = null)
     {
         var sectorShocks = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
         var explicitTickers = new HashSet<string>(
@@ -895,7 +1033,8 @@ public sealed class MarketEngine
 
             if (t.Ticker is not null && _stocks.TryGetValue(t.Ticker, out var single))
             {
-                InjectStockShock(single, move, halfLifeHours);
+                var perm = tickerPermanent is not null && tickerPermanent.TryGetValue(t.Ticker, out var tp) ? tp : permanentShare;
+                InjectStockShock(single, move, halfLifeHours, perm, recoveryHalfLifeHours);
                 sectorShocks[single.Def.SectorId] = sectorShocks.GetValueOrDefault(single.Def.SectorId) + move * 0.25;
 
                 // Market-share shift: when one business takes a hit (or boom), its direct rivals move the other way!
@@ -918,7 +1057,7 @@ public sealed class MarketEngine
                 foreach (var st in _stockOrder)
                 {
                     if (t.Hits(st.Def))
-                        InjectStockShock(st, move, halfLifeHours);
+                        InjectStockShock(st, move, halfLifeHours, permanentShare, recoveryHalfLifeHours);
                 }
 
                 if (!string.Equals(t.Sector, "all", StringComparison.OrdinalIgnoreCase))
@@ -930,7 +1069,7 @@ public sealed class MarketEngine
         foreach (var (compTicker, compMove) in competitorRipples)
         {
             if (Math.Abs(compMove) >= 0.002 && _stocks.TryGetValue(compTicker, out var compState))
-                InjectStockShock(compState, Math.Clamp(compMove, -0.22, 0.22), halfLifeHours * 1.1);
+                InjectStockShock(compState, Math.Clamp(compMove, -0.22, 0.22), halfLifeHours * 1.1, permanentShare, recoveryHalfLifeHours);
         }
 
         // Propagate supply-chain & contagion links to related sectors
@@ -953,13 +1092,14 @@ public sealed class MarketEngine
                 foreach (var st in _stockOrder)
                 {
                     if (string.Equals(st.Def.SectorId, toSector, StringComparison.OrdinalIgnoreCase))
-                        InjectStockShock(st, clamped, halfLifeHours * 1.15);
+                        InjectStockShock(st, clamped, halfLifeHours * 1.15, permanentShare, recoveryHalfLifeHours);
                 }
             }
         }
     }
 
-    private void InjectStockShock(StockState st, double move, double halfLifeHours)
+    private void InjectStockShock(StockState st, double move, double halfLifeHours, double permanentShare = 1.0,
+        double recoveryHalfLifeHours = 0.0)
     {
         if (Math.Abs(move) < 1e-5)
             return;
@@ -1001,6 +1141,18 @@ public sealed class MarketEngine
                 RemainingDrift = remainingDrift,
                 Overshoot = overshoot,
                 HalfLifeHours = Math.Max(1.0, halfLifeHours)
+            });
+        }
+
+        // The market prices the whole hit at first; only the permanent share stays. The rest drifts back.
+        var transitory = clampedMove * (1.0 - Math.Clamp(permanentShare, 0.0, 1.0));
+        if (recoveryHalfLifeHours > 0 && Math.Abs(transitory) > 1e-4)
+        {
+            _recoveries.Add(new ActiveRecovery
+            {
+                Ticker = st.Def.Ticker,
+                Remaining = -transitory,
+                HalfLifeHours = Math.Max(1.0, recoveryHalfLifeHours)
             });
         }
     }
@@ -1152,10 +1304,30 @@ public sealed class MarketEngine
                 DayVolume = st.DayVolume,
                 PlayerImpact = st.PlayerImpact,
                 HasTradedToday = st.HasTradedToday,
+                PendingRecovery = st.PendingRecovery,
                 DailyCandles = st.DailyCandles.Select(ToSavedCandle).ToList(),
                 IntradayCandles = st.IntradayCandles.Select(ToSavedCandle).ToList()
             });
         }
+
+        foreach (var rc in _recoveries)
+            dto.Recoveries.Add(new SavedRecovery { Ticker = rc.Ticker, Remaining = rc.Remaining, HalfLifeHours = rc.HalfLifeHours });
+        foreach (var fu in _followUps)
+        {
+            dto.FollowUps.Add(new SavedFollowUp
+            {
+                Ticker = fu.Ticker,
+                Move = fu.Move,
+                DueHours = fu.DueHours,
+                HalfLifeHours = fu.HalfLifeHours,
+                PermanentShare = fu.PermanentShare,
+                RecoveryHalfLifeHours = fu.RecoveryHalfLifeHours
+            });
+        }
+        foreach (var (ticker, times) in _incidents)
+            dto.Incidents[ticker] = new List<double>(times);
+        foreach (var (ruleId, times) in _ruleFires)
+            dto.RuleFires[ruleId] = new List<double>(times);
 
         foreach (var sh in _shocks)
         {
@@ -1257,6 +1429,7 @@ public sealed class MarketEngine
             st.DayVolume = Math.Max(0, s.DayVolume);
             st.PlayerImpact = Math.Clamp(s.PlayerImpact, -0.35, 0.35);
             st.HasTradedToday = s.HasTradedToday;
+            st.PendingRecovery = Math.Clamp(s.PendingRecovery, -0.35, 0.35);
             st.DailyCandles.Clear();
             foreach (var c in s.DailyCandles)
                 st.DailyCandles.Add(FromSavedCandle(c));
@@ -1315,6 +1488,36 @@ public sealed class MarketEngine
         _firedStoryFlags.Clear();
         foreach (var f in dto.FiredStoryFlags)
             _firedStoryFlags.Add(f);
+
+        _recoveries.Clear();
+        foreach (var rc in dto.Recoveries ?? new List<SavedRecovery>())
+        {
+            if (_stocks.ContainsKey(rc.Ticker))
+                _recoveries.Add(new ActiveRecovery { Ticker = rc.Ticker, Remaining = rc.Remaining, HalfLifeHours = Math.Max(1.0, rc.HalfLifeHours) });
+        }
+
+        _followUps.Clear();
+        foreach (var fu in dto.FollowUps ?? new List<SavedFollowUp>())
+        {
+            if (_stocks.ContainsKey(fu.Ticker))
+                _followUps.Add(new PendingFollowUp
+                {
+                    Ticker = fu.Ticker,
+                    Move = fu.Move,
+                    DueHours = fu.DueHours,
+                    HalfLifeHours = Math.Max(1.0, fu.HalfLifeHours),
+                    PermanentShare = Math.Clamp(fu.PermanentShare, 0.0, 1.0),
+                    RecoveryHalfLifeHours = Math.Max(1.0, fu.RecoveryHalfLifeHours)
+                });
+        }
+
+        _incidents.Clear();
+        foreach (var (ticker, times) in dto.Incidents ?? new Dictionary<string, List<double>>())
+            _incidents[ticker] = new List<double>(times);
+
+        _ruleFires.Clear();
+        foreach (var (ruleId, times) in dto.RuleFires ?? new Dictionary<string, List<double>>())
+            _ruleFires[ruleId] = new List<double>(times);
     }
 
     // ------------------------------------------------------------------ LAN sync

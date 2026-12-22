@@ -718,7 +718,10 @@
     ],
     "headlinesEn": [
       "Death of gaming operator Madame Barbu sends Rîbniţa Bar & Casino plunging; rivals surge"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_olga",
@@ -734,7 +737,10 @@
     ],
     "headlinesEn": [
       "Rîbniţa Bar & Casino closes after fatal attack on manager Olga"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_tamara",
@@ -750,7 +756,10 @@
     ],
     "headlinesEn": [
       "Death of Pressworks foreman Tamara stalls plant; Rîbniţa Steel picks up orders"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_pavel",
@@ -766,7 +775,10 @@
     ],
     "headlinesEn": [
       "Fatal attack on conductor Pavel stalls Dniester Rail; Road Haulage rallies"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_ivan",
@@ -782,7 +794,10 @@
     ],
     "headlinesEn": [
       "Death of merchant Ivan closes Rîbniţa Furniture Shop; Dniester Home & Timber rallies"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_dusya",
@@ -798,7 +813,10 @@
     ],
     "headlinesEn": [
       "Loss of local baker Dusya hurts Collective Mills; Dniester Grain rises"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_gruzin",
@@ -814,7 +832,10 @@
     ],
     "headlinesEn": [
       "Killing of notary Gruzin freezes filings at State Bank; Credit Union gains"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_peter",
@@ -830,7 +851,10 @@
     ],
     "headlinesEn": [
       "Death of clinic receptionist Peter disrupts Rîbniţa Family Clinic; Dniester Medical climbs"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_arkady",
@@ -846,7 +870,10 @@
     ],
     "headlinesEn": [
       "Death of barber Arkady closes downtown salon; rival Textile Combine ticks up"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_vika",
@@ -862,7 +889,10 @@
     ],
     "headlinesEn": [
       "Killing of clerk Vika shuts Rîbniţa Clothes Shop; Textile Combine gains market share"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_valera",
@@ -878,7 +908,10 @@
     ],
     "headlinesEn": [
       "Killing of customs guard Valera snarls Terminus depot; Road Haulage rises"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_gun_clerk",
@@ -894,7 +927,10 @@
     ],
     "headlinesEn": [
       "Death of gun store clerk shuts Rîbniţa Surplus & Arms; Eastern Field Equipment rallies"
-    ]
+    ],
+    "permanentShare": 0.55,
+    "recoveryHalfLifeHours": 168,
+    "followUpChance": 0.2
   },
   {
     "id": "npc_killed_general",
@@ -1341,7 +1377,9 @@
     ],
     "headlinesEn": [
       "Brawl erupts on RecWell weight floor; rival Dniester Fitness surges"
-    ]
+    ],
+    "permanentShare": 0.35,
+    "recoveryHalfLifeHours": 96
   },
   {
     "id": "mission_leg_day_done",
@@ -1389,7 +1427,9 @@
     ],
     "headlinesEn": [
       "Como Tap stays shuttered for repairs after bar shootout; rivals advance"
-    ]
+    ],
+    "permanentShare": 0.4,
+    "recoveryHalfLifeHours": 96
   },
   {
     "id": "mission_clinic_picket",
@@ -1405,7 +1445,9 @@
     ],
     "headlinesEn": [
       "Picket line outside Rîbniţa Family Clinic shifts patients to Dniester Medical"
-    ]
+    ],
+    "permanentShare": 0.25,
+    "recoveryHalfLifeHours": 72
   },
   {
     "id": "mission_clinic_cleared",
@@ -1453,7 +1495,9 @@
     ],
     "headlinesEn": [
       "Chipotle Grill runs out of chicken; hungry rail riders head to Dniester Quick Grill"
-    ]
+    ],
+    "permanentShare": 0.25,
+    "recoveryHalfLifeHours": 72
   },
   {
     "id": "mission_chipotle_restocked",
@@ -1493,7 +1537,9 @@
     ],
     "headlinesEn": [
       "Dry weeks across the Dniester basin; grain and vineyard yields expected lower"
-    ]
+    ],
+    "permanentShare": 0.8,
+    "recoveryHalfLifeHours": 168
   },
   {
     "id": "weather_heavy_rain",
@@ -1513,7 +1559,9 @@
     ],
     "headlinesEn": [
       "Heavy rain soaks the fields and slows road and rail freight"
-    ]
+    ],
+    "permanentShare": 0.25,
+    "recoveryHalfLifeHours": 48
   },
   {
     "id": "weather_storm",
@@ -1537,7 +1585,9 @@
     ],
     "headlinesEn": [
       "Storm brings down power lines and delays trains across the region"
-    ]
+    ],
+    "permanentShare": 0.15,
+    "recoveryHalfLifeHours": 36
   },
   {
     "id": "weather_frost",
@@ -1557,7 +1607,9 @@
     ],
     "headlinesEn": [
       "Late frost damages vines and early crops along the river"
-    ]
+    ],
+    "permanentShare": 0.7,
+    "recoveryHalfLifeHours": 168
   },
   {
     "id": "weather_cold_snap",
@@ -1577,7 +1629,9 @@
     ],
     "headlinesEn": [
       "Cold snap pushes up gas and heating demand"
-    ]
+    ],
+    "permanentShare": 0.35,
+    "recoveryHalfLifeHours": 72
   },
   {
     "id": "weather_heatwave",
@@ -1601,6 +1655,8 @@
     ],
     "headlinesEn": [
       "Heatwave strains the grid; beaches and kvas stalls busy"
-    ]
+    ],
+    "permanentShare": 0.35,
+    "recoveryHalfLifeHours": 72
   }
 ]

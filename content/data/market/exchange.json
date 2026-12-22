@@ -29,7 +29,39 @@
   "impactHalfLife": 10.0,
   "gameEventImpactScale": 2.2,
   "competitorShift": 0.55,
+  "//rebounds": "In-game events: permanentShare of the move is lasting damage; the rest recovers with recoveryHalfLifeHours. followUpChance = odds of a smaller second hit a day or two later. repeatFade scales each repeat of the same rule within repeatWindowHours (routine events stop being news). A rule in events.json can override any of these.",
+  "defaultEventPersistence": { "permanentShare": 0.35, "recoveryHalfLifeHours": 72, "followUpChance": 0.08 },
+  "eventPersistence": {
+    "shootout": { "permanentShare": 0.2, "recoveryHalfLifeHours": 60, "followUpChance": 0.12 },
+    "business_cleared": { "permanentShare": 0.65, "recoveryHalfLifeHours": 144, "followUpChance": 0.25 },
+    "npc_killed": { "permanentShare": 0.3, "recoveryHalfLifeHours": 96, "followUpChance": 0.1 },
+    "story_flag": { "permanentShare": 0.8, "recoveryHalfLifeHours": 168, "followUpChance": 0.0 },
+    "weather": { "permanentShare": 0.3, "recoveryHalfLifeHours": 60, "followUpChance": 0.0 },
+    "casino_player_win": { "permanentShare": 0.05, "recoveryHalfLifeHours": 24, "followUpChance": 0.0 },
+    "casino_player_loss": { "permanentShare": 0.05, "recoveryHalfLifeHours": 24, "followUpChance": 0.0 },
+    "police_wanted": { "permanentShare": 0.1, "recoveryHalfLifeHours": 36, "followUpChance": 0.0 },
+    "police_detained": { "permanentShare": 0.15, "recoveryHalfLifeHours": 36, "followUpChance": 0.0 },
+    "train_ride": { "permanentShare": 0.3, "recoveryHalfLifeHours": 48, "followUpChance": 0.0 },
+    "shop_purchase": { "permanentShare": 0.4, "recoveryHalfLifeHours": 72, "followUpChance": 0.0 },
+    "factory_shift": { "permanentShare": 0.5, "recoveryHalfLifeHours": 72, "followUpChance": 0.0 },
+    "fish_sold": { "permanentShare": 0.4, "recoveryHalfLifeHours": 72, "followUpChance": 0.0 },
+    "arena_match": { "permanentShare": 0.1, "recoveryHalfLifeHours": 36, "followUpChance": 0.0, "repeatFade": 0.55 },
+    "aquarium_defense": { "permanentShare": 0.4, "recoveryHalfLifeHours": 96, "followUpChance": 0.05 }
+  },
+  "permanentShareSpread": 0.12,
+  "repeatWindowHours": 96,
+  "repeatPermanentStep": 0.15,
+  "maxPermanentShare": 0.92,
+  "followUpMinHours": 18,
+  "followUpMaxHours": 48,
+  "followUpScale": 0.45,
   "text": {
+    "followUp": [
+      "{name} says the damage is worse than first reported",
+      "Customers stay away from {name} after last week's incident",
+      "Insurers dispute {name}'s claim after the incident",
+      "{name} cuts its outlook; repairs and lost trade cost more than expected"
+    ],
     "earningsBeat": [
       "{name} quarterly profit exceeds estimates",
       "{name} posts stronger than expected quarterly earnings"

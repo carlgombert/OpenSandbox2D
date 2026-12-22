@@ -79,9 +79,50 @@ public sealed class ExchangeRules
     /// <summary>Share of a single-company shock that flips to its direct competitors (e.g. 0.55 = rival gains 55% of what a damaged business loses).</summary>
     public double CompetitorShift { get; init; } = 0.55;
 
+    // ---- Rebounds after in-game events (see docs/economy.md, "Rebounds")
+    /// <summary>Per event type: how much of an in-game event's move is lasting damage, how fast the rest recovers, follow-up odds.</summary>
+    public IReadOnlyDictionary<string, EventPersistence> EventPersistence { get; init; } =
+        new Dictionary<string, EventPersistence>(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Used for event types not listed in <see cref="EventPersistence"/>.</summary>
+    public EventPersistence DefaultEventPersistence { get; init; } = new(0.35, 72, 0.08);
+    /// <summary>The permanent share is drawn uniformly within ± this of its mean, so some crashes stick and some bounce back fully.</summary>
+    public double PermanentShareSpread { get; init; } = 0.12;
+    /// <summary>
+    /// Earlier bad-news incidents at the same company within this many hours make a new one more lasting; repeats of
+    /// a rule with a <see cref="EventPersistence.RepeatFade"/> inside it move the market less.
+    /// </summary>
+    public double RepeatWindowHours { get; init; } = 96;
+    /// <summary>Added to the permanent share for each earlier incident inside <see cref="RepeatWindowHours"/>.</summary>
+    public double RepeatPermanentStep { get; init; } = 0.15;
+    public double MaxPermanentShare { get; init; } = 0.92;
+    /// <summary>Follow-up bad news ("worse than first thought") lands this many hours after the event.</summary>
+    public double FollowUpMinHours { get; init; } = 18;
+    public double FollowUpMaxHours { get; init; } = 48;
+    /// <summary>Size of a follow-up relative to the original move.</summary>
+    public double FollowUpScale { get; init; } = 0.45;
+
+    public EventPersistence PersistenceFor(GameEventRule rule)
+    {
+        var baseline = EventPersistence.TryGetValue(rule.EventType, out var p) ? p : DefaultEventPersistence;
+        return new EventPersistence(
+            rule.PermanentShare ?? baseline.PermanentShare,
+            rule.RecoveryHalfLifeHours ?? baseline.RecoveryHalfLifeHours,
+            rule.FollowUpChance ?? baseline.FollowUpChance,
+            rule.RepeatFade ?? baseline.RepeatFade);
+    }
+
     public double TradingHoursPerDay => Math.Max(TickHours, CloseHour - OpenHour);
     public int TicksPerDay => Math.Max(1, (int)Math.Round(TradingHoursPerDay / TickHours));
 }
+
+/// <summary>
+/// How an in-game event's move splits: <see cref="PermanentShare"/> (0..1) is lasting damage to the company's value; the
+/// rest is fear, forced selling and disruption that recovers with half-life <see cref="RecoveryHalfLifeHours"/>.
+/// <see cref="FollowUpChance"/> is the odds of a smaller second piece of bad news a day or two later.
+/// <see cref="RepeatFade"/> (0..1) scales each repeat of the same rule inside the repeat window: routine events
+/// (another full match at the Arena) stop being news. 1 = no fade.
+/// </summary>
+public sealed record EventPersistence(double PermanentShare, double RecoveryHalfLifeHours, double FollowUpChance, double RepeatFade = 1.0);
 
 /// <summary>How a macro factor moves: a log index (energy price, currency) or a level in points (rates, inflation).</summary>
 public enum FactorKind
@@ -185,7 +226,11 @@ public sealed record GameEventRule(
     double CooldownHours,
     double HalfLifeHours,
     IReadOnlyList<ShockTarget> Targets,
-    IReadOnlyList<string> HeadlinesEn);
+    IReadOnlyList<string> HeadlinesEn,
+    double? PermanentShare = null,
+    double? RecoveryHalfLifeHours = null,
+    double? FollowUpChance = null,
+    double? RepeatFade = null);
 
 /// <summary>Headline templates the model fills in itself (earnings, rate decisions, harvest, seasons, dividends).</summary>
 public sealed class EconomyText
@@ -201,4 +246,6 @@ public sealed class EconomyText
     public string HarvestPoor { get; init; } = "Harvest comes in poor; grain and grape buyers pay more";
     public string HarvestAverage { get; init; } = "Harvest comes in about average";
     public IReadOnlyDictionary<string, string> SeasonStart { get; init; } = new Dictionary<string, string>();
+    /// <summary>Follow-up bad news after an in-game event. <c>{name}</c> is the company.</summary>
+    public IReadOnlyList<string> FollowUp { get; init; } = new[] { "{name} says the damage is worse than first reported" };
 }
