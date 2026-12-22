@@ -1,0 +1,61 @@
+{
+  "achievements": [
+    { "id": "train_first", "title": "First Ticket", "description": "Ride the train.",
+      "condition": { "stat": "train_rides", "atLeast": 1 } },
+    { "id": "train_stations", "title": "Around the Line", "description": "Ride the train to 5 different stations.",
+      "condition": { "stat": "stations_visited", "atLeast": 5 } },
+
+    { "id": "fish_first", "title": "First Catch", "description": "Catch a fish.",
+      "condition": { "stat": "fish_caught", "atLeast": 1 } },
+    { "id": "fish_25", "title": "Angler", "description": "Catch 25 fish.",
+      "condition": { "stat": "fish_caught", "atLeast": 25 } },
+    { "id": "fish_sold", "title": "Fish Seller", "description": "Sell 10 fish at the Town Aquarium desk.",
+      "condition": { "stat": "fish_sold", "atLeast": 10 } },
+
+    { "id": "casino_first_win", "title": "First Win", "description": "Win a round of blackjack, roulette or slots.",
+      "condition": { "stat": "casino_wins", "atLeast": 1 } },
+    { "id": "blackjack_natural", "title": "Blackjack", "description": "Get blackjack on the deal.",
+      "condition": { "stat": "blackjack_naturals", "atLeast": 1 } },
+    { "id": "slots_sevens", "title": "Three Sevens", "description": "Line up three sevens on a slot machine.",
+      "condition": { "stat": "slots_three_sevens", "atLeast": 1 } },
+    { "id": "casino_big_win", "title": "High Roller", "description": "Win $1,000 or more in a single casino round.",
+      "condition": { "stat": "casino_best_win", "atLeast": 1000 } },
+
+    { "id": "shop_first", "title": "First Purchase", "description": "Buy something at a shop or a market stall.",
+      "condition": { "stat": "purchases", "atLeast": 1 } },
+    { "id": "furniture_10", "title": "Furnished", "description": "Buy 10 pieces of furniture.",
+      "condition": { "stat": "furniture_bought", "atLeast": 10 } },
+    { "id": "look_new", "title": "New Look", "description": "Change your look at the barber or the clothes shop.",
+      "condition": { "stat": "looks_bought", "atLeast": 1 } },
+
+    { "id": "factory_first", "title": "First Shift", "description": "Work a full shift on the Pressworks sorting line.",
+      "condition": { "stat": "factory_shifts", "atLeast": 1 } },
+    { "id": "factory_10", "title": "Line Worker", "description": "Work 10 full shifts at the Pressworks.",
+      "condition": { "stat": "factory_shifts", "atLeast": 10 } },
+
+    { "id": "arena_first", "title": "Arena Debut", "description": "Finish a match in the Arena.",
+      "condition": { "stat": "arena_matches", "atLeast": 1 } },
+    { "id": "arena_win", "title": "Arena Champion", "description": "Win an Arena match.",
+      "condition": { "stat": "arena_wins", "atLeast": 1 } },
+    { "id": "royale_win", "title": "Last One Standing", "description": "Win a Battle Royale match.",
+      "condition": { "stat": "royale_wins", "atLeast": 1 } },
+    { "id": "arena_kills_100", "title": "Arena Veteran", "description": "Get 100 kills in Arena matches.",
+      "condition": { "stat": "arena_kills", "atLeast": 100 } },
+
+    { "id": "town_kills_10", "title": "Ten Down", "description": "Kill 10 people in Rîbniţa, outside the Arena.",
+      "condition": { "stat": "town_kills", "atLeast": 10 } },
+    { "id": "wanted_five", "title": "Five Stars", "description": "Reach five wanted stars.",
+      "condition": { "stat": "wanted_stars", "atLeast": 5 } },
+    { "id": "police_escape", "title": "Lost Them", "description": "Escape a police pursuit.",
+      "condition": { "stat": "police_escapes", "atLeast": 1 } },
+    { "id": "police_arrest", "title": "Booked", "description": "Get arrested, or surrender to the police.",
+      "condition": { "stat": "police_arrests", "atLeast": 1 } },
+
+    { "id": "aquarium_defense", "title": "Aquarium Defense", "description": "Clear every wave at the Town Aquarium.",
+      "condition": { "stat": "aquarium_defenses", "atLeast": 1 } },
+    { "id": "missions_5", "title": "Odd Jobs", "description": "Finish 5 tasks.",
+      "condition": { "stat": "missions_completed", "atLeast": 5 } },
+    { "id": "chicken", "title": "Chicken Catcher", "description": "Catch a chicken by hand at the farm.",
+      "condition": { "stat": "critters_caught", "atLeast": 1 } }
+  ]
+}

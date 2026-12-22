@@ -26,6 +26,8 @@ public sealed class DebugConsole
     public Func<string[], string>? OnArena { get; set; }
     /// <summary><c>give &lt;itemId|guns&gt; [count]</c>; set by the game.</summary>
     public Func<string[], string>? OnGive { get; set; }
+    /// <summary><c>ach list | unlock &lt;id|all&gt; | lock &lt;id&gt; | reset | stat &lt;name&gt; [amount]</c>; set by the game.</summary>
+    public Func<string[], string>? OnAchievement { get; set; }
     private string _buffer = string.Empty;
     private RenderFxConfig _fx;
 
@@ -148,7 +150,7 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx give npc wanted npc_goto cutscene story lan");
+                _history.Add("help echo set_time fx give npc wanted npc_goto cutscene story lan ach");
                 break;
             case "give":
                 _history.Add(OnGive is null ? "give: unavailable" : OnGive(parts[1..]));
@@ -164,6 +166,10 @@ public sealed class DebugConsole
                 break;
             case "arena":
                 _history.Add(OnArena is null ? "arena: unavailable" : OnArena(parts[1..]));
+                break;
+            case "ach":
+            case "achievements":
+                _history.Add(OnAchievement is null ? "ach: unavailable" : OnAchievement(parts[1..]));
                 break;
             case "story":
                 _history.Add(_onStory is null ? "story: unavailable" : _onStory(parts[1..]));

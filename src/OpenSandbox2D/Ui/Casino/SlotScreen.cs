@@ -60,6 +60,9 @@ public sealed class SlotScreen
     private int Coin => _chrome.Chips[Math.Clamp(_chrome.SelectedChip, 0, _chrome.Chips.Count - 1)];
     private bool Spinning => _reels.Any(r => !r.Landed);
     private bool ShowWin => _machine.Phase == SlotPhase.Settled && !Spinning && _winT >= 0f;
+
+    /// <summary>Every reel has landed, so the spin's result can be announced.</summary>
+    public bool ResultShown => _machine.Phase == SlotPhase.Settled && !Spinning;
     private bool HasWin => ShowWin && _machine.Wins.Count > 0;
 
     private bool Jackpot => _machine.Wins.Any(w => w.Symbol == SlotSymbol.Seven && w.Count == 3);

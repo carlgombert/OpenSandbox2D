@@ -66,6 +66,9 @@ public sealed class RouletteScreen
 
     private bool Spinning => _spinT < SpinTime;
     private bool ShowResult => _table.Phase == RoulettePhase.Settled && !Spinning;
+
+    /// <summary>The ball has landed, so the round's result can be announced.</summary>
+    public bool ResultShown => ShowResult;
     private int TotalBet => _bets.Sum();
 
     public void Open()

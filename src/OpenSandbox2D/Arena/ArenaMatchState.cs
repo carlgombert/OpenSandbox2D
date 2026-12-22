@@ -100,6 +100,10 @@ public sealed partial class ArenaMatchState
     public string WinningCombatantKey { get; private set; } = "";
     public IReadOnlyList<ArenaCalloutAward> PostMatchAwards { get; private set; } = Array.Empty<ArenaCalloutAward>();
     public ArenaPayoutResult LocalPayout { get; private set; } = ArenaPayoutResult.Zero;
+    /// <summary>Set when the match ends: the local player (or their team) won.</summary>
+    public bool LocalWon { get; private set; }
+    /// <summary>Set when the match ends: the local player's place in the standings (1 = first); 0 when unknown.</summary>
+    public int LocalRank { get; private set; }
     public bool LocalPayoutClaimed { get; set; }
 
     public int LocalViewerSimId { get; set; }
@@ -954,6 +958,8 @@ public sealed partial class ArenaMatchState
                 : string.Equals(WinningCombatantKey, local.Key, StringComparison.OrdinalIgnoreCase);
             int rank = Math.Max(1, ranked.ToList().FindIndex(c => c.Key == local.Key) + 1);
             LocalPayout = ArenaPayout.Calculate(local, won, rank, Config.BotDifficulty);
+            LocalWon = won;
+            LocalRank = rank;
         }
 
         _events.Add(new ArenaMatchEvent(ArenaMatchEventKind.MatchEnded, WinningCombatantKey, "", WinnerHeadline));

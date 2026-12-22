@@ -131,6 +131,7 @@ public sealed partial class WorldScene
 
         _sfx?.Play(WorldSfx.ItemPickup);
         _events.Publish(new HudToast(CritterTally(flock.Def, flock.Def.CaughtEn), _items.GetOrFallback(flock.Def.ItemId).Icon));
+        _events.Publish(new CritterCaughtEvent(_player.PlayerId, flock.Def.ItemId));
         return true;
     }
 

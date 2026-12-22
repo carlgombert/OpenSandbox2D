@@ -71,6 +71,9 @@ public sealed class BlackjackScreen
 
     private bool ShowResult => _table.Phase == BlackjackPhase.Settled && Revealed;
 
+    /// <summary>The settled hand is on screen (cards dealt and flipped), so its result can be announced.</summary>
+    public bool ResultShown => ShowResult;
+
     /// <summary>Call when the table opens: show the current state without replaying it.</summary>
     public void Open()
     {

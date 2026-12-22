@@ -979,6 +979,8 @@ public sealed partial class WorldScene : IScene
             if (!_aquariumScreen.Update(intent, dt))
                 _aquariumMode = false;
         }
+
+        ReportCasinoRounds();
     }
 
     /// <summary>Pixel layer of the open table, drawn after lighting into the virtual target.</summary>
@@ -2325,6 +2327,7 @@ public sealed partial class WorldScene : IScene
         {
             case VendorBuyResult.Bought:
                 _sfx?.Play(WorldSfx.CoinPickup);
+                _events.Publish(new PurchaseEvent(_player.PlayerId, offer.ItemId, offer.Price, PurchaseSource.Stall));
                 break;
             case VendorBuyResult.NoMoney:
                 _sfx?.Play(WorldSfx.UiError);
@@ -2743,6 +2746,8 @@ public sealed partial class WorldScene : IScene
             OnArenaCombatEvent?.Invoke(e);
             QueueNetEvent(e);
             FlinchFrom(in e);
+            if (e is { Kind: CombatEventKind.NpcKilled, FromPlayer: true, Remote: false, PostMortem: false, Npc: { } victim })
+                _events.Publish(new NpcKilledEvent(_player.PlayerId, victim.Id, e.WeaponId, victim.IsArenaBot, victim.IsPolice));
             if (_netGuest)
                 continue;   // a LAN guest's NPCs and police belong to the host: no local stimuli, crime or loot
             ReportCombatCrime(in e, px, py);

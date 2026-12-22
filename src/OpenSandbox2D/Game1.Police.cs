@@ -108,6 +108,7 @@ public partial class Game1
     /// <summary>Sound, toast and detention for one police event about the player at this keyboard.</summary>
     private void HandlePoliceEvent(PoliceEvent ev, WorldScene world, WantedState st)
     {
+        _events.Publish(ev);   // achievements and other score keepers listen for the local player's chases
         switch (ev.Kind)
         {
             case PoliceEventKind.WitnessStarted:

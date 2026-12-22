@@ -1,0 +1,27 @@
+{
+  "id": "ui_trophy",
+  "width": 11,
+  "height": 11,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "brassdark",
+    "c": "gold",
+    "d": "honey",
+    "e": "lamplight",
+    "f": "bronze"
+  },
+  "pixels": [
+    "..aaaaaaa..",
+    "aaaeddcbaaa",
+    "a.aedcbfa.a",
+    "a.aedcbfa.a",
+    ".aaedcbfaa.",
+    "...aecba...",
+    "....aca....",
+    "....aca....",
+    "...adcba...",
+    "..adccbba..",
+    "..aaaaaaa.."
+  ]
+}

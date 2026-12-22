@@ -461,6 +461,7 @@ public partial class Game1 : IFrontEndHost
             case "save": _frontEnd.Push(new SlotsScreen(SlotsMode.Save, _frontEnd)); break;
             case "new": _frontEnd.Push(new SlotsScreen(SlotsMode.NewGame, _frontEnd)); break;
             case "settings": _frontEnd.Push(new SettingsScreen(_frontEnd)); break;
+            case "achievements": _frontEnd.Push(new AchievementsScreen(_frontEnd)); break;
             case "controls":
                 _frontEnd.Push(new SettingsScreen(_frontEnd));
                 _frontEnd.Push(new ControlsScreen());

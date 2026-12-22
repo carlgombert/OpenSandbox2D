@@ -375,6 +375,7 @@ public partial class Game1
                 _gameHud.Toast(new HudToast($"Done: {completed.Mission.TitleEn}", "ui_coin"));
                 _sfx?.Play(WorldSfx.PaperClose);
                 _log.Info($"Mission done: {completed.Mission.Id}");
+                _events.Publish(new MissionCompletedEvent(completed.Mission.Id));
                 break;
         }
     }

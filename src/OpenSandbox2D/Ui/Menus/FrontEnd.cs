@@ -63,6 +63,9 @@ public interface IFrontEndHost
     /// <summary>"Connecting...", or why the last join failed.</summary>
     string? LanStatus { get; }
     string? LanBrowseError { get; }
+
+    // ---- Achievements
+    IReadOnlyList<Achievements.AchievementRow> AchievementRows { get; }
 }
 
 public interface IMenuScreen

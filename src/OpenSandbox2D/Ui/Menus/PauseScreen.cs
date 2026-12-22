@@ -8,7 +8,7 @@ namespace OpenSandbox2D.Ui.Menus;
 /// <summary>Esc in the world: a column of actions and a card about the game in progress.</summary>
 public sealed class PauseScreen : IMenuScreen
 {
-    private const int W = 300, H = 224;
+    private const int W = 300, H = 242;
     private readonly ButtonSet _buttons = new();
     private readonly Rectangle _win = MenuArt.Centered(W, H);
     private readonly FrontEnd _fe;
@@ -31,6 +31,7 @@ public sealed class PauseScreen : IMenuScreen
             new MenuButton("resume", "Resume"),
             new MenuButton("save", "Save Game", _fe.Host.CanSave),
             new MenuButton("load", "Load Game", _fe.Host.Saves.List().Any(s => s.Data is not null)),
+            new MenuButton("achievements", "Achievements"),
             new MenuButton("settings", "Settings"),
             new MenuButton("controls", "Controls"),
             _fe.Host.InArenaMatch
@@ -75,6 +76,9 @@ public sealed class PauseScreen : IMenuScreen
                 break;
             case "load":
                 fe.Push(new SlotsScreen(SlotsMode.Load, fe));
+                break;
+            case "achievements":
+                fe.Push(new AchievementsScreen(fe));
                 break;
             case "settings":
                 fe.Push(new SettingsScreen(fe));
@@ -137,6 +141,7 @@ public sealed class PauseScreen : IMenuScreen
         p.Sprite(sb, night ? "ui_moon" : "ui_sun", c.Right - 18, c.Y + 7);
         p.Divider(sb, c.X + 8, c.Y + 37, c.Width - 16);
         p.Sprite(sb, "ui_coin", c.X + 9, c.Y + 46);
+        p.Sprite(sb, "ui_trophy", c.X + 9, c.Y + 86);
         p.Divider(sb, c.X + 8, c.Bottom - 34, c.Width - 16);
     }
 
@@ -154,6 +159,9 @@ public sealed class PauseScreen : IMenuScreen
         t.Draw($"{info.Cash:N0}", c.X + 22, c.Y + 45.5f, HudLayout.Body, Palette.Named("brassdark"), shadow: false);
         t.Draw(info.Location, c.X + 10, c.Y + 60f, HudLayout.Body, ink, shadow: false);
         t.Draw($"Played {SaveFormat.PlayTime(info.PlaySeconds)}", c.X + 10, c.Y + 72f, HudLayout.Small, soft, shadow: false);
+        var ach = _fe.Host.AchievementRows;
+        var unlocked = ach.Count(r => r.Unlocked);
+        t.Draw($"{unlocked} / {ach.Count} achievements", c.X + 23, c.Y + 88f, HudLayout.Small, Palette.Named("brassdark"), shadow: false);
 
         var slot = _fe.Host.ActiveSlot;
         var saved = slot is { } s ? _fe.Host.Saves.TryRead(s) : null;
