@@ -68,6 +68,12 @@ public readonly struct PlayerIntent
     public bool LoadoutSwap { get; }
     /// <summary>E held: Battle Royale chest opening (pressed is <see cref="Surrender"/>, which picks loot up).</summary>
     public bool InteractHeld { get; }
+    /// <summary>Left mouse pressed in the world: unarmed melee strike (when no gun is equipped).</summary>
+    public bool MeleeAttack { get; }
+    /// <summary>Right mouse pressed in the world: grapple, tackle, throw, suplex or takedown.</summary>
+    public bool MeleeGrab { get; }
+    /// <summary>C or Ctrl held: melee guard; tapped while moving: dodge step; in clinch: release.</summary>
+    public bool MeleeGuard { get; }
 
     public PlayerIntent(
         int playerId,
@@ -109,7 +115,10 @@ public readonly struct PlayerIntent
         bool activateStreak = false,
         bool scoreboard = false,
         bool loadoutSwap = false,
-        bool interactHeld = false)
+        bool interactHeld = false,
+        bool meleeAttack = false,
+        bool meleeGrab = false,
+        bool meleeGuard = false)
     {
         PlayerId = playerId;
         MoveX = moveX;
@@ -151,6 +160,9 @@ public readonly struct PlayerIntent
         Scoreboard = scoreboard;
         LoadoutSwap = loadoutSwap;
         InteractHeld = interactHeld;
+        MeleeAttack = meleeAttack;
+        MeleeGrab = meleeGrab;
+        MeleeGuard = meleeGuard;
     }
 
     public static PlayerIntent None(int playerId) => new(playerId, 0, 0, false);
@@ -161,5 +173,5 @@ public readonly struct PlayerIntent
         Hit, InventoryToggle, InventoryScroll, RouletteToggle, SlotsToggle, NavX, NavY, PointerX, PointerY,
         PointerActive, false, false, Double, Cancel, HotbarScroll, QuickMove, Drop, Reload, Hold,
         JournalToggle, MapToggle, MenuTab, Sprint, Surrender, QuickMelee, ActivateStreak, Scoreboard, LoadoutSwap,
-        InteractHeld);
+        InteractHeld, meleeAttack: false, meleeGrab: false, meleeGuard: MeleeGuard);
 }

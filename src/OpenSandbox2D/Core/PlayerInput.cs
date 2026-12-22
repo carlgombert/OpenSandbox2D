@@ -123,6 +123,9 @@ public static class PlayerInput
             activateStreak: input.WasPressed(Keys.X),
             scoreboard: input.IsDown(Keys.Tab),
             loadoutSwap: input.WasPressed(Keys.L),
-            interactHeld: input.IsDown(Keys.E));
+            interactHeld: input.IsDown(Keys.E),
+            meleeAttack: allowFire && input.WasMousePressed(MouseButton.Left),
+            meleeGrab: allowFire && input.WasMousePressed(MouseButton.Right),
+            meleeGuard: input.IsDown(Keys.C) || input.IsDown(Keys.LeftControl) || input.IsDown(Keys.RightControl));
     }
 }

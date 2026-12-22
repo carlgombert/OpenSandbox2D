@@ -69,6 +69,8 @@
     "assaultOfficer": 45,
     "murderOfficer": 85,
     "resistingArrest": 28,
+    "brawl": 16,
+    "brawlOfficer": 32,
     "gunshotHeatCooldown": 1.6,
     "witnessReportSeconds": 2.4,
     "witnessRange": 175,

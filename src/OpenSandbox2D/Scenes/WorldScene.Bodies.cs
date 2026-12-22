@@ -55,6 +55,7 @@ public sealed partial class WorldScene
         _deathTimer = 0f;
         _player.SetPosition(_spawnX, _spawnY);
         _player.Health.ReviveFull();   // body damage resets and the player gets up (Health.Revived)
+        _meleeSim.ResetActor(PlayerMeleeId);
         _combat.Reset();
         _footsteps.Reset();
     }

@@ -1,6 +1,7 @@
 using OpenSandbox2D.Audio;
 using OpenSandbox2D.Casino;
 using OpenSandbox2D.Combat;
+using OpenSandbox2D.Combat.Melee;
 using OpenSandbox2D.Core;
 using OpenSandbox2D.Decor;
 using OpenSandbox2D.Economy;
@@ -184,7 +185,8 @@ public sealed partial class WorldScene : IScene
         VendorCatalog? vendors = null,
         FishingCatalog? fishing = null,
         FactoryJob? factory = null,
-        OpenSandbox2D.Aquarium.AquariumCatalog? aquarium = null)
+        OpenSandbox2D.Aquarium.AquariumCatalog? aquarium = null,
+        MeleeConfig? meleeConfig = null)
     {
         _groundRenderer = ground;
         _sprites = sprites;
@@ -201,6 +203,7 @@ public sealed partial class WorldScene : IScene
         _wallet = wallet;
         _sfx = sfx;
         _combat = new WorldCombat(combatConfig, weapons, map, sprites, sfx);
+        InitMelee(meleeConfig);
         _fishing = new WorldFishing(fishing, map.Id, inventory, items, events, getHour, sprites, sfx);
         _fx = fx;
         _furniture = furniture;
@@ -312,6 +315,8 @@ public sealed partial class WorldScene : IScene
 
     public void Exit()
     {
+        for (var i = 0; i < _npcs.Count; i++)
+            _npcs[i].MeleeMovementLocked = false;
         if (_defense.Active)
             _defense.Cleanup(_npcWorld);
         StopWalk();
@@ -531,13 +536,13 @@ public sealed partial class WorldScene : IScene
         UpdateStacks(dt);
         UpdateCasing(dt);
         UpdateCritters(dt);
-        if ((IsAquariumDefenseActive && _defense.IsPlayerRespawning) || IsEncounterPlayerDown || IsPlayerDowned)
+        if ((IsAquariumDefenseActive && _defense.IsPlayerRespawning) || IsEncounterPlayerDown || IsPlayerDowned || IsPlayerUnconscious)
         {
             ClearNearbyPrompts();
             return;
         }
 
-        if (input.LocalPlayer.Click && CurrentWeapon() is null)
+        if (input.LocalPlayer.Click && CurrentWeapon() is null && !_meleeConsumedClick)
             UseSelectedItem();
 
         if (input.LocalPlayer.Drop)
@@ -1338,7 +1343,10 @@ public sealed partial class WorldScene : IScene
         Func<float, float, bool>? flPoint = IsArenaFlashlightActive ? IsFlashlightPointVisible : null;
         Func<float, float, bool>? flEntity = IsArenaFlashlightActive ? IsFlashlightEntityVisible : null;
         if (!OverviewPass && !environmentOnly)
+        {
             _combat.DrawGround(spriteBatch, camX, camY, _npcs, _player, DeadRemoteBodies(), flPoint);
+            DrawMeleeGroundFx(spriteBatch);
+        }
 
         // Y-sort: buildings + props + actors.
         var drawables = new List<(float sortY, Action draw)>();
@@ -1397,7 +1405,9 @@ public sealed partial class WorldScene : IScene
             }
 
             var footY = npc.Y + Npc.BodyHeight;
-            drawables.Add((footY, () => DrawBody(
+            var hasMelee = TryGetMeleePose(captured.Id, captured.Consciousness, captured.Anim.Facing, out var npcPose);
+            var npcSortY = footY + (hasMelee ? MeleeSortBias(npcPose) : 0f);
+            drawables.Add((npcSortY, () => DrawBody(
                 spriteBatch,
                 captured.SpriteId,
                 captured.X,
@@ -1407,7 +1417,9 @@ public sealed partial class WorldScene : IScene
                 captured.Anim.Facing,
                 captured.Anim.Column,
                 captured,
-                lift: captured.Anim.Lift)));
+                lift: captured.Anim.Lift,
+                meleePose: hasMelee ? npcPose : null,
+                meleeActorId: captured.Id)));
         }
 
         if (OverviewPass)
@@ -1422,7 +1434,9 @@ public sealed partial class WorldScene : IScene
                          IsArenaLocalPlayerDead;
         if (!hidePlayer)
         {
-            drawables.Add((_player.Y + Player.BodyHeight, () => DrawBody(
+            var hasPlayerMelee = TryGetMeleePose(PlayerMeleeId, _player.Consciousness, _player.Anim.Facing, out var pPose);
+            var pSortY = _player.Y + Player.BodyHeight + (hasPlayerMelee ? MeleeSortBias(pPose) : 0f);
+            drawables.Add((pSortY, () => DrawBody(
                 spriteBatch,
                 LocalPlayerSpriteId,
                 _player.X,
@@ -1432,7 +1446,9 @@ public sealed partial class WorldScene : IScene
                 _player.Anim.Facing,
                 _player.Anim.Column,
                 flashPlayer: true,
-                lift: _player.Anim.Lift)));
+                lift: _player.Anim.Lift,
+                meleePose: hasPlayerMelee ? pPose : null,
+                meleeActorId: PlayerMeleeId)));
         }
 
         if (!environmentOnly)
@@ -1487,6 +1503,7 @@ public sealed partial class WorldScene : IScene
 
         // Droplets, chips, smoke and brass in the air.
         _combat.DrawAir(spriteBatch, flPoint);
+        DrawMeleeAirFx(spriteBatch);
         DrawCutsceneSmoke(spriteBatch);
     }
 
@@ -1568,7 +1585,7 @@ public sealed partial class WorldScene : IScene
             HudMode.Fishing => WithPoliceHud(state with { Hints = _fishing.Hints() }),
             _ => WithPoliceHud(state)
         };
-        return WithCasingHud(WithEncounterHud(WithDefenseHud(final)));
+        return WithMeleeHud(WithCasingHud(WithEncounterHud(WithDefenseHud(final))));
     }
 
     private HudState CaptureFreeRoam(HudState state)
@@ -2490,7 +2507,9 @@ public sealed partial class WorldScene : IScene
         Npc? flashNpc = null,
         bool flashPlayer = false,
         int lift = 0,
-        Net.RemotePlayer? remote = null)
+        Net.RemotePlayer? remote = null,
+        MeleeBodyPose? meleePose = null,
+        string? meleeActorId = null)
     {
         CharacterDef sheet;
         Texture2D tex;
@@ -2507,6 +2526,27 @@ public sealed partial class WorldScene : IScene
 
         if (hasDamaged || _sprites.TryGetCharacter(spriteId, out sheet, out tex))
         {
+            if (meleePose is { Active: true } pose && _meleePainter is not null && meleeActorId is not null)
+            {
+                Texture2D? sil = damagedSil;
+                if (sil is null)
+                    _sprites.TryGetCharacterSilhouette(spriteId, out sil);
+                _meleePainter.SetCamera(_camera.X, _camera.Y);
+                _meleePainter.DrawBody(
+                    spriteBatch,
+                    tex,
+                    sil,
+                    sheet,
+                    worldX + bodyW * 0.5f,
+                    worldY + bodyH,
+                    animFrame,
+                    in pose,
+                    _meleeFx,
+                    meleeActorId,
+                    showDazeBar: flashNpc is not null || remote is not null);
+                return;
+            }
+
             var src = sheet.SourceRect(facing, animFrame);
             var drawX = PixelSnap.ToScreen(worldX + (bodyW - sheet.FrameWidth) / 2f, _camera.X);
             var drawY = PixelSnap.ToScreen(worldY + bodyH - sheet.FrameHeight - lift, _camera.Y);
@@ -2720,9 +2760,12 @@ public sealed partial class WorldScene : IScene
             return true;
 
         var (look, speed) = _combat.PrepareMove(intent, _player);
-        _player.Update(_map, intent, dt, lookOverride ?? look, speed * CarrySpeedScale() * ArenaMoveSpeedScale());
+        var moveIntent = IsPlayerMeleeLocked ? PlayerIntent.None(intent.PlayerId) : intent;
+        var meleeScale = MeleePlayerSpeedScale();
+        _player.Update(_map, moveIntent, dt, lookOverride ?? look, speed * meleeScale * CarrySpeedScale() * ArenaMoveSpeedScale());
         PlayFootstep();
         _combat.Simulate(intent, _player, _npcs, dt);
+        StepMelee(intent, dt);
         HandleCombatEvents();
         _combat.FinishFrame(dt, _player);
         UpdatePickups(dt);

@@ -168,6 +168,57 @@ public sealed class NpcWorld
             PerceptionSystem.NotifyDirectHit(agent, attackerPlayerId, threatX, threatY, mapId, _social, _rng, _barkPacer);
     }
 
+    /// <summary>
+    /// Unarmed melee hit: alerts the victim to fight back unarmed (or flee if coward), keeping weapons
+    /// holstered so conflicts stay non-lethal until someone pulls a gun. Bar brawls can also draw nearby
+    /// fighting patrons into the scuffle unarmed.
+    /// </summary>
+    public void NotifyMeleeHit(string npcId, int attackerPlayerId, float threatX, float threatY, string mapId, bool attackerArmed)
+    {
+        if (!_agentsById.TryGetValue(npcId, out var agent))
+            return;
+        var npc = agent.Entity;
+        if (npc.IsDead)
+            return;
+
+        if (!attackerArmed && (npc.Panic == PanicKind.Fight || npc.IsSparring ||
+                               string.Equals(mapId, "interior_bar", StringComparison.OrdinalIgnoreCase)))
+        {
+            npc.FightingUnarmed = true;
+            npc.WeaponHolstered = true;
+            if (!npc.IsPolice && !npc.IsSparring)
+                npc.MeleeRole = OpenSandbox2D.Combat.Melee.MeleeAiRole.Brawler;
+        }
+        else if (attackerArmed)
+        {
+            npc.FightingUnarmed = false;
+        }
+
+        PerceptionSystem.NotifyDirectHit(agent, attackerPlayerId, threatX, threatY, mapId, _social, _rng, _barkPacer);
+
+        // Bar brawl: nearby fighting patrons inside the bar jump in unarmed instead of shooting.
+        if (!attackerArmed && string.Equals(mapId, "interior_bar", StringComparison.OrdinalIgnoreCase))
+        {
+            for (var i = 0; i < _agents.Count; i++)
+            {
+                var other = _agents[i];
+                var on = other.Entity;
+                if (ReferenceEquals(other, agent) || on.IsDead || on.IsUnconscious || on.Panic != PanicKind.Fight)
+                    continue;
+                if (!string.Equals(on.MapId, mapId, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var dx = (on.X + Entities.Npc.BodyWidth * 0.5f) - threatX;
+                var dy = (on.Y + Entities.Npc.BodyHeight * 0.5f) - threatY;
+                if (dx * dx + dy * dy > 110f * 110f)
+                    continue;
+                on.FightingUnarmed = true;
+                on.WeaponHolstered = true;
+                on.MeleeRole = OpenSandbox2D.Combat.Melee.MeleeAiRole.Brawler;
+                PerceptionSystem.NotifyDirectHit(other, attackerPlayerId, threatX, threatY, mapId, _social, _rng, _barkPacer);
+            }
+        }
+    }
+
     /// <summary>Legacy single-player overload kept for compatibility with existing callers and tests.</summary>
     public void TickAll(
         float hour,
@@ -298,6 +349,29 @@ public sealed class NpcWorld
             npc.IsMoving = false;
             npc.ResetVelocity();
             npc.Alerted = false;
+            return;
+        }
+
+        if (npc.IsUnconscious)
+        {
+            npc.IsMoving = false;
+            npc.ResetVelocity();
+            NpcMover.ClearPath(npc);
+            npc.AimTargetX = null;
+            npc.AimTargetY = null;
+            brain.ActiveGoal = NpcGoalKind.Unconscious;
+            brain.DebugReason = "unconscious";
+            brain.StatusIcon = NpcStatusIcon.None;
+            return;
+        }
+
+        if (npc.MeleeMovementLocked || npc.Anim.IsGettingUp)
+        {
+            npc.IsMoving = false;
+            npc.ResetVelocity();
+            NpcMover.ClearPath(npc);
+            npc.AimTargetX = null;
+            npc.AimTargetY = null;
             return;
         }
 
@@ -450,6 +524,32 @@ public sealed class NpcWorld
         if (brain.IsPoliceOfficer)
             npc.WeaponHolstered = decision.Goal == NpcGoalKind.PoliceLeave ||
                                   ((decision.Goal == NpcGoalKind.PoliceArrest || brain.PoliceArrestOnly) && !brain.PoliceTargetArmed);
+        else if (npc.FightingUnarmed)
+        {
+            // If the threat draws a firearm, armed fighters escalate back to their weapon
+            var targetArmed = false;
+            if (brain.PrimaryThreatPlayerId is { } tid)
+            {
+                for (var pi = 0; pi < frame.Players.Count; pi++)
+                {
+                    if (frame.Players[pi].PlayerId == tid && (frame.Players[pi].GunDrawn || frame.Players[pi].WeaponEquipped))
+                    {
+                        targetArmed = true;
+                        break;
+                    }
+                }
+            }
+
+            if (targetArmed && !npc.IsSparring)
+            {
+                npc.FightingUnarmed = false;
+                npc.WeaponHolstered = false;
+            }
+            else
+            {
+                npc.WeaponHolstered = true;
+            }
+        }
 
         // Nearest player or socially avoided NPC on same map for polite/nervous steering during calm movement
         var avoidPoint = FindAvoidPoint(agent, frame.Players);
@@ -486,8 +586,15 @@ public sealed class NpcWorld
             case NpcGoalKind.Combat:
                 if (map is not null && nav is not null && brain.PrimaryThreat is { } ct)
                 {
-                    CombatTactics.TickCombat(agent, ct, map, nav, _navCache.Scratch, _reservations, stepDt,
-                        livingPeers, _pendingShots, _mapLookup, _navCache, _worldGraph, _doorEvents, _social, _rng, _barkPacer, frame.Players);
+                    if (npc.FightingUnarmed)
+                    {
+                        TickMeleeCloseIn(agent, ct, map, nav, stepDt, livingPeers);
+                    }
+                    else
+                    {
+                        CombatTactics.TickCombat(agent, ct, map, nav, _navCache.Scratch, _reservations, stepDt,
+                            livingPeers, _pendingShots, _mapLookup, _navCache, _worldGraph, _doorEvents, _social, _rng, _barkPacer, frame.Players);
+                    }
                     if (brain.IsPoliceOfficer)
                         brain.StatusIcon = NpcStatusIcon.PoliceAlert;
                 }
@@ -700,6 +807,71 @@ public sealed class NpcWorld
         }
     }
 
+    private void TickMeleeCloseIn(
+        NpcAgent agent,
+        ThreatRecord threat,
+        TileMap map,
+        NavGrid nav,
+        float dt,
+        IReadOnlyList<Entities.Npc>? peers)
+    {
+        var npc = agent.Entity;
+        var brain = agent.Brain;
+        brain.StatusIcon = brain.IsPoliceOfficer ? NpcStatusIcon.PoliceAlert : NpcStatusIcon.Exclaim;
+        brain.TacticalRepathCooldown = MathF.Max(0f, brain.TacticalRepathCooldown - dt);
+        npc.AimTargetX = null;
+        npc.AimTargetY = null;
+
+        var cx = npc.X + Entities.Npc.BodyWidth * 0.5f;
+        var cy = npc.Y + Entities.Npc.BodyHeight * 0.5f;
+        var dx = threat.LastSeenX - cx;
+        var dy = threat.LastSeenY - cy;
+        var dist = MathF.Sqrt(dx * dx + dy * dy);
+
+        // Once close enough, MeleeSim + MeleeAi drives spacing, strafing, strikes and grapples
+        if (dist <= 22f && threat.HasDirectLos)
+        {
+            NpcMover.ClearPath(npc);
+            NpcPanic.FaceToward(npc, threat.LastSeenX, threat.LastSeenY);
+            NpcLocomotion.StepAnim(npc, false, dt);
+            return;
+        }
+
+        if (dist <= 44f && threat.HasDirectLos)
+        {
+            NpcMover.ClearPath(npc);
+            var pace = dist > 30f ? MovePace.Hurry : MovePace.Walk;
+            NpcLocomotion.StepDirection(npc, map, dx, dy, dt, pace, faceMovement: false);
+            NpcPanic.FaceToward(npc, threat.LastSeenX, threat.LastSeenY);
+            return;
+        }
+
+        var ts = map.TileSize;
+        if (npc.Path.Count == 0 || npc.NeedsRepath || brain.TacticalRepathCooldown <= 0f)
+        {
+            npc.NeedsRepath = false;
+            brain.TacticalRepathCooldown = 0.5f;
+            var (gx, gy) = nav.ResolveWalkable((int)(threat.LastSeenX / ts), (int)(threat.LastSeenY / ts));
+            var path = _navCache.Scratch.PathBuffer;
+            if (AStarPathfinder.FindPath(nav, _navCache.Scratch, npc.TileX(ts), npc.TileY(ts), gx, gy, path, useTerrainCosts: false))
+            {
+                AStarPathfinder.SmoothTilePath(nav, npc.TileX(ts), npc.TileY(ts), path);
+                NpcMover.SetPath(npc, path);
+            }
+        }
+
+        if (npc.Path.Count > 0)
+        {
+            var stuck = NpcLocomotion.StepPath(npc, map, dt, MovePace.Hurry, peers);
+            if (stuck)
+                NpcMover.ClearPath(npc);
+        }
+        else
+        {
+            NpcLocomotion.StepDirection(npc, map, dx, dy, dt, MovePace.Hurry);
+        }
+    }
+
     private void TickPoliceArrest(
         NpcAgent agent,
         ThreatRecord threat,
@@ -756,8 +928,8 @@ public sealed class NpcWorld
         {
             npc.AimTargetX = null;
             npc.AimTargetY = null;
-            // Unarmed suspect: hold ground within detention distance while the arrest meter fills!
-            if (dist <= 20f && threat.HasDirectLos)
+            // Unarmed suspect: close right into melee/grapple range to subdue and knock them out
+            if (dist <= 15f && threat.HasDirectLos)
             {
                 NpcMover.ClearPath(npc);
                 NpcPanic.FaceToward(npc, threat.LastSeenX, threat.LastSeenY);

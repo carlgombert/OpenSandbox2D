@@ -1,4 +1,5 @@
 using OpenSandbox2D.Combat;
+using OpenSandbox2D.Combat.Melee;
 using OpenSandbox2D.Core;
 using OpenSandbox2D.Rendering;
 using OpenSandbox2D.World;
@@ -21,6 +22,10 @@ public sealed class Player
     public float X { get; private set; }
     public float Y { get; private set; }
     public Health Health { get; }
+    /// <summary>Non-lethal consciousness and daze state, separate from lethal health.</summary>
+    public Consciousness Consciousness { get; } = new();
+    /// <summary>True while knocked out cold (non-lethal). Exposed for melee and carry/throw systems.</summary>
+    public bool IsUnconscious => Consciousness.IsUnconscious;
     /// <summary>Player wounds and active bleeding state.</summary>
     public BodyDamageState BodyDamage { get; } = new();
     /// <summary>How the body is drawn this frame; ticked once a frame by the world.</summary>
@@ -45,6 +50,7 @@ public sealed class Player
         Y = y;
         Health = new Health(maxHealth);
         Health.Revived += BodyDamage.Reset;
+        Health.Revived += Consciousness.Reset;
         Anim = new BodyAnimator(playerId * 97 + 13);
         Health.Revived += Anim.GetUp;
     }
@@ -75,7 +81,19 @@ public sealed class Player
     public BodyAnimInput AnimInput => new(
         X, Y, Facing, IsMoving, IsSprinting, BodyDamage.Gait, IsAiming, IsSeated);
 
+    public void SetFacing(Facing facing) => Facing = facing;
+
     /// <summary>Moves by a collision-checked offset (knockback, recoil). Does not animate.</summary>
+    public float PushDistance(TileMap map, float dx, float dy)
+    {
+        var beforeX = X;
+        var beforeY = Y;
+        Push(map, dx, dy);
+        var mx = X - beforeX;
+        var my = Y - beforeY;
+        return MathF.Sqrt(mx * mx + my * my);
+    }
+
     public void Push(TileMap map, float dx, float dy)
     {
         var x = X;

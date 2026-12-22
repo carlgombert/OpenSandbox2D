@@ -192,4 +192,10 @@ public sealed record HudState
     public bool CanSurrender { get; init; }
     public bool WantedArmedStandoff { get; init; }
     public int SurrenderFine { get; init; }
+
+    // Unarmed melee & consciousness snapshot
+    public float PlayerDazeFraction { get; init; }
+    public bool PlayerGroggy { get; init; }
+    public bool PlayerUnconscious { get; init; }
+    public string? MeleeStatusEn { get; init; }
 }

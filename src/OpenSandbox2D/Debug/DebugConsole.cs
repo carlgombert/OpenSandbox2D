@@ -26,6 +26,8 @@ public sealed class DebugConsole
     public Func<string[], string>? OnArena { get; set; }
     /// <summary><c>give &lt;itemId|guns&gt; [count]</c>; set by the game.</summary>
     public Func<string[], string>? OnGive { get; set; }
+    /// <summary><c>spar [brawler|passive|police|clear]</c>; set by the game.</summary>
+    public Func<string[], string>? OnSpar { get; set; }
     private string _buffer = string.Empty;
     private RenderFxConfig _fx;
 
@@ -148,7 +150,10 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx give npc wanted npc_goto cutscene story lan");
+                _history.Add("help echo set_time fx give spar npc wanted npc_goto cutscene story lan");
+                break;
+            case "spar":
+                _history.Add(OnSpar is null ? "spar: unavailable" : OnSpar(parts[1..]));
                 break;
             case "give":
                 _history.Add(OnGive is null ? "give: unavailable" : OnGive(parts[1..]));

@@ -26,7 +26,8 @@ public sealed class RespawnBannerView
         var bar = new Rectangle(r.X + 10, r.Bottom - 8, r.Width - 20, 3);
         _paint.Rect(sb, bar, Palette.Named("soot"));
         var full = s.RespawnSecondsTotal > 0f ? Math.Clamp(left / s.RespawnSecondsTotal, 0f, 1f) : 0f;
-        _paint.Rect(sb, bar.X, bar.Y, (int)(bar.Width * full), bar.Height, Palette.Named("crimson"));
+        var barColor = s.PlayerUnconscious ? Palette.Gold : Palette.Named("crimson");
+        _paint.Rect(sb, bar.X, bar.Y, (int)(bar.Width * full), bar.Height, barColor);
     }
 
     public void DrawText(in UiText t, HudState s)
@@ -34,8 +35,10 @@ public sealed class RespawnBannerView
         if (s.RespawnSecondsLeft is not { } left)
             return;
         var r = PanelRect;
-        t.Draw(s.RespawnTitleEn ?? "YOU DIED", r.Center.X, r.Y + 4f, HudLayout.Body, Palette.Named("signalred"), TextAlign.Center);
-        t.Draw($"Respawning in {(int)MathF.Ceiling(MathF.Max(0.01f, left))}", r.Center.X, r.Y + 13f, HudLayout.Tiny,
+        var titleColor = s.PlayerUnconscious ? Palette.Gold : Palette.Named("signalred");
+        var verb = s.PlayerUnconscious ? "Waking up in" : "Respawning in";
+        t.Draw(s.RespawnTitleEn ?? "YOU DIED", r.Center.X, r.Y + 4f, HudLayout.Body, titleColor, TextAlign.Center);
+        t.Draw($"{verb} {(int)MathF.Ceiling(MathF.Max(0.01f, left))}", r.Center.X, r.Y + 13f, HudLayout.Tiny,
             Palette.Named("cream"), TextAlign.Center);
     }
 }

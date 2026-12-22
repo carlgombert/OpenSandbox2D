@@ -77,6 +77,7 @@ public sealed partial class WorldScene
         if (_detention.Update(dt))
         {
             _player.Health.ReviveFull();
+            _meleeSim.ResetActor(PlayerMeleeId);
             _combat.Reset();
             _footsteps.Reset();
             _events.Publish(new DetentionRequest(_player.PlayerId, _detainStars, _detainFine, _map.Id, _detainSurrendered));

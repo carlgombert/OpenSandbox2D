@@ -297,9 +297,25 @@ public class PoliceSystemTests
         var arrested = false;
         var fine = 0;
 
-        for (var i = 0; i < 80; i++)
+        // While conscious, standing near an officer does NOT auto-detain (officer must knock player out first)
+        for (var i = 0; i < 40; i++)
         {
             var f = WorldPerceptionFrame.Create(12f, players);
+            police.Tick(in f, npcWorld, _ => map, 0.05f);
+            npcWorld.TickAll(in f, 0.05f);
+            shotsFired += npcWorld.DrainPendingShots().Count;
+            Assert.DoesNotContain(police.DrainEvents(), ev => ev.Kind == PoliceEventKind.Arrested);
+        }
+
+        Assert.Equal(0, shotsFired);
+        Assert.Equal(0f, police.GetState(0).ArrestProgress);
+        Assert.True(cop.FightingUnarmed);
+
+        // Once knocked out, the nearby officer detains the player cleanly without shooting
+        var knockedOut = new[] { new PlayerObservation(0, "town_center", px, py, GunDrawn: false, IsUnconscious: true) };
+        for (var i = 0; i < 80; i++)
+        {
+            var f = WorldPerceptionFrame.Create(12f, knockedOut);
             police.Tick(in f, npcWorld, _ => map, 0.05f);
             npcWorld.TickAll(in f, 0.05f);
             shotsFired += npcWorld.DrainPendingShots().Count;
@@ -317,7 +333,7 @@ public class PoliceSystemTests
         }
 
         Assert.Equal(0, shotsFired);
-        Assert.True(arrested, "Expected non-lethal Star 1 officer to arrest standing player.");
+        Assert.True(arrested, "Expected non-lethal Star 1 officer to detain knocked-out player.");
         Assert.Equal(25, fine);
         Assert.False(police.IsWanted(0));
     }
@@ -594,12 +610,26 @@ public class PoliceSystemTests
         Assert.False(cop.WeaponHolstered);
         Assert.True(police.IsWanted(0));
 
-        // Now player switches to an unarmed slot -> officer holsters, rushes in, and detains cleanly!
+        // Now player switches to an unarmed slot -> officer holsters and moves in to subdue unarmed (no auto-detain while conscious)
         var unarmed = new[] { new PlayerObservation(0, "town_center", px, py, GunDrawn: false, WeaponEquipped: false) };
+        for (var i = 0; i < 30; i++)
+        {
+            var f = WorldPerceptionFrame.Create(12f, unarmed);
+            police.Tick(in f, npcWorld, _ => map, 0.05f);
+            npcWorld.TickAll(in f, 0.05f);
+            shotsFired += npcWorld.DrainPendingShots().Count;
+            Assert.DoesNotContain(police.DrainEvents(), e => e.Kind == PoliceEventKind.Arrested);
+        }
+
+        Assert.True(cop.WeaponHolstered);
+        Assert.True(cop.FightingUnarmed);
+
+        // Once knocked out -> officer detains cleanly!
+        var unarmedKo = new[] { new PlayerObservation(0, "town_center", px, py, GunDrawn: false, WeaponEquipped: false, IsUnconscious: true) };
         var arrested = false;
         for (var i = 0; i < 100; i++)
         {
-            var f = WorldPerceptionFrame.Create(12f, unarmed);
+            var f = WorldPerceptionFrame.Create(12f, unarmedKo);
             police.Tick(in f, npcWorld, _ => map, 0.05f);
             npcWorld.TickAll(in f, 0.05f);
             shotsFired += npcWorld.DrainPendingShots().Count;
@@ -611,7 +641,7 @@ public class PoliceSystemTests
         }
 
         Assert.Equal(0, shotsFired);
-        Assert.True(arrested, "Expected officer to detain once the player put away their weapon.");
+        Assert.True(arrested, "Expected officer to detain once the unarmed player is knocked out.");
         Assert.False(police.IsWanted(0));
     }
 
@@ -634,9 +664,24 @@ public class PoliceSystemTests
         var shotsFired = 0;
         var arrested = false;
         var fine = 0;
-        for (var i = 0; i < 120; i++)
+        // Approaches unarmed without shooting and without auto-detaining while player is still conscious
+        for (var i = 0; i < 60; i++)
         {
             var f = WorldPerceptionFrame.Create(12f, unarmed);
+            police.Tick(in f, npcWorld, _ => map, 0.05f);
+            npcWorld.TickAll(in f, 0.05f);
+            shotsFired += npcWorld.DrainPendingShots().Count;
+            Assert.DoesNotContain(police.DrainEvents(), ev => ev.Kind == PoliceEventKind.Arrested);
+        }
+
+        Assert.Equal(0, shotsFired);
+        Assert.True(cop.FightingUnarmed);
+
+        // Once knocked out, officer detains and collects the Star 2 fine
+        var unarmedKo = new[] { new PlayerObservation(0, "town_center", px, py, GunDrawn: false, WeaponEquipped: false, IsUnconscious: true) };
+        for (var i = 0; i < 120; i++)
+        {
+            var f = WorldPerceptionFrame.Create(12f, unarmedKo);
             police.Tick(in f, npcWorld, _ => map, 0.05f);
             npcWorld.TickAll(in f, 0.05f);
             shotsFired += npcWorld.DrainPendingShots().Count;
@@ -654,7 +699,7 @@ public class PoliceSystemTests
         }
 
         Assert.Equal(0, shotsFired);
-        Assert.True(arrested, "Expected Star 2 officer to close in and detain an unarmed, non-resisting player.");
+        Assert.True(arrested, "Expected Star 2 officer to detain unarmed player once knocked out.");
         Assert.Equal(65, fine);
         Assert.False(police.IsWanted(0));
     }

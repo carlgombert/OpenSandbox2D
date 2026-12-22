@@ -24,6 +24,8 @@ public static class GoalSelector
         // --- Band 0: Hard Overrides ---
         if (npc.IsDead)
             return new GoalDecision(NpcGoalKind.Dead, 10000f, "dead");
+        if (npc.IsUnconscious)
+            return new GoalDecision(NpcGoalKind.Unconscious, 9500f, "unconscious");
 
         if (brain.BusyWithPlayerId is not null && brain.Alert != AlertState.Alerted)
             return new GoalDecision(NpcGoalKind.DialogueLock, 9000f, $"talking:p{brain.BusyWithPlayerId}");
@@ -32,12 +34,12 @@ public static class GoalSelector
         if (brain.PoliceStandingDown && npc.IsDynamic)
             return new GoalDecision(NpcGoalKind.PoliceLeave, 620f, "police_stand_down");
 
-        if (brain.Alert == AlertState.Alerted && npc.Panic != PanicKind.Ignore)
+        if (brain.Alert == AlertState.Alerted && (npc.Panic != PanicKind.Ignore || npc.FightingUnarmed))
         {
             if (brain.PoliceArrestOnly && npc.Panic == PanicKind.Fight)
                 return new GoalDecision(NpcGoalKind.PoliceArrest, 710f, "police_arrest");
-            if (npc.Panic == PanicKind.Fight)
-                return new GoalDecision(NpcGoalKind.Combat, 700f, $"combat:{brain.CombatPhase}");
+            if (npc.Panic == PanicKind.Fight || npc.FightingUnarmed)
+                return new GoalDecision(NpcGoalKind.Combat, 700f, npc.FightingUnarmed ? "melee" : $"combat:{brain.CombatPhase}");
             if (brain.WitnessReportTimer > 0f)
                 return new GoalDecision(NpcGoalKind.WitnessFlee, 695f, "witness_calling");
             if (brain.CombatPhase == CombatTacticPhase.Cowering)

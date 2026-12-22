@@ -1,4 +1,5 @@
 using OpenSandbox2D.Combat;
+using OpenSandbox2D.Combat.Melee;
 using OpenSandbox2D.NpcAi;
 using OpenSandbox2D.Rendering;
 
@@ -44,11 +45,23 @@ public sealed class Npc
     public float? AimTargetY { get; set; }
     /// <summary>When true, alerted fighting NPCs keep their sidearm holstered (e.g. non-lethal Star-1 arrest).</summary>
     public bool WeaponHolstered { get; set; }
+    /// <summary>True for debug-spawned sparring partners (fights unarmed, does not report crimes).</summary>
+    public bool IsSparring { get; init; }
+    /// <summary>Fighting style when engaged in unarmed melee.</summary>
+    public MeleeAiRole MeleeRole { get; set; } = MeleeAiRole.Brawler;
+    /// <summary>True while this NPC is choosing unarmed melee over firearms (bar brawls, sparring, retaliation).</summary>
+    public bool FightingUnarmed { get; set; }
     /// <summary>A story stand-in (an encounter friend) has this person's place for now: they are not drawn and their AI waits.</summary>
     public bool OffStage { get; set; }
     /// <summary>Torso body-armor damage mitigation (0..0.75), bypassed by headshots and high-penetration rounds.</summary>
     public float Armor { get; init; }
     public Health Health { get; }
+    /// <summary>Non-lethal consciousness and daze state, separate from lethal health.</summary>
+    public Consciousness Consciousness { get; } = new();
+    /// <summary>True while knocked out cold (non-lethal). Exposed for melee and carry/throw systems.</summary>
+    public bool IsUnconscious => Consciousness.IsUnconscious;
+    /// <summary>True while melee owns this NPC's body (down, airborne, held, staggered, getting up, or mid-move).</summary>
+    public bool MeleeMovementLocked { get; set; }
     /// <summary>Anatomical wounds, severed limbs/head, bleeding, and mobility impairment.</summary>
     public BodyDamageState BodyDamage { get; } = new();
     public float X { get; set; }
@@ -98,7 +111,7 @@ public sealed class Npc
     public CombatProfile? CombatConfig { get; }
 
     public bool IsDead => Health.IsDead;
-    public bool CanTalk => !IsDead && !IsBackground && !IsDynamic && !string.IsNullOrWhiteSpace(DialogueId);
+    public bool CanTalk => !IsDead && !IsUnconscious && !IsBackground && !IsDynamic && !string.IsNullOrWhiteSpace(DialogueId);
     /// <summary>Only random non-talkable NPCs, dynamic officers, and mission combatants/VIPs can be killed in Story mode.</summary>
     public bool CanBeKilled => IsDynamic || IsBackground || IsMissionEnemy || IsMissionAlly || IsArenaBot || string.IsNullOrWhiteSpace(DialogueId);
     /// <summary>Named talkable cast character (protected in Story mode; killable with respawn in Free Play).</summary>
@@ -140,6 +153,8 @@ public sealed class Npc
         Tier = isBackground ? NpcTier.Background : tier;
         Health = new Health(maxHealth);
         Health.Revived += BodyDamage.Reset;
+        Health.Revived += Consciousness.Reset;
+        Health.Revived += () => MeleeMovementLocked = false;
         Anim = new BodyAnimator((int)(StableHash.Of(id) & 0xffff));
         Health.Revived += Anim.GetUp;
         X = tileX * tileSize + (tileSize - BodyWidth) / 2f;

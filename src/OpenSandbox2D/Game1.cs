@@ -99,6 +99,7 @@ public partial class Game1 : Game
     private readonly Dictionary<string, TileMap> _mapCache = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyDictionary<string, Weapon> _weapons = new Dictionary<string, Weapon>();
     private CombatConfig _combatConfig = new();
+    private OpenSandbox2D.Combat.Melee.MeleeConfig _meleeConfig = new();
     private SfxBank? _sfx;
     private AmbientMixer? _ambient;
     private MusicPlayer? _music;
@@ -249,6 +250,7 @@ public partial class Game1 : Game
         _social = SocialCatalog.LoadFromFile(Path.Combine(_dataDir, "npc_social.json"));
         _weapons = WeaponCatalog.LoadFromFile(Path.Combine(_repoRoot, "content", "data", "weapons.json"));
         _combatConfig = CombatConfig.LoadFromFile(Path.Combine(_dataDir, "combat.json"));
+        _meleeConfig = OpenSandbox2D.Combat.Melee.MeleeConfig.LoadFromFile(Path.Combine(_dataDir, "melee.json"));
         _fishing = FishingCatalog.LoadFromFile(Path.Combine(_dataDir, "fishing.json"));
         if (_harness.RunMode == HarnessArgs.Mode.Interactive)
         {
@@ -314,7 +316,8 @@ public partial class Game1 : Game
             OnConsoleWanted)
         {
             OnGive = OnConsoleGive,
-            OnArena = OnConsoleArena
+            OnArena = OnConsoleArena,
+            OnSpar = OnConsoleSpar
         };
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
@@ -386,6 +389,8 @@ public partial class Game1 : Game
                     world.DebugStagePoses(poses, _harness.CenterX, _harness.CenterY);
                 if (_harness.Death is { } death && !world.DebugStageDeath(death, _harness.CenterX, _harness.CenterY, _weapons))
                     _log.Error($"Harness: unknown weapon in --death '{death}'");
+                if (_harness.Melee is { } meleeSpec && !world.DebugStageMelee(meleeSpec, _harness.CenterX, _harness.CenterY))
+                    _log.Error($"Harness: unknown melee spec '{meleeSpec}'");
                 if (_harness.Fishing is { } fishPhase && !world.DebugStageFishing(fishPhase))
                     _log.Error($"Harness: no fishing spot on {_harness.MapId}");
                 if (_harness.Ui is { } ui)
@@ -710,7 +715,8 @@ public partial class Game1 : Game
                 AimX: threatWorld.Combat.AimX,
                 AimY: threatWorld.Combat.AimY,
                 TalkingToNpcId: _dialogue.IsActive ? _talkingNpcId : null,
-                WeaponEquipped: threatWorld.EquippedWeaponId is not null);
+                WeaponEquipped: threatWorld.EquippedWeaponId is not null,
+                IsUnconscious: p.IsUnconscious);
             // LAN host away (train ride, detention): the town keeps running for the guests, but nobody can see,
             // chase or arrest a host who isn't there.
             var hostAway = IsLanHost && (_cutscene.Active || threatWorld.IsDetained);
@@ -1887,7 +1893,8 @@ public partial class Game1 : Game
             _vendors,
             _fishing,
             _factory,
-            _aquarium)
+            _aquarium,
+            _meleeConfig)
         {
             AllowKillCast = _mode == GameMode.FreePlay,
             TrainsRunning = () => TrainsRun,
@@ -1943,6 +1950,16 @@ public partial class Game1 : Game
         if (_npcWorld.TryGotoPlace(npcId, placeId))
             return $"npc {npcId} -> {placeId}";
         return $"npc_goto failed ({npcId}, {placeId})";
+    }
+
+    private string OnConsoleSpar(string[] args)
+    {
+        if (_scenes.Current is not WorldScene world)
+            return "spar: enter the world first.";
+        var mode = args.Length > 0 ? args[0] : "brawler";
+        if (string.Equals(mode, "help", StringComparison.OrdinalIgnoreCase))
+            return "usage: spar [brawler|passive|police|clear]";
+        return world.SpawnSparringNpc(mode);
     }
 
     private string OnConsoleNpc(string[] args)
