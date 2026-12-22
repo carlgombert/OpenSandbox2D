@@ -113,7 +113,11 @@ public partial class Game1
         {
             case PoliceEventKind.WitnessStarted:
                 _sfx?.Play(WorldSfx.UiError, 0.55f);
-                _log.Info($"Police: witness {ev.NpcId} reporting crime on {ev.MapId}");
+                _log.Info($"Police: witness {ev.NpcId} reporting {ev.TextEn ?? "a crime"} on {ev.MapId}");
+                break;
+
+            case PoliceEventKind.CrimeReported:
+                _log.Info($"Police: crime reported against player {ev.PlayerId}: {ev.TextEn} on {ev.MapId} at {ev.X:0},{ev.Y:0}");
                 break;
 
             case PoliceEventKind.StarRaised:

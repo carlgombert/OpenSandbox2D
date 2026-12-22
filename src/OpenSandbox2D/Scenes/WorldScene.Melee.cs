@@ -92,8 +92,12 @@ public sealed partial class WorldScene
         // While carrying, left click throws and right click sets down (WorldScene.Throwing).
         var carrying = IsPlayerCarrying;
         var wantsAttack = unarmed && !carrying && intent.MeleeAttack && (!HasSelectedConsumable() || inMeleeContext);
-        // Right mouse is shared with lifting: melee takes it only when an awake person is in grab reach.
-        var wantsGrab = unarmed && !carrying && intent.MeleeGrab && HasGrabbablePerson(_meleeSim.Config.TargetRange);
+        // Right mouse is shared with lifting (and grabbing anyone is a crime), so melee takes it only on purpose:
+        // already in a fight, or with the cursor on an awake person in grab reach. Otherwise it lifts things.
+        var wantsGrab = unarmed && !carrying && intent.MeleeGrab &&
+                        (inMeleeContext ? HasGrabbablePerson(_meleeSim.Config.TargetRange, null, null)
+                                        : intent.PointerActive &&
+                                          HasGrabbablePerson(_meleeSim.Config.TargetRange, intent.AimX, intent.AimY));
         var wantsGuard = unarmed && intent.MeleeGuard;
         if (wantsAttack)
             _meleeConsumedClick = true;
@@ -460,8 +464,11 @@ public sealed partial class WorldScene
         _police.ReportCrime(_player.PlayerId, kind, _map.Id, cx, cy, _npcWorld, _mapLookup, victimNpcId: victim.Id);
     }
 
-    /// <summary>An awake, standing NPC within <paramref name="radius"/> of the player's feet: something melee can grab.</summary>
-    private bool HasGrabbablePerson(float radius)
+    /// <summary>
+    /// An awake, standing NPC (or LAN player) within <paramref name="radius"/> of the player's feet: something melee
+    /// can grab. With a cursor position, that person's body must also be under the cursor.
+    /// </summary>
+    private bool HasGrabbablePerson(float radius, float? cursorX, float? cursorY)
     {
         var px = _player.X + Player.BodyWidth * 0.5f;
         var py = _player.Y + Player.BodyHeight;
@@ -473,7 +480,7 @@ public sealed partial class WorldScene
                 continue;
             var dx = (n.X + Npc.BodyWidth * 0.5f) - px;
             var dy = (n.Y + Npc.BodyHeight) - py;
-            if (dx * dx + dy * dy <= r2)
+            if (dx * dx + dy * dy <= r2 && UnderCursor(n.X, n.Y, Npc.BodyWidth, Npc.BodyHeight, cursorX, cursorY))
                 return true;
         }
 
@@ -483,11 +490,20 @@ public sealed partial class WorldScene
                 continue;
             var dx = rs.X + Player.BodyWidth * 0.5f - px;
             var dy = rs.Y + Player.BodyHeight - py;
-            if (dx * dx + dy * dy <= r2)
+            if (dx * dx + dy * dy <= r2 && UnderCursor(rs.X, rs.Y, Player.BodyWidth, Player.BodyHeight, cursorX, cursorY))
                 return true;
         }
 
         return false;
+    }
+
+    /// <summary>Cursor over a body's box (feet box plus the sprite's height above it, with a little slack).</summary>
+    private static bool UnderCursor(float x, float y, float w, float h, float? cursorX, float? cursorY)
+    {
+        if (cursorX is not { } cx || cursorY is not { } cy)
+            return true;
+        const float Slack = 5f, SpriteAbove = 22f;
+        return cx >= x - Slack && cx <= x + w + Slack && cy >= y - SpriteAbove && cy <= y + h + Slack;
     }
 
     private bool HasNearbyMeleeOpponent(float radius)

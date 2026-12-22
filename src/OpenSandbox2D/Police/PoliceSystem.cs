@@ -164,7 +164,8 @@ public sealed class PoliceSystem
                 mapId,
                 witness.Entity.X + Entities.Npc.BodyWidth * 0.5f,
                 witness.Entity.Y + Entities.Npc.BodyHeight * 0.5f,
-                NpcId: witness.Entity.Id));
+                NpcId: witness.Entity.Id,
+                TextEn: kind.ToString()));
         }
         else
         {
@@ -1026,7 +1027,8 @@ public sealed class PoliceSystem
         state.LastKnownY = y;
         state.TimeSinceSpotted = 0f;
 
-        _events.Add(new PoliceEvent(PoliceEventKind.CrimeReported, state.PlayerId, _config.StarsForHeat(state.Heat), mapId, x, y));
+        _events.Add(new PoliceEvent(PoliceEventKind.CrimeReported, state.PlayerId, _config.StarsForHeat(state.Heat), mapId, x, y,
+            TextEn: $"{kind} +{add:0} heat"));
         UpdateStarsFromHeat(state, prevStars, mapId, x, y, npcWorld, kind);
     }
 
