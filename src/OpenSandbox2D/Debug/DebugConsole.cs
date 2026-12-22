@@ -32,6 +32,8 @@ public sealed class DebugConsole
     public Func<string[], string>? OnSeason { get; set; }
     /// <summary><c>weather [clear|overcast|rain|heavy|storm|fog|snow|auto|strike|ground]</c>; set by the game.</summary>
     public Func<string[], string>? OnWeather { get; set; }
+    /// <summary><c>ach list | unlock &lt;id|all&gt; | lock &lt;id&gt; | reset | stat &lt;name&gt; [amount]</c>; set by the game.</summary>
+    public Func<string[], string>? OnAchievement { get; set; }
     private string _buffer = string.Empty;
     private RenderFxConfig _fx;
 
@@ -154,7 +156,7 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx season date weather give npc wanted npc_goto cutscene story lan music");
+                _history.Add("help echo set_time fx season date weather give npc wanted npc_goto cutscene story lan music ach");
                 break;
             case "weather":
                 _history.Add(OnWeather is null ? "weather: unavailable" : OnWeather(parts[1..]));
@@ -180,6 +182,10 @@ public sealed class DebugConsole
                 break;
             case "music":
                 _history.Add(OnMusic is null ? "music: unavailable" : OnMusic(parts[1..]));
+                break;
+            case "ach":
+            case "achievements":
+                _history.Add(OnAchievement is null ? "ach: unavailable" : OnAchievement(parts[1..]));
                 break;
             case "story":
                 _history.Add(_onStory is null ? "story: unavailable" : _onStory(parts[1..]));

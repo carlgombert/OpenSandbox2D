@@ -32,6 +32,8 @@ public sealed class ToastFeed
         _measure = measure;
     }
 
+    public bool HasAny => _toasts.Count > 0;
+
     public void Push(string text, string? icon)
     {
         _toasts.Add(new Toast { Text = text, Icon = icon });

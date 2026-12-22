@@ -335,7 +335,9 @@ public partial class Game1 : Game
         _events.Subscribe<LookShopRequest>(OnLookShop);
         _events.Subscribe<HudToast>(_gameHud.Toast);
 
+        InitStats();
         InitFrontEnd();
+        InitAchievements();
         InitLan(lookComposer);
         InitArena(looks, lookComposer);
         InitRoyale();
@@ -631,6 +633,7 @@ public partial class Game1 : Game
             _console.Toggle();
 
         UpdateLan((float)gameTime.ElapsedGameTime.TotalSeconds);
+        TickAchievements((float)gameTime.ElapsedGameTime.TotalSeconds);
 
         // Title screen and pause menu: the world stands still while they are open, except in a LAN game,
         // where pausing would freeze everyone else's town too. Then the menu just takes the input.
@@ -847,6 +850,7 @@ public partial class Game1 : Game
         if (_scenes.Current is WorldScene bodyWorld)
             bodyWorld.TickBodies(dt, _npcWorld.All);
         _gameHud.Update(dt);
+        TickStats((float)gameTime.ElapsedGameTime.TotalSeconds);
         UpdateAmbient((float)gameTime.ElapsedGameTime.TotalSeconds, paused: false);
         base.Update(gameTime);
     }
@@ -1174,9 +1178,13 @@ public partial class Game1 : Game
         _hudState = _scenes.Current is WorldScene { ShowHud: true } world ? WithMissionTracker(world.CaptureHudState()) : null;
     }
 
+    private bool ShouldDrawToasts =>
+        _gameHud.HasToasts && (_harness.RunMode == HarnessArgs.Mode.Interactive || _hudState is { Visible: true });
+
     private void DrawUiPixels()
     {
-        if (_hudState is null && !_dialogue.IsActive && !_cutscene.Active && !IsArenaModalOpen && !IsArenaMatchRunning)
+        var showToasts = ShouldDrawToasts;
+        if (_hudState is null && !_dialogue.IsActive && !_cutscene.Active && !IsArenaModalOpen && !IsArenaMatchRunning && !showToasts)
             return;
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
         if (_hudState is { } state && !_cutscene.Active && !IsArenaMatchRunning && !IsArenaModalOpen)
@@ -1187,6 +1195,8 @@ public partial class Game1 : Game
             _cutsceneOverlay.DrawPixels(_spriteBatch, _cutscene);
         if (_dialogue.IsActive)
             _dialogueUi.DrawPixels(_spriteBatch, _dialogue);
+        if (showToasts)
+            _gameHud.DrawToastsPixels(_spriteBatch);
         _spriteBatch.End();
     }
 
@@ -1216,6 +1226,8 @@ public partial class Game1 : Game
             _dialogueUi.DrawText(text, _dialogue);
         if (_scenes.Current is WorldScene { IsDetained: true } detainedWorld)
             detainedWorld.DrawDetentionText(text);
+        if (ShouldDrawToasts)
+            _gameHud.DrawToastsText(text);
         DrawFrontEndText(text);
     }
 
@@ -1475,6 +1487,7 @@ public partial class Game1 : Game
     protected override void UnloadContent()
     {
         StopArenaRecording("quit");
+        DisposeAchievements();
         LeaveLan();
         StopLanBrowse();
         _events.Unsubscribe<MapChangeRequest>(OnMapChangeRequest);

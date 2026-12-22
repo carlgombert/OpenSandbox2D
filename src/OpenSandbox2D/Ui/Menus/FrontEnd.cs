@@ -26,6 +26,8 @@ public interface IFrontEndHost
     void QuitToTitle();
     void QuitGame();
     void SettingsChanged();
+    /// <summary>The local player's game stats, for the Stats screen.</summary>
+    Stats.StatsView StatsView { get; }
     /// <summary>In a world map with no cutscene running: "Get Unstuck" is available.</summary>
     bool CanUnstick { get; }
     /// <summary>Puts the player back where they came into the current map, clear of walls and props.</summary>
@@ -63,6 +65,9 @@ public interface IFrontEndHost
     /// <summary>"Connecting...", or why the last join failed.</summary>
     string? LanStatus { get; }
     string? LanBrowseError { get; }
+
+    // ---- Achievements
+    IReadOnlyList<Achievements.AchievementRow> AchievementRows { get; }
 }
 
 public interface IMenuScreen

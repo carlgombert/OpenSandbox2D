@@ -12,6 +12,8 @@ public sealed class MainMenuScreen : IMenuScreen
     private readonly ButtonSet _buttons = new() { Horizontal = true };
     private SaveSlotInfo? _latest;
 
+    private static Rectangle TrophyRect => new(HudLayout.W - 96, 8, 88, 17);
+
     public MainMenuScreen(FrontEnd fe) => Refresh(fe);
 
     public bool Dims => false;
@@ -29,10 +31,15 @@ public sealed class MainMenuScreen : IMenuScreen
             new MenuButton("load", "Load Game", anySave),
             new MenuButton("lan", "Join LAN"),
             new MenuButton("settings", "Settings"),
-            new MenuButton("quit", "Quit")
+            new MenuButton("quit", "Quit"),
+            new MenuButton("achievements", "Achievements")
         };
-        var x0 = (HudLayout.W - (items.Length * BtnW + (items.Length - 1) * Gap)) / 2;
-        _buttons.Set(items, items.Select((_, i) => new Rectangle(x0 + i * (BtnW + Gap), Y, BtnW, BtnH)));
+        var rowCount = items.Length - 1;
+        var x0 = (HudLayout.W - (rowCount * BtnW + (rowCount - 1) * Gap)) / 2;
+        var rects = Enumerable.Range(0, rowCount)
+            .Select(i => new Rectangle(x0 + i * (BtnW + Gap), Y, BtnW, BtnH))
+            .Append(TrophyRect);
+        _buttons.Set(items, rects);
         if (recent is null && _buttons.Focus == 0)
             _buttons.Focus = 1;
     }
@@ -59,6 +66,9 @@ public sealed class MainMenuScreen : IMenuScreen
             case "settings":
                 fe.Push(new SettingsScreen(fe));
                 break;
+            case "achievements":
+                fe.Push(new AchievementsScreen(fe));
+                break;
             case "quit":
                 fe.Host.QuitGame();
                 break;
@@ -70,13 +80,23 @@ public sealed class MainMenuScreen : IMenuScreen
         if (HintText() is not null)
             p.Panel(sb, HintRect, PanelStyle.Plaque);
         _buttons.DrawPixels(sb, p);
+        p.Sprite(sb, "ui_trophy", TrophyRect.X + 4, TrophyRect.Y + 3);
     }
 
     public void DrawText(in UiText t)
     {
         if (HintText() is { } hint)
             t.Draw(hint, HintRect.Center.X, HintRect.Y + 3.5f, HudLayout.Small, Palette.Named("tan"), TextAlign.Center);
-        _buttons.DrawText(in t);
+        for (var i = 0; i < _buttons.Buttons.Count; i++)
+        {
+            var b = _buttons.Buttons[i];
+            var r = _buttons.Rects[i];
+            var c = !b.Enabled ? Palette.Named("pebble") : i == _buttons.Focus ? Palette.Named("ivory") : Palette.Named("cream");
+            if (b.Id == "achievements")
+                t.Draw(b.Label, r.X + 18f, r.Y + (r.Height - HudLayout.Body) / 2f - 0.5f, HudLayout.Body, c);
+            else
+                t.Draw(b.Label, r.X + r.Width / 2f, r.Y + (r.Height - HudLayout.Body) / 2f - 0.5f, HudLayout.Body, c, TextAlign.Center);
+        }
     }
 
     private static Rectangle HintRect => new(HudLayout.W / 2 - 110, Y - 17, 220, 13);

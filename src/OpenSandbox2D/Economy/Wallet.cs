@@ -5,6 +5,9 @@ public sealed class Wallet
 {
     public int Balance { get; private set; }
 
+    /// <summary>Raised with the signed amount after <see cref="Add"/> or <see cref="TrySpend"/> moves the balance (not on <see cref="Set"/>).</summary>
+    public event Action<int>? Changed;
+
     public Wallet(int startingBalance = 0)
     {
         if (startingBalance < 0)
@@ -17,6 +20,7 @@ public sealed class Wallet
         if (amount <= 0)
             return;
         Balance = checked(Balance + amount);
+        Changed?.Invoke(amount);
     }
 
     /// <summary>Replace the balance (new game, loading a save).</summary>
@@ -31,6 +35,7 @@ public sealed class Wallet
         if (Balance < amount)
             return false;
         Balance -= amount;
+        Changed?.Invoke(-amount);
         return true;
     }
 }

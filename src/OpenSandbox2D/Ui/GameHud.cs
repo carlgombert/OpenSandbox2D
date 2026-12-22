@@ -221,7 +221,13 @@ public sealed class GameHud
 
     public WardrobeEvent UpdateWardrobe(in PlayerIntent intent) => _wardrobe.Update(UiInput.From(intent));
 
+    public bool HasToasts => _toasts.HasAny;
+
     public void Toast(HudToast toast) => _toasts.Push(toast.TextEn, toast.IconId);
+
+    public void DrawToastsPixels(SpriteBatch sb) => _toasts.DrawPixels(sb);
+
+    public void DrawToastsText(in UiText t) => _toasts.DrawText(t);
 
     public void Update(float dt)
     {
@@ -350,7 +356,6 @@ public sealed class GameHud
         if (_wardrobe.IsOpen)
         {
             _wardrobe.DrawPixels(sb);
-            _toasts.DrawPixels(sb);
             return;
         }
 
@@ -370,14 +375,12 @@ public sealed class GameHud
             }
 
             _tabs.DrawPixels(sb, ActiveTab);
-            _toasts.DrawPixels(sb);
             return;
         }
 
         if (Modal(s) && !dialogueOpen)
         {
             _shop.DrawPixels(sb, s);
-            _toasts.DrawPixels(sb);
             return;
         }
 
@@ -402,8 +405,6 @@ public sealed class GameHud
             }
             DrawModePixels(sb, s);
         }
-
-        _toasts.DrawPixels(sb);
     }
 
     private void DrawModePixels(SpriteBatch sb, HudState s)
@@ -435,7 +436,6 @@ public sealed class GameHud
         if (_wardrobe.IsOpen)
         {
             _wardrobe.DrawText(t);
-            _toasts.DrawText(t);
             return;
         }
 
@@ -455,14 +455,12 @@ public sealed class GameHud
             }
 
             _tabs.DrawText(t, ActiveTab);
-            _toasts.DrawText(t);
             return;
         }
 
         if (Modal(s) && !dialogueOpen)
         {
             _shop.DrawText(t, s);
-            _toasts.DrawText(t);
             return;
         }
 
@@ -502,7 +500,5 @@ public sealed class GameHud
                     break;
             }
         }
-
-        _toasts.DrawText(t);
     }
 }

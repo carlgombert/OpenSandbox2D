@@ -39,6 +39,9 @@ public sealed class SaveData
     public Dictionary<string, int> Stats { get; set; } = new();
     public List<string> DeadNpcs { get; set; } = new();
 
+    /// <summary>The player's game stats (Stats/StatsBook) by stat id; empty on saves from before stats existed.</summary>
+    public Dictionary<string, double> GameStats { get; set; } = new();
+
     /// <summary>Player look (haircut, hair colour, outfit, skin ids); null until the wardrobe lands.</summary>
     public SavedAppearance? Appearance { get; set; }
 

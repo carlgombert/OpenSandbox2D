@@ -296,6 +296,7 @@ public partial class Game1
 
         if (_arenaMatch.Phase == ArenaMatchPhase.PostMatch)
         {
+            ReportArenaResult(_arenaMatch);
             TickArenaRecording(dt, intent, world);
             if (!_arenaMatch.LocalPayoutClaimed && _arenaMatch.LocalPayout.Total > 0)
             {
