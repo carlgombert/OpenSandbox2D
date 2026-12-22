@@ -115,9 +115,11 @@ public partial class Game1
         _events.Publish(new ArenaMatchFinishedEvent(
             LocalAchievementPlayer,
             match.LocalWon,
-            match.LocalRank,
             local?.Kills ?? 0,
-            match.Config.IsBattleRoyale));
+            Rank: match.LocalRank,
+            Deaths: local?.Deaths ?? 0,
+            Prize: match.LocalPayout.Total,
+            BattleRoyale: match.Config.IsBattleRoyale));
     }
 
     /// <summary><c>ach list | unlock &lt;id|all&gt; | lock &lt;id&gt; | reset | stat &lt;name&gt; [amount]</c></summary>

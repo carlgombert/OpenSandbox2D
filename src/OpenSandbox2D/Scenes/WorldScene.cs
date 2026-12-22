@@ -2731,6 +2731,7 @@ public sealed partial class WorldScene : IScene
         UpdatePickups(dt);
         CollectPickups(dt);
 
+        NoteDeathForStats();
         if (_player.Health.IsDead && !IsArenaMatchActive)
             RespawnPlayer();
         return true;
@@ -2744,6 +2745,7 @@ public sealed partial class WorldScene : IScene
         foreach (var e in _combat.Events)
         {
             OnArenaCombatEvent?.Invoke(e);
+            _events.Publish(e);   // game stats count shots, hits and kills (Stats/StatsRecorder)
             QueueNetEvent(e);
             FlinchFrom(in e);
             if (e is { Kind: CombatEventKind.NpcKilled, FromPlayer: true, Remote: false, PostMortem: false, Npc: { } victim })

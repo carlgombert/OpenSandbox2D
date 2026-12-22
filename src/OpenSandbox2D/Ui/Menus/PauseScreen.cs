@@ -8,7 +8,7 @@ namespace OpenSandbox2D.Ui.Menus;
 /// <summary>Esc in the world: a column of actions and a card about the game in progress.</summary>
 public sealed class PauseScreen : IMenuScreen
 {
-    private const int W = 300, H = 242;
+    private const int W = 300, H = 263;
     private readonly ButtonSet _buttons = new();
     private readonly Rectangle _win = MenuArt.Centered(W, H);
     private readonly FrontEnd _fe;
@@ -32,6 +32,7 @@ public sealed class PauseScreen : IMenuScreen
             new MenuButton("save", "Save Game", _fe.Host.CanSave),
             new MenuButton("load", "Load Game", _fe.Host.Saves.List().Any(s => s.Data is not null)),
             new MenuButton("achievements", "Achievements"),
+            new MenuButton("stats", "Stats"),
             new MenuButton("settings", "Settings"),
             new MenuButton("controls", "Controls"),
             _fe.Host.InArenaMatch
@@ -79,6 +80,9 @@ public sealed class PauseScreen : IMenuScreen
                 break;
             case "achievements":
                 fe.Push(new AchievementsScreen(fe));
+                break;
+            case "stats":
+                fe.Push(new StatsScreen(fe));
                 break;
             case "settings":
                 fe.Push(new SettingsScreen(fe));

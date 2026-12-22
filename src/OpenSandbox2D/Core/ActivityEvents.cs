@@ -27,10 +27,20 @@ public enum PurchaseSource
 }
 
 /// <summary>A player paid for an item at a shop counter or a market stall.</summary>
-public readonly record struct PurchaseEvent(int PlayerId, string ItemId, int Price, PurchaseSource Source);
+public readonly record struct PurchaseEvent(int PlayerId, string ItemId, int Price, PurchaseSource Source, int Count = 1);
 
-/// <summary>An Arena match ended with this player in it. <see cref="Rank"/> is 1 for first place.</summary>
-public readonly record struct ArenaMatchFinishedEvent(int PlayerId, bool Won, int Rank, int Kills, bool BattleRoyale);
+/// <summary>
+/// An Arena match reached its results screen with this player in it, published once per match.
+/// <see cref="Rank"/> is 1 for first place; <see cref="Prize"/> is the payout total.
+/// </summary>
+public readonly record struct ArenaMatchFinishedEvent(
+    int PlayerId,
+    bool Won,
+    int Kills,
+    int Rank = 0,
+    int Deaths = 0,
+    int Prize = 0,
+    bool BattleRoyale = false);
 
 /// <summary>A story or free-play task was completed.</summary>
 public readonly record struct MissionCompletedEvent(string MissionId);
