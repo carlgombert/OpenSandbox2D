@@ -10,6 +10,7 @@ using OpenSandbox2D.Fishing;
 using OpenSandbox2D.NpcAi;
 using OpenSandbox2D.Rendering;
 using OpenSandbox2D.Rendering.Fx;
+using OpenSandbox2D.Throwing;
 using OpenSandbox2D.Travel;
 using OpenSandbox2D.Ui;
 using OpenSandbox2D.Ui.Casino;
@@ -184,8 +185,11 @@ public sealed partial class WorldScene : IScene
         VendorCatalog? vendors = null,
         FishingCatalog? fishing = null,
         FactoryJob? factory = null,
-        OpenSandbox2D.Aquarium.AquariumCatalog? aquarium = null)
+        OpenSandbox2D.Aquarium.AquariumCatalog? aquarium = null,
+        ThrowableCatalog? throwables = null)
     {
+        _throwables = throwables ?? ThrowableCatalog.Empty;
+        _throwFont = new PixelFont(sprites.WhitePixel);
         _groundRenderer = ground;
         _sprites = sprites;
         _tiles = tiles;
@@ -312,6 +316,12 @@ public sealed partial class WorldScene : IScene
 
     public void Exit()
     {
+        foreach (var o in _thrown)
+        {
+            if (o.Source == ThrowSource.Body && FindNpcForBody(o.Key) is { } carried)
+                carried.BeingCarried = false;
+        }
+        RestoreLiftedProps();
         if (_defense.Active)
             _defense.Cleanup(_npcWorld);
         StopWalk();
@@ -408,7 +418,10 @@ public sealed partial class WorldScene : IScene
         }
 
         if (input.LocalPlayer.DecorToggle && RoomToggle())
+        {
+            DropPlayerHeldIfAny();
             return;
+        }
 
         if (input.LocalPlayer.RouletteToggle && _roulette is not null)
         {
@@ -479,6 +492,7 @@ public sealed partial class WorldScene : IScene
 
         if (_decorateMode && _decor is not null && _furniture is not null)
         {
+            DropPlayerHeldIfAny();
             UpdateDecorate(input.LocalPlayer);
             _player.Update(_map, input.LocalPlayer, dt);
             PlayFootstep();
@@ -537,14 +551,16 @@ public sealed partial class WorldScene : IScene
             return;
         }
 
-        if (input.LocalPlayer.Click && CurrentWeapon() is null)
+        if (input.LocalPlayer.Surrender && TrySurrenderToPolice())
+            return;
+
+        var throwConsumedClick = UpdateThrowing(input.LocalPlayer, dt);
+
+        if (!throwConsumedClick && input.LocalPlayer.Click && CurrentWeapon() is null && !IsPlayerCarrying)
             UseSelectedItem();
 
         if (input.LocalPlayer.Drop)
             DropSelected();
-
-        if (input.LocalPlayer.Surrender && TrySurrenderToPolice())
-            return;
 
         var tile = PlayerTile;
         if (TryTakeWarp(tile))
@@ -742,9 +758,15 @@ public sealed partial class WorldScene : IScene
         _queuedInteract = false;
     }
 
-    /// <summary>Heavy cargo in the bag (a crate, a suitcase, the vault's cash) slows the walk and stops sprinting.</summary>
-    public float CarrySpeedScale() =>
-        CarryLoad.SpeedScale(_inventory.Entries, id => _items.TryGet(id, out var d) ? d : null);
+    /// <summary>Heavy cargo in the bag or held in hand slows the walk and stops sprinting.</summary>
+    public float CarrySpeedScale()
+    {
+        var bag = CarryLoad.SpeedScale(_inventory.Entries, id => _items.TryGet(id, out var d) ? d : null);
+        if (!IsPlayerCarrying)
+            return bag;
+        var held = MathF.Min(0.98f, CarryLoad.HeldScale(HeldCarryWeight));
+        return Math.Clamp(bag * held, CarryLoad.Floor, 1f);
+    }
 
     /// <summary>Sleep where the player stands (a story spot: a corridor bench, a hotel bed).</summary>
     public void BeginSleep()
@@ -1384,7 +1406,7 @@ public sealed partial class WorldScene : IScene
 
         foreach (var npc in _npcs)
         {
-            if (npc.IsDead || OverviewPass || environmentOnly || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
+            if (npc.IsDead || npc.IsProneAlive || npc.BeingCarried || OverviewPass || environmentOnly || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
                 continue;
             if (flEntity is not null && !IsArenaNpcShown(npc))
                 continue;
@@ -1443,6 +1465,7 @@ public sealed partial class WorldScene : IScene
             AddCutsceneActorDrawables(drawables, spriteBatch);
             AddCritterDrawables(drawables, spriteBatch);
             AddRoyaleDrawables(drawables, spriteBatch);
+            AddThrowDrawables(drawables, spriteBatch);
 
             foreach (var pickup in _pickups)
             {
@@ -1627,6 +1650,7 @@ public sealed partial class WorldScene : IScene
         else if (notice is null && _nearbyVendor is { } closedHit && !IsVendorOpenNow(closedHit.Vendor))
             notice = VendorClosedMessage(closedHit.Vendor);
 
+        AppendThrowHints(hints);
         return WithPoliceHud(state with { Prompt = prompt, PromptTarget = target, Hints = hints, Notice = notice }, hints);
     }
 
@@ -1958,12 +1982,14 @@ public sealed partial class WorldScene : IScene
 
         foreach (var npc in _npcs)
         {
-            if (npc.IsDead || npc.InBed || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
+            if (npc.IsDead || npc.IsProneAlive || npc.BeingCarried || npc.InBed || IsPlayedByActor(npc.Id) || IsHiddenByDefense(npc.Id))
                 continue;
             if (!IsArenaNpcShown(npc))
                 continue;
             DrawActorBlob(spriteBatch, npc.X, npc.Y, Npc.BodyWidth, Npc.BodyHeight, tint);
         }
+
+        DrawThrowShadows(spriteBatch, tint);
 
         if (!hidePlayerShadow)
             DrawActorBlob(spriteBatch, _player.X, _player.Y, Player.BodyWidth, Player.BodyHeight, tint);
@@ -3058,6 +3084,7 @@ public sealed partial class WorldScene : IScene
             includeHurtVignette,
             flPoint);
         _fishing.DrawOverlay(spriteBatch, _player, _camera.X, _camera.Y);
+        DrawThrowOverlays(spriteBatch);
         DrawCutsceneGlow(spriteBatch);
         DrawPoliceGlow(spriteBatch);
         if (IsAquariumDefenseActive && _defense.IsPlayerRespawning)

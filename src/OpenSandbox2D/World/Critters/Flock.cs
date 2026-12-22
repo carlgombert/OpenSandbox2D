@@ -318,6 +318,52 @@ public sealed class Flock
         c.ZigTimer = 0f;
     }
 
+    /// <summary>Put a lifted critter back onto the ground at (<paramref name="tileX"/>, <paramref name="tileY"/>), fleeing.</summary>
+    public Critter? ReleaseAt(int id, float tileX, float tileY, bool fleeing = true)
+    {
+        var c = _critters.FirstOrDefault(x => x.Id == id);
+        if (c is null)
+            return null;
+        c.X = tileX;
+        c.Y = tileY;
+        c.Mode = fleeing ? CritterMode.Flee : CritterMode.Wander;
+        c.Stamina01 = 1f;
+        c.ZigTimer = 0f;
+        c.Flap = fleeing ? FlapSeconds : 0f;
+        c.Timer = 1f;
+        return c;
+    }
+
+    /// <summary>Remove a live critter by id so someone can hold and throw it. Null if not found or already gone.</summary>
+    public Critter? TakeById(int id)
+    {
+        var c = _critters.FirstOrDefault(x => x.Id == id && x.Alive);
+        if (c is null)
+            return null;
+        c.Mode = CritterMode.Gone;
+        c.Moving = false;
+        return c;
+    }
+
+    /// <summary>Spawn an extra loose critter at (<paramref name="tileX"/>, <paramref name="tileY"/>) (console / thrown chicken).</summary>
+    public Critter SpawnAt(float tileX, float tileY, string? variant = null, bool fleeing = false)
+    {
+        var nextId = _critters.Count == 0 ? 0 : _critters.Max(x => x.Id) + 1;
+        var v = string.IsNullOrWhiteSpace(variant)
+            ? Def.Variants[nextId % Def.Variants.Count]
+            : variant;
+        var c = new Critter(nextId, v, tileX, tileY)
+        {
+            Mode = fleeing ? CritterMode.Flee : CritterMode.Peck,
+            FacingLeft = _rng.Next(2) == 0,
+            Timer = 0.6f,
+            Stamina01 = 1f,
+            Flap = fleeing ? FlapSeconds : 0f
+        };
+        _critters.Add(c);
+        return c;
+    }
+
     /// <summary>A bullet found critter <paramref name="id"/>. False if it was already gone.</summary>
     public bool Shoot(int id)
     {

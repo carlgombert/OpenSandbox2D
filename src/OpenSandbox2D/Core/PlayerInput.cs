@@ -123,6 +123,8 @@ public static class PlayerInput
             activateStreak: input.WasPressed(Keys.X),
             scoreboard: input.IsDown(Keys.Tab),
             loadoutSwap: input.WasPressed(Keys.L),
-            interactHeld: input.IsDown(Keys.E));
+            interactHeld: input.IsDown(Keys.E),
+            // E, or right mouse (melee's grab ignores bodies on the ground, so it lifts them and loose things here)
+            grab: input.WasPressed(Keys.E) || (pointerActive && input.WasMousePressed(MouseButton.Right)));
     }
 }

@@ -326,6 +326,105 @@ public sealed class CombatSystem
     }
 
     /// <summary>
+    /// Blunt impact from a thrown object on an NPC: deals damage, shoves with knockback, and optionally
+    /// floors them (<see cref="Npc.KnockdownTimer"/>). Pure, host-authoritative.
+    /// </summary>
+    public bool ApplyBluntNpcHit(
+        Npc npc,
+        int damage,
+        float knockback,
+        float knockdownSeconds,
+        float dirX,
+        float dirY,
+        int ownerPlayerId,
+        string? ownerNpcId = null)
+    {
+        if (npc.IsDead || npc.OffStage || npc.BeingCarried)
+            return false;
+        if (npc.IsMissionAlly && ownerPlayerId >= 0)
+            return false;
+
+        var canKill = CanKill(npc);
+        if (AppliesNpcDamage && damage > 0)
+        {
+            npc.Health.Damage(damage, minHealth: canKill ? 0 : 1);
+            if (npc.IsDead)
+                npc.BodyDamage.TimeSinceDeath = 0f;
+        }
+
+        var killed = AppliesNpcDamage && npc.IsDead;
+        if (!killed && knockdownSeconds > 0f)
+        {
+            npc.KnockdownTimer = MathF.Max(npc.KnockdownTimer, knockdownSeconds);
+            npc.ResetVelocity();
+        }
+
+        var push = knockback * (killed ? _config.DeathKnockbackScale : 1f);
+        if (push > 0.1f)
+            AddKnock(npc, dirX * push, dirY * push);
+
+        var cx = npc.X + Npc.BodyWidth * 0.5f;
+        var cy = npc.Y + Npc.BodyHeight;
+        _events.Add(new CombatEvent
+        {
+            Kind = killed ? CombatEventKind.NpcKilled : CombatEventKind.NpcHit,
+            X = cx,
+            Y = cy,
+            Height = _config.BulletHeight,
+            DirX = dirX,
+            DirY = dirY,
+            WeaponId = "thrown",
+            Npc = npc,
+            FromPlayer = IsLocalOwner(ownerPlayerId),
+            Damage = damage,
+            OwnerPlayerId = ownerPlayerId,
+            OwnerNpcId = ownerNpcId,
+            HitZone = HitZone.Torso
+        });
+        return true;
+    }
+
+    /// <summary>Blunt impact from an NPC-thrown object on the local player.</summary>
+    public bool ApplyBluntPlayerHit(
+        Player player,
+        int damage,
+        float knockback,
+        float dirX,
+        float dirY,
+        string? ownerNpcId = null)
+    {
+        if (player.Health.IsDead || _playerInvulnerable > 0f)
+            return false;
+        var deferred = ArenaRules?.DefersLocalDamage(isRemote: false) == true;
+        if (!deferred && damage > 0)
+            player.Health.Damage(damage);
+        if (!deferred)
+            _playerInvulnerable = MathF.Max(_playerInvulnerable, 0.25f);
+        if (knockback > 0.1f)
+            AddKnock(null, dirX * knockback, dirY * knockback);
+
+        var px = player.X + Player.BodyWidth * 0.5f;
+        var py = player.Y + Player.BodyHeight;
+        _events.Add(new CombatEvent
+        {
+            Kind = player.Health.IsDead ? CombatEventKind.PlayerKilled : CombatEventKind.PlayerHit,
+            X = px,
+            Y = py,
+            Height = _config.BulletHeight,
+            DirX = dirX,
+            DirY = dirY,
+            WeaponId = "thrown",
+            Player = player,
+            FromPlayer = false,
+            Damage = damage,
+            OwnerPlayerId = -1,
+            OwnerNpcId = ownerNpcId,
+            Deferred = deferred
+        });
+        return true;
+    }
+
+    /// <summary>
     /// LAN: a blast another machine already resolved (a guest's view of a Mortar Strike shell). Flash, sound and
     /// scorch only: nobody here takes damage from it.
     /// </summary>

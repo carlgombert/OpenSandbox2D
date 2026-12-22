@@ -68,6 +68,8 @@ public readonly struct PlayerIntent
     public bool LoadoutSwap { get; }
     /// <summary>E held: Battle Royale chest opening (pressed is <see cref="Surrender"/>, which picks loot up).</summary>
     public bool InteractHeld { get; }
+    /// <summary>E or right mouse pressed: pick up a nearby loose object/animal/body, or set down what is held.</summary>
+    public bool Grab { get; }
 
     public PlayerIntent(
         int playerId,
@@ -109,7 +111,8 @@ public readonly struct PlayerIntent
         bool activateStreak = false,
         bool scoreboard = false,
         bool loadoutSwap = false,
-        bool interactHeld = false)
+        bool interactHeld = false,
+        bool grab = false)
     {
         PlayerId = playerId;
         MoveX = moveX;
@@ -151,6 +154,7 @@ public readonly struct PlayerIntent
         Scoreboard = scoreboard;
         LoadoutSwap = loadoutSwap;
         InteractHeld = interactHeld;
+        Grab = grab;
     }
 
     public static PlayerIntent None(int playerId) => new(playerId, 0, 0, false);
@@ -161,5 +165,5 @@ public readonly struct PlayerIntent
         Hit, InventoryToggle, InventoryScroll, RouletteToggle, SlotsToggle, NavX, NavY, PointerX, PointerY,
         PointerActive, false, false, Double, Cancel, HotbarScroll, QuickMove, Drop, Reload, Hold,
         JournalToggle, MapToggle, MenuTab, Sprint, Surrender, QuickMelee, ActivateStreak, Scoreboard, LoadoutSwap,
-        InteractHeld);
+        InteractHeld, Grab);
 }

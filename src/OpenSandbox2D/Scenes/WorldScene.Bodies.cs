@@ -73,12 +73,13 @@ public sealed partial class WorldScene
         }
     }
 
-    /// <summary>The weapon the player can actually hold: none with both arms gone.</summary>
-    private Combat.Weapon? HandsFor(Combat.Weapon? weapon) => _player.BodyDamage.IsDisarmed ? null : weapon;
+    /// <summary>The weapon the player can actually hold: none with both arms gone or while carrying an object.</summary>
+    private Combat.Weapon? HandsFor(Combat.Weapon? weapon) =>
+        _player.BodyDamage.IsDisarmed || IsPlayerCarrying ? null : weapon;
 
     private void TickNpcBody(Npc npc, float dt)
     {
-        if (!_bodiesTicked.Add(npc) || npc.Anim.IsRemote || npc.IsDead || npc.InBed)
+        if (!_bodiesTicked.Add(npc) || npc.Anim.IsRemote || npc.IsDead || npc.InBed || npc.BeingCarried || npc.IsProneAlive)
             return;
         npc.Anim.Tick(dt, npc.AnimInput);
         if (npc.Anim is { Running: true, Footfall: true } &&

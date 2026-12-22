@@ -301,6 +301,24 @@ public sealed class NpcWorld
             return;
         }
 
+        // Carried, knocked flat, or unconscious: pause AI until set down and recovered.
+        if (npc.BeingCarried || npc.IsUnconscious || npc.KnockdownTimer > 0f)
+        {
+            npc.IsMoving = false;
+            npc.ResetVelocity();
+            NpcMover.ClearPath(npc);
+            if (!npc.BeingCarried && !npc.IsUnconscious && npc.KnockdownTimer > 0f && dt > 0f)
+            {
+                npc.KnockdownTimer = MathF.Max(0f, npc.KnockdownTimer - dt);
+                if (npc.KnockdownTimer <= 0f)
+                    npc.Anim.GetUp();
+            }
+
+            if (agent.Brain.ActiveBark is { } downedBark && (downedBark.Remaining -= dt) <= 0f)
+                agent.Brain.ActiveBark = null;
+            return;
+        }
+
         // Dedicated mission encounters (e.g. #PROTECTPETER) drive their own combatants and VIP allies.
         if (npc.IsMissionEnemy || npc.IsMissionAlly)
         {

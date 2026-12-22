@@ -115,6 +115,8 @@ public sealed partial class WorldScene
             return;
 
         var objects = StoryPropsApply(_map.BaseObjects);
+        if (_liftedProps.Count > 0)
+            objects = objects.Where(o => !IsLiftedProp(o)).ToList();   // a held or thrown chair stays out of its spot
         var boxes = new List<World.WorldSolidBox>();
         foreach (var o in objects)
         {

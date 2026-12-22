@@ -795,10 +795,14 @@ public sealed class CombatFx
         }
 
         var isBleedDeath = killed && string.IsNullOrEmpty(e.WeaponId);
-        SprayGore(e, w, killed, obliterated, isExplosive, blastPower, isBleedDeath);
+        var isBlunt = string.Equals(e.WeaponId, "thrown", StringComparison.OrdinalIgnoreCase);
+        if (isBlunt)
+            Dust(e.X, e.Y, e.Height, 4, Palette.Named("dust"));
+        else
+            SprayGore(e, w, killed, obliterated, isExplosive, blastPower, isBleedDeath);
         if (!e.FromPlayer || isBleedDeath)
         {
-            if (!isBleedDeath)
+            if (!isBleedDeath && !isBlunt)
             {
                 Play("hit", 0.6f, e.X, e.Y);
                 if (e.Severed != DismemberedParts.None)
@@ -815,7 +819,8 @@ public sealed class CombatFx
         var dismemberStop = obliterated ? 0.085f : e.Severed != DismemberedParts.None ? 0.055f : 0f;
         HitStop = MathF.Max(HitStop, MathF.Max(dismemberStop, killed ? w?.KillHitStop ?? 0.06f : w?.HitStop ?? 0.02f));
         Camera.AddTrauma(obliterated ? 0.45f : killed ? _config.KillTrauma : e.Severed != DismemberedParts.None ? 0.24f : e.Critical ? 0.12f : 0.06f);
-        Play("hit", 0.9f, e.X, e.Y);
+        if (!isBlunt)
+            Play("hit", 0.9f, e.X, e.Y);
         if (e.Critical)
             Play("headshot", 0.95f, e.X, e.Y);
         if (e.Severed != DismemberedParts.None)
@@ -1489,7 +1494,11 @@ public sealed class CombatFx
         }
 
         var isBleedDeath = killed && string.IsNullOrEmpty(e.WeaponId);
-        SprayGore(e, w, killed, obliterated, isExplosive, blastPower, isBleedDeath);
+        var isBlunt = string.Equals(e.WeaponId, "thrown", StringComparison.OrdinalIgnoreCase);
+        if (isBlunt)
+            Dust(e.X, e.Y, e.Height, 4, Palette.Named("dust"));
+        else
+            SprayGore(e, w, killed, obliterated, isExplosive, blastPower, isBleedDeath);
         Play("hurt", 1f);
         if (e.Severed != DismemberedParts.None)
             Play("dismember", 1f, e.X, e.Y);
