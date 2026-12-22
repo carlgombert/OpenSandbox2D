@@ -1,0 +1,52 @@
+[
+  {
+    "id": "rumour_export_contract",
+    "chancePerDay": 0.055,
+    "move": 0.075,
+    "trueChance": 0.55,
+    "sectors": ["steel", "spirits", "textiles", "agriculture"],
+    "rumourEn": "Traders hear {name} is close to signing a major regional export contract",
+    "confirmEn": "{name} confirms multi-quarter regional export contract",
+    "denyEn": "{name} says no new export agreement has been signed"
+  },
+  {
+    "id": "rumour_plant_shutdown",
+    "chancePerDay": 0.05,
+    "move": -0.08,
+    "trueChance": 0.45,
+    "sectors": ["steel", "energy", "textiles"],
+    "rumourEn": "Talk on the floor suggests unscheduled maintenance at {name}",
+    "confirmEn": "{name} halts production line for unscheduled equipment repairs",
+    "denyEn": "{name} reports all units operating on normal schedule"
+  },
+  {
+    "id": "rumour_tariff_exemption",
+    "chancePerDay": 0.045,
+    "move": 0.065,
+    "trueChance": 0.50,
+    "sectors": ["logistics", "spirits", "steel"],
+    "rumourEn": "Brokers report {name} may receive customs duty relief for cross-border cargo",
+    "confirmEn": "Customs committee grants transit tariff relief affecting {name}",
+    "denyEn": "Customs committee declines tariff change sought by {name}"
+  },
+  {
+    "id": "rumour_credit_review",
+    "chancePerDay": 0.045,
+    "move": -0.07,
+    "trueChance": 0.48,
+    "sectors": ["banking", "commerce", "logistics"],
+    "rumourEn": "Market talk points to overdue accounts under review at {name}",
+    "confirmEn": "{name} sets aside higher reserves for overdue commercial accounts",
+    "denyEn": "{name} states commercial accounts remain current"
+  },
+  {
+    "id": "rumour_dividend_hike",
+    "chancePerDay": 0.045,
+    "move": 0.06,
+    "trueChance": 0.52,
+    "sectors": ["energy", "telecom", "banking", "spirits"],
+    "rumourEn": "Investors expect {name} to recommend a higher shareholder payout",
+    "confirmEn": "{name} board approves stronger earnings outlook and payout plan",
+    "denyEn": "{name} board keeps payout policy unchanged to retain cash"
+  }
+]

@@ -1332,6 +1332,8 @@ public partial class Game1
         else if (before != after && after is ArenaMatchPhase.RoundEnd or ArenaMatchPhase.PostMatch)
         {
             _sfx?.Play("arena_match_end", 0.9f);
+            if (after == ArenaMatchPhase.PostMatch && _arenaMatch is not null)
+                _events.Publish(new MarketGameEvent("arena_match", _arenaMatch.Config.MapId));
         }
     }
 

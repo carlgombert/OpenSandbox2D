@@ -1,8 +1,11 @@
 using System.Globalization;
 using OpenSandbox2D.Audio;
+using OpenSandbox2D.Core;
+using OpenSandbox2D.Market;
 using OpenSandbox2D.Net;
 using OpenSandbox2D.Rendering;
 using OpenSandbox2D.Scenes;
+using OpenSandbox2D.Seasons;
 using OpenSandbox2D.Weather;
 
 namespace OpenSandbox2D;
@@ -75,6 +78,7 @@ public partial class Game1
         _weatherEvents.Clear();
         _weather.Update(dt, elapsedHours, _clock.Day, _clock.Hour, _weatherEvents);
         DispatchWeatherEvents();
+        PublishWeatherToMarket();
 
         if (IsLanHost && _netHost is not null && _netHost.GuestIds.Any())
         {
@@ -85,6 +89,22 @@ public partial class Game1
                 _netHost.Broadcast(ToNetWeather(_weather.Snapshot()));
             }
         }
+    }
+
+    private WeatherKind? _marketWeatherSpell;
+
+    /// <summary>Host only: a new spell (heavy rain, storm, unseasonal snow) is news for the stock market.</summary>
+    private void PublishWeatherToMarket()
+    {
+        if (_weather is null || IsLanGuest || _weather.Target == _marketWeatherSpell)
+            return;
+        var first = _marketWeatherSpell is null;
+        _marketWeatherSpell = _weather.Target;
+        if (first)
+            return;   // the weather the session started with is not news
+        var season = _calendar?.CurrentSeason ?? Season.Spring;
+        if (WeatherMarketSignal.SubjectFor(_weather.Target, season) is { } subject)
+            _events.Publish(new MarketGameEvent("weather", SubjectId: subject));
     }
 
     private void AdvanceWeatherOnSleep(int prevDay, float prevHour)

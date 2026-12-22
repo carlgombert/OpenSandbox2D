@@ -1,0 +1,200 @@
+[
+  {
+    "id": "gas_tariff_dispute",
+    "chancePerDay": 0.045,
+    "targets": [
+      { "factor": "gas_energy", "move": 0.065 },
+      { "sector": "steel", "move": -0.025 }
+    ],
+    "halfLifeHours": 48,
+    "headlinesEn": [
+      "Regional gas transit talks stall; industrial energy tariffs set to rise",
+      "Power authorities warn of tighter gas allocations for heavy industry"
+    ]
+  },
+  {
+    "id": "gas_supply_deal",
+    "chancePerDay": 0.04,
+    "targets": [
+      { "factor": "gas_energy", "move": -0.05 },
+      { "sector": "steel", "move": 0.02 }
+    ],
+    "halfLifeHours": 48,
+    "headlinesEn": [
+      "Interim gas delivery agreement eases regional electricity costs",
+      "Industrial power tariffs held steady following transit accord"
+    ]
+  },
+  {
+    "id": "customs_tighten",
+    "chancePerDay": 0.04,
+    "targets": [
+      { "factor": "customs", "move": 0.075 },
+      { "sector": "logistics", "move": -0.03 }
+    ],
+    "halfLifeHours": 54,
+    "headlinesEn": [
+      "Border customs authorities introduce stricter freight inspection rules",
+      "New export documentation rules slow rail and truck clearance at Terminus"
+    ]
+  },
+  {
+    "id": "customs_ease",
+    "chancePerDay": 0.035,
+    "targets": [
+      { "factor": "customs", "move": -0.06 },
+      { "sector": "logistics", "move": 0.025 },
+      { "sector": "spirits", "move": 0.02 }
+    ],
+    "halfLifeHours": 54,
+    "headlinesEn": [
+      "Customs posts streamline transit clearance for regional export shipments",
+      "Cross-border freight corridor opens simplified tariff schedule"
+    ]
+  },
+  {
+    "id": "steel_export_order",
+    "chancePerDay": 0.045,
+    "targets": [
+      { "ticker": "RMZ", "move": 0.045 },
+      { "sector": "logistics", "move": 0.015 }
+    ],
+    "halfLifeHours": 42,
+    "headlinesEn": [
+      "Rîbniţa Steel Works signs rebar supply contract with regional builders",
+      "Export orders for Rîbniţa wire rod pick up ahead of construction season"
+    ]
+  },
+  {
+    "id": "steel_scrap_shortage",
+    "chancePerDay": 0.035,
+    "targets": [
+      { "ticker": "RMZ", "move": -0.04 },
+      { "ticker": "RPW", "move": -0.025 }
+    ],
+    "halfLifeHours": 36,
+    "headlinesEn": [
+      "Scrap metal supply tightens across the Dniester corridor",
+      "Rîbniţa Steel Works trims shift schedule over scrap delivery delays"
+    ]
+  },
+  {
+    "id": "brandy_export_quota",
+    "chancePerDay": 0.04,
+    "targets": [
+      { "ticker": "KVN", "move": 0.045 }
+    ],
+    "halfLifeHours": 48,
+    "headlinesEn": [
+      "Tiraspol Brandy & Wine expands wholesale distribution in Moscow",
+      "Strong export orders lift bottled shipments at Tiraspol Brandy & Wine"
+    ]
+  },
+  {
+    "id": "textile_eu_contract",
+    "chancePerDay": 0.04,
+    "targets": [
+      { "ticker": "TTEX", "move": 0.045 }
+    ],
+    "halfLifeHours": 44,
+    "headlinesEn": [
+      "Dniester Textile Combine secures bedding export contract for autumn delivery",
+      "Cotton shipments arrive on schedule at Dniester Textile Combine"
+    ]
+  },
+  {
+    "id": "telecom_upgrade",
+    "chancePerDay": 0.035,
+    "targets": [
+      { "ticker": "DTEL", "move": 0.035 }
+    ],
+    "halfLifeHours": 48,
+    "headlinesEn": [
+      "Dniester Telecom adds digital switching capacity in Rîbniţa",
+      "Dial-up and mobile subscriber counts rise at Dniester Telecom"
+    ]
+  },
+  {
+    "id": "bank_fx_reserve",
+    "chancePerDay": 0.035,
+    "targets": [
+      { "factor": "fx_rate", "move": -0.025 },
+      { "ticker": "PBB", "move": 0.03 }
+    ],
+    "halfLifeHours": 48,
+    "headlinesEn": [
+      "Pridnestrovian Commercial Bank reports stronger hard-currency deposits",
+      "Foreign exchange liquidity improves at regional commercial banks"
+    ]
+  },
+  {
+    "id": "winter_cold_snap",
+    "chancePerDay": 0.08,
+    "season": "winter",
+    "targets": [
+      { "factor": "gas_energy", "move": 0.05 },
+      { "sector": "energy", "move": 0.035 },
+      { "sector": "logistics", "move": -0.02 }
+    ],
+    "halfLifeHours": 36,
+    "headlinesEn": [
+      "Severe frost along the Dniester pushes regional power output to winter highs",
+      "Freezing conditions slow rail switching while heating demand climbs"
+    ]
+  },
+  {
+    "id": "summer_drought_risk",
+    "chancePerDay": 0.07,
+    "season": "summer",
+    "targets": [
+      { "sector": "agriculture", "move": -0.04 },
+      { "sector": "spirits", "move": -0.02 }
+    ],
+    "halfLifeHours": 48,
+    "headlinesEn": [
+      "Dry spell across northern farms raises concern over grain yields",
+      "Collective farm agronomists report low soil moisture after dry week"
+    ]
+  },
+  {
+    "id": "spring_construction_boom",
+    "chancePerDay": 0.07,
+    "season": "spring",
+    "targets": [
+      { "ticker": "RCEM", "move": 0.045 },
+      { "ticker": "RMZ", "move": 0.025 }
+    ],
+    "halfLifeHours": 48,
+    "headlinesEn": [
+      "Spring road and housing repairs boost regional cement orders",
+      "Rîbniţa Cement Plant ramps up kiln runs for spring construction"
+    ]
+  },
+  {
+    "id": "autumn_grain_exports",
+    "chancePerDay": 0.07,
+    "season": "autumn",
+    "targets": [
+      { "sector": "agriculture", "move": 0.03 },
+      { "sector": "logistics", "move": 0.03 }
+    ],
+    "halfLifeHours": 44,
+    "headlinesEn": [
+      "Grain cars run at full capacity along the Dniester rail line",
+      "Autumn elevator intake lifts regional agricultural shipping volumes"
+    ]
+  },
+  {
+    "id": "regulation_tax_audit",
+    "chancePerDay": 0.03,
+    "targets": [
+      { "sector": "all", "move": -0.02 },
+      { "sector": "banking", "move": -0.025 }
+    ],
+    "halfLifeHours": 40,
+    "headlinesEn": [
+      "Finance ministry announces quarterly tax inspection across listed firms",
+      "New corporate licensing fee weighs on regional stock prices"
+    ]
+  }
+]

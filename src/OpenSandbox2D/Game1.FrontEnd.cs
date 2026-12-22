@@ -99,6 +99,7 @@ public partial class Game1 : IFrontEndHost
         _clock.Restore(1, story ? StoryStartHour : FreeStartHour);
         _calendar.SetOffset(0);
         SyncSeasonStage();
+        ResetMarket();
         _npcWorld.TickAll(_clock.Hour, 0f, null, null, null);
         if (!EnterWorld(story ? StoryStartMap : FreeStartMap, story ? StoryStartX : FreeStartX, story ? StoryStartY : FreeStartY))
             return;
@@ -138,6 +139,10 @@ public partial class Game1 : IFrontEndHost
         _clock.Restore(data.Day, data.Hour);
         _calendar.SetOffset(data.CalendarOffset);
         SyncSeasonStage();
+        if (data.Market is not null)
+            _market.LoadState(data.Market);
+        else
+            ResetMarket();
         foreach (var id in data.DeadNpcs)
         {
             if (_npcWorld.Find(id) is { } npc)
@@ -202,8 +207,10 @@ public partial class Game1 : IFrontEndHost
     private void ShowTitle()
     {
         LeaveLan();
+        CloseDesktopIfOpen();
         AbandonArena();
         _dialogue.Stop();
+        CloseDesktopIfOpen();
         if (_cutscene.Active)
             _cutscene.Skip();
         if (_gameHud.IsBagOpen)
@@ -266,6 +273,7 @@ public partial class Game1 : IFrontEndHost
     private void ResetSession(bool fresh)
     {
         _dialogue.Stop();
+        CloseDesktopIfOpen();
         if (_cutscene.Active)
             _cutscene.Skip();
         if (_gameHud.IsBagOpen)
@@ -288,6 +296,7 @@ public partial class Game1 : IFrontEndHost
         _npcWorld = new NpcWorld(_npcs, LookupMap, _stations, _social);
         _police.ResetAll(_npcWorld);
         ResetSoundtrackSession();
+        ResetMarket();
         _mapCache.Clear();
         _story.ResetFocus();
         _freePlayStory.ResetFocus();
@@ -349,7 +358,8 @@ public partial class Game1 : IFrontEndHost
                 .Where(n => n.IsDead && !n.IsDynamic && !(_mode == GameMode.FreePlay && n.IsCastCharacter))
                 .Select(n => n.Id)
                 .ToList(),
-            Appearance = ToSaved(inArena ? _arenaSavedLook ?? _wardrobe.Look : _wardrobe.Look)
+            Appearance = ToSaved(inArena ? _arenaSavedLook ?? _wardrobe.Look : _wardrobe.Look),
+            Market = _market?.SaveState()
         };
         for (var i = 0; i < Inventory.Size; i++)
         {

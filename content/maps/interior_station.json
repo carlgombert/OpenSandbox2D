@@ -82,6 +82,13 @@
    "solid": true
   },
   {
+   "prop": "computer_terminal",
+   "x": 120,
+   "y": 79,
+   "solid": true,
+   "use": "computer"
+  },
+  {
    "prop": "plant_pot",
    "x": 32,
    "y": 79,

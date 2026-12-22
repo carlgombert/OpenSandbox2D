@@ -158,6 +158,26 @@
       }
     },
     {
+      "id": "computer_desk",
+      "name": {
+        "en": "Desktop Computer"
+      },
+      "category": "table",
+      "prop": "computer_desk",
+      "width": 2,
+      "height": 1,
+      "solid": true,
+      "price": 220,
+      "rotations": [
+        "computer_desk",
+        "computer_desk_side"
+      ],
+      "use": "computer",
+      "description": {
+        "en": "A beige personal computer with a CRT monitor and dial-up modem. Connects to the regional exchange."
+      }
+    },
+    {
       "id": "nightstand",
       "name": {
         "ru": "Тумбочка",
@@ -664,6 +684,12 @@
       {
         "id": "bed",
         "x": 1,
+        "y": 3,
+        "r": 0
+      },
+      {
+        "id": "computer_desk",
+        "x": 4,
         "y": 3,
         "r": 0
       },

@@ -77,6 +77,13 @@
    "solid": true
   },
   {
+   "prop": "computer_terminal",
+   "x": 186,
+   "y": 76,
+   "solid": true,
+   "use": "computer"
+  },
+  {
    "prop": "filing_cabinet",
    "x": 34,
    "y": 76,

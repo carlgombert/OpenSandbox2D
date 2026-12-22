@@ -1,0 +1,17 @@
+[
+  { "from": "energy", "to": "steel", "weight": -0.32, "whyEn": "Power and gas tariffs are a major cost for electric-arc steel furnaces." },
+  { "from": "energy", "to": "textiles", "weight": -0.18, "whyEn": "Electricity costs feed directly into spinning and weaving margins." },
+  { "from": "energy", "to": "commerce", "weight": -0.12, "whyEn": "Higher utility bills reduce retail and hospitality margins." },
+  { "from": "agriculture", "to": "spirits", "weight": 0.30, "whyEn": "Grape and grain harvests set input quality and cost for distilleries." },
+  { "from": "agriculture", "to": "logistics", "weight": 0.20, "whyEn": "Grain and produce shipments fill regional freight trains." },
+  { "from": "steel", "to": "logistics", "weight": 0.35, "whyEn": "Steel billet, rebar, and cement are the heaviest rail cargoes." },
+  { "from": "steel", "to": "energy", "weight": 0.22, "whyEn": "Steelworks output drives baseline regional power consumption." },
+  { "from": "steel", "to": "banking", "weight": 0.20, "whyEn": "Heavy industry accounts for a large share of commercial bank loans." },
+  { "from": "logistics", "to": "steel", "weight": 0.18, "whyEn": "Rail delays interrupt scrap deliveries and export shipments." },
+  { "from": "logistics", "to": "textiles", "weight": 0.16, "whyEn": "Cross-border rail clearance determines textile delivery schedules." },
+  { "from": "logistics", "to": "spirits", "weight": 0.15, "whyEn": "Bottled brandy and wine exports depend on freight forwarding." },
+  { "from": "banking", "to": "commerce", "weight": 0.25, "whyEn": "Local shops and venues rely on short-term bank credit." },
+  { "from": "banking", "to": "steel", "weight": 0.15, "whyEn": "Working-capital facilities finance scrap metal purchases." },
+  { "from": "commerce", "to": "banking", "weight": 0.15, "whyEn": "Weak local trade increases commercial loan arrears." },
+  { "from": "telecom", "to": "banking", "weight": 0.10, "whyEn": "Branch clearing and payment terminals rely on regional telecom lines." }
+]

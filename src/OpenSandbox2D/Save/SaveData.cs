@@ -47,6 +47,9 @@ public sealed class SaveData
 
     /// <summary>Small screenshot for the slot card, as palette indices (may be null).</summary>
     public SavedThumbnail? Thumbnail { get; set; }
+
+    /// <summary>Regional stock market state and player portfolios (null on older saves).</summary>
+    public OpenSandbox2D.Market.SavedMarketState? Market { get; set; }
 }
 
 public sealed class SavedStack

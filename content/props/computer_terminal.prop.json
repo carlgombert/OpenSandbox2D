@@ -1,0 +1,60 @@
+{
+  "id": "computer_terminal",
+  "width": 22,
+  "height": 26,
+  "anchorX": 11,
+  "anchorY": 25,
+  "hitbox": {
+    "x": 2,
+    "y": 14,
+    "w": 18,
+    "h": 11
+  },
+  "shadow": {
+    "mode": "blob",
+    "scale": 0.9
+  },
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "gunmetal",
+    "c": "slate",
+    "d": "steel",
+    "e": "putty",
+    "f": "linen",
+    "g": "bone",
+    "h": "teal",
+    "i": "lagoon",
+    "j": "neoncyan",
+    "k": "signalgreen",
+    "l": "soot"
+  },
+  "pixels": [
+    ".....aaaaaaaaaaaa.....",
+    "....agggggggggggga....",
+    "....agffffffffffga....",
+    "....agfaaaaaaaafga....",
+    "....agfahiiiiiafga....",
+    "....agfahijjjiafga....",
+    "....agfahiiijiafga....",
+    "....agfahiiiiiafga....",
+    "....agfaaaaaaaafga....",
+    "....agfffffffffkga....",
+    "....aeeeeeeeeeeeea....",
+    "..aaaaaaaeeeeaaaaaaa..",
+    ".addddddddaaaddddddda.",
+    ".adggggggggggggggddda.",
+    ".adgfefefefefefefddda.",
+    ".addaaaaaaaaaaaaaddda.",
+    ".acccccccccccccccccca.",
+    ".abbbbbbbbbbbbbbbbbba.",
+    ".abballllllllllllabba.",
+    ".abbabbbbbbbbbbbbabba.",
+    ".abbabbbbaaaabbbbabba.",
+    ".abbabbbbbbbbbbbbabba.",
+    ".abbabbbbbbbbbbbbabba.",
+    ".abbabbbbbbbbbbbbabba.",
+    ".aaaaaaaaaaaaaaaaaaaa.",
+    "......................"
+  ]
+}

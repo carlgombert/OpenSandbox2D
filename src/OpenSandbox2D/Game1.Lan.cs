@@ -250,6 +250,7 @@ public partial class Game1
             _npcWorld.All.Where(n => n.IsDead).Select(n => n.Id).ToList(), roster, PoliceEnabled, _calendar.Offset));
         host.Send(j.NetId, NpcSync.Capture(_npcWorld.All, SirenOn));
         SendWeatherToGuest(j.NetId);
+        SendMarketSnapshotTo(j.NetId);
         host.Broadcast(new PlayerJoinedMessage(j.NetId, j.Look), exceptNetId: j.NetId);
         _remotes[j.NetId] = new RemotePlayer(j.NetId, j.Look);
         _gameHud.Toast(new HudToast($"{NetProtocol.PlayerLabel(j.NetId)} joined"));
@@ -300,7 +301,8 @@ public partial class Game1
                 HandleGuestMeleeAction(netId, ma, world, host);
                 break;
             default:
-                HandleHostArenaNetMessage(netId, message);
+                if (!HandleHostMarketNetMessage(netId, message))
+                    HandleHostArenaNetMessage(netId, message);
                 break;
         }
     }
@@ -465,7 +467,7 @@ public partial class Game1
                 world?.ApplyNetMeleeAction(ma, out _);
                 break;
             default:
-                if (_lanJoined)
+                if (_lanJoined && !HandleGuestMarketNetMessage(message))
                     HandleGuestArenaNetMessage(message);
                 break;
         }

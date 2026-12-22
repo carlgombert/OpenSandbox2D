@@ -900,6 +900,13 @@
    "prop": "chair",
    "x": 872,
    "y": 719
+  },
+  {
+   "prop": "computer_terminal",
+   "x": 424,
+   "y": 672,
+   "solid": true,
+   "use": "computer"
   }
  ],
  "facadeDecor": [],

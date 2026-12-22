@@ -111,6 +111,7 @@ public sealed partial class WorldScene
         {
             _sfx?.Play(WorldSfx.CoinPickup);
             _events.Publish(new PurchaseEvent(_player.PlayerId, id, def.Price, PurchaseSource.FurnitureShop));
+            _events.Publish(new MarketGameEvent("shop_purchase", _map.Id));
         }
     }
 }

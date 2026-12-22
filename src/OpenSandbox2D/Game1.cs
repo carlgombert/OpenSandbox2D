@@ -293,6 +293,7 @@ public partial class Game1 : Game
         _log.Info($"Cutscenes: {_cutscenes.Count}");
         LoadStory();
         LoadPolice();
+        LoadMarket();
         LoadMenus();
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
         var looks = LookCatalog.LoadFromFile(Path.Combine(_dataDir, "player_looks.json"));
@@ -302,6 +303,11 @@ public partial class Game1 : Game
         _wardrobe.LookChanged += OnWardrobeLookChanged;
         _wardrobe.LookChanged += _ => RememberLook();
         _wardrobe.LookChanged += _ => BroadcastLocalLook();
+        _wardrobe.LookChanged += _ =>
+        {
+            if (_scenes.Current is WorldScene w && (w.Map.Id == "interior_barber" || w.Map.Id == "interior_clothes"))
+                _events.Publish(new MarketGameEvent("shop_purchase", w.Map.Id));
+        };
         _wardrobe.Created += OnCharacterCreated;
         _wardrobe.SetLook(LegacyLook());     // the last character played, until a save is loaded
         _lookShops = LookShopCatalog.LoadFromFile(Path.Combine(_dataDir, "look_shops.json"));
@@ -593,6 +599,10 @@ public partial class Game1 : Game
         {
             StageHarnessRoyale(world, ui == "arena_royale" ? "play" : ui["arena_royale_".Length..]);
         }
+        else if (StageHarnessComputer(ui))
+        {
+            return;
+        }
         else if (ui == "arena_manhunt_piggy")
         {
             StageHarnessArenaManhunt(world, viewerIsPiggy: true);
@@ -692,6 +702,10 @@ public partial class Game1 : Game
                 {
                     // The open table, stall or fishing rod closes itself from PlayerIntent.Cancel.
                 }
+                else if (_scenes.Current is DesktopScene)
+                {
+                    // DesktopScene closes Start menu / top window / exits desktop via PlayerIntent.Cancel.
+                }
                 else
                     OpenPause();
             }
@@ -702,6 +716,7 @@ public partial class Game1 : Game
 
         var dt = _timeScale.ScaleDelta((float)gameTime.ElapsedGameTime.TotalSeconds);
         _clock.Update(dt);
+        TickMarket(dt);
         _lightAnimTime += dt;
         SyncSeasonStage();
         UpdateWeather(dt);
@@ -1235,6 +1250,8 @@ public partial class Game1 : Game
                 barkWorld.Player.X,
                 barkWorld.Player.Y);
         }
+        if (_scenes.Current is DesktopScene desktopScene)
+            desktopScene.DrawText(in text);
         if (_scenes.Current is WorldScene { IsCasinoOpen: true } casinoWorld)
             casinoWorld.DrawCasinoText(_spriteBatch, _gameFont, dest);
         if (_hudState is { } state && !_cutscene.Active && !IsArenaMatchRunning && !IsArenaModalOpen)
@@ -1412,7 +1429,8 @@ public partial class Game1 : Game
         CaptureHudState();
         BakeMinimapIfNeeded();
         DrawWorldToSceneTarget();
-        if (_scenes.Current is WorldScene { IsCasinoOpen: true } || _hudState is not null || _dialogue.IsActive || _cutscene.Active ||
+        if (_scenes.Current is WorldScene { IsCasinoOpen: true } || _scenes.Current is DesktopScene ||
+            _hudState is not null || _dialogue.IsActive || _cutscene.Active ||
             _frontEnd.IsOpen || IsArenaModalOpen || IsArenaMatchRunning)
         {
             // UI text is screen-space TTF: compose it over the upscaled frame.
@@ -1515,6 +1533,7 @@ public partial class Game1 : Game
         _events.Unsubscribe<StartCutsceneRequest>(OnStartCutscene);
         _events.Unsubscribe<StartDialogueRequest>(OnStartDialogue);
         _events.Unsubscribe<DetentionRequest>(OnDetention);
+        UnloadMarket();
         Window.TextInput -= OnTextInput;
         _gameFont.Dispose();
         _sfx?.Dispose();
@@ -2134,6 +2153,17 @@ public partial class Game1 : Game
                 virtualX = Math.Clamp(vx, 0f, VirtualWidth - 1f);
                 virtualY = Math.Clamp(vy, 0f, VirtualHeight - 1f);
                 world.TryVirtualToWorld(virtualX, virtualY, out aimX, out aimY);
+                pointerActive = true;
+            }
+        }
+
+        else if (_scenes.Current is DesktopScene && IsActive)
+        {
+            var inside = TryPointerVirtual(out var dvx, out var dvy, out _);
+            if (inside)
+            {
+                virtualX = dvx;
+                virtualY = dvy;
                 pointerActive = true;
             }
         }
