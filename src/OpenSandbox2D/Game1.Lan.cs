@@ -242,6 +242,7 @@ public partial class Game1
             j.NetId, _clock.Day, _clock.Hour, FreeStartMap, FreeStartX, FreeStartY,
             _npcWorld.All.Where(n => n.IsDead).Select(n => n.Id).ToList(), roster, PoliceEnabled));
         host.Send(j.NetId, NpcSync.Capture(_npcWorld.All, SirenOn));
+        SendMarketSnapshotTo(j.NetId);
         host.Broadcast(new PlayerJoinedMessage(j.NetId, j.Look), exceptNetId: j.NetId);
         _remotes[j.NetId] = new RemotePlayer(j.NetId, j.Look);
         _gameHud.Toast(new HudToast($"{NetProtocol.PlayerLabel(j.NetId)} joined"));
@@ -286,7 +287,8 @@ public partial class Game1
                 host.Broadcast(normalized, exceptNetId: netId);
                 break;
             default:
-                HandleHostArenaNetMessage(netId, message);
+                if (!HandleHostMarketNetMessage(netId, message))
+                    HandleHostArenaNetMessage(netId, message);
                 break;
         }
     }
@@ -434,7 +436,7 @@ public partial class Game1
                 }
                 break;
             default:
-                if (_lanJoined)
+                if (_lanJoined && !HandleGuestMarketNetMessage(message))
                     HandleGuestArenaNetMessage(message);
                 break;
         }

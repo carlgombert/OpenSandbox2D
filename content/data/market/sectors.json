@@ -1,0 +1,164 @@
+[
+  {
+    "id": "steel",
+    "nameEn": "Metallurgy & Heavy",
+    "exposures": {
+      "gas_energy": -0.45,
+      "fx_rate": 0.40,
+      "inflation": -0.004,
+      "base_rate": -0.008,
+      "customs": -0.35
+    },
+    "seasonalDrift": {
+      "spring": 0.0008,
+      "summer": 0.0012,
+      "autumn": 0.0002,
+      "winter": -0.0014
+    },
+    "aboutEn": "Electric-arc steel mills, cement kilns, and metal-stamping plants centred around Rîbniţa."
+  },
+  {
+    "id": "energy",
+    "nameEn": "Energy & Utilities",
+    "exposures": {
+      "gas_energy": 0.55,
+      "fx_rate": -0.15,
+      "inflation": 0.002,
+      "base_rate": -0.010,
+      "customs": -0.05
+    },
+    "seasonalDrift": {
+      "spring": -0.0006,
+      "summer": -0.0009,
+      "autumn": 0.0007,
+      "winter": 0.0018
+    },
+    "aboutEn": "Regional thermal generation, transmission grids, and municipal gas supply."
+  },
+  {
+    "id": "spirits",
+    "nameEn": "Wine & Brandy",
+    "exposures": {
+      "gas_energy": -0.10,
+      "fx_rate": 0.45,
+      "inflation": -0.002,
+      "base_rate": -0.005,
+      "customs": -0.38
+    },
+    "seasonalDrift": {
+      "spring": 0.0001,
+      "summer": 0.0004,
+      "autumn": 0.0016,
+      "winter": 0.0006
+    },
+    "aboutEn": "Aged brandy distilleries and regional wineries shipping across Eastern Europe."
+  },
+  {
+    "id": "agriculture",
+    "nameEn": "Agriculture & Milling",
+    "exposures": {
+      "gas_energy": -0.18,
+      "fx_rate": 0.25,
+      "inflation": 0.006,
+      "base_rate": -0.006,
+      "customs": -0.22
+    },
+    "seasonalDrift": {
+      "spring": 0.0009,
+      "summer": 0.0014,
+      "autumn": 0.0011,
+      "winter": -0.0016
+    },
+    "aboutEn": "Grain elevators, collective farm mills, sunflower oil presses, and local dairies."
+  },
+  {
+    "id": "textiles",
+    "nameEn": "Textiles & Light Mfg",
+    "exposures": {
+      "gas_energy": -0.25,
+      "fx_rate": 0.38,
+      "inflation": -0.004,
+      "base_rate": -0.007,
+      "customs": -0.32
+    },
+    "seasonalDrift": {
+      "spring": 0.0005,
+      "summer": 0.0002,
+      "autumn": 0.0006,
+      "winter": -0.0005
+    },
+    "aboutEn": "Cotton spinning, weaving, and home-linen combines exporting to regional markets."
+  },
+  {
+    "id": "logistics",
+    "nameEn": "Rail & Freight",
+    "exposures": {
+      "gas_energy": -0.22,
+      "fx_rate": 0.15,
+      "inflation": -0.003,
+      "base_rate": -0.006,
+      "customs": -0.42
+    },
+    "seasonalDrift": {
+      "spring": 0.0003,
+      "summer": 0.0009,
+      "autumn": 0.0011,
+      "winter": -0.0011
+    },
+    "aboutEn": "Regional rail freight, passenger lines, and border customs forwarding."
+  },
+  {
+    "id": "banking",
+    "nameEn": "Banking & Credit",
+    "exposures": {
+      "gas_energy": -0.08,
+      "fx_rate": -0.20,
+      "inflation": -0.012,
+      "base_rate": 0.014,
+      "customs": -0.12
+    },
+    "seasonalDrift": {
+      "spring": 0.0002,
+      "summer": 0.0002,
+      "autumn": 0.0003,
+      "winter": 0.0001
+    },
+    "aboutEn": "Commercial banks handling industrial accounts, trade finance, and foreign exchange."
+  },
+  {
+    "id": "telecom",
+    "nameEn": "Telecom & Post",
+    "exposures": {
+      "gas_energy": -0.05,
+      "fx_rate": -0.12,
+      "inflation": -0.005,
+      "base_rate": -0.009,
+      "customs": -0.04
+    },
+    "seasonalDrift": {
+      "spring": 0.0003,
+      "summer": 0.0002,
+      "autumn": 0.0003,
+      "winter": 0.0004
+    },
+    "aboutEn": "Fixed-line telephony, dial-up internet access, and regional mobile networks."
+  },
+  {
+    "id": "commerce",
+    "nameEn": "Trade & Hospitality",
+    "exposures": {
+      "gas_energy": -0.16,
+      "fx_rate": -0.22,
+      "inflation": -0.008,
+      "base_rate": -0.009,
+      "customs": -0.18
+    },
+    "seasonalDrift": {
+      "spring": 0.0004,
+      "summer": 0.0010,
+      "autumn": 0.0002,
+      "winter": -0.0004
+    },
+    "aboutEn": "Local retail trade, gaming halls, hotels, and municipal services in Rîbniţa."
+  }
+]

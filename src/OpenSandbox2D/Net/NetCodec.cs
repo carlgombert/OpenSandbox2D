@@ -39,7 +39,11 @@ public static partial class NetCodec
         RoyaleGrant = 30,
         RoyaleDrop = 31,
         RoyaleWorldOp = 32,
-        RoyaleStorm = 33
+        RoyaleStorm = 33,
+        MarketSnapshot = 34,
+        MarketTradeRequest = 35,
+        MarketTradeResult = 36,
+        MarketDividend = 37
     }
 
     private const int MaxListCount = 4096;
@@ -389,7 +393,7 @@ public static partial class NetCodec
                 w.Write(m.Radius);
                 break;
             default:
-                if (!TryWriteRoyale(w, message))
+                if (!TryWriteRoyale(w, message) && !TryWriteMarket(w, message))
                     throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
                 break;
         }
@@ -583,7 +587,7 @@ public static partial class NetCodec
             case Tag.ArenaMortarImpact:
                 return new ArenaMortarImpactMessage(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
             default:
-                return TryReadRoyale(tag, r) ?? throw new InvalidDataException($"Unknown message tag {(byte)tag}");
+                return TryReadRoyale(tag, r) ?? TryReadMarket(tag, r) ?? throw new InvalidDataException($"Unknown message tag {(byte)tag}");
         }
     }
 

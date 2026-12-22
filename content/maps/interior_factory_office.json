@@ -63,6 +63,13 @@
    "solid": true
   },
   {
+   "prop": "computer_terminal",
+   "x": 156,
+   "y": 76,
+   "solid": true,
+   "use": "computer"
+  },
+  {
    "prop": "desk_office",
    "x": 104,
    "y": 89,

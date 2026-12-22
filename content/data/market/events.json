@@ -1,0 +1,1606 @@
+[
+  {
+    "id": "cleared_recwell",
+    "eventType": "business_cleared",
+    "mapId": "interior_recwell",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "RECW",
+        "move": -0.15
+      }
+    ],
+    "headlinesEn": [
+      "Mass violence empties RecWell gym; rival Dniester Fitness surges on membership rush"
+    ]
+  },
+  {
+    "id": "cleared_como_tap",
+    "eventType": "business_cleared",
+    "mapId": "interior_como_tap",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "CMOT",
+        "move": -0.15
+      }
+    ],
+    "headlinesEn": [
+      "Como Tap shuts indefinitely after mass shooting; rival bars and grills rally"
+    ]
+  },
+  {
+    "id": "cleared_chipotle",
+    "eventType": "business_cleared",
+    "mapId": "interior_chipotle",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "CHPT",
+        "move": -0.15
+      }
+    ],
+    "headlinesEn": [
+      "Chipotle Grill closes after violent raid; rival Dniester Quick Grill surges"
+    ]
+  },
+  {
+    "id": "cleared_bar_casino",
+    "eventType": "business_cleared",
+    "mapId": "interior_bar",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "RHT",
+        "move": -0.15
+      }
+    ],
+    "headlinesEn": [
+      "Rîbniţa Bar & Casino cleared by gunfire; rival gaming halls rally"
+    ]
+  },
+  {
+    "id": "cleared_moscow_casino",
+    "eventType": "business_cleared",
+    "mapId": "interior_moscow_casino",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "CTRK",
+        "move": -0.14
+      }
+    ],
+    "headlinesEn": [
+      "Casino Troika shuts its floor after shootout; rival Rîbniţa Bar & Casino climbs"
+    ]
+  },
+  {
+    "id": "cleared_bank",
+    "eventType": "business_cleared",
+    "mapId": "interior_moscow_bank",
+    "cooldownHours": 12,
+    "halfLifeHours": 84,
+    "targets": [
+      {
+        "ticker": "PBB",
+        "move": -0.15
+      }
+    ],
+    "headlinesEn": [
+      "State Bank branch overrun in armed raid; depositors flock to Dniester Credit Union"
+    ]
+  },
+  {
+    "id": "cleared_clinic",
+    "eventType": "business_cleared",
+    "mapId": "interior_clinic",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "CLIN",
+        "move": -0.14
+      }
+    ],
+    "headlinesEn": [
+      "Rîbniţa Family Clinic suspends operations; rival Dniester Medical gains patients"
+    ]
+  },
+  {
+    "id": "cleared_aquarium",
+    "eventType": "business_cleared",
+    "mapId": "interior_aquarium",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "AQR",
+        "move": -0.14
+      }
+    ],
+    "headlinesEn": [
+      "Town Aquarium shutters after violent incident; crowds shift to Sportivnaya Arena"
+    ]
+  },
+  {
+    "id": "cleared_shop",
+    "eventType": "business_cleared",
+    "mapId": "interior_shop",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "IVNF",
+        "move": -0.14
+      }
+    ],
+    "headlinesEn": [
+      "Ivan's Furniture closes indefinitely; rival Dniester Home & Timber surges"
+    ]
+  },
+  {
+    "id": "cleared_gunshop",
+    "eventType": "business_cleared",
+    "mapId": "interior_gunshop",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "ARMS",
+        "move": -0.14
+      }
+    ],
+    "headlinesEn": [
+      "Rîbniţa Surplus & Arms shuts after firefight; Eastern Field Equipment rallies"
+    ]
+  },
+  {
+    "id": "cleared_hotel",
+    "eventType": "business_cleared",
+    "mapId": "interior_moscow_hotel",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "MHOT",
+        "move": -0.14
+      }
+    ],
+    "headlinesEn": [
+      "Moscow Central Hotel evacuated after armed attack; guests cancel bookings"
+    ]
+  },
+  {
+    "id": "shootout_recwell",
+    "eventType": "shootout",
+    "mapId": "interior_recwell",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "RECW",
+        "move": -0.075
+      }
+    ],
+    "headlinesEn": [
+      "Gunfire inside RecWell Athletic Club drives members to rival Dniester Fitness"
+    ]
+  },
+  {
+    "id": "shootout_como_tap",
+    "eventType": "shootout",
+    "mapId": "interior_como_tap",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "CMOT",
+        "move": -0.075
+      }
+    ],
+    "headlinesEn": [
+      "Shooting inside Como Tap clears karaoke crowd; rival venues gain"
+    ]
+  },
+  {
+    "id": "shootout_chipotle",
+    "eventType": "shootout",
+    "mapId": "interior_chipotle",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "CHPT",
+        "move": -0.075
+      }
+    ],
+    "headlinesEn": [
+      "Gunfire at Chipotle Grill halts service; rival Dniester Quick Grill climbs"
+    ]
+  },
+  {
+    "id": "shootout_aquarium",
+    "eventType": "shootout",
+    "mapId": "interior_aquarium",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "AQR",
+        "move": -0.07
+      }
+    ],
+    "headlinesEn": [
+      "Shots fired inside Rîbniţa Town Aquarium prompt evacuation; Arena shares tick up"
+    ]
+  },
+  {
+    "id": "shootout_clinic",
+    "eventType": "shootout",
+    "mapId": "interior_clinic",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "CLIN",
+        "move": -0.07
+      }
+    ],
+    "headlinesEn": [
+      "Armed disturbance at Rîbniţa Family Clinic lifts rival Dniester Medical"
+    ]
+  },
+  {
+    "id": "shootout_barber",
+    "eventType": "shootout",
+    "mapId": "interior_barber",
+    "cooldownHours": 4,
+    "halfLifeHours": 36,
+    "targets": [
+      {
+        "ticker": "STYL",
+        "move": -0.065
+      }
+    ],
+    "headlinesEn": [
+      "Shooting inside Arkady's Barber closes downtown retail strip"
+    ]
+  },
+  {
+    "id": "shootout_clothes",
+    "eventType": "shootout",
+    "mapId": "interior_clothes",
+    "cooldownHours": 4,
+    "halfLifeHours": 36,
+    "targets": [
+      {
+        "ticker": "STYL",
+        "move": -0.065
+      }
+    ],
+    "headlinesEn": [
+      "Gunfire at Rîbniţa Clothes Shop hurts local apparel trade; Textile Combine rises"
+    ]
+  },
+  {
+    "id": "shootout_gunshop",
+    "eventType": "shootout",
+    "mapId": "interior_gunshop",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "ARMS",
+        "move": -0.07
+      }
+    ],
+    "headlinesEn": [
+      "Firefight inside Rîbniţa Gun Store shakes Surplus & Arms; Eastern Field Equipment gains"
+    ]
+  },
+  {
+    "id": "shootout_moscow_surplus",
+    "eventType": "shootout",
+    "mapId": "interior_moscow_surplus",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "ARMS",
+        "move": -0.065
+      }
+    ],
+    "headlinesEn": [
+      "Shooting at Moscow Fishing & Tackle hits Surplus & Arms"
+    ]
+  },
+  {
+    "id": "shootout_bar_casino",
+    "eventType": "shootout",
+    "mapId": "interior_bar",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "RHT",
+        "move": -0.075
+      }
+    ],
+    "headlinesEn": [
+      "Gunfire at Rîbniţa Bar & Casino disrupts evening trade; rivals rally"
+    ]
+  },
+  {
+    "id": "shootout_moscow_casino",
+    "eventType": "shootout",
+    "mapId": "interior_moscow_casino",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "CTRK",
+        "move": -0.075
+      }
+    ],
+    "headlinesEn": [
+      "Armed disturbance at Casino Troika lifts rival Rîbniţa Bar & Casino"
+    ]
+  },
+  {
+    "id": "shootout_moscow_hotel",
+    "eventType": "shootout",
+    "mapId": "interior_moscow_hotel",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "MHOT",
+        "move": -0.07
+      }
+    ],
+    "headlinesEn": [
+      "Gunfire reported inside Moscow Central Hotel; bookings drop"
+    ]
+  },
+  {
+    "id": "shootout_bank",
+    "eventType": "shootout",
+    "mapId": "interior_moscow_bank",
+    "cooldownHours": 4,
+    "halfLifeHours": 48,
+    "targets": [
+      {
+        "ticker": "PBB",
+        "move": -0.08
+      }
+    ],
+    "headlinesEn": [
+      "Armed raid at State Bank sends depositors toward Dniester Credit Union"
+    ]
+  },
+  {
+    "id": "shootout_pressworks",
+    "eventType": "shootout",
+    "mapId": "pressworks",
+    "cooldownHours": 4,
+    "halfLifeHours": 36,
+    "targets": [
+      {
+        "ticker": "RPW",
+        "move": -0.065
+      }
+    ],
+    "headlinesEn": [
+      "Shooting near Rîbniţa Pressworks yard halts shift; Steel Works picks up orders"
+    ]
+  },
+  {
+    "id": "shootout_pressworks_inside",
+    "eventType": "shootout",
+    "mapId": "interior_pressworks_factory",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "RPW",
+        "move": -0.08
+      }
+    ],
+    "headlinesEn": [
+      "Gunfire inside Rîbniţa Pressworks forces temporary plant closure"
+    ]
+  },
+  {
+    "id": "shootout_station",
+    "eventType": "shootout",
+    "mapId": "interior_station",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "DRF",
+        "move": -0.065
+      }
+    ],
+    "headlinesEn": [
+      "Shooting inside Rîbniţa station hall delays trains; Road Haulage rallies"
+    ]
+  },
+  {
+    "id": "shootout_moscow_station",
+    "eventType": "shootout",
+    "mapId": "interior_moscow_station",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "DRF",
+        "move": -0.06
+      }
+    ],
+    "headlinesEn": [
+      "Gunfire at Moscow Central Terminal stalls rail corridor; highway haulers gain"
+    ]
+  },
+  {
+    "id": "shootout_terminus",
+    "eventType": "shootout",
+    "mapId": "terminus",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "TCF",
+        "move": -0.07
+      },
+      {
+        "factor": "customs",
+        "move": 0.035
+      }
+    ],
+    "headlinesEn": [
+      "Gunfire at Terminus customs post halts cross-border rail clearance"
+    ]
+  },
+  {
+    "id": "shootout_farm",
+    "eventType": "shootout",
+    "mapId": "farm",
+    "cooldownHours": 4,
+    "halfLifeHours": 36,
+    "targets": [
+      {
+        "ticker": "RFM",
+        "move": -0.065
+      }
+    ],
+    "headlinesEn": [
+      "Armed incident at Rîbniţa collective farm lifts rival Dniester Grain"
+    ]
+  },
+  {
+    "id": "shootout_shop",
+    "eventType": "shootout",
+    "mapId": "interior_shop",
+    "cooldownHours": 4,
+    "halfLifeHours": 42,
+    "targets": [
+      {
+        "ticker": "IVNF",
+        "move": -0.075
+      }
+    ],
+    "headlinesEn": [
+      "Shootout inside Ivan's Furniture Shop lifts rival Dniester Home & Timber"
+    ]
+  },
+  {
+    "id": "shootout_arena",
+    "eventType": "shootout",
+    "mapId": "interior_arena_lobby",
+    "cooldownHours": 4,
+    "halfLifeHours": 36,
+    "targets": [
+      {
+        "ticker": "ARNA",
+        "move": -0.065
+      }
+    ],
+    "headlinesEn": [
+      "Gunfire in Arena concourse delays ticketed matches; Town Aquarium ticks up"
+    ]
+  },
+  {
+    "id": "shootout_general",
+    "eventType": "shootout",
+    "cooldownHours": 8,
+    "halfLifeHours": 30,
+    "targets": [
+      {
+        "sector": "commerce",
+        "move": -0.03
+      },
+      {
+        "sector": "banking",
+        "move": -0.015
+      }
+    ],
+    "headlinesEn": [
+      "Street gunfire in Rîbniţa keeps shoppers indoors and weighs on local shares"
+    ]
+  },
+  {
+    "id": "police_crackdown",
+    "eventType": "police_wanted",
+    "cooldownHours": 8,
+    "halfLifeHours": 36,
+    "targets": [
+      {
+        "sector": "commerce",
+        "move": -0.04
+      },
+      {
+        "sector": "logistics",
+        "move": -0.02
+      },
+      {
+        "factor": "customs",
+        "move": 0.03
+      }
+    ],
+    "headlinesEn": [
+      "Militsiya roadblocks and patrols tighten across Rîbniţa following unrest"
+    ]
+  },
+  {
+    "id": "police_arrest",
+    "eventType": "police_detained",
+    "cooldownHours": 8,
+    "halfLifeHours": 24,
+    "targets": [
+      {
+        "sector": "commerce",
+        "move": 0.02
+      },
+      {
+        "sector": "banking",
+        "move": 0.01
+      }
+    ],
+    "headlinesEn": [
+      "Militsiya confirm suspect detained; Rîbniţa street patrols begin to ease"
+    ]
+  },
+  {
+    "id": "npc_killed_recwell",
+    "eventType": "npc_killed",
+    "mapId": "interior_recwell",
+    "cooldownHours": 1.5,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "RECW",
+        "move": -0.065
+      }
+    ],
+    "headlinesEn": [
+      "Fatal attack inside RecWell Athletic Club pushes gym-goers to Dniester Fitness"
+    ]
+  },
+  {
+    "id": "npc_killed_como",
+    "eventType": "npc_killed",
+    "mapId": "interior_como_tap",
+    "cooldownHours": 1.5,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "CMOT",
+        "move": -0.065
+      }
+    ],
+    "headlinesEn": [
+      "Killing inside Como Tap drives late-night crowd to rival venues"
+    ]
+  },
+  {
+    "id": "npc_killed_chipotle",
+    "eventType": "npc_killed",
+    "mapId": "interior_chipotle",
+    "cooldownHours": 1.5,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "CHPT",
+        "move": -0.065
+      }
+    ],
+    "headlinesEn": [
+      "Fatal shooting at Chipotle Grill sends diners to rival Dniester Quick Grill"
+    ]
+  },
+  {
+    "id": "npc_killed_clinic",
+    "eventType": "npc_killed",
+    "mapId": "interior_clinic",
+    "cooldownHours": 2,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "CLIN",
+        "move": -0.07
+      }
+    ],
+    "headlinesEn": [
+      "Fatal incident at Rîbniţa Family Clinic lifts rival Dniester Medical"
+    ]
+  },
+  {
+    "id": "npc_killed_aquarium",
+    "eventType": "npc_killed",
+    "mapId": "interior_aquarium",
+    "cooldownHours": 2,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "AQR",
+        "move": -0.07
+      }
+    ],
+    "headlinesEn": [
+      "Killing inside Rîbniţa Town Aquarium halts tours; Arena shares gain"
+    ]
+  },
+  {
+    "id": "npc_killed_moscow_casino",
+    "eventType": "npc_killed",
+    "mapId": "interior_moscow_casino",
+    "cooldownHours": 2,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "CTRK",
+        "move": -0.07
+      }
+    ],
+    "headlinesEn": [
+      "Fatal shooting on Casino Troika floor lifts rival Rîbniţa Bar & Casino"
+    ]
+  },
+  {
+    "id": "npc_killed_moscow_hotel",
+    "eventType": "npc_killed",
+    "mapId": "interior_moscow_hotel",
+    "cooldownHours": 2,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "MHOT",
+        "move": -0.07
+      }
+    ],
+    "headlinesEn": [
+      "Killing inside Moscow Central Hotel prompts guest cancellations"
+    ]
+  },
+  {
+    "id": "npc_killed_bank",
+    "eventType": "npc_killed",
+    "mapId": "interior_moscow_bank",
+    "cooldownHours": 2,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "PBB",
+        "move": -0.075
+      }
+    ],
+    "headlinesEn": [
+      "Fatal shooting inside State Bank triggers run toward Dniester Credit Union"
+    ]
+  },
+  {
+    "id": "npc_killed_barbu",
+    "eventType": "npc_killed",
+    "subjectId": "casino_barbu",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "RHT",
+        "move": -0.12
+      }
+    ],
+    "headlinesEn": [
+      "Death of gaming operator Madame Barbu sends Rîbniţa Bar & Casino plunging; rivals surge"
+    ]
+  },
+  {
+    "id": "npc_killed_olga",
+    "eventType": "npc_killed",
+    "subjectId": "bartender_olga",
+    "cooldownHours": 12,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "RHT",
+        "move": -0.085
+      }
+    ],
+    "headlinesEn": [
+      "Rîbniţa Bar & Casino closes after fatal attack on manager Olga"
+    ]
+  },
+  {
+    "id": "npc_killed_tamara",
+    "eventType": "npc_killed",
+    "subjectId": "foreman_tamara",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "RPW",
+        "move": -0.11
+      }
+    ],
+    "headlinesEn": [
+      "Death of Pressworks foreman Tamara stalls plant; Rîbniţa Steel picks up orders"
+    ]
+  },
+  {
+    "id": "npc_killed_pavel",
+    "eventType": "npc_killed",
+    "subjectId": "conductor_pavel",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "DRF",
+        "move": -0.1
+      }
+    ],
+    "headlinesEn": [
+      "Fatal attack on conductor Pavel stalls Dniester Rail; Road Haulage rallies"
+    ]
+  },
+  {
+    "id": "npc_killed_ivan",
+    "eventType": "npc_killed",
+    "subjectId": "shopkeeper_ivan",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "IVNF",
+        "move": -0.12
+      }
+    ],
+    "headlinesEn": [
+      "Death of merchant Ivan closes Rîbniţa Furniture Shop; Dniester Home & Timber rallies"
+    ]
+  },
+  {
+    "id": "npc_killed_dusya",
+    "eventType": "npc_killed",
+    "subjectId": "baker_dusya",
+    "cooldownHours": 12,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "RFM",
+        "move": -0.09
+      }
+    ],
+    "headlinesEn": [
+      "Loss of local baker Dusya hurts Collective Mills; Dniester Grain rises"
+    ]
+  },
+  {
+    "id": "npc_killed_gruzin",
+    "eventType": "npc_killed",
+    "subjectId": "notary_gruzin",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "PBB",
+        "move": -0.07
+      }
+    ],
+    "headlinesEn": [
+      "Killing of notary Gruzin freezes filings at State Bank; Credit Union gains"
+    ]
+  },
+  {
+    "id": "npc_killed_peter",
+    "eventType": "npc_killed",
+    "subjectId": "receptionist_peter",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "CLIN",
+        "move": -0.1
+      }
+    ],
+    "headlinesEn": [
+      "Death of clinic receptionist Peter disrupts Rîbniţa Family Clinic; Dniester Medical climbs"
+    ]
+  },
+  {
+    "id": "npc_killed_arkady",
+    "eventType": "npc_killed",
+    "subjectId": "barber_arkady",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "STYL",
+        "move": -0.095
+      }
+    ],
+    "headlinesEn": [
+      "Death of barber Arkady closes downtown salon; rival Textile Combine ticks up"
+    ]
+  },
+  {
+    "id": "npc_killed_vika",
+    "eventType": "npc_killed",
+    "subjectId": "clerk_vika",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "STYL",
+        "move": -0.1
+      }
+    ],
+    "headlinesEn": [
+      "Killing of clerk Vika shuts Rîbniţa Clothes Shop; Textile Combine gains market share"
+    ]
+  },
+  {
+    "id": "npc_killed_valera",
+    "eventType": "npc_killed",
+    "subjectId": "guard_valera",
+    "cooldownHours": 12,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "TCF",
+        "move": -0.095
+      }
+    ],
+    "headlinesEn": [
+      "Killing of customs guard Valera snarls Terminus depot; Road Haulage rises"
+    ]
+  },
+  {
+    "id": "npc_killed_gun_clerk",
+    "eventType": "npc_killed",
+    "subjectId": "gun_clerk",
+    "cooldownHours": 12,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "ARMS",
+        "move": -0.11
+      }
+    ],
+    "headlinesEn": [
+      "Death of gun store clerk shuts Rîbniţa Surplus & Arms; Eastern Field Equipment rallies"
+    ]
+  },
+  {
+    "id": "npc_killed_general",
+    "eventType": "npc_killed",
+    "cooldownHours": 8,
+    "halfLifeHours": 36,
+    "targets": [
+      {
+        "sector": "commerce",
+        "move": -0.03
+      }
+    ],
+    "headlinesEn": [
+      "Fatal shooting in Rîbniţa prompts heightened security across commercial district"
+    ]
+  },
+  {
+    "id": "casino_moscow_loss",
+    "eventType": "casino_player_win",
+    "mapId": "interior_moscow_casino",
+    "cooldownHours": 4,
+    "halfLifeHours": 24,
+    "targets": [
+      {
+        "ticker": "CTRK",
+        "move": -0.04
+      }
+    ],
+    "headlinesEn": [
+      "Heavy table payouts at Casino Troika trim operator profits"
+    ]
+  },
+  {
+    "id": "casino_moscow_gain",
+    "eventType": "casino_player_loss",
+    "mapId": "interior_moscow_casino",
+    "cooldownHours": 4,
+    "halfLifeHours": 24,
+    "targets": [
+      {
+        "ticker": "CTRK",
+        "move": 0.035
+      }
+    ],
+    "headlinesEn": [
+      "High-roller turnover lifts revenue at Casino Troika"
+    ]
+  },
+  {
+    "id": "casino_house_loss",
+    "eventType": "casino_player_win",
+    "cooldownHours": 4,
+    "halfLifeHours": 24,
+    "targets": [
+      {
+        "ticker": "RHT",
+        "move": -0.04
+      }
+    ],
+    "headlinesEn": [
+      "Heavy table payouts at Rîbniţa Bar & Casino trim operator margins"
+    ]
+  },
+  {
+    "id": "casino_house_gain",
+    "eventType": "casino_player_loss",
+    "cooldownHours": 4,
+    "halfLifeHours": 24,
+    "targets": [
+      {
+        "ticker": "RHT",
+        "move": 0.035
+      }
+    ],
+    "headlinesEn": [
+      "Brisk gaming turnover lifts cash flow at Rîbniţa Bar & Casino"
+    ]
+  },
+  {
+    "id": "train_ride_moscow",
+    "eventType": "train_ride",
+    "subjectId": "moscow",
+    "cooldownHours": 6,
+    "halfLifeHours": 28,
+    "targets": [
+      {
+        "ticker": "DRF",
+        "move": 0.035
+      },
+      {
+        "ticker": "TCF",
+        "move": 0.025
+      }
+    ],
+    "headlinesEn": [
+      "Steady Moscow Express bookings support Dniester Rail and customs brokers"
+    ]
+  },
+  {
+    "id": "train_ride_local",
+    "eventType": "train_ride",
+    "cooldownHours": 8,
+    "halfLifeHours": 20,
+    "targets": [
+      {
+        "ticker": "DRF",
+        "move": 0.018
+      }
+    ],
+    "headlinesEn": [
+      "Local rail ridership rises across Rîbniţa regional stops"
+    ]
+  },
+  {
+    "id": "factory_shift_done",
+    "eventType": "factory_shift",
+    "cooldownHours": 6,
+    "halfLifeHours": 30,
+    "targets": [
+      {
+        "ticker": "RPW",
+        "move": 0.045
+      }
+    ],
+    "headlinesEn": [
+      "Completed sorting shifts lift output targets at Rîbniţa Pressworks"
+    ]
+  },
+  {
+    "id": "fish_sold_aquarium",
+    "eventType": "fish_sold",
+    "cooldownHours": 8,
+    "halfLifeHours": 24,
+    "targets": [
+      {
+        "ticker": "AQR",
+        "move": 0.025
+      },
+      {
+        "ticker": "RFM",
+        "move": 0.012
+      }
+    ],
+    "headlinesEn": [
+      "Fresh Dniester catches draw steady crowds to Rîbniţa Town Aquarium"
+    ]
+  },
+  {
+    "id": "shop_purchase_furniture",
+    "eventType": "shop_purchase",
+    "mapId": "interior_shop",
+    "cooldownHours": 6,
+    "halfLifeHours": 24,
+    "targets": [
+      {
+        "ticker": "IVNF",
+        "move": 0.03
+      }
+    ],
+    "headlinesEn": [
+      "Strong home furnishing sales lift Ivan's Furniture & Goods"
+    ]
+  },
+  {
+    "id": "shop_purchase_gunshop",
+    "eventType": "shop_purchase",
+    "mapId": "interior_gunshop",
+    "cooldownHours": 6,
+    "halfLifeHours": 24,
+    "targets": [
+      {
+        "ticker": "ARMS",
+        "move": 0.03
+      }
+    ],
+    "headlinesEn": [
+      "Brisk surplus and hardware orders lift Rîbniţa Surplus & Arms"
+    ]
+  },
+  {
+    "id": "shop_purchase_barber",
+    "eventType": "shop_purchase",
+    "mapId": "interior_barber",
+    "cooldownHours": 6,
+    "halfLifeHours": 24,
+    "targets": [
+      {
+        "ticker": "STYL",
+        "move": 0.025
+      }
+    ],
+    "headlinesEn": [
+      "Busy appointments at Arkady's Barber lift Rîbniţa Barber & Apparel"
+    ]
+  },
+  {
+    "id": "shop_purchase_clothes",
+    "eventType": "shop_purchase",
+    "mapId": "interior_clothes",
+    "cooldownHours": 6,
+    "halfLifeHours": 24,
+    "targets": [
+      {
+        "ticker": "STYL",
+        "move": 0.03
+      }
+    ],
+    "headlinesEn": [
+      "Strong outfit sales at Vika's Clothes Shop boost Rîbniţa Barber & Apparel"
+    ]
+  },
+  {
+    "id": "shop_purchase_general",
+    "eventType": "shop_purchase",
+    "cooldownHours": 6,
+    "halfLifeHours": 24,
+    "targets": [
+      {
+        "ticker": "RFM",
+        "move": 0.018
+      }
+    ],
+    "headlinesEn": [
+      "Local kiosk and market sales pick up in central Rîbniţa"
+    ]
+  },
+  {
+    "id": "arena_match_done",
+    "eventType": "arena_match",
+    "cooldownHours": 6,
+    "halfLifeHours": 30,
+    "targets": [
+      {
+        "ticker": "ARNA",
+        "move": 0.045
+      }
+    ],
+    "headlinesEn": [
+      "Packed match gate at Malaya Sportivnaya Arena lifts stadium shares"
+    ]
+  },
+  {
+    "id": "story_train_finalized",
+    "eventType": "story_flag",
+    "subjectId": "train_finalized",
+    "cooldownHours": 24,
+    "halfLifeHours": 96,
+    "targets": [
+      {
+        "ticker": "DRF",
+        "move": 0.1
+      },
+      {
+        "ticker": "TCF",
+        "move": 0.06
+      }
+    ],
+    "headlinesEn": [
+      "Full service restored on the 6:40 rail line; Dniester Rail rallies while highway haulers dip"
+    ]
+  },
+  {
+    "id": "story_first_shift",
+    "eventType": "story_flag",
+    "subjectId": "first_shift_done",
+    "cooldownHours": 24,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "RPW",
+        "move": 0.06
+      }
+    ],
+    "headlinesEn": [
+      "Pressworks sorting line hits coal quota; RPW shares advance"
+    ]
+  },
+  {
+    "id": "story_aquarium_glass",
+    "eventType": "story_flag",
+    "subjectId": "aquarium_glass_broken",
+    "cooldownHours": 24,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "AQR",
+        "move": -0.11
+      }
+    ],
+    "headlinesEn": [
+      "Tank rupture and emergency lockdown hit Town Aquarium; Sportivnaya Arena rallies"
+    ]
+  },
+  {
+    "id": "story_aquarium_defense",
+    "eventType": "aquarium_defense",
+    "cooldownHours": 24,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "AQR",
+        "move": 0.07
+      }
+    ],
+    "headlinesEn": [
+      "Town Aquarium cleared and secured; investors expect repairs and reopening"
+    ]
+  },
+  {
+    "id": "story_moscow_blockade",
+    "eventType": "story_flag",
+    "subjectId": "moscow_blockade",
+    "cooldownHours": 24,
+    "halfLifeHours": 84,
+    "targets": [
+      {
+        "ticker": "DRF",
+        "move": -0.09
+      },
+      {
+        "ticker": "TCF",
+        "move": -0.075
+      }
+    ],
+    "headlinesEn": [
+      "Rail blockade halts Moscow corridor; shippers rush to Dniester Road Haulage"
+    ]
+  },
+  {
+    "id": "story_hotel_paid",
+    "eventType": "story_flag",
+    "subjectId": "hotel_room_paid",
+    "cooldownHours": 24,
+    "halfLifeHours": 48,
+    "targets": [
+      {
+        "ticker": "MHOT",
+        "move": 0.04
+      }
+    ],
+    "headlinesEn": [
+      "Stranded rail passengers fill rooms at Moscow Central Hotel"
+    ]
+  },
+  {
+    "id": "story_bank_casing",
+    "eventType": "story_flag",
+    "subjectId": "casing_done",
+    "cooldownHours": 24,
+    "halfLifeHours": 48,
+    "targets": [
+      {
+        "ticker": "PBB",
+        "move": -0.03
+      }
+    ],
+    "headlinesEn": [
+      "Security review ordered at Moscow State Bank after suspicious surveillance"
+    ]
+  },
+  {
+    "id": "story_bank_vault_open",
+    "eventType": "story_flag",
+    "subjectId": "vault_open",
+    "cooldownHours": 24,
+    "halfLifeHours": 96,
+    "targets": [
+      {
+        "ticker": "PBB",
+        "move": -0.14
+      }
+    ],
+    "headlinesEn": [
+      "Vault breached at State Bank; depositors rush to Dniester Credit Union"
+    ]
+  },
+  {
+    "id": "story_heist_done",
+    "eventType": "story_flag",
+    "subjectId": "heist_done",
+    "cooldownHours": 24,
+    "halfLifeHours": 96,
+    "targets": [
+      {
+        "ticker": "PBB",
+        "move": -0.1
+      }
+    ],
+    "headlinesEn": [
+      "State Bank confirms major vault loss after getaway; Credit Union climbs"
+    ]
+  },
+  {
+    "id": "story_dacha_owned",
+    "eventType": "story_flag",
+    "subjectId": "dacha_owned",
+    "cooldownHours": 24,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "DCFT",
+        "move": 0.055
+      },
+      {
+        "ticker": "RCEM",
+        "move": 0.04
+      }
+    ],
+    "headlinesEn": [
+      "Countryside dacha sales boost regional timber and cement suppliers"
+    ]
+  },
+  {
+    "id": "story_housewarming",
+    "eventType": "story_flag",
+    "subjectId": "housewarming_done",
+    "cooldownHours": 24,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "KVN",
+        "move": 0.05
+      },
+      {
+        "ticker": "IVNF",
+        "move": 0.045
+      }
+    ],
+    "headlinesEn": [
+      "Dacha celebrations lift regional brandy orders and local furniture sales"
+    ]
+  },
+  {
+    "id": "mission_recwell_brawl",
+    "eventType": "story_flag",
+    "subjectId": "recwell_brawl",
+    "cooldownHours": 24,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "RECW",
+        "move": -0.1
+      }
+    ],
+    "headlinesEn": [
+      "Brawl erupts on RecWell weight floor; rival Dniester Fitness surges"
+    ]
+  },
+  {
+    "id": "mission_leg_day_done",
+    "eventType": "story_flag",
+    "subjectId": "leg_day_done",
+    "cooldownHours": 24,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "RECW",
+        "move": -0.09
+      }
+    ],
+    "headlinesEn": [
+      "RecWell closes temporarily after leg-day disturbance; Dniester Fitness gains members"
+    ]
+  },
+  {
+    "id": "mission_como_shooting",
+    "eventType": "story_flag",
+    "subjectId": "como_morrie_shot",
+    "cooldownHours": 24,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "CMOT",
+        "move": -0.11
+      }
+    ],
+    "headlinesEn": [
+      "Karaoke-night shooting at Como Tap sends nightlife crowd to rival venues"
+    ]
+  },
+  {
+    "id": "mission_como_done",
+    "eventType": "story_flag",
+    "subjectId": "como_fight_done",
+    "cooldownHours": 24,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "ticker": "CMOT",
+        "move": -0.075
+      }
+    ],
+    "headlinesEn": [
+      "Como Tap stays shuttered for repairs after bar shootout; rivals advance"
+    ]
+  },
+  {
+    "id": "mission_clinic_picket",
+    "eventType": "story_flag",
+    "subjectId": "clinic_picket_seen",
+    "cooldownHours": 24,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "CLIN",
+        "move": -0.07
+      }
+    ],
+    "headlinesEn": [
+      "Picket line outside Rîbniţa Family Clinic shifts patients to Dniester Medical"
+    ]
+  },
+  {
+    "id": "mission_clinic_cleared",
+    "eventType": "story_flag",
+    "subjectId": "encounter_clinic_picket_done",
+    "cooldownHours": 24,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "CLIN",
+        "move": 0.05
+      }
+    ],
+    "headlinesEn": [
+      "Entrance cleared at Rîbniţa Family Clinic; appointments resume"
+    ]
+  },
+  {
+    "id": "mission_walter_reveal",
+    "eventType": "story_flag",
+    "subjectId": "walter_reveal_seen",
+    "cooldownHours": 24,
+    "halfLifeHours": 48,
+    "targets": [
+      {
+        "ticker": "DTEL",
+        "move": 0.035
+      }
+    ],
+    "headlinesEn": [
+      "Heavy student study traffic lifts dial-up usage around Walter Library"
+    ]
+  },
+  {
+    "id": "mission_chipotle_shortage",
+    "eventType": "story_flag",
+    "subjectId": "chipotle_no_chicken",
+    "cooldownHours": 24,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "CHPT",
+        "move": -0.09
+      }
+    ],
+    "headlinesEn": [
+      "Chipotle Grill runs out of chicken; hungry rail riders head to Dniester Quick Grill"
+    ]
+  },
+  {
+    "id": "mission_chipotle_restocked",
+    "eventType": "story_flag",
+    "subjectId": "chicken_delivered",
+    "cooldownHours": 24,
+    "halfLifeHours": 60,
+    "targets": [
+      {
+        "ticker": "CHPT",
+        "move": 0.085
+      },
+      {
+        "ticker": "RFM",
+        "move": 0.035
+      }
+    ],
+    "headlinesEn": [
+      "Fresh poultry delivery restores Chipotle Grill menu; local farm mills also gain"
+    ]
+  },
+  {
+    "id": "weather_drought",
+    "eventType": "weather",
+    "subjectId": "drought",
+    "cooldownHours": 48,
+    "halfLifeHours": 120,
+    "targets": [
+      {
+        "sector": "agriculture",
+        "move": -0.05
+      },
+      {
+        "sector": "spirits",
+        "move": -0.03
+      }
+    ],
+    "headlinesEn": [
+      "Dry weeks across the Dniester basin; grain and vineyard yields expected lower"
+    ]
+  },
+  {
+    "id": "weather_heavy_rain",
+    "eventType": "weather",
+    "subjectId": "heavy_rain",
+    "cooldownHours": 24,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "sector": "agriculture",
+        "move": 0.02
+      },
+      {
+        "sector": "logistics",
+        "move": -0.015
+      }
+    ],
+    "headlinesEn": [
+      "Heavy rain soaks the fields and slows road and rail freight"
+    ]
+  },
+  {
+    "id": "weather_storm",
+    "eventType": "weather",
+    "subjectId": "storm",
+    "cooldownHours": 24,
+    "halfLifeHours": 48,
+    "targets": [
+      {
+        "sector": "energy",
+        "move": -0.02
+      },
+      {
+        "sector": "logistics",
+        "move": -0.02
+      },
+      {
+        "sector": "commerce",
+        "move": -0.01
+      }
+    ],
+    "headlinesEn": [
+      "Storm brings down power lines and delays trains across the region"
+    ]
+  },
+  {
+    "id": "weather_frost",
+    "eventType": "weather",
+    "subjectId": "frost",
+    "cooldownHours": 48,
+    "halfLifeHours": 96,
+    "targets": [
+      {
+        "sector": "spirits",
+        "move": -0.04
+      },
+      {
+        "sector": "agriculture",
+        "move": -0.03
+      }
+    ],
+    "headlinesEn": [
+      "Late frost damages vines and early crops along the river"
+    ]
+  },
+  {
+    "id": "weather_cold_snap",
+    "eventType": "weather",
+    "subjectId": "cold_snap",
+    "cooldownHours": 48,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "factor": "gas_energy",
+        "move": 0.04
+      },
+      {
+        "sector": "commerce",
+        "move": -0.01
+      }
+    ],
+    "headlinesEn": [
+      "Cold snap pushes up gas and heating demand"
+    ]
+  },
+  {
+    "id": "weather_heatwave",
+    "eventType": "weather",
+    "subjectId": "heatwave",
+    "cooldownHours": 48,
+    "halfLifeHours": 72,
+    "targets": [
+      {
+        "factor": "gas_energy",
+        "move": 0.02
+      },
+      {
+        "sector": "agriculture",
+        "move": -0.02
+      },
+      {
+        "sector": "commerce",
+        "move": 0.01
+      }
+    ],
+    "headlinesEn": [
+      "Heatwave strains the grid; beaches and kvas stalls busy"
+    ]
+  }
+]

@@ -124,6 +124,8 @@ public partial class Game1
                 var starWord = ev.Stars == 1 ? "1 star" : $"{ev.Stars} stars";
                 _gameHud.Toast(new HudToast($"Wanted ({starWord}) · {ev.TextEn}", "ui_badge"));
                 _log.Info($"Police: player {ev.PlayerId} wanted {ev.Stars}* ({ev.TextEn}) on {ev.MapId}");
+                if (ev.Stars >= 3)
+                    _events.Publish(new MarketGameEvent("police_wanted", ev.MapId, Strength: ev.Stars >= 4 ? 1.4 : 1.0));
                 break;
 
             case PoliceEventKind.StarDropped:
@@ -172,6 +174,7 @@ public partial class Game1
 
             case PoliceEventKind.Arrested:
             case PoliceEventKind.Surrendered:
+                CloseDesktopIfOpen();
                 if (_dialogue.IsActive)
                     _dialogue.Stop();
                 if (_gameHud.IsBagOpen)

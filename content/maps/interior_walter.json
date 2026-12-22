@@ -380,6 +380,13 @@
    "prop": "doormat",
    "x": 328,
    "y": 335
+  },
+  {
+   "prop": "computer_terminal",
+   "x": 248,
+   "y": 296,
+   "solid": true,
+   "use": "computer"
   }
  ],
  "facadeDecor": [],

@@ -110,6 +110,7 @@ public sealed partial class WorldScene
         else if (ShopPurchase.TryBuy(_shop, _furniture, _wallet, _inventory, id))
         {
             _sfx?.Play(WorldSfx.CoinPickup);
+            _events.Publish(new MarketGameEvent("shop_purchase", _map.Id));
         }
     }
 }

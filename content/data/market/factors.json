@@ -1,0 +1,92 @@
+[
+  {
+    "id": "gas_energy",
+    "nameEn": "Gas & Power Index",
+    "kind": "Index",
+    "start": 100.0,
+    "mean": 100.0,
+    "dailyVol": 0.014,
+    "reversion": 0.04,
+    "jumpsPerDay": 0.025,
+    "jumpMean": 0.015,
+    "jumpVol": 0.045,
+    "seasonalDrift": {
+      "spring": -0.0012,
+      "summer": -0.0018,
+      "autumn": 0.0012,
+      "winter": 0.0028
+    },
+    "unitEn": "idx"
+  },
+  {
+    "id": "fx_rate",
+    "nameEn": "Ruble FX Index",
+    "kind": "Index",
+    "start": 100.0,
+    "mean": 100.0,
+    "dailyVol": 0.009,
+    "reversion": 0.025,
+    "jumpsPerDay": 0.015,
+    "jumpMean": 0.008,
+    "jumpVol": 0.028,
+    "seasonalDrift": {
+      "spring": 0.0002,
+      "summer": -0.0003,
+      "autumn": -0.0004,
+      "winter": 0.0006
+    },
+    "unitEn": "idx"
+  },
+  {
+    "id": "inflation",
+    "nameEn": "Inflation Rate",
+    "kind": "Level",
+    "start": 6.5,
+    "mean": 6.5,
+    "dailyVol": 0.12,
+    "reversion": 0.03,
+    "jumpsPerDay": 0.01,
+    "jumpMean": 0.15,
+    "jumpVol": 0.35,
+    "seasonalDrift": {
+      "spring": 0.005,
+      "summer": -0.012,
+      "autumn": -0.008,
+      "winter": 0.018
+    },
+    "unitEn": "%"
+  },
+  {
+    "id": "base_rate",
+    "nameEn": "Central Bank Rate",
+    "kind": "Level",
+    "start": 8.5,
+    "mean": 8.5,
+    "dailyVol": 0.01,
+    "reversion": 0.015,
+    "jumpsPerDay": 0.0,
+    "jumpMean": 0.0,
+    "jumpVol": 0.0,
+    "seasonalDrift": {},
+    "unitEn": "%"
+  },
+  {
+    "id": "customs",
+    "nameEn": "Customs Friction",
+    "kind": "Index",
+    "start": 100.0,
+    "mean": 100.0,
+    "dailyVol": 0.011,
+    "reversion": 0.05,
+    "jumpsPerDay": 0.02,
+    "jumpMean": 0.012,
+    "jumpVol": 0.04,
+    "seasonalDrift": {
+      "spring": 0.0,
+      "summer": -0.0005,
+      "autumn": 0.0008,
+      "winter": 0.0005
+    },
+    "unitEn": "idx"
+  }
+]

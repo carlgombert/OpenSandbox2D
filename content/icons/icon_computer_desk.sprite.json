@@ -1,0 +1,38 @@
+{
+  "id": "icon_computer_desk",
+  "width": 16,
+  "height": 16,
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "bone",
+    "c": "linen",
+    "d": "putty",
+    "e": "teal",
+    "f": "lagoon",
+    "g": "neoncyan",
+    "h": "signalgreen",
+    "i": "toast",
+    "j": "cinnamon",
+    "k": "bark",
+    "l": "trunkshadow"
+  },
+  "pixels": [
+    "................",
+    "..aaaaaaaaa.....",
+    ".abbbbbbbbba....",
+    ".abaaaaaaaba.aa.",
+    ".abafgggfabaabba",
+    ".abaffgffabaacca",
+    ".abaaaaaaabaacha",
+    ".abbbbbbbhbaadda",
+    "..addddddda.aaaa",
+    ".liiiiiiiiiiiiil",
+    ".laaaaaaaaaaaaal",
+    ".ljjjjjjjjjjjjjl",
+    ".ljkkllllljjjkjl",
+    ".ljkkllllljkkjjl",
+    ".llllllllllllll.",
+    "................"
+  ]
+}

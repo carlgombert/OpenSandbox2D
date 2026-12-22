@@ -93,6 +93,8 @@ public sealed partial class WorldScene : IScene
     private Npc? _nearbyNpc;
     private MapProp? _nearbyReadable;
     private bool _nearbyBed;
+    private bool _nearbyComputer;
+    private int _businessKillsThisVisit;
     private (MapProp Prop, VendorDef Vendor)? _nearbyVendor;
     private readonly float _spawnX;
     private readonly float _spawnY;
@@ -401,7 +403,13 @@ public sealed partial class WorldScene : IScene
 
         if (IsCasinoOpen)
         {
+            var beforeCash = _wallet.Balance;
             UpdateCasino(input.LocalPlayer, dt);
+            var deltaCash = _wallet.Balance - beforeCash;
+            if (deltaCash >= 40)
+                _events.Publish(new MarketGameEvent("casino_player_win", _map.Id, Strength: Math.Clamp(deltaCash / 80.0, 0.7, 2.0)));
+            else if (deltaCash <= -40)
+                _events.Publish(new MarketGameEvent("casino_player_loss", _map.Id, Strength: Math.Clamp(-deltaCash / 80.0, 0.7, 2.0)));
             FollowCamera();
             ClearNearbyPrompts();
             return;
@@ -502,6 +510,7 @@ public sealed partial class WorldScene : IScene
             _nearbyNpc = null;
             _nearbyReadable = null;
             _nearbyBed = false;
+            _nearbyComputer = false;
             _nearbyVendor = null;
             _nearbyFishingSpot = null;
             return;
@@ -561,6 +570,9 @@ public sealed partial class WorldScene : IScene
         _nearbyBed = (_decor is not null && _furniture is not null &&
                       FurnitureUseProbe.FindAdjacent(_decor, _furniture, tile.X, tile.Y, "sleep") is not null) ||
                      FindNearbyUsableProp("sleep") is not null;
+        _nearbyComputer = (_decor is not null && _furniture is not null &&
+                           FurnitureUseProbe.FindAdjacent(_decor, _furniture, tile.X, tile.Y, "computer") is not null) ||
+                          FindNearbyUsableProp("computer") is not null;
         _nearbyVendor = FindNearbyVendor();
         _nearbyCasinoTable = FindNearbyCasinoTable();
         _nearbyFishingSpot = _fishing.SpotAt(tile.X, tile.Y);
@@ -577,7 +589,8 @@ public sealed partial class WorldScene : IScene
         // a hand goes out to the counter, the handle, the sign
         if (_nearbyNpc is null && (_onDoor || _nearbyReadable is not null || _nearbyVendor is not null ||
                                    _nearbyCasinoTable is not null || _nearbyFishDesk is not null || _nearbyExhibit is not null ||
-                                   _nearbyLookShop is not null || _nearbyStation is not null || _nearbySpot is not null || _nearbyBed))
+                                   _nearbyLookShop is not null || _nearbyStation is not null || _nearbySpot is not null ||
+                                   _nearbyBed || _nearbyComputer))
             _player.Anim.Reach();
 
         if (TryStartCasingNote())
@@ -669,6 +682,13 @@ public sealed partial class WorldScene : IScene
             return;
         }
 
+        if (_nearbyComputer)
+        {
+            _sfx?.Play(WorldSfx.UiOpen);
+            _events.Publish(new OpenComputerRequest(_player.PlayerId, _map.Id, "Workstation"));
+            return;
+        }
+
         if (_nearbyVendor is { } vendorHit)
         {
             TryOpenVendor(vendorHit.Prop, vendorHit.Vendor);
@@ -731,6 +751,7 @@ public sealed partial class WorldScene : IScene
         _nearbyNpc = null;
         _nearbyReadable = null;
         _nearbyBed = false;
+        _nearbyComputer = false;
         _nearbyVendor = null;
         _nearbyStation = null;
         _nearbyCasinoTable = null;
@@ -1606,6 +1627,8 @@ public sealed partial class WorldScene : IScene
             prompt = HudPrompt.Read;
         else if (_nearbyBed)
             (prompt, target) = (HudPrompt.Sleep, "Bed");
+        else if (_nearbyComputer)
+            (prompt, target) = (HudPrompt.Use, "Computer");
         else if (_nearbyVendor is { } vendorHit)
             (prompt, target) = (HudPrompt.Buy, vendorHit.Vendor.NameEn);
         else if (_nearbyCasinoTable is { } table)
@@ -2325,6 +2348,8 @@ public sealed partial class WorldScene : IScene
         {
             case VendorBuyResult.Bought:
                 _sfx?.Play(WorldSfx.CoinPickup);
+                if (offer.Price >= 20)
+                    _events.Publish(new MarketGameEvent("shop_purchase", _map.Id));
                 break;
             case VendorBuyResult.NoMoney:
                 _sfx?.Play(WorldSfx.UiError);
@@ -2772,6 +2797,8 @@ public sealed partial class WorldScene : IScene
                         SourcePlayerId: _player.PlayerId,
                         DirX: e.DirX,
                         DirY: e.DirY));
+                    if (!IsArenaMatchActive)
+                        _events.Publish(new MarketGameEvent("shootout", _map.Id));
                     break;
                 }
                 case CombatEventKind.SoftTargetHit when !e.Remote:
@@ -2817,12 +2844,32 @@ public sealed partial class WorldScene : IScene
                             SourcePlayerId: attacker,
                             SourceNpcId: npc.Id));
                     }
-                    if (e.Kind == CombatEventKind.NpcKilled && !npc.IsMissionEnemy && !npc.IsMissionAlly)
-                        SprayCoins(cx, npc.Y + Npc.BodyHeight - 2f, e.DirX, e.DirY);
+                    if (e.Kind == CombatEventKind.NpcKilled)
+                    {
+                        if (!npc.IsMissionEnemy && !npc.IsMissionAlly)
+                            SprayCoins(cx, npc.Y + Npc.BodyHeight - 2f, e.DirX, e.DirY);
+                        if (!IsArenaMatchActive && !npc.IsArenaBot)
+                        {
+                            _events.Publish(new MarketGameEvent("npc_killed", _map.Id, npc.Id));
+                            CheckBusinessClearedForMarket();
+                        }
+                    }
                     break;
                 }
             }
         }
+    }
+
+    private void CheckBusinessClearedForMarket()
+    {
+        if (!_map.Id.StartsWith("interior_", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        _businessKillsThisVisit++;
+        var civilians = _npcs.Where(n => !n.IsPolice && !n.IsArenaBot).ToList();
+        var anyAlive = civilians.Any(n => !n.IsDead);
+        if (_businessKillsThisVisit >= 3 || (civilians.Count > 0 && !anyAlive))
+            _events.Publish(new MarketGameEvent("business_cleared", _map.Id));
     }
 
     private void SprayCoins(float x, float y, float dirX, float dirY)

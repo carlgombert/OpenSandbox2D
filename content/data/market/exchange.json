@@ -1,0 +1,58 @@
+{
+  "nameEn": "Dniester Regional Exchange",
+  "openHour": 9.0,
+  "closeHour": 17.0,
+  "tickHours": 0.25,
+  "closedWeekdays": [6, 7],
+  "feeRate": 0.01,
+  "minFee": 1,
+  "historyDays": 60,
+  "seedDays": 40,
+  "maxNews": 60,
+  "daysPerSeason": 14,
+  "quarterDays": 21,
+  "rateMeetingDays": 14,
+  "permanentNoise": 0.7,
+  "volReaction": 0.08,
+  "volPersistence": 0.9,
+  "volCap": 9.0,
+  "jumpsPerDay": 0.03,
+  "jumpScale": 2.5,
+  "momentum": 0.08,
+  "moodDecay": 0.97,
+  "reactionMin": 0.45,
+  "reactionMax": 1.35,
+  "referenceTurnover": 20000.0,
+  "baseSpread": 0.002,
+  "spreadPerThinness": 0.03,
+  "impactCoefficient": 0.8,
+  "impactHalfLife": 10.0,
+  "gameEventImpactScale": 2.2,
+  "competitorShift": 0.55,
+  "text": {
+    "earningsBeat": [
+      "{name} quarterly profit exceeds estimates",
+      "{name} posts stronger than expected quarterly earnings"
+    ],
+    "earningsMiss": [
+      "{name} quarterly profit misses forecasts",
+      "{name} reports weaker quarterly results on tighter margins"
+    ],
+    "earningsInline": [
+      "{name} reports quarterly earnings in line with forecasts"
+    ],
+    "dividend": "{name} pays quarterly dividend of {amount} per share",
+    "rateUp": "Central bank raises policy rate to {rate}",
+    "rateDown": "Central bank lowers policy rate to {rate}",
+    "rateHold": "Central bank holds policy rate steady at {rate}",
+    "harvestGood": "Regional grain and grape harvest comes in well above average",
+    "harvestPoor": "Poor regional harvest pushes up grain and grape prices",
+    "harvestAverage": "Regional harvest finishes near historical average",
+    "seasonStart": {
+      "spring": "Spring sowing begins across collective farms in the Dniester basin",
+      "summer": "Summer construction and export shipments pick up across the region",
+      "autumn": "Autumn harvest and vineyard pressing get under way",
+      "winter": "Winter heating season increases gas and electricity demand"
+    }
+  }
+}
