@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Git commit-msg hook: strip AI Co-Authored-By trailers and leading mN: milestone prefixes."""
+import re
+import sys
+
+AI_TRAILER_RE = re.compile(
+    r"(?i)^\s*co-authored-by:\s*.*(?:claude|cursor|copilot|anthropic|openai|codex|gemini|aider|cursoragent)"
+)
+MILESTONE_PREFIX_RE = re.compile(r"(?i)^m\d+(?:\s*-\s*m?\d+)?:\s*")
+
+
+def clean_message(text: str) -> str:
+    lines = text.splitlines()
+    # Split off trailing git comment block (e.g. "# Please enter the commit message...")
+    body_lines = []
+    comment_lines = []
+    in_comments = False
+    for line in lines:
+        if not in_comments and line.startswith("#"):
+            in_comments = True
+        if in_comments:
+            comment_lines.append(line)
+        else:
+            if AI_TRAILER_RE.match(line):
+                continue
+            body_lines.append(line)
+
+    # Strip leading milestone prefix from the first non-empty subject line
+    for i, line in enumerate(body_lines):
+        if line.strip():
+            body_lines[i] = MILESTONE_PREFIX_RE.sub("", line)
+            break
+
+    # Trim trailing blank lines left behind by removed trailers
+    while body_lines and body_lines[-1].strip() == "":
+        body_lines.pop()
+
+    if comment_lines:
+        if body_lines:
+            result = body_lines + [""] + comment_lines
+        else:
+            result = comment_lines
+    else:
+        result = body_lines
+
+    return "\n".join(result) + "\n"
+
+
+def main() -> int:
+    if len(sys.argv) < 2:
+        return 0
+    path = sys.argv[1]
+    with open(path, "r", encoding="utf-8") as f:
+        original = f.read()
+    cleaned = clean_message(original)
+    if cleaned != original:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(cleaned)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

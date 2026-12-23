@@ -18,5 +18,5 @@ Sandbox pixel game (fictionalized Transnistria). Camera is **3/4 top-down orthog
 - One feature slice per change. Match the current milestone in `docs/milestones.md`.
 - Plan and list files before coding. Build after every change.
 - No unrelated refactors. No new NuGet packages without asking.
-- Commit only when the user asks, after a green playtest. Prefix messages with `mN:` (see `docs/milestones.md`).
+- Commit only when the user asks, after a green playtest. Do not prefix messages with `mN:` and do not add AI `Co-Authored-By:` trailers (see `docs/milestones.md`).
 - Prefer revert to last green commit over patching a broken agent run.

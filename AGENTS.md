@@ -53,7 +53,7 @@ Put `export PATH="$HOME/.dotnet:$PATH"` in your shell rc so plain `dotnet` resol
 3. Implement only that slice. Do not refactor unrelated code.
 4. `dotnet build` (and `dotnet test` for pure logic). Fix warnings you introduce.
 5. Stop for human playtest (debug overlay, screenshot, log).
-6. Commit only when the user asks, after the slice or milestone is green. See commit rules in [docs/milestones.md](docs/milestones.md).
+6. Commit only when the user asks, after the slice or milestone is green. Do **not** prefix commit messages with milestone markers (`m7:`, etc.) and do **not** add AI `Co-Authored-By:` trailers (Claude, Cursor, Copilot, etc.). See commit rules in [docs/milestones.md](docs/milestones.md).
 7. If the agent goes sideways, revert to the last green commit instead of patching forward.
 
 ## Skills

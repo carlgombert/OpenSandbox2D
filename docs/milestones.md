@@ -31,7 +31,7 @@ Work in small, verifiable commits. Never stack a new feature on a broken or unco
 ### When to commit
 
 1. **Slice commit** — After a single feature slice builds, the human playtests it, and it works. One commit per slice.
-2. **Milestone gate commit** — When exit criteria fully pass: update this file’s `Current:` line to the next milestone, and commit (either as the final slice commit or a dedicated `mN: complete milestone N` commit).
+2. **Milestone gate commit** — When exit criteria fully pass: update this file’s `Current:` line to the next milestone, and commit (either as the final slice commit or a dedicated `complete milestone N` commit).
 3. **Fix commit** — After a verified bug fix from a playtest report. Keep fixes separate from new features when practical.
 
 Agents commit **only when the user asks** (for example “commit this slice” or “milestone 1 is done, commit”).
@@ -39,13 +39,14 @@ Agents commit **only when the user asks** (for example “commit this slice” o
 ### Message style
 
 - Short, imperative, focus on why.
-- Prefix with milestone id: `m0:`, `m1:`, …
+- **No milestone prefixes** (`m0:`, `m7:`, etc.) and **no AI `Co-Authored-By:` trailers** (Claude, Cursor, Copilot, etc.).
+- Enforced automatically by `.githooks/commit-msg` (enable in a fresh clone with `git config core.hooksPath .githooks`).
 - Examples:
-  - `m0: add SceneManager and fixed render target`
-  - `m2: load dialogue graphs from JSON`
-  - `m3: complete combat milestone — panic and death drops`
-  - `m4: fix furniture rotation snapping off-grid`
-  - `m7: add LAN host discovery and join lobby`
+  - `add SceneManager and fixed render target`
+  - `load dialogue graphs from JSON`
+  - `complete combat milestone — panic and death drops`
+  - `fix furniture rotation snapping off-grid`
+  - `add LAN host discovery and join lobby`
 
 ### Recovery
 
