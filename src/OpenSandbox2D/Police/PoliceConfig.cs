@@ -73,6 +73,11 @@ public sealed class OfficerArchetypeDef
     public int BurstMagSize { get; init; } = 6;
     public float ReloadSeconds { get; init; } = 1.45f;
     public bool SirenLights { get; init; }
+    /// <summary>
+    /// Driven in combat by the arena neural policy (<see cref="MilitiaNeuralController"/>) instead of the scripted
+    /// tactics. Falls back to the scripted tactics when no policy is loaded.
+    /// </summary>
+    public bool Neural { get; init; }
 }
 
 /// <summary>Release location after being detained or surrendered in a region.</summary>
@@ -235,7 +240,8 @@ public sealed class PoliceConfig
                 FireInterval = a.FireInterval ?? 0.72f,
                 BurstMagSize = Math.Max(1, a.BurstMagSize ?? 6),
                 ReloadSeconds = a.ReloadSeconds ?? 1.45f,
-                SirenLights = a.SirenLights ?? false
+                SirenLights = a.SirenLights ?? false,
+                Neural = a.Neural ?? false
             };
         }
 
@@ -350,7 +356,7 @@ public sealed class PoliceConfig
                 Star = 5, TitleEn = "STATE EMERGENCY", HeatThreshold = 350f,
                 MaxActiveOfficers = 7, ReinforceIntervalSeconds = 7f, SearchDurationSeconds = 55f,
                 FineAmount = 400, LethalByDefault = true, FollowThroughDoors = true,
-                SpawnMix = ["riot", "riot", "commander"]
+                SpawnMix = ["spetsnaz", "spetsnaz", "commander"]
             }
         ],
         Archetypes = new Dictionary<string, OfficerArchetypeDef>(StringComparer.OrdinalIgnoreCase)
@@ -379,7 +385,14 @@ public sealed class PoliceConfig
                 Id = "commander", NameEn = "Detachment Commander", SpriteId = "militia_commander",
                 WeaponId = "militia_rifle", MaxHealth = 160, Armor = 0.35f, SightRange = 225f,
                 PreferredRangeMin = 48f, PreferredRangeMax = 168f, FireInterval = 0.36f, BurstMagSize = 12,
-                SirenLights = true
+                SirenLights = true, Neural = true
+            },
+            ["spetsnaz"] = new OfficerArchetypeDef
+            {
+                Id = "spetsnaz", NameEn = "Spetsnaz Operator", SpriteId = "militia_spetsnaz",
+                WeaponId = "militia_rifle", MaxHealth = 140, Armor = 0.35f, SightRange = 230f, SightFovDeg = 165f,
+                PreferredRangeMin = 48f, PreferredRangeMax = 164f, TelegraphSeconds = 0.22f, FireInterval = 0.42f,
+                BurstMagSize = 10, ReloadSeconds = 1.6f, SirenLights = true, Neural = true
             }
         },
         ExistingOfficers = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -448,5 +461,6 @@ public sealed class PoliceConfig
         public int? BurstMagSize { get; set; }
         public float? ReloadSeconds { get; set; }
         public bool? SirenLights { get; set; }
+        public bool? Neural { get; set; }
     }
 }

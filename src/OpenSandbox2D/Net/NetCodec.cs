@@ -50,7 +50,12 @@ public static partial class NetCodec
         BusinessSnapshot = 41,
         BusinessActionRequest = 42,
         BusinessActionResult = 43,
-        ArenaPvpWound = 44
+        ArenaPvpWound = 44,
+        ThrowHold = 59,
+        ThrowLaunch = 60,
+        ThrowSettle = 61,
+        ThrowDenied = 62,
+        ThrowHit = 63
     }
 
     private const int MaxListCount = 4096;
@@ -450,7 +455,7 @@ public static partial class NetCodec
                 w.Write(m.Direct);
                 break;
             default:
-                if (!TryWriteRoyale(w, message) && !TryWriteMelee(w, message) && !TryWriteMarket(w, message) && !TryWriteBusiness(w, message))
+                if (!TryWriteRoyale(w, message) && !TryWriteMelee(w, message) && !TryWriteMarket(w, message) && !TryWriteBusiness(w, message) && !TryWriteThrow(w, message))
                     throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
                 break;
         }
@@ -654,7 +659,7 @@ public static partial class NetCodec
                 return new ArenaPvpWoundMessage(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadByte(), r.ReadByte(), r.ReadByte(),
                     r.ReadByte(), r.ReadSingle(), r.ReadSingle(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadBoolean());
             default:
-                return TryReadRoyale(tag, r) ?? TryReadMelee(tag, r) ?? TryReadMarket(tag, r) ?? TryReadBusiness(tag, r) ?? throw new InvalidDataException($"Unknown message tag {(byte)tag}");
+                return TryReadRoyale(tag, r) ?? TryReadMelee(tag, r) ?? TryReadMarket(tag, r) ?? TryReadBusiness(tag, r) ?? TryReadThrow(tag, r) ?? throw new InvalidDataException($"Unknown message tag {(byte)tag}");
         }
     }
 

@@ -24,6 +24,8 @@ public sealed class MeleeFighter
     public float ClinchTime { get; internal set; }
     /// <summary>0..1 struggle progress while held.</summary>
     public float Escape { get; internal set; }
+    /// <summary>Held by a remote body whose own pose has not shown it holding anyone for this long (LAN).</summary>
+    internal float RemoteHoldLost { get; set; }
 
     /// <summary>Preferred target id for the current move (AI) and the body the move connected with.</summary>
     internal string? TargetId { get; set; }

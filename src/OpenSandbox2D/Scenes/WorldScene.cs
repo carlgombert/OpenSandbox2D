@@ -3064,7 +3064,8 @@ public sealed partial class WorldScene : IScene
                         _defense.NotifyEnemyHitByPlayer(npc.Id);
                         _encounterRun?.NotifyHit(npc.Id);
                     }
-                    if (!npc.IsMissionEnemy && !npc.IsMissionAlly)
+                    // An NPC's thrown chair is no player's doing: nobody gets the blame for it.
+                    if (!npc.IsMissionEnemy && !npc.IsMissionAlly && e.OwnerNpcId is null)
                     {
                         var attacker = e.Remote ? e.OwnerPlayerId : _player.PlayerId;
                         var (ax, ay) = e.Remote ? RemoteCenter(e.OwnerPlayerId, px, py) : (px, py);

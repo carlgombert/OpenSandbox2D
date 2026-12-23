@@ -298,6 +298,7 @@ public partial class Game1 : IFrontEndHost
 
         _npcs = NpcCatalog.LoadFromFile(Path.Combine(_dataDir, "npcs.json"));
         _npcWorld = new NpcWorld(_npcs, LookupMap, _stations, _social);
+        AttachMilitiaNeural();
         _police.ResetAll(_npcWorld);
         ResetSoundtrackSession();
         ResetMarket();

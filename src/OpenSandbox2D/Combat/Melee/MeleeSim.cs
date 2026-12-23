@@ -22,6 +22,9 @@ public sealed class MeleeSim
 
     public void ClearEvents() => _events.Clear();
 
+    /// <summary>How long a remote holder's pose may show it not holding before the held body is let go.</summary>
+    public const float RemoteHoldGraceSeconds = 0.6f;
+
     public MeleeActor? Get(string id) =>
         _actors.TryGetValue(id, out var actor) ? actor : null;
 
@@ -262,6 +265,7 @@ public sealed class MeleeSim
         df.HeldById = attackerId;
         df.RearHold = rearHold;
         df.Escape = 0f;
+        df.RemoteHoldLost = 0f;
         df.State = FighterState.Held;
         df.Timer = 0f;
         df.Length = 0f;
@@ -806,9 +810,20 @@ public sealed class MeleeSim
             return;
         }
 
-        // If a remote holder drifted far away (teleported/left) or is knocked down/out, release cleanly
-        if (holder.IsRemote && (holder.Fighter.OnGround || holder.Fighter.State == FighterState.Stagger || Distance(holder, actor) > 42f))
+        // A remote holder whose own machine has stopped holding (its release never arrived, or the grab never
+        // landed there) shows it in its pose: past a short grace for the pose to catch up, let go here too.
+        if (holder.IsRemote)
         {
+            var holderHolding = holder.Fighter.State is FighterState.Clinch or FighterState.Windup
+                or FighterState.Active or FighterState.Recovery;
+            f.RemoteHoldLost = holderHolding ? 0f : f.RemoteHoldLost + dt;
+        }
+
+        // If a remote holder drifted far away (teleported/left) or is knocked down/out, release cleanly
+        if (holder.IsRemote && (holder.Fighter.OnGround || holder.Fighter.State == FighterState.Stagger ||
+                                Distance(holder, actor) > 42f || f.RemoteHoldLost > RemoteHoldGraceSeconds))
+        {
+            f.RemoteHoldLost = 0f;
             f.HeldById = null;
             f.RearHold = false;
             f.Escape = 0f;
