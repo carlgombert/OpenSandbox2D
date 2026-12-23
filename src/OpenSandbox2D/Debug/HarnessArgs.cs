@@ -170,7 +170,7 @@ public sealed class HarnessArgs
                 {
                     if (i + 1 >= args.Length)
                     {
-                        error = "--menu requires title[:load|new|settings] or pause[:save|load|settings|controls|stats].";
+                        error = "--menu requires title[:load|new|settings] or pause[:save|load|settings|controller|bindings|controls|stats].";
                         return false;
                     }
 

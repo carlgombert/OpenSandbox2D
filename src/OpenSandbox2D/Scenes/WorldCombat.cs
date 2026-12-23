@@ -435,6 +435,9 @@ public sealed class WorldCombat : IDisposable
         return CombatPainter.Pose(gun.Weapon, sx, sy, angle, Fx.GunRecoil, Fx.GunClimb, Fx.SwapTime);
     }
 
+    /// <summary>Where the player's shots start (gamepad aim measures the crosshair from here).</summary>
+    public (float X, float Y) ShoulderOf(Player player) => Shoulder(player);
+
     private (float X, float Y) Shoulder(Player player) =>
         (player.X + Player.BodyWidth / 2f, player.Y + Player.BodyHeight - _config.BulletHeight);
 }

@@ -577,13 +577,13 @@ public sealed class RoyaleHudView
             string name = ItemName(_promptItem);
             if (_promptCount > 1) name += $" x{_promptCount}";
             t.Draw(name, r.X + 6, r.Y + 2.5f, HudLayout.Tiny, RarityColor(_promptItem, dark: false));
-            t.Draw("E", r.X + 10.5f, r.Bottom - 10.5f, 4.5f, Palette.Named("coal"), TextAlign.Center, shadow: false);
+            t.Draw(OpenSandbox2D.Core.Pad.PromptGlyphs.Show("E"), r.X + 10.5f, r.Bottom - 10.5f, 4.5f, Palette.Named("coal"), TextAlign.Center, shadow: false);
             t.Draw(_promptSwap ? "Swap" : "Pick up", r.X + 18, r.Bottom - 10, HudLayout.Tiny, Palette.Paper);
         }
         else if (_chestProgress >= 0f)
         {
             t.Draw(_chestName, r.X + 6, r.Y + 2.5f, HudLayout.Tiny, Palette.Gold);
-            t.Draw("E", r.X + 10.5f, r.Bottom - 10.5f, 4.5f, Palette.Named("coal"), TextAlign.Center, shadow: false);
+            t.Draw(OpenSandbox2D.Core.Pad.PromptGlyphs.Show("E"), r.X + 10.5f, r.Bottom - 10.5f, 4.5f, Palette.Named("coal"), TextAlign.Center, shadow: false);
             t.Draw("Hold to open", r.X + 18, r.Bottom - 10, HudLayout.Tiny, Palette.Paper);
         }
     }

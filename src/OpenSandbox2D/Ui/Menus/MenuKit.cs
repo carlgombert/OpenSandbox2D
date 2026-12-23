@@ -9,22 +9,24 @@ namespace OpenSandbox2D.Ui.Menus;
 /// <summary>One frame of input for the front-end menus (title, pause, saves, settings), in virtual pixels.</summary>
 public static class MenuInput
 {
-    public static UiInput From(Input input, bool pointerActive, float vx, float vy)
+    /// <summary>Keyboard and mouse plus the mapped gamepad (<paramref name="pad"/>, cursor mode; default = none).</summary>
+    public static UiInput From(Input input, bool pointerActive, float vx, float vy, in Core.Pad.PadIntent pad = default)
     {
         var navX = input.WasPressed(Keys.Left) || input.WasPressed(Keys.A) ? -1
-            : input.WasPressed(Keys.Right) || input.WasPressed(Keys.D) ? 1 : 0;
+            : input.WasPressed(Keys.Right) || input.WasPressed(Keys.D) ? 1 : pad.NavX;
         var navY = input.WasPressed(Keys.Up) || input.WasPressed(Keys.W) ? -1
-            : input.WasPressed(Keys.Down) || input.WasPressed(Keys.S) ? 1 : 0;
+            : input.WasPressed(Keys.Down) || input.WasPressed(Keys.S) ? 1 : pad.NavY;
+        var wheel = input.WheelNotches != 0 ? input.WheelNotches : -pad.HotbarScroll;
         return new UiInput(
             vx, vy, pointerActive,
-            Click: pointerActive && input.WasMousePressed(MouseButton.Left),
-            RightClick: pointerActive && input.WasMousePressed(MouseButton.Right),
-            Wheel: input.WheelNotches,
+            Click: pointerActive && (input.WasMousePressed(MouseButton.Left) || pad.Click),
+            RightClick: pointerActive && (input.WasMousePressed(MouseButton.Right) || pad.Undo),
+            Wheel: wheel,
             NavX: navX,
             NavY: navY,
-            Confirm: input.WasPressed(Keys.Enter) || input.WasPressed(Keys.Space),
-            Cancel: input.WasPressed(Keys.Escape) || input.WasPressed(Keys.Back),
-            MouseDown: pointerActive && input.IsMouseDown(MouseButton.Left));
+            Confirm: input.WasPressed(Keys.Enter) || input.WasPressed(Keys.Space) || pad.Confirm,
+            Cancel: input.WasPressed(Keys.Escape) || input.WasPressed(Keys.Back) || pad.Cancel,
+            MouseDown: pointerActive && (input.IsMouseDown(MouseButton.Left) || pad.Hold));
     }
 }
 

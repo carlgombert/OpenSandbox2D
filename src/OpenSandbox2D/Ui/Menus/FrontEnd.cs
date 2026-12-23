@@ -68,6 +68,19 @@ public interface IFrontEndHost
 
     // ---- Achievements
     IReadOnlyList<Achievements.AchievementRow> AchievementRows { get; }
+
+    // ---- Controller (Settings → Controller)
+    /// <summary>Live controller tuning and button map; edit it, then call <see cref="PadConfigChanged"/>.</summary>
+    Core.Pad.PadConfig PadConfig { get; }
+    /// <summary>The connected controller's name, or null with none plugged in.</summary>
+    string? ControllerName { get; }
+    Core.Pad.PadStyle PadStyle { get; }
+    /// <summary>The controller button that went down this frame (None if none), for remapping.</summary>
+    Core.Pad.PadButton PadButtonsPressed { get; }
+    /// <summary>Applies and saves the controller settings (saves/gamepad.json).</summary>
+    void PadConfigChanged();
+    /// <summary>Forgets the player's controller settings and goes back to the defaults.</summary>
+    void ResetPadConfig();
 }
 
 public interface IMenuScreen

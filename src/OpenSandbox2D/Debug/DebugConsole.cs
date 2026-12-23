@@ -26,6 +26,8 @@ public sealed class DebugConsole
     public Func<string[], string>? OnArena { get; set; }
     /// <summary><c>music [status|skip|now|season &lt;name|auto&gt;]</c>; set by the game.</summary>
     public Func<string[], string>? OnMusic { get; set; }
+    /// <summary><c>pad status | pad run &lt;steps&gt; | pad bind ...</c>; set by the game.</summary>
+    public Func<string[], string>? OnPad { get; set; }
     /// <summary><c>give &lt;itemId|guns&gt; [count]</c>; set by the game.</summary>
     public Func<string[], string>? OnGive { get; set; }
     /// <summary><c>season [spring|summer|fall|winter] [day]</c> or <c>date ...</c>; set by the game.</summary>
@@ -162,7 +164,7 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx season date weather give npc wanted npc_goto cutscene story lan music ach spar throw militia");
+                _history.Add("help echo set_time fx season date weather give npc wanted npc_goto cutscene story lan music ach spar throw militia pad");
                 break;
             case "weather":
                 _history.Add(OnWeather is null ? "weather: unavailable" : OnWeather(parts[1..]));
@@ -201,6 +203,9 @@ public sealed class DebugConsole
             case "ach":
             case "achievements":
                 _history.Add(OnAchievement is null ? "ach: unavailable" : OnAchievement(parts[1..]));
+                break;
+            case "pad":
+                _history.Add(OnPad is null ? "pad: unavailable" : OnPad(parts[1..]));
                 break;
             case "story":
                 _history.Add(_onStory is null ? "story: unavailable" : _onStory(parts[1..]));

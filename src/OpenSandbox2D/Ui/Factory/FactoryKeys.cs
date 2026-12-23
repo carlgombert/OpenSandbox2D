@@ -1,3 +1,4 @@
+using OpenSandbox2D.Core.Pad;
 using OpenSandbox2D.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -14,7 +15,11 @@ public static class FactoryKeys
     private const int Gap = 2;
     private const float KeySize = 5.5f;
 
-    public static int CapW(string key) => key.Length <= 1 ? CapH : key.Length * 4 + 5;
+    public static int CapW(string key)
+    {
+        var shown = PromptGlyphs.Show(key);
+        return shown.Length <= 1 ? CapH : shown.Length * 4 + 5;
+    }
 
     /// <summary>Draws the caps from x; returns the x after the last one.</summary>
     public static int Caps(SpriteBatch sb, UiPainter paint, int x, int y, params string[] keys)
@@ -33,7 +38,7 @@ public static class FactoryKeys
     {
         foreach (var k in keys)
         {
-            t.Draw(k, x + CapW(k) / 2f, y + 1.2f, KeySize, Palette.Named("ink"), TextAlign.Center, shadow: false);
+            t.Draw(PromptGlyphs.Show(k), x + CapW(k) / 2f, y + 1.2f, KeySize, Palette.Named("ink"), TextAlign.Center, shadow: false);
             x += CapW(k) + Gap;
         }
 

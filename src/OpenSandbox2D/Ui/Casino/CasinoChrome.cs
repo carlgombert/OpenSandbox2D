@@ -155,7 +155,7 @@ public sealed class CasinoChrome
         {
             var color = b.Enabled ? Palette.Paper : Palette.Fog;
             t.Draw(_text.En(b.TextId), b.Rect.Center.X, b.Rect.Y + 6, 8f, color, TextAlign.Center);
-            t.Draw(b.Key, b.Rect.Right - 3, b.Rect.Y + 2, 4.5f, b.Enabled ? Palette.Gold : Palette.Fog, TextAlign.Right);
+            t.Draw(OpenSandbox2D.Core.Pad.PromptGlyphs.Show(b.Key), b.Rect.Right - 3, b.Rect.Y + 2, 4.5f, b.Enabled ? Palette.Gold : Palette.Fog, TextAlign.Right);
         }
 
         if (_messageTimer > 0f && _messageEn is not null)

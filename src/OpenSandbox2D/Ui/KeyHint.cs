@@ -21,10 +21,11 @@ public readonly struct KeyHint
 
     public KeyHint(UiText measure, string key, string label, float size = HudLayout.Small)
     {
-        Key = key;
+        // Keyboard label in, bound controller button out while a pad is the device in use.
+        Key = OpenSandbox2D.Core.Pad.PromptGlyphs.Show(key);
         Label = label;
         Size = size;
-        CapW = Math.Max(CapH, (int)MathF.Ceiling(measure.Measure(key, KeySize)) + 5);
+        CapW = Math.Max(CapH, (int)MathF.Ceiling(measure.Measure(Key, KeySize)) + 5);
         Width = CapW + (label.Length > 0 ? 3 + (int)MathF.Ceiling(measure.Measure(label, size)) : 0);
     }
 

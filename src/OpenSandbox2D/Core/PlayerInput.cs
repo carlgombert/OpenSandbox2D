@@ -1,10 +1,14 @@
 using Microsoft.Xna.Framework.Input;
+using OpenSandbox2D.Core.Pad;
 
 namespace OpenSandbox2D.Core;
 
 public static class PlayerInput
 {
-    /// <summary>Maps keyboard/mouse to player intents. Aim is already in world pixels.</summary>
+    /// <summary>
+    /// Maps keyboard/mouse plus this frame's mapped gamepad (<paramref name="pad"/>; default = none) to player
+    /// intents. Aim and pointer are already resolved by the host from whichever device is in use.
+    /// </summary>
     public static PlayerIntent FromDevices(
         Input input,
         float worldAimX,
@@ -13,7 +17,8 @@ public static class PlayerInput
         int playerId = 0,
         float pointerX = 0f,
         float pointerY = 0f,
-        bool pointerActive = false)
+        bool pointerActive = false,
+        in PadIntent pad = default)
     {
         var mx = 0;
         var my = 0;
@@ -31,8 +36,14 @@ public static class PlayerInput
                 my = 1;
         }
 
-        var confirm = input.WasPressed(Keys.Enter) || input.WasPressed(Keys.Space);
-        var fire = allowFire && input.IsMouseDown(MouseButton.Left);
+        if (mx == 0 && my == 0)
+        {
+            mx = pad.MoveX;
+            my = pad.MoveY;
+        }
+
+        var confirm = input.WasPressed(Keys.Enter) || input.WasPressed(Keys.Space) || pad.Confirm;
+        var fire = (allowFire && input.IsMouseDown(MouseButton.Left)) || pad.Fire;
         var slot = 0;
         if (input.WasPressed(Keys.D1) || input.WasPressed(Keys.NumPad1))
             slot = 1;
@@ -53,11 +64,11 @@ public static class PlayerInput
         else if (input.WasPressed(Keys.D9) || input.WasPressed(Keys.NumPad9))
             slot = 9;
 
-        var decorToggle = input.WasPressed(Keys.F);
-        var decorRotate = input.WasPressed(Keys.R);
-        var decorRemove = input.WasPressed(Keys.X) || input.WasPressed(Keys.Delete);
-        var hit = input.WasPressed(Keys.H);
-        var inventoryToggle = input.WasPressed(Keys.I);
+        var decorToggle = input.WasPressed(Keys.F) || pad.DecorToggle;
+        var decorRotate = input.WasPressed(Keys.R) || pad.DecorRotate;
+        var decorRemove = input.WasPressed(Keys.X) || input.WasPressed(Keys.Delete) || pad.DecorRemove;
+        var hit = input.WasPressed(Keys.H) || pad.Hit;
+        var inventoryToggle = input.WasPressed(Keys.I) || pad.InventoryToggle;
         var inventoryScroll = 0;
         if (input.WasPressed(Keys.PageUp) || input.WasPressed(Keys.OemOpenBrackets))
             inventoryScroll = -1;
@@ -77,11 +88,18 @@ public static class PlayerInput
         else if (input.WasPressed(Keys.Down) || input.WasPressed(Keys.S))
             navY = 1;
 
-        var click = pointerActive && input.WasMousePressed(MouseButton.Left);
+        if (navX == 0)
+            navX = pad.NavX;
+        if (navY == 0)
+            navY = pad.NavY;
+
+        var click = (pointerActive && input.WasMousePressed(MouseButton.Left)) || (pointerActive && pad.Click);
         var undo = input.WasPressed(Keys.Back) ||
-                   (pointerActive && input.WasMousePressed(MouseButton.Right));
-        var doubleDown = input.WasPressed(Keys.D);
-        var cancel = input.WasPressed(Keys.Escape);
+                   (pointerActive && input.WasMousePressed(MouseButton.Right)) || pad.Undo;
+        var doubleDown = input.WasPressed(Keys.D) || pad.Double;
+        var cancel = input.WasPressed(Keys.Escape) || pad.Cancel;
+        var wheelScroll = -input.WheelNotches;
+        var hotbarScroll = wheelScroll != 0 ? wheelScroll : pad.HotbarScroll;
 
         return new PlayerIntent(
             playerId,
@@ -109,25 +127,25 @@ public static class PlayerInput
             undo,
             doubleDown,
             cancel,
-            hotbarScroll: -input.WheelNotches,
-            quickMove: input.ShiftDown,
-            drop: input.WasPressed(Keys.Q),
-            reload: input.WasPressed(Keys.R),
-            hold: input.IsDown(Keys.Space) || input.IsDown(Keys.Enter) || input.IsMouseDown(MouseButton.Left),
-            journalToggle: input.WasPressed(Keys.J),
-            mapToggle: input.WasPressed(Keys.M),
-            menuTab: input.WasPressed(Keys.Tab),
-            sprint: input.ShiftDown,
-            surrender: input.WasPressed(Keys.E),
-            quickMelee: input.WasPressed(Keys.V),
-            activateStreak: input.WasPressed(Keys.X),
-            scoreboard: input.IsDown(Keys.Tab),
-            loadoutSwap: input.WasPressed(Keys.L),
-            interactHeld: input.IsDown(Keys.E),
-            meleeAttack: allowFire && input.WasMousePressed(MouseButton.Left),
+            hotbarScroll: hotbarScroll,
+            quickMove: input.ShiftDown || pad.QuickMove,
+            drop: input.WasPressed(Keys.Q) || pad.Drop,
+            reload: input.WasPressed(Keys.R) || pad.Reload,
+            hold: input.IsDown(Keys.Space) || input.IsDown(Keys.Enter) || input.IsMouseDown(MouseButton.Left) || pad.Hold,
+            journalToggle: input.WasPressed(Keys.J) || pad.JournalToggle,
+            mapToggle: input.WasPressed(Keys.M) || pad.MapToggle,
+            menuTab: input.WasPressed(Keys.Tab) || pad.MenuTab,
+            sprint: input.ShiftDown || pad.Sprint,
+            surrender: input.WasPressed(Keys.E) || pad.Surrender,
+            quickMelee: input.WasPressed(Keys.V) || pad.QuickMelee,
+            activateStreak: input.WasPressed(Keys.X) || pad.ActivateStreak,
+            scoreboard: input.IsDown(Keys.Tab) || pad.Scoreboard,
+            loadoutSwap: input.WasPressed(Keys.L) || pad.LoadoutSwap,
+            interactHeld: input.IsDown(Keys.E) || pad.InteractHeld,
+            meleeAttack: allowFire && (input.WasMousePressed(MouseButton.Left) || pad.Click),
             meleeGrab: allowFire && input.WasMousePressed(MouseButton.Right),
             meleeGuard: input.IsDown(Keys.C) || input.IsDown(Keys.LeftControl) || input.IsDown(Keys.RightControl),
-            // E, or right mouse (melee's grab ignores bodies on the ground, so it lifts them and loose things here)
-            grab: input.WasPressed(Keys.E) || (pointerActive && input.WasMousePressed(MouseButton.Right)));
+            // E (or the pad's Use), or right mouse (melee's grab ignores bodies on the ground, so it lifts them and loose things here)
+            grab: input.WasPressed(Keys.E) || pad.Surrender || (pointerActive && input.WasMousePressed(MouseButton.Right)));
     }
 }

@@ -356,6 +356,7 @@ public partial class Game1 : Game
         InitStats();
         InitFrontEnd();
         InitAchievements();
+        InitGamepad();
         InitLan(lookComposer);
         InitArena(looks, lookComposer);
         InitRoyale();
@@ -657,7 +658,10 @@ public partial class Game1 : Game
             return;
         }
 
+        var realDt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        StepPadScript(realDt);
         _input.Update();
+        UpdateGamepad(realDt);
 
         if (_input.WasPressed(Keys.OemTilde) || _input.WasPressed(Keys.Oem8))
             _console.Toggle();
@@ -687,7 +691,9 @@ public partial class Game1 : Game
             if (_input.WasPressed(Keys.F5))
                 ReloadRenderFx();
 
-            if (_input.WasPressed(Keys.Escape))
+            // Esc and Start close the top thing or open the pause menu; B only ever closes.
+            var escape = _input.WasPressed(Keys.Escape) || _pad.Intent.Pause;
+            if (escape || _pad.Intent.Cancel)
             {
                 if (_wardrobe.IsOpen)
                     _wardrobe.Close();
@@ -714,7 +720,7 @@ public partial class Game1 : Game
                 {
                     // DesktopScene closes Start menu / top window / exits desktop via PlayerIntent.Cancel.
                 }
-                else
+                else if (escape)
                     OpenPause();
             }
         }
@@ -1016,6 +1022,10 @@ public partial class Game1 : Game
                 samplerState: SamplerState.LinearClamp,
                 blendState: BlendState.AlphaBlend);
             DrawUiText(dest);
+            _spriteBatch.End();
+
+            _spriteBatch.Begin(samplerState: SamplerState.PointClamp, blendState: BlendState.AlphaBlend);
+            DrawPadCursor(dest);
             _spriteBatch.End();
         }
 
@@ -1578,9 +1588,10 @@ public partial class Game1 : Game
     {
         var choices = _dialogue.VisibleChoices;
         var before = _dialogueUi.SelectedIndex;
-        if (_input.WasPressed(Keys.Up) || _input.WasPressed(Keys.W))
+        var pad = _pad.Intent;
+        if (_input.WasPressed(Keys.Up) || _input.WasPressed(Keys.W) || pad.NavY < 0)
             _dialogueUi.MoveSelection(-1, choices.Count);
-        if (_input.WasPressed(Keys.Down) || _input.WasPressed(Keys.S))
+        if (_input.WasPressed(Keys.Down) || _input.WasPressed(Keys.S) || pad.NavY > 0)
             _dialogueUi.MoveSelection(1, choices.Count);
         if (_dialogueUi.SelectedIndex != before)
             _sfx?.Play(WorldSfx.UiMove);
@@ -1599,10 +1610,11 @@ public partial class Game1 : Game
         if (TryPointerVirtual(out var vx, out var vy))
         {
             var hover = _dialogueUi.ChoiceAt(_dialogue, vx, vy);
-            if (hover >= 0 && _input.MouseState.Position != _lastMouse)
+            var at = new Point((int)vx, (int)vy);
+            if (hover >= 0 && at != _lastMouse)
                 _dialogueUi.SetSelection(hover, choices.Count);
-            _lastMouse = _input.MouseState.Position;
-            if (hover >= 0 && _input.WasMousePressed(MouseButton.Left))
+            _lastMouse = at;
+            if (hover >= 0 && (_input.WasMousePressed(MouseButton.Left) || pad.Click))
             {
                 _dialogueUi.SetSelection(hover, choices.Count);
                 ChooseDialogue(hover);
@@ -1610,7 +1622,8 @@ public partial class Game1 : Game
             }
         }
 
-        if (_input.WasPressed(Keys.Enter) || _input.WasPressed(Keys.Space))
+        // A off any choice (or after D-pad steps) takes the highlighted line, like Enter.
+        if (_input.WasPressed(Keys.Enter) || _input.WasPressed(Keys.Space) || pad.Confirm || pad.Click)
             ChooseDialogue(_dialogueUi.SelectedIndex);
     }
 
@@ -1640,11 +1653,18 @@ public partial class Game1 : Game
             return false;
         }
 
+        // A controller in hand owns the pointer: menu cursor or twin-stick crosshair.
+        if (TryPadPointer(out vx, out vy))
+        {
+            insideDest = true;
+            return true;
+        }
+
         var mouse = _input.MouseState;
         var client = Window.ClientBounds;
         var backW = GraphicsDevice.PresentationParameters.BackBufferWidth;
         var backH = GraphicsDevice.PresentationParameters.BackBufferHeight;
-        return PointerMap.TryClientToVirtual(
+        var inside = PointerMap.TryClientToVirtual(
             mouse.X,
             mouse.Y,
             client.Width,
@@ -1656,6 +1676,9 @@ public partial class Game1 : Game
             out vx,
             out vy,
             out insideDest);
+        if (inside)
+            NotePointer(vx, vy);
+        return inside;
     }
 
     private void SyncCursorVisibility(bool forceSdl = false)
@@ -1673,6 +1696,9 @@ public partial class Game1 : Game
             wardrobeOpen: _wardrobe.IsOpen || IsArenaModalOpen || (_arenaMatch?.Phase == ArenaMatchPhase.PostMatch),
             inWorld: world is not null,
             worldClickableUiOpen: world is { HasClickableUi: true });
+        // The pad draws its own cursor; the OS arrow would sit wherever the mouse was left.
+        if (PadDrivesPointer && IsActive)
+            show = false;
         OsCursor.Apply(this, show, forceSdl);
     }
 
@@ -1774,8 +1800,9 @@ public partial class Game1 : Game
                       (_input.WasPressed(Keys.Space) ||
                        _input.WasPressed(Keys.Enter) ||
                        _input.WasPressed(Keys.E) ||
-                       _input.WasMousePressed(MouseButton.Left));
-        var skip = _input.WasPressed(Keys.Escape);
+                       _input.WasMousePressed(MouseButton.Left) ||
+                       _pad.Intent.Confirm || _pad.Intent.Click);
+        var skip = _input.WasPressed(Keys.Escape) || _pad.Intent.Pause;
         if (skip && _cutscene.Script is { Skippable: true } && _dialogue.IsActive)
             _dialogue.Stop();
 
@@ -2195,7 +2222,8 @@ public partial class Game1 : Game
             playerId: 0,
             pointerX: virtualX,
             pointerY: virtualY,
-            pointerActive: pointerActive);
+            pointerActive: pointerActive,
+            pad: _pad.Intent);
     }
 
     private void OnStartDialogue(StartDialogueRequest request)

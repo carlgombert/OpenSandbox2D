@@ -9,7 +9,7 @@ namespace OpenSandbox2D.Ui.Menus;
 public sealed class SettingsScreen : IMenuScreen
 {
     private const int W = 286, RowH = 20;
-    private static readonly string[] Rows = { "fullscreen", "scale", "volume", "music", "autosave", "police", "controls", "back" };
+    private static readonly string[] Rows = { "fullscreen", "scale", "volume", "music", "autosave", "police", "controller", "controls", "back" };
     private readonly FrontEnd _fe;
     private readonly ButtonSet _rows = new();
     private readonly Rectangle _win = MenuArt.Centered(W, 24 + Rows.Length * RowH + 14);
@@ -106,6 +106,9 @@ public sealed class SettingsScreen : IMenuScreen
             case "police":
                 Toggle(_rows.Focused!.Id);
                 break;
+            case "controller":
+                fe.Push(new ControllerScreen(_fe));
+                break;
             case "controls":
                 fe.Push(new ControlsScreen());
                 break;
@@ -192,7 +195,7 @@ public sealed class SettingsScreen : IMenuScreen
             var r = RowRect(i);
             var id = Rows[i];
             var focused = _rows.Focus == i;
-            if (id is "controls" or "back")
+            if (id is "controller" or "controls" or "back")
             {
                 var b = new Rectangle(r.X + (r.Width - 110) / 2, r.Y, 110, r.Height);
                 p.Button(sb, b, true, focused);
@@ -247,7 +250,7 @@ public sealed class SettingsScreen : IMenuScreen
         }
     }
 
-    private static void Switch(SpriteBatch sb, UiPainter p, Rectangle r, bool on, bool enabled = true)
+    internal static void Switch(SpriteBatch sb, UiPainter p, Rectangle r, bool on, bool enabled = true)
     {
         p.Rect(sb, r, Palette.Named("void"));
         var inner = UiPainter.Inset(r, 1);
@@ -267,9 +270,9 @@ public sealed class SettingsScreen : IMenuScreen
             var r = RowRect(i);
             var id = Rows[i];
             var ty = r.Y + (r.Height - HudLayout.Body) / 2f - 0.5f;
-            if (id is "controls" or "back")
+            if (id is "controller" or "controls" or "back")
             {
-                t.Draw(id == "controls" ? "Controls" : "Back", r.Center.X, ty, HudLayout.Body,
+                t.Draw(id switch { "controller" => "Controller", "controls" => "Controls", _ => "Back" }, r.Center.X, ty, HudLayout.Body,
                     _rows.Focus == i ? Palette.Named("ivory") : Palette.Named("cream"), TextAlign.Center);
                 continue;
             }
@@ -362,12 +365,17 @@ public sealed class ControlsScreen : IMenuScreen
 
     public void DrawText(in UiText t)
     {
-        t.Draw("Controls", _win.X + 16, _win.Y + 5f, HudLayout.Body, Palette.Named("cream"));
-        for (var i = 0; i < Keys.Length; i++)
+        // A controller in hand gets its own sheet, read from the live binding table.
+        var pad = Core.Pad.PromptGlyphs.Device == Core.Pad.InputDevice.Gamepad;
+        IReadOnlyList<(string Key, string What)> rows = pad
+            ? Core.Pad.PadControlsSheet.Rows(Core.Pad.PromptGlyphs.Bindings, Core.Pad.PromptGlyphs.Style)
+            : Keys;
+        t.Draw(pad ? "Controls (controller)" : "Controls", _win.X + 16, _win.Y + 5f, HudLayout.Body, Palette.Named("cream"));
+        for (var i = 0; i < Math.Min(rows.Count, Keys.Length); i++)
         {
             var y = _win.Y + 22f + i * 11;
-            t.Draw(Keys[i].Key, _win.X + 14, y, HudLayout.Small, Palette.Named("gold"));
-            t.Draw(Keys[i].What, _win.X + 114, y, HudLayout.Small, Palette.Named("paper"));
+            t.Draw(rows[i].Key, _win.X + 14, y, HudLayout.Small, Palette.Named("gold"));
+            t.Draw(rows[i].What, _win.X + 114, y, HudLayout.Small, Palette.Named("paper"));
         }
 
         _back.DrawText(in t);

@@ -260,7 +260,7 @@ public partial class Game1 : IFrontEndHost
             _scenes.Update(gameTime, new Core.FrameInput(Core.PlayerIntent.None(0)));
         }
 
-        _frontEnd.Update(MenuInput.From(_input, pointer, vx, vy), dt);
+        _frontEnd.Update(MenuInput.From(_input, pointer, vx, vy, _pad.Intent), dt);
         return true;
     }
 
@@ -499,6 +499,15 @@ public partial class Game1 : IFrontEndHost
             case "save": _frontEnd.Push(new SlotsScreen(SlotsMode.Save, _frontEnd)); break;
             case "new": _frontEnd.Push(new SlotsScreen(SlotsMode.NewGame, _frontEnd)); break;
             case "settings": _frontEnd.Push(new SettingsScreen(_frontEnd)); break;
+            case "controller":
+                _frontEnd.Push(new SettingsScreen(_frontEnd));
+                _frontEnd.Push(new ControllerScreen(_frontEnd));
+                break;
+            case "bindings":
+                _frontEnd.Push(new SettingsScreen(_frontEnd));
+                _frontEnd.Push(new ControllerScreen(_frontEnd));
+                _frontEnd.Push(new ControllerBindingsScreen(_frontEnd));
+                break;
             case "achievements": _frontEnd.Push(new AchievementsScreen(_frontEnd)); break;
             case "stats":
                 SeedHarnessStats();
