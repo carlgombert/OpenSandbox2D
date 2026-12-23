@@ -91,21 +91,71 @@ public sealed partial class WorldScene
     }
 
     /// <summary>Host: a guest's bullet struck <paramref name="npc"/>, which stands on this map.</summary>
-    public void ApplyRemoteNpcHit(Npc npc, NpcHitMessage hit) =>
+    public void ApplyRemoteNpcHit(Npc npc, NpcHitMessage hit)
+    {
+        var zone = Enum.IsDefined(typeof(HitZone), hit.Zone) ? (HitZone)hit.Zone : HitZone.Torso;
+        if (hit.Headshot)
+            zone = HitZone.Head;
         _combat.System.ApplyNpcHit(npc, hit.Damage, hit.Knockback, hit.DirX, hit.DirY, hit.WeaponId,
-            NetProtocol.SimIdFor(hit.NetId), hit.Headshot ? HitZone.Head : HitZone.Torso);
+            NetProtocol.SimIdFor(hit.NetId), zone, hit.SpriteX, hit.SpriteY, hit.Traveled);
+    }
 
-    /// <summary>Remote avatars on this map become bullet targets for this frame.</summary>
+    /// <summary>Arena LAN: a hit on this player that the host confirmed. The wound and the limbs go on this body.</summary>
+    public void ApplyConfirmedArenaHit(ConfirmedPlayerHit hit) => _combat.System.ApplyConfirmedPlayerHit(_player, hit);
+
+    /// <summary>Guest: the host's snapshot says <paramref name="npc"/> just lost <paramref name="parts"/>.</summary>
+    public void ShowNpcDismember(Npc npc, DismemberedParts parts)
+    {
+        if (!string.Equals(npc.MapId, _map.Id, StringComparison.OrdinalIgnoreCase))
+            return;
+        var (dirX, dirY, weaponId) = LastHitOn(npc.Id);
+        _combat.System.ShowNpcDismember(npc, parts, dirX, dirY, weaponId);
+    }
+
+    // The last bullet seen striking each body (NPC id, or "sim" + a remote player's sim id), so limbs a snapshot
+    // reports lost fly the way that bullet was going.
+    private readonly Dictionary<string, (float DirX, float DirY, string WeaponId, long At)> _lastBodyHits =
+        new(StringComparer.OrdinalIgnoreCase);
+    private const long BodyHitMemoryMs = 1500;
+
+    private void NoteBodyHit(in CombatEvent e)
+    {
+        if (!NetActive)
+            return;
+        string? key = e.Kind switch
+        {
+            CombatEventKind.NpcHit or CombatEventKind.NpcKilled when e.Npc is { } npc => npc.Id,
+            CombatEventKind.RemotePlayerHit => "sim" + e.TileId,
+            _ => null
+        };
+        if (key is not null)
+            _lastBodyHits[key] = (e.DirX, e.DirY, e.WeaponId, Environment.TickCount64);
+    }
+
+    private (float DirX, float DirY, string WeaponId) LastHitOn(string key) =>
+        _lastBodyHits.TryGetValue(key, out var h) && Environment.TickCount64 - h.At <= BodyHitMemoryMs
+            ? (h.DirX, h.DirY, h.WeaponId)
+            : (0f, 1f, "");
+
+    /// <summary>Remote avatars on this map become bullet targets for this frame; limbs they lost fly off here.</summary>
     private void SyncRemoteBodies()
     {
         var bodies = _combat.System.RemoteBodies;
         bodies.Clear();
         foreach (var rp in RemotePlayers)
         {
-            if (!OnThisMap(rp) || rp.State!.Health <= 0)
+            var (severed, died) = rp.TakeBodyNews();
+            if (!OnThisMap(rp))
+                continue;
+            if (severed != DismemberedParts.None || died)
+            {
+                var (dirX, dirY, weaponId) = LastHitOn("sim" + rp.SimId);
+                _combat.Fx.ShowRemoteBodyWound(RemoteBody(rp), severed, died, dirX, dirY, weaponId);
+            }
+            if (rp.State!.Health <= 0)
                 continue;
             var facing = Enum.IsDefined(typeof(Facing), (int)rp.State!.Facing) ? (Facing)rp.State.Facing : Facing.South;
-            bodies.Add(new RemoteBody(rp.SimId, rp.X + Player.BodyWidth / 2f, rp.Y + Player.BodyHeight, facing));
+            bodies.Add(new RemoteBody(rp.SimId, rp.X + Player.BodyWidth / 2f, rp.Y + Player.BodyHeight, facing, rp.Damage));
         }
     }
 
@@ -126,7 +176,7 @@ public sealed partial class WorldScene
             case CombatEventKind.NpcHit when _netGuest && !e.PostMortem && e.Npc is { } npc:
                 var knock = _weapons.TryGetValue(e.WeaponId, out var w) ? w.Knockback : 0f;
                 NetOutbox.Add(new NpcHitMessage(NetId, npc.Id, e.Damage, knock, e.DirX, e.DirY, e.WeaponId,
-                    e.HitZone == HitZone.Head));
+                    e.HitZone == HitZone.Head, (byte)e.HitZone, e.SpriteHitX, e.SpriteHitY, e.Traveled));
                 break;
         }
     }

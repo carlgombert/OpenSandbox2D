@@ -234,6 +234,10 @@ public sealed class CombatFx
             case CombatEventKind.NpcKilled:
                 OnNpcHit(e, e.Kind == CombatEventKind.NpcKilled);
                 break;
+            // A deferred hit (Arena LAN) waits for the host: its confirmation brings the blood, wound and limbs.
+            case CombatEventKind.PlayerHit when e.Deferred:
+            case CombatEventKind.PlayerKilled when e.Deferred:
+                break;
             case CombatEventKind.PlayerHit:
             case CombatEventKind.PlayerKilled:
                 OnPlayerHit(e, e.Kind == CombatEventKind.PlayerKilled);
@@ -1460,6 +1464,41 @@ public sealed class CombatFx
 
         Limbs[_limbHead] = limb;
         _limbHead = (_limbHead + 1) % MaxLimbs;
+    }
+
+    /// <summary>
+    /// Another player's body (LAN) as their own machine reports it: <paramref name="severed"/> just came off and/or
+    /// they just <paramref name="died"/>. Limbs fly, gore sprays and the body falls, as on their screen.
+    /// </summary>
+    public void ShowRemoteBodyWound(BodyRef body, DismemberedParts severed, bool died, float dirX, float dirY, string weaponId)
+    {
+        if (severed == DismemberedParts.None && !died)
+            return;
+        var w = _weapons.TryGetValue(weaponId, out var weapon) ? weapon : null;
+        var isExplosive = (w?.IsExplosive == true) || string.Equals(weaponId, "mortar", StringComparison.OrdinalIgnoreCase);
+        var obliterated = (severed & DismemberedParts.Obliterated) != 0;
+        var blastPower = isExplosive ? (obliterated ? 1f : 0.7f) : 0f;
+        var e = new CombatEvent
+        {
+            Kind = CombatEventKind.RemotePlayerHit,
+            X = body.FootX,
+            Y = body.FootY,
+            Height = _config.BulletHeight,
+            DirX = dirX,
+            DirY = dirY,
+            WeaponId = weaponId,
+            Remote = true,
+            Severed = severed,
+            WoundSeverity = 3
+        };
+        if (died)
+            StartCorpse(body.Id, e, obliterated || body.Damage.IsObliterated, isExplosive, blastPower);
+        if (severed != DismemberedParts.None)
+        {
+            OnDismember(body, null, null, e, isExplosive, blastPower);
+            Play("dismember", 0.8f, e.X, e.Y);
+        }
+        SprayGore(e, w, died, obliterated, isExplosive, blastPower, isBleedDeath: false);
     }
 
     /// <summary>A bullet struck another player's avatar (LAN). Their own machine takes the damage.</summary>

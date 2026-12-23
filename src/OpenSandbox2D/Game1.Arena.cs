@@ -774,17 +774,10 @@ public partial class Game1
             // The host arbitrates damage, kills and scores. A guest only reports what its own gun did:
             // hits on other players, and its own blast catching itself.
             if (e.Kind == CombatEventKind.RemotePlayerHit && e.FromPlayer && e.Damage > 0)
-            {
-                _netClient!.Send(new ArenaPvpHitMessage(
-                    LocalNetId, ArenaNetIds.FromWorld(e.TileId, localArenaId), e.Damage, e.WeaponId,
-                    e.HitZone == HitZone.Head, explosive && e.Critical));
-            }
+                _netClient!.Send(PvpHitReport(ArenaNetIds.FromWorld(e.TileId, localArenaId), e, explosive));
             else if (e.Kind is CombatEventKind.PlayerHit or CombatEventKind.PlayerKilled &&
                      e.Deferred && e.Damage > 0 && e.OwnerNpcId is null && e.OwnerPlayerId == ArenaNetIds.LocalWorldId)
-            {
-                _netClient!.Send(new ArenaPvpHitMessage(
-                    LocalNetId, LocalNetId, e.Damage, e.WeaponId, e.HitZone == HitZone.Head, explosive && e.Critical));
-            }
+                _netClient!.Send(PvpHitReport(LocalNetId, e, explosive));
             return;
         }
 
@@ -804,11 +797,12 @@ public partial class Game1
                 break;
 
             // A deferred hit (a guest's replayed bullet) is applied when that guest's report arrives.
-            case CombatEventKind.PlayerHit when e.Damage > 0 && !e.Deferred:
+            // A confirmed hit (Remote) was scored where it was confirmed, in ApplyHostArenaPvpDamage.
+            case CombatEventKind.PlayerHit when e.Damage > 0 && !e.Deferred && !e.Remote:
                 _arenaMatch.RecordDamage(attackerKey, ArenaCombatant.PlayerKey(LocalArenaSimId), e.Damage);
                 break;
 
-            case CombatEventKind.PlayerKilled when !e.Deferred:
+            case CombatEventKind.PlayerKilled when !e.Deferred && !e.Remote:
                 _arenaMatch.RecordKill(
                     attackerKey,
                     ArenaCombatant.PlayerKey(LocalArenaSimId),
@@ -820,15 +814,23 @@ public partial class Game1
             // The host's own bullets, blasts and bots on a guest's avatar. A replayed guest bullet (Remote) was
             // already reported by the guest who fired it.
             case CombatEventKind.RemotePlayerHit when e.Damage > 0 && !e.Remote:
-                ApplyHostArenaPvpDamage(attackerKey, ArenaNetIds.FromWorld(e.TileId, localArenaId), e.Damage, e.WeaponId,
-                    e.HitZone == HitZone.Head, explosive && e.Critical);
+                ApplyHostArenaPvpDamage(attackerKey, PvpHitReport(ArenaNetIds.FromWorld(e.TileId, localArenaId), e, explosive));
                 break;
         }
     }
 
+    /// <summary>A hit on a player as the host needs it: the damage, and where and how it landed for the wound.</summary>
+    private ArenaPvpHitMessage PvpHitReport(int targetArenaId, in CombatEvent e, bool explosive) =>
+        new(LocalNetId, targetArenaId, e.Damage, e.WeaponId, e.HitZone == HitZone.Head, explosive && e.Critical,
+            (byte)e.Wound, (byte)e.HitZone, e.SpriteHitX, e.SpriteHitY, e.DirX, e.DirY, e.Traveled,
+            e.Wound == WoundKind.Blast ? e.Radius : 0f);
+
     /// <summary>Host: a player (arena id = net id) took a confirmed hit from another player, a bot or a blast.</summary>
-    private void ApplyHostArenaPvpDamage(string attackerKey, int targetArenaId, int damage, string weaponId, bool headshot, bool directImpact)
+    private void ApplyHostArenaPvpDamage(string attackerKey, ArenaPvpHitMessage hit)
     {
+        int targetArenaId = hit.TargetNetId, damage = hit.Damage;
+        string weaponId = hit.WeaponId;
+        bool headshot = hit.Headshot, directImpact = hit.DirectImpact;
         if (_arenaMatch is null || damage <= 0) return;
         var target = _arenaMatch.FindPlayer(targetArenaId);
         if (target is null || !target.Alive || target.Departed || target.SpawnProtection > 0f)
@@ -839,20 +841,32 @@ public partial class Game1
         int dmg = headshot ? damage : target.AbsorbArmorDamage(damage);
         _arenaMatch.RecordDamage(attackerKey, target.Key, dmg);
 
-        // The host's own body is the truth for its health: hurt it, and ArenaVitalsSync carries the loss over.
+        // The host's own body is the truth for its health: hurt it (with the wound and limbs that hit leaves),
+        // and ArenaVitalsSync carries the loss over.
         if (target.SimId == LocalArenaSimId && _scenes.Current is WorldScene world)
         {
             if (dmg > 0 && !world.Player.Health.IsDead)
-                world.Player.Health.Damage(dmg);
+                world.ApplyConfirmedArenaHit(ConfirmedHit(hit, dmg, healthAfter: -1, ownsHealth: true));
             if (world.Player.Health.IsDead)
                 _arenaMatch.RecordKill(attackerKey, target.Key, weaponId, headshot, directImpact);
             return;
         }
 
         target.Health = Math.Max(0, target.Health - dmg);
+        // The guest's own machine puts the wound on its body; it hears before the next snapshot (same stream).
+        if (dmg > 0)
+            _netHost?.Send(target.SimId, new ArenaPvpWoundMessage(
+                target.SimId, dmg, target.Health, hit.Wound, hit.Zone, hit.SpriteX, hit.SpriteY, hit.DirX, hit.DirY,
+                weaponId, hit.Traveled, hit.BlastT, directImpact));
         if (target.Health <= 0)
             _arenaMatch.RecordKill(attackerKey, target.Key, weaponId, headshot, directImpact);
     }
+
+    private static ConfirmedPlayerHit ConfirmedHit(ArenaPvpHitMessage hit, int damage, int healthAfter, bool ownsHealth) =>
+        new(damage, healthAfter,
+            Enum.IsDefined(typeof(WoundKind), hit.Wound) ? (WoundKind)hit.Wound : WoundKind.Bullet,
+            hit.Headshot ? HitZone.Head : Enum.IsDefined(typeof(HitZone), hit.Zone) ? (HitZone)hit.Zone : HitZone.Torso,
+            hit.SpriteX, hit.SpriteY, hit.DirX, hit.DirY, hit.WeaponId, hit.Traveled, hit.BlastT, hit.DirectImpact, ownsHealth);
 
     /// <summary>Host: a guest's bullet struck one of the Arena bots (guests can't deal NPC damage themselves).</summary>
     private void ApplyGuestArenaBotHit(NpcHitMessage hit, WorldScene? world)
@@ -1116,7 +1130,7 @@ public partial class Game1
                 return true;
             }
             case ArenaPvpHitMessage hit:
-                ApplyHostArenaPvpDamage(ArenaCombatant.PlayerKey(netId), hit.TargetNetId, Math.Min(hit.Damage, 250), hit.WeaponId, hit.Headshot, hit.DirectImpact);
+                ApplyHostArenaPvpDamage(ArenaCombatant.PlayerKey(netId), hit with { Damage = Math.Min(hit.Damage, 250) });
                 return true;
             case ArenaStreakCallMessage streak:
                 // The StreakActivated event broadcasts it (ProcessArenaMatchEvents).
@@ -1233,6 +1247,18 @@ public partial class Game1
                 if (_arenaMatch.FindPlayer(LocalArenaSimId) is { } victim &&
                     string.Equals(victim.Key, kill.VictimKey, StringComparison.OrdinalIgnoreCase))
                     MirrorGuestVitals(victim);
+                return true;
+
+            case ArenaPvpWoundMessage wound when _arenaMatch is not null && wound.TargetNetId == LocalNetId:
+                if (_scenes.Current is WorldScene ww)
+                {
+                    var asHit = new ArenaPvpHitMessage(0, wound.TargetNetId, wound.Damage, wound.WeaponId,
+                        wound.Zone == (byte)HitZone.Head, wound.Direct, wound.Wound, wound.Zone, wound.SpriteX, wound.SpriteY,
+                        wound.DirX, wound.DirY, wound.Traveled, wound.BlastT);
+                    ww.ApplyConfirmedArenaHit(ConfirmedHit(asHit, wound.Damage, Math.Max(0, wound.HealthAfter), ownsHealth: false));
+                }
+                if (_arenaMatch.FindPlayer(LocalNetId) is { } hurt)
+                    hurt.Health = Math.Max(0, wound.HealthAfter);
                 return true;
 
             case ArenaMortarImpactMessage impact when _arenaMatch is not null:

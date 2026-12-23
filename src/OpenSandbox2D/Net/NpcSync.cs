@@ -82,10 +82,11 @@ public sealed class NpcSync
                 : null,
             sirenOn?.Invoke(n) ?? false,
             n.InBed,
-            (byte)n.BodyDamage.SeveredLimbs)).ToList());
+            (byte)n.BodyDamage.Severed)).ToList());
 
     /// <summary>Guest: remember the targets; positions jump when the NPC changed map or is far off.</summary>
-    public void Apply(NpcSnapshotMessage snapshot, INpcRoster roster)
+    /// <param name="onSevered">Called with the parts an NPC already known here just lost, so they can fly off.</param>
+    public void Apply(NpcSnapshotMessage snapshot, INpcRoster roster, Action<Npc, DismemberedParts>? onSevered = null)
     {
         var present = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var s in snapshot.Npcs)
@@ -118,7 +119,12 @@ public sealed class NpcSync
             npc.InBed = s.InBed;
             npc.Alerted = s.Alerted;
             npc.Health.Set(s.Health);
-            npc.BodyDamage.SetSeveredLimbs((DismemberedParts)s.Severed);
+            var severed = (DismemberedParts)s.Severed;
+            var fresh = severed & ~npc.BodyDamage.Severed;
+            var known = _targets.ContainsKey(s.Id);
+            npc.BodyDamage.SetSeveredAll(severed);
+            if (known && fresh != DismemberedParts.None)
+                onSevered?.Invoke(npc, fresh);
             _targets[s.Id] = s;
             if (!s.Siren)
                 _sirens.Remove(s.Id);

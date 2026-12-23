@@ -39,6 +39,19 @@ public sealed class RemotePlayer
     public bool IsUnconscious => Melee.IsUnconscious || Consciousness.IsUnconscious;
     public string BodyId => $"__remote{NetId}";
     public string MeleeKey => $"p:{NetId}";
+    /// <summary>Limbs their owner reported lost since <see cref="TakeBodyNews"/> last ran: they fly off here.</summary>
+    public DismemberedParts PendingSevered { get; private set; }
+    /// <summary>They died since <see cref="TakeBodyNews"/> last ran: their body falls here.</summary>
+    public bool PendingDied { get; private set; }
+
+    /// <summary>What happened to their body since the last call, cleared for the next.</summary>
+    public (DismemberedParts Severed, bool Died) TakeBodyNews()
+    {
+        var news = (PendingSevered, PendingDied);
+        PendingSevered = DismemberedParts.None;
+        PendingDied = false;
+        return news;
+    }
 
     public void Apply(PlayerStateMessage state)
     {
@@ -46,9 +59,26 @@ public sealed class RemotePlayer
                    !string.Equals(State.MapId, state.MapId, StringComparison.OrdinalIgnoreCase) ||
                    MathF.Abs(state.X - X) > SnapDistance ||
                    MathF.Abs(state.Y - Y) > SnapDistance;
+        var previous = State;
         State = state;
         Health.Set(state.Health);
-        Damage.SetSeveredLimbs((DismemberedParts)state.Severed);
+        var severed = (DismemberedParts)state.Severed;
+        if (previous is not null)
+        {
+            if (previous.Health <= 0 && state.Health > 0)
+            {
+                Damage.Reset();   // back up whole: the wounds seen on the last life go with it
+                PendingSevered = DismemberedParts.None;
+                PendingDied = false;
+            }
+            else
+            {
+                PendingSevered |= severed & ~Damage.Severed;
+                if (previous.Health > 0 && state.Health <= 0)
+                    PendingDied = true;
+            }
+        }
+        Damage.SetSeveredAll(severed);
         if (state.Health <= 0)
         {
             Melee = NetMeleeState.Empty;

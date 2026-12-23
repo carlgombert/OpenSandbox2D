@@ -283,25 +283,39 @@ public sealed class CombatSystem
 
     /// <summary>LAN host: a guest's bullet struck <paramref name="npc"/>. Same damage rule as a local hit.</summary>
     public void ApplyNpcHit(Npc npc, int damage, float knockback, float dirX, float dirY, string weaponId, int ownerSimId,
-        HitZone zone = HitZone.Torso)
+        HitZone zone = HitZone.Torso, byte spriteX = 8, byte spriteY = 13, float traveled = 0f)
     {
         if (npc.IsDead)
             return;
         var canKill = CanKill(npc);
         var w = _weapons.TryGetValue(weaponId, out var weapon) ? weapon : null;
+        var hpBefore = npc.Health.Current;
         npc.Health.Damage(damage, minHealth: canKill ? 0 : 1);
         var killed = npc.IsDead;
         if (killed)
             npc.BodyDamage.TimeSinceDeath = 0f;
-        if (canKill && npc.Health.Max >= 20)
+
+        // The guest's bullet decided the damage and where it went in; this body (the host's) decides what that
+        // tears off, by the same rule as a local hit. The limb shock bonus is not added: the damage is settled.
+        var wound = DamageModel.Wound(damage, zone, traveled, w, hpBefore, npc.Health.Max, npc.BodyDamage,
+            isPlayerTarget: false, canKill: canKill, postMortem: false, rng: _rng);
+        var newlySevered = DismemberedParts.None;
+        if (canKill && npc.Health.Max >= 20 && damage > 0)
         {
-            var sev = (byte)(damage >= 42 ? 3 : damage >= 20 ? 2 : 1);
-            npc.BodyDamage.RecordHit(HitZone.Torso, damage, 8, 13, sev, (byte)_rng.Next(256),
-                bleedRate: 0f, bleedDuration: 0f);
-            if (killed && w is { GorePower: >= 1.65f })
-                npc.BodyDamage.Sever(DismemberedParts.TorsoShredded);
+            npc.BodyDamage.RecordHit(zone, damage, spriteX, spriteY, wound.WoundSeverity, (byte)_rng.Next(256),
+                wound.BleedRate, wound.BleedDuration);
+            if (wound.NewlySevered != DismemberedParts.None && npc.BodyDamage.Sever(wound.NewlySevered))
+                newlySevered = wound.NewlySevered;
+            if (!killed && (newlySevered & (DismemberedParts.LeftLeg | DismemberedParts.RightLeg)) != 0 &&
+                npc.Health.Current <= npc.Health.Max / 3)
+            {
+                npc.Health.Damage(npc.Health.Current);   // a lost leg on top of bad wounds is shock, as locally
+                npc.BodyDamage.TimeSinceDeath = 0f;
+                killed = npc.IsDead;
+            }
         }
-        var push = knockback * (killed ? _config.DeathKnockbackScale : 1f);
+
+        var push = knockback * (killed ? _config.DeathKnockbackScale : 1f) * (newlySevered != DismemberedParts.None ? 1.25f : 1f);
         AddKnock(npc, dirX * push, dirY * push);
         var box = Hurtbox.ForNpc(npc, _config.BulletHeight);
         _events.Add(new CombatEvent
@@ -309,7 +323,7 @@ public sealed class CombatSystem
             Kind = killed ? CombatEventKind.NpcKilled : CombatEventKind.NpcHit,
             X = box.CenterX,
             Y = box.CenterY,
-            Height = _config.BulletHeight,
+            Height = Math.Clamp(23f - spriteY, 2f, 22f),
             DirX = dirX,
             DirY = dirY,
             WeaponId = weaponId,
@@ -319,9 +333,138 @@ public sealed class CombatSystem
             Remote = true,
             HitZone = zone,
             Critical = zone == HitZone.Head,
-            SpriteHitX = 8,
-            SpriteHitY = 13,
-            WoundSeverity = (byte)(damage >= 42 ? 3 : damage >= 20 ? 2 : 1)
+            Severed = newlySevered,
+            HeadPopped = newlySevered != DismemberedParts.None && wound.HeadPopped,
+            LimbBurst = newlySevered != DismemberedParts.None && wound.LimbBurst,
+            SpriteHitX = spriteX,
+            SpriteHitY = spriteY,
+            WoundSeverity = wound.WoundSeverity,
+            Traveled = traveled
+        });
+    }
+
+    /// <summary>
+    /// Guest: the host's snapshot says <paramref name="npc"/> just lost <paramref name="parts"/>. Nothing is dealt;
+    /// the limbs fly and the stump bleeds as they would have on the host.
+    /// </summary>
+    public void ShowNpcDismember(Npc npc, DismemberedParts parts, float dirX, float dirY, string weaponId)
+    {
+        if (parts == DismemberedParts.None)
+            return;
+        var box = Hurtbox.ForNpc(npc, _config.BulletHeight);
+        _events.Add(new CombatEvent
+        {
+            Kind = CombatEventKind.NpcHit,
+            X = box.CenterX,
+            Y = box.CenterY,
+            Height = _config.BulletHeight,
+            DirX = dirX,
+            DirY = dirY,
+            WeaponId = weaponId,
+            Npc = npc,
+            Remote = true,
+            Severed = parts,
+            WoundSeverity = 3,
+            PostMortem = npc.IsDead
+        });
+    }
+
+    /// <summary>
+    /// Arena LAN: a hit on the local player another machine confirmed. Health comes from <paramref name="hit"/>;
+    /// the wound, the limbs it takes and the fall are worked out on this body by the same rules as a local hit.
+    /// </summary>
+    public void ApplyConfirmedPlayerHit(Player player, ConfirmedPlayerHit hit)
+    {
+        if (player.Health.IsDead || hit.Damage <= 0)
+            return;
+        var weapon = _weapons.TryGetValue(hit.WeaponId, out var w) ? w : null;
+        var hpBefore = hit.HealthAfter >= 0 ? hit.HealthAfter + hit.Damage : player.Health.Current;
+        if (hit.HealthAfter < 0)
+            player.Health.Damage(hit.Damage);
+        else if (hit.HealthAfter == 0)
+            player.Health.Damage(player.Health.Current);
+        else
+            player.Health.Set(hit.HealthAfter);
+
+        var body = player.BodyDamage;
+        var zone = hit.Wound == WoundKind.Bullet ? hit.Zone : HitZone.Torso;
+        var severed = DismemberedParts.None;
+        var headPopped = false;
+        var limbBurst = false;
+        byte severity = 3;
+        if (player.Health.Max >= 20)
+        {
+            switch (hit.Wound)
+            {
+                case WoundKind.Blast:
+                {
+                    var t = Math.Clamp(hit.BlastT, 0f, 1f);
+                    severity = (byte)(hit.Damage >= 45 ? 3 : 2);
+                    body.RecordHit(HitZone.Torso, hit.Damage, 8, 13, (byte)(hit.Damage >= 55 ? 3 : hit.Damage >= 25 ? 2 : 1),
+                        (byte)_rng.Next(256), hit.OwnsHealth ? 6f : 0f, hit.OwnsHealth ? 8f : 0f);
+                    if (t >= 0.45f)
+                    {
+                        body.RecordHit(HitZone.LeftArm, hit.Damage / 3, 4, 12, 2, (byte)_rng.Next(256), 0f, 0f);
+                        body.RecordHit(HitZone.RightLeg, hit.Damage / 3, 6, 19, 2, (byte)_rng.Next(256), 0f, 0f);
+                    }
+                    if (player.Health.IsDead)
+                        severed = SeverInBlastKill(body, hit.Direct, t, wasAlreadyDead: false, out headPopped);
+                    break;
+                }
+                case WoundKind.Melee:
+                    body.RecordHit(HitZone.Torso, hit.Damage, 8, 12, 3, (byte)_rng.Next(256),
+                        hit.OwnsHealth ? weapon?.BleedRate ?? 0f : 0f, hit.OwnsHealth ? 6f : 0f);
+                    break;
+                default:
+                {
+                    var wound = DamageModel.Wound(hit.Damage, zone, hit.Traveled, weapon, hpBefore, player.Health.Max, body,
+                        isPlayerTarget: true, canKill: true, postMortem: false, rng: _rng);
+                    severity = wound.WoundSeverity;
+                    body.RecordHit(zone, hit.Damage, hit.SpriteX, hit.SpriteY, wound.WoundSeverity, (byte)_rng.Next(256),
+                        hit.OwnsHealth ? wound.BleedRate : 0f, hit.OwnsHealth ? wound.BleedDuration : 0f);
+                    if (wound.NewlySevered != DismemberedParts.None && body.Sever(wound.NewlySevered))
+                    {
+                        severed = wound.NewlySevered;
+                        headPopped = wound.HeadPopped;
+                        limbBurst = wound.LimbBurst;
+                    }
+                    if (hit.OwnsHealth && !player.Health.IsDead &&
+                        (severed & (DismemberedParts.LeftLeg | DismemberedParts.RightLeg)) != 0 &&
+                        player.Health.Current <= player.Health.Max / 3)
+                        player.Health.Damage(player.Health.Current);   // losing a leg on top of bad wounds is shock
+                    break;
+                }
+            }
+        }
+
+        var height = hit.Wound == WoundKind.Bullet
+            ? Math.Clamp(23f - hit.SpriteY, 2f, 22f)
+            : _config.BulletHeight;
+        _events.Add(new CombatEvent
+        {
+            Kind = player.Health.IsDead ? CombatEventKind.PlayerKilled : CombatEventKind.PlayerHit,
+            X = player.X + Player.BodyWidth * 0.5f,
+            Y = player.Y + Player.BodyHeight,
+            Height = height,
+            DirX = hit.DirX,
+            DirY = hit.DirY,
+            WeaponId = hit.WeaponId,
+            Damage = hit.Damage,
+            OwnerPlayerId = -1,
+            // Remote: the match already scored this hit where it was confirmed; it is here for the body and the show.
+            Remote = true,
+            HitZone = zone,
+            Critical = hit.Wound == WoundKind.Blast ? hit.Direct : zone == HitZone.Head,
+            Radius = hit.Wound == WoundKind.Blast ? MathF.Max(0.15f, hit.BlastT) : 0f,
+            Player = player,
+            Severed = severed,
+            HeadPopped = severed != DismemberedParts.None && headPopped,
+            LimbBurst = severed != DismemberedParts.None && limbBurst,
+            SpriteHitX = hit.Wound == WoundKind.Bullet ? hit.SpriteX : (byte)8,
+            SpriteHitY = hit.Wound == WoundKind.Bullet ? hit.SpriteY : (byte)13,
+            WoundSeverity = severity,
+            Wound = hit.Wound,
+            Traveled = hit.Traveled
         });
     }
 
@@ -939,6 +1082,11 @@ public sealed class CombatSystem
         }
 
         var newlySevered = DismemberedParts.None;
+        // A guest deals nothing, but the hole shows where its bullet (or a replayed one) went in. The host's
+        // snapshot brings the limbs it severs.
+        if (!AppliesNpcDamage && canKill && !postMortem && appliedDamage > 0 && npc.Health.Max >= 20)
+            npc.BodyDamage.RecordHit(result.Zone, appliedDamage, loc.SpriteX, loc.SpriteY, result.WoundSeverity,
+                (byte)_rng.Next(256), 0f, 0f);
         if (deals)
         {
             if (!postMortem && appliedDamage > 0)
@@ -999,6 +1147,7 @@ public sealed class CombatSystem
             SpriteHitX = loc.SpriteX,
             SpriteHitY = loc.SpriteY,
             WoundSeverity = result.WoundSeverity,
+            Traveled = p.Traveled,
             PostMortem = postMortem
         });
     }
@@ -1024,6 +1173,10 @@ public sealed class CombatSystem
                 damage = Math.Max(1, (int)MathF.Round(damage * ArenaRules.DamageScale));
         }
 
+        var severity = (byte)(damage >= 42 ? 3 : damage >= 20 ? 2 : 1);
+        if (damage > 0)
+            body.Damage?.RecordHit(loc.Zone, damage, loc.SpriteX, loc.SpriteY, severity, (byte)_rng.Next(256), 0f, 0f);
+
         _events.Add(new CombatEvent
         {
             Kind = CombatEventKind.RemotePlayerHit,
@@ -1042,6 +1195,8 @@ public sealed class CombatSystem
             Critical = loc.Zone == HitZone.Head,
             SpriteHitX = loc.SpriteX,
             SpriteHitY = loc.SpriteY,
+            WoundSeverity = severity,
+            Traveled = p.Traveled,
             TileId = body.SimId
         });
     }
@@ -1173,7 +1328,8 @@ public sealed class CombatSystem
             LimbBurst = playerSevered != DismemberedParts.None && result.LimbBurst,
             SpriteHitX = loc.SpriteX,
             SpriteHitY = loc.SpriteY,
-            WoundSeverity = result.WoundSeverity
+            WoundSeverity = result.WoundSeverity,
+            Traveled = p.Traveled
         });
     }
 
@@ -1637,7 +1793,8 @@ public sealed class CombatSystem
                         HeadPopped = blastHeadPopped,
                         SpriteHitX = 8,
                         SpriteHitY = 13,
-                        WoundSeverity = (byte)(dmg >= 45 ? 3 : 2)
+                        WoundSeverity = (byte)(dmg >= 45 ? 3 : 2),
+                        Wound = WoundKind.Blast
                     });
                 }
             }
@@ -1664,6 +1821,8 @@ public sealed class CombatSystem
                     continue;
                 var dmg = Math.Max(1, (int)MathF.Round(blastDamage * (0.3f + 0.7f * t) * scale * dmgScale));
                 var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (0f, 1f);
+                body.Damage?.RecordHit(HitZone.Torso, dmg, 8, 13, (byte)(dmg >= 55 ? 3 : dmg >= 25 ? 2 : 1),
+                    (byte)_rng.Next(256), 0f, 0f);
                 _events.Add(new CombatEvent
                 {
                     Kind = CombatEventKind.RemotePlayerHit,
@@ -1678,6 +1837,11 @@ public sealed class CombatSystem
                     OwnerPlayerId = ownerPlayerId,
                     OwnerNpcId = ownerNpcId,
                     Remote = isRemote,
+                    HitZone = HitZone.Torso,
+                    Radius = MathF.Max(0.15f, t),
+                    SpriteHitX = 8,
+                    SpriteHitY = 13,
+                    Wound = WoundKind.Blast,
                     TileId = body.SimId
                 });
             }
@@ -1866,7 +2030,8 @@ public sealed class CombatSystem
                     HitZone = HitZone.Torso,
                     SpriteHitX = 8,
                     SpriteHitY = 12,
-                    WoundSeverity = 3
+                    WoundSeverity = 3,
+                    Wound = WoundKind.Melee
                 });
             }
         }
@@ -1887,6 +2052,7 @@ public sealed class CombatSystem
                     continue;
                 var (nx, ny) = dist > 0.01f ? (dx / dist, dy / dist) : (m.DirX, m.DirY);
                 var meleeDmg = Math.Max(1, (int)MathF.Round(w.Damage * (ArenaRules?.DamageScale ?? 1f)));
+                body.Damage?.RecordHit(HitZone.Torso, meleeDmg, 8, 12, 3, (byte)_rng.Next(256), 0f, 0f);
                 _events.Add(new CombatEvent
                 {
                     Kind = CombatEventKind.RemotePlayerHit,
@@ -1901,6 +2067,11 @@ public sealed class CombatSystem
                     OwnerPlayerId = m.OwnerPlayerId,
                     OwnerNpcId = m.Shooter?.Id,
                     Remote = m.IsRemote,
+                    HitZone = HitZone.Torso,
+                    SpriteHitX = 8,
+                    SpriteHitY = 12,
+                    WoundSeverity = 3,
+                    Wound = WoundKind.Melee,
                     TileId = body.SimId
                 });
             }
@@ -1971,7 +2142,30 @@ public sealed class ArenaCombatRules
 }
 
 /// <summary>Another player's avatar as a bullet target: their simulation id, foot point and facing (LAN).</summary>
-public readonly record struct RemoteBody(int SimId, float FootX, float FootY, Facing Facing = Facing.South);
+/// <param name="Damage">The body as drawn here: hits seen on this machine mark it (its owner decides limbs).</param>
+public readonly record struct RemoteBody(int SimId, float FootX, float FootY, Facing Facing = Facing.South,
+    BodyDamageState? Damage = null);
+
+/// <summary>
+/// A hit on the local player that another machine decided (Arena LAN: the host confirmed it). The damage is
+/// settled; this machine adds the wound, the lost limbs and the fall, because only it knows its body.
+/// </summary>
+/// <param name="HealthAfter">The host's health for this player after the hit; -1 when this machine owns health.</param>
+/// <param name="OwnsHealth">This machine owns the player's health (the host's own body): bleeding and leg shock apply.</param>
+public readonly record struct ConfirmedPlayerHit(
+    int Damage,
+    int HealthAfter,
+    WoundKind Wound,
+    HitZone Zone,
+    byte SpriteX,
+    byte SpriteY,
+    float DirX,
+    float DirY,
+    string WeaponId,
+    float Traveled,
+    float BlastT,
+    bool Direct,
+    bool OwnsHealth);
 
 /// <summary>A small hittable box on the ground (pixels, ground coordinates): a chicken. <see cref="Id"/> is the scene's.</summary>
 public readonly record struct SoftTarget(int Id, float X, float Y, float W, float H);

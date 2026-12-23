@@ -68,7 +68,7 @@ public sealed partial class WorldScene
             case CombatEventKind.NpcHit when e.Npc is { IsDead: false } npc && !e.PostMortem:
                 npc.Anim.Flinch();
                 break;
-            case CombatEventKind.PlayerHit:
+            case CombatEventKind.PlayerHit when !e.Deferred:   // a deferred hit flinches when the host confirms it
                 _player.Anim.Flinch();
                 break;
         }

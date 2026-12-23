@@ -87,6 +87,27 @@ public static class DamageModel
         Random rng)
     {
         var damage = ComputeDamage(baseDamage, zone, traveled, weapon, targetArmor, isPlayerTarget);
+        return Wound(damage, zone, traveled, weapon, targetCurrentHp, targetMaxHp, body, isPlayerTarget, canKill, postMortem, rng);
+    }
+
+    /// <summary>
+    /// The wound a hit of <paramref name="damage"/> (already resolved) leaves: severity, bleeding, and whether a
+    /// limb or the head comes off. Used where the damage was decided elsewhere (a LAN hit the host confirmed).
+    /// A severed limb's shock bonus is added to the returned damage; callers that don't own health ignore it.
+    /// </summary>
+    public static DamageResult Wound(
+        int damage,
+        HitZone zone,
+        float traveled,
+        Weapon? weapon,
+        int targetCurrentHp,
+        int targetMaxHp,
+        BodyDamageState body,
+        bool isPlayerTarget,
+        bool canKill,
+        bool postMortem,
+        Random rng)
+    {
         var gorePower = weapon?.GorePower ?? 1f;
         var falloff = RangeFalloff(traveled, weapon);
         var effectiveGore = gorePower * (0.45f + 0.55f * falloff);

@@ -301,6 +301,15 @@ public sealed class BodyDamageState
         Version++;
     }
 
+    /// <summary>LAN: every part the body's owner reports gone (limbs, head, torso, blown apart), exactly.</summary>
+    public void SetSeveredAll(DismemberedParts parts)
+    {
+        if (parts == Severed)
+            return;
+        Severed = parts;
+        Version++;
+    }
+
     /// <summary>The limbs (arms and legs) currently missing.</summary>
     public DismemberedParts SeveredLimbs => Severed & (BothArms | BothLegs);
 

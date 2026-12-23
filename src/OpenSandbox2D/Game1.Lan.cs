@@ -423,7 +423,7 @@ public partial class Game1
                 var bots = new List<NpcState>();
                 foreach (var s in snap.Npcs)
                     (ArenaMatchState.IsArenaBotId(s.Id) ? bots : town).Add(s);
-                _npcSync.Apply(bots.Count == 0 ? snap : new NpcSnapshotMessage(town), new NpcWorldRoster(_npcWorld));
+                _npcSync.Apply(bots.Count == 0 ? snap : new NpcSnapshotMessage(town), new NpcWorldRoster(_npcWorld), ShowGuestNpcDismember);
                 if (_arenaBotNpcs.Count > 0 && bots.Count > 0)
                     ApplyArenaBotSnapshot(bots);
                 break;
@@ -493,8 +493,12 @@ public partial class Game1
             }
         }
 
-        _arenaBotSync.Apply(new NpcSnapshotMessage(bots), new FixedNpcRoster(_arenaBotNpcs));
+        _arenaBotSync.Apply(new NpcSnapshotMessage(bots), new FixedNpcRoster(_arenaBotNpcs), ShowGuestNpcDismember);
     }
+
+    /// <summary>Guest: limbs the host's NPC just lost fly off here too.</summary>
+    private void ShowGuestNpcDismember(Npc npc, DismemberedParts parts) =>
+        (_scenes.Current as WorldScene)?.ShowNpcDismember(npc, parts);
 
     /// <summary>The host let us in: start a fresh free-play session (nothing is saved) where the host's guests spawn.</summary>
     private void OnWelcome(WelcomeMessage w)
@@ -608,7 +612,7 @@ public partial class Game1
             combat.AimY,
             p.Health.Current,
             _dialogue.IsActive ? _talkingNpcId ?? "" : "",
-            (byte)p.BodyDamage.SeveredLimbs);
+            (byte)p.BodyDamage.Severed);
     }
 
     private static bool Tick(ref float timer, float dt, float interval)

@@ -2,6 +2,14 @@ using OpenSandbox2D.Entities;
 
 namespace OpenSandbox2D.Combat;
 
+/// <summary>How a hit landed on a body, which decides its wounds.</summary>
+public enum WoundKind : byte
+{
+    Bullet = 0,
+    Blast = 1,
+    Melee = 2
+}
+
 public enum CombatEventKind
 {
     /// <summary>A gun went off. X/Y = muzzle ground point, Dir = aim.</summary>
@@ -64,6 +72,10 @@ public readonly record struct CombatEvent
     /// <see cref="Damage"/> still says what it would have dealt.
     /// </summary>
     public bool Deferred { get; init; }
+    /// <summary>What kind of hit struck a body: a bullet (zone and point known), a blast, or a blade.</summary>
+    public WoundKind Wound { get; init; }
+    /// <summary>How far the bullet had flown when it struck, in pixels (range falloff of its gore).</summary>
+    public float Traveled { get; init; }
     /// <summary>Anatomical zone struck on a body hit.</summary>
     public HitZone HitZone { get; init; }
     /// <summary>Part(s) newly severed or shredded by this hit.</summary>

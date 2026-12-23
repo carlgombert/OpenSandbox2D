@@ -2998,6 +2998,7 @@ public sealed partial class WorldScene : IScene
             OnArenaCombatEvent?.Invoke(e);
             _events.Publish(e);   // game stats count shots, hits and kills (Stats/StatsRecorder)
             QueueNetEvent(e);
+            NoteBodyHit(in e);
             FlinchFrom(in e);
             if (e is { Kind: CombatEventKind.NpcKilled, FromPlayer: true, Remote: false, PostMortem: false, Npc: { } victim })
                 _events.Publish(new NpcKilledEvent(_player.PlayerId, victim.Id, e.WeaponId, victim.IsArenaBot, victim.IsPolice));

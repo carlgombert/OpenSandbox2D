@@ -72,7 +72,11 @@ public sealed record NpcHitMessage(
     float DirX,
     float DirY,
     string WeaponId,
-    bool Headshot = false) : NetMessage;
+    bool Headshot = false,
+    byte Zone = 0,
+    byte SpriteX = 8,
+    byte SpriteY = 13,
+    float Traveled = 0f) : NetMessage;
 
 /// <summary>Host → guests: an NPC fired at a ground point.</summary>
 public sealed record NpcShotMessage(string NpcId, float TargetX, float TargetY, string WeaponId) : NetMessage;
@@ -279,7 +283,15 @@ public sealed record ArenaPvpHitMessage(
     int Damage,
     string WeaponId,
     bool Headshot,
-    bool DirectImpact) : NetMessage;
+    bool DirectImpact,
+    byte Wound = 0,
+    byte Zone = 0,
+    byte SpriteX = 8,
+    byte SpriteY = 13,
+    float DirX = 0f,
+    float DirY = 1f,
+    float Traveled = 0f,
+    float BlastT = 0f) : NetMessage;
 
 /// <summary>Host → Arena players: confirmed kill event for kill feed, medals, killer cam, and Gun Game tiers.</summary>
 public sealed record ArenaKillNoticeMessage(
@@ -338,3 +350,22 @@ public sealed record WeatherSnapshotMessage(
     int StrikeSerial,
     float StrikeDistance,
     int StrikeSeed) : NetMessage;
+
+/// <summary>
+/// Host → one Arena player: a hit on them the host confirmed. Their own machine puts the wound, the lost limbs
+/// and the fall on their body (it alone knows how hurt each limb already is); <see cref="HealthAfter"/> is the host's.
+/// </summary>
+public sealed record ArenaPvpWoundMessage(
+    int TargetNetId,
+    int Damage,
+    int HealthAfter,
+    byte Wound,
+    byte Zone,
+    byte SpriteX,
+    byte SpriteY,
+    float DirX,
+    float DirY,
+    string WeaponId,
+    float Traveled,
+    float BlastT,
+    bool Direct) : NetMessage;

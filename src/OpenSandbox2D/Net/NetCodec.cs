@@ -49,7 +49,8 @@ public static partial class NetCodec
         MarketDividend = 40,
         BusinessSnapshot = 41,
         BusinessActionRequest = 42,
-        BusinessActionResult = 43
+        BusinessActionResult = 43,
+        ArenaPvpWound = 44
     }
 
     private const int MaxListCount = 4096;
@@ -159,6 +160,10 @@ public static partial class NetCodec
                 w.Write(m.DirY);
                 w.Write(m.WeaponId);
                 w.Write(m.Headshot);
+                w.Write(m.Zone);
+                w.Write(m.SpriteX);
+                w.Write(m.SpriteY);
+                w.Write(m.Traveled);
                 break;
             case NpcShotMessage m:
                 w.Write((byte)Tag.NpcShot);
@@ -361,6 +366,14 @@ public static partial class NetCodec
                 w.Write(m.WeaponId);
                 w.Write(m.Headshot);
                 w.Write(m.DirectImpact);
+                w.Write(m.Wound);
+                w.Write(m.Zone);
+                w.Write(m.SpriteX);
+                w.Write(m.SpriteY);
+                w.Write(m.DirX);
+                w.Write(m.DirY);
+                w.Write(m.Traveled);
+                w.Write(m.BlastT);
                 break;
             case ArenaKillNoticeMessage m:
                 w.Write((byte)Tag.ArenaKillNotice);
@@ -420,6 +433,22 @@ public static partial class NetCodec
                 w.Write(m.StrikeDistance);
                 w.Write(m.StrikeSeed);
                 break;
+            case ArenaPvpWoundMessage m:
+                w.Write((byte)Tag.ArenaPvpWound);
+                w.Write(m.TargetNetId);
+                w.Write(m.Damage);
+                w.Write(m.HealthAfter);
+                w.Write(m.Wound);
+                w.Write(m.Zone);
+                w.Write(m.SpriteX);
+                w.Write(m.SpriteY);
+                w.Write(m.DirX);
+                w.Write(m.DirY);
+                w.Write(m.WeaponId);
+                w.Write(m.Traveled);
+                w.Write(m.BlastT);
+                w.Write(m.Direct);
+                break;
             default:
                 if (!TryWriteRoyale(w, message) && !TryWriteMelee(w, message) && !TryWriteMarket(w, message) && !TryWriteBusiness(w, message))
                     throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
@@ -472,7 +501,7 @@ public static partial class NetCodec
             case Tag.NpcHit:
                 return new NpcHitMessage(
                     r.ReadInt32(), r.ReadString(), r.ReadInt32(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
-                    r.ReadString(), r.ReadBoolean());
+                    r.ReadString(), r.ReadBoolean(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadSingle());
             case Tag.NpcShot:
                 return new NpcShotMessage(r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadString());
             case Tag.NpcSnapshot:
@@ -603,7 +632,8 @@ public static partial class NetCodec
                 return new ArenaMatchSnapshotMessage(phase, phaseTimer, timeRem, alpha, bravo, headline, rows, roundNum, roundHeadline);
             }
             case Tag.ArenaPvpHit:
-                return new ArenaPvpHitMessage(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadBoolean(), r.ReadBoolean());
+                return new ArenaPvpHitMessage(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadString(), r.ReadBoolean(), r.ReadBoolean(),
+                    r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
             case Tag.ArenaKillNotice:
                 return new ArenaKillNoticeMessage(r.ReadString(), r.ReadString(), r.ReadString(), r.ReadBoolean(), r.ReadBoolean(),
                     r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadInt32());
@@ -620,6 +650,9 @@ public static partial class NetCodec
                     r.ReadByte(), r.ReadByte(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
                     r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
                     r.ReadSingle(), r.ReadSingle(), r.ReadInt32(), r.ReadSingle(), r.ReadInt32());
+            case Tag.ArenaPvpWound:
+                return new ArenaPvpWoundMessage(r.ReadInt32(), r.ReadInt32(), r.ReadInt32(), r.ReadByte(), r.ReadByte(), r.ReadByte(),
+                    r.ReadByte(), r.ReadSingle(), r.ReadSingle(), r.ReadString(), r.ReadSingle(), r.ReadSingle(), r.ReadBoolean());
             default:
                 return TryReadRoyale(tag, r) ?? TryReadMelee(tag, r) ?? TryReadMarket(tag, r) ?? TryReadBusiness(tag, r) ?? throw new InvalidDataException($"Unknown message tag {(byte)tag}");
         }
