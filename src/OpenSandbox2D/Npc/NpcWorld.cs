@@ -49,6 +49,12 @@ public sealed class NpcWorld
     public SocialCatalog Social => _social;
 
     /// <summary>
+    /// Arena neural policy for 5-star militia (<see cref="NpcBlackboard.NeuralMilitia"/>). Null (no policy file) or
+    /// disabled: those units fight with the scripted <see cref="CombatTactics"/>.
+    /// </summary>
+    public Police.MilitiaNeuralController? NeuralMilitia { get; set; }
+
+    /// <summary>
     /// When &gt; 0 (Free Play), killed cast characters respawn after this many seconds.
     /// Zero (Story mode) disables cast respawning.
     /// </summary>
@@ -290,10 +296,12 @@ public sealed class NpcWorld
                 combinedFrame.Players, _barkPacer, _rng);
         }
 
+        NeuralMilitia?.BeginFrame();
         for (var i = 0; i < _agents.Count; i++)
         {
             TickAgent(_agents[i], in combinedFrame, dt);
         }
+        NeuralMilitia?.EndFrame(_agentsById.ContainsKey);
     }
 
     private void TickAgent(NpcAgent agent, in WorldPerceptionFrame frame, float dt)
@@ -598,7 +606,13 @@ public sealed class NpcWorld
                 break;
 
             case NpcGoalKind.Combat:
-                if (map is not null && nav is not null && brain.PrimaryThreat is { } ct)
+                if (map is not null && nav is not null && brain.PrimaryThreat is not null &&
+                    NeuralMilitiaTactics.CanDrive(agent, NeuralMilitia))
+                {
+                    NeuralMilitiaTactics.Tick(agent, NeuralMilitia!, in frame, map, nav, _navCache.Scratch, _reservations,
+                        stepDt, livingPeers, _pendingShots);
+                }
+                else if (map is not null && nav is not null && brain.PrimaryThreat is { } ct)
                 {
                     if (npc.FightingUnarmed)
                     {
@@ -637,7 +651,14 @@ public sealed class NpcWorld
                 break;
 
             case NpcGoalKind.SearchLkp:
-                if (map is not null && nav is not null && brain.PrimaryThreat is { } st)
+                if (map is not null && nav is not null && brain.PrimaryThreat is not null &&
+                    NeuralMilitiaTactics.CanDrive(agent, NeuralMilitia))
+                {
+                    // The policy searches too: it pursues the last known position and sweeps with its aim.
+                    NeuralMilitiaTactics.Tick(agent, NeuralMilitia!, in frame, map, nav, _navCache.Scratch, _reservations,
+                        stepDt, livingPeers, _pendingShots);
+                }
+                else if (map is not null && nav is not null && brain.PrimaryThreat is { } st)
                 {
                     CombatTactics.TickSearch(agent, st, map, nav, _navCache.Scratch, stepDt, livingPeers);
                     if (brain.IsPoliceOfficer)

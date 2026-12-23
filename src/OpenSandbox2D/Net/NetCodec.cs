@@ -49,7 +49,12 @@ public static partial class NetCodec
         MarketDividend = 40,
         BusinessSnapshot = 41,
         BusinessActionRequest = 42,
-        BusinessActionResult = 43
+        BusinessActionResult = 43,
+        ThrowHold = 59,
+        ThrowLaunch = 60,
+        ThrowSettle = 61,
+        ThrowDenied = 62,
+        ThrowHit = 63
     }
 
     private const int MaxListCount = 4096;
@@ -421,7 +426,7 @@ public static partial class NetCodec
                 w.Write(m.StrikeSeed);
                 break;
             default:
-                if (!TryWriteRoyale(w, message) && !TryWriteMelee(w, message) && !TryWriteMarket(w, message) && !TryWriteBusiness(w, message))
+                if (!TryWriteRoyale(w, message) && !TryWriteMelee(w, message) && !TryWriteMarket(w, message) && !TryWriteBusiness(w, message) && !TryWriteThrow(w, message))
                     throw new ArgumentException($"Unknown message {message.GetType().Name}", nameof(message));
                 break;
         }
@@ -621,7 +626,7 @@ public static partial class NetCodec
                     r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle(),
                     r.ReadSingle(), r.ReadSingle(), r.ReadInt32(), r.ReadSingle(), r.ReadInt32());
             default:
-                return TryReadRoyale(tag, r) ?? TryReadMelee(tag, r) ?? TryReadMarket(tag, r) ?? TryReadBusiness(tag, r) ?? throw new InvalidDataException($"Unknown message tag {(byte)tag}");
+                return TryReadRoyale(tag, r) ?? TryReadMelee(tag, r) ?? TryReadMarket(tag, r) ?? TryReadBusiness(tag, r) ?? TryReadThrow(tag, r) ?? throw new InvalidDataException($"Unknown message tag {(byte)tag}");
         }
     }
 

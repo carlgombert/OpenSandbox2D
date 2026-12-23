@@ -123,7 +123,8 @@ public static class NpcLocomotion
         MovePace pace = MovePace.Walk,
         IReadOnlyList<Entities.Npc>? peersOnMap = null,
         (float X, float Y)? politeAvoidPos = null,
-        bool faceMovement = true)
+        bool faceMovement = true,
+        float? topSpeed = null)
     {
         if (dt <= 0f)
         {
@@ -139,7 +140,7 @@ public static class NpcLocomotion
         }
 
         var ts = map.TileSize;
-        var speed = SpeedFor(pace) * npc.BodyDamage.MoveSpeedScale;
+        var speed = (topSpeed ?? SpeedFor(pace)) * npc.BodyDamage.MoveSpeedScale;
         var maxStep = speed * dt;
 
         // Consume any already-reached waypoints cleanly (prevents 1-frame pauses at corners).
@@ -242,7 +243,8 @@ public static class NpcLocomotion
         float dirY,
         float dt,
         MovePace pace,
-        bool faceMovement = true)
+        bool faceMovement = true,
+        float? topSpeed = null)
     {
         if (dt <= 0f)
         {
@@ -260,7 +262,7 @@ public static class NpcLocomotion
 
         var vx = dirX / len;
         var vy = dirY / len;
-        var speed = SpeedFor(pace) * npc.BodyDamage.MoveSpeedScale;
+        var speed = (topSpeed ?? SpeedFor(pace)) * npc.BodyDamage.MoveSpeedScale;
         StepVelocity(npc, vx * speed, vy * speed, speed, dt);
         var mx = npc.VelX * dt;
         var my = npc.VelY * dt;

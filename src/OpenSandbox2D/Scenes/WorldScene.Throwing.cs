@@ -3,6 +3,7 @@ using OpenSandbox2D.Combat;
 using OpenSandbox2D.Core;
 using OpenSandbox2D.Economy;
 using OpenSandbox2D.Entities;
+using OpenSandbox2D.Net;
 using OpenSandbox2D.NpcAi;
 using OpenSandbox2D.Rendering;
 using OpenSandbox2D.Rendering.Fx;
@@ -171,11 +172,14 @@ public sealed partial class WorldScene
         var cy = _player.Y + Player.BodyHeight * 0.65f;
         if (FindBestGrabCandidate(cx, cy, _player.Facing, includeProps: true, includeBodies: true, includeCritters: true) is not { } pick)
             return false;
+        if (!TryClaimForLift(pick.Thing, out var claimKey, out var objectId))
+            return false;   // LAN host: someone else holds it already
 
         var obj = MaterializeCandidate(pick.Thing);
         if (obj is null)
             return false;
         obj.Hold(playerId, null);
+        AnnounceThrowHold(obj, pick.Thing, claimKey, objectId, holderNpcId: "");
         PositionHeldOverActor(obj, _player.X + Player.BodyWidth * 0.5f, _player.Y + Player.BodyHeight, _player.Facing, 0f);
         _player.Anim.Reach();
         PlayThrowSfx(obj.Def.LiftSfx, obj.X, 0.85f);
@@ -197,6 +201,7 @@ public sealed partial class WorldScene
         var launch = ThrowPhysics.Aim(fromX, fromY, tuning.HoldHeight, aimX, aimY, held.Def.Weight, tuning, fx, fy);
         var spin = SpinFor(held, launch.Vx);
         held.Release(launch, spin);
+        AnnounceThrowLaunch(held);
         _player.Anim.Reach();
         PlayThrowSfx(held.Def.ThrowSfx, fromX, 0.9f);
         if (launch.Range > 1f)
@@ -222,6 +227,7 @@ public sealed partial class WorldScene
         held.Y = ty;
         held.SetDown();
         PlayThrowSfx(held.Def.LandSfx, tx, 0.65f);
+        AnnounceThrowSettle(held, RestKindFor(held), tx, ty);
         SettleRestingObject(held, wasThrown: false);
     }
 
@@ -445,6 +451,7 @@ public sealed partial class WorldScene
     }
 
     private List<ThrownObject>? _wokeWhileCarried;
+    private List<ThrownObject>? _wokeOnGuest;
 
     private void SyncHeldPositions(float dt)
     {
@@ -456,7 +463,12 @@ public sealed partial class WorldScene
                 continue;
             o.Age += dt;
 
-            if (o.HolderPlayerId == _player.PlayerId)
+            if (o.NetMirror)
+            {
+                if (SyncMirrorHeld(o))
+                    continue;
+            }
+            else if (o.HolderPlayerId == _player.PlayerId)
             {
                 var bob = _player.IsMoving ? ((_player.AnimFrame & 1) == 1 ? 1f : 0f) : 0f;
                 PositionHeldOverActor(o, _player.X + Player.BodyWidth * 0.5f, _player.Y + Player.BodyHeight, _player.Facing, bob);
@@ -468,6 +480,7 @@ public sealed partial class WorldScene
                 {
                     // Holder went down: drop what they held.
                     o.SetDown();
+                    AnnounceThrowSettle(o, RestKindFor(o), o.X, o.Y);
                     SettleRestingObject(o, wasThrown: false);
                     continue;
                 }
@@ -480,9 +493,13 @@ public sealed partial class WorldScene
             {
                 carried.X = o.X - Npc.BodyWidth * 0.5f;
                 carried.Y = o.Y - Npc.BodyHeight;
-                // Came round on the player's shoulder (melee knockout ran out): they wriggle free.
-                if (o.HolderPlayerId == _player.PlayerId && !carried.IsDead && !carried.IsUnconscious && carried.KnockdownTimer <= 0f)
+                // Came round on the player's shoulder (melee knockout ran out): they wriggle free. The host decides
+                // that for everyone (a guest's copy of the NPC is the host's), and tells a guest carrying them.
+                var awake = !carried.IsDead && !carried.IsUnconscious && carried.KnockdownTimer <= 0f;
+                if (awake && o.HolderPlayerId == _player.PlayerId && !o.NetMirror && !_netGuest)
                     (_wokeWhileCarried ??= new List<ThrownObject>()).Add(o);
+                else if (awake && o.NetMirror && NetActive && !_netGuest && o.HolderNpcId is null)
+                    (_wokeOnGuest ??= new List<ThrownObject>()).Add(o);
             }
             else if (o.Source == ThrowSource.Critter && dt > 0f && _throwRng.NextDouble() < dt * 2.2f)
             {
@@ -495,6 +512,22 @@ public sealed partial class WorldScene
             foreach (var o in woke)
                 SetDownHeld(o, _player.X + Player.BodyWidth * 0.5f, _player.Y + Player.BodyHeight, _player.Facing);
             woke.Clear();
+        }
+
+        if (_wokeOnGuest is { Count: > 0 } wokeRemote)
+        {
+            // Host: a body a guest carries woke up. Put it down here and tell the guest (and everyone) where.
+            foreach (var o in wokeRemote)
+            {
+                var (wx, wy) = ResolveWalkableGroundPoint(o.X, o.Y);
+                o.X = wx;
+                o.Y = wy;
+                o.SetDown();
+                NetOutbox.Add(new ThrowSettleMessage(NetId, _map.Id, o.NetId, ThrowSettleKind.Rest, (byte)o.Source,
+                    o.Key, o.Def.Id, o.Variant, wx, wy));
+                SettleRestingObject(o, wasThrown: false);
+            }
+            wokeRemote.Clear();
         }
     }
 
@@ -551,7 +584,10 @@ public sealed partial class WorldScene
                 HandleThrowImpact(o, imp);
 
             if (o.Phase == ThrowPhase.Resting && prevPhase != ThrowPhase.Resting)
+            {
+                AnnounceThrowSettle(o, RestKindFor(o), o.X, o.Y);
                 SettleRestingObject(o, wasThrown: true);
+            }
         }
 
         for (var i = _thrown.Count - 1; i >= 0; i--)
@@ -576,9 +612,12 @@ public sealed partial class WorldScene
                 {
                     _combat.System.ApplyBluntPlayerHit(_player, dmg, kb, imp.DirX, imp.DirY, o.ThrowerNpcId);
                 }
-                else if (imp.TargetId is not null && FindNpcForBody(imp.TargetId) is { } hitNpc)
+                else if (imp.TargetId is not null && FindNpcForBody(imp.TargetId) is { } hitNpc && !o.NetMirror)
                 {
+                    // A copy of someone else's throw leaves NPCs alone: its owner reports the hit to the host.
                     _combat.System.ApplyBluntNpcHit(hitNpc, dmg, kb, kd, imp.DirX, imp.DirY, o.ThrowerPlayerId, o.ThrowerNpcId);
+                    if (o.ThrowerPlayerId == _player.PlayerId)
+                        ReportThrowHit(hitNpc, dmg, kb, kd, imp.DirX, imp.DirY);
                 }
 
                 PlayThrowSfx(o.Def.HitSfx, imp.X, 0.95f);
@@ -625,6 +664,7 @@ public sealed partial class WorldScene
 
     private void ShatterObject(ThrownObject o, float x, float y, float dirX, float dirY)
     {
+        AnnounceThrowSettle(o, ThrowSettleKind.Broke, x, y);
         PlayThrowSfx(o.Def.BreakSfx, x, 0.95f);
         _combat.Fx.Camera.AddTrauma(Math.Clamp(o.Def.Weight * 0.015f, 0.06f, 0.18f));
 
@@ -674,8 +714,9 @@ public sealed partial class WorldScene
 
         SpawnThrowDust(x, y, 5);
 
-        // Configured drops (e.g. a smashed crate dropping bread or kvass).
-        foreach (var drop in o.Def.Drops)
+        // Configured drops (e.g. a smashed crate dropping bread or kvass). Only where the throw is owned: a copy
+        // dropping them too would put a second loaf on the ground.
+        foreach (var drop in o.NetMirror ? Array.Empty<ThrowDrop>() : o.Def.Drops)
         {
             if (_throwRng.NextDouble() > drop.Chance)
                 continue;
@@ -714,7 +755,10 @@ public sealed partial class WorldScene
                 break;
 
             case ThrowSource.Item:
-                _pickups.Add(new WorldPickup(o.X - 3f, o.Y - 4f, o.Key, o.Count, delay: 0.55f));
+            case ThrowSource.Critter when o.NetMirror:
+                // Items and chickens are each machine's own: a copy just goes, the owner makes the real one.
+                if (!o.NetMirror)
+                    _pickups.Add(new WorldPickup(o.X - 3f, o.Y - 4f, o.Key, o.Count, delay: 0.55f));
                 o.Phase = ThrowPhase.Gone;
                 break;
 
@@ -759,11 +803,13 @@ public sealed partial class WorldScene
                     {
                         _combat.Fx.EnsureCorpse(npc.Id, wx, wy);
                     }
-                    else if (wasThrown)
+                    else if (wasThrown && !o.NetMirror)
                     {
                         // Tossing an unconscious/downed person bruises them and keeps them flat briefly.
                         npc.KnockdownTimer = MathF.Max(npc.KnockdownTimer, 2.2f);
                         _combat.System.ApplyBluntNpcHit(npc, 6, 30f, 2.2f, 0f, 1f, o.ThrowerPlayerId, o.ThrowerNpcId);
+                        if (o.ThrowerPlayerId == _player.PlayerId)
+                            ReportThrowHit(npc, 6, 30f, 2.2f, 0f, 1f);
                     }
                 }
 
@@ -866,10 +912,13 @@ public sealed partial class WorldScene
             if (dist > ThrowPhysics.MaxRange(pick.Thing.Def.Weight, tuning))
                 continue;
 
+            if (!TryClaimForLift(pick.Thing, out var npcClaim, out var npcObjectId, npcHolder: true))
+                continue;   // a player holds it
             var obj = MaterializeCandidate(pick.Thing);
             if (obj is null)
                 continue;
             obj.Hold(-1, npc.Id);
+            AnnounceThrowHold(obj, pick.Thing, npcClaim, npcObjectId, holderNpcId: npc.Id);
             PositionHeldOverActor(obj, nx, ny, npc.Facing, 0f);
             _npcThrowWindup[npc.Id] = 0.45f;
             _npcThrowCooldown[npc.Id] = 4.5f;
@@ -888,6 +937,7 @@ public sealed partial class WorldScene
         held.Z = tuning.HoldHeight;
         var launch = ThrowPhysics.Aim(fromX, fromY, tuning.HoldHeight, targetX, targetY, held.Def.Weight, tuning, fx, fy);
         held.Release(launch, SpinFor(held, launch.Vx));
+        AnnounceThrowLaunch(held);
         npc.Anim.Reach();
         PlayThrowSfx(held.Def.ThrowSfx, fromX, 0.8f);
     }
@@ -1430,6 +1480,8 @@ public sealed partial class WorldScene
 
         const float dt = 1f / 60f;
         var kind = mode.Trim().ToLowerInvariant();
+        if (kind.StartsWith("lan_", StringComparison.Ordinal))
+            return DebugStageThrowLan(kind, px, py);
         switch (kind)
         {
             case "carry":

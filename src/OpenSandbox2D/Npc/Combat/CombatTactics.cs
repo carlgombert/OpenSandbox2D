@@ -483,7 +483,7 @@ public static class CombatTactics
         agent.Brain.StatusIcon = NpcStatusIcon.None;
     }
 
-    private static bool TryDuckToCover(
+    internal static bool TryDuckToCover(
         NpcAgent agent,
         TileMap map,
         NavGrid nav,

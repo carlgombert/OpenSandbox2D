@@ -105,7 +105,8 @@ public sealed class NpcSync
                        npc.InBed != s.InBed ||      // climbing in or out of bed is a jump, not a glide
                        (npc.IsDead && s.Health > 0); // respawning cast character snaps cleanly into place
             npc.MapId = s.MapId;
-            if (jump)
+            // A body someone carries follows the carrier here (WorldScene.ThrowNet), not the host's last snapshot.
+            if (jump && !npc.BeingCarried)
             {
                 npc.X = s.X;
                 npc.Y = s.Y;
@@ -135,6 +136,19 @@ public sealed class NpcSync
         }
     }
 
+    /// <summary>
+    /// Guest: the host's NPC fired at (<paramref name="targetX"/>, <paramref name="targetY"/>). Snapshots carry no
+    /// aim, so the gun keeps pointing where it last fired; without this a guest saw every armed NPC aiming at them,
+    /// even while the militia was shooting at another player.
+    /// </summary>
+    public static void AimAtShot(INpcRoster roster, string npcId, float targetX, float targetY)
+    {
+        if (roster.Find(npcId) is not { } npc)
+            return;
+        npc.AimTargetX = targetX;
+        npc.AimTargetY = targetY;
+    }
+
     /// <summary>Guest: glide every NPC toward its last snapshot position.</summary>
     public void Update(IEnumerable<Npc> npcs, float dt)
     {
@@ -144,7 +158,7 @@ public sealed class NpcSync
         var k = 1f - MathF.Exp(-FollowRate * dt);
         foreach (var npc in npcs)
         {
-            if (!_targets.TryGetValue(npc.Id, out var t))
+            if (npc.BeingCarried || !_targets.TryGetValue(npc.Id, out var t))
                 continue;
             npc.X += (t.X - npc.X) * k;
             npc.Y += (t.Y - npc.Y) * k;

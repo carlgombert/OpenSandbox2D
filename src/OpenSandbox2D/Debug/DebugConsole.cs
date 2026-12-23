@@ -38,6 +38,8 @@ public sealed class DebugConsole
     public Func<string[], string>? OnSpar { get; set; }
     /// <summary><c>throw spawn &lt;kind|all&gt; | ko [npc] | npcthrow | list | clear</c>; set by the game.</summary>
     public Func<string[], string>? OnThrow { get; set; }
+    /// <summary><c>militia [5 | nn on | nn off]</c>: neural 5-star militia; set by the game.</summary>
+    public Func<string[], string>? OnMilitia { get; set; }
     private string _buffer = string.Empty;
     private RenderFxConfig _fx;
 
@@ -160,7 +162,7 @@ public sealed class DebugConsole
         switch (cmd)
         {
             case "help":
-                _history.Add("help echo set_time fx season date weather give npc wanted npc_goto cutscene story lan music ach spar throw");
+                _history.Add("help echo set_time fx season date weather give npc wanted npc_goto cutscene story lan music ach spar throw militia");
                 break;
             case "weather":
                 _history.Add(OnWeather is null ? "weather: unavailable" : OnWeather(parts[1..]));
@@ -180,6 +182,9 @@ public sealed class DebugConsole
                 break;
             case "wanted":
                 _history.Add(_onWanted is null ? "wanted: unavailable" : _onWanted(parts[1..]));
+                break;
+            case "militia":
+                _history.Add(OnMilitia is null ? "militia: unavailable" : OnMilitia(parts[1..]));
                 break;
             case "npc":
                 _history.Add(_onNpc is null ? "npc: unavailable" : _onNpc(parts[1..]));

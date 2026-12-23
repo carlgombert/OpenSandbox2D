@@ -128,6 +128,7 @@ public partial class Game1
         _remotes.Clear();
         _npcSync.Clear();
         _lanNpcShots.Clear();
+        _throwLedger.Clear();
         LocalNetId = 0;
         _lanHostPolice = true;
         SyncPoliceEnabled();
@@ -174,6 +175,7 @@ public partial class Game1
         world.NetGuest = IsLanGuest;
         world.RemotePlayers = _remotes.Values;
         world.NetSirens = IsLanGuest ? _npcSync.Sirens : null;
+        WireThrowNet(world);
         if (!LanActive)
             world.NetOutbox.Clear();
     }
@@ -183,7 +185,10 @@ public partial class Game1
         foreach (var msg in world.NetOutbox)
         {
             if (_netHost is not null)
+            {
+                NoteHostThrowOutgoing(msg);
                 _netHost.Broadcast(msg);
+            }
             else
                 _netClient?.Send(msg);
         }
@@ -223,6 +228,7 @@ public partial class Game1
             return;
 
         SendGuestWarrants(dt);
+        TickThrowLedger();
         if (Tick(ref _lanStateTimer, dt, NetProtocol.PlayerStateInterval))
         {
             if (LocalState() is { } state)
@@ -302,7 +308,8 @@ public partial class Game1
                 HandleGuestMeleeAction(netId, ma, world, host);
                 break;
             default:
-                if (!HandleHostMarketNetMessage(netId, message) && !HandleHostBusinessNetMessage(netId, message))
+                if (!HandleHostThrowNetMessage(netId, message, world) && !HandleHostMarketNetMessage(netId, message) &&
+                    !HandleHostBusinessNetMessage(netId, message))
                     HandleHostArenaNetMessage(netId, message);
                 break;
         }
@@ -431,6 +438,7 @@ public partial class Game1
             case NpcShotMessage ns when _lanJoined:
                 _lanNpcShots.Add(new ShotRequest(ns.NpcId, ns.TargetX, ns.TargetY,
                     string.IsNullOrEmpty(ns.WeaponId) ? null : ns.WeaponId));
+                NpcSync.AimAtShot(new NpcWorldRoster(_npcWorld), ns.NpcId, ns.TargetX, ns.TargetY);
                 break;
             case WantedMessage wanted when _lanJoined:
                 ApplyWantedMirror(wanted);
@@ -468,7 +476,8 @@ public partial class Game1
                 world?.ApplyNetMeleeAction(ma, out _);
                 break;
             default:
-                if (_lanJoined && !HandleGuestMarketNetMessage(message) && !HandleGuestBusinessNetMessage(message))
+                if (_lanJoined && !HandleGuestThrowNetMessage(message, world) && !HandleGuestMarketNetMessage(message) &&
+                    !HandleGuestBusinessNetMessage(message))
                     HandleGuestArenaNetMessage(message);
                 break;
         }
@@ -582,7 +591,10 @@ public partial class Game1
                 AimY: s.AimY,
                 TalkingToNpcId: string.IsNullOrEmpty(s.TalkingToNpcId) ? null : s.TalkingToNpcId,
                 WeaponEquipped: !string.IsNullOrEmpty(s.WeaponId),
-                IsUnconscious: rp.IsUnconscious));
+                IsUnconscious: rp.IsUnconscious,
+
+                HealthRatio: Math.Clamp(s.Health / (float)Player.DefaultMaxHealth, 0f, 1f),
+                WeaponId: string.IsNullOrEmpty(s.WeaponId) ? null : s.WeaponId));
         }
 
         return _lanObs;

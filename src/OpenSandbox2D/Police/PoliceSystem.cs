@@ -1186,6 +1186,7 @@ public sealed class PoliceSystem
         var agent = npcWorld.AddDynamicNpc(npc);
         agent.Brain.IsPoliceOfficer = true;
         agent.Brain.SquadRole = role;
+        agent.Brain.NeuralMilitia = arch.Neural;
         var wantsDetain = !playerArmed &&
                           state.Stars <= _config.MaxSurrenderStars &&
                           (!state.LethalAuthorized || state.RecentResistanceTimer <= 0f);

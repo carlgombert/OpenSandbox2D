@@ -3,7 +3,10 @@ using OpenSandbox2D.Story;
 
 namespace OpenSandbox2D.NpcAi;
 
-/// <summary>Host-observed snapshot of one player (solo = 1 entry, LAN = 2..4 entries). Pure C#.</summary>
+/// <summary>
+/// Host-observed snapshot of one player (solo = 1 entry, LAN = 2..4 entries). <see cref="HealthRatio"/> and
+/// <see cref="WeaponId"/> (the weapon in hand, null when none) feed the neural militia's view of its target. Pure C#.
+/// </summary>
 public readonly record struct PlayerObservation(
     int PlayerId,
     string MapId,
@@ -17,7 +20,10 @@ public readonly record struct PlayerObservation(
     float AimY = 0f,
     string? TalkingToNpcId = null,
     bool WeaponEquipped = false,
-    bool IsUnconscious = false);
+    bool IsUnconscious = false,
+
+    float HealthRatio = 1f,
+    string? WeaponId = null);
 
 public enum WorldStimulusKind
 {

@@ -580,7 +580,7 @@ public sealed partial class ArenaBotBrain
     /// Aim angle a neural bot ends up with after one tick of aim action <paramref name="aim"/>.
     /// Shared by live execution and by expert-label projection so both use the same actuator.
     /// </summary>
-    private static float NeuralAimOutcome(
+    internal static float NeuralAimOutcome(
         int aim,
         float aimAngle,
         bool hasVisibleTarget,
@@ -784,7 +784,7 @@ public sealed partial class ArenaBotBrain
     }
 
     /// <summary>A walkable point beside the threat, a quarter-turn round it (<paramref name="side"/> +1 left, -1 right).</summary>
-    private static (float X, float Y) FlankPoint(float cx, float cy, float threatX, float threatY, float side)
+    internal static (float X, float Y) FlankPoint(float cx, float cy, float threatX, float threatY, float side)
     {
         float dx = cx - threatX, dy = cy - threatY;
         float dist = MathF.Sqrt(dx * dx + dy * dy);
@@ -794,7 +794,7 @@ public sealed partial class ArenaBotBrain
     }
 
     /// <summary>A point about ten tiles further from the threat, along the line through the bot.</summary>
-    private static (float X, float Y) RetreatPoint(float cx, float cy, float threatX, float threatY)
+    internal static (float X, float Y) RetreatPoint(float cx, float cy, float threatX, float threatY)
     {
         float dx = cx - threatX, dy = cy - threatY;
         float len = MathF.Max(1f, MathF.Sqrt(dx * dx + dy * dy));

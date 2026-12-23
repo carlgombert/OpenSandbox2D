@@ -246,6 +246,8 @@ public sealed class NpcBlackboard
     public bool PoliceArrestOnly { get; set; }
     public bool PoliceTargetArmed { get; set; }
     public bool PoliceStandingDown { get; set; }
+    /// <summary>5-star militia unit fought by the arena neural policy (see <see cref="NeuralMilitiaTactics"/>).</summary>
+    public bool NeuralMilitia { get; set; }
     public float WitnessReportTimer { get; set; }
     public int? WitnessedCrimePlayerId { get; set; }
     public CrimeKind WitnessedCrimeKind { get; set; }

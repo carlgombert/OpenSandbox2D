@@ -380,4 +380,69 @@ public sealed class MeleeLanTests
         Assert.NotNull(receivedAtGuest);
         Assert.Equal(poseSnap.Entries, receivedAtGuest!.Entries);
     }
+
+    /// <summary>Guest-side sim: local player "p:1" held by remote "p:0", whose pose is <paramref name="holderState"/>.</summary>
+    private static (MeleeSim Sim, MeleeActor Victim, Consciousness HMind, Health HHp) HeldByRemote()
+    {
+        var sim = new MeleeSim(Config);
+        var vMind = new Consciousness();
+        var vHp = new Health(100);
+        var hMind = new Consciousness();
+        var hHp = new Health(100);
+        sim.BeginFrame();
+        var victim = sim.SyncActor("p:1", vMind, vHp, 11f, 0f, -1f, 0f, default, playerId: 1);
+        SyncHolder(sim, hMind, hHp, FighterState.Clinch);
+        Assert.True(sim.ApplyRemoteGrab("p:0", "p:1", 1f, 0f, false));
+        Assert.Equal(FighterState.Held, victim.Fighter.State);
+        return (sim, victim, hMind, hHp);
+    }
+
+    private static void SyncHolder(MeleeSim sim, Consciousness mind, Health hp, FighterState state) =>
+        sim.SyncRemoteActor("p:0", mind, hp, 0f, 0f, 1f, 0f, state, MeleeMove.None, 0f, 1f, 0f, 0f, 0f, 1,
+            false, 0f, false, false, 0f, 100);
+
+    private static void StepVictim(MeleeSim sim, Consciousness hMind, Health hHp, FighterState? holder, float dt)
+    {
+        sim.BeginFrame();
+        sim.SyncActor("p:1", sim.Get("p:1")!.Mind, sim.Get("p:1")!.Health, 11f, 0f, -1f, 0f, default, playerId: 1);
+        if (holder is { } st)
+            SyncHolder(sim, hMind, hHp, st);
+        sim.Step(dt, new OpenWorld());
+        sim.ClearEvents();
+    }
+
+    [Fact]
+    public void Lan_HeldPlayer_IsFreed_WhenTheRemoteHolderLeaves()
+    {
+        // The holder disconnects, changes map or dies: the scene stops syncing it.
+        var (sim, victim, hMind, hHp) = HeldByRemote();
+        StepVictim(sim, hMind, hHp, holder: null, 1f / 60f);
+        Assert.Equal(FighterState.Idle, victim.Fighter.State);
+        Assert.Null(victim.Fighter.HeldById);
+    }
+
+    [Fact]
+    public void Lan_HeldPlayer_IsFreed_WhenTheRemoteHolderStopsHolding_AfterAGrace()
+    {
+        // The holder's machine let go but the release never arrived: its pose shows it standing idle.
+        var (sim, victim, hMind, hHp) = HeldByRemote();
+        const float dt = 1f / 60f;
+        for (int i = 0; i < 20; i++)
+            StepVictim(sim, hMind, hHp, FighterState.Idle, dt);
+        Assert.Equal(FighterState.Held, victim.Fighter.State);  // a third of a second: the pose may be late
+        for (int i = 0; i < 40; i++)
+            StepVictim(sim, hMind, hHp, FighterState.Idle, dt);
+        Assert.Equal(FighterState.Idle, victim.Fighter.State);
+        Assert.Null(victim.Fighter.HeldById);
+    }
+
+    [Fact]
+    public void Lan_HeldPlayer_StaysHeld_WhileTheRemoteHolderClinches()
+    {
+        var (sim, victim, hMind, hHp) = HeldByRemote();
+        for (int i = 0; i < 120; i++)
+            StepVictim(sim, hMind, hHp, i % 30 < 20 ? FighterState.Clinch : FighterState.Windup, 1f / 60f);
+        Assert.Equal(FighterState.Held, victim.Fighter.State);
+        Assert.Equal("p:0", victim.Fighter.HeldById);
+    }
 }

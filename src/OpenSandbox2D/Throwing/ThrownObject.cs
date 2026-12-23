@@ -57,6 +57,16 @@ public sealed class ThrownObject
     public int ThrowerPlayerId { get; set; } = -1;
     public string? ThrowerNpcId { get; set; }
 
+    /// <summary>LAN: the object's id on every machine (empty in a solo game).</summary>
+    public string NetId { get; set; } = "";
+    /// <summary>LAN: what the host's ledger calls the thing while it is held (see <c>ThrowLedger</c>).</summary>
+    public string ClaimKey { get; set; } = "";
+    /// <summary>
+    /// LAN: a copy of another machine's throw. It flies here for the eye and can strike the local player, but its
+    /// owner decides where it ends and the host applies what it does to NPCs.
+    /// </summary>
+    public bool NetMirror { get; set; }
+
     /// <summary>Ids of people this throw already struck (each is hit once).</summary>
     public HashSet<string> Struck { get; } = new(StringComparer.OrdinalIgnoreCase);
 

@@ -300,6 +300,7 @@ public partial class Game1 : Game
         var looks = LookCatalog.LoadFromFile(Path.Combine(_dataDir, "player_looks.json"));
         _gameHud = new GameHud(_uiPainter, _gameFont, _inventory, _items, locations, _props, looks, _sfx);
         var lookComposer = new PlayerLookComposer(_sprites, looks);
+        InitMilitia();
         _wardrobe = new WardrobeFlow(_gameHud, lookComposer, looks, _wallet, 0, _log.Error);
         _wardrobe.LookChanged += OnWardrobeLookChanged;
         _wardrobe.LookChanged += _ => RememberLook();
@@ -338,7 +339,9 @@ public partial class Game1 : Game
             OnMusic = OnConsoleMusic,
             OnWeather = OnConsoleWeather,
             OnSpar = OnConsoleSpar,
-            OnThrow = OnConsoleThrow
+            OnThrow = OnConsoleThrow,
+
+            OnMilitia = OnConsoleMilitia
         };
         _screenshots = new ScreenshotService(GraphicsDevice, shotDir, _log);
 
@@ -600,6 +603,10 @@ public partial class Game1 : Game
         {
             StageHarnessRoyale(world, ui == "arena_royale" ? "play" : ui["arena_royale_".Length..]);
         }
+        else if (ui.StartsWith("militia", StringComparison.Ordinal))
+        {
+            StageHarnessMilitia(world, ui);
+        }
         else if (StageHarnessComputer(ui))
         {
             return;
@@ -756,7 +763,10 @@ public partial class Game1 : Game
                 AimY: threatWorld.Combat.AimY,
                 TalkingToNpcId: _dialogue.IsActive ? _talkingNpcId : null,
                 WeaponEquipped: threatWorld.EquippedWeaponId is not null,
-                IsUnconscious: p.IsUnconscious);
+                IsUnconscious: p.IsUnconscious,
+
+                HealthRatio: p.Health.Max > 0 ? (float)p.Health.Current / p.Health.Max : 0f,
+                WeaponId: threatWorld.EquippedWeaponId);
             // LAN host away (train ride, detention): the town keeps running for the guests, but nobody can see,
             // chase or arrest a host who isn't there.
             var hostAway = IsLanHost && (_cutscene.Active || threatWorld.IsDetained);

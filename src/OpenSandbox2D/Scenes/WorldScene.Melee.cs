@@ -289,7 +289,8 @@ public sealed partial class WorldScene
 
     private MeleeInput ComputeNpcMeleeInput(Npc npc, MeleeActor playerActor, float dt)
     {
-        if (npc.IsUnconscious || npc.Anim.IsGettingUp || _player.Health.IsDead)
+        // The target may be a LAN guest: a dead host must not switch off NPCs brawling with the living.
+        if (npc.IsUnconscious || npc.Anim.IsGettingUp || playerActor.Health.IsDead)
             return default;
 
         var existing = _meleeSim.Get(npc.Id);

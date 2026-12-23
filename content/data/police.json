@@ -58,7 +58,7 @@
       "fineAmount": 400,
       "lethalByDefault": true,
       "followThroughDoors": true,
-      "spawnMix": ["riot", "riot", "commander"]
+      "spawnMix": ["spetsnaz", "spetsnaz", "commander"]
     }
   ],
   "crimes": {
@@ -147,7 +147,27 @@
       "fireInterval": 0.36,
       "burstMagSize": 10,
       "reloadSeconds": 1.55,
-      "sirenLights": true
+      "sirenLights": true,
+      "neural": true
+    },
+    {
+      "id": "spetsnaz",
+      "nameEn": "Spetsnaz Operator",
+      "sprite": "militia_spetsnaz",
+      "color": "graphite",
+      "weapon": "militia_rifle",
+      "maxHealth": 140,
+      "armor": 0.35,
+      "sightRange": 230,
+      "sightFovDeg": 165,
+      "preferredRangeMin": 48,
+      "preferredRangeMax": 164,
+      "telegraphSeconds": 0.22,
+      "fireInterval": 0.42,
+      "burstMagSize": 10,
+      "reloadSeconds": 1.6,
+      "sirenLights": true,
+      "neural": true
     }
   ],
   "existingOfficers": [

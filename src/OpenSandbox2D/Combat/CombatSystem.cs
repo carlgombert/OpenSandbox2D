@@ -376,6 +376,8 @@ public sealed class CombatSystem
             WeaponId = "thrown",
             Npc = npc,
             FromPlayer = IsLocalOwner(ownerPlayerId),
+            // A LAN guest's throw applied on the host: the guest is the attacker, not the host's player.
+            Remote = Net.NetProtocol.IsRemoteSimId(ownerPlayerId),
             Damage = damage,
             OwnerPlayerId = ownerPlayerId,
             OwnerNpcId = ownerNpcId,

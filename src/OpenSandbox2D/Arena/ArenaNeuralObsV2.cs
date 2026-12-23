@@ -224,6 +224,24 @@ public static class ArenaNeuralObsV2
         legal[..LegalCount].CopyTo(obs.Slice(MaskMoveOffset, LegalCount));
 
         // Enemy slots
+        FillEnemySlots(obs, tracker, primaryTarget is not null && primaryHasLos ? primaryTarget.Key : null, cx, cy, aimAngle, match, bot);
+    }
+
+    /// <summary>
+    /// Writes the <see cref="SlotCount"/> enemy slots from <paramref name="tracker"/>: slot 0 is the track keyed
+    /// <paramref name="primaryKey"/> when it is in sight, the rest in sight first, then most recent, then nearest.
+    /// Kill counts come from <paramref name="match"/> when given (zero otherwise, as in the open world).
+    /// </summary>
+    internal static void FillEnemySlots(
+        Span<float> obs,
+        ArenaEnemyTracker tracker,
+        string? primaryKey,
+        float cx,
+        float cy,
+        float aimAngle,
+        ArenaMatchState? match,
+        ArenaCombatant? bot)
+    {
         var tracks = tracker.Tracks;
         Span<int> order = stackalloc int[Math.Max(1, tracks.Count)];
         int n = 0;
@@ -233,8 +251,8 @@ public static class ArenaNeuralObsV2
             var t = tracks[i];
             if (!t.Known)
                 continue;
-            if (primaryTarget is not null && primaryHasLos && t.Visible
-                && string.Equals(t.Key, primaryTarget.Key, StringComparison.OrdinalIgnoreCase))
+            if (primaryKey is not null && t.Visible
+                && string.Equals(t.Key, primaryKey, StringComparison.OrdinalIgnoreCase))
             {
                 primaryIdx = i;
                 continue;
@@ -280,8 +298,8 @@ public static class ArenaNeuralObsV2
     private static void FillSlot(
         Span<float> s,
         ArenaEnemyTrack t,
-        ArenaMatchState match,
-        ArenaCombatant bot,
+        ArenaMatchState? match,
+        ArenaCombatant? bot,
         float cx,
         float cy,
         float aimAngle,
@@ -317,10 +335,13 @@ public static class ArenaNeuralObsV2
         s[23] = t.Disarmed ? 1f : 0f;
         s[24] = t.Bleeding ? 1f : 0f;
         s[25] = t.IsHunter ? 1f : 0f;
-        var enemy = match.Find(t.Key);
-        if (enemy is not null)
-            s[26] = Math.Clamp(enemy.KillsOn(bot.Key) / 5f, 0f, 2f);
-        s[27] = Math.Clamp(bot.KillsOn(t.Key) / 5f, 0f, 2f);
+        if (match is not null && bot is not null)
+        {
+            var enemy = match.Find(t.Key);
+            if (enemy is not null)
+                s[26] = Math.Clamp(enemy.KillsOn(bot.Key) / 5f, 0f, 2f);
+            s[27] = Math.Clamp(bot.KillsOn(t.Key) / 5f, 0f, 2f);
+        }
         s[28] = t.Heard ? 1f : 0f;
     }
 
