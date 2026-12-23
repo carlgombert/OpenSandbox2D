@@ -7,7 +7,9 @@ public enum MissionGroup
     Intro,
     Main,
     Side,
-    Job
+    Job,
+    /// <summary>Jobs an owned business offers (content/story/missions/90_biz_*.json). Started from the owner's office, never from the journal.</summary>
+    Business
 }
 
 /// <summary>One journal step. Done once <see cref="Done"/> has held at least once (latched as a flag).</summary>
@@ -109,7 +111,7 @@ public sealed class MissionDef
         }
 
         var group = ParseGroup(Opt(root, "group"), ctx);
-        var defaultFreePlay = group is MissionGroup.Side or MissionGroup.Job;
+        var defaultFreePlay = group is MissionGroup.Side or MissionGroup.Job or MissionGroup.Business;
         var freePlay = root.TryGetProperty("freePlay", out var fp)
             ? fp.ValueKind == JsonValueKind.True
             : defaultFreePlay;
@@ -138,6 +140,7 @@ public sealed class MissionDef
         "main" => MissionGroup.Main,
         "side" => MissionGroup.Side,
         "job" => MissionGroup.Job,
+        "business" => MissionGroup.Business,
         _ => throw new InvalidDataException($"{ctx}: unknown group '{raw}'.")
     };
 

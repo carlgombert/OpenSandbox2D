@@ -9,7 +9,10 @@
       "area": [3, 14, 19, 11],
       "item": "chicken",
       "freePlay": true,
-      "when": { "flag": "chipotle_no_chicken", "notFlag": "chicken_delivered" },
+      "when": { "any": [
+        { "flag": "chipotle_no_chicken", "notFlag": "chicken_delivered" },
+        { "flag": "mission_biz_chpt_hens_active", "notFlag": "bizjob_chpt_hens_delivered" }
+      ] },
       "walkSpeed": 0.9,
       "runSpeed": 6.8,
       "scare": 2.6,

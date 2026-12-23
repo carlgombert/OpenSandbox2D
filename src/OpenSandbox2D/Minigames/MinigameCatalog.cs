@@ -50,6 +50,16 @@ public sealed class MinigameCatalog
 
     public bool TryGet(string id, out MinigameDef def) => _byId.TryGetValue(id, out def!);
 
+    /// <summary>One catalog from several files (story minigames plus business job minigames). Ids must not clash.</summary>
+    public static MinigameCatalog Merge(params MinigameCatalog[] catalogs)
+    {
+        var all = catalogs.SelectMany(c => c.All).ToList();
+        var clash = all.GroupBy(d => d.Id, StringComparer.OrdinalIgnoreCase).FirstOrDefault(g => g.Count() > 1);
+        if (clash is not null)
+            throw new InvalidDataException($"Minigame id '{clash.Key}' is defined twice.");
+        return new MinigameCatalog(all);
+    }
+
     public static MinigameCatalog LoadFromFile(string path) =>
         File.Exists(path) ? Parse(File.ReadAllText(path), path) : Empty;
 

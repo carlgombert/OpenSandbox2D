@@ -28,6 +28,8 @@ public static partial class NetCodec
                     w.Write(s.DayLow);
                     w.Write(s.DayVolume);
                     w.Write(s.VarianceMult);
+                    w.Write(s.TotalPlayerShares);
+                    w.Write(s.ControllingOwnerId);
                 }
                 w.Write(m.News.Count);
                 foreach (var n in m.News)
@@ -102,7 +104,8 @@ public static partial class NetCodec
                 for (var i = 0; i < sCount; i++)
                     stocks.Add(new MarketStockNet(
                         r.ReadString(), r.ReadDouble(), r.ReadDouble(), r.ReadDouble(),
-                        r.ReadDouble(), r.ReadDouble(), r.ReadDouble(), r.ReadDouble()));
+                        r.ReadDouble(), r.ReadDouble(), r.ReadDouble(), r.ReadDouble(),
+                        r.ReadInt32(), r.ReadInt32()));
 
                 var nCount = ReadCount(r);
                 var news = new List<MarketNewsNet>(nCount);

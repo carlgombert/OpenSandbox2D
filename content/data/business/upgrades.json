@@ -1,0 +1,527 @@
+[
+  {
+    "id": "recw_racks",
+    "ticker": "RECW",
+    "nameEn": "Olympic Squat Rack Expansion",
+    "descriptionEn": "Adds an extra squat rack & fresh gym mirror to eliminate leg-day queues.",
+    "cost": 650,
+    "worldProps": [
+      {
+        "mapId": "interior_recwell",
+        "x": 6,
+        "y": 4,
+        "propId": "gym_squat_rack",
+        "solid": true
+      },
+      {
+        "mapId": "interior_recwell",
+        "x": 6,
+        "y": 2,
+        "propId": "gym_mirror",
+        "solid": false
+      }
+    ]
+  },
+  {
+    "id": "recw_smoothie",
+    "ticker": "RECW",
+    "nameEn": "Protein & Kvas Recovery Counter",
+    "descriptionEn": "Installs a lobby recovery bar serving shakes and kvas after workouts.",
+    "cost": 520,
+    "worldProps": [
+      {
+        "mapId": "interior_recwell",
+        "x": 24,
+        "y": 4,
+        "propId": "kvass_barrel",
+        "solid": true
+      },
+      {
+        "mapId": "interior_recwell",
+        "x": 26,
+        "y": 4,
+        "propId": "plant_pot",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "recw_hvac",
+    "ticker": "RECW",
+    "nameEn": "Modern HVAC & Locker Heating",
+    "descriptionEn": "Insulates the gym against winter energy spikes and boosts member comfort.",
+    "cost": 780,
+    "worldProps": [
+      {
+        "mapId": "interior_recwell",
+        "x": 2,
+        "y": 4,
+        "propId": "arena_locker",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "ivnf_showroom",
+    "ticker": "IVNF",
+    "nameEn": "Executive Showroom Wing",
+    "descriptionEn": "Showcases mahogany desks and velvet seating right on Ivan's floor.",
+    "cost": 480,
+    "worldProps": [
+      {
+        "mapId": "interior_shop",
+        "x": 16,
+        "y": 6,
+        "propId": "desk_barbu",
+        "solid": true
+      },
+      {
+        "mapId": "interior_shop",
+        "x": 18,
+        "y": 6,
+        "propId": "plant_pot",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "ivnf_workshop",
+    "ticker": "IVNF",
+    "nameEn": "In-House Upholstery Bench",
+    "descriptionEn": "Repairs and finishes pieces locally to cut wholesale supplier drag.",
+    "cost": 420,
+    "worldProps": [
+      {
+        "mapId": "interior_shop",
+        "x": 18,
+        "y": 4,
+        "propId": "workbench",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "ivnf_honor",
+    "ticker": "IVNF",
+    "nameEn": "Rîbniţa Craftsmanship Plaque",
+    "descriptionEn": "Certified local woodworking display that reassures apartment buyers.",
+    "cost": 320,
+    "worldProps": [
+      {
+        "mapId": "interior_shop",
+        "x": 17,
+        "y": 2,
+        "propId": "board_honor",
+        "solid": false
+      }
+    ]
+  },
+  {
+    "id": "rht_felt",
+    "ticker": "RHT",
+    "nameEn": "Refelted VIP Gaming Tables",
+    "descriptionEn": "Crisp emerald felt and brass trim raise floor prestige and high-roller margins.",
+    "cost": 720,
+    "worldProps": [
+      {
+        "mapId": "interior_bar",
+        "x": 11,
+        "y": 4,
+        "propId": "plant_pot",
+        "solid": true
+      },
+      {
+        "mapId": "interior_bar",
+        "x": 13,
+        "y": 2,
+        "propId": "lamp_floor",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "rht_shelf",
+    "ticker": "RHT",
+    "nameEn": "Top-Shelf Cellar & Espresso Bar",
+    "descriptionEn": "Upgrades Olga's bar inventory with regional aged brandy and fresh espresso.",
+    "cost": 560,
+    "worldProps": [
+      {
+        "mapId": "interior_bar",
+        "x": 10,
+        "y": 2,
+        "propId": "bottle_shelf",
+        "solid": false
+      }
+    ]
+  },
+  {
+    "id": "rht_neon",
+    "ticker": "RHT",
+    "nameEn": "Evening Lounge Lighting",
+    "descriptionEn": "Warm hospitality lamps pull courtyard foot traffic into the bar.",
+    "cost": 480,
+    "worldProps": [
+      {
+        "mapId": "interior_bar",
+        "x": 6,
+        "y": 2,
+        "propId": "neon_bar",
+        "solid": false
+      }
+    ]
+  },
+  {
+    "id": "chpt_poultry",
+    "ticker": "CHPT",
+    "nameEn": "Dedicated Poultry Supply Contract",
+    "descriptionEn": "Locks in daily farm chicken deliveries so Zoya never runs out mid-lunch.",
+    "cost": 750,
+    "worldProps": [
+      {
+        "mapId": "interior_chipotle",
+        "x": 32,
+        "y": 8,
+        "propId": "crate_stack",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "chpt_seating",
+    "ticker": "CHPT",
+    "nameEn": "Expanded Dining & Guac Bar",
+    "descriptionEn": "Adds extra dining tables and warm greenery for rail commuters.",
+    "cost": 680,
+    "worldProps": [
+      {
+        "mapId": "interior_chipotle",
+        "x": 31,
+        "y": 14,
+        "propId": "chipotle_table_a",
+        "solid": true
+      },
+      {
+        "mapId": "interior_chipotle",
+        "x": 34,
+        "y": 14,
+        "propId": "plant_pot",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "chpt_kitchen",
+    "ticker": "CHPT",
+    "nameEn": "High-Efficiency Grill Hood",
+    "descriptionEn": "Cuts gas utility bills on the grill line and keeps the kitchen cool for staff.",
+    "cost": 620,
+    "worldProps": [
+      {
+        "mapId": "interior_chipotle",
+        "x": 37,
+        "y": 8,
+        "propId": "plant_pot",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "rpw_conveyor",
+    "ticker": "RPW",
+    "nameEn": "Automated Can-Press Module",
+    "descriptionEn": "Modernizes the Pressworks floor with faster stamping output.",
+    "cost": 740,
+    "worldProps": [
+      {
+        "mapId": "interior_pressworks_factory",
+        "x": 12,
+        "y": 4,
+        "propId": "can_press_machine",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "rpw_furnace",
+    "ticker": "RPW",
+    "nameEn": "Heat-Recovery Boiler Upgrade",
+    "descriptionEn": "Slashes thermal power overhead during winter runs.",
+    "cost": 690,
+    "worldProps": [
+      {
+        "mapId": "interior_pressworks_factory",
+        "x": 20,
+        "y": 4,
+        "propId": "boiler_tank",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "rpw_iso",
+    "ticker": "RPW",
+    "nameEn": "ISO-9001 Export Quality Board",
+    "descriptionEn": "Formal quality certification unlocks higher-value regional buyers.",
+    "cost": 540,
+    "worldProps": [
+      {
+        "mapId": "interior_factory_office",
+        "x": 8,
+        "y": 2,
+        "propId": "board_honor",
+        "solid": false
+      }
+    ]
+  },
+  {
+    "id": "aqr_lighting",
+    "ticker": "AQR",
+    "nameEn": "Deep-Sea Gallery Benches & Plaques",
+    "descriptionEn": "Turns the Aquarium into a proper regional attraction.",
+    "cost": 620,
+    "worldProps": [
+      {
+        "mapId": "interior_aquarium",
+        "x": 54,
+        "y": 6,
+        "propId": "aq_bench",
+        "solid": true
+      },
+      {
+        "mapId": "interior_aquarium",
+        "x": 55,
+        "y": 4,
+        "propId": "aq_plaque",
+        "solid": false
+      }
+    ]
+  },
+  {
+    "id": "aqr_coldstorage",
+    "ticker": "AQR",
+    "nameEn": "Cold-Storage Fish Filtration",
+    "descriptionEn": "Modern tank pumps cut utility drag and boost specimen margins.",
+    "cost": 680,
+    "worldProps": [
+      {
+        "mapId": "interior_aquarium",
+        "x": 59,
+        "y": 6,
+        "propId": "water_barrel",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "styl_salon",
+    "ticker": "STYL",
+    "nameEn": "Arkady's Gilded Salon Suite",
+    "descriptionEn": "Extra styling mirrors & knitwear display racks lift boutique prices.",
+    "cost": 460,
+    "worldProps": [
+      {
+        "mapId": "interior_clothes",
+        "x": 5,
+        "y": 2,
+        "propId": "mirror_tall",
+        "solid": false
+      },
+      {
+        "mapId": "interior_clothes",
+        "x": 2,
+        "y": 4,
+        "propId": "shelf_knitwear",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "cmot_lounge",
+    "ticker": "CMOT",
+    "nameEn": "Red-Lamp Taproom Lounge",
+    "descriptionEn": "Warm booth lamps and extra tables keep karaoke nights full.",
+    "cost": 540,
+    "worldProps": [
+      {
+        "mapId": "interior_como_tap",
+        "x": 17,
+        "y": 4,
+        "propId": "como_red_lamp",
+        "solid": true
+      },
+      {
+        "mapId": "interior_como_tap",
+        "x": 22,
+        "y": 4,
+        "propId": "como_table_wood",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "rfm_bakery",
+    "ticker": "RFM",
+    "nameEn": "Stone-Milled Grain Storage",
+    "descriptionEn": "Weather-sealed flour crates preserve grain quality all winter.",
+    "cost": 420,
+    "worldProps": [
+      {
+        "mapId": "interior_farmhouse",
+        "x": 5,
+        "y": 4,
+        "propId": "crate_stack",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "drf_lounge",
+    "ticker": "DRF",
+    "nameEn": "Heated Station Waiting Benches",
+    "descriptionEn": "Refurbished benches & timetable boards make commuters love the 6:40.",
+    "cost": 980,
+    "worldProps": [
+      {
+        "mapId": "interior_station",
+        "x": 15,
+        "y": 4,
+        "propId": "bench_station",
+        "solid": true
+      },
+      {
+        "mapId": "interior_station",
+        "x": 20,
+        "y": 2,
+        "propId": "timetable",
+        "solid": false
+      }
+    ]
+  },
+  {
+    "id": "pbb_queue",
+    "ticker": "PBB",
+    "nameEn": "Digital Queue & Private Wealth Desk",
+    "descriptionEn": "Replaces handwritten waitlists with crisp ticket machines.",
+    "cost": 1650,
+    "worldProps": [
+      {
+        "mapId": "interior_moscow_bank",
+        "x": 8,
+        "y": 33,
+        "propId": "queue_machine",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "mhot_concierge",
+    "ticker": "MHOT",
+    "nameEn": "Lobby Concierge & Brass Clock",
+    "descriptionEn": "Elevates Moscow Central Hotel for business travellers.",
+    "cost": 1200,
+    "worldProps": [
+      {
+        "mapId": "interior_moscow_hotel",
+        "x": 13,
+        "y": 4,
+        "propId": "plant_pot",
+        "solid": true
+      },
+      {
+        "mapId": "interior_moscow_hotel",
+        "x": 14,
+        "y": 2,
+        "propId": "clock_wall",
+        "solid": false
+      }
+    ]
+  },
+  {
+    "id": "ctrk_lounge",
+    "ticker": "CTRK",
+    "nameEn": "Troika Velvet Salon Upgrade",
+    "descriptionEn": "Plush armchairs and gilded lamps raise average table play.",
+    "cost": 1450,
+    "worldProps": [
+      {
+        "mapId": "interior_moscow_casino",
+        "x": 8,
+        "y": 4,
+        "propId": "lamp_floor",
+        "solid": true
+      },
+      {
+        "mapId": "interior_moscow_casino",
+        "x": 6,
+        "y": 4,
+        "propId": "plant_pot",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "tcf_manifest",
+    "ticker": "TCF",
+    "nameEn": "Automated Customs Filing Desk",
+    "descriptionEn": "Speeds up border paperwork and cuts clearance delays.",
+    "cost": 480,
+    "worldProps": [
+      {
+        "mapId": "interior_customs",
+        "x": 3,
+        "y": 4,
+        "propId": "filing_cabinet",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "arms_display",
+    "ticker": "ARMS",
+    "nameEn": "Tackle & Optics Showcase",
+    "descriptionEn": "Neat wooden display cases draw river anglers and outdoor buyers.",
+    "cost": 560,
+    "worldProps": [
+      {
+        "mapId": "interior_gunshop",
+        "x": 7,
+        "y": 4,
+        "propId": "rod_rack",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "clin_waiting",
+    "ticker": "CLIN",
+    "nameEn": "Bright Waiting Room & Tea Service",
+    "descriptionEn": "Comfortable seating and warm plants calm nervous patients.",
+    "cost": 540,
+    "worldProps": [
+      {
+        "mapId": "interior_clinic",
+        "x": 15,
+        "y": 4,
+        "propId": "plant_pot",
+        "solid": true
+      }
+    ]
+  },
+  {
+    "id": "arna_scoreboard",
+    "ticker": "ARNA",
+    "nameEn": "Electronic Match Scoreboard",
+    "descriptionEn": "Broadcasts live standings in the lobby, boosting ticket and merch sales.",
+    "cost": 920,
+    "worldProps": [
+      {
+        "mapId": "interior_arena_lobby",
+        "x": 11,
+        "y": 2,
+        "propId": "arena_scoreboard",
+        "solid": false
+      }
+    ]
+  }
+]

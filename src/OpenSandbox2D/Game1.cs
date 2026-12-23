@@ -294,6 +294,7 @@ public partial class Game1 : Game
         LoadStory();
         LoadPolice();
         LoadMarket();
+        LoadBusiness();
         LoadMenus();
         var locations = LocationNames.LoadFromFile(Path.Combine(_dataDir, "locations.json"));
         var looks = LookCatalog.LoadFromFile(Path.Combine(_dataDir, "player_looks.json"));
@@ -717,6 +718,7 @@ public partial class Game1 : Game
         var dt = _timeScale.ScaleDelta((float)gameTime.ElapsedGameTime.TotalSeconds);
         _clock.Update(dt);
         TickMarket(dt);
+        TickBusiness();
         _lightAnimTime += dt;
         SyncSeasonStage();
         UpdateWeather(dt);

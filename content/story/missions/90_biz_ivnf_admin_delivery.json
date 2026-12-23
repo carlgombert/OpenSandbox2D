@@ -1,0 +1,61 @@
+{
+  "id": "biz_ivnf_admin_delivery",
+  "title": "Deliver an order to the Administration",
+  "group": "business",
+  "giver": "shopkeeper_ivan",
+  "summary": "The Administration ordered new curtain rails for the notary's window. Ivan won't close the shop to carry them over.",
+  "start": {
+    "flag": "bizjob_ivnf_admin_delivery_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "pick_up",
+      "en": "Collect the order at Ivan's counter.",
+      "done": {
+        "any": [
+          {
+            "item": "sealed_parcel"
+          },
+          {
+            "flag": "bizjob_ivnf_admin_delivery_delivered"
+          }
+        ]
+      },
+      "target": {
+        "map": "interior_shop",
+        "x": 6,
+        "y": 6.5,
+        "label": "Ivan's counter"
+      }
+    },
+    {
+      "id": "deliver",
+      "en": "Take it to the notary's window at the Administration.",
+      "done": {
+        "flag": "bizjob_ivnf_admin_delivery_delivered"
+      },
+      "target": {
+        "map": "interior_admin",
+        "x": 17,
+        "y": 6,
+        "label": "Notary's window"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_ivnf_admin_delivery_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_ivnf_admin_delivery_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_ivnf_admin_delivery_go"
+      }
+    ]
+  }
+}

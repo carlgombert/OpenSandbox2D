@@ -1,0 +1,18 @@
+[
+  { "id": "regular_waves", "textEn": "A regular waves at the camera", "buzz": 3, "cash": 0 },
+  { "id": "tip_jar", "textEn": "The tip jar is full", "buzz": 1, "cash": 12 },
+  { "id": "photo_sign", "textEn": "Someone is photographing the sign", "buzz": 4, "cash": 0 },
+  { "id": "back_door", "textEn": "Delivery at the back door", "buzz": 2, "cash": 6 },
+  { "id": "kid_waves", "textEn": "A kid is pressing his face to the window", "buzz": 3, "cash": 0 },
+  { "id": "big_order", "textEn": "Somebody is buying for the whole office", "buzz": 2, "cash": 18 },
+  { "id": "pensioner_chat", "textEn": "A pensioner wants to tell the staff about 1974", "buzz": 3, "cash": 0 },
+  { "id": "staff_birthday", "textEn": "It's somebody's birthday on shift", "buzz": 4, "cash": 0 },
+  { "id": "dropped_coins", "textEn": "Coins under the counter", "buzz": 0, "cash": 9 },
+  { "id": "queue_out_door", "textEn": "The queue is out the door", "buzz": 5, "cash": 0, "sectors": ["commerce", "agriculture"] },
+  { "id": "newspaper_man", "textEn": "A man from the newspaper is asking questions", "buzz": 6, "cash": 0, "sectors": ["commerce", "banking", "logistics"] },
+  { "id": "big_deposit", "textEn": "A farmer is depositing a sack of coins", "buzz": 2, "cash": 20, "sectors": ["banking"] },
+  { "id": "early_freight", "textEn": "The freight came in early", "buzz": 3, "cash": 10, "sectors": ["logistics", "steel"] },
+  { "id": "inspector_happy", "textEn": "The safety inspector is smiling", "buzz": 5, "cash": 0, "sectors": ["steel", "energy"] },
+  { "id": "fresh_batch", "textEn": "A fresh batch just came out", "buzz": 3, "cash": 8, "sectors": ["agriculture", "spirits"] },
+  { "id": "wedding_party", "textEn": "A wedding party walks in", "buzz": 4, "cash": 15, "sectors": ["textiles", "commerce"] }
+]

@@ -755,6 +755,150 @@
         "y": 13,
         "r": 0
       }
+    ],
+    "office_rfm": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_styl": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_ivnf": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_tcf": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_cmot": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_rht": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_aqr": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_rpw": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_recw": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_arms": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_clin": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_chpt": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_arna": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_drf": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_mhot": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_ctrk": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_pbb": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 7,
+        "r": 0
+      }
+    ],
+    "office_holdings": [
+      {
+        "id": "plant_pot",
+        "x": 3,
+        "y": 8,
+        "r": 0
+      }
     ]
   }
 }

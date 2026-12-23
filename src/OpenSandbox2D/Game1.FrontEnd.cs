@@ -140,7 +140,11 @@ public partial class Game1 : IFrontEndHost
         _calendar.SetOffset(data.CalendarOffset);
         SyncSeasonStage();
         if (data.Market is not null)
+        {
             _market.LoadState(data.Market);
+            _business?.LoadState(data.Businesses);
+            SyncOwnershipDialogueFlags();
+        }
         else
             ResetMarket();
         foreach (var id in data.DeadNpcs)
@@ -359,7 +363,8 @@ public partial class Game1 : IFrontEndHost
                 .Select(n => n.Id)
                 .ToList(),
             Appearance = ToSaved(inArena ? _arenaSavedLook ?? _wardrobe.Look : _wardrobe.Look),
-            Market = _market?.SaveState()
+            Market = _market?.SaveState(),
+            Businesses = _business?.SaveState()
         };
         for (var i = 0; i < Inventory.Size; i++)
         {

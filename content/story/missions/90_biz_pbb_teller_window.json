@@ -1,0 +1,42 @@
+{
+  "id": "biz_pbb_teller_window",
+  "title": "Cover a teller window",
+  "group": "business",
+  "giver": "teller_kostya",
+  "summary": "Payday. Kostya says it's the best day for selling deposit accounts and the worst for queues.",
+  "start": {
+    "flag": "bizjob_pbb_teller_window_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_pbb_teller_window_worked"
+      },
+      "target": {
+        "map": "interior_moscow_bank",
+        "x": 24,
+        "y": 6.5,
+        "label": "Teller window"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_pbb_teller_window_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_pbb_teller_window_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_pbb_teller_window_go"
+      }
+    ]
+  }
+}

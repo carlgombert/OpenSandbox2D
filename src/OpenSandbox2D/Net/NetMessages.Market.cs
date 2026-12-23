@@ -12,7 +12,9 @@ public readonly record struct MarketStockNet(
     double DayHigh,
     double DayLow,
     double DayVolume,
-    double VarianceMult);
+    double VarianceMult,
+    int TotalPlayerShares = 0,
+    int ControllingOwnerId = -1);
 
 /// <summary>Compact news item in a LAN market snapshot.</summary>
 public sealed record MarketNewsNet(

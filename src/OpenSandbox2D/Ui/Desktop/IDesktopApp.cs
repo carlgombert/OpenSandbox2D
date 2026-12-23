@@ -36,3 +36,16 @@ public sealed class DesktopWindow
         Bounds = app.DefaultBounds;
     }
 }
+
+/// <summary>
+/// An app that takes over the whole screen while it is the top window: it draws its own look instead of the
+/// desktop's window frame and taskbar (the owner's office software). It asks the desktop to close it or to log off.
+/// </summary>
+public interface IFullScreenDesktopApp : IDesktopApp
+{
+    /// <summary>Set by the app to go back to the desktop; the desktop clears it after closing the window.</summary>
+    bool WantsClose { get; set; }
+
+    /// <summary>Set by the app to log off the computer altogether (back to the world).</summary>
+    bool WantsLogOff { get; set; }
+}

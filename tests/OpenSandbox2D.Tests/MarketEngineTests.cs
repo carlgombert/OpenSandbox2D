@@ -695,6 +695,88 @@ public class MarketEngineTests
         Assert.True(engine.GetFactor("gas_energy") > gas);
         Assert.Null(engine.TriggerGameEvent("weather", subjectId: "clear"));
     }
+
+    [Fact]
+    public void MajorityOwnership_EnforcesFloatCapAndStrictOver50Percent()
+    {
+        var cfg = LoadConfig();
+        Assert.All(cfg.Stocks, s => Assert.True(s.TotalShares >= 400 && s.MajorityShares == s.TotalShares / 2 + 1));
+
+        var engine = new MarketEngine(cfg, seed: 101UL, seedHistory: false, startDay: 2, startHour: 10f);
+        var total = engine.TotalSharesOf("IVNF"); // 400
+        var maj = engine.MajorityThreshold("IVNF"); // 201
+        Assert.Equal(400, total);
+        Assert.Equal(201, maj);
+
+        var transitions = new List<(string Ticker, int? Prev, int? Next)>();
+        engine.MajorityOwnerChanged += (t, prev, next) => transitions.Add((t, prev, next));
+
+        var w0 = new Wallet(100_000);
+        var w1 = new Wallet(100_000);
+
+        // Exactly 50% (200 shares) is NOT majority
+        Assert.True(engine.ExecuteTrade(0, "IVNF", true, 200, w0).Ok);
+        Assert.Null(engine.ControllingOwnerOf("IVNF"));
+        Assert.False(engine.IsMajorityOwner(0, "IVNF"));
+        Assert.Equal(200, engine.AvailableFloat("IVNF"));
+        Assert.Empty(transitions);
+
+        // 1 more share crosses >50% -> controlling owner!
+        Assert.True(engine.ExecuteTrade(0, "IVNF", true, 1, w0).Ok);
+        Assert.Equal(0, engine.ControllingOwnerOf("IVNF"));
+        Assert.True(engine.IsMajorityOwner(0, "IVNF"));
+        Assert.Single(transitions);
+        Assert.Equal(("IVNF", null, 0), transitions[0]);
+
+        // LAN player 1 cannot buy more than remaining float (199 shares)
+        Assert.False(engine.EstimateTrade(1, "IVNF", true, 200, w1.Balance).CanExecute);
+        Assert.True(engine.ExecuteTrade(1, "IVNF", true, 199, w1).Ok);
+        Assert.Equal(0, engine.AvailableFloat("IVNF"));
+        Assert.False(engine.IsMajorityOwner(1, "IVNF"));
+
+        // Player 0 sells 1 share -> drops back to 50%, relinquishes control
+        Assert.True(engine.ExecuteTrade(0, "IVNF", false, 1, w0).Ok);
+        Assert.Null(engine.ControllingOwnerOf("IVNF"));
+        Assert.Equal(2, transitions.Count);
+        Assert.Equal(("IVNF", 0, null), transitions[1]);
+
+        // Player 1 buys 2 shares (Wait: only 1 share available float! Buying 1 puts P1 at 200 = 50%, still no majority)
+        Assert.Equal(1, engine.AvailableFloat("IVNF"));
+        Assert.True(engine.ExecuteTrade(1, "IVNF", true, 1, w1).Ok);
+        Assert.Null(engine.ControllingOwnerOf("IVNF"));
+    }
+
+    [Fact]
+    public void MajorityOwnership_SyncsThroughNetworkSnapshot()
+    {
+        var cfg = LoadConfig();
+        var guest = new MarketEngine(cfg, seed: 11UL, seedHistory: false, startDay: 2, startHour: 10f);
+        var snap = new MarketSnapshotMessage(
+            TotalHours: MarketEngine.ToTotalHours(2, 11f),
+            MarketMood: 0.1,
+            Factors: new[] { new MarketFactorNet("gas_energy", 100.0) },
+            Stocks: new[] { new MarketStockNet("IVNF", 15.0, 14.4, 14.5, 15.2, 14.3, 1200.0, 1.0, TotalPlayerShares: 210, ControllingOwnerId: 2) },
+            News: Array.Empty<MarketNewsNet>(),
+            Holdings: new[] { new MarketHoldingNet("IVNF", 210, 14.8) },
+            RealisedPnL: 0,
+            DividendsReceived: 0);
+        var decoded = Assert.IsType<MarketSnapshotMessage>(NetCodec.Decode(NetCodec.Encode(snap)));
+        guest.ApplyNetworkSnapshot(
+            decoded.TotalHours,
+            decoded.MarketMood,
+            decoded.Factors.Select(f => (f.Id, f.Value)),
+            decoded.Stocks.Select(s => (s.Ticker, s.Price, s.PrevClose, s.DayOpen, s.DayHigh, s.DayLow, s.DayVolume, s.VarianceMult)),
+            Array.Empty<MarketNewsItem>(),
+            localPlayerId: 2,
+            decoded.Holdings.Select(h => (h.Ticker, h.Shares, h.AvgCost)),
+            decoded.RealisedPnL,
+            decoded.DividendsReceived,
+            decoded.Stocks.Select(s => (s.Ticker, s.TotalPlayerShares, s.ControllingOwnerId)));
+
+        Assert.Equal(2, guest.ControllingOwnerOf("IVNF"));
+        Assert.True(guest.IsMajorityOwner(2, "IVNF"));
+        Assert.Equal(190, guest.AvailableFloat("IVNF"));
+    }
 }
 
 public sealed class WeatherMarketSignalTests

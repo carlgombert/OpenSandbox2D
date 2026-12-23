@@ -251,6 +251,7 @@ public partial class Game1
         host.Send(j.NetId, NpcSync.Capture(_npcWorld.All, SirenOn));
         SendWeatherToGuest(j.NetId);
         SendMarketSnapshotTo(j.NetId);
+        SendBusinessSnapshotTo(j.NetId);
         host.Broadcast(new PlayerJoinedMessage(j.NetId, j.Look), exceptNetId: j.NetId);
         _remotes[j.NetId] = new RemotePlayer(j.NetId, j.Look);
         _gameHud.Toast(new HudToast($"{NetProtocol.PlayerLabel(j.NetId)} joined"));
@@ -301,7 +302,7 @@ public partial class Game1
                 HandleGuestMeleeAction(netId, ma, world, host);
                 break;
             default:
-                if (!HandleHostMarketNetMessage(netId, message))
+                if (!HandleHostMarketNetMessage(netId, message) && !HandleHostBusinessNetMessage(netId, message))
                     HandleHostArenaNetMessage(netId, message);
                 break;
         }
@@ -467,7 +468,7 @@ public partial class Game1
                 world?.ApplyNetMeleeAction(ma, out _);
                 break;
             default:
-                if (_lanJoined && !HandleGuestMarketNetMessage(message))
+                if (_lanJoined && !HandleGuestMarketNetMessage(message) && !HandleGuestBusinessNetMessage(message))
                     HandleGuestArenaNetMessage(message);
                 break;
         }

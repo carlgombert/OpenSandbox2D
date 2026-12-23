@@ -147,7 +147,8 @@ public static class MarketDataLoader
                 s.AboutEn ?? "",
                 comps,
                 string.IsNullOrWhiteSpace(s.ShortNameEn) ? null : s.ShortNameEn.Trim(),
-                string.IsNullOrWhiteSpace(s.RivalryNoteEn) ? null : s.RivalryNoteEn.Trim());
+                string.IsNullOrWhiteSpace(s.RivalryNoteEn) ? null : s.RivalryNoteEn.Trim(),
+                s.SharesOutstanding > 0 ? s.SharesOutstanding : 1000);
         }).ToList();
 
         var sectorIds = new HashSet<string>(sectorDefs.Select(s => s.Id), StringComparer.OrdinalIgnoreCase);
@@ -366,6 +367,7 @@ public static class MarketDataLoader
         public List<string>? Competitors { get; set; }
         public string? ShortNameEn { get; set; }
         public string? RivalryNoteEn { get; set; }
+        public int SharesOutstanding { get; set; }
     }
 
     private sealed class TargetDto

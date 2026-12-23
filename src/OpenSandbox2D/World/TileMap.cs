@@ -166,8 +166,20 @@ public sealed class TileMap : Entities.TileMapLike
         return false;
     }
 
+    private readonly Dictionary<(int x, int y), Door> _dynamicDoors = new();
+
+    /// <summary>Doors that exist only while a condition holds (an executive office once its business is owned).</summary>
+    public IReadOnlyCollection<Door> DynamicDoors => _dynamicDoors.Values;
+
+    public void SetDynamicDoors(IEnumerable<Door> doors)
+    {
+        _dynamicDoors.Clear();
+        foreach (var d in doors)
+            _dynamicDoors[(d.X, d.Y)] = d;
+    }
+
     public bool TryGetDoor(int tx, int ty, out Door door) =>
-        _doorsByTile.TryGetValue((tx, ty), out door);
+        _doorsByTile.TryGetValue((tx, ty), out door) || _dynamicDoors.TryGetValue((tx, ty), out door);
 
     public bool TryGetInteractDoor(int tx, int ty, out Door door)
     {

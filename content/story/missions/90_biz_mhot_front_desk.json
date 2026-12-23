@@ -1,0 +1,42 @@
+{
+  "id": "biz_mhot_front_desk",
+  "title": "Cover the front desk",
+  "group": "business",
+  "giver": "hotel_clerk_lyuda",
+  "summary": "A delegation checks in at six. Lyuda needs someone on the desk while she does the keys.",
+  "start": {
+    "flag": "bizjob_mhot_front_desk_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_mhot_front_desk_worked"
+      },
+      "target": {
+        "map": "interior_moscow_hotel",
+        "x": 15,
+        "y": 7.5,
+        "label": "Front desk"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_mhot_front_desk_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_mhot_front_desk_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_mhot_front_desk_go"
+      }
+    ]
+  }
+}

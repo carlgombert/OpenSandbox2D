@@ -1,0 +1,66 @@
+{
+  "id": "biz_chpt_hens",
+  "title": "Chicken run",
+  "group": "business",
+  "giver": "chipotle_zoya",
+  "summary": "The poultry van didn't come. Sergei says we can have three hens if we catch them ourselves.",
+  "noPolice": [
+    "farm"
+  ],
+  "start": {
+    "flag": "bizjob_chpt_hens_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "catch",
+      "en": "Catch three of Sergei's hens.",
+      "hint": "Farm stop. Sprint at a hen until she's out of breath, then grab her. Don't shoot in Sergei's yard.",
+      "done": {
+        "any": [
+          {
+            "item": "chicken",
+            "min": 3
+          },
+          {
+            "flag": "bizjob_chpt_hens_delivered"
+          }
+        ]
+      },
+      "target": {
+        "map": "farm",
+        "x": 11,
+        "y": 21,
+        "label": "The hen yard"
+      }
+    },
+    {
+      "id": "deliver",
+      "en": "Bring the hens to Zoya at the register.",
+      "done": {
+        "flag": "bizjob_chpt_hens_delivered"
+      },
+      "target": {
+        "map": "interior_chipotle",
+        "x": 27,
+        "y": 13,
+        "label": "Register"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_chpt_hens_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_chpt_hens_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_chpt_hens_go"
+      }
+    ]
+  }
+}

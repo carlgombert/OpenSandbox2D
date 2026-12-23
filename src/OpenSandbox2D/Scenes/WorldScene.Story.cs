@@ -97,16 +97,26 @@ public sealed partial class WorldScene
         RefreshVisibleNpcs();
     }
 
+    /// <summary>Key over business ownership props and owner-only office doors on this map (empty: none).</summary>
+    public Func<string>? BusinessPropsKey { get; set; }
+
+    /// <summary>Adds bought floor upgrades and owner-only office door props on top of the given props.</summary>
+    public Func<IReadOnlyList<World.MapProp>, IReadOnlyList<World.MapProp>>? BusinessPropsApply { get; set; }
+
+    /// <summary>The executive office doors that exist on this map right now (only once the business is owned).</summary>
+    public Func<IReadOnlyList<World.Door>>? BusinessDoors { get; set; }
+
     private void UpdateStoryProps(float dt, bool force = false)
     {
-        if (StoryPropsKey is null || StoryPropsApply is null)
+        if ((StoryPropsKey is null || StoryPropsApply is null) && BusinessPropsKey is null)
             return;
         _storyPropsTimer -= dt;
         if (!force && _storyPropsTimer > 0f)
             return;
         _storyPropsTimer = 0.2f;
         UpdateStoryPresence();
-        var key = StoryPropsKey();
+        var bizKey = BusinessPropsKey?.Invoke() ?? "";
+        var key = (StoryPropsKey?.Invoke() ?? "") + (bizKey.Length > 0 ? "#biz1:" + bizKey : "");
         if (key == _storyPropsKey)
             return;
         var first = _storyPropsKey is null;
@@ -114,7 +124,10 @@ public sealed partial class WorldScene
         if (first && !key.Contains('1'))
             return;
 
-        var objects = StoryPropsApply(_map.BaseObjects);
+        _map.SetDynamicDoors(BusinessDoors?.Invoke() ?? Array.Empty<World.Door>());
+        var objects = StoryPropsApply is not null ? StoryPropsApply(_map.BaseObjects) : _map.BaseObjects;
+        if (BusinessPropsApply is not null)
+            objects = BusinessPropsApply(objects);
         if (_liftedProps.Count > 0)
             objects = objects.Where(o => !IsLiftedProp(o)).ToList();   // a held or thrown chair stays out of its spot
         var boxes = new List<World.WorldSolidBox>();

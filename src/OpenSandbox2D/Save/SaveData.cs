@@ -50,6 +50,9 @@ public sealed class SaveData
 
     /// <summary>Regional stock market state and player portfolios (null on older saves).</summary>
     public OpenSandbox2D.Market.SavedMarketState? Market { get; set; }
+
+    /// <summary>Majority-owned business operations, upgrades, memos, and treasuries (null on older saves).</summary>
+    public OpenSandbox2D.Business.SavedBusinessWorldState? Businesses { get; set; }
 }
 
 public sealed class SavedStack

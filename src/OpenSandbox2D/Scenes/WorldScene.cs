@@ -1659,7 +1659,7 @@ public sealed partial class WorldScene : IScene
 
     public HudState CaptureHudState()
     {
-        if (!ShowHud || IsCutsceneActive)
+        if (!ShowHud || IsCutsceneActive || _minigame is { CoversHud: true })
             return new HudState { Visible = false };
 
         var mode = HudMode.None;

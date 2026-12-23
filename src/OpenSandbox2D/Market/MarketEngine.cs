@@ -98,12 +98,24 @@ public sealed class MarketEngine
     private readonly Dictionary<string, double> _ruleCooldowns = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _firedStoryFlags = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<DividendPayout> _pendingDividends = new();
+    private readonly Dictionary<string, int> _netTotalPlayerShares = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, int> _netControllingOwner = new(StringComparer.OrdinalIgnoreCase);
+    private bool _isNetworkMirror;
 
     private double _totalHours;
     private int _lastCalendarDay;
     private double _marketMood;
     private int _nextNewsId = 1;
     private bool _suppressNews;
+
+    /// <summary>Fired on the host when a trade changes who holds strict &gt;50% control of a ticker (ticker, prevOwnerId, newOwnerId).</summary>
+    public event Action<string, int?, int?>? MajorityOwnerChanged;
+
+    /// <summary>Optional operational daily drift bonus/drag supplied by BusinessEngine (clamped to ±0.4%/day).</summary>
+    public Func<string, double>? ExtraDailyDrift { get; set; }
+
+    /// <summary>Optional quarterly earnings override supplied by BusinessEngine for majority-owned companies.</summary>
+    public Func<string, int, double, EarningsOverride?>? OnCompanyEarnings { get; set; }
 
     public MarketConfig Config => _config;
     public double TotalHours => _totalHours;
@@ -236,6 +248,87 @@ public sealed class MarketEngine
 
     public double GetPrice(string ticker) =>
         _stocks.TryGetValue(ticker, out var st) ? st.Price : 0.0;
+
+    public int TotalSharesOf(string ticker) =>
+        _stocks.TryGetValue(ticker, out var st) ? st.Def.TotalShares : 1000;
+
+    public int MajorityThreshold(string ticker) =>
+        _stocks.TryGetValue(ticker, out var st) ? st.Def.MajorityShares : 501;
+
+    public int TotalPlayerShares(string ticker)
+    {
+        if (!_stocks.TryGetValue(ticker, out var st))
+            return 0;
+        if (_isNetworkMirror && _netTotalPlayerShares.TryGetValue(st.Def.Ticker, out var netTotal))
+            return Math.Clamp(netTotal, 0, st.Def.TotalShares);
+        var sum = 0;
+        foreach (var p in _portfolios.Values)
+            sum += p.SharesOf(st.Def.Ticker);
+        return sum;
+    }
+
+    public int AvailableFloat(string ticker) =>
+        Math.Max(0, TotalSharesOf(ticker) - TotalPlayerShares(ticker));
+
+    public double OwnershipPct(int playerId, string ticker)
+    {
+        if (!_stocks.TryGetValue(ticker, out var st))
+            return 0.0;
+        return GetPortfolio(playerId).SharesOf(st.Def.Ticker) / (double)st.Def.TotalShares * 100.0;
+    }
+
+    public int? ControllingOwnerOf(string ticker)
+    {
+        if (!_stocks.TryGetValue(ticker, out var st))
+            return null;
+        if (_isNetworkMirror && _netControllingOwner.TryGetValue(st.Def.Ticker, out var netOwner))
+            return netOwner >= 0 ? netOwner : null;
+        var threshold = st.Def.MajorityShares;
+        foreach (var p in _portfolios.Values)
+        {
+            if (p.SharesOf(st.Def.Ticker) >= threshold)
+                return p.PlayerId;
+        }
+        return null;
+    }
+
+    public bool IsMajorityOwner(int playerId, string ticker) =>
+        ControllingOwnerOf(ticker) == playerId;
+
+    public int SharesNeededForMajority(int playerId, string ticker) =>
+        Math.Max(0, MajorityThreshold(ticker) - GetPortfolio(playerId).SharesOf(ticker));
+
+    public double MarketCap(string ticker) =>
+        _stocks.TryGetValue(ticker, out var st) ? st.Price * st.Def.TotalShares : 0.0;
+
+    public int DaysUntilNextEarnings(string ticker)
+    {
+        var idx = _stockOrder.FindIndex(s => string.Equals(s.Def.Ticker, ticker, StringComparison.OrdinalIgnoreCase));
+        if (idx < 0)
+            return 0;
+        var qDays = Math.Max(4, _config.Exchange.QuarterDays);
+        var targetSlot = idx % qDays;
+        var curSlot = (((CurrentDay - 1) % qDays) + qDays) % qDays;
+        var diff = (targetSlot - curSlot + qDays) % qDays;
+        return diff == 0 ? qDays : diff;
+    }
+
+    public void PostCustomHeadline(string headlineEn, string category, string? ticker = null, string? sectorId = null, bool isGameEvent = false)
+    {
+        if (string.IsNullOrWhiteSpace(headlineEn))
+            return;
+        var sec = sectorId;
+        if (sec is null && ticker is not null && _stocks.TryGetValue(ticker, out var st))
+            sec = st.Def.SectorId;
+        AddNews(CurrentDay, CurrentHour, headlineEn, category, ticker, sec, isGameEvent);
+    }
+
+    public void ApplyExternalFairValueNudge(string ticker, double logDelta)
+    {
+        if (!_stocks.TryGetValue(ticker, out var st) || Math.Abs(logDelta) < 1e-5)
+            return;
+        InjectStockShock(st, Math.Clamp(logDelta, -0.12, 0.12), 48.0, permanentShare: 1.0);
+    }
 
     public StockQuote? GetQuote(string ticker) =>
         _stocks.TryGetValue(ticker, out var st) ? BuildQuote(st) : null;
@@ -430,7 +523,8 @@ public sealed class MarketEngine
             }
 
             var secSeasonal = sec.SeasonalDrift.TryGetValue(seasonKey, out var sd) ? sd : 0.0;
-            var driftStep = (def.DailyDrift + secSeasonal) * (dtHours / 24.0);
+            var extraDrift = ExtraDailyDrift is not null ? Math.Clamp(ExtraDailyDrift(def.Ticker), -0.004, 0.004) : 0.0;
+            var driftStep = (def.DailyDrift + secSeasonal + extraDrift) * (dtHours / 24.0);
 
             // Fair value absorbs macro + drift + shock drift continuously (even after hours)
             var fairReturn = macroLogMove + driftStep;
@@ -727,34 +821,53 @@ public sealed class MarketEngine
 
     private void RunEarningsAndDividend(StockState st, int day)
     {
-        var surprise = _rng.NextNormal();
-        if (surprise > 0.75)
+        var specialDividendPool = 0.0;
+        if (!_suppressNews && OnCompanyEarnings?.Invoke(st.Def.Ticker, day, st.Price * st.Def.TotalShares) is { } ov)
         {
-            var move = Math.Clamp(0.03 + 0.025 * (surprise - 0.75), 0.03, 0.09);
-            InjectStockShock(st, move, 48.0);
-            var list = _config.Text.EarningsBeat;
-            var headline = list[_rng.NextInt(list.Count)].Replace("{name}", st.Def.NameEn);
+            var move = Math.Clamp(ov.SurpriseMove, -0.09, 0.09);
+            if (Math.Abs(move) >= 0.005)
+                InjectStockShock(st, move, 48.0);
+            var headline = !string.IsNullOrWhiteSpace(ov.CustomHeadlineEn)
+                ? ov.CustomHeadlineEn
+                : ov.IsBeat
+                    ? _config.Text.EarningsBeat[_rng.NextInt(_config.Text.EarningsBeat.Count)].Replace("{name}", st.Def.NameEn)
+                    : ov.IsMiss
+                        ? _config.Text.EarningsMiss[_rng.NextInt(_config.Text.EarningsMiss.Count)].Replace("{name}", st.Def.NameEn)
+                        : _config.Text.EarningsInline[_rng.NextInt(_config.Text.EarningsInline.Count)].Replace("{name}", st.Def.NameEn);
             AddNews(day, 8.75f, headline, "earnings", st.Def.Ticker, st.Def.SectorId, false);
+            specialDividendPool = Math.Max(0.0, ov.SpecialDividendTotalPool);
         }
-        else if (surprise < -0.75)
+        else
         {
-            var move = Math.Clamp(-0.03 + 0.025 * (surprise + 0.75), -0.09, -0.03);
-            InjectStockShock(st, move, 48.0);
-            var list = _config.Text.EarningsMiss;
-            var headline = list[_rng.NextInt(list.Count)].Replace("{name}", st.Def.NameEn);
-            AddNews(day, 8.75f, headline, "earnings", st.Def.Ticker, st.Def.SectorId, false);
-        }
-        else if (_rng.NextDouble() < 0.35)
-        {
-            var list = _config.Text.EarningsInline;
-            var headline = list[_rng.NextInt(list.Count)].Replace("{name}", st.Def.NameEn);
-            AddNews(day, 8.75f, headline, "earnings", st.Def.Ticker, st.Def.SectorId, false);
+            var surprise = _rng.NextNormal();
+            if (surprise > 0.75)
+            {
+                var move = Math.Clamp(0.03 + 0.025 * (surprise - 0.75), 0.03, 0.09);
+                InjectStockShock(st, move, 48.0);
+                var list = _config.Text.EarningsBeat;
+                var headline = list[_rng.NextInt(list.Count)].Replace("{name}", st.Def.NameEn);
+                AddNews(day, 8.75f, headline, "earnings", st.Def.Ticker, st.Def.SectorId, false);
+            }
+            else if (surprise < -0.75)
+            {
+                var move = Math.Clamp(-0.03 + 0.025 * (surprise + 0.75), -0.09, -0.03);
+                InjectStockShock(st, move, 48.0);
+                var list = _config.Text.EarningsMiss;
+                var headline = list[_rng.NextInt(list.Count)].Replace("{name}", st.Def.NameEn);
+                AddNews(day, 8.75f, headline, "earnings", st.Def.Ticker, st.Def.SectorId, false);
+            }
+            else if (_rng.NextDouble() < 0.35)
+            {
+                var list = _config.Text.EarningsInline;
+                var headline = list[_rng.NextInt(list.Count)].Replace("{name}", st.Def.NameEn);
+                AddNews(day, 8.75f, headline, "earnings", st.Def.Ticker, st.Def.SectorId, false);
+            }
         }
 
-        // Quarterly dividend payout to shareholders
-        if (st.Def.DividendYield > 0 && !_suppressNews)
+        // Quarterly dividend payout to shareholders (base yield + any majority-declared special distribution)
+        if ((st.Def.DividendYield > 0 || specialDividendPool > 0) && !_suppressNews)
         {
-            var perShare = st.Price * (st.Def.DividendYield / 4.0);
+            var perShare = st.Price * (st.Def.DividendYield / 4.0) + (specialDividendPool / st.Def.TotalShares);
             var anyPaid = false;
             foreach (var p in _portfolios.Values)
             {
@@ -1191,7 +1304,13 @@ public sealed class MarketEngine
 
         if (isBuy)
         {
+            var avail = AvailableFloat(st.Def.Ticker);
             var totalCost = gross + fee;
+            if (shares > avail)
+            {
+                var floatMsg = avail == 0 ? "All shares held" : $"Only {avail} shares left";
+                return new TradeEstimate(st.Def.Ticker, true, shares, unitPrice, gross, fee, totalCost, impactPct, false, floatMsg);
+            }
             var ok = walletBalance >= totalCost;
             return new TradeEstimate(st.Def.Ticker, true, shares, unitPrice, gross, fee, totalCost, impactPct, ok, ok ? null : $"Need ${totalCost}");
         }
@@ -1212,6 +1331,7 @@ public sealed class MarketEngine
 
         var st = _stocks[est.Ticker];
         var portfolio = GetPortfolio(playerId);
+        var prevOwner = ControllingOwnerOf(st.Def.Ticker);
         var realised = 0.0;
         int cashDelta;
 
@@ -1250,6 +1370,28 @@ public sealed class MarketEngine
                 Close = st.Price,
                 Volume = last.Volume + est.GrossAmount
             };
+        }
+
+        // Check majority (>50%) ownership transition
+        var nextOwner = ControllingOwnerOf(st.Def.Ticker);
+        if (prevOwner != nextOwner)
+        {
+            if (nextOwner is { } newBoss)
+            {
+                var pct = OwnershipPct(newBoss, st.Def.Ticker);
+                AddNews(CurrentDay, CurrentHour,
+                    $"Investor acquires controlling {pct:0.1}% stake in {st.Def.NameEn}",
+                    "ownership", st.Def.Ticker, st.Def.SectorId, isGameEvent: true);
+            }
+            else if (prevOwner is not null)
+            {
+                // Selling a controlling block discloses governance uncertainty (prevents risk-free pump-and-dump)
+                InjectStockShock(st, -0.025, 24.0, permanentShare: 0.4, recoveryHalfLifeHours: 48.0);
+                AddNews(CurrentDay, CurrentHour,
+                    $"Majority owner sells controlling stake in {st.Def.NameEn}; shares slip",
+                    "ownership", st.Def.Ticker, st.Def.SectorId, isGameEvent: true);
+            }
+            MajorityOwnerChanged?.Invoke(st.Def.Ticker, prevOwner, nextOwner);
         }
 
         var verb = isBuy ? "Bought" : "Sold";
@@ -1532,9 +1674,11 @@ public sealed class MarketEngine
         int localPlayerId,
         IEnumerable<(string Ticker, int Shares, double AvgCost)> holdings,
         double realisedPnL,
-        double dividendsReceived)
+        double dividendsReceived,
+        IEnumerable<(string Ticker, int TotalPlayerShares, int ControllingOwnerId)>? ownership = null)
     {
         var prevDay = CurrentDay;
+        _isNetworkMirror = true;
         _totalHours = totalHours;
         _lastCalendarDay = CurrentDay;
         _marketMood = marketMood;
@@ -1591,6 +1735,15 @@ public sealed class MarketEngine
 
         var p = GetPortfolio(localPlayerId);
         p.Restore(realisedPnL, dividendsReceived, holdings, p.Trades);
+
+        if (ownership is not null)
+        {
+            foreach (var (ticker, totalHeld, ownerId) in ownership)
+            {
+                _netTotalPlayerShares[ticker] = totalHeld;
+                _netControllingOwner[ticker] = ownerId;
+            }
+        }
     }
 
     // ------------------------------------------------------------------ helpers

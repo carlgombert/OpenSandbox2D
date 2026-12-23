@@ -1,0 +1,942 @@
+[
+  {
+    "ticker": "RFM",
+    "officeMapId": "office_rfm",
+    "sourceMapId": "interior_farmhouse",
+    "doorTileX": 8,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 8,
+    "returnSpawnY": 3,
+    "managerNpcId": "mechanic_sergei",
+    "managerNameEn": "Sergei (Farm Lead)",
+    "managerPortrait": "sergei",
+    "managerTraitTitleEn": "Loud Promoters",
+    "managerTraitDescEn": "Sergei talks every buyer at the market into one more sack.",
+    "managerProfitBonus": 0.09,
+    "ownerPerkSummaryEn": "Complimentary daily loaf of fresh bread from your office perks shelf.",
+    "isRegional": false,
+    "venue": "bakery",
+    "brand": {
+      "primary": "sienna",
+      "accent": "honey",
+      "paper": "linen"
+    },
+    "products": [
+      {
+        "nameEn": "Rye loaf",
+        "icon": "icon_bread"
+      },
+      {
+        "nameEn": "Spring bun",
+        "icon": "icon_spring_bun"
+      },
+      {
+        "nameEn": "Apple pie",
+        "icon": "icon_apple_pie"
+      }
+    ]
+  },
+  {
+    "ticker": "STYL",
+    "officeMapId": "office_styl",
+    "sourceMapId": "interior_clothes",
+    "doorTileX": 11,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 11,
+    "returnSpawnY": 3,
+    "managerNpcId": "barber_arkady",
+    "managerNameEn": "Arkady & Vika",
+    "managerPortrait": "arkady",
+    "managerTraitTitleEn": "Theatrical Flair",
+    "managerTraitDescEn": "Arkady treats every haircut like opening night; Vika knows every jacket on the rail.",
+    "managerProfitBonus": 0.13,
+    "ownerPerkSummaryEn": "Complimentary haircuts and outfits at Arkady's & Vika's Block 4 shops.",
+    "isRegional": false,
+    "venue": "salon",
+    "brand": {
+      "primary": "aubergine",
+      "accent": "pinklight",
+      "paper": "ivory"
+    },
+    "products": [
+      {
+        "nameEn": "Haircut",
+        "icon": "glyph:scissors"
+      },
+      {
+        "nameEn": "Shave",
+        "icon": "glyph:razor"
+      },
+      {
+        "nameEn": "Jacket",
+        "icon": "glyph:jacket"
+      }
+    ]
+  },
+  {
+    "ticker": "IVNF",
+    "officeMapId": "office_ivnf",
+    "sourceMapId": "interior_shop",
+    "doorTileX": 15,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 15,
+    "returnSpawnY": 3,
+    "managerNpcId": "shopkeeper_ivan",
+    "managerNameEn": "Ivan (Showroom Lead)",
+    "managerPortrait": "ivan",
+    "managerTraitTitleEn": "Low-Overhead Stockist",
+    "managerTraitDescEn": "Ivan knows what every piece cost and won't let it go for less.",
+    "managerProfitBonus": 0.09,
+    "ownerPerkSummaryEn": "50% owner wholesale discount on all furniture & executive office decor at Ivan's shop.",
+    "isRegional": false,
+    "venue": "shop",
+    "brand": {
+      "primary": "umber",
+      "accent": "amber",
+      "paper": "biscuit"
+    },
+    "products": [
+      {
+        "nameEn": "Chair",
+        "icon": "icon_chair"
+      },
+      {
+        "nameEn": "Floor lamp",
+        "icon": "icon_lamp_floor"
+      },
+      {
+        "nameEn": "Rug",
+        "icon": "icon_rug"
+      }
+    ]
+  },
+  {
+    "ticker": "TCF",
+    "officeMapId": "office_tcf",
+    "sourceMapId": "interior_customs",
+    "doorTileX": 6,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 6,
+    "returnSpawnY": 3,
+    "managerNpcId": "guard_valera",
+    "managerNameEn": "Valera (Depot Lead)",
+    "managerPortrait": "valera",
+    "managerTraitTitleEn": "Strict Inspection",
+    "managerTraitDescEn": "Valera has never lost a parcel and tells everyone so.",
+    "managerProfitBonus": 0.08,
+    "ownerPerkSummaryEn": "Streamlined bonded freight margins and priority customs paperwork.",
+    "isRegional": false,
+    "venue": "depot",
+    "brand": {
+      "primary": "slateblue",
+      "accent": "signalyellow",
+      "paper": "paper"
+    },
+    "products": [
+      {
+        "nameEn": "Parcel",
+        "icon": "icon_sealed_parcel"
+      },
+      {
+        "nameEn": "Letter",
+        "icon": "icon_courier_envelope"
+      },
+      {
+        "nameEn": "Crate",
+        "icon": "icon_crate"
+      }
+    ]
+  },
+  {
+    "ticker": "CMOT",
+    "officeMapId": "office_cmot",
+    "sourceMapId": "interior_como_tap",
+    "doorTileX": 20,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 20,
+    "returnSpawnY": 3,
+    "managerNpcId": null,
+    "managerNameEn": "Taproom General Manager",
+    "managerTraitTitleEn": "Late-Night Crowd Pull",
+    "managerTraitDescEn": "Keeps the darts going and the tap clean past midnight.",
+    "managerProfitBonus": 0.12,
+    "ownerPerkSummaryEn": "Complimentary daily refreshment on your office shelf & lively bar crowd.",
+    "isRegional": false,
+    "venue": "bar",
+    "brand": {
+      "primary": "pine",
+      "accent": "brass",
+      "paper": "cream"
+    },
+    "products": [
+      {
+        "nameEn": "Beer",
+        "icon": "glyph:mug"
+      },
+      {
+        "nameEn": "Kvas",
+        "icon": "icon_kvass"
+      },
+      {
+        "nameEn": "Herring",
+        "icon": "icon_herring"
+      }
+    ]
+  },
+  {
+    "ticker": "RHT",
+    "officeMapId": "office_rht",
+    "sourceMapId": "interior_bar",
+    "doorTileX": 14,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 14,
+    "returnSpawnY": 3,
+    "managerNpcId": "casino_barbu",
+    "managerNameEn": "Madame Barbu",
+    "managerPortrait": "barbu",
+    "managerTraitTitleEn": "Disciplined Margin Master",
+    "managerTraitDescEn": "Barbu watches every kopek that crosses the bar.",
+    "managerProfitBonus": 0.13,
+    "ownerPerkSummaryEn": "Executive hospitality suite overlooking the gaming floor & strong quarterly dividends.",
+    "isRegional": false,
+    "venue": "bar",
+    "brand": {
+      "primary": "burgundy",
+      "accent": "gold",
+      "paper": "cream"
+    },
+    "products": [
+      {
+        "nameEn": "Brandy",
+        "icon": "glyph:bottle"
+      },
+      {
+        "nameEn": "Kvas",
+        "icon": "icon_kvass"
+      },
+      {
+        "nameEn": "Peanuts",
+        "icon": "glyph:nuts"
+      }
+    ]
+  },
+  {
+    "ticker": "AQR",
+    "officeMapId": "office_aqr",
+    "sourceMapId": "interior_aquarium",
+    "doorTileX": 57,
+    "doorTileY": 4,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 57,
+    "returnSpawnY": 5,
+    "managerNpcId": null,
+    "managerNameEn": "Chief Marine Curator",
+    "managerTraitTitleEn": "Exhibit Specialist",
+    "managerTraitDescEn": "Knows each fish by name and keeps the school groups coming.",
+    "managerProfitBonus": 0.13,
+    "ownerPerkSummaryEn": "+15% owner bonus when selling caught fish at the Town Aquarium desk.",
+    "isRegional": false,
+    "venue": "tickets",
+    "brand": {
+      "primary": "harbor",
+      "accent": "neoncyan",
+      "paper": "foam"
+    },
+    "products": [
+      {
+        "nameEn": "Ticket",
+        "icon": "glyph:ticket"
+      },
+      {
+        "nameEn": "Eel plush",
+        "icon": "icon_eel"
+      },
+      {
+        "nameEn": "Postcard",
+        "icon": "glyph:card"
+      }
+    ]
+  },
+  {
+    "ticker": "RPW",
+    "officeMapId": "office_rpw",
+    "sourceMapId": "interior_factory_office",
+    "doorTileX": 11,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 11,
+    "returnSpawnY": 3,
+    "managerNpcId": "foreman_tamara",
+    "managerNameEn": "Foreman Tamara",
+    "managerPortrait": "tamara",
+    "managerTraitTitleEn": "Brand Aestheticist",
+    "managerTraitDescEn": "Tamara wants the plant to look as good as it runs.",
+    "managerProfitBonus": 0.14,
+    "ownerPerkSummaryEn": "+25% owner profit-share bonus on Pressworks factory shifts.",
+    "isRegional": false,
+    "venue": "depot",
+    "brand": {
+      "primary": "steeldark",
+      "accent": "burntorange",
+      "paper": "concrete"
+    },
+    "products": [
+      {
+        "nameEn": "Sheet steel",
+        "icon": "glyph:plate"
+      },
+      {
+        "nameEn": "Bolts",
+        "icon": "glyph:bolts"
+      },
+      {
+        "nameEn": "Pipe",
+        "icon": "glyph:pipe"
+      }
+    ]
+  },
+  {
+    "ticker": "RECW",
+    "officeMapId": "office_recw",
+    "sourceMapId": "interior_recwell",
+    "doorTileX": 10,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 10,
+    "returnSpawnY": 3,
+    "managerNpcId": null,
+    "managerNameEn": "Athletic Club Director",
+    "managerTraitTitleEn": "Community Membership Drive",
+    "managerTraitDescEn": "Gets the racks full in exam season and all winter.",
+    "managerProfitBonus": 0.13,
+    "ownerPerkSummaryEn": "Complimentary daily recovery refreshment on your office shelf & gym leadership status.",
+    "isRegional": false,
+    "venue": "gym",
+    "brand": {
+      "primary": "emerald",
+      "accent": "chrome",
+      "paper": "mint"
+    },
+    "products": [
+      {
+        "nameEn": "Day pass",
+        "icon": "glyph:ticket"
+      },
+      {
+        "nameEn": "Towel",
+        "icon": "glyph:towel"
+      },
+      {
+        "nameEn": "Shake",
+        "icon": "glyph:cup"
+      }
+    ]
+  },
+  {
+    "ticker": "ARMS",
+    "officeMapId": "office_arms",
+    "sourceMapId": "interior_gunshop",
+    "doorTileX": 10,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 10,
+    "returnSpawnY": 3,
+    "secondarySourceMapId": "interior_moscow_surplus",
+    "secondaryDoorX": 10,
+    "secondaryDoorY": 2,
+    "secondaryReturnX": 10,
+    "secondaryReturnY": 3,
+    "managerNpcId": "gun_clerk",
+    "managerNameEn": "Surplus Store Manager",
+    "managerTraitTitleEn": "Catalog Quartermaster",
+    "managerTraitDescEn": "Knows every calibre on the wall and every hunter in the district.",
+    "managerProfitBonus": 0.11,
+    "ownerPerkSummaryEn": "25% owner wholesale discount on surplus goods and field supplies.",
+    "isRegional": false,
+    "venue": "shop",
+    "brand": {
+      "primary": "olive",
+      "accent": "khaki",
+      "paper": "canvas"
+    },
+    "products": [
+      {
+        "nameEn": "Ammo box",
+        "icon": "icon_br_ammo_light"
+      },
+      {
+        "nameEn": "Dressing",
+        "icon": "icon_field_dressing"
+      },
+      {
+        "nameEn": "Knife",
+        "icon": "icon_combat_knife"
+      }
+    ]
+  },
+  {
+    "ticker": "CLIN",
+    "officeMapId": "office_clin",
+    "sourceMapId": "interior_clinic",
+    "doorTileX": 13,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 13,
+    "returnSpawnY": 3,
+    "managerNpcId": "receptionist_peter",
+    "managerNameEn": "Peter (Front Desk)",
+    "managerPortrait": "peter",
+    "managerTraitTitleEn": "Friendly Intake",
+    "managerTraitDescEn": "Peter keeps the waiting room calm and the queue moving.",
+    "managerProfitBonus": 0.12,
+    "ownerPerkSummaryEn": "Complimentary daily medical kit & full health restoration in your Director's Office.",
+    "isRegional": false,
+    "venue": "clinic",
+    "brand": {
+      "primary": "teal",
+      "accent": "white",
+      "paper": "ice"
+    },
+    "products": [
+      {
+        "nameEn": "Check-up",
+        "icon": "glyph:card"
+      },
+      {
+        "nameEn": "Pills",
+        "icon": "glyph:pills"
+      },
+      {
+        "nameEn": "Bandage",
+        "icon": "icon_br_bandage"
+      }
+    ]
+  },
+  {
+    "ticker": "CHPT",
+    "officeMapId": "office_chpt",
+    "sourceMapId": "interior_chipotle",
+    "doorTileX": 35,
+    "doorTileY": 6,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 35,
+    "returnSpawnY": 7,
+    "managerNpcId": "chipotle_zoya",
+    "managerNameEn": "Zoya (Shift Lead)",
+    "managerPortrait": "zoya",
+    "managerTraitTitleEn": "Line Speed Demon",
+    "managerTraitDescEn": "Zoya keeps the lunch line moving and says plainly what she needs.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Complimentary daily Boss's Burrito Bowl on your office shelf.",
+    "isRegional": false,
+    "venue": "food",
+    "brand": {
+      "primary": "oxblood",
+      "accent": "mustard",
+      "paper": "biscuit"
+    },
+    "products": [
+      {
+        "nameEn": "Bowl",
+        "icon": "icon_burrito_bowl"
+      },
+      {
+        "nameEn": "Burrito",
+        "icon": "glyph:burrito"
+      },
+      {
+        "nameEn": "Drink",
+        "icon": "glyph:cup"
+      }
+    ]
+  },
+  {
+    "ticker": "ARNA",
+    "officeMapId": "office_arna",
+    "sourceMapId": "interior_arena_lobby",
+    "doorTileX": 16,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 16,
+    "returnSpawnY": 3,
+    "managerNpcId": null,
+    "managerNameEn": "Arena Operations Director",
+    "managerTraitTitleEn": "Event Promoter",
+    "managerTraitDescEn": "Fills the stands every match weekend.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Executive Skybox Suite & strong stadium ticketing revenue.",
+    "isRegional": false,
+    "venue": "tickets",
+    "brand": {
+      "primary": "navy",
+      "accent": "signalred",
+      "paper": "frost"
+    },
+    "products": [
+      {
+        "nameEn": "Match ticket",
+        "icon": "glyph:ticket"
+      },
+      {
+        "nameEn": "Hot tea",
+        "icon": "icon_hot_tea"
+      },
+      {
+        "nameEn": "Scarf",
+        "icon": "glyph:scarf"
+      }
+    ]
+  },
+  {
+    "ticker": "DRF",
+    "officeMapId": "office_drf",
+    "sourceMapId": "interior_station",
+    "doorTileX": 18,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 18,
+    "returnSpawnY": 3,
+    "secondarySourceMapId": "interior_moscow_station",
+    "secondaryDoorX": 35,
+    "secondaryDoorY": 6,
+    "secondaryReturnX": 35,
+    "secondaryReturnY": 7,
+    "managerNpcId": "conductor_pavel",
+    "managerNameEn": "Conductor Pavel",
+    "managerPortrait": "pavel",
+    "managerTraitTitleEn": "Punctuality Fanatic",
+    "managerTraitDescEn": "Pavel runs the timetable to the second.",
+    "managerProfitBonus": 0.14,
+    "ownerPerkSummaryEn": "Complimentary rail travel across the Dniester local line & Moscow Express.",
+    "isRegional": false,
+    "venue": "tickets",
+    "brand": {
+      "primary": "slategreen",
+      "accent": "brass",
+      "paper": "cream"
+    },
+    "products": [
+      {
+        "nameEn": "Ticket",
+        "icon": "icon_ticket_640"
+      },
+      {
+        "nameEn": "Timetable",
+        "icon": "icon_timetable"
+      },
+      {
+        "nameEn": "Hot tea",
+        "icon": "icon_hot_tea"
+      }
+    ]
+  },
+  {
+    "ticker": "MHOT",
+    "officeMapId": "office_mhot",
+    "sourceMapId": "interior_moscow_hotel",
+    "doorTileX": 17,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 17,
+    "returnSpawnY": 3,
+    "managerNpcId": "hotel_clerk_lyuda",
+    "managerNameEn": "Lyuda (Front Desk)",
+    "managerPortrait": "lyuda",
+    "managerTraitTitleEn": "Classic Hospitality",
+    "managerTraitDescEn": "Lyuda remembers every guest and keeps the lobby spotless.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Complimentary Owner's Penthouse Suite in Moscow with full rest & espresso.",
+    "isRegional": false,
+    "venue": "hotel",
+    "brand": {
+      "primary": "maroon",
+      "accent": "gold",
+      "paper": "ivory"
+    },
+    "products": [
+      {
+        "nameEn": "Room key",
+        "icon": "icon_key_room_304"
+      },
+      {
+        "nameEn": "Luggage",
+        "icon": "icon_porter_suitcases"
+      },
+      {
+        "nameEn": "Wake-up call",
+        "icon": "icon_clock_wall"
+      }
+    ]
+  },
+  {
+    "ticker": "CTRK",
+    "officeMapId": "office_ctrk",
+    "sourceMapId": "interior_moscow_casino",
+    "doorTileX": 12,
+    "doorTileY": 2,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 12,
+    "returnSpawnY": 3,
+    "managerNpcId": "host_rustam",
+    "managerNameEn": "Host Rustam",
+    "managerPortrait": "rustam",
+    "managerTraitTitleEn": "High-Roller Host",
+    "managerTraitDescEn": "Rustam's name brings in Moscow money.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Moscow Executive Penthouse Lounge & strong quarterly gaming dividends.",
+    "isRegional": false,
+    "venue": "bar",
+    "brand": {
+      "primary": "velvet",
+      "accent": "gold",
+      "paper": "cream"
+    },
+    "products": [
+      {
+        "nameEn": "Chips",
+        "icon": "glyph:chips"
+      },
+      {
+        "nameEn": "Cocktail",
+        "icon": "glyph:cocktail"
+      },
+      {
+        "nameEn": "Coat check",
+        "icon": "icon_coat_rack"
+      }
+    ]
+  },
+  {
+    "ticker": "PBB",
+    "officeMapId": "office_pbb",
+    "sourceMapId": "interior_moscow_bank",
+    "doorTileX": 3,
+    "doorTileY": 31,
+    "officeSpawnX": 7,
+    "officeSpawnY": 8,
+    "returnSpawnX": 3,
+    "returnSpawnY": 32,
+    "managerNpcId": "teller_kostya",
+    "managerNameEn": "Kostya & Branch Board",
+    "managerPortrait": "kostya",
+    "managerTraitTitleEn": "Aggressive Deposit Sales",
+    "managerTraitDescEn": "Kostya pitches a deposit account to everyone who walks in.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "20% CapEx discount across all your other owned companies via In-House Commercial Credit.",
+    "isRegional": false,
+    "venue": "bank",
+    "brand": {
+      "primary": "navy",
+      "accent": "brass",
+      "paper": "ivory"
+    },
+    "products": [
+      {
+        "nameEn": "Deposit",
+        "icon": "icon_cash_brick"
+      },
+      {
+        "nameEn": "Withdrawal",
+        "icon": "icon_coin"
+      },
+      {
+        "nameEn": "Exchange",
+        "icon": "glyph:notes"
+      }
+    ]
+  },
+  {
+    "ticker": "DNFT",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Regional Operations VP",
+    "managerTraitTitleEn": "Chain Standardization",
+    "managerTraitDescEn": "Steady multi-club membership margins.",
+    "managerProfitBonus": 0.13,
+    "ownerPerkSummaryEn": "Managed from your Regional Holdings Suite; unlocks Fitness Market Leader synergy with RECW.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "slateblue",
+      "accent": "amber",
+      "paper": "cream"
+    }
+  },
+  {
+    "ticker": "DNGR",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Canteen Chain Director",
+    "managerTraitTitleEn": "Hub Volume",
+    "managerTraitDescEn": "High-throughput commuter dining across regional stations.",
+    "managerProfitBonus": 0.13,
+    "ownerPerkSummaryEn": "Managed from your Regional Holdings Suite; unlocks Grill Market Leader synergy with CHPT.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "slateblue",
+      "accent": "amber",
+      "paper": "cream"
+    }
+  },
+  {
+    "ticker": "DMED",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Chief Medical Director",
+    "managerTraitTitleEn": "Diagnostic Precision",
+    "managerTraitDescEn": "Defensive healthcare revenue through every season.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Managed from your Regional Holdings Suite; unlocks Regional Healthcare synergy with CLIN.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "slateblue",
+      "accent": "amber",
+      "paper": "cream"
+    }
+  },
+  {
+    "ticker": "DCFT",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Timber Mill Director",
+    "managerTraitTitleEn": "Mill Integration",
+    "managerTraitDescEn": "Strong cabinet & timber wholesale margins.",
+    "managerProfitBonus": 0.13,
+    "ownerPerkSummaryEn": "Managed from your Regional Holdings Suite; unlocks Home Furnishings synergy with IVNF.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "steeldark",
+      "accent": "burntorange",
+      "paper": "concrete"
+    }
+  },
+  {
+    "ticker": "DMIL",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Wholesale Depot Chief",
+    "managerTraitTitleEn": "Export Catalog",
+    "managerTraitDescEn": "Steady outdoor & optics distribution across Eastern Europe.",
+    "managerProfitBonus": 0.13,
+    "ownerPerkSummaryEn": "Managed from your Regional Holdings Suite; unlocks Field Outfitter synergy with ARMS.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "steeldark",
+      "accent": "burntorange",
+      "paper": "concrete"
+    }
+  },
+  {
+    "ticker": "TTEX",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Weaving Mill Director",
+    "managerTraitTitleEn": "Export Looms",
+    "managerTraitDescEn": "High cotton-export output when currency is competitive.",
+    "managerProfitBonus": 0.13,
+    "ownerPerkSummaryEn": "Managed from your Regional Holdings Suite; unlocks Apparel synergy with STYL.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "aubergine",
+      "accent": "pinklight",
+      "paper": "ivory"
+    }
+  },
+  {
+    "ticker": "RMZ",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Chief Metallurgist",
+    "managerTraitTitleEn": "Electric-Arc Scale",
+    "managerTraitDescEn": "Flagship industrial output driving regional rail & banking synergies.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Regional industrial flagship managed from your Holdings Suite; massive quarterly dividends.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "steeldark",
+      "accent": "burntorange",
+      "paper": "concrete"
+    }
+  },
+  {
+    "ticker": "RCEM",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Quarry Director",
+    "managerTraitTitleEn": "Kiln Efficiency",
+    "managerTraitDescEn": "Reliable limestone quarry feeding regional construction.",
+    "managerProfitBonus": 0.13,
+    "ownerPerkSummaryEn": "Managed from your Regional Holdings Suite; strong spring/summer construction payouts.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "steeldark",
+      "accent": "burntorange",
+      "paper": "concrete"
+    }
+  },
+  {
+    "ticker": "DGRES",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Chief Grid Engineer",
+    "managerTraitTitleEn": "Baseload Power",
+    "managerTraitDescEn": "Steady utility cash flow + unlocks Captive Power Tariff for all your factories.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Unlocks Captive Power Tariff synergy for all owned steel, textile, and commerce firms.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "storm",
+      "accent": "signalyellow",
+      "paper": "frost"
+    }
+  },
+  {
+    "ticker": "TGRID",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Gas Network Director",
+    "managerTraitTitleEn": "Municipal Heating",
+    "managerTraitDescEn": "Surges in winter heating season + unlocks Municipal Utility Bundle synergy.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Unlocks Municipal Utility Bundle synergy across your owned venues.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "storm",
+      "accent": "signalyellow",
+      "paper": "frost"
+    }
+  },
+  {
+    "ticker": "KVN",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Master Distiller",
+    "managerTraitTitleEn": "Oak Cellar Heritage",
+    "managerTraitDescEn": "High-margin aged export brandies; pairs with RFM/DAGR for Estate-to-Bottle synergy.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Premium export distillery managed from your Regional Holdings Suite.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "wine",
+      "accent": "gold",
+      "paper": "cream"
+    }
+  },
+  {
+    "ticker": "BSPR",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Vineyard Director",
+    "managerTraitTitleEn": "Hillside Harvest",
+    "managerTraitDescEn": "Strong autumn harvest leverage and brisk regional wine exports.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Pairs with Agriculture firms for Estate-to-Bottle synergy.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "wine",
+      "accent": "gold",
+      "paper": "cream"
+    }
+  },
+  {
+    "ticker": "DAGR",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Silo Superintendent",
+    "managerTraitTitleEn": "Harvest Arbitrage",
+    "managerTraitDescEn": "Regional grain elevators feeding distilleries and rail freight.",
+    "managerProfitBonus": 0.14,
+    "ownerPerkSummaryEn": "Unlocks Estate-to-Bottle & Priority Grain Wagons synergies.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "sienna",
+      "accent": "honey",
+      "paper": "linen"
+    }
+  },
+  {
+    "ticker": "TTRN",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Fleet Dispatcher",
+    "managerTraitTitleEn": "Highway Flexibility",
+    "managerTraitDescEn": "Thrives on cross-border truck freight; pairs with DRF/TCF for Logistics Dominance.",
+    "managerProfitBonus": 0.14,
+    "ownerPerkSummaryEn": "Managed from your Regional Holdings Suite; unlocks Logistics Market Leader synergy.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "slategreen",
+      "accent": "brass",
+      "paper": "cream"
+    }
+  },
+  {
+    "ticker": "CRDB",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Credit Union Chair",
+    "managerTraitTitleEn": "Member Savings",
+    "managerTraitDescEn": "Steady commercial lending + unlocks In-House Commercial Credit synergy.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Unlocks 20% CapEx discount across your owned businesses.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "navy",
+      "accent": "brass",
+      "paper": "ivory"
+    }
+  },
+  {
+    "ticker": "DTEL",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Exchange Chief Engineer",
+    "managerTraitTitleEn": "Dial-Up Backbone",
+    "managerTraitDescEn": "Defensive telecom dividends + unlocks Private Clearing Lines with Banking.",
+    "managerProfitBonus": 0.15,
+    "ownerPerkSummaryEn": "Unlocks Private Clearing Lines synergy with PBB/CRDB.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "indigo",
+      "accent": "neoncyan",
+      "paper": "ice"
+    }
+  },
+  {
+    "ticker": "MNET",
+    "officeMapId": "office_holdings",
+    "managerNameEn": "Post & Net Director",
+    "managerTraitTitleEn": "Courier & Data Lines",
+    "managerTraitDescEn": "Reliable cross-border business messaging & dial-up lines.",
+    "managerProfitBonus": 0.14,
+    "ownerPerkSummaryEn": "Managed from your Regional Holdings Suite; pairs with DTEL & Banking.",
+    "isRegional": true,
+    "venue": "office",
+    "brand": {
+      "primary": "indigo",
+      "accent": "neoncyan",
+      "paper": "ice"
+    }
+  }
+]

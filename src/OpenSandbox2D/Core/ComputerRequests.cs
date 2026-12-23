@@ -1,7 +1,11 @@
 namespace OpenSandbox2D.Core;
 
 /// <summary>Published by WorldScene when the player interacts with a computer desk or terminal.</summary>
-public readonly record struct OpenComputerRequest(int PlayerId, string MapId, string TerminalNameEn);
+public readonly record struct OpenComputerRequest(
+    int PlayerId,
+    string MapId,
+    string TerminalNameEn,
+    string? FocusBusinessTicker = null);
 
 /// <summary>Published by DesktopScene when the player logs off or shuts down the computer.</summary>
 public readonly record struct CloseComputerRequest(int PlayerId);

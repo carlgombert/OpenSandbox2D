@@ -1,0 +1,61 @@
+{
+  "id": "biz_mhot_guest_luggage",
+  "title": "Fetch a guest's luggage",
+  "group": "business",
+  "giver": "hotel_clerk_lyuda",
+  "summary": "A guest left his cases at the station and won't go back for them. Lyuda says he tips well.",
+  "start": {
+    "flag": "bizjob_mhot_guest_luggage_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "pick_up",
+      "en": "Collect the cases at Moscow station.",
+      "done": {
+        "any": [
+          {
+            "item": "porter_suitcases"
+          },
+          {
+            "flag": "bizjob_mhot_guest_luggage_delivered"
+          }
+        ]
+      },
+      "target": {
+        "map": "interior_moscow_station",
+        "x": 35,
+        "y": 10.5,
+        "label": "Left luggage"
+      }
+    },
+    {
+      "id": "deliver",
+      "en": "Bring them to the hotel front desk.",
+      "done": {
+        "flag": "bizjob_mhot_guest_luggage_delivered"
+      },
+      "target": {
+        "map": "interior_moscow_hotel",
+        "x": 15,
+        "y": 7.5,
+        "label": "Front desk"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_mhot_guest_luggage_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_mhot_guest_luggage_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_mhot_guest_luggage_go"
+      }
+    ]
+  }
+}

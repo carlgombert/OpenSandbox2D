@@ -146,7 +146,9 @@ public sealed class EndgameContentTests
     public void Content_StoryEffectsResolve_MinigamesItemsIcons()
     {
         var items = Items();
-        var minigames = MinigameCatalog.LoadFromFile(Path.Combine(Content, "data", "minigames.json"));
+        var minigames = MinigameCatalog.Merge(
+            MinigameCatalog.LoadFromFile(Path.Combine(Content, "data", "minigames.json")),
+            MinigameCatalog.LoadFromFile(Path.Combine(Content, "data", "business", "minigames.json")));
         var safes = SafeCatalog.LoadFromFile(Path.Combine(Content, "data", "safes.json"));
         var storyDir = Path.Combine(Content, "story");
         var story = StoryLoader.LoadFromDirectory(storyDir);
@@ -229,7 +231,7 @@ public sealed class EndgameContentTests
     }
 
     /// <summary>Minigame kinds the game can open besides keypad and queue (Game1.Minigames.CreateMinigame).</summary>
-    private static readonly string[] KnownKinds = { "squat", "darts" };
+    private static readonly string[] KnownKinds = { "squat", "darts", "counter" };
 
     private static IEnumerable<CutsceneStep> Flatten(IEnumerable<CutsceneStep> steps)
     {

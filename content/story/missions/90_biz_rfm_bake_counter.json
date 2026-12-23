@@ -1,0 +1,42 @@
+{
+  "id": "biz_rfm_bake_counter",
+  "title": "Sell the morning bake",
+  "group": "business",
+  "giver": "mechanic_sergei",
+  "summary": "Dusya's off sick and the bread won't sell itself. Mind the table at the farmhouse for an hour?",
+  "start": {
+    "flag": "bizjob_rfm_bake_counter_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_rfm_bake_counter_worked"
+      },
+      "target": {
+        "map": "interior_farmhouse",
+        "x": 10,
+        "y": 7.5,
+        "label": "The bread table"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_rfm_bake_counter_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_rfm_bake_counter_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_rfm_bake_counter_go"
+      }
+    ]
+  }
+}

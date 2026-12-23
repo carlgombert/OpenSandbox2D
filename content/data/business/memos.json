@@ -1,0 +1,448 @@
+[
+  {
+    "id": "memo_chpt_oatmilk",
+    "ticker": "CHPT",
+    "sectorId": null,
+    "senderNameEn": "Zoya (Shift Lead)",
+    "titleEn": "Students want oat-milk horchata",
+    "bodyEn": "A table of students from the library keep asking for oat-milk horchata and gluten-free wraps. Fine, but the line is already out the door at lunch. What do you want me to do?",
+    "choices": [
+      {
+        "id": "add_special",
+        "labelEn": "Add a student special",
+        "outcomeEn": "Done. They're happy and they tell their friends. Lunch is slower but busier.",
+        "cost": 140,
+        "minPrestige": 0,
+        "headlineEn": "{name} adds a student drink special",
+        "buzz": 14
+      },
+      {
+        "id": "laminated_sign",
+        "labelEn": "Keep the menu as it is",
+        "outcomeEn": "Good. I put a sign up: rice, beans, meat. The line moves.",
+        "cost": 0,
+        "minPrestige": 0,
+        "headlineEn": "{name} wins praise for blunt, speedy lunch counter",
+        "buzz": 10
+      },
+      {
+        "id": "rfm_partner",
+        "labelEn": "Buy flatbreads from the farm",
+        "outcomeEn": "Sergei sends fresh ones every morning now. Less waste, and people notice.",
+        "cost": 100,
+        "minPrestige": 0,
+        "headlineEn": "{name} signs regional grain flatbread partnership",
+        "synergyTicker": "RFM",
+        "buzz": 15
+      }
+    ]
+  },
+  {
+    "id": "memo_recw_mirrors",
+    "ticker": "RECW",
+    "sectorId": null,
+    "senderNameEn": "Municipal Standards Office",
+    "titleEn": "The weight-room mirror",
+    "bodyEn": "The big mirror in the weight room has a crack running across it. Members keep saying it'll come down on somebody. I can get it replaced, or patch it and spend the money on something else.",
+    "choices": [
+      {
+        "id": "replace_glass",
+        "labelEn": "Replace it with thick glass",
+        "outcomeEn": "New mirror's up. The room looks twice the size and the regulars stopped complaining.",
+        "cost": 220,
+        "minPrestige": 0,
+        "headlineEn": "{name} refits its weight room",
+        "buzz": 16
+      },
+      {
+        "id": "gruzin_petition",
+        "labelEn": "Get the landlord to pay for it",
+        "outcomeEn": "The landlord paid in the end. It took a week of phone calls but it cost us almost nothing.",
+        "cost": 60,
+        "minPrestige": 15,
+        "headlineEn": null,
+        "buzz": 10
+      },
+      {
+        "id": "paint_slogans",
+        "labelEn": "Tape it and paint the wall",
+        "outcomeEn": "Taped and painted. Not pretty, but the members chipped in to help, which was nice.",
+        "cost": 0,
+        "minPrestige": 0,
+        "headlineEn": null,
+        "buzz": 8
+      }
+    ]
+  },
+  {
+    "id": "memo_rht_blogger",
+    "ticker": "RHT",
+    "sectorId": null,
+    "senderNameEn": "Madame Barbu",
+    "titleEn": "A bad review from Moscow",
+    "bodyEn": "Some woman from a Moscow paper gave us two stars. Said the snacks were stale. For three lei she wants caviar? People are reading it, though, so tell me what to do.",
+    "choices": [
+      {
+        "id": "upgrade_menu",
+        "labelEn": "Fix the kitchen, invite her back",
+        "outcomeEn": "She came back. Wrote that the place has warmth. I'll frame it, I suppose.",
+        "cost": 200,
+        "minPrestige": 0,
+        "headlineEn": "{name} earns glowing follow-up hospitality review",
+        "buzz": 16
+      },
+      {
+        "id": "historic_coasters",
+        "labelEn": "Freshen the snacks, nothing else",
+        "outcomeEn": "New nuts, new crisps, new supplier. Nobody mentions the review any more.",
+        "cost": 45,
+        "minPrestige": 0,
+        "headlineEn": null,
+        "buzz": 10
+      },
+      {
+        "id": "focus_tables",
+        "labelEn": "Ignore her, look after the regulars",
+        "outcomeEn": "Good. The regulars don't read Moscow papers anyway.",
+        "cost": 0,
+        "minPrestige": 25,
+        "headlineEn": null,
+        "buzz": 9
+      }
+    ]
+  },
+  {
+    "id": "memo_ivnf_catalog",
+    "ticker": "IVNF",
+    "sectorId": null,
+    "senderNameEn": "Ivan (Showroom Lead)",
+    "titleEn": "Home & Timber's catalog",
+    "bodyEn": "Um, Home & Timber put a catalog through every door in Block 7. Their kitchen tables are ten percent cheaper than ours. People keep bringing it in and pointing at it. I don't know what to tell them.",
+    "choices": [
+      {
+        "id": "same_day",
+        "labelEn": "Offer free assembly, same day",
+        "outcomeEn": "People like not having to build it themselves. We're getting their customers now, I think.",
+        "cost": 90,
+        "minPrestige": 0,
+        "headlineEn": "{name} wins local buyers with same-day furniture assembly",
+        "buzz": 14
+      },
+      {
+        "id": "mahogany_line",
+        "labelEn": "Bring in a better mahogany range",
+        "outcomeEn": "The good tables sell to offices and to people who want something that lasts. Um, it's working.",
+        "cost": 240,
+        "minPrestige": 20,
+        "headlineEn": "{name} expands into high-margin executive office furnishings",
+        "buzz": 18
+      },
+      {
+        "id": "price_match",
+        "labelEn": "Match their prices for two weeks",
+        "outcomeEn": "People stayed with us. We earned a bit less, but they stayed.",
+        "cost": 0,
+        "minPrestige": 0,
+        "headlineEn": null,
+        "buzz": 9
+      }
+    ]
+  },
+  {
+    "id": "memo_aqr_eel",
+    "ticker": "AQR",
+    "sectorId": null,
+    "senderNameEn": "Chief Marine Curator",
+    "titleEn": "The children named the eel",
+    "bodyEn": "A school group voted on a name for the electric eel and picked Volodya. Now the teachers are asking if we sell Volodya t-shirts. We don't. Should we?",
+    "choices": [
+      {
+        "id": "print_shirts",
+        "labelEn": "Print Volodya t-shirts",
+        "outcomeEn": "Sold out in four days. Every child in town wants to see the eel now.",
+        "cost": 160,
+        "minPrestige": 0,
+        "headlineEn": "{name} sees attendance jump after eel t-shirts sell out",
+        "buzz": 16
+      },
+      {
+        "id": "naming_contest",
+        "labelEn": "Put up a name plaque for him",
+        "outcomeEn": "The class came back to see the plaque go up. The paper ran a photo.",
+        "cost": 40,
+        "minPrestige": 0,
+        "headlineEn": "{name} names its electric eel after a school vote",
+        "buzz": 11
+      },
+      {
+        "id": "scientific_only",
+        "labelEn": "Keep the Latin label only",
+        "outcomeEn": "As you wish. The teachers say they'll keep bringing classes either way.",
+        "cost": 0,
+        "minPrestige": 0,
+        "headlineEn": null,
+        "buzz": 7
+      }
+    ]
+  },
+  {
+    "id": "memo_rpw_coffee",
+    "ticker": "RPW",
+    "sectorId": null,
+    "senderNameEn": "Foreman Tamara",
+    "titleEn": "The break-room kettle",
+    "bodyEn": "The whole shift signed a sheet asking for a real coffee machine. The kettle is from 1988. Also a buyer in Tiraspol wants tins with his own labels printed on. We can do one or both.",
+    "choices": [
+      {
+        "id": "espresso_plus_labels",
+        "labelEn": "Buy the machine and take the order",
+        "outcomeEn": "Coffee machine's in, the order's on the line, and the shift is working faster for it.",
+        "cost": 180,
+        "minPrestige": 0,
+        "headlineEn": "{name} lands custom packaging contract amid high plant morale",
+        "buzz": 17
+      },
+      {
+        "id": "labels_only",
+        "labelEn": "Take the order, keep the kettle",
+        "outcomeEn": "The order pays well. The shift grumbles about the kettle.",
+        "cost": 60,
+        "minPrestige": 0,
+        "headlineEn": null,
+        "buzz": 10
+      },
+      {
+        "id": "brand_collab",
+        "labelEn": "Print our own gift tins too",
+        "outcomeEn": "The gift tins are selling in shops as far as Bălţi. Didn't expect that.",
+        "cost": 140,
+        "minPrestige": 25,
+        "headlineEn": "{name} scores surprise retail hit with heritage collector tins",
+        "buzz": 16
+      }
+    ]
+  },
+  {
+    "id": "memo_pbb_flyer",
+    "ticker": "PBB",
+    "sectorId": null,
+    "senderNameEn": "Teller Kostya",
+    "titleEn": "Kostya's savings flyer",
+    "bodyEn": "Boss, I made a flyer for the new savings account. It has eagles on it and a lightning bolt. Galina says it looks cheap and wants to redo it. Can we just print mine?",
+    "choices": [
+      {
+        "id": "serif_rewrite",
+        "labelEn": "Let Galina redo it",
+        "outcomeEn": "Galina's version is plain and calm. Older customers trust it. Deposits are steady.",
+        "cost": 80,
+        "minPrestige": 0,
+        "headlineEn": "{name} reports steady retail deposit inflows",
+        "buzz": 12
+      },
+      {
+        "id": "print_eagles",
+        "labelEn": "Print Kostya's version",
+        "outcomeEn": "Some people laughed at it, but a lot of young people came in to open accounts.",
+        "cost": 50,
+        "minPrestige": 0,
+        "headlineEn": "{name} draws young savers with eye-catching flyers",
+        "buzz": 12
+      },
+      {
+        "id": "sme_credit",
+        "labelEn": "Make it about loans for shops",
+        "outcomeEn": "The shopkeepers on the square came in the same week. Good business.",
+        "cost": 120,
+        "minPrestige": 30,
+        "headlineEn": "{name} expands profitable small-business commercial lending",
+        "buzz": 16
+      }
+    ]
+  },
+  {
+    "id": "memo_drf_timetable",
+    "ticker": "DRF",
+    "sectorId": null,
+    "senderNameEn": "Conductor Pavel",
+    "titleEn": "The 06:40 is late",
+    "bodyEn": "The 06:40 left at 06:40 and nineteen seconds three mornings in a row. The platform clocks do not agree with each other. I want them replaced. Or tell me what else you prefer.",
+    "choices": [
+      {
+        "id": "swiss_clocks",
+        "labelEn": "Replace the platform clocks",
+        "outcomeEn": "The new clocks agree to the second. The trains leave on time. Thank you.",
+        "cost": 190,
+        "minPrestige": 0,
+        "headlineEn": "{name} hits record punctuality along the Dniester corridor",
+        "buzz": 15
+      },
+      {
+        "id": "express_tea",
+        "labelEn": "Serve tea on the morning train",
+        "outcomeEn": "Passengers have tea in glass holders now. Nobody has mentioned the nineteen seconds.",
+        "cost": 140,
+        "minPrestige": 0,
+        "headlineEn": "{name} upgrades Moscow Express passenger service",
+        "buzz": 13
+      },
+      {
+        "id": "freight_priority",
+        "labelEn": "Spend it on the freight line",
+        "outcomeEn": "The freight wagons are repaired. We carry more cargo each week.",
+        "cost": 110,
+        "minPrestige": 0,
+        "headlineEn": null,
+        "buzz": 11
+      }
+    ]
+  },
+  {
+    "id": "memo_styl_window",
+    "ticker": "STYL",
+    "sectorId": null,
+    "senderNameEn": "Arkady & Vika",
+    "titleEn": "What goes in the window",
+    "bodyEn": "Vika wants old knitwear on the mannequin. I want the gold swan bust from the theatre sale. We have argued about it for two days. You decide, please, before one of us leaves.",
+    "choices": [
+      {
+        "id": "split_window",
+        "labelEn": "Half each",
+        "outcomeEn": "Fine. Both halves are in. People stop and look, so maybe it works.",
+        "cost": 90,
+        "minPrestige": 0,
+        "headlineEn": "{name} refreshes Block 4 storefront to strong foot traffic",
+        "buzz": 11
+      },
+      {
+        "id": "vika_archive",
+        "labelEn": "Vika's knitwear",
+        "outcomeEn": "Students come in all afternoon now. Arkady sulked, then he saw the till.",
+        "cost": 0,
+        "minPrestige": 0,
+        "headlineEn": null,
+        "buzz": 10
+      },
+      {
+        "id": "full_remodel",
+        "labelEn": "A new brass frame for the whole window",
+        "outcomeEn": "The window looks like a shop in Moscow now. The well-off customers came straight in.",
+        "cost": 180,
+        "minPrestige": 25,
+        "headlineEn": "{name} unveils upscale Block 4 boutique redesign",
+        "buzz": 17
+      }
+    ]
+  },
+  {
+    "id": "memo_sector_commerce_audit",
+    "ticker": null,
+    "sectorId": "commerce",
+    "senderNameEn": "Town Chamber of Commerce",
+    "titleEn": "The town directory",
+    "bodyEn": "The traders' association is printing this year's directory of shops in town. To get in we'd need new signs and a day of training for the staff. Or we skip it.",
+    "choices": [
+      {
+        "id": "sign_charter",
+        "labelEn": "Get in the directory",
+        "outcomeEn": "We're in. New signs are up, and more visitors find us.",
+        "cost": 130,
+        "minPrestige": 0,
+        "headlineEn": "{name} listed in this year's town directory",
+        "buzz": 13
+      },
+      {
+        "id": "skip_directory",
+        "labelEn": "Skip it this year",
+        "outcomeEn": "Skipped. The regulars know where we are.",
+        "cost": 0,
+        "minPrestige": 0,
+        "headlineEn": null,
+        "buzz": 7
+      },
+      {
+        "id": "sponsor_cover",
+        "labelEn": "Pay for the front cover",
+        "outcomeEn": "Our name is on the cover. People coming off the train see it first.",
+        "cost": 220,
+        "minPrestige": 20,
+        "headlineEn": "{name} headlines annual regional visitor guide",
+        "buzz": 17
+      }
+    ]
+  },
+  {
+    "id": "memo_sector_steel_order",
+    "ticker": null,
+    "sectorId": "steel",
+    "senderNameEn": "Regional Construction Syndicate",
+    "titleEn": "A bridge order",
+    "bodyEn": "The roads office wants girders and bolts for a bridge. The deadline is tight. If the crew works overtime we can do it, or we can bid for a smaller part of it.",
+    "choices": [
+      {
+        "id": "overtime_bid",
+        "labelEn": "Bid for all of it, pay overtime",
+        "outcomeEn": "Delivered two days early. The crew is proud of it.",
+        "cost": 180,
+        "minPrestige": 0,
+        "headlineEn": "{name} delivers municipal bridge steel ahead of schedule",
+        "buzz": 16
+      },
+      {
+        "id": "standard_bid",
+        "labelEn": "Bid for a small part",
+        "outcomeEn": "We got a smaller part of the job. No late nights.",
+        "cost": 60,
+        "minPrestige": 0,
+        "headlineEn": null,
+        "buzz": 9
+      },
+      {
+        "id": "drf_freight_bid",
+        "labelEn": "Bid with delivery by rail",
+        "outcomeEn": "Steel and rail together. They picked us over everyone else.",
+        "cost": 140,
+        "minPrestige": 0,
+        "headlineEn": "{name} secures turnkey regional infrastructure contract",
+        "synergyTicker": "DRF",
+        "buzz": 17
+      }
+    ]
+  },
+  {
+    "id": "memo_sector_general_energy",
+    "ticker": null,
+    "sectorId": null,
+    "senderNameEn": "Operations Accountant",
+    "titleEn": "Getting ready for winter",
+    "bodyEn": "Winter's coming and the heating bills go up next month. I've got three ideas for the money we put aside. Pick one.",
+    "choices": [
+      {
+        "id": "insulate",
+        "labelEn": "Seal the doors, service the machines",
+        "outcomeEn": "The place is warmer and the bills are lower. Staff noticed.",
+        "cost": 120,
+        "minPrestige": 0,
+        "headlineEn": null,
+        "buzz": 12
+      },
+      {
+        "id": "community_day",
+        "labelEn": "Hold an open day for the street",
+        "outcomeEn": "Half the street came. Some of them came back the next week.",
+        "cost": 150,
+        "minPrestige": 0,
+        "headlineEn": "{name} hosts packed neighborhood appreciation event",
+        "buzz": 14
+      },
+      {
+        "id": "efficiency_audit",
+        "labelEn": "Go through the supplier bills",
+        "outcomeEn": "Found a few things we were paying twice for. It adds up.",
+        "cost": 0,
+        "minPrestige": 0,
+        "headlineEn": null,
+        "buzz": 8
+      }
+    ]
+  }
+]

@@ -92,3 +92,14 @@ public sealed record TradeLogEntry(
     double FillPrice,
     int Fee,
     double RealisedPnL);
+
+/// <summary>
+/// Operational earnings result supplied by <c>BusinessEngine</c> when a player holds controlling ownership.
+/// Replaces blind RNG with real operational performance and optional special shareholder profit distribution.
+/// </summary>
+public readonly record struct EarningsOverride(
+    double SurpriseMove,
+    string? CustomHeadlineEn,
+    double SpecialDividendTotalPool,
+    bool IsBeat,
+    bool IsMiss);

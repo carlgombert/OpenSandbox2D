@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using OpenSandbox2D.Audio;
+using OpenSandbox2D.Business;
+using OpenSandbox2D.Ui.Business;
 using OpenSandbox2D.Core;
 using OpenSandbox2D.Market;
 using OpenSandbox2D.Rendering;
@@ -34,6 +36,7 @@ public sealed class DesktopScene : IScene
 
     public string Name => "Desktop";
     public StockMarketApp StockApp { get; }
+    public OwnerApp? BusinessApp { get; }
 
     public DesktopScene(
         EventBus events,
@@ -46,7 +49,12 @@ public sealed class DesktopScene : IScene
         Func<string, bool, int, TradeResult> executeTrade,
         Func<bool> isLanGuest,
         ISfxSink? sfx = null,
-        bool openStocksOnStart = true)
+        bool openStocksOnStart = true,
+        BusinessEngine? business = null,
+        Func<string, BusinessActionKind, string?, int, BusinessActionResult>? executeBusinessAction = null,
+        string? focusBusinessTicker = null,
+        Func<string, string, BusinessActionResult>? startBusinessJob = null,
+        Func<bool>? businessJobsRun = null)
     {
         _events = events;
         _market = market;
@@ -55,8 +63,40 @@ public sealed class DesktopScene : IScene
         _playerId = playerId;
         _terminalName = string.IsNullOrWhiteSpace(terminalName) ? "Workstation" : terminalName;
 
-        StockApp = new StockMarketApp(market, getPlayerId, getCash, executeTrade, sfx);
-        RegisterApp(StockApp, open: openStocksOnStart);
+        Action<string>? onManage = business is not null
+            ? ticker =>
+            {
+                BusinessApp?.FocusTicker(ticker);
+                OpenApp("business");
+            }
+            : null;
+
+        StockApp = new StockMarketApp(market, getPlayerId, getCash, executeTrade, sfx, onManage);
+        var openBizOnStart = business is not null && !string.IsNullOrWhiteSpace(focusBusinessTicker);
+        RegisterApp(StockApp, open: openStocksOnStart && !openBizOnStart);
+
+        if (business is not null && executeBusinessAction is not null)
+        {
+            BusinessApp = new OwnerApp(
+                business,
+                market,
+                getPlayerId,
+                getCash,
+                executeBusinessAction,
+                startBusinessJob ?? ((_, _) => new BusinessActionResult(false, "Jobs aren't available here.")),
+                businessJobsRun ?? (() => false),
+                onJumpToStock: ticker =>
+                {
+                    StockApp.SelectTicker(ticker);
+                    StockApp.SelectTab(StockAppTab.Market);
+                    OpenApp("stocks");
+                },
+                sfx: sfx);
+            if (!string.IsNullOrWhiteSpace(focusBusinessTicker))
+                BusinessApp.FocusTicker(focusBusinessTicker);
+            RegisterApp(BusinessApp, open: openBizOnStart);
+        }
+
         RegisterApp(new SystemNotesApp(market, _terminalName, isLanGuest), open: false);
     }
 
@@ -101,6 +141,25 @@ public sealed class DesktopScene : IScene
         _pointerActive = intent.PointerActive;
         _mouse = new Point((int)MathF.Round(intent.PointerX), (int)MathF.Round(intent.PointerY));
         var click = intent.Click && _pointerActive;
+
+        if (TopFullScreenApp() is { } full)
+        {
+            full.App.Update(in intent, FullScreenRect, dt);
+            var app = (IFullScreenDesktopApp)full.App;
+            if (app.WantsLogOff)
+            {
+                app.WantsLogOff = false;
+                full.IsOpen = false;
+                _events.Publish(new CloseComputerRequest(_playerId));
+            }
+            else if (app.WantsClose)
+            {
+                app.WantsClose = false;
+                full.IsOpen = false;
+                _sfx?.Play(WorldSfx.UiClose);
+            }
+            return;
+        }
 
         // Escape: close Start menu -> close top window -> exit desktop
         if (intent.Cancel)
@@ -263,6 +322,12 @@ public sealed class DesktopScene : IScene
 
     public void Draw(SpriteBatch spriteBatch)
     {
+        if (TopFullScreenApp() is { } fullApp)
+        {
+            fullApp.App.DrawPixels(spriteBatch, _chrome, FullScreenRect);
+            return;
+        }
+
         // Classic teal early-2000s wallpaper
         var full = new Rectangle(0, 0, Game1.VirtualWidth, Game1.VirtualHeight - TaskbarHeight);
         _chrome.Painter.Rect(spriteBatch, full, _chrome.Wallpaper);
@@ -358,6 +423,12 @@ public sealed class DesktopScene : IScene
 
     public void DrawText(in UiText text)
     {
+        if (TopFullScreenApp() is { } full)
+        {
+            full.App.DrawText(in text, _chrome, FullScreenRect);
+            return;
+        }
+
         // Subtle workstation watermark on desktop (only when top-right isn't covered by an open window)
         if (!IsCoveredByWindow(new Point(Game1.VirtualWidth - 40, 10)))
             text.Draw($"DNIESTER OS 2000 · {_terminalName}", Game1.VirtualWidth - 8, 6, 4.8f, Palette.Named("foam") * 0.75f, TextAlign.Right, shadow: true);
@@ -428,6 +499,15 @@ public sealed class DesktopScene : IScene
     }
 
     // ------------------------------------------------------------------ helpers
+
+    private static Rectangle FullScreenRect => new(0, 0, Game1.VirtualWidth, Game1.VirtualHeight);
+
+    /// <summary>The top window, when it is a full-screen app.</summary>
+    private DesktopWindow? TopFullScreenApp()
+    {
+        var top = TopVisibleWindowIndex();
+        return top >= 0 && _windows[top].App is IFullScreenDesktopApp ? _windows[top] : null;
+    }
 
     private static Rectangle GetDesktopIconRect(int index) =>
         new(10, 12 + index * (IconH + 8), IconW, IconH);

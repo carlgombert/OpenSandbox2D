@@ -1,0 +1,41 @@
+{
+  "id": "biz_recw_front_desk",
+  "title": "Run the front desk",
+  "group": "business",
+  "summary": "Exam week. Half the university is here at seven in the morning wanting day passes.",
+  "start": {
+    "flag": "bizjob_recw_front_desk_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_recw_front_desk_worked"
+      },
+      "target": {
+        "map": "interior_recwell",
+        "x": 21,
+        "y": 14.5,
+        "label": "Front desk"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_recw_front_desk_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_recw_front_desk_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_recw_front_desk_go"
+      }
+    ]
+  }
+}

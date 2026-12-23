@@ -1,0 +1,42 @@
+{
+  "id": "biz_chpt_lunch_rush",
+  "title": "Cover the lunch rush",
+  "group": "business",
+  "giver": "chipotle_zoya",
+  "summary": "Two of mine called in sick and the 12:40 is due. Get behind the counter?",
+  "start": {
+    "flag": "bizjob_chpt_lunch_rush_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_chpt_lunch_rush_worked"
+      },
+      "target": {
+        "map": "interior_chipotle",
+        "x": 27.5,
+        "y": 13.5,
+        "label": "Register"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_chpt_lunch_rush_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_chpt_lunch_rush_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_chpt_lunch_rush_go"
+      }
+    ]
+  }
+}

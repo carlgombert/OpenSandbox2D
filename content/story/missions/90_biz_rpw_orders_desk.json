@@ -1,0 +1,42 @@
+{
+  "id": "biz_rpw_orders_desk",
+  "title": "Mind the orders desk",
+  "group": "business",
+  "giver": "foreman_tamara",
+  "summary": "Tamara's on the floor all day. Buyers keep turning up at the office wanting their orders.",
+  "start": {
+    "flag": "bizjob_rpw_orders_desk_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_rpw_orders_desk_worked"
+      },
+      "target": {
+        "map": "interior_factory_office",
+        "x": 6.5,
+        "y": 6.5,
+        "label": "Orders desk"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_rpw_orders_desk_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_rpw_orders_desk_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_rpw_orders_desk_go"
+      }
+    ]
+  }
+}

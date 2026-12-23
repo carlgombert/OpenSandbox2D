@@ -201,6 +201,7 @@ public partial class Game1
     private void WireStoryWorld(WorldScene world)
     {
         var mapId = world.Map.Id;
+        WireBusinessWorld(world);
         world.StorySpots = () => !StoryRuns
             ? Array.Empty<WorldSpot>()
             : SpotsNow.Shown(_storyState).Select(s => new WorldSpot(s.Id, s.X, s.Y, s.Radius, s.PromptEn)).ToList();

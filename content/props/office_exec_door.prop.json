@@ -1,0 +1,51 @@
+{
+  "id": "office_exec_door",
+  "width": 18,
+  "height": 30,
+  "anchorX": 9,
+  "anchorY": 30,
+  "shadow": {
+    "mode": "none"
+  },
+  "chars": {
+    ".": "",
+    "a": "coal",
+    "b": "oxblood",
+    "c": "rust",
+    "d": "brassdark",
+    "e": "gold",
+    "f": "graphite"
+  },
+  "pixels": [
+    "aaaaaaaaaaaaaaaaaa",
+    "abbbbbbbbbbbbbbbba",
+    "accbbbbbbbbbbbbcca",
+    "accbccccccccccbcca",
+    "accbccccccccccbcca",
+    "accbccccccccccbcca",
+    "accbbbbbbbbbbbbcca",
+    "accccdeeeeeedcccca",
+    "accccddddddddcccca",
+    "accbbbbbccbbbbbcca",
+    "accbcccbccbcccbcca",
+    "accbcccbccbcccbcca",
+    "accbcccbccbcccbcca",
+    "accbcccbccbcccbcca",
+    "accbcccbccbcccbcca",
+    "accbbbbbccbbbbbcca",
+    "accccccccccceeccca",
+    "accccccccccceeccca",
+    "accbbbbbccbbbbbcca",
+    "accbcccbccbcccbcca",
+    "accbcccbccbcccbcca",
+    "accbcccbccbcccbcca",
+    "accbcccbccbcccbcca",
+    "accbcccbccbcccbcca",
+    "accbbbbbccbbbbbcca",
+    "acccccccccccccccca",
+    "acccccccccccccccca",
+    "acccccccccccccccca",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff"
+  ]
+}

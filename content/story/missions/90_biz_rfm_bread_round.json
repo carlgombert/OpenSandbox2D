@@ -1,0 +1,62 @@
+{
+  "id": "biz_rfm_bread_round",
+  "title": "Bread round",
+  "group": "business",
+  "giver": "mechanic_sergei",
+  "summary": "Olga at the bar takes three loaves a day. The van's broken, so today somebody walks them over.",
+  "start": {
+    "flag": "bizjob_rfm_bread_round_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "pick_up",
+      "en": "Pick up three loaves at the farmhouse.",
+      "done": {
+        "any": [
+          {
+            "item": "bread",
+            "min": 3
+          },
+          {
+            "flag": "bizjob_rfm_bread_round_delivered"
+          }
+        ]
+      },
+      "target": {
+        "map": "interior_farmhouse",
+        "x": 10,
+        "y": 7.5,
+        "label": "The bread table"
+      }
+    },
+    {
+      "id": "deliver",
+      "en": "Take them to Olga at the bar.",
+      "done": {
+        "flag": "bizjob_rfm_bread_round_delivered"
+      },
+      "target": {
+        "map": "interior_bar",
+        "x": 4,
+        "y": 5.5,
+        "label": "The bar"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_rfm_bread_round_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_rfm_bread_round_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_rfm_bread_round_go"
+      }
+    ]
+  }
+}

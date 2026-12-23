@@ -25,6 +25,24 @@ public sealed partial class WorldScene
     private HashSet<(int, int)>? _fixedWallArt;
 
     /// <summary>
+    /// Office prestige 0..100 from what is placed here (each piece is worth a tenth of its price, at most 15),
+    /// or null when this map is not an executive office. Feeds the owning company's morale, satisfaction and valuation.
+    /// </summary>
+    public int? DecorPrestigeScore()
+    {
+        if (_decor is null || _furniture is null ||
+            !(_map.Id.StartsWith("office_", StringComparison.OrdinalIgnoreCase)))
+            return null;
+        var total = 0;
+        foreach (var p in _decor.Placed)
+        {
+            if (_furniture.TryGet(p.FurnitureId, out var def))
+                total += Math.Min(15, def.Price / 10);
+        }
+        return Math.Min(100, total);
+    }
+
+    /// <summary>
     /// The room's F action (also the clickable hint): decorate at home, the shop counter in the
     /// shop, blackjack in the bar. True when a casino table opened (the caller stops updating).
     /// </summary>

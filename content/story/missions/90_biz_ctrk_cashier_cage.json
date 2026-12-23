@@ -1,0 +1,42 @@
+{
+  "id": "biz_ctrk_cashier_cage",
+  "title": "Run the cashier cage",
+  "group": "business",
+  "giver": "host_rustam",
+  "summary": "Friday night. Rustam wants the owner in the cage where the money is.",
+  "start": {
+    "flag": "bizjob_ctrk_cashier_cage_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_ctrk_cashier_cage_worked"
+      },
+      "target": {
+        "map": "interior_moscow_casino",
+        "x": 3.5,
+        "y": 6.5,
+        "label": "Cashier cage"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_ctrk_cashier_cage_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_ctrk_cashier_cage_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_ctrk_cashier_cage_go"
+      }
+    ]
+  }
+}

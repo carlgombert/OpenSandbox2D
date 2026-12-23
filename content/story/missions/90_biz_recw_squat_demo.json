@@ -1,0 +1,41 @@
+{
+  "id": "biz_recw_squat_demo",
+  "title": "Show the new members leg day",
+  "group": "business",
+  "summary": "Six new members signed up and none of them have touched the squat rack. Show them how it's done.",
+  "start": {
+    "flag": "bizjob_recw_squat_demo_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "lift",
+      "en": "Do a set on the squat rack while the new members watch.",
+      "hint": "Click or press Space at the bottom of each rep.",
+      "done": {
+        "flag": "bizjob_recw_squat_demo_done"
+      },
+      "target": {
+        "map": "interior_recwell",
+        "x": 8,
+        "y": 6,
+        "label": "Squat rack"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_recw_squat_demo_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_recw_squat_demo_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_recw_squat_demo_go"
+      }
+    ]
+  }
+}

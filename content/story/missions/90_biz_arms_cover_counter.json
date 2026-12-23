@@ -1,0 +1,42 @@
+{
+  "id": "biz_arms_cover_counter",
+  "title": "Cover the counter",
+  "group": "business",
+  "giver": "gun_clerk",
+  "summary": "Opening day of the hunting season. The manager needs a second pair of hands.",
+  "start": {
+    "flag": "bizjob_arms_cover_counter_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_arms_cover_counter_worked"
+      },
+      "target": {
+        "map": "interior_gunshop",
+        "x": 8,
+        "y": 7.5,
+        "label": "Shop counter"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_arms_cover_counter_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_arms_cover_counter_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_arms_cover_counter_go"
+      }
+    ]
+  }
+}

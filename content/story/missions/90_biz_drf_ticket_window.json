@@ -1,0 +1,42 @@
+{
+  "id": "biz_drf_ticket_window",
+  "title": "Cover a ticket window",
+  "group": "business",
+  "giver": "conductor_pavel",
+  "summary": "Pavel can't sell tickets and run the 640 at once. He's tried.",
+  "start": {
+    "flag": "bizjob_drf_ticket_window_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_drf_ticket_window_worked"
+      },
+      "target": {
+        "map": "interior_station",
+        "x": 5,
+        "y": 4.5,
+        "label": "Ticket window"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_drf_ticket_window_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_drf_ticket_window_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_drf_ticket_window_go"
+      }
+    ]
+  }
+}

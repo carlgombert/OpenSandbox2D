@@ -34,6 +34,7 @@ public sealed class StockMarketApp : IDesktopApp
     private readonly Func<int> _getPlayerId;
     private readonly Func<int> _getCash;
     private readonly Func<string, bool, int, TradeResult> _executeTrade;
+    private readonly Action<string>? _onManageBusiness;
     private readonly ISfxSink? _sfx;
 
     private StockAppTab _tab = StockAppTab.Market;
@@ -73,12 +74,14 @@ public sealed class StockMarketApp : IDesktopApp
         Func<int> getPlayerId,
         Func<int> getCash,
         Func<string, bool, int, TradeResult> executeTrade,
-        ISfxSink? sfx = null)
+        ISfxSink? sfx = null,
+        Action<string>? onManageBusiness = null)
     {
         _market = market;
         _getPlayerId = getPlayerId;
         _getCash = getCash;
         _executeTrade = executeTrade;
+        _onManageBusiness = onManageBusiness;
         _sfx = sfx;
         _selectedTicker = market.Config.Stocks.FirstOrDefault()?.Ticker ?? "RMZ";
     }
@@ -262,7 +265,7 @@ public sealed class StockMarketApp : IDesktopApp
 
         // One-click trade ticket
         var ticket = GetTicketRect(right);
-        GetTradeButtons(ticket, out var qtyRects, out var maxBtn, out var buyExecBtn, out var sellExecBtn);
+        GetTradeButtons(ticket, out var qtyRects, out var maxBtn, out var ctrlBtn, out var buyExecBtn, out var sellExecBtn);
 
         for (var i = 0; i < qtyRects.Length; i++)
         {
@@ -278,6 +281,24 @@ public sealed class StockMarketApp : IDesktopApp
         {
             _orderQty = ComputeMaxBuyShares();
             _sfx?.Play(WorldSfx.UiClick);
+            return;
+        }
+
+        if (click && ctrlBtn.Contains(_mouse))
+        {
+            var pid = _getPlayerId();
+            if (_market.IsMajorityOwner(pid, _selectedTicker))
+            {
+                _onManageBusiness?.Invoke(_selectedTicker);
+                _sfx?.Play(WorldSfx.UiOpen);
+            }
+            else
+            {
+                var needed = _market.SharesNeededForMajority(pid, _selectedTicker);
+                var avail = _market.AvailableFloat(_selectedTicker);
+                _orderQty = Math.Max(1, avail > 0 ? Math.Min(needed, avail) : needed);
+                _sfx?.Play(WorldSfx.UiClick);
+            }
             return;
         }
 
@@ -561,9 +582,12 @@ public sealed class StockMarketApp : IDesktopApp
             var spark = new Rectangle(rowRect.X + 94, rowRect.Y + 4, 24, 9);
             DrawMiniSparkline(sb, chrome, spark, q, selected);
 
-            // Owned gold marker dot
-            if (portfolio.SharesOf(q.Def.Ticker) > 0)
-                chrome.Painter.Rect(sb, rowRect.X + 1, rowRect.Y + 2, 1, 13, chrome.AccentGold);
+            // Owned marker bar (thick bright gold if majority owner!)
+            var isBoss = _market.IsMajorityOwner(_getPlayerId(), q.Def.Ticker);
+            if (isBoss)
+                chrome.Painter.Rect(sb, rowRect.X + 1, rowRect.Y + 1, 2, 15, chrome.AccentGold);
+            else if (portfolio.SharesOf(q.Def.Ticker) > 0)
+                chrome.Painter.Rect(sb, rowRect.X + 1, rowRect.Y + 2, 1, 13, chrome.AccentHoney);
         }
 
         DrawMiniScrollbar(sb, chrome, new Rectangle(listBox.Right - 6, listBox.Y + 3, 4, listBox.Height - 6), _listScroll, visibleRows, filtered.Count);
@@ -575,11 +599,13 @@ public sealed class StockMarketApp : IDesktopApp
         if (_market.GetQuote(_selectedTicker) is { } quote)
         {
             chrome.DrawSectorIcon(sb, quote.Def.SectorId, headerRect.X + 5, headerRect.Y + 5);
-            // Mood / Local pill
-            var (moodText, moodCol) = MoodBadge(quote);
-            _ = moodText;
+            // Mood / Local / Majority Owner pill
+            var isOwner = _market.IsMajorityOwner(_getPlayerId(), quote.Def.Ticker);
+            var (_, moodCol) = isOwner ? ("OWNER", Palette.Named("brassdark")) : MoodBadge(quote);
             var moodPill = new Rectangle(headerRect.X + 150, headerRect.Y + 4, 42, 10);
             chrome.Painter.Rect(sb, moodPill, moodCol);
+            if (isOwner)
+                chrome.Painter.Outline(sb, moodPill, chrome.AccentGold);
         }
 
         // Chart controls
@@ -610,16 +636,40 @@ public sealed class StockMarketApp : IDesktopApp
         // One-click Trade Bar
         var ticket = GetTicketRect(right);
         chrome.Raised(sb, ticket, chrome.Face);
-        GetTradeButtons(ticket, out var qtyRects, out var maxBtn, out var buyExecBtn, out var sellExecBtn);
+        GetTradeButtons(ticket, out var qtyRects, out var maxBtn, out var ctrlBtn, out var buyExecBtn, out var sellExecBtn);
 
         for (var i = 0; i < qtyRects.Length; i++)
             chrome.Button(sb, qtyRects[i], _pointerActive && qtyRects[i].Contains(_mouse), _orderQty == QtyPresets[i], true, chrome.SoftHighlight);
         chrome.Button(sb, maxBtn, _pointerActive && maxBtn.Contains(_mouse), false, true);
 
+        var pid = _getPlayerId();
+        var isMajority = _market.IsMajorityOwner(pid, _selectedTicker);
+        var ctrlHover = _pointerActive && ctrlBtn.Contains(_mouse);
+        if (isMajority)
+        {
+            chrome.ActionButton(sb, ctrlBtn, ctrlHover ? chrome.AccentGold : Palette.Named("brassdark"),
+                chrome.AccentHoney, Palette.Named("coal"), _onManageBusiness is not null);
+        }
+        else
+        {
+            chrome.Button(sb, ctrlBtn, ctrlHover, false, true);
+        }
+
+        // Ownership progress bar toward >50% control
+        var barRect = new Rectangle(ticket.X + 5, ticket.Y + 18, ticket.Width - 10, 5);
+        chrome.Sunken(sb, barRect, chrome.TerminalBg);
+        var ownPct = Math.Clamp(_market.OwnershipPct(pid, _selectedTicker) / 100.0, 0.0, 1.0);
+        var fillW = (int)Math.Round(ownPct * (barRect.Width - 2));
+        if (fillW > 0)
+            chrome.Painter.Rect(sb, barRect.X + 1, barRect.Y + 1, fillW, barRect.Height - 2, isMajority ? chrome.AccentGold : chrome.AccentCyan);
+        // 50% threshold tick mark in center
+        var halfX = barRect.X + barRect.Width / 2;
+        chrome.Painter.Rect(sb, halfX, barRect.Y, 1, barRect.Height, chrome.Highlight);
+
         var owned = portfolio.SharesOf(_selectedTicker);
-        var buyEst = _market.EstimateTrade(_getPlayerId(), _selectedTicker, true, _orderQty, _getCash());
+        var buyEst = _market.EstimateTrade(pid, _selectedTicker, true, _orderQty, _getCash());
         var sellQty = owned > 0 ? Math.Min(_orderQty, owned) : _orderQty;
-        var sellEst = _market.EstimateTrade(_getPlayerId(), _selectedTicker, false, sellQty, _getCash());
+        var sellEst = _market.EstimateTrade(pid, _selectedTicker, false, sellQty, _getCash());
 
         var buyHover = _pointerActive && buyExecBtn.Contains(_mouse);
         var sellHover = _pointerActive && sellExecBtn.Contains(_mouse);
@@ -973,7 +1023,8 @@ public sealed class StockMarketApp : IDesktopApp
             else if ((i & 1) == 1)
                 chrome.Painter.Rect(sb, r, Palette.Named("paper"));
 
-            var tagColor = item.IsGameEvent ? chrome.DownColor
+            var tagColor = item.Category == "ownership" ? Palette.Named("brassdark")
+                : item.IsGameEvent ? chrome.DownColor
                 : item.Category == "macro" ? chrome.TitleActiveLeft
                 : item.Category == "earnings" || item.Category == "dividend" ? chrome.UpColor
                 : item.Category == "rumour" ? Palette.Named("rust")
@@ -1121,10 +1172,13 @@ public sealed class StockMarketApp : IDesktopApp
                     ? (q.DayChangePct >= 0 ? Palette.Named("neongreen") : chrome.DownTint)
                     : (q.DayChangePct >= 0 ? chrome.UpColor : chrome.DownColor);
                 var own = portfolio.SharesOf(q.Def.Ticker);
+                var isBoss = _market.IsMajorityOwner(_getPlayerId(), q.Def.Ticker);
 
                 text.Draw(ShortCompanyName(q.Def.Ticker), listBox.X + 15, y + 2, 5.1f, nameCol, shadow: false);
-                var sub = own > 0 ? $"{q.Def.Ticker} · own {own}" : q.Def.Ticker;
-                text.Draw(sub, listBox.X + 15, y + 9.5f, 4.2f, own > 0 && selected ? chrome.AccentGold : subCol, shadow: false);
+                var sub = isBoss
+                    ? $"{q.Def.Ticker} · OWNER {_market.OwnershipPct(_getPlayerId(), q.Def.Ticker):0}%"
+                    : own > 0 ? $"{q.Def.Ticker} · own {own}" : q.Def.Ticker;
+                text.Draw(sub, listBox.X + 15, y + 9.5f, 4.2f, isBoss ? chrome.AccentGold : (own > 0 && selected ? chrome.AccentGold : subCol), shadow: false);
 
                 text.Draw($"${q.Price:0.00}", listBox.X + 178, y + 2, 5.0f, nameCol, TextAlign.Right, shadow: false);
                 var sign = q.DayChangePct >= 0 ? "+" : "-";
@@ -1137,8 +1191,9 @@ public sealed class StockMarketApp : IDesktopApp
             return;
 
         text.Draw(quote.Def.NameEn, right.X + 16, right.Y + 3.5f, 6.2f, chrome.TitleActiveLeft, shadow: false);
-        var (moodText, _) = MoodBadge(quote);
-        text.Draw(moodText, right.X + 171, right.Y + 5.5f, 4.4f, chrome.Highlight, TextAlign.Center, shadow: false);
+        var headerIsOwner = _market.IsMajorityOwner(_getPlayerId(), quote.Def.Ticker);
+        var (moodText, _) = headerIsOwner ? ("OWNER", Palette.Named("brassdark")) : MoodBadge(quote);
+        text.Draw(moodText, right.X + 171, right.Y + 5.5f, 4.4f, headerIsOwner ? chrome.AccentGold : chrome.Highlight, TextAlign.Center, shadow: false);
 
         var pCol = quote.DayChangePct >= 0 ? chrome.UpColor : chrome.DownColor;
         text.Draw($"${quote.Price:0.00}", right.Right - 5, right.Y + 3, 6.8f, chrome.InkText, TextAlign.Right, shadow: false);
@@ -1191,52 +1246,55 @@ public sealed class StockMarketApp : IDesktopApp
 
         // One-click Trade Bar
         var ticket = GetTicketRect(right);
-        GetTradeButtons(ticket, out var qtyRects, out var maxBtn, out var buyExecBtn, out var sellExecBtn);
+        GetTradeButtons(ticket, out var qtyRects, out var maxBtn, out var ctrlBtn, out var buyExecBtn, out var sellExecBtn);
 
-        text.Draw("Shares:", ticket.X + 6, ticket.Y + 7, 4.9f, chrome.InkText, shadow: false);
+        text.Draw("Qty:", ticket.X + 6, ticket.Y + 6, 4.8f, chrome.InkText, shadow: false);
         for (var i = 0; i < qtyRects.Length; i++)
-            text.Draw(QtyPresets[i].ToString(), qtyRects[i].Center.X, qtyRects[i].Y + 3, 4.9f, _orderQty == QtyPresets[i] ? chrome.TitleActiveLeft : chrome.InkText, TextAlign.Center, shadow: false);
-        text.Draw("Max", maxBtn.Center.X, maxBtn.Y + 3, 4.8f, chrome.InkText, TextAlign.Center, shadow: false);
+            text.Draw(QtyPresets[i].ToString(), qtyRects[i].Center.X, qtyRects[i].Y + 2.5f, 4.7f, _orderQty == QtyPresets[i] ? chrome.TitleActiveLeft : chrome.InkText, TextAlign.Center, shadow: false);
+        text.Draw("Max", maxBtn.Center.X, maxBtn.Y + 2.5f, 4.6f, chrome.InkText, TextAlign.Center, shadow: false);
+
+        var pid = _getPlayerId();
+        var isMajority = _market.IsMajorityOwner(pid, _selectedTicker);
+        text.Draw(isMajority ? "Office" : "To 51%", ctrlBtn.Center.X, ctrlBtn.Y + 2.5f, 4.6f,
+            isMajority ? chrome.Highlight : chrome.TitleActiveLeft, TextAlign.Center, shadow: false);
 
         var owned = holding?.Shares ?? 0;
-        var buyEst = _market.EstimateTrade(_getPlayerId(), _selectedTicker, true, _orderQty, _getCash());
+        var buyEst = _market.EstimateTrade(pid, _selectedTicker, true, _orderQty, _getCash());
         var sellQty = owned > 0 ? Math.Min(_orderQty, owned) : _orderQty;
-        var sellEst = _market.EstimateTrade(_getPlayerId(), _selectedTicker, false, sellQty, _getCash());
+        var sellEst = _market.EstimateTrade(pid, _selectedTicker, false, sellQty, _getCash());
 
         // BUY button text
         var buyMain = $"BUY {_orderQty}  (-${buyEst.TotalCostOrProceeds})";
-        text.Draw(buyMain, buyExecBtn.Center.X, buyExecBtn.Y + 4, 5.3f, buyEst.CanExecute ? chrome.Highlight : chrome.MutedText, TextAlign.Center, shadow: false);
+        text.Draw(buyMain, buyExecBtn.Center.X, buyExecBtn.Y + 4, 5.2f, buyEst.CanExecute ? chrome.Highlight : chrome.MutedText, TextAlign.Center, shadow: false);
 
         // SELL button text
         var sellMain = owned > 0
             ? $"SELL {sellQty}  (+${sellEst.TotalCostOrProceeds})"
             : "SELL (Own 0)";
-        text.Draw(sellMain, sellExecBtn.Center.X, sellExecBtn.Y + 4, 5.3f, sellEst.CanExecute ? chrome.Highlight : chrome.MutedText, TextAlign.Center, shadow: false);
+        text.Draw(sellMain, sellExecBtn.Center.X, sellExecBtn.Y + 4, 5.2f, sellEst.CanExecute ? chrome.Highlight : chrome.MutedText, TextAlign.Center, shadow: false);
 
-        // Helpful bottom status line
-        var footerY = buyExecBtn.Bottom + 3.5f;
+        // Helpful bottom status line (stake + control threshold / P&L / float)
+        var footerY = buyExecBtn.Bottom + 3f;
+        var maj = _market.MajorityThreshold(_selectedTicker);
+        var stakePct = _market.OwnershipPct(pid, _selectedTicker);
         if (!_market.IsOpen)
         {
-            text.Draw($"Exchange closed — opens Mon-Fri {_market.Config.Exchange.OpenHour:00}:00", ticket.X + 6, footerY, 4.7f, chrome.DownColor, shadow: false);
+            text.Draw($"Closed (Mon-Fri {_market.Config.Exchange.OpenHour:00}:00) · Stake {owned}/{maj} ({stakePct:0.0}%)", ticket.X + 6, footerY, 4.5f, chrome.DownColor, shadow: false);
         }
-        else if (holding is not null)
+        else if (isMajority)
         {
-            var pnl = holding.Shares * (quote.Price - holding.AvgCost);
-            var status = pnl >= 0 ? $"Up ${pnl:0.00}" : $"Down ${Math.Abs(pnl):0.00}";
-            text.Draw($"You own {holding.Shares} · {status}", ticket.X + 6, footerY, 4.7f, pnl >= 0 ? chrome.UpColor : chrome.DownColor, shadow: false);
-            if (buyEst.EstimatedImpactPct >= 0.4)
-                text.Draw($"Big order (+{buyEst.EstimatedImpactPct:0.0}% push)", ticket.Right - 6, footerY, 4.5f, Palette.Named("rust"), TextAlign.Right, shadow: false);
+            var pnl = holding is not null ? holding.Shares * (quote.Price - holding.AvgCost) : 0;
+            var pnlStr = pnl >= 0 ? $"+${pnl:0}" : $"-${Math.Abs(pnl):0}";
+            text.Draw($"OWNER ({stakePct:0.1}%) · {pnlStr} · Float {_market.AvailableFloat(_selectedTicker)}", ticket.X + 6, footerY, 4.6f, Palette.Named("brassdark"), shadow: false);
         }
         else if (!buyEst.CanExecute && !string.IsNullOrWhiteSpace(buyEst.ReasonEn))
         {
-            text.Draw($"{buyEst.ReasonEn} (includes ${buyEst.Fee} fee)", ticket.X + 6, footerY, 4.7f, chrome.DownColor, shadow: false);
+            text.Draw($"{buyEst.ReasonEn} · Stake {owned}/{maj} ({stakePct:0.0}%)", ticket.X + 6, footerY, 4.5f, chrome.DownColor, shadow: false);
         }
         else
         {
-            var note = buyEst.EstimatedImpactPct >= 0.4
-                ? $"Small stock — your order moves price ~{buyEst.EstimatedImpactPct:0.0}%"
-                : $"Includes ${buyEst.Fee} broker fee · Pays {quote.Def.DividendYield * 100:0.#}% yearly dividend";
-            text.Draw(note, ticket.X + 6, footerY, 4.6f, chrome.MutedText, shadow: false);
+            var note = $"Stake {owned}/{maj} ({stakePct:0.1}%) · Float {_market.AvailableFloat(_selectedTicker)} · Fee ${buyEst.Fee}";
+            text.Draw(note, ticket.X + 6, footerY, 4.5f, chrome.MutedText, shadow: false);
         }
     }
 
@@ -1393,8 +1451,10 @@ public sealed class StockMarketApp : IDesktopApp
                 var pnl = val - h.TotalCost;
                 var y = table.Y + 18 + i * 19;
 
-                text.Draw(ShortCompanyName(h.Ticker), table.X + 16, y, 5.2f, chrome.TitleActiveLeft, shadow: false);
-                text.Draw($"{h.Shares}", table.X + 148, y, 5.2f, chrome.InkText, TextAlign.Right, shadow: false);
+                var isBoss = _market.IsMajorityOwner(_getPlayerId(), h.Ticker);
+                var pct = _market.OwnershipPct(_getPlayerId(), h.Ticker);
+                text.Draw(ShortCompanyName(h.Ticker), table.X + 16, y, 5.2f, isBoss ? Palette.Named("brassdark") : chrome.TitleActiveLeft, shadow: false);
+                text.Draw(isBoss ? $"{h.Shares} ({pct:0}% ★)" : $"{h.Shares} ({pct:0}%)", table.X + 148, y, 4.7f, isBoss ? Palette.Named("brassdark") : chrome.InkText, TextAlign.Right, shadow: false);
                 text.Draw($"${h.AvgCost:0.0} -> ${price:0.0}", table.X + 228, y, 4.9f, chrome.InkText, TextAlign.Right, shadow: false);
                 text.Draw(FormatSignedMoney(pnl, "0.0"), table.X + 346, y, 5.1f, pnl >= 0 ? chrome.UpColor : chrome.DownColor, TextAlign.Right, shadow: false);
 
@@ -1455,7 +1515,8 @@ public sealed class StockMarketApp : IDesktopApp
             var item = items[i + _newsScroll];
             var y = box.Y + 6 + i * 15;
             text.Draw($"D{item.Day} {FormatClock(item.Hour)}", box.X + 5, y, 4.5f, chrome.MutedText, shadow: false);
-            var tag = item.IsGameEvent ? "TOWN"
+            var tag = item.Category == "ownership" ? "BOARD"
+                : item.IsGameEvent ? "TOWN"
                 : item.Category == "macro" ? "REGION"
                 : item.Category == "earnings" ? "PROFIT"
                 : item.Category == "dividend" ? "PAYOUT"
@@ -1668,23 +1729,25 @@ public sealed class StockMarketApp : IDesktopApp
         Rectangle ticket,
         out Rectangle[] qtyRects,
         out Rectangle maxBtn,
+        out Rectangle ctrlBtn,
         out Rectangle buyExecBtn,
         out Rectangle sellExecBtn)
     {
-        var r1Y = ticket.Y + 4;
+        var r1Y = ticket.Y + 3;
         qtyRects = new Rectangle[QtyPresets.Length];
-        var qx = ticket.X + 42;
+        var qx = ticket.X + 26;
         for (var i = 0; i < QtyPresets.Length; i++)
         {
-            qtyRects[i] = new Rectangle(qx, r1Y, 34, 14);
-            qx += 36;
+            qtyRects[i] = new Rectangle(qx, r1Y, 27, 13);
+            qx += 29;
         }
-        maxBtn = new Rectangle(qx, r1Y, 38, 14);
+        maxBtn = new Rectangle(qx, r1Y, 32, 13);
+        ctrlBtn = new Rectangle(maxBtn.Right + 3, r1Y, ticket.Right - (maxBtn.Right + 3) - 5, 13);
 
-        var btnY = ticket.Y + 22;
+        var btnY = ticket.Y + 25;
         var halfW = (ticket.Width - 15) / 2;
-        buyExecBtn = new Rectangle(ticket.X + 5, btnY, halfW, 18);
-        sellExecBtn = new Rectangle(buyExecBtn.Right + 5, btnY, halfW, 18);
+        buyExecBtn = new Rectangle(ticket.X + 5, btnY, halfW, 17);
+        sellExecBtn = new Rectangle(buyExecBtn.Right + 5, btnY, halfW, 17);
     }
 
     private static Rectangle[] GetNewsFilterRects(Rectangle content)
@@ -1783,8 +1846,10 @@ public sealed class StockMarketApp : IDesktopApp
         var q = _market.GetQuote(_selectedTicker);
         if (q is null || q.Ask <= 0)
             return 1;
+        var avail = _market.AvailableFloat(_selectedTicker);
         var approx = (int)Math.Floor((cash - _market.Config.Exchange.MinFee) / (q.Ask * (1.0 + _market.Config.Exchange.FeeRate)));
-        for (var n = Math.Max(1, approx); n >= 1; n--)
+        var upper = avail > 0 ? Math.Min(approx, avail) : 1;
+        for (var n = Math.Max(1, upper); n >= 1; n--)
         {
             if (_market.EstimateTrade(_getPlayerId(), _selectedTicker, true, n, cash).CanExecute)
                 return n;

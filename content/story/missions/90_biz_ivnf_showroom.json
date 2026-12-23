@@ -1,0 +1,42 @@
+{
+  "id": "biz_ivnf_showroom",
+  "title": "Cover the showroom",
+  "group": "business",
+  "giver": "shopkeeper_ivan",
+  "summary": "Ivan needs an afternoon at the wholesaler. He says don't sell anything below the price on the tag.",
+  "start": {
+    "flag": "bizjob_ivnf_showroom_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_ivnf_showroom_worked"
+      },
+      "target": {
+        "map": "interior_shop",
+        "x": 6,
+        "y": 6.5,
+        "label": "Showroom counter"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_ivnf_showroom_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_ivnf_showroom_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_ivnf_showroom_go"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "biz_arna_kickoff",
+  "title": "Sell tickets before kick-off",
+  "group": "business",
+  "summary": "Derby day. The ticket desk opens in an hour and the regular girl's at her sister's wedding.",
+  "start": {
+    "flag": "bizjob_arna_kickoff_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_arna_kickoff_worked"
+      },
+      "target": {
+        "map": "interior_arena_lobby",
+        "x": 14,
+        "y": 7.5,
+        "label": "Ticket desk"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_arna_kickoff_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_arna_kickoff_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_arna_kickoff_go"
+      }
+    ]
+  }
+}

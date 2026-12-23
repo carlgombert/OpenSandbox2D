@@ -279,6 +279,17 @@ public sealed class OsChrome
                 _p.Rect(sb, x + 4, y + 12, 5, 1, Shadow);
                 break;
 
+            case "business":
+                // Crisp mahogany & brass executive briefcase icon
+                _p.Rect(sb, x + 5, y + 2, 6, 2, DarkShadow);
+                _p.Rect(sb, x + 6, y + 3, 4, 1, AccentGold);
+                _p.Rect(sb, x + 1, y + 4, 14, 10, DarkShadow);
+                _p.Rect(sb, x + 2, y + 5, 12, 8, Palette.Named("oxblood"));
+                _p.Rect(sb, x + 2, y + 5, 12, 3, Palette.Named("rust"));
+                _p.Rect(sb, x + 2, y + 8, 12, 1, DarkShadow);
+                _p.Rect(sb, x + 7, y + 7, 2, 3, AccentGold);
+                break;
+
             default:
                 _p.Rect(sb, x + 2, y + 2, 12, 10, DarkShadow);
                 _p.Rect(sb, x + 3, y + 3, 10, 8, Palette.Named("linen"));

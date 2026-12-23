@@ -177,10 +177,14 @@ public sealed record StockDef(
     string AboutEn,
     IReadOnlyList<string>? Competitors = null,
     string? ShortNameEn = null,
-    string? RivalryNoteEn = null)
+    string? RivalryNoteEn = null,
+    int SharesOutstanding = 1000)
 {
     public IReadOnlyList<string> CompetitorTickers => Competitors ?? Array.Empty<string>();
     public string DisplayShortName => string.IsNullOrWhiteSpace(ShortNameEn) ? NameEn : ShortNameEn;
+    public int TotalShares => Math.Max(2, SharesOutstanding);
+    /// <summary>Strict >50% majority threshold: at most one player can ever hold control.</summary>
+    public int MajorityShares => (TotalShares / 2) + 1;
 }
 
 /// <summary>Where a shock lands: a ticker, a sector ("all" for every stock), or a macro factor.</summary>

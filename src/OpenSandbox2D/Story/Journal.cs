@@ -39,6 +39,14 @@ public static class Journal
         var done = new List<JournalEntry>();
         foreach (var m in story.Missions)
         {
+            // Business jobs come from the owner's office and repeat daily: list them only while running.
+            if (m.Group == MissionGroup.Business)
+            {
+                if (StoryDirector.IsActive(m, state))
+                    active.Add(Entry(m, JournalStatus.Active, m.Id == tracked, state));
+                continue;
+            }
+
             var canReplay = replays && StoryDirector.CanReplay(m, state);
             if (StoryDirector.IsDone(m, state))
                 done.Add(Entry(m, JournalStatus.Done, false, state) with { CanReplay = canReplay });

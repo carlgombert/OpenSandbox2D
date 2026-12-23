@@ -167,6 +167,7 @@ public sealed class JournalScreen
         MissionGroup.Intro => "brass",
         MissionGroup.Main => "crimson",
         MissionGroup.Job => "olive",
+        MissionGroup.Business => "mustard",
         _ => "slateblue"
     });
 
@@ -175,6 +176,7 @@ public sealed class JournalScreen
         MissionGroup.Intro => "ARRIVAL",
         MissionGroup.Main => "MAIN",
         MissionGroup.Job => "JOB",
+        MissionGroup.Business => "YOUR BUSINESS",
         _ => "ERRAND"
     };
 

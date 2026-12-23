@@ -1,0 +1,575 @@
+{
+  "spots": [
+    {
+      "id": "biz_rfm_bake_counter",
+      "map": "interior_farmhouse",
+      "freePlay": true,
+      "x": 10,
+      "y": 7.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_rfm_bake_counter_active",
+        "notFlag": "bizjob_rfm_bake_counter_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_rfm_bake_counter"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_styl_mind_shop",
+      "map": "interior_clothes",
+      "freePlay": true,
+      "x": 10,
+      "y": 8,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_styl_mind_shop_active",
+        "notFlag": "bizjob_styl_mind_shop_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_styl_mind_shop"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_ivnf_showroom",
+      "map": "interior_shop",
+      "freePlay": true,
+      "x": 6,
+      "y": 6.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_ivnf_showroom_active",
+        "notFlag": "bizjob_ivnf_showroom_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_ivnf_showroom"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_tcf_parcel_window",
+      "map": "interior_customs",
+      "freePlay": true,
+      "x": 8,
+      "y": 7.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_tcf_parcel_window_active",
+        "notFlag": "bizjob_tcf_parcel_window_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_tcf_parcel_window"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_cmot_darts_night",
+      "map": "interior_como_tap",
+      "freePlay": true,
+      "x": 19,
+      "y": 8.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_cmot_darts_night_active",
+        "notFlag": "bizjob_cmot_darts_night_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_cmot_darts_night"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_rht_work_bar",
+      "map": "interior_bar",
+      "freePlay": true,
+      "x": 4,
+      "y": 5.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_rht_work_bar_active",
+        "notFlag": "bizjob_rht_work_bar_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_rht_work_bar"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_aqr_school_trip",
+      "map": "interior_aquarium",
+      "freePlay": true,
+      "x": 11,
+      "y": 21,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_aqr_school_trip_active",
+        "notFlag": "bizjob_aqr_school_trip_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_aqr_school_trip"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_rpw_orders_desk",
+      "map": "interior_factory_office",
+      "freePlay": true,
+      "x": 6.5,
+      "y": 6.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_rpw_orders_desk_active",
+        "notFlag": "bizjob_rpw_orders_desk_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_rpw_orders_desk"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_recw_front_desk",
+      "map": "interior_recwell",
+      "freePlay": true,
+      "x": 21,
+      "y": 14.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_recw_front_desk_active",
+        "notFlag": "bizjob_recw_front_desk_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_recw_front_desk"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_arms_cover_counter",
+      "map": "interior_gunshop",
+      "freePlay": true,
+      "x": 8,
+      "y": 7.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_arms_cover_counter_active",
+        "notFlag": "bizjob_arms_cover_counter_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_arms_cover_counter"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_clin_reception",
+      "map": "interior_clinic",
+      "freePlay": true,
+      "x": 7.5,
+      "y": 6.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_clin_reception_active",
+        "notFlag": "bizjob_clin_reception_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_clin_reception"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_chpt_lunch_rush",
+      "map": "interior_chipotle",
+      "freePlay": true,
+      "x": 27.5,
+      "y": 13.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_chpt_lunch_rush_active",
+        "notFlag": "bizjob_chpt_lunch_rush_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_chpt_lunch_rush"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_arna_kickoff",
+      "map": "interior_arena_lobby",
+      "freePlay": true,
+      "x": 14,
+      "y": 7.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_arna_kickoff_active",
+        "notFlag": "bizjob_arna_kickoff_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_arna_kickoff"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_drf_ticket_window",
+      "map": "interior_station",
+      "freePlay": true,
+      "x": 5,
+      "y": 4.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_drf_ticket_window_active",
+        "notFlag": "bizjob_drf_ticket_window_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_drf_ticket_window"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_mhot_front_desk",
+      "map": "interior_moscow_hotel",
+      "freePlay": true,
+      "x": 15,
+      "y": 7.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_mhot_front_desk_active",
+        "notFlag": "bizjob_mhot_front_desk_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_mhot_front_desk"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_ctrk_cashier_cage",
+      "map": "interior_moscow_casino",
+      "freePlay": true,
+      "x": 3.5,
+      "y": 6.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_ctrk_cashier_cage_active",
+        "notFlag": "bizjob_ctrk_cashier_cage_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_ctrk_cashier_cage"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_pbb_teller_window",
+      "map": "interior_moscow_bank",
+      "freePlay": true,
+      "x": 24,
+      "y": 6.5,
+      "radius": 2.0,
+      "prompt": "Take over the counter",
+      "show": {
+        "flag": "mission_biz_pbb_teller_window_active",
+        "notFlag": "bizjob_pbb_teller_window_worked"
+      },
+      "effects": [
+        {
+          "minigame": "biz_pbb_teller_window"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_chpt_hens_deliver",
+      "map": "interior_chipotle",
+      "freePlay": true,
+      "x": 27.5,
+      "y": 13.5,
+      "radius": 2.0,
+      "prompt": "Hand the hens to Zoya",
+      "show": {
+        "flag": "mission_biz_chpt_hens_active",
+        "item": "chicken",
+        "min": 3,
+        "notFlag": "bizjob_chpt_hens_delivered"
+      },
+      "effects": [
+        {
+          "takeItem": "chicken",
+          "count": 3
+        },
+        {
+          "setFlag": "bizjob_chpt_hens_delivered"
+        },
+        {
+          "toast": "Zoya takes the hens round the back without a word."
+        }
+      ]
+    },
+    {
+      "id": "biz_recw_squat_demo",
+      "map": "interior_recwell",
+      "freePlay": true,
+      "x": 8,
+      "y": 6,
+      "radius": 1.8,
+      "prompt": "Show them a proper squat",
+      "show": {
+        "flag": "mission_biz_recw_squat_demo_active",
+        "notFlag": "bizjob_recw_squat_demo_done"
+      },
+      "effects": [
+        {
+          "minigame": "biz_recw_squat_demo"
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_ivnf_admin_delivery_pick",
+      "map": "interior_shop",
+      "freePlay": true,
+      "x": 6,
+      "y": 6.5,
+      "radius": 2.0,
+      "prompt": "Take the order from Ivan's counter",
+      "show": {
+        "flag": "mission_biz_ivnf_admin_delivery_active",
+        "notFlag": "bizjob_ivnf_admin_delivery_delivered",
+        "not": {
+          "item": "sealed_parcel"
+        }
+      },
+      "effects": [
+        {
+          "giveItem": "sealed_parcel",
+          "count": 1
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_ivnf_admin_delivery_drop",
+      "map": "interior_admin",
+      "freePlay": true,
+      "x": 17,
+      "y": 6,
+      "radius": 2.0,
+      "prompt": "Hand over the curtain rails",
+      "show": {
+        "flag": "mission_biz_ivnf_admin_delivery_active",
+        "notFlag": "bizjob_ivnf_admin_delivery_delivered",
+        "item": "sealed_parcel"
+      },
+      "effects": [
+        {
+          "takeItem": "sealed_parcel",
+          "count": 1
+        },
+        {
+          "setFlag": "bizjob_ivnf_admin_delivery_delivered"
+        },
+        {
+          "toast": "Signed for in triplicate. The notary says the old rails were fine."
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_rfm_bread_round_pick",
+      "map": "interior_farmhouse",
+      "freePlay": true,
+      "x": 10,
+      "y": 7.5,
+      "radius": 2.0,
+      "prompt": "Pick up three loaves",
+      "show": {
+        "flag": "mission_biz_rfm_bread_round_active",
+        "notFlag": "bizjob_rfm_bread_round_delivered",
+        "not": {
+          "item": "bread",
+          "min": 3
+        }
+      },
+      "effects": [
+        {
+          "giveItem": "bread",
+          "count": 3
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_rfm_bread_round_drop",
+      "map": "interior_bar",
+      "freePlay": true,
+      "x": 4,
+      "y": 5.5,
+      "radius": 2.0,
+      "prompt": "Leave the bread with Olga",
+      "show": {
+        "flag": "mission_biz_rfm_bread_round_active",
+        "notFlag": "bizjob_rfm_bread_round_delivered",
+        "item": "bread",
+        "min": 3
+      },
+      "effects": [
+        {
+          "takeItem": "bread",
+          "count": 3
+        },
+        {
+          "setFlag": "bizjob_rfm_bread_round_delivered"
+        },
+        {
+          "toast": "Olga squeezes every loaf before she signs."
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_tcf_moscow_letter_pick",
+      "map": "interior_customs",
+      "freePlay": true,
+      "x": 8,
+      "y": 7.5,
+      "radius": 2.0,
+      "prompt": "Take the bonded letter",
+      "show": {
+        "flag": "mission_biz_tcf_moscow_letter_active",
+        "notFlag": "bizjob_tcf_moscow_letter_delivered",
+        "not": {
+          "item": "courier_envelope"
+        }
+      },
+      "effects": [
+        {
+          "giveItem": "courier_envelope",
+          "count": 1
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_tcf_moscow_letter_drop",
+      "map": "interior_moscow_station",
+      "freePlay": true,
+      "x": 36,
+      "y": 16.5,
+      "radius": 2.0,
+      "prompt": "Hand the letter to the kiosk",
+      "show": {
+        "flag": "mission_biz_tcf_moscow_letter_active",
+        "notFlag": "bizjob_tcf_moscow_letter_delivered",
+        "item": "courier_envelope"
+      },
+      "effects": [
+        {
+          "takeItem": "courier_envelope",
+          "count": 1
+        },
+        {
+          "setFlag": "bizjob_tcf_moscow_letter_delivered"
+        },
+        {
+          "toast": "The kiosk woman stamps it, then sells you a newspaper."
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_mhot_guest_luggage_pick",
+      "map": "interior_moscow_station",
+      "freePlay": true,
+      "x": 35,
+      "y": 10.5,
+      "radius": 2.0,
+      "prompt": "Pick up the guest's cases",
+      "show": {
+        "flag": "mission_biz_mhot_guest_luggage_active",
+        "notFlag": "bizjob_mhot_guest_luggage_delivered",
+        "not": {
+          "item": "porter_suitcases"
+        }
+      },
+      "effects": [
+        {
+          "giveItem": "porter_suitcases",
+          "count": 1
+        }
+      ],
+      "repeat": true
+    },
+    {
+      "id": "biz_mhot_guest_luggage_drop",
+      "map": "interior_moscow_hotel",
+      "freePlay": true,
+      "x": 15,
+      "y": 7.5,
+      "radius": 2.0,
+      "prompt": "Hand the cases to Lyuda",
+      "show": {
+        "flag": "mission_biz_mhot_guest_luggage_active",
+        "notFlag": "bizjob_mhot_guest_luggage_delivered",
+        "item": "porter_suitcases"
+      },
+      "effects": [
+        {
+          "takeItem": "porter_suitcases",
+          "count": 1
+        },
+        {
+          "setFlag": "bizjob_mhot_guest_luggage_delivered"
+        },
+        {
+          "toast": "Lyuda sends the cases up. The guest does tip well."
+        }
+      ],
+      "repeat": true
+    }
+  ]
+}

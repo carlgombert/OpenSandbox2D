@@ -19,7 +19,9 @@ public partial class Game1
     private void LoadMinigameCatalogs(string contentRoot)
     {
         _safes = SafeCatalog.LoadFromFile(Path.Combine(contentRoot, "data", "safes.json"));
-        _minigames = MinigameCatalog.LoadFromFile(Path.Combine(contentRoot, "data", "minigames.json"));
+        _minigames = MinigameCatalog.Merge(
+            MinigameCatalog.LoadFromFile(Path.Combine(contentRoot, "data", "minigames.json")),
+            MinigameCatalog.LoadFromFile(Path.Combine(contentRoot, "data", "business", "minigames.json")));
     }
 
     private void StartMinigame(string id)
@@ -75,12 +77,26 @@ public partial class Game1
             new DartsMatch(++_safeSeed * 13 + Environment.TickCount % 983, def.Float("drift", 0.42f), def.Float("driftGrow", 0.12f),
                 def.Float("steady", 1f)),
             def.TitleEn, def.HintEn, ++_safeSeed * 19 + Environment.TickCount % 977),
+        "counter" => CreateCounterShift(def),
         _ => null
     };
+
+    /// <summary>A shift behind the counter of an owned business; products and colours come from business/companies.json.</summary>
+    private IMinigame? CreateCounterShift(MinigameDef def)
+    {
+        var ticker = def.Str("ticker", "");
+        if (_businessConfig.Company(ticker) is not { } company)
+            return null;
+        var name = _marketConfig.Stock(ticker)?.DisplayShortName ?? ticker;
+        return new CounterShiftScreen(new UiPainter(_sprites), _sfx, company, name, def.TitleEn, def.HintEn,
+            def.Str("rush", "A crowd just walked in."), ++_safeSeed * 23 + Environment.TickCount % 971);
+    }
 
     private void FinishMinigame(MinigameDef def, MinigameOutcome outcome, int score)
     {
         _log.Info($"Minigame {def.Id}: {outcome} ({score})");
+        if (outcome == MinigameOutcome.Won)
+            RecordBusinessJobScore(def.Id, score);
         switch (outcome)
         {
             case MinigameOutcome.Won:

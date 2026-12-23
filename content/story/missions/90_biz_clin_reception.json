@@ -1,0 +1,42 @@
+{
+  "id": "biz_clin_reception",
+  "title": "Help at reception",
+  "group": "business",
+  "giver": "receptionist_peter",
+  "summary": "Flu season. Peter is drowning in appointment cards.",
+  "start": {
+    "flag": "bizjob_clin_reception_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_clin_reception_worked"
+      },
+      "target": {
+        "map": "interior_clinic",
+        "x": 7.5,
+        "y": 6.5,
+        "label": "Reception"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_clin_reception_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_clin_reception_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_clin_reception_go"
+      }
+    ]
+  }
+}

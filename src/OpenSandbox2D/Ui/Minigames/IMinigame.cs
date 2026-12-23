@@ -30,6 +30,9 @@ public interface IMinigame
     /// <summary>0..100 grade for games that pay by how well you did (the bar rush, the shootaround). 0 when unused.</summary>
     int Score { get; }
 
+    /// <summary>True for minigames that fill the whole screen: the world HUD (health, hotbar, prompts) hides behind them.</summary>
+    bool CoversHud => false;
+
     /// <summary>Screenshot harness: advance into an interesting state (simulated play).</summary>
     void DebugStage(float seconds) { }
 }

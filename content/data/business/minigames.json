@@ -1,0 +1,251 @@
+{
+  "minigames": [
+    {
+      "id": "biz_rfm_bake_counter",
+      "kind": "counter",
+      "title": "MORNING BAKE",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "RFM",
+      "rush": "The early train's in. Everyone wants rye.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_rfm_bake_counter_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_styl_mind_shop",
+      "kind": "counter",
+      "title": "SATURDAY SHOP",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "STYL",
+      "rush": "A wedding party just walked in.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_styl_mind_shop_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_ivnf_showroom",
+      "kind": "counter",
+      "title": "SHOWROOM",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "IVNF",
+      "rush": "Three couples from Block 7, all moving in.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_ivnf_showroom_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_tcf_parcel_window",
+      "kind": "counter",
+      "title": "PARCEL WINDOW",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "TCF",
+      "rush": "The Moscow van just unloaded.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_tcf_parcel_window_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_cmot_darts_night",
+      "kind": "counter",
+      "title": "DARTS NIGHT",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "CMOT",
+      "rush": "The away team's here.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_cmot_darts_night_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_rht_work_bar",
+      "kind": "counter",
+      "title": "BAR SHIFT",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "RHT",
+      "rush": "A table just won at roulette. Rounds for everyone.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_rht_work_bar_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_aqr_school_trip",
+      "kind": "counter",
+      "title": "SCHOOL TRIP",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "AQR",
+      "rush": "Second coach is early.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_aqr_school_trip_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_rpw_orders_desk",
+      "kind": "counter",
+      "title": "ORDERS DESK",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "RPW",
+      "rush": "A truck from Tiraspol, three buyers in it.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_rpw_orders_desk_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_recw_front_desk",
+      "kind": "counter",
+      "title": "FRONT DESK",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "RECW",
+      "rush": "The morning lecture just let out.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_recw_front_desk_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_arms_cover_counter",
+      "kind": "counter",
+      "title": "OPENING DAY",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "ARMS",
+      "rush": "The hunting club's here, all of it.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_arms_cover_counter_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_clin_reception",
+      "kind": "counter",
+      "title": "RECEPTION",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "CLIN",
+      "rush": "The factory sent its whole shift for check-ups.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_clin_reception_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_chpt_lunch_rush",
+      "kind": "counter",
+      "title": "LUNCH RUSH",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "CHPT",
+      "rush": "The 12:40 just pulled in.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_chpt_lunch_rush_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_arna_kickoff",
+      "kind": "counter",
+      "title": "KICK-OFF",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "ARNA",
+      "rush": "Away fans off the bus.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_arna_kickoff_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_drf_ticket_window",
+      "kind": "counter",
+      "title": "TICKET WINDOW",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "DRF",
+      "rush": "The Moscow Express is boarding.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_drf_ticket_window_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_mhot_front_desk",
+      "kind": "counter",
+      "title": "CHECK-IN",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "MHOT",
+      "rush": "The delegation's bus is outside.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_mhot_front_desk_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_ctrk_cashier_cage",
+      "kind": "counter",
+      "title": "FRIDAY NIGHT",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "CTRK",
+      "rush": "A high roller just cashed out.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_ctrk_cashier_cage_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_pbb_teller_window",
+      "kind": "counter",
+      "title": "PAYDAY",
+      "hint": "Pick what they ask for, then hand it over.",
+      "ticker": "PBB",
+      "rush": "The ministry got paid.",
+      "onWin": [
+        {
+          "setFlag": "bizjob_pbb_teller_window_worked"
+        }
+      ]
+    },
+    {
+      "id": "biz_recw_squat_demo",
+      "kind": "squat",
+      "title": "LEG DAY DEMO",
+      "hint": "SPACE or click at the bottom of each rep. Six good ones.",
+      "reps": 6,
+      "strikes": 4,
+      "cycle": 2.1,
+      "fatigue": 0.05,
+      "zone": 0.22,
+      "zoneShrink": 0.01,
+      "minZone": 0.1,
+      "onWin": [
+        {
+          "setFlag": "bizjob_recw_squat_demo_done"
+        },
+        {
+          "toast": "The new members clap. One of them asks if you do personal training."
+        }
+      ],
+      "onLose": [
+        {
+          "toast": "The bar wins this one. Take a breath and go again."
+        }
+      ]
+    }
+  ]
+}

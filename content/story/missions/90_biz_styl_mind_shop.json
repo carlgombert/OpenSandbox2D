@@ -1,0 +1,41 @@
+{
+  "id": "biz_styl_mind_shop",
+  "title": "Mind the shop for Vika",
+  "group": "business",
+  "summary": "Vika has a fitting across town. Somebody has to watch the till and keep Arkady's chair busy.",
+  "start": {
+    "flag": "bizjob_styl_mind_shop_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_styl_mind_shop_worked"
+      },
+      "target": {
+        "map": "interior_clothes",
+        "x": 10,
+        "y": 8,
+        "label": "Shop counter"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_styl_mind_shop_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_styl_mind_shop_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_styl_mind_shop_go"
+      }
+    ]
+  }
+}

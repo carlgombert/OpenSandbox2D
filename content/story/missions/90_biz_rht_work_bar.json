@@ -1,0 +1,42 @@
+{
+  "id": "biz_rht_work_bar",
+  "title": "Work the bar for Barbu",
+  "group": "business",
+  "giver": "casino_barbu",
+  "summary": "Olga wants a night off. Barbu wants someone she can see from the office.",
+  "start": {
+    "flag": "bizjob_rht_work_bar_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_rht_work_bar_worked"
+      },
+      "target": {
+        "map": "interior_bar",
+        "x": 4,
+        "y": 5.5,
+        "label": "The bar"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_rht_work_bar_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_rht_work_bar_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_rht_work_bar_go"
+      }
+    ]
+  }
+}

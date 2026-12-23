@@ -1,0 +1,61 @@
+{
+  "id": "biz_tcf_moscow_letter",
+  "title": "Urgent letter to Moscow",
+  "group": "business",
+  "giver": "guard_valera",
+  "summary": "A bonded letter has to be in Moscow today. The courier quit. Valera says you have a ticket and two legs.",
+  "start": {
+    "flag": "bizjob_tcf_moscow_letter_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "pick_up",
+      "en": "Collect the letter at the customs window.",
+      "done": {
+        "any": [
+          {
+            "item": "courier_envelope"
+          },
+          {
+            "flag": "bizjob_tcf_moscow_letter_delivered"
+          }
+        ]
+      },
+      "target": {
+        "map": "interior_customs",
+        "x": 8,
+        "y": 7.5,
+        "label": "Parcel window"
+      }
+    },
+    {
+      "id": "deliver",
+      "en": "Take it to the press kiosk in Moscow station.",
+      "done": {
+        "flag": "bizjob_tcf_moscow_letter_delivered"
+      },
+      "target": {
+        "map": "interior_moscow_station",
+        "x": 36,
+        "y": 16.5,
+        "label": "Station kiosk"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_tcf_moscow_letter_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_tcf_moscow_letter_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_tcf_moscow_letter_go"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "biz_aqr_school_trip",
+  "title": "Sell tickets on school-trip day",
+  "group": "business",
+  "summary": "Two coaches from Tiraspol at ten. The curator can't do tickets and the eels.",
+  "start": {
+    "flag": "bizjob_aqr_school_trip_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_aqr_school_trip_worked"
+      },
+      "target": {
+        "map": "interior_aquarium",
+        "x": 11,
+        "y": 21,
+        "label": "Ticket desk"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_aqr_school_trip_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_aqr_school_trip_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_aqr_school_trip_go"
+      }
+    ]
+  }
+}

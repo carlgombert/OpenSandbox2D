@@ -1,0 +1,41 @@
+{
+  "id": "biz_cmot_darts_night",
+  "title": "Pour on darts night",
+  "group": "business",
+  "summary": "League night and the bar's one short. Pour, take the money, keep the darts players happy.",
+  "start": {
+    "flag": "bizjob_cmot_darts_night_go"
+  },
+  "ordered": true,
+  "objectives": [
+    {
+      "id": "work",
+      "en": "Take over behind the counter.",
+      "hint": "Pick each customer's order onto the tray, then hand it over.",
+      "done": {
+        "flag": "bizjob_cmot_darts_night_worked"
+      },
+      "target": {
+        "map": "interior_como_tap",
+        "x": 19,
+        "y": 8.5,
+        "label": "Behind the bar"
+      }
+    }
+  ],
+  "onComplete": [
+    {
+      "clearFlag": "bizjob_cmot_darts_night_go"
+    }
+  ],
+  "replay": {
+    "clear": [
+      "bizjob_cmot_darts_night_*"
+    ],
+    "start": [
+      {
+        "setFlag": "bizjob_cmot_darts_night_go"
+      }
+    ]
+  }
+}

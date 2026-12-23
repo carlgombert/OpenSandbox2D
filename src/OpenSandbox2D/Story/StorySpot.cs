@@ -153,10 +153,20 @@ public sealed class StoryWorld
 
     public static StoryWorld LoadFromDirectory(string storyDir)
     {
-        var spots = Path.Combine(storyDir, "spots.json");
+        // spots.json plus any spots_*.json (business jobs keep theirs in spots_business.json).
+        var spots = new List<StorySpot>();
+        var main = Path.Combine(storyDir, "spots.json");
+        if (File.Exists(main))
+            spots.AddRange(StorySpot.ParseList(File.ReadAllText(main), "spots.json"));
+        if (Directory.Exists(storyDir))
+        {
+            foreach (var extra in Directory.EnumerateFiles(storyDir, "spots_*.json").OrderBy(p => p, StringComparer.Ordinal))
+                spots.AddRange(StorySpot.ParseList(File.ReadAllText(extra), Path.GetFileName(extra)));
+        }
+
         var locks = Path.Combine(storyDir, "locks.json");
         return new StoryWorld(
-            File.Exists(spots) ? StorySpot.ParseList(File.ReadAllText(spots), "spots.json") : Array.Empty<StorySpot>(),
+            spots,
             File.Exists(locks) ? DoorLock.ParseList(File.ReadAllText(locks), "locks.json") : Array.Empty<DoorLock>());
     }
 

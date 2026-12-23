@@ -68,6 +68,8 @@ public partial class Game1
             SeasonSource = CalendarMarketSeason
         };
         _lanMarketTimer = 0f;
+        if (_businessConfig.Companies.Count > 0)
+            ResetBusiness(s);
     }
 
     private void CloseDesktopIfOpen()
@@ -156,7 +158,8 @@ public partial class Game1
         _suspendedWorld = world;
         world.HeldForOverlay = true;   // the desktop hands back to this same world: don't dispose it on the way out
         var label = _locationNames is not null ? _locationNames.For(req.MapId) : req.TerminalNameEn;
-        var desktop = CreateDesktopScene(req.PlayerId, label, openStocksOnStart: true);
+        var focusTicker = req.FocusBusinessTicker ?? ResolveOfficeTickerForMap(req.MapId);
+        var desktop = CreateDesktopScene(req.PlayerId, label, openStocksOnStart: true, focusBusinessTicker: focusTicker);
         _scenes.ChangeScene(desktop);
         _scenes.ApplyPending();
         SyncCursorVisibility(forceSdl: true);
@@ -176,7 +179,7 @@ public partial class Game1
         }
     }
 
-    private DesktopScene CreateDesktopScene(int playerId, string terminalName, bool openStocksOnStart) =>
+    private DesktopScene CreateDesktopScene(int playerId, string terminalName, bool openStocksOnStart, string? focusBusinessTicker = null) =>
         new(
             _events,
             _market,
@@ -188,7 +191,12 @@ public partial class Game1
             executeTrade: ExecuteLocalOrLanTrade,
             isLanGuest: () => IsLanGuest,
             sfx: _sfx,
-            openStocksOnStart: openStocksOnStart);
+            openStocksOnStart: openStocksOnStart,
+            business: _business,
+            executeBusinessAction: ExecuteLocalOrLanBusinessAction,
+            focusBusinessTicker: focusBusinessTicker,
+            startBusinessJob: StartBusinessJobFromDesk,
+            businessJobsRun: () => BusinessJobsRun);
 
     private TradeResult ExecuteLocalOrLanTrade(string ticker, bool isBuy, int shares)
     {
@@ -200,7 +208,10 @@ public partial class Game1
 
         var res = _market.ExecuteTrade(LocalNetId, ticker, isBuy, shares, _wallet);
         if (res.Ok && IsLanHost)
+        {
             BroadcastMarketSnapshots();
+            BroadcastBusinessSnapshots();
+        }
         return res;
     }
 
@@ -270,7 +281,8 @@ public partial class Game1
         var factors = _market.Factors.Select(kv => new MarketFactorNet(kv.Key, kv.Value)).ToList();
         var quotes = _market.GetAllQuotes();
         var stocks = quotes.Select(q => new MarketStockNet(
-            q.Def.Ticker, q.Price, q.PrevClose, q.DayOpen, q.DayHigh, q.DayLow, q.DayVolume, q.VolMultiplier * q.VolMultiplier)).ToList();
+            q.Def.Ticker, q.Price, q.PrevClose, q.DayOpen, q.DayHigh, q.DayLow, q.DayVolume, q.VolMultiplier * q.VolMultiplier,
+            _market.TotalPlayerShares(q.Def.Ticker), _market.ControllingOwnerOf(q.Def.Ticker) ?? -1)).ToList();
         var news = _market.News.TakeLast(24).Select(n => new MarketNewsNet(
             n.Id, n.Day, n.Hour, n.HeadlineEn, n.Category, n.Ticker ?? "", n.SectorId ?? "", n.IsGameEvent)).ToList();
         var pf = _market.GetPortfolio(playerId);
@@ -311,7 +323,8 @@ public partial class Game1
                     LocalNetId,
                     snap.Holdings.Select(h => (h.Ticker, h.Shares, h.AvgCost)),
                     snap.RealisedPnL,
-                    snap.DividendsReceived);
+                    snap.DividendsReceived,
+                    snap.Stocks.Select(s => (s.Ticker, s.TotalPlayerShares, s.ControllingOwnerId)));
                 return true;
 
             case MarketTradeResultMessage res:
@@ -342,6 +355,9 @@ public partial class Game1
 
     private bool StageHarnessComputer(string ui)
     {
+        if (ui.StartsWith("business", StringComparison.OrdinalIgnoreCase))
+            return StageHarnessBusiness(ui);
+
         // Log on from the world and straight back off, like a player: the world must still draw afterwards.
         if (string.Equals(ui, "desktop:return", StringComparison.OrdinalIgnoreCase))
         {
