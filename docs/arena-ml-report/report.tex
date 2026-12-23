@@ -9,18 +9,21 @@
 \newunicodechar{≈}{\ensuremath{\approx}}
 \newunicodechar{→}{\ensuremath{\rightarrow}}
 \newunicodechar{Δ}{\ensuremath{\Delta}}
+\usepackage{multirow,pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.17}
 \usepackage{lmodern,amsmath,amssymb,booktabs,longtable,array,calc,xcolor,hyperref,enumitem,microtype,fvextra}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
 \newenvironment{Shaded}{}{}
 \setlength{\parskip}{0.5em}\setlength{\parindent}{0pt}
-\title{\textbf{Imitation, Curriculum Reinforcement Learning and League Self-Play\\for Arena Bots in \emph{OpenSandbox2D}}\\[0.4em]\large Technical report: method}
+\title{\textbf{Imitation, Curriculum Reinforcement Learning and League Self-Play\\for Arena Bots in \emph{OpenSandbox2D}}\\[0.4em]\large Technical report}
 \author{}
 \date{}
 \begin{document}
 \maketitle
-\begin{center}\small\emph{Intended reader: someone with an undergraduate computer science degree (linear algebra, probability, basic calculus, algorithms). No machine learning coursework is assumed; each concept is introduced with a short plain-language explanation before its formal statement. Results of the training runs are not yet included.}\end{center}
+\begin{center}\small\emph{Intended reader: someone with an undergraduate computer science degree (linear algebra, probability, basic calculus, algorithms). No machine learning coursework is assumed; each concept is introduced with a short plain-language explanation before its formal statement.}\end{center}
 \begin{abstract}
 \input{abs.tex}
 \end{abstract}

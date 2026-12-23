@@ -24,11 +24,23 @@ imitation policy early on. (4) \textbf{League self-play.} The main agent
 trains against a pool of its own past versions, chosen by prioritised
 fictitious self-play, while a second ``exploiter'' agent searches for
 weaknesses in the latest version and adds what it finds to the pool.
-About ten million decisions are spent in total.
+The default schedule spends about ten million decisions.
 
-Every checkpoint is scored during training; the best few are re-scored
-on fresh matches and the winner becomes the champion. The champion is
-then evaluated on a third, disjoint set of matches: 200 matches in each
-of 13 test suites with 95\% confidence intervals, and a Bradley--Terry
-rating league against the scripted bots and earlier checkpoints. The
-whole procedure is repeated with three training seeds.
+Every checkpoint is scored during training. The best few are scored
+again on fresh matches, and the winner becomes the champion. The
+champion is then evaluated on a third, disjoint set of matches: 200
+matches in each of 13 test suites, with 95\% confidence intervals,
+and a Bradley--Terry rating league against the scripted bots and
+earlier checkpoints.
+
+We report one complete run of 8.0 million decisions, which took 1.4
+hours on an 8-core laptop CPU. The champion came from the curriculum
+stage. In the same seat and on the same unseen matches it wins 51.3\%
+[49.4, 53.2] of matches; the \texttt{Veteran} bot wins 39.8\% [37.9,
+41.7] and the imitation policy 41.4\%. In the league the champion is
+rated 162 points above \texttt{Veteran}. The gains are largest in
+Gun Game, Team Deathmatch and shotgun-only matches. The agent is no
+better than \texttt{Veteran} in the rare weapon rules, and weaker as
+the Manhunt hunter. League self-play improved play against neural
+opponents but not against scripted ones within this budget. The
+trained policy also learned to use weapon swaps as a fast reload.

@@ -869,6 +869,22 @@ main snapshot \\
 \end{longtable}
 }
 
+These are the defaults, sized for an overnight run. A shorter schedule
+that fits into about 1.5 hours on an 8-core laptop keeps Stages 1 and 2
+unchanged and shrinks the rest:
+
+\begin{itemize}
+\tightlist
+\item
+  four curriculum tiers of 750,000 decisions each;
+\item
+  eight league generations of 500,000 decisions each, split 3:1 between
+  the main agent and the exploiter.
+\end{itemize}
+
+This comes to about 8.0 million decisions in total. The run reported in
+Section \ref{results} uses this schedule.
+
 \subsection{Stage 1: imitation (BC +
 DAgger)}\label{stage-1-imitation-bc-dagger}
 
@@ -1202,15 +1218,21 @@ same seat.
 \subsection{Multiple seeds}\label{multiple-seeds}
 
 Reinforcement-learning results vary noticeably from one training run to
-another. The full pipeline is run with three training seeds
-(\href{../tools/arena_rl/run_seeds.sh}{\texttt{run\_seeds.sh}}).
-\href{../tools/arena_rl/aggregate.py}{\texttt{aggregate.py}} reports the
-mean, standard deviation and range across seeds of every headline
-number, and plays a second league of the three champions against the
-scripted tiers. The champion shipped in the game is the one with the
-best \textbf{selection} score, chosen without looking at the
+another. \href{../tools/arena_rl/run_seeds.sh}{\texttt{run\_seeds.sh}}
+runs the full pipeline once per training seed, and
+\href{../tools/arena_rl/aggregate.py}{\texttt{aggregate.py}} reports
+the mean, standard deviation and range across seeds of every headline
+number. It also plays a second league in which the champions of all
+seeds meet the scripted tiers.
+
+The champion that ships in the game is the one with the best
+\textbf{selection} score. That choice never looks at the
 final-evaluation matches, so the reported test numbers of the shipped
 bot remain unbiased.
+
+The results in Section \ref{results} come from a single seed. They
+measure one trained policy precisely, but they do not measure how much
+another run would differ.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1268,6 +1290,599 @@ each league generation, selection, evaluation, league), so an
 interrupted run resumes from its last completed block with
 \texttt{train.py\ -\/-resume\ \textless{}run\ directory\textgreater{}}.
 
+\section{Results}\label{results}
+
+This section reports one complete training run, \texttt{short\_seed1}
+(training seed 1). Everything below is read from the run's
+\texttt{summary.json}, \texttt{metrics.jsonl} and \texttt{eval/} files.
+Because there is only one seed, the confidence intervals describe the
+uncertainty of \emph{measuring} this particular policy. They say nothing
+about how much a second training run would differ, which in
+reinforcement learning is often the larger effect (Section
+\ref{multiple-seeds}).
+
+\subsection{Run and compute}\label{run-and-compute}
+
+The run used the shortened schedule of Section \ref{training-pipeline}:
+four curriculum tiers of 750,000 decisions, then eight league
+generations of 500,000 decisions each, three quarters for the main
+agent and one quarter for the exploiter. Everything ran on CPU on one
+laptop: an Apple M2 with 8 cores (4 performance, 4 efficiency) and 8~GB
+of memory, using 8 headless game workers. Each worker needs about
+43~MB. Table \ref{tab:compute} shows where the time went. During PPO
+the system averaged 2,215 decisions per second.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Block & Decisions & Wall clock (min) \\
+\midrule
+Imitation (BC + 3 DAgger rounds) & 750,000 & 5.2 \\
+Critic warm-up & 200,000 & 1.0 \\
+Curriculum PPO, 4 tiers & 3,006,464 & 23.7 \\
+League, main agent (8 generations) & 3,014,656 & \multirow{2}{*}{34.5} \\
+League, exploiter (8 generations) & 1,000,000 & \\
+Selection (5 candidates $\times$ 800 matches) & --- & 3.3 \\
+Final evaluation (4 policies $\times$ 2,600 matches) & --- & 5.3 \\
+Rating league (45 pairs $\times$ 200 matches) & --- & 11.7 \\
+\midrule
+\textbf{Total} & \textbf{7,971,120} & \textbf{84.7} \\
+\bottomrule
+\end{tabular}
+\caption{Budget and wall-clock time of the reported run. Rows that
+train nothing show ``---''.}
+\label{tab:compute}
+\end{table}
+
+\subsection{Imitation}\label{results-imitation}
+
+Table \ref{tab:dagger} follows the imitation stage round by round.
+Round 0 is plain behavioural cloning: the projected expert plays every
+decision ($\beta = 1$). In the DAgger rounds the learner controls a
+growing share of decisions, and the expert labels every state either
+of them reaches.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Round & $\beta$ & Seat win rate & \multicolumn{3}{c}{Learner--expert agreement} \\
+\cmidrule(l){4-6}
+ & & (\%) & move & aim & combat \\
+\midrule
+0 (BC) & 1.00 & 55.9 & --- & --- & --- \\
+1 & 0.50 & 50.3 & 0.855 & 0.775 & 0.984 \\
+2 & 0.25 & 61.3 & 0.843 & 0.683 & 0.984 \\
+3 & 0.00 & 50.9 & 0.759 & 0.577 & 0.982 \\
+\bottomrule
+\end{tabular}
+\caption{Imitation rounds. ``Agreement'' is the fraction of
+learner-controlled decisions where the learner's sampled action
+(temperature 0.40) equals the expert's label. The seat win rate covers
+all difficulty tiers, so it measures data collection, not skill.}
+\label{tab:dagger}
+\end{table}
+
+Agreement drops as $\beta$ falls. This is expected and is the reason
+DAgger exists. The less the expert steers, the more often the learner
+reaches states the expert would have avoided, and in those states it
+makes more errors. Those are also the states that now get expert
+labels. By the last round the training set held 676,622 decisions,
+with 73,330 more held out for validation.
+
+On the validation set, the final imitation policy scores:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Move:} accuracy 0.855, balanced accuracy 0.574. The gap
+  between the two numbers comes from \texttt{NavPursuit}, which is
+  about 68\% of all move labels. A model that always predicted it
+  would already reach 68\% plain accuracy.
+\item
+  \textbf{Aim:} accuracy 0.736, balanced accuracy 0.354.
+  \texttt{LockTarget} and \texttt{Hold} are predicted well. The slow
+  turns are almost never predicted (recall 0.01--0.03), and neither is
+  \texttt{LookLkpOrMove} (recall 0). The likely cause is that the
+  expert's slow turns follow its internal sweep timer and a random
+  draw, neither of which is in the observation (Section
+  \ref{the-expert-querying-the-scripted-bot-anywhere}). The
+  information needed to predict them is missing, not just hard to
+  learn.
+\item
+  \textbf{Combat:} accuracy 0.989, balanced accuracy 0.895. Recall is
+  0.979 for \texttt{Fire}, 0.61 for \texttt{SwapWeapon} and 1.0 for
+  \texttt{Killstreak}.
+\end{itemize}
+
+The imitation policy plays at the level of the bot it copies. In the
+final evaluation (Section \ref{final-evaluation-results}) it wins
+41.4\% [39.5, 43.3] of matches, against 41.1\% [39.2, 43.0] for the
+projected expert and 39.8\% [37.9, 41.7] for the native
+\texttt{Veteran}. All three intervals overlap. Imitation therefore
+achieved its goal: it produced a recurrent network that matches the
+scripted expert overall, from which reinforcement learning could
+start.
+
+\subsection{Learning curves}\label{learning-curves}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=1 by 2, vertical sep=1.4cm},
+  width=0.92\linewidth, height=4.6cm, xmin=0, xmax=6.1,
+  grid=major, grid style={gray!20}, tick label style={font=\small},
+  label style={font=\small}, legend style={font=\scriptsize, at={(0.99,0.97)}, anchor=north east}]
+\nextgroupplot[ylabel={training win rate (\%)}, ymin=0, ymax=100]
+\addplot[thick, blue!60!black] table[x=steps, y=win] {data/ppo.dat};
+\addplot[dashed, gray] coordinates {(0.75,0) (0.75,100)};
+\addplot[dashed, gray] coordinates {(1.5,0) (1.5,100)};
+\addplot[dashed, gray] coordinates {(2.25,0) (2.25,100)};
+\addplot[dashed, black] coordinates {(3.0,0) (3.0,100)};
+\node[font=\scriptsize, anchor=north] at (axis cs:0.375,98) {Recruit};
+\node[font=\scriptsize, anchor=north] at (axis cs:1.125,98) {Regular};
+\node[font=\scriptsize, anchor=north] at (axis cs:1.875,98) {Hardened};
+\node[font=\scriptsize, anchor=north] at (axis cs:2.625,98) {Veteran};
+\node[font=\scriptsize, anchor=north] at (axis cs:4.55,98) {league (mixed opponents)};
+\nextgroupplot[xlabel={main-agent decisions (millions)}, ylabel={nats}, ymin=0, ymax=6]
+\addplot[thick, red!70!black] table[x=steps, y=entropy] {data/ppo.dat};
+\addlegendentry{policy entropy (max 5.96)}
+\addplot[thick, green!45!black, unbounded coords=jump] table[x=steps, y=ikl] {data/ppo.dat};
+\addlegendentry{KL to imitation policy}
+\addplot[thick, orange!80!black] table[x=steps, y=ev] {data/ppo.dat};
+\addlegendentry{critic explained variance}
+\addplot[dashed, black, forget plot] coordinates {(3.0,0) (3.0,6)};
+\end{groupplot}
+\end{tikzpicture}
+\caption{Reinforcement learning of the main agent, averaged over
+blocks of 100,000 decisions. Top: win rate in the training matches
+themselves. During the curriculum the opponents are scripted bots of
+the labelled tier. During the league they are a mixture of past
+snapshots and \texttt{Veteran}, so that part of the curve cannot be
+compared with the curriculum part. Bottom: total entropy of the three
+action heads at temperature 1, the KL divergence from the imitation
+policy on the move and aim heads (measured while its penalty is active,
+during the curriculum), and the critic's explained variance.}
+\label{fig:curves}
+\end{figure}
+
+Figure \ref{fig:curves} shows four things.
+
+\begin{itemize}
+\item
+  \textbf{Win rate per tier.} Against \texttt{Recruit} the agent wins
+  about 80\% of training matches, against \texttt{Regular} about 65\%,
+  against \texttt{Hardened} about 50\%, and in the \texttt{Veteran}
+  tier it falls from 45\% to 26\%. Inside each tier the line falls
+  because the lobby gets stronger as the curriculum moves on. A falling
+  line here does not mean the agent got worse.
+\item
+  \textbf{The policy moves away from imitation.} The KL divergence from
+  the imitation policy grows from 0.08 to 1.13 nats as its penalty
+  coefficient decays linearly to zero. The decay is intentional. The
+  penalty only protects the imitation behaviour early on.
+\item
+  \textbf{Entropy rises.} Entropy is a measure of how random the
+  policy's choices are. Summed over the three heads it starts at 1.15
+  nats and climbs to about 4.0 during the league, where 5.96 would be
+  uniformly random. The bot in the game samples at temperature 0.40,
+  which sharpens the distribution considerably, so it is less random
+  than this curve suggests. Still, the entropy bonus (0.01 decaying to
+  0.003), once nothing pulls the policy back towards imitation, was
+  strong enough to flatten many decisions. Section \ref{behaviour}
+  shows where this happened.
+\item
+  \textbf{The critic stays useful.} The critic sees the privileged
+  match state. It explains 60--70\% of the variance of the returns
+  throughout training, so the advantage estimates stay informative.
+\end{itemize}
+
+\subsection{Checkpoint scores and champion selection}\label{selection-results}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\linewidth, height=5cm, xmin=-0.15, xmax=6.2, ymin=0.5, ymax=1.75,
+  xlabel={main-agent decisions (millions)}, ylabel={checkpoint score},
+  grid=major, grid style={gray!20}, tick label style={font=\small}, label style={font=\small},
+  nodes near coords, point meta=explicit symbolic,
+  every node near coord/.append style={font=\tiny, rotate=60, anchor=west}]
+\addplot[only marks, mark=*, blue!60!black] table[x=steps, y=score, meta=name] {data/scores.dat};
+\addplot[dashed, gray] coordinates {(-0.15,1.0) (6.2,1.0)};
+\addplot[dashed, black] coordinates {(3.0,0.5) (3.0,1.75)};
+\end{axis}
+\end{tikzpicture}
+\caption{Quick score of every checkpoint: the mean relative win rate
+over the eight non-Manhunt suites against \texttt{Veteran}, 24 matches
+per suite. 1.0 is the chance level of an average player in the lobby.
+The dashed vertical line separates the curriculum from the league.}
+\label{fig:scores}
+\end{figure}
+
+Figure \ref{fig:scores} shows that progress, measured against
+\texttt{Veteran}, was not monotonic:
+
+\begin{itemize}
+\item
+  \textbf{Early curriculum tiers.} The first two tiers scored below the
+  imitation policy (0.81 and 0.79 against 1.03). The agent learned
+  against \texttt{Recruit} and \texttt{Regular} lobbies, and what it
+  learned there does not carry over to \texttt{Veteran} lobbies.
+\item
+  \textbf{Hardened tier.} The score jumped to 1.39 at the end of this
+  tier, the highest value of the run.
+\item
+  \textbf{Veteran tier.} The score fell back to 0.98, even though this
+  tier trains against exactly the opponent the score measures.
+\item
+  \textbf{League.} The eight league generations moved between 0.65 and
+  1.31 without a clear trend.
+\end{itemize}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Candidate & Decisions & Quick score & Selection score & Win \% & K/D \\
+\midrule
+\textbf{cur3\_hardened} & 2.25\,M & 1.385 & \textbf{1.397} & 38.3 & 1.30 \\
+sp08 (last) & 6.02\,M & 1.094 & 1.167 & 33.3 & 1.80 \\
+sp03 & 4.14\,M & 1.312 & 1.103 & 31.3 & 1.70 \\
+sp07 & 5.64\,M & 1.188 & 1.097 & 31.6 & 1.70 \\
+sp02 & 3.76\,M & 1.104 & 1.080 & 31.1 & 1.88 \\
+\bottomrule
+\end{tabular}
+\caption{Champion selection on the second seed set, 100 matches per
+suite (800 matches per candidate).}
+\label{tab:selection}
+\end{table}
+
+Table \ref{tab:selection} shows why the separate selection step
+matters. The quick score is a 24-match estimate, so choosing the
+maximum of thirteen of them favours checkpoints that were lucky. On
+fresh matches the league candidates fell back to between 1.08 and
+1.17. \texttt{sp03}, for example, dropped from 1.312 to 1.103. The
+score of \texttt{cur3\_hardened} held (1.385, then 1.397), and it
+became the champion. The shipped bot is therefore the curriculum
+checkpoint taken after 2.25 million decisions of reinforcement
+learning, before the \texttt{Veteran} tier and before any self-play.
+The league checkpoints have higher K/D but lower win rates. They kill
+more than they die but win fewer matches, which suggests they trade
+kills well yet lose the race for first place.
+
+\subsection{Final evaluation}\label{final-evaluation-results}
+
+On the third, unseen seed set each policy played 200 matches in every
+one of the 13 suites, in the seat \texttt{arena\_bot\_1}, against the
+same matches.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Policy in the seat & Win \% [95\% CI] & Rel.\ win & Kills / deaths & K/D & Damage ratio \\
+\midrule
+Champion & \textbf{51.3} [49.4, 53.2] & \textbf{1.80} & 5.45 / 3.02 & \textbf{1.81} & \textbf{1.65} \\
+Imitation policy & 41.4 [39.5, 43.3] & 1.42 & 4.95 / 3.60 & 1.37 & 1.24 \\
+Projected expert & 41.1 [39.2, 43.0] & 1.41 & 4.92 / 3.64 & 1.35 & 1.22 \\
+\texttt{Veteran} (scripted) & 39.8 [37.9, 41.7] & 1.37 & 4.89 / 3.78 & 1.30 & 1.20 \\
+\bottomrule
+\end{tabular}
+\caption{Final evaluation pooled over all 13 suites (2,600 matches per
+policy). The relative win rate divides by the chance win rate of the
+seat.}
+\label{tab:final-overall}
+\end{table}
+
+Table \ref{tab:final-overall} gives the headline comparison. The
+champion wins 51.3\% of matches, and the scripted \texttt{Veteran} in
+the same seat, against the same matches, wins 39.8\%: a difference of
+11.5 percentage points. The two 95\% intervals do not overlap. The
+champion also gets more kills, dies less often, and deals 1.65 times
+the damage it takes (\texttt{Veteran}: 1.20). Compared with the
+imitation policy it started from, reinforcement learning added 9.9
+points of win rate.
+
+\begin{table}[h]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrllrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Champion} & \multicolumn{2}{c}{\texttt{Veteran}} & Imit. & Expert \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Suite & Chance & Win \% [CI] & K/D [CI] & Win \% & K/D & Win \% & Win \% \\
+\midrule
+FFA vs \texttt{Recruit} & 25 & 98.5 [96, 99] & 13.34 [10.97, 16.59] & 96.5 & 6.50 & 96.0 & 94.0 \\
+FFA vs \texttt{Regular} & 25 & 88.0 [83, 92] & 6.09 [5.30, 7.05] & 78.0 & 3.39 & 80.5 & 81.5 \\
+FFA vs \texttt{Hardened} & 25 & 60.0 [53, 67] & 2.46 [2.20, 2.74] & 47.5 & 1.66 & 52.0 & 57.0 \\
+FFA vs \texttt{Veteran} & 25 & 37.0 [31, 44] & 1.35 [1.21, 1.52] & 26.5 & 0.97 & 23.0 & 27.5 \\
+TDM & 50 & 66.0 [59, 72] & 1.56 [1.39, 1.75] & 44.0 & 0.98 & 53.5 & 50.0 \\
+Gun Game & 25 & 66.5 [60, 73] & 1.76 [1.65, 1.89] & 20.5 & 0.95 & 26.0 & 27.5 \\
+Flashlight & 25 & 34.0 [28, 41] & 1.25 [1.11, 1.39] & 22.5 & 0.96 & 24.0 & 22.0 \\
+Manhunt, Hunter & 50 & 0.0 [0, 2] & 0.63 [0.54, 0.73] & 1.5 & 0.76 & 0.0 & 1.0 \\
+Manhunt, Hunted & 50 & 100.0 [98, 100] & 2.20 [1.65, 2.93] & 100.0 & 1.77 & 100.0 & 100.0 \\
+SnipersOnly & 25 & 21.5 [16, 28] & 1.03 [0.96, 1.10] & 19.5 & 0.92 & 26.5 & 28.5 \\
+ShotgunsOnly & 25 & 54.0 [47, 61] & 1.77 [1.65, 1.90] & 19.5 & 0.94 & 35.5 & 21.5 \\
+Knives+Crossbow & 25 & 25.0 [20, 31] & 1.06 [0.96, 1.16] & 22.5 & 0.95 & 18.5 & 18.5 \\
+RpgMayhem & 25 & 16.5 [12, 22] & 0.97 [0.89, 1.06] & 18.5 & 0.85 & 3.0 & 5.0 \\
+\bottomrule
+\end{tabular}
+\caption{Final evaluation per suite, 200 matches each. All suites after
+the FFA ladder are against \texttt{Veteran}. Win intervals are Wilson
+intervals and K/D intervals are bootstrap intervals over matches.
+Manhunt win rates are decided by the role and are not a measure of
+skill (Section \ref{manhunt}).}
+\label{tab:final-suites}
+\end{table}
+
+Table \ref{tab:final-suites} breaks the result down by suite. The
+suites fall into three groups.
+
+\begin{itemize}
+\item
+  \textbf{Clear gains.} Gun Game (66.5\% against \texttt{Veteran}'s
+  20.5\%), ShotgunsOnly (54.0\% against 19.5\%), Team Deathmatch
+  (66.0\% against 44.0\%), Flashlight (34.0\% against 22.5\%), and
+  every step of the FFA ladder. Against \texttt{Veteran} opponents in
+  FFA the champion wins 37.0\% against 26.5\%, with a K/D of 1.35
+  against 0.97. In each of these suites the lower end of the
+  champion's interval lies above \texttt{Veteran}'s win rate, except
+  FFA vs \texttt{Recruit}, where both are near 100\%.
+\item
+  \textbf{No measurable gain.} SnipersOnly (21.5\% against 19.5\%),
+  Knives+Crossbow (25.0\% against 22.5\%) and RpgMayhem (16.5\% against
+  18.5\%) are within noise of \texttt{Veteran}. In SnipersOnly the
+  champion is even slightly below the imitation policy (26.5\%). In
+  RpgMayhem the imitation policy was very poor (3.0\%), so reinforcement
+  learning fixed a real weakness there, but it only brought the agent
+  up to the scripted level. All three rules are minority tasks, each
+  sampled about 5\% of the time. The selection scores also show that
+  \texttt{cur3\_hardened} was weak against \texttt{Veteran} in
+  SnipersOnly and RpgMayhem (selection relative win rates 0.52 and
+  0.68).
+\item
+  \textbf{Manhunt.} This group is treated separately below.
+\end{itemize}
+
+\paragraph{Manhunt.}
+The round outcome in Manhunt is decided by the role. Every policy wins
+all its rounds as the hunted, and almost none as the hunter. Following
+Section \ref{manhunt}, we judge Manhunt play by two other numbers.
+
+\begin{itemize}
+\item
+  \textbf{As the hunted: survival.} The champion survives a whole match
+  in 72.0\% [65.4, 77.8] of matches, close to \texttt{Veteran} (74.0\%
+  [67.5, 79.6]) and the imitation policy (77.5\% [71.2, 82.7]). It
+  also lands more hits on the hunter: K/D 2.20 against 1.77.
+\item
+  \textbf{As the hunter: catches.} The champion makes 1.26 kills per
+  match. That is fewer than \texttt{Veteran}'s 1.51, but clearly more
+  than the imitation policy's 0.68 and slightly more than the projected
+  expert's 1.15.
+\end{itemize}
+
+So reinforcement learning nearly doubled the imitation policy's
+hunting, yet the champion remains a weaker hunter than the scripted
+bot. Two properties of the training setup make this unsurprising.
+
+\begin{itemize}
+\item
+  \textbf{The reward barely varies.} Hunter rounds are lost at a
+  near-constant rate, so the outcome reward gives hardly any signal
+  that could separate better hunting from worse.
+\item
+  \textbf{The task is not up-weighted.} Hunter matches are about 8\% of
+  training (Section \ref{adaptive-task-sampling}), and the adaptive
+  sampler deliberately does not give them more weight.
+\end{itemize}
+
+Training and evaluation both use five-bot Manhunt, one hunter against
+four hunted. One-on-one Manhunt was not trained or measured.
+
+\subsection{Behaviour}\label{behaviour}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Combat action (\% of decisions) & \texttt{HoldFire} & \texttt{Fire} & \texttt{Reload} & \texttt{SwapWeapon} & \texttt{Killstreak} \\
+\midrule
+Imitation policy & 90.0 & 9.5 & 0.0 & 0.4 & 0.1 \\
+Champion & 33.7 & 27.2 & 1.3 & 28.6 & 9.2 \\
+\bottomrule
+\end{tabular}
+\caption{Combat-head action frequencies over the 2,600 final-evaluation
+matches, sampled at temperature 0.40.}
+\label{tab:combat-actions}
+\end{table}
+
+Most of the change in behaviour is in the combat head (Table
+\ref{tab:combat-actions}). The imitation policy, like its expert,
+holds fire 90\% of the time. The champion chooses \texttt{Fire} almost
+three times as often and spreads the rest of its decisions over
+\texttt{HoldFire}, \texttt{SwapWeapon} and \texttt{Killstreak}.
+
+Two mechanisms of the game explain most of this.
+
+\begin{itemize}
+\item
+  \textbf{Many combat actions often do nothing.} \texttt{Fire} has an
+  effect only when a target is visible and in range and the weapon is
+  ready. \texttt{Killstreak} has an effect only when a streak is ready.
+  \texttt{SwapWeapon} does nothing in Gun Game and Manhunt. A choice
+  between actions that all do nothing earns no reward difference, so
+  the entropy bonus is free to spread probability over them. The
+  champion still picks \texttt{SwapWeapon} for 14.9\% of its Gun Game
+  decisions and 32.5\% of its hunted Manhunt decisions, where it has no
+  effect. This is the flattening visible in the entropy curve of
+  Figure \ref{fig:curves}.
+\item
+  \textbf{Swapping refills the magazine.} In the bot weapon model a
+  bot has one magazine counter. A swap refills it for the new weapon
+  and delays the next shot by only 0.22~s, while a reload takes at
+  least 0.8~s. The scripted bot swaps only when the range calls for it.
+  For the network, swapping is a faster way to have a full magazine
+  than reloading. Where swapping has an effect, the champion swaps on
+  17--47\% of decisions (43.6\% in SnipersOnly, where reloads are
+  slow) and almost never reloads (1.3\%). This is consistent with the
+  policy having found the refill as a fast reload. The pattern fits,
+  but we did not isolate the swap effect in a controlled ablation.
+\end{itemize}
+
+The other heads changed less. The share of \texttt{NavPursuit} is
+almost unchanged (69.9\% against 69.1\%). \texttt{NavCover} fell from
+7.0\% to 2.7\%. The champion uses \texttt{LockTarget} more (59.8\%
+against 52.7\%) and \texttt{Hold} less (23.0\% against 34.0\%). In
+short, the trained bot spends more time pursuing and aiming at enemies
+and less time in cover.
+
+\subsection{Rating league}\label{league-results}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Contender & Rating & 95\% interval \\
+\midrule
+\texttt{Recruit} & 1000 & (anchor) \\
+\texttt{Regular} & 1215 & [1177, 1256] \\
+\texttt{Hardened} & 1435 & [1393, 1478] \\
+\texttt{Veteran} & 1577 & [1533, 1623] \\
+Imitation policy & 1624 & [1578, 1669] \\
+League middle (sp04) & 1638 & [1587, 1687] \\
+Exploiter (exp08) & 1688 & [1643, 1736] \\
+Curriculum end (cur4\_veteran) & 1728 & [1681, 1776] \\
+\textbf{Champion (cur3\_hardened)} & \textbf{1739} & [1693, 1782] \\
+League end (sp08) & 1753 & [1702, 1802] \\
+\bottomrule
+\end{tabular}
+\caption{Bradley--Terry ratings from the rating league (45 pairs,
+200 matches each, 2v2 free-for-all and 3v3 team formats). The ratings
+are on the Elo scale: a gap of 100 points means the stronger side is
+expected to win about 64\% of head-to-head matches.}
+\label{tab:league}
+\end{table}
+
+The rating league (Table \ref{tab:league}) measures something
+different from the final evaluation. It pits two sides that each
+control half of a lobby against each other, instead of one bot in a
+lobby of scripted bots.
+
+\begin{itemize}
+\item
+  \textbf{Champion against \texttt{Veteran}.} The champion is rated 162
+  points above \texttt{Veteran}. That gap predicts a 72\%
+  head-to-head win rate, and the observed rate is 75.8\% (200 matches).
+\item
+  \textbf{Imitation policy.} It sits just above \texttt{Veteran}, with
+  overlapping intervals, which agrees with the final evaluation.
+\item
+  \textbf{Reinforcement-learning checkpoints.} All of them are within about 115 points
+  of each other. The last league generation, \texttt{sp08}, is rated
+  slightly higher than the champion and beats it head-to-head in 59.2\%
+  of matches. In the selection metric, which measures play in
+  \texttt{Veteran} lobbies, it scored lower (1.167 against 1.397).
+\end{itemize}
+
+The two measurements therefore disagree on whether self-play helped.
+Self-play made the agent somewhat better against neural opponents,
+which is what it trained against, but not better at the task the
+champion is selected for. The champion choice follows the selection
+metric because the shipped bot plays in lobbies of scripted bots and
+humans, not against copies of itself.
+
+\paragraph{Cross-seed league.}
+\texttt{aggregate.py} plays a second league that contains only the
+scripted tiers and the champion of each seed, with 200 matches per
+pair. With one seed this repeats the comparison with fewer
+contenders: champion 1946 [1872, 2032], \texttt{Veteran} 1772 [1707,
+1856], \texttt{Hardened} 1581, \texttt{Regular} 1320. Absolute ratings
+from different leagues cannot be compared, because each league fixes
+its scale only through its anchor. Gaps within a league can be
+compared. The champion's 174-point lead over \texttt{Veteran} agrees
+with the 162 points of Table \ref{tab:league}.
+
+\paragraph{League internals.}
+The exploiter never came close to its reset threshold of 0.7. Its
+score against the latest main snapshot stayed between 0.14 and 0.29,
+and both of its resets were caused by the three-generation age limit.
+With 125,000 decisions per generation it did not find a systematic
+weakness in the main agent.
+
+The adaptive task sampler ended with these task shares:
+
+\begin{itemize}
+\tightlist
+\item
+  Flashlight 19\% (relative score EMA 0.08, the hardest task),
+\item
+  FFA 15\%,
+\item
+  Gun Game 13\%,
+\item
+  TDM 10\%,
+\item
+  each of the five weapon rules 5\%,
+\item
+  each Manhunt role 8\%.
+\end{itemize}
+
+The sampler did what it is designed to do: it moved weight towards the
+modes where the agent scored worst.
+
+\subsection{Discussion}\label{discussion}
+
+Three findings stand out.
+
+\textbf{First, imitation followed by a short phase of reinforcement
+learning already beats the scripted expert by a clear margin.} With
+under 8 million decisions and 85 minutes on a laptop CPU, the shipped
+policy wins 51\% of matches where \texttt{Veteran} wins 40\%. Most of
+the gain is in the modes that make up most of training: FFA, TDM, Gun
+Game and Flashlight. In the rare weapon rules and in the hunter role
+the agent ends level with or below the scripted bot.
+
+\textbf{Second, in this budget the league added nothing measurable
+over the curriculum.} The selected policy comes from the end of the
+\texttt{Hardened} tier. Several explanations are possible, and this
+single run cannot tell them apart:
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  The league generations were short (375,000 main-agent decisions
+  each) and the learning rate had already decayed to between half and
+  a tenth of its starting value.
+\item
+  Once the imitation penalty was gone, the entropy bonus flattened many
+  of the policy's decisions (Figure \ref{fig:curves}).
+\item
+  Self-play optimises against neural opponents, and the selection
+  metric measures scripted ones. Table \ref{tab:league} shows that the
+  league did improve play against neural opponents.
+\item
+  With one seed, a single good checkpoint may be partly luck, although
+  the selection step guards against the worst of this.
+\end{enumerate}
+
+The drop during the \texttt{Veteran} tier points in the same direction:
+progress against strong scripted bots was unstable. The obvious next
+steps are a lower final entropy coefficient (or a target entropy), more
+decisions per league generation, more seeds, and a larger share of
+\texttt{Veteran} lobbies in the league mixture.
+
+\textbf{Third, the agent found a mechanic the scripted bot does not
+exploit.} Swapping as a fast reload is a genuine, if modest, piece of
+learned strategy. It comes from a simplification of the bot magazine
+model. Whether it should stay is a game-design question rather than a
+training one.
+
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
 \section{Limitations}\label{limitations}
@@ -1301,9 +1916,52 @@ interrupted run resumes from its last completed block with
   for fictitious play and exploiters assumes one; free-for-all and team
   modes are not.
 \item
-  \textbf{Single machine, modest budget.} Ten million decisions on a
-  laptop is small by the standards of game RL. Three seeds give a first
-  estimate of run-to-run variance, not a precise one.
+  \textbf{One seed, modest budget.} The reported run spent eight
+  million decisions on a laptop CPU, which is small by the standards of
+  game RL, and it used one training seed. Its confidence intervals do
+  not cover run-to-run variation.
+\item
+  \textbf{Manhunt size and the hunter role.} Manhunt is trained and
+  evaluated only as five-bot rounds, one hunter against four hunted.
+  One-on-one Manhunt has not been tested. The hunter role gets little
+  learning signal because hunter rounds are lost almost regardless of
+  play, and the trained hunter makes fewer catches than
+  \texttt{Veteran}.
+\item
+  \textbf{Bot magazine model.} Bots track one magazine counter, and a
+  weapon swap refills it. The trained policy uses swapping as a fast
+  reload (Section \ref{behaviour}). Human players do not have the same
+  option, so part of the bot's advantage rests on a rule that applies
+  only to bots.
 \end{enumerate}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Conclusion}\label{conclusion}
+
+A recurrent network with 113,000 parameters learned to play every
+Arena mode better than the best hand-written bot. It was trained with
+behavioural cloning and DAgger on a projected copy of that bot, then
+with curriculum PPO and a privileged critic, all in under an hour and a
+half on a laptop. In the same seat and on the same unseen matches it
+wins 51.3\% of matches against the scripted bot's 39.8\%, and it is
+rated 162 points above that bot in a head-to-head league.
+
+The evaluation design changed what we concluded. Separate selection and
+test seeds, confidence intervals, and a league next to the scripted
+benchmark together showed three things:
+
+\begin{itemize}
+\tightlist
+\item
+  the best policy came from the curriculum, not from self-play;
+\item
+  self-play improved play against neural opponents but not against
+  scripted ones;
+\item
+  the remaining weaknesses are concentrated in the rare weapon rules
+  and the Manhunt hunter role.
+\end{itemize}
+
+More seeds, a longer and lower-entropy league, and targeted training
+for those weak tasks are the next steps.
